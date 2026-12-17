@@ -1,9 +1,6 @@
 package com.barslan.havadurumu
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -30,13 +27,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -49,7 +51,8 @@ class MainActivity : ComponentActivity() {
 
 private fun icon(code: Int, day: Boolean) = when (code) {
     0 -> if (day) "☀️" else "🌙"
-    1, 2 -> if (day) "⛅" else "☁️"
+    1 -> if (day) "🌤️" else "🌙"
+    2 -> if (day) "⛅" else "☁️"
     3 -> "☁️"
     45, 48 -> "🌫️"
     in 51..67, in 80..82 -> "🌧️"
@@ -102,28 +105,76 @@ fun App() {
     var reload by remember { mutableIntStateOf(0) }
     var picking by remember { mutableStateOf(false) }
 
-    fun select(p: Place) {
-        weather = null
+    var follow by remember { mutableStateOf(prefs.getBoolean("follow", !prefs.contains("name"))) }
+    var notice by remember { mutableStateOf("") }
+
+    fun save(p: Place) {
+        if (p.name != place.name) weather = null
         place = p
-        picking = false
         prefs.edit().putString("name", p.name).putString("region", p.region)
-            .putFloat("lat", p.lat.toFloat()).putFloat("lon", p.lon.toFloat()).apply()
+            .putFloat("lat", p.lat.toFloat()).putFloat("lon", p.lon.toFloat())
+            .putBoolean("follow", follow).apply()
+    }
+
+    fun select(p: Place) {
+        follow = false
+        notice = ""
+        picking = false
+        save(p)
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (hasLocationPermission(context)) reload++ else notice = "Konum izni verilmedi."
+    }
+
+    fun useLocation() {
+        follow = true
+        picking = false
+        prefs.edit().putBoolean("follow", true).apply()
+        if (hasLocationPermission(context)) reload++ else permission.launch(LOCATION_PERMISSIONS)
+    }
+
+    LaunchedEffect(Unit) {
+        if (follow && !hasLocationPermission(context)) permission.launch(LOCATION_PERMISSIONS)
+    }
+
+    // Uygulamaya her dönüldüğünde konumu ve havayı tazele
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) reload++
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(reload) {
+        if (follow && hasLocationPermission(context)) {
+            val found = currentPlace(context)
+            if (!follow) return@LaunchedEffect
+            if (found != null) {
+                notice = ""
+                save(found)
+            } else {
+                notice = "Konum bulunamadı. Telefonun konumunu açıp yenile."
+            }
+        }
     }
 
     LaunchedEffect(place, reload) {
         error = false
         runCatching { loadWeather(place) }
             .onSuccess { weather = it }
-            .onFailure { error = true }
+            .onFailure { if (it is CancellationException) throw it else error = true }
     }
 
     Box(Modifier.fillMaxSize().background(sky(weather)).safeDrawingPadding()) {
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             if (picking) {
                 BackHandler { picking = false }
-                Picker(::select)
+                Picker(::select, ::useLocation)
             } else {
-                Forecast(place, weather, error, { picking = true }, { reload++ })
+                Forecast(place, weather, error, notice, { picking = true }, { reload++ })
             }
         }
     }
@@ -142,7 +193,7 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
 }
 
 @Composable
-private fun Forecast(place: Place, w: Weather?, error: Boolean, onPick: () -> Unit, onReload: () -> Unit) {
+private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, onPick: () -> Unit, onReload: () -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -154,7 +205,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, onPick: () -> Un
                 TextButton(onClick = onReload) { Text("↻ Yenile", color = Color.White) }
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(place.name, fontSize = 32.sp)
+                Text(place.name, fontSize = 30.sp, textAlign = TextAlign.Center)
                 Text(place.region, fontSize = 13.sp)
                 if (w != null) {
                     Text(deg(w.temp), fontSize = 96.sp, fontWeight = FontWeight.Thin)
@@ -163,6 +214,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, onPick: () -> Un
                 }
             }
         }
+        if (notice.isNotEmpty()) item { Text(notice) }
         if (error) item { Text("Veri alınamadı. İnternetini kontrol edip yenile.") }
         if (w == null) {
             if (!error) item { CircularProgressIndicator(color = Color.White) }
@@ -236,25 +288,10 @@ private fun Pair2(t1: String, v1: String, t2: String, v2: String) {
 }
 
 @Composable
-private fun Picker(onSelect: (Place) -> Unit) {
-    val context = LocalContext.current
+private fun Picker(onSelect: (Place) -> Unit, onLocate: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf(CITIES) }
     var message by remember { mutableStateOf("") }
-
-    fun locate() {
-        if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
-        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val last = manager.getProviders(true)
-            .mapNotNull { manager.getLastKnownLocation(it) }
-            .maxByOrNull { it.time }
-        if (last == null) message = "Konum bulunamadı. Konumu açıp tekrar dene."
-        else onSelect(Place("Konumum", "", last.latitude, last.longitude))
-    }
-
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) locate() else message = "Konum izni verilmedi."
-    }
 
     LaunchedEffect(query) {
         message = ""
@@ -279,7 +316,7 @@ private fun Picker(onSelect: (Place) -> Unit) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        TextButton(onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }) {
+        TextButton(onClick = onLocate) {
             Text("📍 Konumumu kullan", color = Color.White)
         }
         if (message.isNotEmpty()) Text(message)
