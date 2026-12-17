@@ -25,7 +25,10 @@ jobs:
           mkdir -p signing
           test -f signing/debug.keystore || keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
       - run: gradle assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk hava-durumu.apk
-      - run: gh release create "v${{ github.run_number }}" hava-durumu.apk --title "Hava Durumu ${{ github.run_number }}" --notes "Telefona indirip kur."
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk hava-durumu.apk
+          cp galeri/build/outputs/apk/debug/galeri-debug.apk galeri.apk
+          cp dosya/build/outputs/apk/debug/dosya-debug.apk dosyalar.apk
+      - run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
