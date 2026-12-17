@@ -24,6 +24,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -125,6 +127,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var adding by remember { mutableStateOf(false) }
+    var kind by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     var handled by remember { mutableStateOf(incoming == null) }
 
@@ -138,6 +141,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
         if (granted) {
             media = withContext(Dispatchers.IO) { loadMedia(context) }
             loaded = true
+            withContext(Dispatchers.IO) { runCatching { refreshPhotoWidgets(context) } }
         }
     }
 
@@ -196,6 +200,8 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
         if (selecting) selected = emptySet() else { searching = false; query = "" }
     }
 
+    val currentList = (album?.let { listFor(it, media) } ?: live).filter { KINDS[kind].second(it) }
+
     @Composable
     fun Header(title: String, back: (() -> Unit)?, subtitle: String? = null) {
         Column(Modifier.fillMaxWidth()) {
@@ -228,14 +234,43 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
                 )
                 if (subtitle != null && !selecting) Text(subtitle, Modifier.padding(start = 24.dp), color = MUTED, fontSize = 14.sp)
             }
+            if (tab == 0 || album != null) {
+                // Türe göre süz: seçince o türün hepsi tek dokunuşla seçilip silinebilir
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    KINDS.forEachIndexed { i, (name, _) ->
+                        val on = kind == i
+                        Text(
+                            name,
+                            Modifier.clip(RoundedCornerShape(20.dp)).background(if (on) Color.White else Color(0xFF26262C))
+                                .clickable { kind = i }.padding(horizontal = 16.dp, vertical = 8.dp),
+                            color = if (on) Color.Black else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+                if (selecting || kind != 0) {
+                    val all = currentList.isNotEmpty() && currentList.all { it.uri in selected }
+                    Text(
+                        if (all) "Seçimi kaldır" else "Bu türün tümünü seç (${currentList.size})",
+                        Modifier.padding(horizontal = 20.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF3D7BFF))
+                            .clickable {
+                                val uris = currentList.map { it.uri }.toSet()
+                                selected = if (all) selected - uris else selected + uris
+                            }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
     }
 
     Column(Modifier.fillMaxSize()) {
         val key = album
-        val filtered = if (searching && query.isNotBlank()) shown.filter {
+        val filtered = (if (searching && query.isNotBlank()) shown.filter {
             it.name.contains(query.trim(), true) || it.album.contains(query.trim(), true)
-        } else shown
+        } else shown).filter { KINDS[kind].second(it) }
         Box(Modifier.weight(1f)) {
             when {
                 key != null -> {
@@ -331,6 +366,16 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
 }
 
 private val MUTED = Color(0xFF9C9CA6)
+
+private val KINDS: List<Pair<String, (Media) -> Boolean>> = listOf(
+    "Tümü" to { _ -> true },
+    "Fotoğraf" to { m -> !m.video && !isScreenshot(m) && !m.name.endsWith(".gif", true) },
+    "Video" to { m -> m.video },
+    "Ekran görüntüsü" to { m -> isScreenshot(m) },
+    "GIF" to { m -> m.name.endsWith(".gif", true) },
+    "WhatsApp" to { m -> m.folder.contains("whatsapp", true) || m.album.contains("whatsapp", true) },
+    "Büyük dosyalar" to { m -> m.size > 20L * 1024 * 1024 }
+)
 private val ACCENT = Color(0xFF9FB4FF)
 
 /** Albüm anahtarları: all, fav, camera, video, shots, trash ya da b:<klasör id>. */

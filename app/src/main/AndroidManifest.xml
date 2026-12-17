@@ -22,5 +22,17 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/wide_widget" />
         </receiver>
+        <receiver android:name=".SquareWidget" android:label="Hava (kare)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/square_widget" />
+        </receiver>
+        <receiver android:name=".HourlyWidget" android:label="Hava (saatlik)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/hourly_widget" />
+        </receiver>
+        <receiver android:name=".DailyWidget" android:label="Hava (5 günlük)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/daily_widget" />
+        </receiver>
     </application>
 </manifest>

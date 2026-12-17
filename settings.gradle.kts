@@ -5,4 +5,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "hava-durumu"
-include(":app", ":galeri", ":dosya")
+include(":app", ":galeri", ":dosya", ":notlar")

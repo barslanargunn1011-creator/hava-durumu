@@ -33,6 +33,18 @@ abstract class BaseWidget : AppWidgetProvider() {
 
 class SmallWidget : BaseWidget()
 class WideWidget : BaseWidget()
+class SquareWidget : BaseWidget()
+class HourlyWidget : BaseWidget()
+class DailyWidget : BaseWidget()
+
+private val WIDGETS = listOf(
+    SmallWidget::class.java to R.layout.widget_small,
+    WideWidget::class.java to R.layout.widget_wide,
+    SquareWidget::class.java to R.layout.widget_square,
+    HourlyWidget::class.java to R.layout.widget_hourly,
+    DailyWidget::class.java to R.layout.widget_daily
+)
+private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily)
 
 fun savedPlace(context: Context): Place {
     val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
@@ -49,22 +61,46 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
         context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
     )
     fun deg(v: Double) = "${v.roundToInt()}°"
-    val widgets = listOf(
-        SmallWidget::class.java to R.layout.widget_small,
-        WideWidget::class.java to R.layout.widget_wide
-    )
-    for ((type, layout) in widgets) {
+    for ((type, layout) in WIDGETS) {
         val ids = manager.getAppWidgetIds(ComponentName(context, type))
         if (ids.isEmpty()) continue
         val views = RemoteViews(context.packageName, layout)
         views.setTextViewText(R.id.place, place.name)
         views.setTextViewText(R.id.temp, deg(w.temp))
         views.setImageViewBitmap(R.id.icon, weatherBitmap(144, w.code, w.day))
-        if (layout == R.layout.widget_wide) {
-            val today = w.days.first()
-            views.setTextViewText(R.id.range, "Y: ${deg(today.max)}  D: ${deg(today.min)}")
+        val today = w.days.first()
+        if (layout != R.layout.widget_small) {
+            views.setTextViewText(R.id.range, "Y:${deg(today.max)} D:${deg(today.min)}")
         }
-        setAlertLine(context, views, place, layout == R.layout.widget_wide)
+        if (layout in SKY) {
+            views.setTextViewText(R.id.cond, label(w.code))
+            val sky = when {
+                !w.day -> R.drawable.sky_night
+                w.code in 51..99 -> R.drawable.sky_rain
+                w.code >= 3 -> R.drawable.sky_cloud
+                else -> R.drawable.sky_day
+            }
+            views.setInt(R.id.root, "setBackgroundResource", sky)
+        }
+        if (layout == R.layout.widget_hourly) {
+            val ids = hourIds
+            w.hours.take(5).forEachIndexed { i, h ->
+                views.setTextViewText(ids[i][0], if (i == 0) "Şimdi" else h.time)
+                views.setImageViewBitmap(ids[i][1], weatherBitmap(96, h.code, h.day))
+                views.setTextViewText(ids[i][2], deg(h.temp))
+            }
+        }
+        if (layout == R.layout.widget_daily) {
+            val ids = dayIds
+            w.days.take(5).forEachIndexed { i, d ->
+                val name = if (i == 0) "Bugün" else java.time.LocalDate.parse(d.date).dayOfWeek
+                    .getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale("tr", "TR"))
+                views.setTextViewText(ids[i][0], name)
+                views.setImageViewBitmap(ids[i][1], weatherBitmap(96, d.code, true))
+                views.setTextViewText(ids[i][2], "${deg(d.max)}/${deg(d.min)}")
+            }
+        }
+        setAlertLine(context, views, place, layout != R.layout.widget_small)
         views.setOnClickPendingIntent(R.id.root, open)
         manager.updateAppWidget(ids, views)
     }
@@ -78,11 +114,7 @@ fun showAlerts(context: Context, place: Place, report: Report) {
         .putLong("time", System.currentTimeMillis())
         .apply()
     val manager = AppWidgetManager.getInstance(context)
-    val widgets = listOf(
-        SmallWidget::class.java to R.layout.widget_small,
-        WideWidget::class.java to R.layout.widget_wide
-    )
-    for ((type, layout) in widgets) {
+    for ((type, layout) in WIDGETS) {
         val ids = manager.getAppWidgetIds(ComponentName(context, type))
         if (ids.isEmpty()) continue
         val views = RemoteViews(context.packageName, layout)
@@ -107,3 +139,14 @@ private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wid
     views.setTextViewText(R.id.alert, text)
     views.setViewVisibility(R.id.alert, if (alerts.isEmpty()) View.GONE else View.VISIBLE)
 }
+
+private val hourIds = listOf(
+    intArrayOf(R.id.ht0, R.id.hi0, R.id.hv0), intArrayOf(R.id.ht1, R.id.hi1, R.id.hv1),
+    intArrayOf(R.id.ht2, R.id.hi2, R.id.hv2), intArrayOf(R.id.ht3, R.id.hi3, R.id.hv3),
+    intArrayOf(R.id.ht4, R.id.hi4, R.id.hv4)
+)
+private val dayIds = listOf(
+    intArrayOf(R.id.dt0, R.id.di0, R.id.dv0), intArrayOf(R.id.dt1, R.id.di1, R.id.dv1),
+    intArrayOf(R.id.dt2, R.id.di2, R.id.dv2), intArrayOf(R.id.dt3, R.id.di3, R.id.dv3),
+    intArrayOf(R.id.dt4, R.id.di4, R.id.dv4)
+)

@@ -1,0 +1,22 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/card" android:padding="16dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/head" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/htitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="18sp" android:textColor="#1C1B1A" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:text="Notlar"/>
+            <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <TextView android:id="@+id/add" android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/plus" android:gravity="center" android:text="+" android:textColor="#FFFFFF" android:textSize="22sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/pill" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/nt0" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/nb0" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/pill" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/nt1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/nb1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/pill" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:orientation="vertical">
+        <TextView android:id="@+id/nt2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/nb2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" android:text="Henüz not yok." android:visibility="gone" android:layout_marginTop="12dp"/>
+</LinearLayout>

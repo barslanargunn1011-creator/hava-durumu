@@ -1,0 +1,26 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/card" android:padding="16dp" android:orientation="vertical">
+    <LinearLayout android:id="@+id/header" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/htitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="18sp" android:textColor="#1C1B1A" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:text="Yapılacaklar"/>
+            <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <TextView android:id="@+id/add" android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/plus" android:gravity="center" android:text="+" android:textColor="#FFFFFF" android:textSize="22sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/t0" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+        <ImageView android:id="@+id/tc0" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/check_off" android:contentDescription="İşaretle" />
+        <TextView android:id="@+id/tx0" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A"  android:maxLines="1" android:ellipsize="end" android:layout_marginStart="12dp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/t1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+        <ImageView android:id="@+id/tc1" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/check_off" android:contentDescription="İşaretle" />
+        <TextView android:id="@+id/tx1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A"  android:maxLines="1" android:ellipsize="end" android:layout_marginStart="12dp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/t2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+        <ImageView android:id="@+id/tc2" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/check_off" android:contentDescription="İşaretle" />
+        <TextView android:id="@+id/tx2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A"  android:maxLines="1" android:ellipsize="end" android:layout_marginStart="12dp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/t3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+        <ImageView android:id="@+id/tc3" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/check_off" android:contentDescription="İşaretle" />
+        <TextView android:id="@+id/tx3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#1C1B1A"  android:maxLines="1" android:ellipsize="end" android:layout_marginStart="12dp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#8C8A85"  android:maxLines="1" android:ellipsize="end" android:text="Görev yok, + ile ekle." android:visibility="gone" android:layout_marginTop="12dp"/>
+</LinearLayout>

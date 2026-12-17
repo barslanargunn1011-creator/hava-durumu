@@ -32,5 +32,21 @@
                 <category android:name="android.intent.category.APP_GALLERY" />
             </intent-filter>
         </activity>
+        <receiver android:name=".SquarePhotoWidget" android:label="Fotoğraf" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_square" />
+        </receiver>
+        <receiver android:name=".WidePhotoWidget" android:label="Fotoğraf (geniş)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_wide" />
+        </receiver>
+        <receiver android:name=".FavoriteWidget" android:label="Favoriler" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_favorite" />
+        </receiver>
+        <receiver android:name=".MemoryWidget" android:label="Geçmişte bugün" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_memory" />
+        </receiver>
     </application>
 </manifest>

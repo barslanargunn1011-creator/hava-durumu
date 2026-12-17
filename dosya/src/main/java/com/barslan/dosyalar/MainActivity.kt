@@ -119,6 +119,7 @@ private fun Explorer(resumes: Int) {
     var renaming by remember { mutableStateOf<File?>(null) }
     var deleting by remember { mutableStateOf<File?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var cleaning by remember { mutableStateOf(false) }
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
@@ -139,6 +140,11 @@ private fun Explorer(resumes: Int) {
                 )
             }) { Text("İzin ver") }
         }
+        return
+    }
+
+    if (cleaning) {
+        Cleaner(root) { cleaning = false; reload++ }
         return
     }
 
@@ -284,6 +290,19 @@ private fun Explorer(resumes: Int) {
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
                             trackColor = CARD
                         )
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+                            .clip(RoundedCornerShape(22.dp)).background(CARD).clickable { cleaning = true }
+                            .padding(horizontal = 18.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("🧹", fontSize = 26.sp)
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text("Temizle", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text("Türe göre seç, toplu sil, yer aç", color = MUTED, fontSize = 13.sp)
+                        }
+                        Text("›", color = MUTED, fontSize = 26.sp)
                     }
                 }
             }
