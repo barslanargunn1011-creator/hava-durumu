@@ -128,8 +128,10 @@ class AlertWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     override suspend fun doWork(): Result {
         val place = savedPlace(applicationContext)
         return runCatching {
-            notifyReport(applicationContext, place, fetchReport(place))
+            val report = fetchReport(place)
+            notifyReport(applicationContext, place, report)
             updateWidgets(applicationContext, place, loadWeather(place))
+            showAlerts(applicationContext, place, report)
         }.fold({ Result.success() }, { Result.retry() })
     }
 }

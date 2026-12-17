@@ -186,6 +186,7 @@ fun App() {
             .onSuccess {
                 alerts = it.alerts
                 notifyReport(context, place, it)
+                showAlerts(context, place, it)
             }
             .onFailure { if (it is CancellationException) throw it }
     }

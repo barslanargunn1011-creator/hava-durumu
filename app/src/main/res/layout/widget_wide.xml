@@ -9,6 +9,8 @@
             android:textColor="#FFFFFF" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:textSize="17sp" android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/range" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="#FFFFFF" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:textSize="15sp" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/alert" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FFD54F" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
     </LinearLayout>
     <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="#FFFFFF" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:textSize="42sp" android:maxLines="1" android:ellipsize="end" />

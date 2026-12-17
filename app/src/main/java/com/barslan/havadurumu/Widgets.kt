@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -19,8 +20,10 @@ abstract class BaseWidget : AppWidgetProvider() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val weather = withTimeoutOrNull(8000) { runCatching { loadWeather(place) }.getOrNull() }
+                val weather = withTimeoutOrNull(4000) { runCatching { loadWeather(place) }.getOrNull() }
                 if (weather != null) updateWidgets(context, place, weather)
+                withTimeoutOrNull(4000) { runCatching { fetchReport(place) }.getOrNull() }
+                    ?.let { showAlerts(context, place, it) }
             } finally {
                 pending.finish()
             }
@@ -61,7 +64,46 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
             val today = w.days.first()
             views.setTextViewText(R.id.range, "Y: ${deg(today.max)}  D: ${deg(today.min)}")
         }
+        setAlertLine(context, views, place, layout == R.layout.widget_wide)
         views.setOnClickPendingIntent(R.id.root, open)
         manager.updateAppWidget(ids, views)
     }
+}
+
+/** Uyarıları saklar ve widget'lardaki uyarı satırını yeniler. */
+fun showAlerts(context: Context, place: Place, report: Report) {
+    context.getSharedPreferences("widget", Context.MODE_PRIVATE).edit()
+        .putString("place", place.name)
+        .putString("alerts", report.alerts.joinToString("\n") { it.title.removeSuffix(" uyarısı") })
+        .putLong("time", System.currentTimeMillis())
+        .apply()
+    val manager = AppWidgetManager.getInstance(context)
+    val widgets = listOf(
+        SmallWidget::class.java to R.layout.widget_small,
+        WideWidget::class.java to R.layout.widget_wide
+    )
+    for ((type, layout) in widgets) {
+        val ids = manager.getAppWidgetIds(ComponentName(context, type))
+        if (ids.isEmpty()) continue
+        val views = RemoteViews(context.packageName, layout)
+        setAlertLine(context, views, place, layout == R.layout.widget_wide)
+        manager.partiallyUpdateAppWidget(ids, views)
+    }
+}
+
+private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wide: Boolean) {
+    val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
+    // Başka yere ait ya da 3 saatten eski uyarı gösterilmez
+    val valid = prefs.getString("place", null) == place.name &&
+        System.currentTimeMillis() - prefs.getLong("time", 0) < 3 * 60 * 60 * 1000
+    val alerts = if (valid) {
+        prefs.getString("alerts", "").orEmpty().split("\n").filter { it.isNotBlank() }
+    } else {
+        emptyList()
+    }
+    val shown = if (wide) 2 else 1
+    var text = alerts.take(shown).joinToString(" · ")
+    if (alerts.size > shown) text += " +${alerts.size - shown}"
+    views.setTextViewText(R.id.alert, text)
+    views.setViewVisibility(R.id.alert, if (alerts.isEmpty()) View.GONE else View.VISIBLE)
 }
