@@ -50,6 +50,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -190,11 +194,24 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
     }
 }
 
+/** "Bugün", "Dün", bu yılsa "15 Aralık", eskiyse "15 Aralık 2025". */
+private fun dayTitle(millis: Long): String {
+    val zone = ZoneId.systemDefault()
+    val day = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    return when {
+        day == today -> "Bugün"
+        day == today.minusDays(1) -> "Dün"
+        else -> day.format(
+            DateTimeFormatter.ofPattern(if (day.year == today.year) "d MMMM" else "d MMMM yyyy", turkish)
+        )
+    }
+}
+
 @Composable
 private fun Grid(list: List<Media>, onOpen: (Int) -> Unit) {
     val groups = remember(list) {
-        val format = SimpleDateFormat("d MMMM yyyy", turkish)
-        list.withIndex().groupBy { format.format(Date(it.value.date)) }
+        list.withIndex().groupBy { dayTitle(it.value.date) }
     }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(92.dp),
