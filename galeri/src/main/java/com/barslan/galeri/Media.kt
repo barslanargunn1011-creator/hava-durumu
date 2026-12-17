@@ -1,27 +1,35 @@
 package com.barslan.galeri
 
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Bundle
 import android.provider.MediaStore
 import android.util.LruCache
 import android.util.Size
 
 data class Media(
     val id: Long, val uri: Uri, val video: Boolean, val date: Long,
-    val albumId: Long, val album: String, val name: String, val size: Long
+    val albumId: Long, val album: String, val name: String, val size: Long,
+    val favorite: Boolean, val trashed: Boolean
 )
 
 fun loadMedia(context: Context): List<Media> {
     val columns = arrayOf(
         "_id", "media_type", "date_added", "datetaken",
-        "bucket_id", "bucket_display_name", "_display_name", "_size"
+        "bucket_id", "bucket_display_name", "_display_name", "_size",
+        "is_favorite", "is_trashed"
     )
     val list = mutableListOf<Media>()
+    val args = Bundle().apply {
+        putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "media_type IN (1,3)")
+        putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
+    }
     context.contentResolver.query(
-        MediaStore.Files.getContentUri("external"), columns, "media_type IN (1,3)", null, null
+        MediaStore.Files.getContentUri("external"), columns, args, null
     )?.use { c ->
         while (c.moveToNext()) {
             val id = c.getLong(0)
@@ -33,7 +41,8 @@ fun loadMedia(context: Context): List<Media> {
                 Media(
                     id, ContentUris.withAppendedId(base, id), video,
                     if (taken > 0) taken else c.getLong(2) * 1000,
-                    c.getLong(4), c.getString(5) ?: "Diğer", c.getString(6) ?: "", c.getLong(7)
+                    c.getLong(4), c.getString(5) ?: "Diğer", c.getString(6) ?: "", c.getLong(7),
+                    c.getInt(8) == 1, c.getInt(9) == 1
                 )
             )
         }

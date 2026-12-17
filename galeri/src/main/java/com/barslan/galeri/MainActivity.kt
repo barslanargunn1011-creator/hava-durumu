@@ -1,6 +1,7 @@
 package com.barslan.galeri
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -117,7 +118,14 @@ private fun Gallery(resumes: Int) {
         return
     }
 
-    val shown = if (album == null) media else media.filter { it.albumId == album }
+    val live = media.filter { !it.trashed }
+    val shown = when {
+        album != null -> live.filter { it.albumId == album }
+        tab == 2 -> live.filter { it.favorite }
+        tab == 3 -> media.filter { it.trashed }
+        else -> live
+    }
+    if (open != null && shown.isEmpty()) open = null
     val index = open
     if (index != null && shown.isNotEmpty()) {
         BackHandler { open = null }
@@ -134,14 +142,21 @@ private fun Gallery(resumes: Int) {
             }
         } else {
             TabRow(selectedTabIndex = tab, containerColor = Color.Black) {
-                listOf("Fotoğraflar", "Albümler").forEachIndexed { i, title ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title, fontSize = 16.sp) })
+                listOf("Fotoğraf", "Albüm", "Favori", "Çöp").forEachIndexed { i, title ->
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title, fontSize = 15.sp, maxLines = 1) })
                 }
             }
         }
         when {
-            media.isEmpty() -> Text("Henüz fotoğraf yok.", Modifier.padding(24.dp))
-            album == null && tab == 1 -> Albums(media) { album = it }
+            album == null && tab == 1 -> Albums(live) { album = it }
+            shown.isEmpty() -> Text(
+                when (tab) {
+                    2 -> "Henüz favorin yok."
+                    3 -> "Çöp kutusu boş."
+                    else -> "Henüz fotoğraf yok."
+                },
+                Modifier.padding(24.dp)
+            )
             else -> Grid(shown) { open = it }
         }
     }
@@ -211,46 +226,52 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     var info by remember { mutableStateOf(false) }
     val item = list[pager.currentPage.coerceIn(0, list.lastIndex)]
 
-    // Silme onayını Android kendisi sorar
-    val delete = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+    // Onayları Android kendisi sorar
+    val confirm = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
         if (it.resultCode == android.app.Activity.RESULT_OK) onDeleted()
     }
+    fun run(request: PendingIntent) =
+        confirm.launch(IntentSenderRequest.Builder(request.intentSender).build())
+    val resolver = context.contentResolver
 
     Column(Modifier.fillMaxSize()) {
         HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
             val m = list[page]
-            if (m.video) {
-                Box(
-                    Modifier.fillMaxSize().clickable {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW).setDataAndType(m.uri, "video/*")
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            )
-                        }
-                    },
-                    contentAlignment = Alignment.Center
-                ) {
+            if (!m.video) {
+                Zoomable(m)
+            } else if (pager.settledPage == page && !m.trashed) {
+                key(m.uri) { VideoPlayer(m) }
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Thumb(m)
                     Text("▶", fontSize = 72.sp)
                 }
-            } else {
-                Zoomable(m)
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-            TextButton(onClick = {
-                val send = Intent(Intent.ACTION_SEND)
-                    .setType(if (item.video) "video/*" else "image/*")
-                    .putExtra(Intent.EXTRA_STREAM, item.uri)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                context.startActivity(Intent.createChooser(send, "Paylaş"))
-            }) { Text("Paylaş") }
-            TextButton(onClick = { info = true }) { Text("Bilgi") }
-            TextButton(onClick = {
-                val request = MediaStore.createDeleteRequest(context.contentResolver, listOf(item.uri))
-                delete.launch(IntentSenderRequest.Builder(request.intentSender).build())
-            }) { Text("Sil", color = Color(0xFFFF6B6B)) }
+            if (item.trashed) {
+                TextButton(onClick = { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), false)) }) {
+                    Text("Geri yükle")
+                }
+                TextButton(onClick = { run(MediaStore.createDeleteRequest(resolver, listOf(item.uri))) }) {
+                    Text("Kalıcı sil", color = Color(0xFFFF6B6B))
+                }
+            } else {
+                TextButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType(if (item.video) "video/*" else "image/*")
+                        .putExtra(Intent.EXTRA_STREAM, item.uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    context.startActivity(Intent.createChooser(send, "Paylaş"))
+                }) { Text("Paylaş") }
+                TextButton(onClick = {
+                    run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
+                }) { Text(if (item.favorite) "♥ Favori" else "♡ Favori") }
+                TextButton(onClick = { info = true }) { Text("Bilgi") }
+                TextButton(onClick = { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }) {
+                    Text("Çöpe at", color = Color(0xFFFF6B6B))
+                }
+            }
         }
     }
 
