@@ -70,6 +70,35 @@ private fun App() {
 
     fun load() {
         val t = team ?: return
+        loading = true
+        error = false
+        scope.launch {
+            val fresh = runCatching { refreshLive(t, matches(t)) }.getOrNull()
+            if (fresh != null && fresh.isNotEmpty()) {
+                list = fresh
+                saveMatches(context, fresh)
+                context.getSharedPreferences("app", android.content.Context.MODE_PRIVATE).edit().putLong("full", System.currentTimeMillis()).apply()
+                drawWidgets(context)
+            } else if (fresh == null) error = true
+            loading = false
+            refreshNow(context)
+        }
+    }
+
+    LaunchedEffect(team) { if (team != null) load() }
+
+    if (picking) {
+        Picker(onBack = if (team != null) ({ picking = false }) else null) { t ->
+            saveTeam(context, t)
+            saveMatches(context, emptyList())
+            forceFull(context)
+            list = emptyList()
+            team = t
+            picking = false
+        }
+        return
+    }
+    val t = team ?: return
     val now = System.currentTimeMillis()
     var tab by remember { mutableIntStateOf(0) }
     val upcoming = list.filter { it.state != "post" && (it.state == "in" || it.time > now - 3 * 3600_000) }
