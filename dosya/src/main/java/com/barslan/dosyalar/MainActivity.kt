@@ -629,7 +629,7 @@ private fun FileRow(
                     add("Yeniden adlandır" to onRename)
                     add("☑  Seç" to onToggle)
                     add("☑  Tümünü seç" to onSelectAll)
-                    add(if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç" to onSelectType)
+                    add((if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç") to onSelectType)
                     add("Sil" to onDelete)
                 }
                 actions.forEach { (title, action) ->
