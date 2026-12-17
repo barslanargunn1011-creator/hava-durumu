@@ -110,7 +110,10 @@ fun notifyReport(context: Context, place: Place, report: Report) {
         .setAutoCancel(channel == "alerts")
         .build()
 
-    manager.notify("status", 0, build("status", place.name, report.summary))
+    // Uyarılar anlık durum bildiriminde de en başta görünsün
+    val warning = report.alerts.joinToString(" · ") { it.title.removeSuffix(" uyarısı") }
+    val status = if (warning.isEmpty()) report.summary else "$warning\n${report.summary}"
+    manager.notify("status", 0, build("status", place.name, status))
 
     // Aynı uyarı aynı yer için 6 saatte bir tekrarlanır
     val prefs = context.getSharedPreferences("alerts", Context.MODE_PRIVATE)
