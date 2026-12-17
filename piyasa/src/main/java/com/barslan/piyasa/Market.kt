@@ -89,9 +89,9 @@ suspend fun fetchAll(): Pair<Map<String, Quote>, String> = withContext(Dispatche
 }
 
 fun money(v: Double, usd: Boolean) = if (usd) "$" + String.format(Locale("tr", "TR"), "%,.2f", v)
-else String.format(Locale("tr", "TR"), if (v >= 100) "%,.2f" else "%,.4f", v) + " ₺"
+else String.format(Locale("tr", "TR"), if (v >= 1000) "%,.0f" else if (v >= 100) "%,.2f" else "%,.3f", v) + " ₺"
 
-fun changeText(v: Double) = (if (v > 0) "▲ " else if (v < 0) "▼ " else "• ") + String.format(Locale("tr", "TR"), "%%%.2f", kotlin.math.abs(v))
+fun changeText(v: Double) = (if (v > 0) "▲" else if (v < 0) "▼" else "•") + String.format(Locale("tr", "TR"), "%%%.2f", kotlin.math.abs(v))
 
 fun changeColor(v: Double) = when { v > 0 -> 0xFF34D07F.toInt(); v < 0 -> 0xFFFF6B6B.toInt(); else -> 0xFFB0B0B8.toInt() }
 

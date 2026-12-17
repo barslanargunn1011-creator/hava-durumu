@@ -34,6 +34,7 @@ open class MatchWidget : AppWidgetProvider() {
 
 class MatchSmallWidget : MatchWidget()
 class MatchSquareWidget : MatchWidget()
+class MatchTallWidget : MatchWidget()
 
 private val turkish = Locale("tr", "TR")
 private val netRule = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -106,6 +107,8 @@ fun resultLetter(m: Match): String {
     return when { a > b -> "G"; a < b -> "M"; else -> "B" }
 }
 
+private fun now() = System.currentTimeMillis()
+
 suspend fun drawWidgetsAsync(context: Context) = drawWidgetsInternal(context)
 
 fun drawWidgets(context: Context) {
@@ -121,7 +124,7 @@ private suspend fun drawWidgetsInternal(context: Context) {
     val teamLogo = team?.let { logo(context, it.logo) }
     val leagueLogo = main?.let { logo(context, it.leagueLogo) }
     val oppLogo = main?.let { logo(context, it.opponentLogo) }
-    for ((type, layout) in listOf(MatchSmallWidget::class.java to R.layout.widget_match_small, MatchSquareWidget::class.java to R.layout.widget_match_square)) {
+    for ((type, layout) in listOf(MatchSmallWidget::class.java to R.layout.widget_match_small, MatchSquareWidget::class.java to R.layout.widget_match_square, MatchTallWidget::class.java to R.layout.widget_match_tall)) {
         val ids = manager.getAppWidgetIds(ComponentName(context, type))
         if (ids.isEmpty()) continue
         val v = RemoteViews(context.packageName, layout)
@@ -132,7 +135,7 @@ private suspend fun drawWidgetsInternal(context: Context) {
             v.setViewVisibility(R.id.side, View.GONE)
             v.setViewVisibility(R.id.live, View.GONE)
             teamLogo?.let { v.setImageViewBitmap(R.id.oppLogo, it) }
-            if (layout == R.layout.widget_match_square) v.setViewVisibility(R.id.extra, View.GONE)
+            if (layout != R.layout.widget_match_small) v.setViewVisibility(R.id.extra, View.GONE)
             manager.updateAppWidget(ids, v)
             continue
         }
@@ -160,7 +163,7 @@ private suspend fun drawWidgetsInternal(context: Context) {
                 v.setTextColor(R.id.time, 0xFFD6D6DC.toInt())
             }
         }
-        if (layout == R.layout.widget_match_square) {
+        if (layout != R.layout.widget_match_small) {
             teamLogo?.let { v.setImageViewBitmap(R.id.teamLogo, it) }
             v.setTextViewText(R.id.league, main.leagueName)
             // Alt satır: ana maç sıradakiyse son sonuç, değilse sıradaki maç
@@ -169,6 +172,15 @@ private suspend fun drawWidgetsInternal(context: Context) {
             else list.firstOrNull { it.state == "pre" && it.time > now && it.id != main.id }?.let { "Sonraki: ${it.opponent} · ${whenText(it)}" }
             v.setViewVisibility(R.id.extra, if (extra == null) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.extra, extra.orEmpty())
+        }
+        if (layout == R.layout.widget_match_tall) {
+            // Sonraki 4 maç: ev/deplasman, rakip, tarih
+            val rest = list.filter { it.state == "pre" && it.time > now() && it.id != main.id }.take(4)
+            listOf(R.id.l0, R.id.l1, R.id.l2, R.id.l3).forEachIndexed { i, id ->
+                val m = rest.getOrNull(i)
+                v.setViewVisibility(id, if (m == null) View.GONE else View.VISIBLE)
+                if (m != null) v.setTextViewText(id, (if (m.home) "🏠 " else "✈️ ") + m.opponent + "  ·  " + whenText(m))
+            }
         }
         manager.updateAppWidget(ids, v)
     }
