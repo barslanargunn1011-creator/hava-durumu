@@ -101,3 +101,15 @@ fun shareFile(context: Context, f: File) {
         context.startActivity(Intent.createChooser(send, "Paylaş"))
     }.onFailure { Toast.makeText(context, "Paylaşılamadı.", Toast.LENGTH_SHORT).show() }
 }
+
+fun shareFiles(context: Context, files: List<File>) {
+    if (files.isEmpty()) return
+    if (files.size == 1) return shareFile(context, files[0])
+    runCatching {
+        val uris = ArrayList(files.map { uriFor(context, it) })
+        val send = Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*")
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, "Paylaş"))
+    }.onFailure { Toast.makeText(context, "Paylaşılamadı.", Toast.LENGTH_SHORT).show() }
+}

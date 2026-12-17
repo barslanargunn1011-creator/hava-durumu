@@ -17,6 +17,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -127,6 +128,8 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     var deleting by remember { mutableStateOf<File?>(null) }
     var creating by remember { mutableStateOf(false) }
     var cleaning by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(setOf<String>()) }
+    var deletingMany by remember { mutableStateOf(false) }
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
@@ -194,7 +197,10 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     }
 
     val atHome = tab == 1 && dir == root && kind == null && !searching
-    BackHandler(enabled = !atHome) {
+    val selecting = picked.isNotEmpty()
+    LaunchedEffect(dir, kind, tab, searching) { picked = emptySet() }
+    BackHandler(enabled = selecting) { picked = emptySet() }
+    BackHandler(enabled = !atHome && !selecting) {
         when {
             searching -> { searching = false; query = "" }
             kind != null -> kind = null
@@ -239,7 +245,19 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             }
         }
 
-        if (!searching) {
+        if (selecting) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${picked.size} öge seçildi", Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                val all = items.isNotEmpty() && picked.size == items.size
+                Text(
+                    if (all) "Seçimi kaldır" else "Tümünü seç",
+                    Modifier.clip(RoundedCornerShape(20.dp)).background(CARD)
+                        .clickable { picked = if (all) emptySet() else items.map { it.file.path }.toSet() }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    color = Color.White, fontSize = 14.sp
+                )
+            }
+        } else if (!searching) {
             val title = when {
                 kind != null -> kind!!.title
                 tab == 0 -> "Son kullanılanlar"
@@ -348,6 +366,11 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         entry,
                         showFolder = grouped || kind != null || searching,
                         root = root,
+                        checked = if (selecting) entry.file.path in picked else null,
+                        onToggle = {
+                            val p = entry.file.path
+                            picked = if (p in picked) picked - p else picked + p
+                        },
                         onOpen = {
                             if (entry.dir) {
                                 searching = false; query = ""; kind = null; tab = 1; go(entry.file)
@@ -386,8 +409,17 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             }
         }
 
-        // Alt menü
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        // Alt menü (seçim varken işlem çubuğu)
+        if (selecting) {
+            val chosen = items.filter { it.file.path in picked }
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = Color.White, fontSize = 16.sp) }
+                TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
+                    Text("↗  Paylaş", color = if (chosen.none { it.dir }) Color.White else MUTED, fontSize = 16.sp)
+                }
+                TextButton(onClick = { deletingMany = true }) { Text("🗑  Sil", color = Color(0xFFFF6B6B), fontSize = 16.sp) }
+            }
+        } else Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             NavItem("Son kullanılanlar", tab == 0, Modifier.weight(1f), {
                 ClockIcon(it, 26.dp, BG)
             }) { tab = 0; kind = null; searching = false; query = "" }
@@ -413,6 +445,37 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             if (target.exists() || !f.renameTo(target)) toast("Adlandırılamadı.")
             reload++
         }
+    }
+
+    if (deletingMany) {
+        val chosen = items.filter { it.file.path in picked }
+        val size = chosen.sumOf { it.size }
+        AlertDialog(
+            onDismissRequest = { deletingMany = false },
+            title = { Text("${chosen.size} öge kalıcı olarak silinsin mi?") },
+            text = {
+                Text(
+                    (if (chosen.any { it.dir }) "Seçilen klasörlerin içindekiler de silinecek. " else "") +
+                        (if (size > 0) "${Formatter.formatShortFileSize(context, size)} yer açılacak. " else "") +
+                        "Geri getirilemez."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    deletingMany = false
+                    busy = true
+                    val list = chosen.map { it.file }
+                    scope.launch {
+                        val failed = withContext(Dispatchers.IO) { list.count { !it.deleteRecursively() } }
+                        busy = false
+                        picked = emptySet()
+                        if (failed > 0) toast("$failed öge silinemedi.")
+                        reload++
+                    }
+                }) { Text("Sil", color = Color(0xFFFF6B6B)) }
+            },
+            dismissButton = { TextButton(onClick = { deletingMany = false }) { Text("Vazgeç") } }
+        )
     }
 
     deleting?.let { f ->
@@ -485,7 +548,7 @@ private fun FileIcon(item: Item, size: Dp) {
 
 @Composable
 private fun FileRow(
-    item: Item, showFolder: Boolean, root: File,
+    item: Item, showFolder: Boolean, root: File, checked: Boolean?, onToggle: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit
 ) {
@@ -493,7 +556,8 @@ private fun FileRow(
     var menu by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth()
-            .combinedClickable(onClick = onOpen, onLongClick = { menu = true })
+            .background(if (checked == true) Color(0xFF1F2A44) else Color.Transparent)
+            .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = onToggle)
             .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -515,7 +579,14 @@ private fun FileRow(
                 )
             }
         }
-        Box {
+        if (checked != null) {
+            Box(
+                Modifier.padding(end = 12.dp).size(26.dp).clip(RoundedCornerShape(13.dp))
+                    .background(if (checked) Color(0xFF3D7BFF) else Color.Transparent)
+                    .border(2.dp, if (checked) Color(0xFF3D7BFF) else MUTED, RoundedCornerShape(13.dp)),
+                contentAlignment = Alignment.Center
+            ) { if (checked) Text("✓", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        } else Box {
             if (item.dir) {
                 TextButton(onClick = onOpen) { Text("›", fontSize = 28.sp, color = MUTED) }
             } else {
@@ -527,6 +598,7 @@ private fun FileRow(
                     add("Kopyala" to onCopy)
                     add("Taşı" to onMove)
                     add("Yeniden adlandır" to onRename)
+                    add("Seç" to onToggle)
                     add("Sil" to onDelete)
                 }
                 actions.forEach { (title, action) ->
