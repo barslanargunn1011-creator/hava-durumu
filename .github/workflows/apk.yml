@@ -30,6 +30,8 @@ jobs:
           cp galeri/build/outputs/apk/debug/galeri-debug.apk galeri.apk
           cp dosya/build/outputs/apk/debug/dosya-debug.apk dosyalar.apk
           cp notlar/build/outputs/apk/debug/notlar-debug.apk notlar.apk
-      - run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+          cp mac/build/outputs/apk/debug/mac-debug.apk maclar.apk
+          cp piyasa/build/outputs/apk/debug/piyasa-debug.apk altin-doviz.apk
+      - run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk maclar.apk altin-doviz.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
