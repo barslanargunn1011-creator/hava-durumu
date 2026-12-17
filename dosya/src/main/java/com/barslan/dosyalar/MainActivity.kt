@@ -248,6 +248,28 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         if (selecting) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${picked.size} öge seçildi", Modifier.weight(1f), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                var more by remember { mutableStateOf(false) }
+                Box {
+                    Text(
+                        "Daha fazla seç ▾",
+                        Modifier.padding(end = 8.dp).clip(RoundedCornerShape(20.dp)).background(CARD)
+                            .clickable { more = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        color = Color.White, fontSize = 14.sp
+                    )
+                    DropdownMenu(more, { more = false }) {
+                        if (items.any { it.dir }) DropdownMenuItem(text = { Text("Tüm klasörler") }, onClick = {
+                            more = false; picked = picked + items.filter { it.dir }.map { it.file.path }
+                        })
+                        items.filter { !it.dir }.map { kindOf(it.file) }.distinct().forEach { k ->
+                            DropdownMenuItem(text = { Text("Tüm ${k.title.lowercase()}") }, onClick = {
+                                more = false; picked = picked + items.filter { !it.dir && kindOf(it.file) == k }.map { it.file.path }
+                            })
+                        }
+                        DropdownMenuItem(text = { Text("Seçimi tersine çevir") }, onClick = {
+                            more = false; picked = items.map { it.file.path }.toSet() - picked
+                        })
+                    }
+                }
                 val all = items.isNotEmpty() && picked.size == items.size
                 Text(
                     if (all) "Seçimi kaldır" else "Tümünü seç",
@@ -564,7 +586,7 @@ private fun FileRow(
     Row(
         Modifier.fillMaxWidth()
             .background(if (checked == true) Color(0xFF1F2A44) else Color.Transparent)
-            .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = onToggle)
+            .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = { if (checked != null) onToggle() else menu = true })
             .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
