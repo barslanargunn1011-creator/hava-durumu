@@ -2,30 +2,41 @@ package com.barslan.dosyalar
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.media.ThumbnailUtils
+import android.util.LruCache
+import android.util.Size
 import android.webkit.MimeTypeMap
 import android.widget.Toast
+import androidx.compose.ui.graphics.Color
 import androidx.core.content.FileProvider
 import java.io.File
 
-val CATEGORIES = linkedMapOf(
-    "🖼️ Resimler" to setOf("jpg", "jpeg", "png", "gif", "webp", "heic"),
-    "🎬 Videolar" to setOf("mp4", "mkv", "mov", "avi", "3gp", "webm"),
-    "🎵 Müzik" to setOf("mp3", "m4a", "wav", "ogg", "flac", "aac", "opus"),
-    "📄 Belgeler" to setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt"),
-    "📦 APK" to setOf("apk"),
-    "🗜️ Arşivler" to setOf("zip", "rar", "7z", "tar", "gz")
-)
-
-fun fileIcon(f: File): String {
-    if (f.isDirectory) return "📁"
-    val ext = f.extension.lowercase()
-    return CATEGORIES.entries.firstOrNull { ext in it.value }?.key?.substringBefore(' ') ?: "📃"
+enum class Kind(val title: String, val color: Color, val exts: Set<String>) {
+    DOC("Belgeler", Color(0xFFFFA726), setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "odt", "csv")),
+    IMAGE("Resimler", Color(0xFFEF5361), setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "bmp")),
+    VIDEO("Videolar", Color(0xFF7B6CF6), setOf("mp4", "mkv", "mov", "avi", "3gp", "webm")),
+    MUSIC("Müzik", Color(0xFF22C38E), setOf("mp3", "m4a", "wav", "ogg", "flac", "aac", "opus", "amr")),
+    APK("Uygulamalar", Color(0xFF42A5F5), setOf("apk")),
+    ARCHIVE("Arşivler", Color(0xFF8D7B6E), setOf("zip", "rar", "7z", "tar", "gz")),
+    OTHER("Diğer", Color(0xFF8E99A8), emptySet())
 }
 
+fun kindOf(f: File) = Kind.entries.firstOrNull { f.extension.lowercase() in it.exts } ?: Kind.OTHER
+
+private fun visible(f: File) = f.name != "Android" && !f.name.startsWith(".")
+
 fun findByType(root: File, types: Set<String>): List<File> = root.walkTopDown()
-    .onEnter { it.name != "Android" && !it.name.startsWith(".") }
+    .onEnter { it == root || visible(it) }
     .filter { it.isFile && it.extension.lowercase() in types }
     .sortedByDescending { it.lastModified() }
+    .toList()
+
+fun recent(root: File): List<File> = root.walkTopDown()
+    .onEnter { it == root || visible(it) }
+    .filter { it.isFile && !it.name.startsWith(".") }
+    .sortedByDescending { it.lastModified() }
+    .take(150)
     .toList()
 
 fun search(root: File, query: String): List<File> = root.walkTopDown()
@@ -56,6 +67,15 @@ fun paste(source: File, dir: File, move: Boolean): Boolean = runCatching {
     if (!source.copyRecursively(target, overwrite = false)) return false
     if (move) source.deleteRecursively() else true
 }.getOrDefault(false)
+
+private val thumbs = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).toInt()) {
+    override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+}
+
+fun thumbnail(f: File, kind: Kind): Bitmap? = thumbs.get(f.path) ?: runCatching {
+    if (kind == Kind.VIDEO) ThumbnailUtils.createVideoThumbnail(f, Size(160, 160), null)
+    else ThumbnailUtils.createImageThumbnail(f, Size(160, 160), null)
+}.getOrNull()?.also { thumbs.put(f.path, it) }
 
 private fun uriFor(context: Context, f: File) =
     FileProvider.getUriForFile(context, "com.barslan.dosyalar.files", f)

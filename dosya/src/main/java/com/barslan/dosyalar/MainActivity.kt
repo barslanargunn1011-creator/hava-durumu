@@ -1,6 +1,9 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.barslan.dosyalar
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -12,27 +15,46 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private val BG = Color(0xFF0D0D10)
+private val CARD = Color(0xFF1D1D22)
+private val MUTED = Color(0xFF9C9CA6)
+private val ACCENT = Color(0xFF8FA8FF)
+private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
     private var resumes by mutableIntStateOf(0)
@@ -41,10 +63,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(Modifier.fillMaxSize()) {
-                    Box(Modifier.safeDrawingPadding()) { Explorer(resumes) }
-                }
+            MaterialTheme(colorScheme = darkColorScheme(primary = ACCENT, surface = CARD)) {
+                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { Explorer(resumes) }
             }
         }
     }
@@ -55,18 +75,46 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private data class Item(val file: File, val dir: Boolean, val modified: Long, val count: Int, val size: Long)
+
+private fun describe(files: List<File>) = files.map {
+    val dir = it.isDirectory
+    Item(
+        it, dir, it.lastModified(),
+        if (dir) it.list()?.count { n -> !n.startsWith(".") } ?: 0 else 0,
+        if (dir) 0 else it.length()
+    )
+}
+
+private fun dayTitle(millis: Long): String {
+    val zone = ZoneId.systemDefault()
+    val day = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    return when {
+        day == today -> "Bugün"
+        day == today.minusDays(1) -> "Dün"
+        else -> day.format(
+            DateTimeFormatter.ofPattern(if (day.year == today.year) "d MMMM" else "d MMMM yyyy", turkish)
+        )
+    }
+}
+
 @Composable
 private fun Explorer(resumes: Int) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val root = remember { Environment.getExternalStorageDirectory() }
     var allowed by remember { mutableStateOf(Environment.isExternalStorageManager()) }
-    var folder by remember { mutableStateOf<File?>(null) }
-    var category by remember { mutableStateOf<String?>(null) }
-    var files by remember { mutableStateOf<List<File>>(emptyList()) }
+    var tab by remember { mutableIntStateOf(1) }
+    var dir by remember { mutableStateOf(root) }
+    var kind by remember { mutableStateOf<Kind?>(null) }
+    var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var items by remember { mutableStateOf<List<Item>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
     var reload by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
     var clipboard by remember { mutableStateOf<Pair<File, Boolean>?>(null) }
     var renaming by remember { mutableStateOf<File?>(null) }
     var deleting by remember { mutableStateOf<File?>(null) }
@@ -78,7 +126,9 @@ private fun Explorer(resumes: Int) {
 
     if (!allowed) {
         Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-            Text("Dosyalarını yönetebilmem için \"Tüm dosyalara erişim\" izni gerekiyor.")
+            FolderIcon(96.dp)
+            Spacer(Modifier.height(16.dp))
+            Text("Dosyalarını yönetebilmem için \"Tüm dosyalara erişim\" izni gerekiyor.", color = Color.White)
             Spacer(Modifier.height(16.dp))
             Button(onClick = {
                 context.startActivity(
@@ -92,114 +142,229 @@ private fun Explorer(resumes: Int) {
         return
     }
 
-    LaunchedEffect(folder, category, query, reload, resumes) {
-        if (query.isNotEmpty()) delay(300)
-        val dir = folder
-        val type = category
-        files = withContext(Dispatchers.IO) {
-            when {
-                query.isNotBlank() -> search(dir ?: root, query.trim())
-                type != null -> findByType(root, CATEGORIES.getValue(type))
-                dir != null -> dir.listFiles().orEmpty()
-                    .filter { !it.name.startsWith(".") }
-                    .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
-                else -> emptyList()
-            }
+    LaunchedEffect(tab, dir, kind, query, searching, reload, resumes) {
+        loading = true
+        if (searching && query.isNotBlank()) delay(300)
+        val k = kind
+        val d = dir
+        items = withContext(Dispatchers.IO) {
+            describe(
+                when {
+                    searching && query.isNotBlank() -> search(root, query.trim())
+                    searching -> emptyList()
+                    k != null -> findByType(root, k.exts)
+                    tab == 0 -> recent(root)
+                    else -> d.listFiles().orEmpty()
+                        .filter { !it.name.startsWith(".") }
+                        .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
+                }
+            )
         }
+        loading = false
     }
 
-    fun go(dir: File?, type: String? = null) {
-        files = emptyList()
-        query = ""
-        folder = dir
-        category = type
+    fun go(target: File) {
+        items = emptyList()
+        dir = target
     }
 
-    val home = folder == null && category == null
-    BackHandler(enabled = !home || query.isNotEmpty()) {
+    val atHome = tab == 1 && dir == root && kind == null && !searching
+    BackHandler(enabled = !atHome) {
         when {
-            query.isNotEmpty() -> query = ""
-            category != null -> go(null)
-            folder == root -> go(null)
-            else -> go(folder?.parentFile)
+            searching -> { searching = false; query = "" }
+            kind != null -> kind = null
+            tab == 0 -> tab = 1
+            else -> go(dir.parentFile ?: root)
         }
     }
 
     Column(Modifier.fillMaxSize()) {
-        Text(
-            category ?: folder?.let { if (it == root) "Dahili depolama" else it.name } ?: "Dosyalar",
-            Modifier.padding(16.dp), fontSize = 24.sp, fontWeight = FontWeight.Bold
-        )
-        OutlinedTextField(
-            value = query, onValueChange = { query = it }, label = { Text("Ara") },
-            singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-        )
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+        // Üst çubuk
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (searching) {
+                TextButton(onClick = { searching = false; query = "" }) { Text("‹", fontSize = 28.sp, color = Color.White) }
+                TextField(
+                    value = query, onValueChange = { query = it },
+                    placeholder = { Text("Dosya ara") }, singleLine = true,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = CARD, unfocusedContainerColor = CARD
+                    )
+                )
+            } else {
+                if (!atHome) {
+                    TextButton(onClick = {
+                        when {
+                            kind != null -> kind = null
+                            tab == 0 -> tab = 1
+                            else -> go(dir.parentFile ?: root)
+                        }
+                    }) { Text("‹", fontSize = 28.sp, color = Color.White) }
+                }
+                Spacer(Modifier.weight(1f))
+                IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
+                if (tab == 1 && kind == null) {
+                    IconBox({ creating = true }) { Text("+", fontSize = 28.sp, color = Color.White) }
+                }
+            }
+        }
 
-        if (home && query.isBlank()) {
-            val stat = remember(resumes, reload) { StatFs(root.path) }
-            val total = stat.totalBytes
-            val used = total - stat.availableBytes
-            LazyColumn(Modifier.weight(1f)) {
+        if (!searching) {
+            val title = when {
+                kind != null -> kind!!.title
+                tab == 0 -> "Son kullanılanlar"
+                dir == root -> "Depolama"
+                else -> dir.name
+            }
+            Text(
+                title, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 4.dp),
+                fontSize = if (atHome) 38.sp else 30.sp, fontWeight = FontWeight.Bold,
+                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            if (tab == 1 && kind == null && dir != root) {
+                val path = dir.path.removePrefix(root.path).trim('/').split('/')
+                Text(
+                    "Dahili depolama › " + path.joinToString(" › "),
+                    Modifier.padding(horizontal = 24.dp), fontSize = 13.sp, color = MUTED,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        if (busy || loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
+
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) {
+            if (atHome) {
                 item {
-                    Column(Modifier.fillMaxWidth().clickable { go(root) }.padding(16.dp)) {
-                        Text("📱 Dahili depolama", fontSize = 18.sp)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                        Text("Tür", color = MUTED, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                        Text(
+                            if (more) "Daha az ▴" else "Daha fazla ▾", color = ACCENT, fontSize = 15.sp,
+                            modifier = Modifier.clickable { more = !more }
+                        )
+                    }
+                    val kinds = Kind.entries.filter { it != Kind.OTHER }.take(if (more) 6 else 4)
+                    kinds.chunked(2).forEach { pair ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            pair.forEach { k ->
+                                Row(
+                                    Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(CARD)
+                                        .clickable { items = emptyList(); kind = k }
+                                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    KindIcon(k, 38.dp)
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(k.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    val stat = remember(resumes, reload) { StatFs(root.path) }
+                    val total = stat.totalBytes
+                    val used = total - stat.availableBytes
+                    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Dahili depolama", color = ACCENT, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                            Text(
+                                "${Formatter.formatShortFileSize(context, used)} / ${Formatter.formatShortFileSize(context, total)}",
+                                color = MUTED, fontSize = 13.sp
+                            )
+                        }
                         LinearProgressIndicator(
                             progress = { used.toFloat() / total },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
+                            trackColor = CARD
                         )
-                        Text(
-                            "${Formatter.formatFileSize(context, used)} / " +
-                                "${Formatter.formatFileSize(context, total)} dolu"
-                        )
-                    }
-                    HorizontalDivider()
-                    Entry("📥 İndirilenler") {
-                        go(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS))
                     }
                 }
-                items(CATEGORIES.keys.toList()) { name -> Entry(name) { go(null, name) } }
             }
-        } else {
-            LazyColumn(Modifier.weight(1f)) {
-                if (files.isEmpty()) item { Text("Burada bir şey yok.", Modifier.padding(16.dp)) }
-                items(files, key = { it.path }) { f ->
+            if (!loading && items.isEmpty()) item {
+                Text(
+                    if (searching && query.isBlank()) "Aramak için bir ad yaz." else "Burada bir şey yok.",
+                    Modifier.padding(24.dp), color = MUTED
+                )
+            }
+            val grouped = tab == 0 && kind == null && !searching
+            var lastDay = ""
+            items.forEach { entry ->
+                if (grouped) {
+                    val day = dayTitle(entry.modified)
+                    if (day != lastDay) {
+                        lastDay = day
+                        item(key = "day-$day") {
+                            Text(day, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), color = ACCENT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                item(key = entry.file.path) {
                     FileRow(
-                        f,
-                        onOpen = { if (f.isDirectory) go(f) else openFile(context, f) },
-                        onShare = { shareFile(context, f) },
-                        onCopy = { clipboard = f to false },
-                        onMove = { clipboard = f to true },
-                        onRename = { renaming = f },
-                        onDelete = { deleting = f }
+                        entry,
+                        showFolder = grouped || kind != null || searching,
+                        root = root,
+                        onOpen = {
+                            if (entry.dir) {
+                                searching = false; query = ""; kind = null; tab = 1; go(entry.file)
+                            } else openFile(context, entry.file)
+                        },
+                        onShare = { shareFile(context, entry.file) },
+                        onCopy = { clipboard = entry.file to false; toast("Hedef klasöre gidip Yapıştır'a bas.") },
+                        onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
+                        onRename = { renaming = entry.file },
+                        onDelete = { deleting = entry.file }
                     )
                 }
             }
         }
 
-        val dir = folder
-        if (dir != null && query.isBlank()) {
-            Row(Modifier.fillMaxWidth().padding(8.dp), Arrangement.SpaceEvenly) {
-                TextButton(onClick = { creating = true }) { Text("+ Yeni klasör") }
-                clipboard?.let { (source, move) ->
-                    Button(enabled = !busy, onClick = {
-                        busy = true
-                        scope.launch {
-                            val ok = withContext(Dispatchers.IO) { paste(source, dir, move) }
-                            busy = false
-                            if (ok) clipboard = null else toast("İşlem yapılamadı.")
-                            reload++
-                        }
-                    }) { Text(if (move) "Buraya taşı" else "Yapıştır") }
-                    TextButton(onClick = { clipboard = null }) { Text("Vazgeç") }
-                }
+        // Kopyalama / taşıma çubuğu
+        val board = clipboard
+        if (board != null && tab == 1 && kind == null && !searching) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(20.dp)).background(CARD).padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(board.first.name, Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { clipboard = null }) { Text("Vazgeç", color = MUTED) }
+                Button(enabled = !busy, onClick = {
+                    busy = true
+                    val target = dir
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) { paste(board.first, target, board.second) }
+                        busy = false
+                        if (ok) clipboard = null else toast("İşlem yapılamadı.")
+                        reload++
+                    }
+                }) { Text(if (board.second) "Buraya taşı" else "Yapıştır") }
+            }
+        }
+
+        // Alt menü
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            NavItem("Son kullanılanlar", tab == 0, Modifier.weight(1f), {
+                ClockIcon(it, 26.dp, BG)
+            }) { tab = 0; kind = null; searching = false; query = "" }
+            NavItem("Depolama", tab == 1, Modifier.weight(1f), {
+                PhoneIcon(it, 26.dp, BG)
+            }) {
+                if (tab == 1 && kind == null) go(root)
+                tab = 1; kind = null; searching = false; query = ""
             }
         }
     }
 
     if (creating) NameDialog("Yeni klasör", "", { creating = false }) { name ->
         creating = false
-        if (folder?.let { File(it, name).mkdir() } != true) toast("Klasör oluşturulamadı.")
+        if (!File(dir, name).mkdir()) toast("Klasör oluşturulamadı.")
         reload++
     }
 
@@ -227,7 +392,7 @@ private fun Explorer(resumes: Int) {
                         if (!ok) toast("Silinemedi.")
                         reload++
                     }
-                }) { Text("Sil") }
+                }) { Text("Sil", color = Color(0xFFFF6B6B)) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Vazgeç") } }
         )
@@ -235,33 +400,92 @@ private fun Explorer(resumes: Int) {
 }
 
 @Composable
-private fun Entry(title: String, onClick: () -> Unit) {
-    Text(title, Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), fontSize = 18.sp)
+private fun IconBox(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { content() }
+}
+
+@Composable
+private fun NavItem(
+    title: String, selected: Boolean, modifier: Modifier,
+    icon: @Composable (Color) -> Unit, onClick: () -> Unit
+) {
+    val color = if (selected) Color.White else MUTED
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        icon(color)
+        Text(title, color = color, fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+    }
+}
+
+@Composable
+private fun FileIcon(item: Item, size: Dp) {
+    if (item.dir) {
+        FolderIcon(size)
+        return
+    }
+    val kind = kindOf(item.file)
+    if (kind == Kind.IMAGE || kind == Kind.VIDEO) {
+        val bitmap by produceState<Bitmap?>(null, item.file.path) {
+            value = withContext(Dispatchers.IO) { thumbnail(item.file, kind) }
+        }
+        val b = bitmap
+        if (b != null) {
+            Box(Modifier.size(size).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (kind == Kind.VIDEO) Text("▶", color = Color.White, fontSize = 18.sp)
+            }
+            return
+        }
+    }
+    KindIcon(kind, size)
 }
 
 @Composable
 private fun FileRow(
-    f: File, onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
+    item: Item, showFolder: Boolean, root: File,
+    onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth()
+            .combinedClickable(onClick = onOpen, onLongClick = { menu = true })
+            .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(fileIcon(f), fontSize = 30.sp)
+        FileIcon(item, 52.dp)
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp)
-            val date = SimpleDateFormat("d MMM yyyy", Locale("tr", "TR")).format(Date(f.lastModified()))
-            val size = if (f.isDirectory) "" else " · " + Formatter.formatFileSize(context, f.length())
-            Text(date + size, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Dosya adı: büyük, kalın, en çok iki satır
+            Text(
+                item.file.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+            val date = SimpleDateFormat("dd/MM/yyyy", turkish).format(Date(item.modified))
+            val detail = if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size)
+            Text("$date  |  $detail", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+            if (showFolder) {
+                val parent = item.file.parentFile?.path?.removePrefix(root.path)?.trim('/').orEmpty()
+                Text(
+                    "📁 " + parent.ifEmpty { "Dahili depolama" }, color = MUTED, fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         Box {
-            TextButton(onClick = { menu = true }) { Text("⋮", fontSize = 22.sp) }
+            if (item.dir) {
+                TextButton(onClick = onOpen) { Text("›", fontSize = 28.sp, color = MUTED) }
+            } else {
+                TextButton(onClick = { menu = true }) { Text("⋮", fontSize = 24.sp, color = MUTED) }
+            }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 val actions = buildList {
-                    if (f.isFile) add("Paylaş" to onShare)
+                    if (!item.dir) add("Paylaş" to onShare)
                     add("Kopyala" to onCopy)
                     add("Taşı" to onMove)
                     add("Yeniden adlandır" to onRename)
@@ -284,7 +508,7 @@ private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, on
         text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true) },
         confirmButton = {
             TextButton(
-                enabled = name.isNotBlank() && '/' !in name && name != "." && name != "..",
+                enabled = name.isNotBlank() && '/' !in name && name.trim() != "." && name.trim() != "..",
                 onClick = { onDone(name.trim()) }
             ) { Text("Tamam") }
         },
