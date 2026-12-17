@@ -11,9 +11,12 @@ android {
         applicationId = "com.barslan.havadurumu"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
+    // Derlemeler aynı anahtarla imzalansın ki güncelleme üstüne kurulabilsin
+    val keystore = rootProject.file("signing/debug.keystore")
+    if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

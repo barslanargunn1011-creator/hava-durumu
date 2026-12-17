@@ -26,6 +26,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
@@ -49,16 +52,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun icon(code: Int, day: Boolean) = when (code) {
-    0 -> if (day) "☀️" else "🌙"
-    1 -> if (day) "🌤️" else "🌙"
-    2 -> if (day) "⛅" else "☁️"
-    3 -> "☁️"
-    45, 48 -> "🌫️"
-    in 51..67, in 80..82 -> "🌧️"
-    in 71..77, 85, 86 -> "❄️"
-    in 95..99 -> "⛈️"
-    else -> "☁️"
+@Composable
+private fun WeatherIcon(code: Int, day: Boolean, size: Dp) {
+    Canvas(Modifier.size(size)) {
+        drawIntoCanvas { drawWeatherIcon(it.nativeCanvas, this.size.minDimension, code, day) }
+    }
 }
 
 private fun label(code: Int) = when (code) {
@@ -164,7 +162,10 @@ fun App() {
     LaunchedEffect(place, reload) {
         error = false
         runCatching { loadWeather(place) }
-            .onSuccess { weather = it }
+            .onSuccess {
+                weather = it
+                updateWidgets(context, place, it)
+            }
             .onFailure { if (it is CancellationException) throw it else error = true }
     }
 
@@ -209,7 +210,11 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
                 Text(place.region, fontSize = 13.sp)
                 if (w != null) {
                     Text(deg(w.temp), fontSize = 96.sp, fontWeight = FontWeight.Thin)
-                    Text("${icon(w.code, w.day)} ${label(w.code)}", fontSize = 20.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        WeatherIcon(w.code, w.day, 44.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(label(w.code), fontSize = 20.sp)
+                    }
                     Text("Y: ${deg(w.days[0].max)}  D: ${deg(w.days[0].min)}", fontSize = 18.sp)
                 }
             }
@@ -226,7 +231,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
                     items(w.hours) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(it.time, fontSize = 13.sp)
-                            Text(icon(it.code, it.day), fontSize = 24.sp)
+                            WeatherIcon(it.code, it.day, 40.dp)
                             Text(deg(it.temp), fontSize = 18.sp)
                         }
                     }
@@ -260,7 +265,7 @@ private fun dayName(date: String) = LocalDate.parse(date).dayOfWeek
 private fun DayRow(name: String, d: Day, low: Double, high: Double) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.width(56.dp))
-        Text(icon(d.code, true), Modifier.width(36.dp))
+        Box(Modifier.width(48.dp)) { WeatherIcon(d.code, true, 34.dp) }
         Text(deg(d.min), Modifier.width(36.dp), color = Color.White.copy(alpha = 0.7f))
         Canvas(Modifier.weight(1f).height(5.dp).padding(horizontal = 6.dp)) {
             val range = (high - low).coerceAtLeast(1.0)
