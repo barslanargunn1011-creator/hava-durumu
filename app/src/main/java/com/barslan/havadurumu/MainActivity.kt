@@ -1,0 +1,295 @@
+package com.barslan.havadurumu
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent { MaterialTheme(colorScheme = darkColorScheme()) { App() } }
+    }
+}
+
+private fun icon(code: Int, day: Boolean) = when (code) {
+    0 -> if (day) "☀️" else "🌙"
+    1, 2 -> if (day) "⛅" else "☁️"
+    3 -> "☁️"
+    45, 48 -> "🌫️"
+    in 51..67, in 80..82 -> "🌧️"
+    in 71..77, 85, 86 -> "❄️"
+    in 95..99 -> "⛈️"
+    else -> "☁️"
+}
+
+private fun label(code: Int) = when (code) {
+    0 -> "Açık"
+    1 -> "Çoğunlukla açık"
+    2 -> "Parçalı bulutlu"
+    3 -> "Bulutlu"
+    45, 48 -> "Sisli"
+    in 51..57 -> "Çisenti"
+    in 61..67 -> "Yağmurlu"
+    in 71..77, 85, 86 -> "Karlı"
+    in 80..82 -> "Sağanak"
+    in 95..99 -> "Gök gürültülü"
+    else -> "Bulutlu"
+}
+
+private fun sky(w: Weather?) = Brush.verticalGradient(
+    when {
+        w == null -> listOf(Color(0xFF1E3C72), Color(0xFF2A5298))
+        !w.day -> listOf(Color(0xFF0B1026), Color(0xFF2B3A67))
+        w.code >= 3 -> listOf(Color(0xFF4B5D73), Color(0xFF8296AC))
+        else -> listOf(Color(0xFF2F6FD6), Color(0xFF7FB8F0))
+    }
+)
+
+private fun deg(v: Double) = "${v.roundToInt()}°"
+
+@Composable
+fun App() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("app", Context.MODE_PRIVATE) }
+    var place by remember {
+        mutableStateOf(
+            prefs.getString("name", null)?.let {
+                Place(
+                    it, prefs.getString("region", "") ?: "",
+                    prefs.getFloat("lat", 0f).toDouble(), prefs.getFloat("lon", 0f).toDouble()
+                )
+            } ?: CITIES.first { it.name == "İstanbul" }
+        )
+    }
+    var weather by remember { mutableStateOf<Weather?>(null) }
+    var error by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
+    var picking by remember { mutableStateOf(false) }
+
+    fun select(p: Place) {
+        weather = null
+        place = p
+        picking = false
+        prefs.edit().putString("name", p.name).putString("region", p.region)
+            .putFloat("lat", p.lat.toFloat()).putFloat("lon", p.lon.toFloat()).apply()
+    }
+
+    LaunchedEffect(place, reload) {
+        error = false
+        runCatching { loadWeather(place) }
+            .onSuccess { weather = it }
+            .onFailure { error = true }
+    }
+
+    Box(Modifier.fillMaxSize().background(sky(weather)).safeDrawingPadding()) {
+        CompositionLocalProvider(LocalContentColor provides Color.White) {
+            if (picking) {
+                BackHandler { picking = false }
+                Picker(::select)
+            } else {
+                Forecast(place, weather, error, { picking = true }, { reload++ })
+            }
+        }
+    }
+}
+
+@Composable
+private fun Card(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(Color.White.copy(alpha = 0.14f)).padding(16.dp)
+    ) {
+        Text(title, fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+        Spacer(Modifier.height(8.dp))
+        content()
+    }
+}
+
+@Composable
+private fun Forecast(place: Place, w: Weather?, error: Boolean, onPick: () -> Unit, onReload: () -> Unit) {
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(vertical = 16.dp)
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onPick) { Text("🔍 Konum seç", color = Color.White) }
+                TextButton(onClick = onReload) { Text("↻ Yenile", color = Color.White) }
+            }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(place.name, fontSize = 32.sp)
+                Text(place.region, fontSize = 13.sp)
+                if (w != null) {
+                    Text(deg(w.temp), fontSize = 96.sp, fontWeight = FontWeight.Thin)
+                    Text("${icon(w.code, w.day)} ${label(w.code)}", fontSize = 20.sp)
+                    Text("Y: ${deg(w.days[0].max)}  D: ${deg(w.days[0].min)}", fontSize = 18.sp)
+                }
+            }
+        }
+        if (error) item { Text("Veri alınamadı. İnternetini kontrol edip yenile.") }
+        if (w == null) {
+            if (!error) item { CircularProgressIndicator(color = Color.White) }
+            return@LazyColumn
+        }
+        item {
+            Card("SAATLİK TAHMİN") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    items(w.hours) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(it.time, fontSize = 13.sp)
+                            Text(icon(it.code, it.day), fontSize = 24.sp)
+                            Text(deg(it.temp), fontSize = 18.sp)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            val low = w.days.minOf { it.min }
+            val high = w.days.maxOf { it.max }
+            Card("10 GÜNLÜK TAHMİN") {
+                w.days.forEachIndexed { i, d ->
+                    DayRow(if (i == 0) "Bugün" else dayName(d.date), d, low, high)
+                }
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Pair2("HİSSEDİLEN", deg(w.feels), "NEM", "%${w.humidity}")
+                Pair2("RÜZGAR", "${w.wind.roundToInt()} km/sa", "UV İNDEKSİ", "${w.uv.roundToInt()}")
+                Pair2("BASINÇ", "${w.pressure.roundToInt()} hPa", "YAĞIŞ OLASILIĞI", "%${w.days[0].rain}")
+            }
+        }
+        item { Text("Veri: Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp) }
+    }
+}
+
+private fun dayName(date: String) = LocalDate.parse(date).dayOfWeek
+    .getDisplayName(TextStyle.SHORT, Locale("tr", "TR"))
+
+@Composable
+private fun DayRow(name: String, d: Day, low: Double, high: Double) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(name, Modifier.width(56.dp))
+        Text(icon(d.code, true), Modifier.width(36.dp))
+        Text(deg(d.min), Modifier.width(36.dp), color = Color.White.copy(alpha = 0.7f))
+        Canvas(Modifier.weight(1f).height(5.dp).padding(horizontal = 6.dp)) {
+            val range = (high - low).coerceAtLeast(1.0)
+            val from = ((d.min - low) / range).toFloat() * size.width
+            val to = ((d.max - low) / range).toFloat() * size.width
+            val radius = CornerRadius(size.height / 2)
+            drawRoundRect(Color.Black.copy(alpha = 0.2f), cornerRadius = radius)
+            drawRoundRect(
+                Brush.horizontalGradient(listOf(Color(0xFF6DD5FA), Color(0xFFFFD54F), Color(0xFFFF8A50))),
+                topLeft = Offset(from, 0f),
+                size = Size((to - from).coerceAtLeast(size.height), size.height),
+                cornerRadius = radius
+            )
+        }
+        Text(deg(d.max), Modifier.width(36.dp))
+    }
+}
+
+@Composable
+private fun Pair2(t1: String, v1: String, t2: String, v2: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(t1, Modifier.weight(1f)) { Text(v1, fontSize = 26.sp) }
+        Card(t2, Modifier.weight(1f)) { Text(v2, fontSize = 26.sp) }
+    }
+}
+
+@Composable
+private fun Picker(onSelect: (Place) -> Unit) {
+    val context = LocalContext.current
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf(CITIES) }
+    var message by remember { mutableStateOf("") }
+
+    fun locate() {
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
+        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val last = manager.getProviders(true)
+            .mapNotNull { manager.getLastKnownLocation(it) }
+            .maxByOrNull { it.time }
+        if (last == null) message = "Konum bulunamadı. Konumu açıp tekrar dene."
+        else onSelect(Place("Konumum", "", last.latitude, last.longitude))
+    }
+
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) locate() else message = "Konum izni verilmedi."
+    }
+
+    LaunchedEffect(query) {
+        message = ""
+        if (query.trim().length < 2) {
+            results = CITIES
+        } else {
+            delay(400)
+            runCatching { searchPlaces(query.trim()) }
+                .onSuccess {
+                    results = it
+                    if (it.isEmpty()) message = "Sonuç yok."
+                }
+                .onFailure { message = "Arama yapılamadı." }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text("İl, ilçe veya köy ara") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        TextButton(onClick = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }) {
+            Text("📍 Konumumu kullan", color = Color.White)
+        }
+        if (message.isNotEmpty()) Text(message)
+        LazyColumn {
+            items(results) {
+                Column(Modifier.fillMaxWidth().clickable { onSelect(it) }.padding(vertical = 12.dp)) {
+                    Text(it.name, fontSize = 18.sp)
+                    Text(it.region, fontSize = 12.sp)
+                }
+            }
+        }
+    }
+}

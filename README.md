@@ -1,1 +1,6 @@
-# hava-durumu
+# Hava Durumu
+
+Türkiye için ücretsiz, reklamsız Android hava durumu uygulaması.
+Veri: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+
+APK: Releases bölümünden indir.
