@@ -171,9 +171,9 @@ class MarketWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 }
 
 fun refreshNow(context: Context) {
-    val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+    val netRule = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
     val wm = WorkManager.getInstance(context)
-    wm.enqueueUniqueWork("now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<MarketWorker>().setConstraints(network).build())
+    wm.enqueueUniqueWork("now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<MarketWorker>().setConstraints(netRule).build())
     wm.enqueueUniquePeriodicWork("periodic", ExistingPeriodicWorkPolicy.KEEP,
-        PeriodicWorkRequestBuilder<MarketWorker>(15, TimeUnit.MINUTES).setConstraints(network).build())
+        PeriodicWorkRequestBuilder<MarketWorker>(15, TimeUnit.MINUTES).setConstraints(netRule).build())
 }

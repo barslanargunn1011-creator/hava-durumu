@@ -36,7 +36,7 @@ class MatchSmallWidget : MatchWidget()
 class MatchSquareWidget : MatchWidget()
 
 private val turkish = Locale("tr", "TR")
-private val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+private val netRule = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
 /** Maç verisini çekip widget'ları güncelleyen iş. Maç sürüyorsa 2 dakikada bir tekrar çalışır. */
 class MatchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -57,7 +57,7 @@ class MatchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         val busy = list.any { it.state == "in" || (it.state == "pre" && it.time in now..(now + 20 * 60_000)) }
         if (busy) WorkManager.getInstance(applicationContext).enqueueUniqueWork(
             "live", ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<MatchWorker>().setInitialDelay(2, TimeUnit.MINUTES).setConstraints(network).build()
+            OneTimeWorkRequestBuilder<MatchWorker>().setInitialDelay(2, TimeUnit.MINUTES).setConstraints(netRule).build()
         )
         return Result.success()
     }
@@ -65,10 +65,10 @@ class MatchWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
 
 fun refreshNow(context: Context) {
     val wm = WorkManager.getInstance(context)
-    wm.enqueueUniqueWork("now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<MatchWorker>().setConstraints(network).build())
+    wm.enqueueUniqueWork("now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<MatchWorker>().setConstraints(netRule).build())
     wm.enqueueUniquePeriodicWork(
         "periodic", ExistingPeriodicWorkPolicy.KEEP,
-        PeriodicWorkRequestBuilder<MatchWorker>(15, TimeUnit.MINUTES).setConstraints(network).build()
+        PeriodicWorkRequestBuilder<MatchWorker>(15, TimeUnit.MINUTES).setConstraints(netRule).build()
     )
 }
 
