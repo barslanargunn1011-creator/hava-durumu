@@ -36,15 +36,19 @@ class WideWidget : BaseWidget()
 class SquareWidget : BaseWidget()
 class HourlyWidget : BaseWidget()
 class DailyWidget : BaseWidget()
+class DetailsWidget : BaseWidget()
+class MinimalWidget : BaseWidget()
 
 private val WIDGETS = listOf(
     SmallWidget::class.java to R.layout.widget_small,
     WideWidget::class.java to R.layout.widget_wide,
     SquareWidget::class.java to R.layout.widget_square,
     HourlyWidget::class.java to R.layout.widget_hourly,
-    DailyWidget::class.java to R.layout.widget_daily
+    DailyWidget::class.java to R.layout.widget_daily,
+    DetailsWidget::class.java to R.layout.widget_details,
+    MinimalWidget::class.java to R.layout.widget_minimal
 )
-private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily)
+private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily, R.layout.widget_details)
 
 fun savedPlace(context: Context): Place {
     val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
@@ -81,6 +85,13 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
                 else -> R.drawable.sky_day
             }
             views.setInt(R.id.root, "setBackgroundResource", sky)
+        }
+        if (layout == R.layout.widget_minimal) views.setTextViewText(R.id.cond, label(w.code))
+        if (layout == R.layout.widget_details) {
+            views.setTextViewText(R.id.x0, deg(w.feels))
+            views.setTextViewText(R.id.x1, "%${w.humidity}")
+            views.setTextViewText(R.id.x2, "${w.wind.roundToInt()} km/sa")
+            views.setTextViewText(R.id.x3, "${w.uv.roundToInt()}")
         }
         if (layout == R.layout.widget_hourly) {
             val ids = hourIds

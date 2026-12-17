@@ -34,5 +34,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/daily_widget" />
         </receiver>
+        <receiver android:name=".DetailsWidget" android:label="Hava (ayrıntılı)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/details_widget" />
+        </receiver>
+        <receiver android:name=".MinimalWidget" android:label="Hava (sade, arka plansız)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/minimal_widget" />
+        </receiver>
     </application>
 </manifest>
