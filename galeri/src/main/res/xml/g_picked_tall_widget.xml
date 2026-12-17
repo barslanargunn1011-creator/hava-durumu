@@ -2,4 +2,4 @@
     android:minWidth="110dp" android:minHeight="180dp" android:targetCellWidth="2" android:targetCellHeight="3"
     android:updatePeriodMillis="3600000" android:resizeMode="horizontal|vertical"
     android:initialLayout="@layout/widget_flipper" android:previewLayout="@layout/widget_flipper" android:widgetCategory="home_screen"
-    android:configure="com.barslan.galeri.PickActivity" android:widgetFeatures="reconfigurable" />
+    android:configure="com.barslan.galeri.WidgetSetup" android:widgetFeatures="reconfigurable" />

@@ -1,0 +1,5 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/polaroid_bg">
+    <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Fotoğraf" />
+    <TextView android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:gravity="center" android:paddingBottom="10dp" android:textColor="#3A3631" android:textSize="15sp" android:textStyle="italic" android:fontFamily="serif" android:maxLines="1" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="14dp" android:visibility="gone" android:textColor="#3A3631" android:textSize="14sp" android:textStyle="bold" />
+</FrameLayout>
