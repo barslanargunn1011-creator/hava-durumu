@@ -371,6 +371,12 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                             val p = entry.file.path
                             picked = if (p in picked) picked - p else picked + p
                         },
+                        onSelectAll = { picked = items.map { it.file.path }.toSet() },
+                        onSelectType = {
+                            // Aynı türdeki (ör. tüm APK'lar) ya da klasördeyse tüm klasörler
+                            val k = if (entry.dir) null else kindOf(entry.file)
+                            picked = picked + items.filter { if (k == null) it.dir else !it.dir && kindOf(it.file) == k }.map { it.file.path }
+                        },
                         onOpen = {
                             if (entry.dir) {
                                 searching = false; query = ""; kind = null; tab = 1; go(entry.file)
@@ -549,6 +555,7 @@ private fun FileIcon(item: Item, size: Dp) {
 @Composable
 private fun FileRow(
     item: Item, showFolder: Boolean, root: File, checked: Boolean?, onToggle: () -> Unit,
+    onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit
 ) {
@@ -598,7 +605,9 @@ private fun FileRow(
                     add("Kopyala" to onCopy)
                     add("Taşı" to onMove)
                     add("Yeniden adlandır" to onRename)
-                    add("Seç" to onToggle)
+                    add("☑  Seç" to onToggle)
+                    add("☑  Tümünü seç" to onSelectAll)
+                    add(if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç" to onSelectType)
                     add("Sil" to onDelete)
                 }
                 actions.forEach { (title, action) ->
