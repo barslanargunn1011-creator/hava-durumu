@@ -20,7 +20,7 @@ class NotesWidget : AppWidgetProvider() {
 class QuickWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refreshWidgets(c)
 }
-class TodoWidget : AppWidgetProvider() {
+open class TodoWidget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refreshWidgets(c)
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -33,6 +33,18 @@ class TodoWidget : AppWidgetProvider() {
     companion object { const val TOGGLE = "com.barslan.notlar.TOGGLE" }
 }
 
+class NoteTallWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refreshWidgets(c)
+}
+class NotesMidWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refreshWidgets(c)
+}
+class NotesTallWidget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = refreshWidgets(c)
+}
+class TodoMidWidget : TodoWidget()
+class TodoTallWidget : TodoWidget()
+
 private fun open(context: Context, what: String): PendingIntent = PendingIntent.getActivity(
     context, what.hashCode(),
     Intent(context, MainActivity::class.java).putExtra("open", what)
@@ -41,8 +53,9 @@ private fun open(context: Context, what: String): PendingIntent = PendingIntent.
     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 )
 
-private fun ids(context: Context, type: Class<*>) =
-    AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, type))
+private fun ids(context: Context, vararg types: Class<*>) = types.flatMap {
+    AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, it)).toList()
+}.toIntArray()
 
 private val noteRows = listOf(
     intArrayOf(R.id.n0, R.id.nt0, R.id.nb0), intArrayOf(R.id.n1, R.id.nt1, R.id.nb1), intArrayOf(R.id.n2, R.id.nt2, R.id.nb2)
@@ -59,7 +72,7 @@ fun refreshWidgets(context: Context) {
     fun titleOf(n: Note) = n.title.ifBlank { n.body.lineSequence().firstOrNull().orEmpty() }
     fun bodyOf(n: Note) = if (n.title.isBlank()) n.body.lineSequence().drop(1).joinToString(" ") else n.body
 
-    ids(context, NoteWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+    ids(context, NoteWidget::class.java, NoteTallWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val v = RemoteViews(context.packageName, R.layout.widget_note)
         val n = notes.firstOrNull()
         v.setTextViewText(R.id.title, n?.let(::titleOf) ?: "Not yok")
@@ -68,7 +81,7 @@ fun refreshWidgets(context: Context) {
         v.setOnClickPendingIntent(R.id.root, open(context, n?.let { "note:${it.id}" } ?: "new_note"))
         manager.updateAppWidget(list, v)
     }
-    ids(context, NotesWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+    ids(context, NotesWidget::class.java, NotesMidWidget::class.java, NotesTallWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val v = RemoteViews(context.packageName, R.layout.widget_notes)
         v.setTextViewText(R.id.count, "${notes.size} not")
         noteRows.forEachIndexed { i, (row, t, b) ->
@@ -91,7 +104,7 @@ fun refreshWidgets(context: Context) {
         v.setOnClickPendingIntent(R.id.todo, open(context, "new_todo"))
         manager.updateAppWidget(list, v)
     }
-    ids(context, TodoWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+    ids(context, TodoWidget::class.java, TodoMidWidget::class.java, TodoTallWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val todos = Store.todos(context).sortedBy { it.done }
         val v = RemoteViews(context.packageName, R.layout.widget_todo)
         v.setTextViewText(R.id.count, "${todos.count { !it.done }} kaldı")

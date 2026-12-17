@@ -48,5 +48,28 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_memory" />
         </receiver>
+        <activity android:name=".PickActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <receiver android:name=".TallPhotoWidget" android:label="Fotoğraf (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_tall" />
+        </receiver>
+        <receiver android:name=".LandscapePhotoWidget" android:label="Fotoğraf (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/photo_landscape" />
+        </receiver>
+        <receiver android:name=".PickedSquareWidget" android:label="Seçtiğim fotoğraflar (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/picked_square" />
+        </receiver>
+        <receiver android:name=".PickedTallWidget" android:label="Seçtiğim fotoğraflar (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/picked_tall" />
+        </receiver>
+        <receiver android:name=".PickedLandscapeWidget" android:label="Seçtiğim fotoğraflar (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/picked_landscape" />
+        </receiver>
     </application>
 </manifest>

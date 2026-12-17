@@ -38,6 +38,9 @@ class HourlyWidget : BaseWidget()
 class DailyWidget : BaseWidget()
 class DetailsWidget : BaseWidget()
 class MinimalWidget : BaseWidget()
+class TallWidget : BaseWidget()
+class MidWidget : BaseWidget()
+class MidDailyWidget : BaseWidget()
 
 private val WIDGETS = listOf(
     SmallWidget::class.java to R.layout.widget_small,
@@ -46,9 +49,12 @@ private val WIDGETS = listOf(
     HourlyWidget::class.java to R.layout.widget_hourly,
     DailyWidget::class.java to R.layout.widget_daily,
     DetailsWidget::class.java to R.layout.widget_details,
-    MinimalWidget::class.java to R.layout.widget_minimal
+    MinimalWidget::class.java to R.layout.widget_minimal,
+    TallWidget::class.java to R.layout.widget_tall,
+    MidWidget::class.java to R.layout.widget_hourly,
+    MidDailyWidget::class.java to R.layout.widget_daily
 )
-private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily, R.layout.widget_details)
+private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily, R.layout.widget_details, R.layout.widget_tall)
 
 fun savedPlace(context: Context): Place {
     val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
@@ -93,7 +99,7 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
             views.setTextViewText(R.id.x2, "${w.wind.roundToInt()} km/sa")
             views.setTextViewText(R.id.x3, "${w.uv.roundToInt()}")
         }
-        if (layout == R.layout.widget_hourly) {
+        if (layout == R.layout.widget_hourly || layout == R.layout.widget_tall) {
             val ids = hourIds
             w.hours.take(5).forEachIndexed { i, h ->
                 views.setTextViewText(ids[i][0], if (i == 0) "Şimdi" else h.time)

@@ -24,5 +24,27 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/quick_widget" />
         </receiver>
+        <receiver android:name=".NoteTallWidget" android:label="Not (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/note_tall" />
+        </receiver>
+        <receiver android:name=".NotesMidWidget" android:label="Not listesi (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/notes_mid" />
+        </receiver>
+        <receiver android:name=".NotesTallWidget" android:label="Not listesi (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/notes_tall" />
+        </receiver>
+        <receiver android:name=".TodoMidWidget" android:label="Yapılacaklar (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.barslan.notlar.TOGGLE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/todo_mid" />
+        </receiver>
+        <receiver android:name=".TodoTallWidget" android:label="Yapılacaklar (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.barslan.notlar.TOGGLE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/todo_tall" />
+        </receiver>
     </application>
 </manifest>

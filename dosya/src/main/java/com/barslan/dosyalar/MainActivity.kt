@@ -58,15 +58,22 @@ private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
     private var resumes by mutableIntStateOf(0)
+    private var request by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        request = intent?.getStringExtra("open")
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = ACCENT, surface = CARD)) {
-                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { Explorer(resumes) }
+                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { Explorer(resumes, request) { request = null } }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        request = intent.getStringExtra("open")
     }
 
     override fun onResume() {
@@ -100,7 +107,7 @@ private fun dayTitle(millis: Long): String {
 }
 
 @Composable
-private fun Explorer(resumes: Int) {
+private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val root = remember { Environment.getExternalStorageDirectory() }
@@ -141,6 +148,18 @@ private fun Explorer(resumes: Int) {
             }) { Text("İzin ver") }
         }
         return
+    }
+
+    LaunchedEffect(request) {
+        when (request) {
+            "clean" -> cleaning = true
+            "downloads" -> {
+                cleaning = false; tab = 1; kind = null; searching = false
+                dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            }
+            "home" -> { cleaning = false; tab = 1; kind = null; dir = root }
+        }
+        if (request != null) onHandled()
     }
 
     if (cleaning) {

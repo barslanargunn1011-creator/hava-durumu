@@ -33,15 +33,20 @@ abstract class PhotoWidget(private val kind: String) : AppWidgetProvider() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                ids.forEach { runCatching { manager.updateAppWidget(it, build(context, kind)) } }
+                ids.forEach { runCatching { manager.updateAppWidget(it, build(context, kind, manager.getAppWidgetOptions(it))) } }
             } finally {
                 pending.finish()
             }
         }
     }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) =
+        onUpdate(context, manager, intArrayOf(id))
 }
 
 class SquarePhotoWidget : PhotoWidget("square")
+class TallPhotoWidget : PhotoWidget("tall")
+class LandscapePhotoWidget : PhotoWidget("landscape")
 class WidePhotoWidget : PhotoWidget("wide")
 class FavoriteWidget : PhotoWidget("favorite")
 class MemoryWidget : PhotoWidget("memory")
@@ -56,6 +61,8 @@ private fun canRead(context: Context): Boolean {
 }
 
 /** Fotoğrafı widget oranında ortadan kırpar ve köşelerini yuvarlar. */
+fun roundedCrop(source: Bitmap, width: Int, height: Int, radius: Float): Bitmap = rounded(source, width, height, radius)
+
 private fun rounded(source: Bitmap, width: Int, height: Int, radius: Float): Bitmap {
     val out = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val scale = maxOf(width.toFloat() / source.width, height.toFloat() / source.height)
@@ -70,7 +77,7 @@ private fun rounded(source: Bitmap, width: Int, height: Int, radius: Float): Bit
     return out
 }
 
-private fun build(context: Context, kind: String): RemoteViews {
+private fun build(context: Context, kind: String, options: android.os.Bundle?): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.widget_photo)
     val launch = PendingIntent.getActivity(context, kind.hashCode(), Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
     views.setOnClickPendingIntent(R.id.root, launch)
@@ -99,10 +106,8 @@ private fun build(context: Context, kind: String): RemoteViews {
         views.setTextViewText(R.id.subtitle, "")
         return views
     }
-    val wide = kind == "wide" || kind == "memory"
-    val w = if (wide) 900 else 520
-    val h = if (wide) 440 else 520
-    context.contentResolver.loadThumbnail(pick.uri, Size(w, w), null).let {
+    val (w, h) = widgetPixels(options, kind, 900)
+    context.contentResolver.loadThumbnail(pick.uri, Size(maxOf(w, h), maxOf(w, h)), null).let {
         views.setImageViewBitmap(R.id.photo, rounded(it, w, h, 26f * context.resources.displayMetrics.density))
     }
     val d = day(pick)
@@ -129,10 +134,25 @@ fun refreshPhotoWidgets(context: Context) {
     val manager = AppWidgetManager.getInstance(context)
     listOf(
         SquarePhotoWidget::class.java to "square", WidePhotoWidget::class.java to "wide",
+        TallPhotoWidget::class.java to "tall", LandscapePhotoWidget::class.java to "landscape",
         FavoriteWidget::class.java to "favorite", MemoryWidget::class.java to "memory"
     ).forEach { (type, kind) ->
         manager.getAppWidgetIds(ComponentName(context, type)).forEach {
-            runCatching { manager.updateAppWidget(it, build(context, kind)) }
+            runCatching { manager.updateAppWidget(it, build(context, kind, manager.getAppWidgetOptions(it))) }
         }
     }
+}
+
+/** Widget'ın ekrandaki oranına göre fotoğraf boyutu; en uzun kenar [longest] pikseli geçmez. */
+fun widgetPixels(options: android.os.Bundle?, kind: String, longest: Int): Pair<Int, Int> {
+    val wDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+    val hDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+    val ratio = if (wDp > 0 && hDp > 0) wDp.toFloat() / hDp else when (kind) {
+        "wide", "memory" -> 2f
+        "tall" -> 0.66f
+        "landscape" -> 1.5f
+        else -> 1f
+    }
+    return if (ratio >= 1f) longest to (longest / ratio).toInt().coerceAtLeast(1)
+    else (longest * ratio).toInt().coerceAtLeast(1) to longest
 }

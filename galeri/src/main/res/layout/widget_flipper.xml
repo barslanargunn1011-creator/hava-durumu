@@ -1,0 +1,7 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/photo_bg">
+    <ViewFlipper android:id="@+id/flipper" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:autoStart="true" android:flipInterval="6000"
+        android:inAnimation="@android:anim/fade_in" android:outAnimation="@android:anim/fade_out" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="16dp"
+        android:text="Fotoğraf seçmek için dokun\n(en fazla 10)" android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold" />
+</FrameLayout>
