@@ -1,6 +1,7 @@
 package com.barslan.galeri
 
 import android.content.ContentResolver
+import android.content.ContentValues
 import android.content.ContentUris
 import android.content.Context
 import android.graphics.Bitmap
@@ -77,4 +78,30 @@ fun externalMedia(context: Context, uri: Uri, type: String?): Media {
     val video = mime.startsWith("video") ||
         name.substringAfterLast('.').lowercase() in setOf("mp4", "mkv", "mov", "3gp", "webm", "avi")
     return Media(-1, uri, video, 0, 0, "", name, 0, false, false)
+}
+
+/** Seçilenleri DCIM/ ya da Pictures/ altındaki bir albüm klasörüne kopyalar. */
+fun copyToFolder(context: Context, items: List<Media>, folder: String): Int {
+    val resolver = context.contentResolver
+    var done = 0
+    for (m in items) {
+        val mime = resolver.getType(m.uri) ?: if (m.video) "video/mp4" else "image/jpeg"
+        val base = if (m.video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, m.name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/")
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val target = runCatching { resolver.insert(base, values) }.getOrNull() ?: continue
+        val ok = runCatching {
+            resolver.openInputStream(m.uri)!!.use { input ->
+                resolver.openOutputStream(target)!!.use { input.copyTo(it) }
+            }
+            resolver.update(target, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+        }.isSuccess
+        if (ok) done++ else runCatching { resolver.delete(target, null, null) }
+    }
+    return done
 }
