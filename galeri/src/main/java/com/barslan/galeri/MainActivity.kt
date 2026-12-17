@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -60,10 +61,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val view = intent?.action == Intent.ACTION_VIEW || intent?.action == "com.android.camera.action.REVIEW"
+        val incoming = if (view) intent.data else null
+        val type = intent?.type
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize(), color = Color.Black) {
-                    Box(Modifier.safeDrawingPadding()) { Gallery(resumes) }
+                    Box(Modifier.safeDrawingPadding()) { Gallery(resumes, incoming, type) { finish() } }
                 }
             }
         }
@@ -90,7 +94,7 @@ private fun allowed(context: Context): Boolean {
 private val turkish = Locale("tr", "TR")
 
 @Composable
-private fun Gallery(resumes: Int) {
+private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> Unit) {
     val context = LocalContext.current
     var media by remember { mutableStateOf<List<Media>>(emptyList()) }
     var granted by remember { mutableStateOf(allowed(context)) }
@@ -98,6 +102,8 @@ private fun Gallery(resumes: Int) {
     var album by remember { mutableStateOf<Long?>(null) }
     var open by remember { mutableStateOf<Int?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    var loaded by remember { mutableStateOf(false) }
+    var handled by remember { mutableStateOf(incoming == null) }
 
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         granted = allowed(context)
@@ -106,7 +112,29 @@ private fun Gallery(resumes: Int) {
     LaunchedEffect(Unit) { if (!granted) ask.launch(permissions) }
     LaunchedEffect(resumes, reload) {
         granted = allowed(context)
-        if (granted) media = withContext(Dispatchers.IO) { loadMedia(context) }
+        if (granted) {
+            media = withContext(Dispatchers.IO) { loadMedia(context) }
+            loaded = true
+        }
+    }
+
+    // Kamera ya da başka bir uygulama bir dosya açtırdıysa
+    if (incoming != null && !handled) {
+        val id = if (incoming.authority == "media") incoming.lastPathSegment?.toLongOrNull() else null
+        val found = media.firstOrNull { it.id == id && !it.trashed }
+        if (found != null) {
+            album = found.albumId
+            open = media.filter { !it.trashed && it.albumId == found.albumId }.indexOf(found)
+            handled = true
+        } else if (!granted || loaded || id == null) {
+            BackHandler { onExit() }
+            val item = remember { externalMedia(context, incoming, type) }
+            Column(Modifier.fillMaxSize()) {
+                Text(item.name, Modifier.padding(12.dp), maxLines = 1)
+                Box(Modifier.weight(1f)) { if (item.video) VideoPlayer(item) else Zoomable(item) }
+            }
+        }
+        return
     }
 
     if (!granted) {
@@ -128,7 +156,7 @@ private fun Gallery(resumes: Int) {
     if (open != null && shown.isEmpty()) open = null
     val index = open
     if (index != null && shown.isNotEmpty()) {
-        BackHandler { open = null }
+        BackHandler { if (incoming != null) onExit() else open = null }
         Viewer(shown, index.coerceAtMost(shown.lastIndex)) { reload++ }
         return
     }
@@ -200,7 +228,10 @@ private fun Albums(media: List<Media>, onOpen: (Long) -> Unit) {
             Column(Modifier.clickable { onOpen(list.first().albumId) }) {
                 Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp))) { Thumb(list.first()) }
                 Text(list.first().album, fontWeight = FontWeight.Bold, maxLines = 1)
-                Text("${list.size}", fontSize = 12.sp, color = Color.Gray)
+                Text(
+                    "${list.size} · ${list.first().folder}",
+                    fontSize = 12.sp, color = Color.Gray, maxLines = 1
+                )
             }
         }
     }
@@ -235,6 +266,10 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     val resolver = context.contentResolver
 
     Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(item.name, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(item.folder, fontSize = 12.sp, color = Color.Gray, maxLines = 1)
+        }
         HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
             val m = list[page]
             if (!m.video) {
@@ -283,7 +318,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
             text = {
                 Text(
                     "Tarih: ${SimpleDateFormat("d MMMM yyyy HH:mm", turkish).format(Date(item.date))}\n" +
-                        "Albüm: ${item.album}\nBoyut: ${Formatter.formatFileSize(context, item.size)}"
+                        "Klasör: ${item.folder}\nBoyut: ${Formatter.formatFileSize(context, item.size)}"
                 )
             }
         )

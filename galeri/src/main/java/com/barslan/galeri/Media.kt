@@ -14,14 +14,14 @@ import android.util.Size
 data class Media(
     val id: Long, val uri: Uri, val video: Boolean, val date: Long,
     val albumId: Long, val album: String, val name: String, val size: Long,
-    val favorite: Boolean, val trashed: Boolean
+    val favorite: Boolean, val trashed: Boolean, val folder: String = ""
 )
 
 fun loadMedia(context: Context): List<Media> {
     val columns = arrayOf(
         "_id", "media_type", "date_added", "datetaken",
         "bucket_id", "bucket_display_name", "_display_name", "_size",
-        "is_favorite", "is_trashed"
+        "is_favorite", "is_trashed", "relative_path"
     )
     val list = mutableListOf<Media>()
     val args = Bundle().apply {
@@ -42,7 +42,7 @@ fun loadMedia(context: Context): List<Media> {
                     id, ContentUris.withAppendedId(base, id), video,
                     if (taken > 0) taken else c.getLong(2) * 1000,
                     c.getLong(4), c.getString(5) ?: "Diğer", c.getString(6) ?: "", c.getLong(7),
-                    c.getInt(8) == 1, c.getInt(9) == 1
+                    c.getInt(8) == 1, c.getInt(9) == 1, c.getString(10)?.trimEnd('/') ?: ""
                 )
             )
         }
@@ -65,3 +65,16 @@ fun fullImage(context: Context, uri: Uri): Bitmap? = runCatching {
         decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
     }
 }.getOrNull()
+
+/** Başka bir uygulamadan açılan, listede bulunmayan dosya. */
+fun externalMedia(context: Context, uri: Uri, type: String?): Media {
+    val name = runCatching {
+        context.contentResolver.query(uri, arrayOf("_display_name"), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment ?: ""
+    val mime = type ?: context.contentResolver.getType(uri) ?: ""
+    val video = mime.startsWith("video") ||
+        name.substringAfterLast('.').lowercase() in setOf("mp4", "mkv", "mov", "3gp", "webm", "avi")
+    return Media(-1, uri, video, 0, 0, "", name, 0, false, false)
+}
