@@ -15,7 +15,7 @@ data class Weather(
     val hours: List<Hour>, val days: List<Day>
 )
 
-private suspend fun get(url: String): JSONObject = withContext(Dispatchers.IO) {
+suspend fun get(url: String): JSONObject = withContext(Dispatchers.IO) {
     val c = URL(url).openConnection() as HttpURLConnection
     c.connectTimeout = 10000
     c.readTimeout = 10000

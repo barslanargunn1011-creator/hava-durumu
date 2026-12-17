@@ -1,6 +1,9 @@
 package com.barslan.havadurumu
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -48,6 +51,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        scheduleAlerts(applicationContext)
         setContent { MaterialTheme(colorScheme = darkColorScheme()) { App() } }
     }
 }
@@ -59,7 +63,7 @@ private fun WeatherIcon(code: Int, day: Boolean, size: Dp) {
     }
 }
 
-private fun label(code: Int) = when (code) {
+fun label(code: Int) = when (code) {
     0 -> "Açık"
     1 -> "Çoğunlukla açık"
     2 -> "Parçalı bulutlu"
@@ -102,6 +106,7 @@ fun App() {
     var error by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var picking by remember { mutableStateOf(false) }
+    var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
 
     var follow by remember { mutableStateOf(prefs.getBoolean("follow", !prefs.contains("name"))) }
     var notice by remember { mutableStateOf("") }
@@ -122,7 +127,8 @@ fun App() {
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (hasLocationPermission(context)) reload++ else notice = "Konum izni verilmedi."
+        if (follow && !hasLocationPermission(context)) notice = "Konum izni verilmedi."
+        reload++
     }
 
     fun useLocation() {
@@ -133,7 +139,12 @@ fun App() {
     }
 
     LaunchedEffect(Unit) {
-        if (follow && !hasLocationPermission(context)) permission.launch(LOCATION_PERMISSIONS)
+        val missing = mutableListOf<String>()
+        if (follow && !hasLocationPermission(context)) missing.addAll(LOCATION_PERMISSIONS)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) missing.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (missing.isNotEmpty()) permission.launch(missing.toTypedArray())
     }
 
     // Uygulamaya her dönüldüğünde konumu ve havayı tazele
@@ -169,13 +180,23 @@ fun App() {
             .onFailure { if (it is CancellationException) throw it else error = true }
     }
 
+    LaunchedEffect(place, reload) {
+        alerts = emptyList()
+        runCatching { fetchReport(place) }
+            .onSuccess {
+                alerts = it.alerts
+                notifyReport(context, place, it)
+            }
+            .onFailure { if (it is CancellationException) throw it }
+    }
+
     Box(Modifier.fillMaxSize().background(sky(weather)).safeDrawingPadding()) {
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             if (picking) {
                 BackHandler { picking = false }
                 Picker(::select, ::useLocation)
             } else {
-                Forecast(place, weather, error, notice, { picking = true }, { reload++ })
+                Forecast(place, weather, error, notice, alerts, { picking = true }, { reload++ })
             }
         }
     }
@@ -194,7 +215,7 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
 }
 
 @Composable
-private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, onPick: () -> Unit, onReload: () -> Unit) {
+private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -224,6 +245,15 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
         if (w == null) {
             if (!error) item { CircularProgressIndicator(color = Color.White) }
             return@LazyColumn
+        }
+        if (alerts.isNotEmpty()) item {
+            Card("UYARILAR") {
+                alerts.forEach {
+                    Text(it.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(it.text, fontSize = 14.sp)
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
         }
         item {
             Card("SAATLİK TAHMİN") {
