@@ -35,85 +35,25 @@
         <activity android:name=".WidgetSetup" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
-        <receiver android:name=".SquarePhotoWidget" android:label="Fotoğraf (2×2)" android:exported="false">
+        <receiver android:name=".SquarePhotoWidget" android:label="Fotoğraflar (küçük 2×2)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_square_photo_widget" />
         </receiver>
-        <receiver android:name=".TallPhotoWidget" android:label="Fotoğraf (2×3)" android:exported="false">
+        <receiver android:name=".TallPhotoWidget" android:label="Fotoğraflar (dikey 2×3)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_tall_photo_widget" />
         </receiver>
-        <receiver android:name=".LandscapePhotoWidget" android:label="Fotoğraf (3×2)" android:exported="false">
+        <receiver android:name=".LandscapePhotoWidget" android:label="Fotoğraflar (yatay 3×2)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_landscape_photo_widget" />
         </receiver>
-        <receiver android:name=".WidePhotoWidget" android:label="Fotoğraf (4×2)" android:exported="false">
+        <receiver android:name=".WidePhotoWidget" android:label="Fotoğraflar (orta 4×2)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_wide_photo_widget" />
         </receiver>
-        <receiver android:name=".FavoriteWidget" android:label="Favoriler (2×2)" android:exported="false">
+        <receiver android:name=".LargePhotoWidget" android:label="Fotoğraflar (büyük 4×4)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_favorite_widget" />
-        </receiver>
-        <receiver android:name=".MemoryWidget" android:label="Geçmişte bugün (4×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_memory_widget" />
-        </receiver>
-        <receiver android:name=".PickedSquareWidget" android:label="Slayt gösterisi (2×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_picked_square_widget" />
-        </receiver>
-        <receiver android:name=".PickedTallWidget" android:label="Slayt gösterisi (2×3)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_picked_tall_widget" />
-        </receiver>
-        <receiver android:name=".PickedLandscapeWidget" android:label="Slayt gösterisi (3×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_picked_landscape_widget" />
-        </receiver>
-        <receiver android:name=".PickedWideWidget" android:label="Slayt gösterisi (4×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_picked_wide_widget" />
-        </receiver>
-        <receiver android:name=".PolaroidWidget" android:label="Anı kartı (2×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_polaroid_widget" />
-        </receiver>
-        <receiver android:name=".PolaroidTallWidget" android:label="Anı kartı (2×3)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_polaroid_tall_widget" />
-        </receiver>
-        <receiver android:name=".CircleWidget" android:label="Yuvarlak fotoğraf (2×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_circle_widget" />
-        </receiver>
-        <receiver android:name=".CircleSmallWidget" android:label="Yuvarlak fotoğraf (1×1)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_circle_small_widget" />
-        </receiver>
-        <receiver android:name=".CollageWidget" android:label="Kolaj 4 fotoğraf (2×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_collage_widget" />
-        </receiver>
-        <receiver android:name=".CollageLandscapeWidget" android:label="Kolaj 4 fotoğraf (3×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_collage_landscape_widget" />
-        </receiver>
-        <receiver android:name=".CollageWideWidget" android:label="Kolaj 4 fotoğraf (4×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_collage_wide_widget" />
-        </receiver>
-        <receiver android:name=".StripWidget" android:label="Şerit 3 fotoğraf (4×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_strip_widget" />
-        </receiver>
-        <receiver android:name=".ClockPhotoWidget" android:label="Saatli fotoğraf (2×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_clock_photo_widget" />
-        </receiver>
-        <receiver android:name=".ClockPhotoWideWidget" android:label="Saatli fotoğraf (4×2)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_clock_photo_wide_widget" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_large_photo_widget" />
         </receiver>
     </application>
 </manifest>

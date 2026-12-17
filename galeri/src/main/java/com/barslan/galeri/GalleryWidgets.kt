@@ -56,45 +56,21 @@ abstract class GalleryWidget(val style: String, val defaultSource: String) : App
 
     override fun onDeleted(context: Context, ids: IntArray) {
         val edit = widgetPrefs(context).edit()
-        ids.forEach { edit.remove("src_$it").remove("w$it") }
+        ids.forEach { edit.remove("src_$it").remove("w$it").remove("i$it") }
         edit.apply()
     }
 }
 
-// Tek fotoğraf
-class SquarePhotoWidget : GalleryWidget("photo", "random")
-class TallPhotoWidget : GalleryWidget("photo", "random")
-class LandscapePhotoWidget : GalleryWidget("photo", "random")
-class WidePhotoWidget : GalleryWidget("photo", "random")
-class FavoriteWidget : GalleryWidget("photo", "fav")
-class MemoryWidget : GalleryWidget("photo", "memory")
-// Slayt gösterisi
-class PickedSquareWidget : GalleryWidget("slideshow", "picked")
-class PickedTallWidget : GalleryWidget("slideshow", "picked")
-class PickedLandscapeWidget : GalleryWidget("slideshow", "picked")
-class PickedWideWidget : GalleryWidget("slideshow", "picked")
-// Anı kartı (beyaz çerçeve)
-class PolaroidWidget : GalleryWidget("polaroid", "random")
-class PolaroidTallWidget : GalleryWidget("polaroid", "random")
-// Yuvarlak
-class CircleWidget : GalleryWidget("circle", "random")
-class CircleSmallWidget : GalleryWidget("circle", "random")
-// Kolaj ve şerit
-class CollageWidget : GalleryWidget("collage", "random")
-class CollageLandscapeWidget : GalleryWidget("collage", "random")
-class CollageWideWidget : GalleryWidget("collage", "random")
-class StripWidget : GalleryWidget("strip", "random")
-// Saatli fotoğraf
-class ClockPhotoWidget : GalleryWidget("clock", "random")
-class ClockPhotoWideWidget : GalleryWidget("clock", "random")
+// Tek, tam ekran fotoğraf; zamanla değişir (öne çıkanlar ya da kendi seçtiğin 10 fotoğraf)
+class SquarePhotoWidget : GalleryWidget("photo", "featured")
+class TallPhotoWidget : GalleryWidget("photo", "featured")
+class LandscapePhotoWidget : GalleryWidget("photo", "featured")
+class WidePhotoWidget : GalleryWidget("photo", "featured")
+class LargePhotoWidget : GalleryWidget("photo", "featured")
 
 val ALL_WIDGETS: List<Class<out GalleryWidget>> = listOf(
-    SquarePhotoWidget::class.java, TallPhotoWidget::class.java, LandscapePhotoWidget::class.java, WidePhotoWidget::class.java,
-    FavoriteWidget::class.java, MemoryWidget::class.java,
-    PickedSquareWidget::class.java, PickedTallWidget::class.java, PickedLandscapeWidget::class.java, PickedWideWidget::class.java,
-    PolaroidWidget::class.java, PolaroidTallWidget::class.java, CircleWidget::class.java, CircleSmallWidget::class.java,
-    CollageWidget::class.java, CollageLandscapeWidget::class.java, CollageWideWidget::class.java, StripWidget::class.java,
-    ClockPhotoWidget::class.java, ClockPhotoWideWidget::class.java
+    SquarePhotoWidget::class.java, TallPhotoWidget::class.java, LandscapePhotoWidget::class.java,
+    WidePhotoWidget::class.java, LargePhotoWidget::class.java
 )
 
 fun widgetPrefs(context: Context) = context.getSharedPreferences("picked", Context.MODE_PRIVATE)
@@ -124,8 +100,13 @@ private data class Pick(val uri: Uri, val date: Long, val album: String, val lib
 
 private fun choose(context: Context, id: Int, source: String, need: Int): Pair<List<Pick>, String> {
     if (source == "picked") {
-        val uris = widgetPrefs(context).getString("w$id", "").orEmpty().split("\n").filter { it.isNotBlank() }
-        return uris.map { Pick(Uri.parse(it), 0, "", false) }.shuffled().take(need) to ""
+        val prefs = widgetPrefs(context)
+        val uris = prefs.getString("w$id", "").orEmpty().split("\n").filter { it.isNotBlank() }
+        if (uris.isEmpty()) return emptyList<Pick>() to ""
+        // Her yenilemede sıradaki fotoğrafa geçer
+        val index = prefs.getInt("i$id", -1).plus(1).mod(uris.size)
+        prefs.edit().putInt("i$id", index).apply()
+        return listOf(Pick(Uri.parse(uris[index]), 0, "", false)) to "${index + 1}/${uris.size}"
     }
     if (!canReadPhotos(context)) return emptyList<Pick>() to ""
     val photos = loadMedia(context).filter { !it.video && !it.trashed }
@@ -134,6 +115,7 @@ private fun choose(context: Context, id: Int, source: String, need: Int): Pair<L
     fun day(m: Media) = Instant.ofEpochMilli(m.date).atZone(zone).toLocalDate()
     val (pool, title) = when {
         source == "fav" -> photos.filter { it.favorite } to "Favoriler"
+        source == "featured" -> (photos.filter { it.favorite }.ifEmpty { photos }) to "Öne çıkan fotoğraf"
         source == "memory" -> {
             val past = photos.filter { day(it).let { d -> d.dayOfMonth == today.dayOfMonth && d.month == today.month && d.year < today.year } }
             if (past.isNotEmpty()) past to "memory" else photos.filter { day(it) < today.minusMonths(1) } to "Anılar"
@@ -195,15 +177,9 @@ fun render(context: Context, id: Int, style: String, defaultSource: String): Rem
             .setData(Uri.parse("galeri://setup/$id")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
-    val layout = when (style) {
-        "slideshow" -> R.layout.widget_flipper
-        "polaroid" -> R.layout.widget_polaroid
-        "circle" -> R.layout.widget_circle
-        "clock" -> R.layout.widget_clock
-        else -> R.layout.widget_photo
-    }
+    val layout = R.layout.widget_photo
     val views = RemoteViews(context.packageName, layout)
-    val need = when (style) { "collage" -> 4; "strip" -> 3; "slideshow" -> 10; else -> 1 }
+    val need = 1
     val (picks, title) = choose(context, id, source, need)
 
     if (picks.isEmpty()) {
@@ -217,73 +193,16 @@ fun render(context: Context, id: Int, style: String, defaultSource: String): Rem
                 else -> "Fotoğraf bulunamadı\nDeğiştirmek için dokun"
             }
         )
-        if (style == "slideshow") views.removeAllViews(R.id.flipper) else views.setViewVisibility(R.id.photo, View.GONE)
-        if (layout == R.layout.widget_photo) views.setViewVisibility(R.id.shade, View.GONE)
+        views.setViewVisibility(R.id.photo, View.GONE)
+        views.setViewVisibility(R.id.shade, View.GONE)
         views.setOnClickPendingIntent(R.id.root, setup)
         return views
     }
     views.setViewVisibility(R.id.empty, View.GONE)
+    views.setViewVisibility(R.id.photo, View.VISIBLE)
     val radius = 24f * density
 
     when (style) {
-        "slideshow" -> {
-            views.removeAllViews(R.id.flipper)
-            val (w, h) = widgetPixels(options, 1f, 560)
-            picks.forEach { p ->
-                val bmp = decode(context, p, 700) ?: return@forEach
-                val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                Canvas(out).cover(bmp, RectF(0f, 0f, w.toFloat(), h.toFloat()), radius * w / 400f)
-                val item = RemoteViews(context.packageName, R.layout.flip_item)
-                item.setImageViewBitmap(R.id.img, out)
-                views.addView(R.id.flipper, item)
-            }
-        }
-        "circle" -> {
-            val size = 520
-            val bmp = decode(context, picks[0], 800)
-            if (bmp != null) {
-                val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-                val c = Canvas(out)
-                val ring = size * 0.035f
-                c.drawOval(RectF(0f, 0f, size.toFloat(), size.toFloat()), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
-                c.cover(bmp, RectF(ring, ring, size - ring, size - ring), 0f, circle = true)
-                views.setImageViewBitmap(R.id.photo, out)
-            }
-        }
-        "polaroid" -> {
-            val (w, h) = widgetPixels(options, 0.8f, 800)
-            val bmp = decode(context, picks[0], 1000)
-            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val c = Canvas(out)
-            val pad = minOf(w, h) * 0.06f
-            c.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius * w / 400f, radius * w / 400f,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#FFFDF8") })
-            if (bmp != null) c.cover(bmp, RectF(pad, pad, w - pad, h - h * 0.2f), radius * 0.4f * w / 400f)
-            views.setImageViewBitmap(R.id.photo, out)
-            views.setTextViewText(R.id.caption, dateText(picks[0].date).ifEmpty { "♡" })
-        }
-        "collage", "strip" -> {
-            val (w, h) = widgetPixels(options, if (style == "strip") 2f else 1f, 900)
-            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val c = Canvas(out)
-            val gap = minOf(w, h) * 0.025f
-            val r = radius * 0.6f * w / 400f
-            val cells: List<RectF> = if (style == "strip") {
-                val cw = (w - gap * 2) / 3f
-                (0 until 3).map { RectF(it * (cw + gap), 0f, it * (cw + gap) + cw, h.toFloat()) }
-            } else {
-                val cw = (w - gap) / 2f
-                val ch = (h - gap) / 2f
-                (0 until 4).map { RectF((it % 2) * (cw + gap), (it / 2) * (ch + gap), (it % 2) * (cw + gap) + cw, (it / 2) * (ch + gap) + ch) }
-            }
-            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#33FFFFFF") }
-            cells.forEachIndexed { i, rect ->
-                val bmp = picks.getOrNull(i % picks.size)?.let { decode(context, it, 500) }
-                if (bmp != null) c.cover(bmp, rect, r) else c.drawRoundRect(rect, r, r, fill)
-            }
-            views.setImageViewBitmap(R.id.photo, out)
-            views.setViewVisibility(R.id.shade, View.GONE)
-        }
         else -> { // photo, clock
             val (w, h) = widgetPixels(options, 1f, 900)
             val bmp = decode(context, picks[0], 1000)
@@ -298,7 +217,7 @@ fun render(context: Context, id: Int, style: String, defaultSource: String): Rem
                     LocalDate.now().year - Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).year
                 } ?: 0
                 val (t, s) = when {
-                    !p.library -> "" to ""
+                    !p.library -> "Seçtiklerim" to title
                     title == "memory" -> "$years yıl önce bugün" to dateText(p.date)
                     title.isNotEmpty() -> title to dateText(p.date)
                     else -> dateText(p.date) to p.album
@@ -311,7 +230,7 @@ fun render(context: Context, id: Int, style: String, defaultSource: String): Rem
     }
 
     // Tek fotoğraflı widget'ta dokununca o fotoğraf açılır, diğerlerinde Galeri
-    val single = need == 1 && picks[0].library
+    val single = need == 1
     val open = if (single) PendingIntent.getActivity(
         context, id + 100000,
         Intent(Intent.ACTION_VIEW).setClass(context, MainActivity::class.java).setDataAndType(picks[0].uri, "image/*")

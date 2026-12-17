@@ -1,8 +1,0 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/photo_bg">
-    <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Fotoğraf" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/clock_shade" android:orientation="vertical" android:padding="16dp">
-        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format24Hour="HH:mm" android:format12Hour="HH:mm" android:textSize="46sp" android:fontFamily="sans-serif-light" android:textColor="#FFFFFF" android:shadowColor="#CC000000" android:shadowDy="2" android:shadowRadius="8" />
-        <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:format24Hour="d MMMM EEEE" android:format12Hour="d MMMM EEEE" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" android:shadowColor="#CC000000" android:shadowDy="2" android:shadowRadius="8" />
-    </LinearLayout>
-    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="14dp" android:visibility="gone" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
-</FrameLayout>

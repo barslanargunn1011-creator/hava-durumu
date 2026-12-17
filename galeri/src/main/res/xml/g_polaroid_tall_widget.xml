@@ -1,5 +1,0 @@
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="110dp" android:minHeight="180dp" android:targetCellWidth="2" android:targetCellHeight="3"
-    android:updatePeriodMillis="3600000" android:resizeMode="horizontal|vertical"
-    android:initialLayout="@layout/widget_polaroid" android:previewLayout="@layout/widget_polaroid" android:widgetCategory="home_screen"
-    android:configure="com.barslan.galeri.WidgetSetup" android:widgetFeatures="reconfigurable" />

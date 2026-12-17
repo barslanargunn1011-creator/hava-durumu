@@ -111,11 +111,11 @@ private fun Setup(current: String?, slideshow: Boolean, onPick: () -> Unit, onSo
                 TextButton(onClick = { showAlbums = false }) { Text("‹ Geri") }
                 return@Column
             }
-            Option("📷", "Kendi fotoğraflarımı seç", "En fazla 10 fotoğraf; widget bunlar arasında dolaşır", current == "picked", onPick)
+            Option("✨", "Öne çıkanlar", "Otomatik; favorilerinden ya da galeriden seçer", current == null || current == "featured" || current == "random") { onSource("featured") }
+            Option("📷", "Kendi fotoğraflarımı seç", "En fazla 10 fotoğraf; widget sırayla bunları gösterir", current == "picked", onPick)
             Option("📁", "Bir albümden", "Seçtiğin albümden fotoğraflar", current?.startsWith("album:") == true) { showAlbums = true }
             Option("♥", "Favorilerden", "Favori fotoğrafların", current == "fav") { onSource("fav") }
             Option("📅", "Geçmişte bugün", "Önceki yıllarda bu gün çektiklerin", current == "memory") { onSource("memory") }
-            Option("🎲", "Galeriden rastgele", "Saatte bir ve Galeri'yi açınca değişir", current == "random") { onSource("random") }
             TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.End)) { Text("Vazgeç") }
         }
     }
