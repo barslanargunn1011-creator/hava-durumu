@@ -253,7 +253,17 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
         )
         if (list.isEmpty()) Text("Arama yok.", Modifier.padding(20.dp), color = MUTED)
         LazyColumn {
-            items(list.map { it.copy(name = realName(it.name)) }, key = { it.id }) { e ->
+            var lastDay = ""
+            list.map { it.copy(name = realName(it.name)) }.forEach { e0 ->
+            val day = dayTitle(e0.date)
+            if (day != lastDay) {
+                lastDay = day
+                item(key = "day-$day") {
+                    Text(day, Modifier.fillMaxWidth().background(BG).padding(start = 20.dp, top = 14.dp, bottom = 6.dp),
+                        color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+            }
+            item(key = e0.id) { val e = e0
                 val missed = e.type == CallLog.Calls.MISSED_TYPE || e.type == CallLog.Calls.REJECTED_TYPE
                 val spam = isSpam(e)
                 val kind = when (e.type) {
@@ -273,7 +283,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(whenText(e.date), color = MUTED, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                    Text(java.text.SimpleDateFormat("HH:mm", turkish).format(java.util.Date(e.date)), color = MUTED, fontSize = 13.sp, maxLines = 1, softWrap = false)
                     // Sağdaki arama düğmesi: dokununca doğrudan arar
                     Box(Modifier.padding(start = 6.dp).size(44.dp).clip(CircleShape).clickable { call(context, e.number) }, contentAlignment = Alignment.Center) {
                         PhoneGlyph(if (spam) MUTED else INK, 24.dp)
@@ -297,6 +307,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     })
                 }
                 HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
+            }
             }
         }
     }
@@ -468,7 +479,7 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
 
 /** Çizgi ahize ikonu (arama düğmeleri için). */
 @Composable
-fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp) {
+fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp, filled: Boolean = false) {
     androidx.compose.foundation.Canvas(Modifier.size(size)) {
         val k = this.size.width / 24f
         val path = androidx.compose.ui.graphics.Path().apply {
@@ -478,7 +489,8 @@ fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp) {
             cubicTo(11f * k, 20f * k, 4f * k, 13f * k, 4f * k, 4f * k); lineTo(8.4f * k, 4f * k)
             cubicTo(8.4f * k, 5.3f * k, 8.6f * k, 6.5f * k, 9f * k, 7.6f * k); cubicTo(9.1f * k, 7.9f * k, 9f * k, 8.3f * k, 8.8f * k, 8.6f * k); close()
         }
-        drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * k, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        if (filled) drawPath(path, color)
+        else drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * k, join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
 }
 
@@ -552,5 +564,17 @@ fun PersonGlyph(color: Color, size: androidx.compose.ui.unit.Dp) {
         val w = this.size.width
         drawCircle(color, w * 0.2f, androidx.compose.ui.geometry.Offset(w / 2, w * 0.32f))
         drawArc(color, 180f, 180f, true, androidx.compose.ui.geometry.Offset(w * 0.14f, w * 0.6f), androidx.compose.ui.geometry.Size(w * 0.72f, w * 0.7f))
+    }
+}
+
+/** "Bugün", "Dün", bu yılsa "15 Aralık Pazartesi", eskiyse "15 Aralık 2025". */
+private fun dayTitle(millis: Long): String {
+    val zone = ZoneId.systemDefault()
+    val d = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    return when (d) {
+        today -> "Bugün"
+        today.minusDays(1) -> "Dün"
+        else -> d.format(DateTimeFormatter.ofPattern(if (d.year == today.year) "d MMMM EEEE" else "d MMMM yyyy", turkish))
     }
 }

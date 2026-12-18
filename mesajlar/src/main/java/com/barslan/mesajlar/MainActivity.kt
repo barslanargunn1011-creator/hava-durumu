@@ -150,9 +150,9 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     fun deleted(t: Thread) = (trash[t.id.toString()] ?: -1) >= t.date
     val visible = threads.filter { !deleted(it) }
     val list = when (screen) {
-        Screen.MAIN -> visible.filter { archive[it.id.toString()] == null && !isJunk(context, it.address) }
+        Screen.MAIN -> visible.filter { archive[it.id.toString()] == null && !isSpamThread(context, it) }
         Screen.ARCHIVE -> visible.filter { archive[it.id.toString()] != null }
-        Screen.SPAM -> visible.filter { isJunk(context, it.address) }
+        Screen.SPAM -> visible.filter { isSpamThread(context, it) }
         Screen.TRASH -> threads.filter { deleted(it) }
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
@@ -162,7 +162,7 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
         note = when (screen) {
             Screen.TRASH -> "Silinen sohbetler ${Folders.KEEP_DAYS} gün burada kalır, sonra kalıcı olarak silinir." +
                 if (!isDef) " (Kalıcı silme için varsayılan SMS uygulaması olmalı.)" else ""
-            Screen.SPAM -> "Gereksiz olarak işaretlenen numaralar engellenir ve bildirim göstermez."
+            Screen.SPAM -> "Şüpheli mesajlar (bahis, sahte ödül, sahte kargo bağlantısı vb.) buraya otomatik taşınır ve bildirim göstermez."
             Screen.ARCHIVE -> "Arşivlenen sohbetler ana listede görünmez."
             else -> null
         },
@@ -218,6 +218,10 @@ private fun ThreadList(
                             "🗑  Silinenler" to { onMenu(Screen.TRASH) },
                             "🛡  Spam ve engellenenler" to { onMenu(Screen.SPAM) },
                             "✓  Tümünü okundu olarak işaretle" to { markAllRead(context); toast(context, "Tümü okundu") },
+                            (if (autoSpamOn(context)) "🛡  Otomatik spam filtresi: Açık" else "🛡  Otomatik spam filtresi: Kapalı") to {
+                                val on = !autoSpamOn(context); setAutoSpam(context, on)
+                                toast(context, if (on) "Spam mesajlar otomatik ayrılacak" else "Otomatik spam filtresi kapatıldı")
+                            },
                             "◐  Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
@@ -428,7 +432,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                         if (address.any(Char::isDigit) && address.none(Char::isLetter)) DropdownMenuItem(text = { Text("✆  Ara") }, onClick = {
                             more = false; runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$address"))) }
                         })
-                        val junk = isJunk(context, address)
+                        val junk = isSpam(context, address, msgs.lastOrNull { !it.mine }?.body.orEmpty())
                         DropdownMenuItem(text = { Text(if (junk) "✓  Spam değil" else "🛡  Spam olarak işaretle ve engelle") }, onClick = {
                             more = false; setJunk(context, address, !junk); toast(context, if (junk) "Spam'den çıkarıldı" else "Spam'e taşındı ve engellendi")
                         })

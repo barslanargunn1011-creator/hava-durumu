@@ -159,6 +159,8 @@ private fun MatchLine(m: Match, team: Team) {
     val (awayName, awayLogo) = if (m.home) m.opponent to m.opponentLogo else me to team.logo
     val zone = java.time.ZoneId.systemDefault()
     val day = java.time.Instant.ofEpochMilli(m.time).atZone(zone)
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clickable { open = !open }) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             day.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale("tr", "TR"))),
@@ -189,6 +191,60 @@ private fun MatchLine(m: Match, team: Team) {
         Box(Modifier.padding(horizontal = 6.dp)) { Logo(awayLogo, 18.dp) }
         Text(awayName, Modifier.weight(1f), color = Color.White, fontSize = 14.sp, fontWeight = if (!m.home) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    if (m.tv.isNotBlank()) Text("📺  ${m.tv}", Modifier.fillMaxWidth().padding(bottom = 6.dp), color = MUTED, fontSize = 11.sp,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (open) MatchDetail(m, team)
+    }
+}
+
+/** Maça dokununca açılan ayrıntı: yayıncı, stadyum, goller/kartlar ve istatistikler. */
+@Composable
+private fun MatchDetail(m: Match, team: Team) {
+    var d by remember { mutableStateOf<Detail?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    LaunchedEffect(m.id) { d = runCatching { detail(m.slug, m.id, team.id) }.onFailure { failed = true }.getOrNull() }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x14FFFFFF)).padding(12.dp)) {
+        val x = d
+        when {
+            failed -> Text("Ayrıntılar alınamadı", color = MUTED, fontSize = 13.sp)
+            x == null -> Text("Yükleniyor…", color = MUTED, fontSize = 13.sp)
+            else -> {
+                val tv = x.tv.ifBlank { m.tv }
+                Text("📺  " + tv.ifBlank { "Yayıncı bilgisi yok" }, color = Color.White, fontSize = 13.sp)
+                if (x.venue.isNotBlank()) Text("🏟  ${x.venue}", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                if (x.events.isNotEmpty()) {
+                    Text("Maç olayları", color = GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+                    x.events.forEach { Text(it, color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp)) }
+                }
+                if (x.stats.isNotEmpty()) {
+                    val me = team.short.ifBlank { team.name }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)) {
+                        Text(me, Modifier.weight(1f), color = GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("İstatistik", color = MUTED, fontSize = 12.sp)
+                        Text(m.opponent, Modifier.weight(1f), color = GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    }
+                    x.stats.forEach { st ->
+                        val a = st.mine.filter { it.isDigit() || it == '.' }.toFloatOrNull() ?: 0f
+                        val b = st.theirs.filter { it.isDigit() || it == '.' }.toFloatOrNull() ?: 0f
+                        val share = if (a + b > 0f) a / (a + b) else 0.5f
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(st.mine, Modifier.width(44.dp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text(st.label, Modifier.weight(1f), color = MUTED, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text(st.theirs, Modifier.width(44.dp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 3.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x22FFFFFF))) {
+                            if (share > 0f) Box(Modifier.weight(share.coerceAtLeast(0.01f)).fillMaxHeight().background(GREEN))
+                            if (share < 1f) Box(Modifier.weight((1f - share).coerceAtLeast(0.01f)).fillMaxHeight().background(Color(0x55FFFFFF)))
+                        }
+                    }
+                }
+                if (x.events.isEmpty() && x.stats.isEmpty()) Text(if (m.state == "pre") "İstatistikler maç başlayınca gelir" else "Bu maç için istatistik yok",
+                    color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
     }
 }
 

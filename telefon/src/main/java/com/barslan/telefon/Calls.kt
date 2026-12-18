@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -235,7 +236,11 @@ private fun Toggle(label: String, icon: String, on: Boolean, onClick: () -> Unit
 fun RoundButton(label: String, color: Color, icon: String, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(76.dp).clip(CircleShape).background(color).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-            Text(icon, fontSize = 32.sp, color = Color.White)
+            when (icon) {
+                // Ahize: dolu, ortalanmış; kapatma düğmesinde yatık
+                "✆" -> Box(Modifier.graphicsLayer(rotationZ = if (color.red > 0.8f && color.green < 0.5f) 135f else 0f)) { PhoneGlyph(Color.White, 34.dp, filled = true) }
+                else -> Text(icon, fontSize = 30.sp, color = Color.White)
+            }
         }
         if (label.isNotEmpty()) Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
     }

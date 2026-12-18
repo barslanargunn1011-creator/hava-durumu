@@ -19,7 +19,7 @@ import android.telephony.SmsManager
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.Color
 
-data class Thread(val id: Long, val address: String, val snippet: String, val date: Long, val unread: Boolean)
+data class Thread(val id: Long, val address: String, val snippet: String, val date: Long, val unread: Boolean, val lastIn: String = "")
 data class Msg(val id: Long, val body: String, val date: Long, val mine: Boolean, val failed: Boolean)
 
 /** Yeni mesaj geldiğinde ekranların yenilenmesi için sayaç. */
@@ -33,6 +33,7 @@ fun loadThreads(c: Context): List<Thread> {
     if (!has(c, Manifest.permission.READ_SMS)) return emptyList()
     val seen = LinkedHashMap<Long, Thread>()
     val unread = HashSet<Long>()
+    val lastIn = HashMap<Long, String>()
     c.contentResolver.query(
         Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.READ, Telephony.Sms.TYPE),
         null, null, Telephony.Sms.DATE + " DESC"
@@ -40,10 +41,11 @@ fun loadThreads(c: Context): List<Thread> {
         while (cur.moveToNext()) {
             val id = cur.getLong(0)
             if (cur.getInt(4) == 0 && cur.getInt(5) == Telephony.Sms.MESSAGE_TYPE_INBOX) unread.add(id)
+            if (cur.getInt(5) == Telephony.Sms.MESSAGE_TYPE_INBOX && id !in lastIn) lastIn[id] = cur.getString(2).orEmpty()
             if (id !in seen) seen[id] = Thread(id, cur.getString(1).orEmpty(), cur.getString(2).orEmpty(), cur.getLong(3), false)
         }
     }
-    return seen.values.map { it.copy(unread = it.id in unread) }
+    return seen.values.map { it.copy(unread = it.id in unread, lastIn = lastIn[it.id].orEmpty()) }
 }
 
 fun loadMessages(c: Context, threadId: Long): List<Msg> {
@@ -125,7 +127,7 @@ class SmsReceiver : BroadcastReceiver() {
             })
         }
         changes.intValue++
-        if (isJunk(c, address)) return // gereksizden gelen mesaj bildirim göstermez
+        if (isSpam(c, address, body)) return // spam mesaj doğrudan Spam klasörüne düşer, bildirim göstermez
         val thread = threadFor(c, address)
         val manager = c.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("sms", "Mesajlar", NotificationManager.IMPORTANCE_HIGH))
@@ -190,7 +192,11 @@ fun isJunk(c: Context, number: String) = key(number) in spamSet(c).map(::key)
 fun setJunk(c: Context, number: String, on: Boolean) {
     val set = spamSet(c).filter { key(it) != key(number) }.toMutableSet()
     if (on) set.add(number)
-    spamPrefs(c).edit().putStringSet("list", set).apply()
+    // "Spam değil" denen numara bir daha otomatik spam'e düşmez
+    val ok = okSet(c).filter { key(it) != key(number) }.toMutableSet()
+    if (!on) ok.add(number)
+    spamPrefs(c).edit().putStringSet("list", set).putStringSet("ok", ok).apply()
+    autoCache.clear()
     // Gereksize taşınan numara Android'in ortak engel listesine de eklenir (Spam Kalkanı ile aynı liste)
     runCatching {
         if (on) c.contentResolver.insert(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,
@@ -199,3 +205,59 @@ fun setJunk(c: Context, number: String, on: Boolean) {
     }
     changes.intValue++
 }
+
+// ---- Otomatik spam algılama ----
+// Rehberde kayıtlı olmayan gönderenlerden gelen bahis, sahte ödül, kredi dolandırıcılığı,
+// sahte kargo / e-Devlet bağlantısı gibi mesajlar otomatik Spam klasörüne taşınır.
+
+private fun okSet(c: Context): Set<String> = spamPrefs(c).getStringSet("ok", emptySet()).orEmpty()
+fun autoSpamOn(c: Context) = spamPrefs(c).getBoolean("auto", true)
+fun setAutoSpam(c: Context, on: Boolean) { spamPrefs(c).edit().putBoolean("auto", on).apply(); autoCache.clear(); changes.intValue++ }
+
+private val autoCache = HashMap<String, Boolean>()
+private val blockedCache = HashMap<String, Boolean>()
+
+private val STRONG = listOf(
+    "bahis", "casino", "kumar", "freespin", "free spin", "bedava spin", "deneme bonus", "yatırım bonus", "kayıp bonus", "çevrimsiz",
+    "slot", "jackpot", "rulet", "poker", "canlı casino", "iddaa", "kupon", "bet ", "betting", "giriş adresi", "güncel giriş", "yeni adresimiz",
+    "güncel adres", "üye ol", "hoşgeldin bonus", "hoş geldin bonus", "kazandınız", "kazandiniz", "ödül kazandınız", "hediye çeki kazandınız",
+    "tebrikler", "kredi onay", "acil kredi", "kredi notu", "borç kapat", "sorgusuz kredi", "kefilsiz", "faizsiz kredi", "kripto",
+    "forex", "garantili kazanç", "günlük kazanç", "evden çalış", "telegram", "takipçi", "escort", "sohbet hattı", "+18", "vip grup"
+)
+private val PHISH = listOf(
+    "kargo", "paketiniz", "teslim edilemedi", "adres bilgi", "gümrük", "e-devlet", "edevlet", "ceza", "icra", "hesabınız askıya",
+    "hesabınız bloke", "kartınız bloke", "şifrenizi", "doğrula", "onaylayın", "puan", "iade", "aidat", "tıkla", "tikla"
+)
+private val SHORT = Regex("""(bit\.ly|tinyurl|t\.ly|cutt\.ly|is\.gd|shorturl|rebrand\.ly|s\.id|t\.me|wa\.me|rb\.gy|tiny\.cc|ow\.ly)""", RegexOption.IGNORE_CASE)
+private val LINK = Regex("""(https?://|www\.|\b[a-z0-9-]+\.(com|net|org|xyz|vip|io|link|top|site|online|club|bet|live|info|me|co|cc|app|win|shop|icu|click)\b)""", RegexOption.IGNORE_CASE)
+private val BET_DOMAIN = Regex("""[a-z]*(bet|bahis|casino|slot|spin|bonus|kumar)[a-z]*\d*\.[a-z]{2,}""", RegexOption.IGNORE_CASE)
+
+/** Mesaj içeriği spam gibi görünüyor mu? */
+fun looksSpam(address: String, body: String): Boolean {
+    val t = body.lowercase(java.util.Locale("tr"))
+    if (t.isBlank()) return false
+    if (BET_DOMAIN.containsMatchIn(t)) return true
+    val personal = address.none(Char::isLetter) // kurum değil, sıradan numaradan gelmiş
+    val hasLink = LINK.containsMatchIn(t)
+    val strong = STRONG.count { it in t }
+    if (strong >= 2 || (strong >= 1 && hasLink)) return true
+    if (personal && hasLink && (SHORT.containsMatchIn(t) || PHISH.any { it in t })) return true
+    if (personal && strong >= 1) return true
+    return false
+}
+
+private fun systemBlocked(c: Context, number: String): Boolean = blockedCache.getOrPut(key(number)) {
+    runCatching { android.provider.BlockedNumberContract.isBlocked(c, number) }.getOrDefault(false)
+}
+
+/** Elle işaretlenmiş, sistemde engellenmiş ya da içeriği spam olan mesaj (rehberdekiler hariç). */
+fun isSpam(c: Context, address: String, body: String = ""): Boolean {
+    if (isJunk(c, address)) return true
+    if (key(address) in okSet(c).map(::key)) return false
+    if (nameFor(c, address) != null) return false
+    if (systemBlocked(c, address)) return true
+    if (!autoSpamOn(c)) return false
+    return autoCache.getOrPut(key(address) + "|" + body.hashCode()) { looksSpam(address, body) }
+}
+
+fun isSpamThread(c: Context, t: Thread) = isSpam(c, t.address, t.lastIn)
