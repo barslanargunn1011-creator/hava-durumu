@@ -41,11 +41,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        openFromWidget(intent)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = GREEN)) {
                 Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { Root { App() } }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        openFromWidget(intent)
+    }
+
+    private fun openFromWidget(i: android.content.Intent?) {
+        val slug = i?.getStringExtra("slug"); val id = i?.getStringExtra("event")
+        if (!slug.isNullOrBlank() && !id.isNullOrBlank()) Nav.game = slug to id
     }
 }
 

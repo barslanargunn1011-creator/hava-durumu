@@ -50,13 +50,62 @@ fun trTv(slug: String, home: String = "", away: String = ""): String =
 
 /** Maç listesinde taranan yarışmalar; Türkiye önce, sonra Avrupa ve dünya. */
 val DAY_LEAGUES = listOf(
-    "tur.1", "tur.2", "tur.cup", "tur.super_cup", "uefa.champions", "uefa.europa", "uefa.europa.conf", "uefa.super_cup",
-    "fifa.world", "uefa.euro", "uefa.nations", "fifa.worldq.uefa", "uefa.euroq", "fifa.friendly",
+    // Türkiye
+    "tur.1", "tur.2",
+    // Avrupa kupaları
+    "uefa.champions", "uefa.europa", "uefa.europa.conf", "uefa.super_cup", "uefa.champions_qual", "uefa.europa_qual", "uefa.europa.conf_qual",
+    // Milli takımlar
+    "fifa.world", "uefa.euro", "uefa.nations", "fifa.worldq.uefa", "uefa.euroq", "fifa.friendly", "fifa.worldq.conmebol", "fifa.worldq.concacaf",
+    "fifa.worldq.afc", "fifa.worldq.caf", "fifa.worldq.ofc", "conmebol.america", "caf.nations", "caf.nations_qual", "afc.asian.cup", "afc.cupq",
+    "concacaf.gold", "concacaf.nations.league", "uefa.euro_u21", "uefa.euro_u21_qual", "fifa.world.u20", "fifa.world.u17", "fifa.olympics",
+    // Büyük ligler ve ulusal kupalar
     "eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "por.1", "ned.1", "bel.1", "sco.1", "ksa.1",
-    "eng.2", "eng.fa", "eng.league_cup", "esp.copa_del_rey", "esp.super_cup", "ita.coppa_italia", "ger.dfb_pokal", "fra.coupe_de_france",
-    "esp.2", "ita.2", "ger.2", "fra.2", "aut.1", "sui.1", "gre.1", "den.1", "nor.1", "swe.1", "rus.1", "ukr.1", "cyp.1",
-    "uae.1", "qat.1", "jpn.1", "kor.1", "chn.1", "aus.1", "usa.1", "mex.1", "bra.1", "arg.1", "col.1",
-    "conmebol.libertadores", "conmebol.sudamericana", "concacaf.champions", "afc.champions", "caf.champions", "fifa.cwc", "club.friendly"
+    "eng.fa", "eng.league_cup", "eng.charity", "eng.trophy", "esp.copa_del_rey", "esp.super_cup", "ita.coppa_italia", "ita.super_cup",
+    "ger.dfb_pokal", "ger.super_cup", "fra.coupe_de_france", "fra.super_cup", "por.taca.portugal", "ned.cup", "sco.tennents", "sco.cis", "sco.challenge",
+    // Diğer Avrupa ligleri
+    "eng.2", "eng.3", "eng.4", "eng.5", "esp.2", "ita.2", "ger.2", "fra.2", "ned.2", "sco.2",
+    "aut.1", "sui.1", "gre.1", "den.1", "nor.1", "swe.1", "rus.1", "ukr.1", "cyp.1",
+    // Amerika
+    "usa.1", "usa.open", "usa.usl.1", "usa.usl.l1", "usa.usl.l1.cup", "concacaf.leagues.cup", "concacaf.champions", "concacaf.central.american.cup",
+    "mex.1", "mex.2", "crc.1", "hon.1", "gua.1", "slv.1",
+    "bra.1", "bra.2", "bra.copa_do_brazil", "bra.camp.paulista", "bra.camp.carioca", "bra.camp.mineiro", "bra.camp.gaucho",
+    "arg.1", "arg.2", "arg.3", "arg.copa", "col.1", "col.copa", "chi.1", "chi.copa_chi", "uru.1", "par.1", "per.1", "bol.1", "ecu.1", "ven.1",
+    "conmebol.libertadores", "conmebol.sudamericana",
+    // Asya, Afrika, Okyanusya
+    "uae.1", "qat.1", "jpn.1", "kor.1", "chn.1", "ind.1", "aus.1", "afc.champions", "rsa.1", "caf.champions", "caf.confed",
+    // Dünya kulüp turnuvaları ve hazırlık
+    "fifa.cwc", "fifa.intercontinental_cup", "club.friendly",
+    // Kadınlar
+    "uefa.wchampions", "fifa.wwc", "uefa.weuro", "eng.w.1", "esp.w.1", "fra.w.1", "usa.nwsl"
+)
+
+/** Ulusal ve uluslararası kupalar (filtre için). */
+val CUP_SLUGS = DAY_LEAGUES.filter { s -> listOf("cup", "copa", "pokal", "coppa", "coupe", "taca", "fa", "charity", "trophy", "super_cup", "tennents", "cis", "challenge", "open", "camp.")
+    .any { s.substringAfter('.').contains(it) } }.toSet()
+
+/** Türkçe yarışma adları. */
+val CUP_NAMES = mapOf(
+    "eng.charity" to "İngiltere Community Shield", "eng.trophy" to "İngiltere EFL Trophy", "eng.league_cup" to "İngiltere Lig Kupası (Carabao)",
+    "eng.fa" to "İngiltere FA Cup", "esp.copa_del_rey" to "İspanya Kral Kupası", "esp.super_cup" to "İspanya Süper Kupa", "ita.coppa_italia" to "İtalya Kupası",
+    "ita.super_cup" to "İtalya Süper Kupa", "ger.dfb_pokal" to "Almanya Kupası (DFB Pokal)", "ger.super_cup" to "Almanya Süper Kupa",
+    "fra.coupe_de_france" to "Fransa Kupası", "fra.super_cup" to "Fransa Süper Kupa", "por.taca.portugal" to "Portekiz Kupası", "ned.cup" to "Hollanda Kupası (KNVB Beker)",
+    "sco.tennents" to "İskoçya Kupası", "sco.cis" to "İskoçya Lig Kupası", "sco.challenge" to "İskoçya Challenge Kupası", "usa.open" to "ABD Açık Kupası",
+    "usa.usl.l1.cup" to "USL Kupası", "concacaf.leagues.cup" to "Leagues Cup", "concacaf.central.american.cup" to "Orta Amerika Kupası",
+    "bra.copa_do_brazil" to "Brezilya Kupası", "bra.camp.paulista" to "Brezilya · Paulista", "bra.camp.carioca" to "Brezilya · Carioca",
+    "bra.camp.mineiro" to "Brezilya · Mineiro", "bra.camp.gaucho" to "Brezilya · Gaúcho", "arg.copa" to "Arjantin Kupası", "col.copa" to "Kolombiya Kupası",
+    "chi.copa_chi" to "Şili Kupası", "caf.confed" to "CAF Konfederasyon Kupası", "fifa.intercontinental_cup" to "FIFA Kıtalararası Kupa",
+    "eng.3" to "İngiltere · League One", "eng.4" to "İngiltere · League Two", "eng.5" to "İngiltere · National League", "ned.2" to "Hollanda · 2. Lig",
+    "sco.2" to "İskoçya · Championship", "mex.2" to "Meksika · 2. Lig", "usa.usl.1" to "ABD · USL Championship", "usa.usl.l1" to "ABD · USL League One",
+    "crc.1" to "Kosta Rika · 1. Lig", "hon.1" to "Honduras · 1. Lig", "gua.1" to "Guatemala · 1. Lig", "slv.1" to "El Salvador · 1. Lig",
+    "bra.2" to "Brezilya · Série B", "arg.2" to "Arjantin · 2. Lig", "arg.3" to "Arjantin · 3. Lig", "par.1" to "Paraguay · 1. Lig", "per.1" to "Peru · Liga 1",
+    "bol.1" to "Bolivya · 1. Lig", "ecu.1" to "Ekvador · LigaPro", "ven.1" to "Venezuela · 1. Lig", "ind.1" to "Hindistan · Süper Lig",
+    "fifa.worldq.conmebol" to "DK Güney Amerika Elemeleri", "fifa.worldq.concacaf" to "DK Kuzey-Orta Amerika Elemeleri", "fifa.worldq.afc" to "DK Asya Elemeleri",
+    "fifa.worldq.caf" to "DK Afrika Elemeleri", "fifa.worldq.ofc" to "DK Okyanusya Elemeleri", "conmebol.america" to "Copa América", "caf.nations" to "Afrika Uluslar Kupası",
+    "caf.nations_qual" to "Afrika Uluslar Kupası Elemeleri", "afc.asian.cup" to "Asya Kupası", "afc.cupq" to "Asya Kupası Elemeleri", "concacaf.gold" to "Gold Cup",
+    "concacaf.nations.league" to "CONCACAF Uluslar Ligi", "uefa.euro_u21" to "U21 Avrupa Şampiyonası", "uefa.euro_u21_qual" to "U21 Avrupa Şampiyonası Elemeleri",
+    "fifa.world.u20" to "U20 Dünya Kupası", "fifa.world.u17" to "U17 Dünya Kupası", "fifa.olympics" to "Olimpiyat Futbol Turnuvası", "fifa.cwc" to "Kulüpler Dünya Kupası",
+    "uefa.wchampions" to "Kadınlar Şampiyonlar Ligi", "fifa.wwc" to "Kadınlar Dünya Kupası", "uefa.weuro" to "Kadınlar Avrupa Şampiyonası",
+    "eng.w.1" to "İngiltere Kadınlar Süper Ligi", "esp.w.1" to "İspanya Kadınlar Ligi", "fra.w.1" to "Fransa Kadınlar Ligi", "usa.nwsl" to "ABD Kadınlar Ligi (NWSL)"
 )
 
 data class Side(val id: String, val name: String, val short: String, val logo: String, val score: String, val winner: Boolean)
@@ -131,9 +180,11 @@ suspend fun gamesOn(date: LocalDate, force: Boolean = false): List<Game> = corou
     val key = date.toString()
     dayCache[key]?.let { (at, list) -> if (!force && System.currentTimeMillis() - at < 60_000) return@coroutineScope list }
     val d = date.format(DateTimeFormatter.BASIC_ISO_DATE)
+    val gate = kotlinx.coroutines.sync.Semaphore(20) // aynı anda en fazla 20 istek
     val jobs = DAY_LEAGUES.map { slug ->
         async(Dispatchers.IO) {
-            withTimeoutOrNull(12_000) {
+            gate.acquire()
+            try { withTimeoutOrNull(12_000) {
                 runCatching {
                     val json = get("$API/$slug/scoreboard?dates=$d")
                     val lg = json.optJSONArray("leagues")?.optJSONObject(0)
@@ -143,7 +194,7 @@ suspend fun gamesOn(date: LocalDate, force: Boolean = false): List<Game> = corou
                     val ev = json.optJSONArray("events") ?: JSONArray()
                     (0 until ev.length()).mapNotNull { ev.optJSONObject(it)?.let { e -> parseGame(e, slug, name, logo) } }
                 }.getOrNull()
-            }.orEmpty()
+            }.orEmpty() } finally { gate.release() }
         }
     }
     val zone = java.time.ZoneId.systemDefault()

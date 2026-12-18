@@ -32,6 +32,8 @@ open class StorageWidget : AppWidgetProvider() {
         views.setOnClickPendingIntent(R.id.root, open("home"))
         views.setOnClickPendingIntent(R.id.clean, open("clean"))
         views.setOnClickPendingIntent(R.id.downloads, open("downloads"))
+        views.setOnClickPendingIntent(R.id.cloud, open("cloud"))
+        views.setOnClickPendingIntent(R.id.lan, open("lan"))
         manager.updateAppWidget(ids, views)
     }
 }

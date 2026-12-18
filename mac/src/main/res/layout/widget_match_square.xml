@@ -13,5 +13,6 @@
         <TextView android:id="@+id/live" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:background="@drawable/live_bg" android:paddingStart="4dp" android:paddingEnd="4dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:textSize="9sp" android:textStyle="bold" android:visibility="gone" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
         <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
     </LinearLayout>
+    <TextView android:id="@+id/tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textSize="10sp" android:textColor="#FF2BD46F" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone" />
     <TextView android:id="@+id/extra" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textSize="10sp" android:textColor="#80FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
 </LinearLayout>

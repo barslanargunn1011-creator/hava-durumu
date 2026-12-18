@@ -60,6 +60,7 @@ object Nav {
 
 /** Açık veri akışı olmayan Türk ligleri: resmi / yayıncı sayfası uygulamanın içinde açılır. */
 val TR_PAGES_FOOTBALL = listOf(
+    "Ziraat Türkiye Kupası" to "https://www.tff.org/Default.aspx?pageId=1771",
     "Nesine 2. Lig" to "https://www.tff.org/default.aspx?pageID=976",
     "Nesine 3. Lig" to "https://www.tff.org/Default.aspx?pageId=971",
     "Bölgesel Amatör Lig (BAL)" to "https://www.tff.org/default.aspx?pageID=1535"
@@ -74,9 +75,9 @@ val TR_PAGES_BASKET = listOf(
 fun TurkishLinks(basket: Boolean) {
     val pages = if (basket) TR_PAGES_BASKET else TR_PAGES_FOOTBALL
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(S_CARD).padding(vertical = 6.dp)) {
-        Text(if (basket) "🇹🇷 Türk basketbol ligleri" else "🇹🇷 Alt ligler (2. Lig, 3. Lig, BAL)", Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+        Text(if (basket) "🇹🇷 Türk basketbol ligleri" else "🇹🇷 Türkiye Kupası ve alt ligler", Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(if (basket) "BSL yayını: beIN Sports · Skor ve puan durumu sayfası uygulama içinde açılır" else "Maçlar, puan durumu ve sonuçlar TFF'nin resmi sayfasından", Modifier.padding(horizontal = 14.dp),
+        Text(if (basket) "BSL yayını: beIN Sports · Skor ve puan durumu sayfası uygulama içinde açılır" else "Kupa yayını: ATV · A Spor · Fikstür, sonuç ve puan durumu TFF'nin resmi sayfasından", Modifier.padding(horizontal = 14.dp),
             color = S_MUTED, fontSize = 11.sp)
         pages.forEach { (t, u) ->
             Row(Modifier.fillMaxWidth().clickable { Nav.web = t to u }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -226,15 +227,16 @@ private fun MatchesTab() {
             }
         }
         val all = games.orEmpty()
-        Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip("Tümü", filter == 0) { filter = 0 }
             Chip("Canlı (${all.count { it.state == "in" }})", filter == 1) { filter = 1 }
             Chip("Türkiye", filter == 2) { filter = 2 }
+            Chip("Kupalar", filter == 4) { filter = 4 }
             Chip("TV'de", filter == 3) { filter = 3 }
         }
         val shown = all.filter { g ->
             when (filter) { 1 -> g.state == "in"; 2 -> g.slug.startsWith("tur.") || g.home.name.startsWith("Türk") || g.away.name.startsWith("Türk")
-                || g.home.name.startsWith("Turk") || g.away.name.startsWith("Turk"); 3 -> g.tv.isNotBlank(); else -> true }
+                || g.home.name.startsWith("Turk") || g.away.name.startsWith("Turk"); 3 -> g.tv.isNotBlank(); 4 -> g.slug in CUP_SLUGS || g.slug.startsWith("uefa.") || g.slug.startsWith("conmebol.") || g.slug.startsWith("caf.c") || g.slug == "afc.champions"; else -> true }
         }
         val groups = shown.groupBy { it.slug }.toList().sortedBy { (slug, _) -> DAY_LEAGUES.indexOf(slug) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp)) {

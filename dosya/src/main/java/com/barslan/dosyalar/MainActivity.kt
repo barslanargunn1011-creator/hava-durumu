@@ -164,6 +164,8 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
             }
             "home" -> { cleaning = false; tab = 1; kind = null; dir = root }
+            "cloud" -> { cleaning = false; lan = false; cloud = true }
+            "lan" -> { cleaning = false; cloud = false; lan = true }
         }
         if (request != null) onHandled()
     }

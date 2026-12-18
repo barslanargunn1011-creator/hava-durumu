@@ -81,9 +81,10 @@ class MusicService : Service() {
     private var player: MediaPlayer? = null
     private lateinit var session: MediaSession
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private var beat = 0
     private val tick = object : Runnable {
         override fun run() {
-            player?.let { if (it.isPlaying) Player.position = it.currentPosition }
+            player?.let { if (it.isPlaying) { Player.position = it.currentPosition; if (++beat % 10 == 0) drawMusicWidgets(this@MusicService) } }
             ticker.postDelayed(this, 500)
         }
     }
@@ -161,6 +162,7 @@ class MusicService : Service() {
     private fun stopAll() {
         player?.release(); player = null
         Player.playing = false
+        drawMusicWidgets(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -176,6 +178,7 @@ class MusicService : Service() {
                 PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP)
             .setState(if (Player.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, Player.position.toLong(), 1f).build())
         showNotification()
+        drawMusicWidgets(this)
     }
 
     private fun action(icon: Int, title: String, what: String) = Notification.Action.Builder(

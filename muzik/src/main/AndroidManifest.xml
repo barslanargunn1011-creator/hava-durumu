@@ -46,6 +46,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <receiver android:name=".MusicWideWidget" android:label="Müzik (4×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_wide" />
+        </receiver>
+        <receiver android:name=".MusicSquareWidget" android:label="Müzik (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_square" />
+        </receiver>
         <service android:name=".MusicService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>
 </manifest>

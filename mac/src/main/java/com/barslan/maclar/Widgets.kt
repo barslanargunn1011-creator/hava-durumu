@@ -128,7 +128,12 @@ private suspend fun drawWidgetsInternal(context: Context) {
         val ids = manager.getAppWidgetIds(ComponentName(context, type))
         if (ids.isEmpty()) continue
         val v = RemoteViews(context.packageName, layout)
-        v.setOnClickPendingIntent(R.id.root, open)
+        v.setOnClickPendingIntent(R.id.root, main?.let {
+            // Maça dokununca doğrudan maç merkezi açılır
+            PendingIntent.getActivity(context, 1, Intent(context, MainActivity::class.java).putExtra("slug", it.slug).putExtra("event", it.id)
+                .setData(android.net.Uri.parse("maclar://mac/${it.id}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        } ?: open)
         if (team == null || main == null) {
             v.setTextViewText(R.id.opponent, if (team == null) "Takım seç" else team.short.ifBlank { team.name })
             v.setTextViewText(R.id.time, if (team == null) "Dokun ve takımını seç" else "Maç bilgisi yükleniyor")
@@ -172,6 +177,9 @@ private suspend fun drawWidgetsInternal(context: Context) {
             else list.firstOrNull { it.state == "pre" && it.time > now && it.id != main.id }?.let { "Sonraki: ${it.opponent} · ${whenText(it)}" }
             v.setViewVisibility(R.id.extra, if (extra == null) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.extra, extra.orEmpty())
+            val tv = trTv(main.slug, team.name, main.opponent).ifBlank { main.tv }
+            v.setViewVisibility(R.id.tv, if (tv.isBlank() || main.state == "post") View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.tv, "📺 $tv")
         }
         if (layout == R.layout.widget_match_tall) {
             // Sonraki 4 maç: ev/deplasman, rakip, tarih

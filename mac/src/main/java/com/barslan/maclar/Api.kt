@@ -66,7 +66,7 @@ private val NAMES = mapOf(
     "uefa.nations" to "Uluslar Ligi", "fifa.worldq.uefa" to "Dünya Kupası Elemeleri", "uefa.euroq" to "EURO Elemeleri", "fifa.friendly" to "Milli hazırlık maçı"
 ) + LEAGUES.associate { (k, v) -> k to v.substringAfter(" · ") }
 
-fun leagueName(slug: String, fallback: String) = NAMES[slug] ?: fallback
+fun leagueName(slug: String, fallback: String) = NAMES[slug] ?: CUP_NAMES[slug] ?: fallback
 
 suspend fun get(url: String): JSONObject = withContext(Dispatchers.IO) {
     val c = URL(url).openConnection() as HttpURLConnection
