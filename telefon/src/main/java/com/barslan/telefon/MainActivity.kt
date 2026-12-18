@@ -117,6 +117,8 @@ private fun Phone(dialNumber: String?) {
     }
 
     card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
+    Box(Modifier.fillMaxSize()) {
+    Aurora()
     Column(Modifier.fillMaxSize()) {
         if (!isDefault) {
             Row(
@@ -128,7 +130,7 @@ private fun Phone(dialNumber: String?) {
                 Text("Ayarla ›", color = GREEN, fontWeight = FontWeight.Bold)
             }
         }
-        Box(Modifier.weight(1f)) {
+        Box(Modifier.weight(1f).padding(bottom = 84.dp)) {
             when (tab) {
                 0 -> Favorites(contacts.filter { it.starred }) { card = it }
                 1 -> Recents(calls) { reload++ }
@@ -136,10 +138,13 @@ private fun Phone(dialNumber: String?) {
                 else -> Dialer(number, { number = it }, contacts)
             }
         }
-        HorizontalDivider(color = LINE)
-        Row(Modifier.fillMaxWidth().background(CARD).padding(vertical = 8.dp)) {
+    }
+        // Havada süzülen cam kapsül sekme çubuğu
+        Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth()
+            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
             listOf("★" to "Favoriler", "🕘" to "Son aramalar", "👤" to "Kişiler", "⌗" to "Tuş takımı").forEachIndexed { i, (icon, title) ->
-                Column(Modifier.weight(1f).clickable { tab = i }, horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (tab == i) GREEN.copy(alpha = 0.18f) else Color.Transparent)
+                    .clickable { tab = i }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(icon, fontSize = 22.sp, color = if (tab == i) GREEN else MUTED)
                     Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -700,5 +705,21 @@ private fun highlight(shown: String, raw: String, typed: String): androidx.compo
             if (on) withStyle(androidx.compose.ui.text.SpanStyle(color = GREEN, fontWeight = FontWeight.Bold)) { append(ch) } else append(ch)
             if (ch.isDigit()) di++
         }
+    }
+}
+
+/** Cam yüzeylerin arkasında hafif renkli, yumuşak ışık lekeleri (duvar kâğıdı hissi). */
+@Composable
+fun Aurora() {
+    val dark = Look.dark
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize().background(BG)) {
+        val w = size.width; val h = size.height
+        fun blob(cx: Float, cy: Float, r: Float, c: Color) = drawCircle(
+            androidx.compose.ui.graphics.Brush.radialGradient(listOf(c, Color.Transparent), androidx.compose.ui.geometry.Offset(cx, cy), r), r,
+            androidx.compose.ui.geometry.Offset(cx, cy))
+        val a = if (dark) 0.22f else 0.30f
+        blob(w * 0.15f, h * 0.18f, w * 0.75f, Color(0xFF2FBF71).copy(alpha = a))
+        blob(w * 0.95f, h * 0.45f, w * 0.8f, Color(0xFF0A84FF).copy(alpha = a))
+        blob(w * 0.25f, h * 0.85f, w * 0.85f, Color(0xFFAF52DE).copy(alpha = a * 0.8f))
     }
 }

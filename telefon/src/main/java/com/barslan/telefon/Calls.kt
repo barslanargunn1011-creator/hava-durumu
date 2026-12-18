@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.blur
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -157,7 +159,9 @@ private fun CallScreen(call: Call?) {
     // Kişinin fotoğrafı varsa tam ekran arka plan olur
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1F2A3A), Color(0xFF0B0F16))))) {
         photo?.let {
-            androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // Arka plan derinlik için bulanık: görüşmede daha çok, çalarken daha az
+            androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize()
+                .blur(if (state == Call.STATE_RINGING) 18.dp else 42.dp), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99000000), Color(0x33000000), Color(0xCC000000)))))
         }
     Column(
@@ -245,9 +249,16 @@ private fun CallScreen(call: Call?) {
 
 @Composable
 private fun Toggle(label: String, icon: String, on: Boolean, onClick: () -> Unit) {
+    // Açılıp kapanırken renk ve boyut yumuşakça değişir
+    val bg by androidx.compose.animation.animateColorAsState(if (on) Color.White else Color(0x30FFFFFF), label = "bg")
+    val scale by androidx.compose.animation.core.animateFloatAsState(if (on) 1.06f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 400f), label = "sc")
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(76.dp).clip(CircleShape).background(if (on) Color.White else Color(0x33FFFFFF)).clickable(onClick = onClick),
+            Modifier.size(76.dp).graphicsLayer(scaleX = scale, scaleY = scale).clip(CircleShape).background(bg)
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.Transparent)))
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.05f))), CircleShape)
+                .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) { Text(icon, fontSize = 28.sp, color = if (on) Color.Black else Color.White) }
         Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
@@ -274,13 +285,13 @@ private val KEYS = listOf("1" to "", "2" to "ABC", "3" to "DEF", "4" to "GHI", "
 /** Tuş takımı; hem çevirmede hem görüşme sırasında kullanılır. */
 @Composable
 fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = null, onKey: (String) -> Unit) {
-    val size = if (small) 68.dp else 80.dp
+    val size = if (small) 68.dp else 84.dp
     Column(verticalArrangement = Arrangement.spacedBy(if (small) 10.dp else 14.dp)) {
         KEYS.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(if (small) 22.dp else 26.dp)) {
                 row.forEach { (d, letters) ->
                     Column(
-                        Modifier.size(size).clip(CircleShape).background(if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA))
+                        Modifier.size(size).then(if (small) Modifier.clip(CircleShape).background(Color(0x33FFFFFF)) else Modifier.glass(CircleShape, elevation = 3.dp))
                             .then(
                                 if (d == "0" && onLong0 != null)
                                     Modifier.combinedClickableCompat(onClick = { onKey(d) }, onLong = onLong0)
