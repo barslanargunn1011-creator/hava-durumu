@@ -145,3 +145,40 @@ fun RestoreIcon(color: Color, size: Dp) {
         drawLine(color, Offset(w * 0.2f, w * 0.4f), Offset(w * 0.42f, w * 0.4f), w * 0.075f, StrokeCap.Round)
     }
 }
+
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.seg(c: Color, x1: Float, y1: Float, x2: Float, y2: Float) {
+    val w = size.width
+    drawLine(c, Offset(w * x1, w * y1), Offset(w * x2, w * y2), w * 0.08f, StrokeCap.Round)
+}
+
+@Composable
+fun ShareIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    seg(color, 0.26f, 0.46f, 0.26f, 0.84f); seg(color, 0.26f, 0.84f, 0.74f, 0.84f); seg(color, 0.74f, 0.84f, 0.74f, 0.46f)
+    seg(color, 0.5f, 0.14f, 0.5f, 0.6f); seg(color, 0.34f, 0.3f, 0.5f, 0.14f); seg(color, 0.66f, 0.3f, 0.5f, 0.14f)
+}
+
+@Composable
+fun CopyIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    val w = this.size.width
+    drawRoundRect(color, Offset(w * 0.34f, w * 0.34f), Size(w * 0.5f, w * 0.5f), CornerRadius(w * 0.1f), style = Stroke(w * 0.08f))
+    seg(color, 0.18f, 0.64f, 0.18f, 0.24f); seg(color, 0.18f, 0.18f, 0.6f, 0.18f)
+}
+
+@Composable
+fun MoveIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    seg(color, 0.16f, 0.5f, 0.8f, 0.5f); seg(color, 0.6f, 0.3f, 0.8f, 0.5f); seg(color, 0.6f, 0.7f, 0.8f, 0.5f)
+}
+
+@Composable
+fun PencilIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    seg(color, 0.22f, 0.78f, 0.68f, 0.32f); seg(color, 0.68f, 0.32f, 0.8f, 0.44f); seg(color, 0.8f, 0.44f, 0.34f, 0.9f)
+    seg(color, 0.22f, 0.78f, 0.2f, 0.9f); seg(color, 0.2f, 0.9f, 0.34f, 0.9f)
+}
+
+@Composable
+fun CheckCircleIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    val w = this.size.width
+    drawCircle(color, w * 0.38f, Offset(w * 0.5f, w * 0.5f), style = Stroke(w * 0.08f))
+    seg(color, 0.33f, 0.52f, 0.45f, 0.64f); seg(color, 0.45f, 0.64f, 0.68f, 0.38f)
+}

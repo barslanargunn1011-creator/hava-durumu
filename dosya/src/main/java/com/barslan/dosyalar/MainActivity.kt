@@ -15,6 +15,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
@@ -716,7 +718,7 @@ private fun FileRow(
             .padding(start = 12.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FileIcon(item, 52.dp)
+        Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onToggle)) { FileIcon(item, 52.dp) }
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             // Dosya adı: büyük, kalın, en çok iki satır
             Text(
@@ -749,23 +751,33 @@ private fun FileRow(
             } else {
                 TextButton(onClick = { menu = true }) { Text("⋮", fontSize = 24.sp, color = MUTED) }
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                val actions = buildList {
-                    if (!item.dir) add("Paylaş" to onShare)
-                    onApple?.let { add("📱 iPhone · iPad · Mac'e gönder" to it) }
-                    add("Kopyala" to onCopy)
-                    add("Taşı" to onMove)
-                    add("Yeniden adlandır" to onRename)
-                    add("☑  Seç" to onToggle)
-                    add("☑  Tümünü seç" to onSelectAll)
-                    add((if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç") to onSelectType)
-                    add("Sil" to onDelete)
-                    onRestore?.let { add("Geri yükle" to it) }
-                    add("Kalıcı sil" to onPermanent)
+            // HyperOS 4 tarzı cam menü: üstte dosya özeti, hızlı işlem daireleri, altta sade liste
+            DropdownMenu(
+                expanded = menu, onDismissRequest = { menu = false },
+                modifier = Modifier.width(292.dp), offset = DpOffset((-6).dp, 4.dp),
+                shape = RoundedCornerShape(30.dp), containerColor = Color(0xF0262A33),
+                tonalElevation = 0.dp, shadowElevation = 22.dp, border = BorderStroke(0.8.dp, Color(0x2EFFFFFF))
+            ) {
+                fun act(action: () -> Unit) { menu = false; action() }
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FileIcon(item, 42.dp)
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(item.file.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size), color = MUTED, fontSize = 12.sp)
+                    }
                 }
-                actions.forEach { (title, action) ->
-                    DropdownMenuItem(text = { Text(title) }, onClick = { menu = false; action() })
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    if (!item.dir) QuickAction("Paylaş", { ShareIcon(it, 22.dp) }) { act(onShare) }
+                    QuickAction("Kopyala", { CopyIcon(it, 22.dp) }) { act(onCopy) }
+                    QuickAction("Taşı", { MoveIcon(it, 22.dp) }) { act(onMove) }
+                    QuickAction("Sil", { TrashIcon(it, 22.dp) }, Color(0xFFFF8A80)) { act(onDelete) }
                 }
+                HorizontalDivider(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), color = Color(0x1FFFFFFF))
+                onApple?.let { a -> MenuLine("iPhone · iPad · Mac'e gönder", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
+                MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
+                MenuLine("Tümünü seç", { CheckCircleIcon(it, 20.dp) }) { act(onSelectAll) }
+                onRestore?.let { r -> MenuLine("Geri yükle", { RestoreIcon(it, 20.dp) }) { act(r) } }
+                MenuLine("Kalıcı sil", { TrashIcon(it, 20.dp) }, Color(0xFFFF7B72)) { act(onPermanent) }
             }
         }
     }
@@ -844,5 +856,27 @@ private fun BigAction(title: String, modifier: Modifier, enabled: Boolean, icon:
         horizontalAlignment = Alignment.CenterHorizontally) {
         icon(if (enabled) Color.White else MUTED)
         Text(title, Modifier.padding(top = 4.dp), color = if (enabled) Color(0xFFE5E5EA) else MUTED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+
+/** Menüdeki yuvarlak hızlı işlem düğmesi: cam daire, altında kısa yazı. */
+@Composable
+private fun QuickAction(label: String, icon: @Composable (Color) -> Unit, tint: Color = Color.White, onClick: () -> Unit) {
+    Column(Modifier.width(64.dp).clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).background(Color(0x1FFFFFFF))
+            .border(0.6.dp, Color(0x1AFFFFFF), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) { icon(tint) }
+        Text(label, Modifier.padding(top = 5.dp), color = if (tint == Color.White) Color(0xFFE5E5EA) else tint, fontSize = 12.sp, maxLines = 1)
+    }
+}
+
+/** Menü satırı: yazı solda, simge sağda (HyperOS tarzı). */
+@Composable
+private fun MenuLine(title: String, icon: @Composable (Color) -> Unit, tint: Color = Color(0xFFE5E5EA), onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
+        .padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), color = tint, fontSize = 16.sp)
+        icon(if (tint == Color(0xFFE5E5EA)) Color(0xFFB8BCC6) else tint)
     }
 }
