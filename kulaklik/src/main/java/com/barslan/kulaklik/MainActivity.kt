@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -32,6 +34,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -86,6 +91,30 @@ fun App(tick: Int) {
     val overlay = remember(key) { Popup.allowed(c) }
     val bonded = remember(key, saved) { Bt.bonded(c) }
     val needScan = saved.any { it.style == 2 }
+    var testLog by remember { mutableStateOf<String?>(null) }
+    var tester by remember { mutableStateOf<HuaweiBuds?>(null) }
+    val ui = remember { Handler(Looper.getMainLooper()) }
+    fun endTest() { tester?.stop(); tester = null; testLog = null }
+    fun runTest(address: String) {
+        val dev = Bt.device(c, address)
+        if (dev == null) { Toast.makeText(c, "Önce Bluetooth izni ver.", Toast.LENGTH_LONG).show(); return }
+        tester?.stop()
+        testLog = "Kulaklık kutudan çıkarılmış ve bağlı olmalı.\n"
+        tester = HuaweiBuds(
+            dev,
+            { p -> ui.post { testLog = (testLog ?: return@post) + "→ Sol %${p.left}, Sağ %${p.right}, Kutu %${p.case}\n" } },
+            { m -> ui.post { testLog = (testLog ?: return@post) + m + "\n" } },
+        ).also { it.start() }
+    }
+
+    testLog?.let { log ->
+        AlertDialog(
+            onDismissRequest = { endTest() },
+            confirmButton = { TextButton(onClick = { endTest() }) { Text("Kapat") } },
+            title = { Text("Huawei testi") },
+            text = { Text(log, fontSize = 12.sp, modifier = Modifier.verticalScroll(rememberScrollState())) },
+        )
+    }
 
     fun askBt() = launcher.launch(
         if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
@@ -152,6 +181,7 @@ fun App(tick: Int) {
                             if (!Popup.preview(c, s.name, s.style))
                                 Toast.makeText(c, "Önce “Diğer uygulamaların üzerinde göster” iznini ver.", Toast.LENGTH_LONG).show()
                         }
+                        if (s.style == 3) Pill("Huawei testi") { runTest(s.address) }
                         Pill("Kaldır") { Store.remove(c, s.address); saved = Store.all(c) }
                     }
                 }

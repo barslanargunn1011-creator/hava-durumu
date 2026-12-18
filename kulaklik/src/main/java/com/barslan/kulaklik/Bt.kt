@@ -59,6 +59,9 @@ object Bt {
         }
     }
 
+    fun device(c: Context, address: String): BluetoothDevice? =
+        if (!hasConnect(c)) null else try { adapter(c)?.getRemoteDevice(address) } catch (_: Exception) { null }
+
     @SuppressLint("MissingPermission")
     fun bonded(c: Context): List<Dev> {
         if (!hasConnect(c)) return emptyList()
