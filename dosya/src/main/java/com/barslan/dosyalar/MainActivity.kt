@@ -172,6 +172,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var deleting by remember { mutableStateOf<File?>(null) }
     var creating by remember { mutableStateOf(false) }
     var cleaning by remember { mutableStateOf(false) }
+    var usage by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf(setOf<String>()) }
     var deletingMany by remember { mutableStateOf(false) }
     var cloud by remember { mutableStateOf(false) }
@@ -219,6 +220,10 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
 
     if (cleaning) {
         Cleaner(root) { cleaning = false; reload++ }
+        return
+    }
+    if (usage) {
+        FolderUsage(root) { usage = false }
         return
     }
     if (cloud) { CloudScreen { cloud = false; reload++ }; return }
@@ -409,7 +414,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     }
                 }
                 listOf(Triple("🗑", "Silinenler", "Silinen dosyalar burada bekler") to { tab = 2 },
-                    Triple("🧹", "Temizle", "Türe göre seç, toplu sil, yer aç") to { cleaning = true }).forEach { (t, action) ->
+                    Triple("🧹", "Temizle", "Türe göre seç, toplu sil, yer aç") to { cleaning = true },
+                    Triple("📊", "Yer analizi", "Klasörlere göre ne kadar yer kaplıyor") to { usage = true }).forEach { (t, action) ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).glass(RoundedCornerShape(24.dp), elevation = 6.dp)
                         .clickable(onClick = action).padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(t.first, fontSize = 26.sp)

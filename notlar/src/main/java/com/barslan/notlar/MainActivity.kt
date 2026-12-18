@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.io.File
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +140,7 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
     var trash by remember { mutableStateOf(false) }
     var addingTodo by remember { mutableStateOf<Todo?>(null) }
 
-    fun saveNotes(list: List<Note>) { notes = list; Store.saveNotes(context, list) }
+    fun saveNotes(list: List<Note>) { notes = list; Store.saveNotes(context, list); Reminders.sync(context, list) }
     fun saveTodos(list: List<Todo>) { todos = list; Store.saveTodos(context, list) }
 
     LaunchedEffect(request) {
@@ -420,6 +421,7 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
     var listening by remember { mutableStateOf(false) }
     var partial by remember { mutableStateOf("") }
     var afterVoice by remember { mutableStateOf(false) }
+    var reminder by remember { mutableStateOf(note.reminder) }
     val focus = remember { FocusRequester() }
     val newId = remember { if (note.id == 0L) System.currentTimeMillis() else note.id }
 
@@ -446,10 +448,33 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
         }
     }
 
-    fun current() = note.copy(id = newId, title = title.trim(), body = body.text.trimEnd(), images = images, modified = System.currentTimeMillis())
+    // Hatırlatıcı: yerel tarih/saat seçici, geçmiş zaman kabul edilmez
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok) toast(context, "Bildirim izni verilmezse hatırlatıcı görünmez.")
+    }
+    fun pickReminder() {
+        val start = Calendar.getInstance().apply {
+            timeInMillis = if (reminder > System.currentTimeMillis()) reminder else System.currentTimeMillis() + 60 * 60_000L
+        }
+        android.app.DatePickerDialog(context, { _, y, m, d ->
+            android.app.TimePickerDialog(context, { _, h, min ->
+                val picked = Calendar.getInstance().apply { set(y, m, d, h, min, 0); set(Calendar.MILLISECOND, 0) }.timeInMillis
+                if (picked <= System.currentTimeMillis()) toast(context, "Geçmiş bir zaman seçilemez.")
+                else {
+                    reminder = picked
+                    if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }, start.get(Calendar.HOUR_OF_DAY), start.get(Calendar.MINUTE), true).show()
+        }, start.get(Calendar.YEAR), start.get(Calendar.MONTH), start.get(Calendar.DAY_OF_MONTH)).show()
+    }
+
+    fun current() = note.copy(id = newId, title = title.trim(), body = body.text.trimEnd(), images = images, modified = System.currentTimeMillis(), reminder = reminder)
     fun finish() {
         dictation.stop()
-        if (title == note.title && body.text == note.body && images == note.images && note.id != 0L) onDone(null) else onDone(current())
+        if (title == note.title && body.text == note.body && images == note.images && reminder == note.reminder && note.id != 0L) onDone(null) else onDone(current())
     }
     BackHandler(enabled = map == null) { if (sheet != null) sheet = null else finish() }
     LaunchedEffect(Unit) { if (note.id == 0L) runCatching { focus.requestFocus() } }
@@ -460,6 +485,8 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassIcon({ finish() }) { Text("‹", fontSize = 28.sp, color = INK) }
                 Spacer(Modifier.weight(1f))
+                GlassIcon({ pickReminder() }) { Text("⏰", fontSize = 16.sp) }
+                Spacer(Modifier.width(8.dp))
                 GlassIcon({ sheet = "ai" }) { SparkleIcon(ACCENT, 20.dp) }
                 Spacer(Modifier.width(8.dp))
                 GlassIcon({ if (!exportPdf(context, current())) toast(context, "PDF oluşturulamadı.") }) { Text("PDF", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = INK) }
@@ -477,6 +504,12 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                     decorationBox = { inner -> if (title.isEmpty()) Text("Başlık", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC9C6BF)); inner() }
                 )
                 Text("${dateText(note.modified)}  |  ${body.text.length} karakter", Modifier.padding(vertical = 10.dp), color = MUTED, fontSize = 13.sp)
+                if (reminder > 0L) Text(
+                    "⏰ ${dateText(reminder)}  ·  kaldırmak için dokun",
+                    Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT.copy(alpha = 0.12f))
+                        .clickable { reminder = 0L }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    color = INK, fontSize = 13.sp
+                )
                 if (images.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     images.forEach { name ->
                         Box {
@@ -537,7 +570,8 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                 onPrepend = { text -> body = TextFieldValue(text + body.text, TextRange(0)) },
                 onTodos = { onAddTodos(it); sheet = null },
                 onMap = { sheet = null; map = mindMap(title, body.text) },
-                onPdf = { sheet = null; if (!exportPdf(context, current())) toast(context, "PDF oluşturulamadı.") })
+                onPdf = { sheet = null; if (!exportPdf(context, current())) toast(context, "PDF oluşturulamadı.") },
+                onTxt = { sheet = null; if (!exportText(context, current())) toast(context, "Metin dışa aktarılamadı.") })
         }
         map?.let { MindMapScreen(it) { map = null } }
     }
@@ -552,7 +586,7 @@ private fun ToolButton(onClick: () -> Unit, active: Boolean = false, icon: @Comp
 @Composable
 private fun AiSheet(
     which: String, title: String, text: String, modifier: Modifier, go: (String) -> Unit, onClose: () -> Unit,
-    onPrepend: (String) -> Unit, onTodos: (List<String>) -> Unit, onMap: () -> Unit, onPdf: () -> Unit
+    onPrepend: (String) -> Unit, onTodos: (List<String>) -> Unit, onMap: () -> Unit, onPdf: () -> Unit, onTxt: () -> Unit
 ) {
     val context = LocalContext.current
     Column(modifier.fillMaxWidth().padding(12.dp).glass(RoundedCornerShape(30.dp), elevation = 24.dp, strong = true)
@@ -640,6 +674,7 @@ private fun AiSheet(
                     }
                 }
                 Pill("PDF olarak dışa aktar", false, Modifier.padding(top = 8.dp)) { onPdf() }
+                Pill("Metin dosyası (.txt) olarak dışa aktar", false, Modifier.padding(top = 8.dp)) { onTxt() }
                 Text("Bu araçlar telefonda, internete çıkmadan çalışır.", Modifier.padding(top = 10.dp), color = MUTED, fontSize = 11.sp)
             }
         }

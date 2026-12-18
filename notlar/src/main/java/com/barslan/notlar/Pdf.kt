@@ -101,4 +101,19 @@ fun exportPdf(c: Context, note: Note): Boolean = runCatching {
     true
 }.getOrDefault(false)
 
+/** Notu düz metin (.txt) dosyası olarak paylaşır. Fotoğraflar dahil edilmez. */
+fun exportText(c: Context, note: Note): Boolean = runCatching {
+    val base = note.title.trim().ifBlank { "not" }.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(60)
+    // Dosya, FileProvider'ın izin verdiği cache/pdf klasöründe üretilir
+    val f = File(File(c.cacheDir, "pdf").apply { mkdirs() }, "$base.txt")
+    f.writeText(buildString {
+        if (note.title.isNotBlank()) appendLine(note.title.trim()).appendLine()
+        append(note.body.trimEnd())
+    })
+    val uri = FileProvider.getUriForFile(c, "com.barslan.notlar.files", f)
+    c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Metin olarak paylaş").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+}.getOrDefault(false)
+
 fun imageDir(c: Context) = File(c.filesDir, "resimler").apply { mkdirs() }

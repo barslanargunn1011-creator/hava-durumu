@@ -7,7 +7,9 @@ import org.json.JSONObject
 
 data class Note(
     val id: Long, val title: String, val body: String, val modified: Long,
-    val pinned: Boolean = false, val trashed: Boolean = false, val images: List<String> = emptyList()
+    val pinned: Boolean = false, val trashed: Boolean = false, val images: List<String> = emptyList(),
+    /** Hatırlatıcı zamanı (epoch ms). 0 ise hatırlatıcı yok. */
+    val reminder: Long = 0L
 )
 
 data class Todo(val id: Long, val text: String, val done: Boolean, val created: Long)
@@ -21,7 +23,8 @@ object Store {
         Note(
             it.getLong("id"), it.optString("title"), it.optString("body"), it.getLong("modified"),
             it.optBoolean("pinned"), it.optBoolean("trashed"),
-            it.optJSONArray("images")?.let { a -> (0 until a.length()).map { i -> a.getString(i) } } ?: emptyList()
+            it.optJSONArray("images")?.let { a -> (0 until a.length()).map { i -> a.getString(i) } } ?: emptyList(),
+            it.optLong("reminder", 0L)
         )
     }
 
@@ -29,6 +32,7 @@ object Store {
     fun saveNotes(context: Context, list: List<Note>) = write(context, "notes.json", list.map {
         JSONObject().put("id", it.id).put("title", it.title).put("body", it.body)
             .put("modified", it.modified).put("pinned", it.pinned).put("trashed", it.trashed).put("images", JSONArray(it.images))
+            .put("reminder", it.reminder)
     })
 
     @Synchronized
