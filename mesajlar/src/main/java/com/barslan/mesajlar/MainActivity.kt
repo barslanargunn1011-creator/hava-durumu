@@ -15,7 +15,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,7 +41,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -194,9 +201,18 @@ private fun ThreadList(
     val selecting = selected.isNotEmpty()
     BackHandler(enabled = selecting) { selected = emptySet() }
     val names = remember(threads) { threads.associate { it.id to (nameFor(context, it.address) ?: it.address) } }
-    var cat by remember { mutableIntStateOf(0) } // 0 tümü, 1 kişisel, 2 bildirimler
+    var cat by remember { mutableIntStateOf(0) } // 0 tümü, 1 kişisel, 2 işlemler, 3 bildirimler
+    val kinds = remember(threads) {
+        threads.associate { t ->
+            t.id to when {
+                isPersonal(t.address) || nameFor(context, t.address) != null -> 1
+                isTransaction(t.address, t.snippet) -> 2
+                else -> 3
+            }
+        }
+    }
     val shown = threads.filter { query.isBlank() || names[it.id].orEmpty().contains(query, true) || it.snippet.contains(query, true) }
-        .filter { when (cat) { 1 -> isPersonal(it.address) || nameFor(context, it.address) != null; 2 -> !(isPersonal(it.address) || nameFor(context, it.address) != null); else -> true } }
+        .filter { cat == 0 || kinds[it.id] == cat }
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
@@ -215,10 +231,16 @@ private fun ThreadList(
                 Text(if (all) "Hiçbiri" else "Tümü", color = ACCENT, fontSize = 17.sp,
                     modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
             } else if (screen == Screen.MAIN) {
-                Text("✎", color = ACCENT, fontSize = 24.sp, modifier = Modifier.clickable(onClick = onCompose).padding(10.dp))
+                Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable(onClick = onCompose), contentAlignment = Alignment.Center) {
+                    Text("✎", color = ACCENT, fontSize = 20.sp)
+                }
+                Spacer(Modifier.width(8.dp))
                 Box {
-                    Text("⋮", color = ACCENT, fontSize = 26.sp, modifier = Modifier.clickable { menu = true }.padding(horizontal = 12.dp, vertical = 6.dp))
-                    DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp)) {
+                    Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
+                        Text("⋮", color = ACCENT, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    }
+                    DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
+                        tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
                         listOf(
                             "🗄  Arşivlenenler" to { onMenu(Screen.ARCHIVE) },
                             "🗑  Silinenler" to { onMenu(Screen.TRASH) },
@@ -248,10 +270,10 @@ private fun ThreadList(
         )
         if (screen == Screen.MAIN && !selecting) {
             // Kişisel ve bildirim mesajları hap sekmelerle ayrılır
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
-                listOf("Tümü", "Kişisel", "Bildirimler").forEachIndexed { i, t ->
-                    val unread = when (i) { 1 -> threads.count { it.unread && (isPersonal(it.address) || nameFor(context, it.address) != null) }
-                        2 -> threads.count { it.unread && !(isPersonal(it.address) || nameFor(context, it.address) != null) }; else -> 0 }
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).horizontalScroll(rememberScrollState())
+                .glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
+                listOf("Tümü", "Kişisel", "İşlemler", "Bildirimler").forEachIndexed { i, t ->
+                    val unread = if (i == 0) 0 else threads.count { it.unread && kinds[it.id] == i }
                     Text(t + if (unread > 0) "  $unread" else "", Modifier.clip(RoundedCornerShape(20.dp)).background(if (cat == i) ACCENT else Color.Transparent)
                         .clickable { cat = i }.padding(horizontal = 16.dp, vertical = 8.dp),
                         color = if (cat == i) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -394,7 +416,7 @@ private fun blockedList(c: android.content.Context): List<String> = runCatching 
 @Composable
 private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, sub: String?, onClick: () -> Unit, onLong: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(if (on) ACCENT.copy(alpha = 0.10f) else SURFACE).combinedClickable(onClick = onClick, onLongClick = onLong)) {
-        Row(Modifier.padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 8.dp, end = 16.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(22.dp), contentAlignment = Alignment.Center) {
                 if (selecting) Box(
                     Modifier.size(20.dp).clip(CircleShape).then(if (on) Modifier.background(ACCENT) else Modifier.border(1.5.dp, MUTED, CircleShape)),
@@ -402,7 +424,7 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                 ) { if (on) Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 else if (t.unread) Box(Modifier.size(10.dp).clip(CircleShape).background(ACCENT))
             }
-            Avatar(t.address, name, 48, t.snippet)
+            Avatar(t.address, name, 52, t.snippet)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Row {
                     Text(name, Modifier.weight(1f), color = INK, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -420,7 +442,7 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                 }
             }
         }
-        HorizontalDivider(Modifier.padding(start = 90.dp), color = LINE)
+        HorizontalDivider(Modifier.padding(start = 94.dp), color = LINE)
     }
 }
 
@@ -460,7 +482,8 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 var more by remember { mutableStateOf(false) }
                 Box {
                     Text("⋮", color = ACCENT, fontSize = 24.sp, modifier = Modifier.clickable { more = true }.padding(horizontal = 10.dp))
-                    DropdownMenu(more, { more = false }) {
+                    DropdownMenu(more, { more = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
+                        tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
                         if (address.any(Char::isDigit) && address.none(Char::isLetter)) DropdownMenuItem(text = { Text("✆  Ara") }, onClick = {
                             more = false; runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$address"))) }
                         })
@@ -499,18 +522,14 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                         ) { if (on) Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Row(Modifier.weight(1f), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
                             Column(horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start) {
-                                Text(
-                                    m.body,
-                                    Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(18.dp))
-                                        .background(if (m.failed) RED else if (m.mine) ACCENT else BUBBLE)
-                                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                                    color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp
-                                )
-                                if (m.failed) Text("Gönderilemedi", color = RED, fontSize = 11.sp)
-                                if (!m.mine) otpOf(m.body)?.let { code ->
-                                    // Doğrulama kodu kartı: tek dokunuşla kopyala
-                                    Row(Modifier.padding(top = 6.dp).widthIn(max = 280.dp).glass(RoundedCornerShape(18.dp), elevation = 6.dp)
-                                        .clickable { copyCode(context, code) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                val code = if (!m.mine) otpOf(m.body) else null
+                                Column(Modifier.widthIn(max = 290.dp).clip(RoundedCornerShape(20.dp))
+                                    .background(if (m.failed) RED else if (m.mine) ACCENT else BUBBLE).padding(horizontal = 14.dp, vertical = 8.dp)) {
+                                    Text(if (code != null) highlightCode(m.body, code) else AnnotatedString(m.body),
+                                        color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp)
+                                    if (code != null) Row(Modifier.padding(top = 8.dp, bottom = 2.dp).clip(RoundedCornerShape(16.dp)).background(ACCENT.copy(alpha = 0.12f))
+                                        .border(1.dp, ACCENT.copy(alpha = 0.35f), RoundedCornerShape(16.dp)).clickable { copyCode(context, code) }
+                                        .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Column(Modifier.weight(1f, fill = false)) {
                                             Text("🔐 Doğrulama kodu", color = MUTED, fontSize = 12.sp)
                                             Text(code.chunked(if (code.length > 4) 3 else 2).joinToString(" "), color = INK, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -519,6 +538,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                                             color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
+                                if (m.failed) Text("Gönderilemedi", color = RED, fontSize = 11.sp)
                             }
                         }
                     }
@@ -598,4 +618,18 @@ private fun Avatar(number: String, name: String, size: Int, hint: String? = null
             contentScale = if (logo) ContentScale.Fit else ContentScale.Crop)
         else Text(if (name.firstOrNull()?.isLetter() == true) initials(name) else "#", color = Color.White, fontSize = (size / 3).sp, fontWeight = FontWeight.SemiBold)
     }
+}
+
+
+/** Açılır menüler için buzlu cam rengi ve ince parlak kenar. */
+private fun menuGlass() = if (Look.dark) Color(0xEB1E1E23) else Color(0xF2FFFFFF)
+private fun menuEdge() = if (Look.dark) Color(0x33FFFFFF) else Color(0x1A000000)
+
+/** Mesaj metnindeki doğrulama kodunu kalın ve renkli vurgular. */
+private fun highlightCode(body: String, code: String): AnnotatedString = buildAnnotatedString {
+    val i = body.indexOf(code)
+    if (i < 0) { append(body); return@buildAnnotatedString }
+    append(body.substring(0, i))
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = ACCENT, background = ACCENT.copy(alpha = 0.14f))) { append(code) }
+    append(body.substring(i + code.length))
 }
