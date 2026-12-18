@@ -205,6 +205,9 @@ private fun ThreadList(
             when {
                 selecting -> Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { selected = emptySet() }.padding(10.dp))
                 onBack != null -> Text("‹ Mesajlar", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(10.dp))
+                // Ana ekranda büyük başlık simgelerle aynı satırda: liste ekranın en üstünden başlar
+                screen == Screen.MAIN -> Text(title, Modifier.padding(start = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.weight(1f))
             if (selecting) {
@@ -234,10 +237,8 @@ private fun ThreadList(
                 }
             }
         }
-        // Tek elle kullanım: liste biraz aşağıdan başlar, üstte büyük başlık
-        if (screen == Screen.MAIN && !selecting) Spacer(Modifier.height(64.dp))
-        Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 36.sp, fontWeight = FontWeight.Bold, color = INK,
-            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (selecting || screen != Screen.MAIN) Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 34.sp,
+            fontWeight = FontWeight.Bold, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (note != null) Text(note, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontSize = 13.sp)
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
@@ -332,7 +333,7 @@ private fun ThreadList(
                 }
             }
         }
-        if (!selecting && screen == Screen.MAIN) Row(Modifier.align(Alignment.BottomEnd).padding(18.dp).glass(RoundedCornerShape(28.dp), elevation = 12.dp)
+        if (!selecting && screen == Screen.MAIN) Row(Modifier.align(Alignment.BottomEnd).padding(18.dp).glass(RoundedCornerShape(28.dp), strong = true, elevation = 12.dp)
             .clickable(onClick = onCompose).padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("✎", color = ACCENT, fontSize = 20.sp); Text("  Yeni mesaj", color = INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
