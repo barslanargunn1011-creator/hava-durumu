@@ -79,7 +79,7 @@ private fun Setup(dark: Boolean, askMic: Boolean) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Klavye", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = ink)
-            Text("Kaydırarak yazma, öneriler, çeviri, sesle yazma, düzenleyici ve hesap makinesi; cam görünümlü yüzen tasarım.", color = muted, fontSize = 14.sp)
+            Text("Kaydırarak yazma, öneriler, çeviri, sesle yazma, metin düzenleme ve hesap makinesi; Gboard tarzı, Material You renkli düzen.", color = muted, fontSize = 14.sp)
 
             Card(card, dark) {
                 Text("Kurulum", color = ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -127,7 +127,7 @@ private fun Setup(dark: Boolean, askMic: Boolean) {
                     "⌫ tuşunda sola kaydır: birden çok kelimeyi siler.",
                     "Harfe uzun bas: rakam ve aksanlı harfler (ü, ş, â…).",
                     "Boşluğa uzun bas: başka klavyeye geç.",
-                    "Üst şeritte: AI Sohbet, Çeviri, Sesle yaz, Düzenleyici, Hesap, Pano, Emoji.",
+                    "Üst şeritte ⊞ ile tüm araçlar: AI Sohbet, Çeviri, Sesle yaz, Metin düzenleme, Hesap, Pano, Emoji, Tema.",
                     "Hesap düzeninde \"12×3+4\" yaz, = ile sonucu yaz.",
                     "Çeviri ilk kullanımda dil paketini bir kez indirir, sonra internetsiz çalışır."
                 ).forEach { Text("• $it", color = muted, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp)) }

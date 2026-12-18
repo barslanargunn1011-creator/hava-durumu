@@ -39,7 +39,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
-enum class Panel { EMOJI, CLIPBOARD, EDITOR, TRANSLATE, AI, VOICE }
+enum class Panel { EMOJI, CLIPBOARD, EDITOR, TRANSLATE, AI, VOICE, MENU }
 
 /** Klavyenin ekrana yansıyan durumu. */
 class KbState {
@@ -113,24 +113,11 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             it.setViewTreeViewModelStoreOwner(this)
             it.setViewTreeSavedStateRegistryOwner(this)
         }
-        applyBlur()
         return ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@KeyboardService)
             setViewTreeViewModelStoreOwner(this@KeyboardService)
             setViewTreeSavedStateRegistryOwner(this@KeyboardService)
             setContent { KeyboardUi(this@KeyboardService) }
-        }
-    }
-
-    /** Android 12+: klavyenin arkasındaki içerik gerçekten buzlu camla bulanıklaşır. */
-    private fun applyBlur() {
-        if (Build.VERSION.SDK_INT < 31) return
-        val w = window.window ?: return
-        runCatching {
-            val d = resources.displayMetrics.density
-            val bg = GradientDrawable().apply { cornerRadius = 28 * d; setColor(0x14FFFFFF) }
-            w.setBackgroundDrawable(InsetDrawable(bg, (6 * d).toInt()))
-            w.setBackgroundBlurRadius((40 * d).toInt())
         }
     }
 
@@ -147,8 +134,8 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
             InputType.TYPE_TEXT_VARIATION_URI, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS
         ) || (editorInfo.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
         ui.enterLabel = when (editorInfo.imeOptions and EditorInfo.IME_MASK_ACTION) {
-            EditorInfo.IME_ACTION_SEARCH -> "Ara"; EditorInfo.IME_ACTION_GO -> "Git"; EditorInfo.IME_ACTION_SEND -> "Gönder"
-            EditorInfo.IME_ACTION_NEXT -> "İleri"; EditorInfo.IME_ACTION_DONE -> "Bitti"; else -> "↵"
+            EditorInfo.IME_ACTION_SEARCH -> "Ara"; EditorInfo.IME_ACTION_GO -> "→"; EditorInfo.IME_ACTION_SEND -> "➤"
+            EditorInfo.IME_ACTION_NEXT -> "→|"; EditorInfo.IME_ACTION_DONE -> "✓"; else -> "↵"
         }.let { if ((editorInfo.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0) "↵" else it }
         if (!restarting) { ui.panel = null; ui.shift = 0 }
         undo = null; autoSpace = false; glideWord = null
@@ -412,6 +399,17 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     fun useTool(id: String) {
         ui.tools = (listOf(id) + ui.tools).distinct()
         Prefs.putStrings(this, "araclar", ui.tools)
+    }
+
+    fun cycleTheme() {
+        val n = ui.settings.copy(theme = (ui.settings.theme + 1) % 3)
+        ui.settings = n
+        Prefs.save(this, n)
+        ui.dark = when (n.theme) { 1 -> false; 2 -> true; else -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES }
+    }
+
+    fun openSettings() {
+        runCatching { startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     fun switchKeyboard() {

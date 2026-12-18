@@ -68,39 +68,51 @@ import kotlinx.coroutines.withContext
 /** Renk paleti: koyu/açık, Android 12+ (gerçek bulanıklık) için daha saydam. */
 data class Pal(
     val card: Color, val key: Color, val keySpecial: Color, val keyPressed: Color, val ink: Color, val muted: Color,
-    val accent: Color, val edge: Color, val glow: Color, val popup: Color, val dark: Boolean
+    val accent: Color, val onAccent: Color, val popup: Color, val dark: Boolean
 )
 
-fun palette(dark: Boolean): Pal {
-    val blur = Build.VERSION.SDK_INT >= 31
-    // Gboard'a yakın: opak zemin, düz tuşlar; harf tuşları açık, özel tuşlar biraz koyu.
-    return if (dark) Pal(
-        card = Color(if (blur) 0xE6202124 else 0xFF202124), key = Color(0xFF53565D), keySpecial = Color(0xFF3A3C42), keyPressed = Color(0xFF6E727A),
-        ink = Color.White, muted = Color(0xFFB8BCC4), accent = Color(0xFF8AB4F8), edge = Color.Transparent, glow = Color.Transparent,
-        popup = Color(0xFF5A5D65), dark = true
-    ) else Pal(
-        card = Color(if (blur) 0xE6D3D7DE else 0xFFD3D7DE), key = Color(0xFFFFFFFF), keySpecial = Color(0xFFADB3BD), keyPressed = Color(0xFFDDE1E8),
-        ink = Color(0xFF1F1F1F), muted = Color(0xFF5F6368), accent = Color(0xFF1A73E8), edge = Color.Transparent, glow = Color.Transparent,
-        popup = Color.White, dark = false
-    )
+/** Gboard tarzı renkler: Android 12+ duvar kâğıdından gelen Material You tonları, eski sürümlerde klasik gri. */
+fun palette(context: android.content.Context, dark: Boolean): Pal {
+    if (Build.VERSION.SDK_INT >= 31) {
+        fun c(id: Int) = Color(context.getColor(id))
+        val r = android.R.color::class.java
+        fun sys(name: String) = c(r.getField(name).getInt(null))
+        return runCatching {
+            if (dark) Pal(
+                card = sys("system_neutral1_900"), key = sys("system_neutral1_800"), keySpecial = sys("system_neutral2_700"),
+                keyPressed = sys("system_neutral1_600"), ink = sys("system_neutral1_50"), muted = sys("system_neutral2_300"),
+                accent = sys("system_accent1_200"), onAccent = sys("system_accent1_800"), popup = sys("system_neutral1_700"), dark = true
+            ) else Pal(
+                card = sys("system_neutral2_100"), key = sys("system_neutral1_10"), keySpecial = sys("system_neutral2_200"),
+                keyPressed = sys("system_neutral2_300"), ink = sys("system_neutral1_900"), muted = sys("system_neutral2_600"),
+                accent = sys("system_accent1_600"), onAccent = Color.White, popup = sys("system_neutral1_10"), dark = false
+            )
+        }.getOrElse { classic(dark) }
+    }
+    return classic(dark)
 }
+
+private fun classic(dark: Boolean) = if (dark) Pal(
+    card = Color(0xFF202124), key = Color(0xFF53565D), keySpecial = Color(0xFF3A3C42), keyPressed = Color(0xFF6E727A),
+    ink = Color.White, muted = Color(0xFFB8BCC4), accent = Color(0xFF8AB4F8), onAccent = Color(0xFF0F1B33), popup = Color(0xFF5A5D65), dark = true
+) else Pal(
+    card = Color(0xFFD3D7DE), key = Color.White, keySpecial = Color(0xFFADB3BD), keyPressed = Color(0xFFDDE1E8),
+    ink = Color(0xFF1F1F1F), muted = Color(0xFF5F6368), accent = Color(0xFF1A73E8), onAccent = Color.White, popup = Color.White, dark = false
+)
 
 @Composable
 fun KeyboardUi(s: KeyboardService) {
     val st = s.ui
-    val p = palette(st.dark)
+    val p = palette(LocalView.current.context, st.dark)
     val rowH = (52f * st.settings.height).dp
     val mode = if ((st.panel == Panel.TRANSLATE || st.panel == Panel.AI) && st.mode == Mode.NUMPAD) Mode.LETTERS else st.mode
     val rows = layoutFor(mode, st.settings.numberRow && mode == Mode.LETTERS)
     val keysH = rowH * rows.size
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 6.dp)) {
-        Column(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(p.card)
-                .padding(horizontal = 4.dp, vertical = 6.dp)
-        ) {
+    Box(Modifier.fillMaxWidth().background(p.card).navigationBarsPadding()) {
+        Column(Modifier.fillMaxWidth().padding(start = 3.dp, end = 3.dp, top = 2.dp, bottom = 4.dp)) {
             TopStrip(s, p)
             when (st.panel) {
+                Panel.MENU -> MenuPanel(s, p, keysH)
                 Panel.EMOJI -> EmojiPanel(s, p, keysH)
                 Panel.CLIPBOARD -> ClipPanel(s, p, keysH)
                 Panel.EDITOR -> EditorPanel(s, p, keysH)
@@ -115,10 +127,9 @@ fun KeyboardUi(s: KeyboardService) {
 @Composable
 private fun Pill(text: String, p: Pal, modifier: Modifier = Modifier, active: Boolean = false, onClick: () -> Unit) {
     Text(
-        text, modifier.clip(RoundedCornerShape(20.dp)).background(if (active) p.accent else p.key)
-            .border(0.8.dp, p.edge.copy(alpha = 0.6f), RoundedCornerShape(20.dp)).clickable(onClick = onClick)
+        text, modifier.clip(RoundedCornerShape(18.dp)).background(if (active) p.accent else p.key).clickable(onClick = onClick)
             .padding(horizontal = 13.dp, vertical = 7.dp),
-        color = if (active) Color.White else p.ink, fontSize = 14.sp, maxLines = 1, fontWeight = FontWeight.Medium
+        color = if (active) p.onAccent else p.ink, fontSize = 14.sp, maxLines = 1, fontWeight = FontWeight.Medium
     )
 }
 
@@ -146,9 +157,7 @@ private fun TopStrip(s: KeyboardService, p: Pal) {
                 val rest = list.filter { it != middle }
                 val cells = listOfNotNull(rest.getOrNull(0), middle, rest.getOrNull(1))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(p.key).clickable { st.panel = Panel.AI; s.useTool("ai") }, contentAlignment = Alignment.Center) {
-                        Text("✦", color = p.accent, fontSize = 16.sp)
-                    }
+                    IconBtn({ st.panel = Panel.MENU }) { GridIcon(p.muted, 22.dp) }
                     cells.forEachIndexed { i, w ->
                         if (i > 0) Box(Modifier.width(1.dp).height(20.dp).background(p.muted.copy(alpha = 0.3f)))
                         Text(w, Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { if (s.isGlideStrip) s.replaceGlide(w) else s.pick(w) }
@@ -157,29 +166,18 @@ private fun TopStrip(s: KeyboardService, p: Pal) {
                     }
                 }
             }
-            else -> Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                st.freshClip?.let { clip ->
-                    Pill("📋 " + clip.replace('\n', ' ').take(22) + if (clip.length > 22) "…" else "", p, active = true) { s.commitText(clip); st.freshClip = null }
-                }
-                st.tools.forEach { id ->
-                    TOOLS[id]?.let { label ->
-                        Pill(label, p) {
-                            s.useTool(id)
-                            when (id) {
-                                "ai" -> st.panel = Panel.AI
-                                "translate" -> { st.panel = Panel.TRANSLATE; st.buffer = ""; st.translated = ""; st.status = "" }
-                                "voice" -> s.startVoice()
-                                "editor" -> st.panel = Panel.EDITOR
-                                "numpad" -> { st.mode = Mode.NUMPAD; s.refresh() }
-                                "clip" -> st.panel = Panel.CLIPBOARD
-                                "emoji" -> st.panel = Panel.EMOJI
-                            }
-                        }
+            else -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconBtn({ st.panel = Panel.MENU }) { GridIcon(p.muted, 22.dp) }
+                val clip = st.freshClip
+                if (clip != null) {
+                    Pill("📋 " + clip.replace('\n', ' ').take(18) + if (clip.length > 18) "…" else "", p, Modifier.padding(start = 4.dp), active = true) {
+                        s.commitText(clip); st.freshClip = null
                     }
+                    Spacer(Modifier.weight(1f))
+                } else Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    STRIP_TOOLS.forEach { id -> IconBtn({ openTool(s, id) }) { ToolIcon(id, p.muted) } }
                 }
-                Pill("⌨", p) { s.switchKeyboard() }
-                Pill("⚙", p) { runCatching { context.startActivity(Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+                IconBtn({ openTool(s, "voice") }) { MicIcon(p.muted, 22.dp) }
             }
         }
     }
@@ -201,6 +199,7 @@ private fun PanelHeader(s: KeyboardService, p: Pal) {
             Panel.EDITOR -> Text("Düzenleyici", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Panel.EMOJI -> Text("Emoji", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Panel.VOICE -> Text("Sesle yazma", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Panel.MENU -> Text("Araçlar", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             null -> {}
         }
     }
@@ -446,23 +445,25 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
         frame
         val r = 8.dp.toPx()
         val active = touches.values.filter { it.mode == 0 || it.mode == 3 || it.mode == 4 }.mapNotNull { it.box }.toSet()
-        val onAccent = if (p.dark) Color(0xFF0F1B33) else Color.White
         for (b in boxes) {
             val k = b.key
             val pressed = b in active
             val bg = when {
                 pressed -> p.keyPressed
                 k.code == Code.ENTER -> p.accent
-                k.code == Code.SHIFT && st.shift > 0 -> p.accent.copy(alpha = if (st.shift == 2) 0.9f else 0.45f)
+                k.code == Code.SHIFT && st.shift == 2 -> p.accent
                 k.special -> p.keySpecial
                 else -> p.key
             }
-            if (!p.dark) drawRoundRect(Color(0x22000000), b.rect.topLeft + Offset(0f, 1.2.dp.toPx()), b.rect.size, CornerRadius(r))
             drawRoundRect(bg, b.rect.topLeft, b.rect.size, CornerRadius(r))
             val isIcon = k.code == Code.SHIFT || k.code == Code.DELETE || (k.code == Code.ENTER && st.enterLabel == "↵")
             if (isIcon) {
-                val lit = k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift > 0)
-                drawKeyIcon(k.code, st.shift, b.rect.center, if (lit) onAccent else p.ink)
+                val color = when {
+                    k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift == 2) -> p.onAccent
+                    k.code == Code.SHIFT && st.shift == 1 -> p.accent
+                    else -> p.ink
+                }
+                drawKeyIcon(k.code, st.shift, b.rect.center, color)
             } else {
                 val text = when (k.code) {
                     Code.CHAR -> shown(k.label)
@@ -473,7 +474,7 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
                 if (text.isNotEmpty()) {
                     val big = k.code == Code.CHAR && text.length <= 2
                     val style = TextStyle(
-                        color = when { k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift > 0) -> onAccent; k.code == Code.SPACE -> p.muted; else -> p.ink },
+                        color = when { k.code == Code.ENTER -> p.onAccent; k.code == Code.SPACE -> p.muted; else -> p.ink },
                         fontSize = when { big -> 22.sp; k.code == Code.EMOJI -> 20.sp; k.code == Code.SPACE -> 14.sp; else -> 16.sp },
                         fontWeight = if (big) FontWeight.Normal else FontWeight.Medium
                     )
@@ -515,7 +516,7 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
             t.alts.forEachIndexed { i, a ->
                 val x = left + i * cell
                 if (i == t.alt) drawRoundRect(p.accent, Offset(x + 3f, top + 3f), Size(cell - 6f, h - 6f), CornerRadius(r))
-                val lay = measurer.measure(a, TextStyle(color = if (i == t.alt) Color.White else p.ink, fontSize = 20.sp))
+                val lay = measurer.measure(a, TextStyle(color = if (i == t.alt) p.onAccent else p.ink, fontSize = 20.sp))
                 drawText(lay, topLeft = Offset(x + cell / 2f - lay.size.width / 2f, top + h / 2f - lay.size.height / 2f))
             }
         }
@@ -685,8 +686,76 @@ private fun VoicePanel(s: KeyboardService, p: Pal, height: Dp) {
 
 @Composable
 private fun RowScope.EdKey(s: KeyboardService, p: Pal, view: android.view.View, label: String, active: Boolean, weight: Float, onClick: () -> Unit) {
-    Box(Modifier.weight(weight).fillMaxHeight().padding(3.dp).clip(RoundedCornerShape(12.dp)).background(if (active) p.accent else p.key)
+    Box(Modifier.weight(weight).fillMaxHeight().padding(3.dp).clip(RoundedCornerShape(8.dp)).background(if (active) p.accent else p.keySpecial)
         .clickable { s.haptic(view); onClick() }, contentAlignment = Alignment.Center) {
-        Text(label, color = if (active) Color.White else p.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(label, color = if (active) p.onAccent else p.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+    }
+}
+
+
+// ——— Gboard tarzı araçlar ———
+
+private val STRIP_TOOLS = listOf("clip", "translate", "ai", "editor", "numpad")
+
+@Composable
+private fun IconBtn(onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(Modifier.size(42.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+private fun ToolIcon(id: String, c: Color) {
+    when (id) {
+        "ai" -> Text("✦", color = c, fontSize = 19.sp)
+        "translate" -> Text("文A", color = c, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        "editor" -> CursorIcon(c, 22.dp)
+        "numpad" -> Text("123", color = c, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        "clip" -> ClipIcon(c, 22.dp)
+        "emoji" -> SmileIcon(c, 22.dp)
+        "voice" -> MicIcon(c, 22.dp)
+        "theme" -> ThemeIcon(c, 22.dp)
+        "settings" -> GearIcon(c, 22.dp)
+        "switch" -> GlobeIcon(c, 22.dp)
+    }
+}
+
+private fun openTool(s: KeyboardService, id: String) {
+    val st = s.ui
+    when (id) {
+        "ai" -> st.panel = Panel.AI
+        "translate" -> { st.panel = Panel.TRANSLATE; st.buffer = ""; st.translated = ""; st.status = "" }
+        "voice" -> s.startVoice()
+        "editor" -> st.panel = Panel.EDITOR
+        "numpad" -> { st.panel = null; st.mode = Mode.NUMPAD; s.refresh() }
+        "clip" -> st.panel = Panel.CLIPBOARD
+        "emoji" -> st.panel = Panel.EMOJI
+        "theme" -> s.cycleTheme()
+        "settings" -> { st.panel = null; s.openSettings() }
+        "switch" -> { st.panel = null; s.switchKeyboard() }
+    }
+}
+
+/** ⊞ menüsü: tüm araçlar tek ekranda. */
+@Composable
+private fun MenuPanel(s: KeyboardService, p: Pal, height: Dp) {
+    val theme = when (s.ui.settings.theme) { 1 -> "Açık"; 2 -> "Koyu"; else -> "Sistem" }
+    val tiles = listOf(
+        "ai" to "AI Sohbet", "translate" to "Çeviri", "voice" to "Sesle yaz", "editor" to "Metin düzenleme",
+        "numpad" to "Hesap makinesi", "clip" to "Pano", "emoji" to "Emoji", "theme" to "Tema: $theme",
+        "settings" to "Ayarlar", "switch" to "Klavye değiştir"
+    )
+    Column(Modifier.fillMaxWidth().height(height).padding(horizontal = 6.dp), verticalArrangement = Arrangement.SpaceEvenly) {
+        tiles.chunked(4).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { (id, label) ->
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { openTool(s, id) }.padding(vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(50.dp).clip(CircleShape).background(p.keySpecial), contentAlignment = Alignment.Center) { ToolIcon(id, p.ink) }
+                        Text(label, Modifier.padding(top = 5.dp), color = p.ink, fontSize = 12.sp, maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 14.sp)
+                    }
+                }
+                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
