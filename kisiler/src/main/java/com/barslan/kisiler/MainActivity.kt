@@ -32,6 +32,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -231,11 +232,11 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
     LaunchedEffect(granted, reload) { people = withContext(Dispatchers.IO) { loadPeople(context) } }
 
     if (creating || editing != null) {
-        Editor(editing, insertPhone?.trim().orEmpty(), onDone = {
+        Editor(editing, insertPhone?.trim().orEmpty(), people, onDone = {
             val wasInsert = creating && insertPhone != null
             creating = false; editing = null; reload++
             if (wasInsert) onExit()
-        })
+        }, onDeleted = { creating = false; editing = null; open = null; reload++ })
         return
     }
     val current = open
@@ -457,13 +458,19 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
 }
 
 @Composable
-private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
+private fun Editor(existing: Details?, phone0: String, people: List<Person>, onDone: () -> Unit, onDeleted: () -> Unit) {
     val context = LocalContext.current
     val parts = existing?.person?.name?.split(" ").orEmpty()
     var first by remember { mutableStateOf(parts.dropLast(1).joinToString(" ").ifEmpty { parts.firstOrNull().orEmpty() }) }
     var last by remember { mutableStateOf(if (parts.size > 1) parts.last() else "") }
     var phone by remember { mutableStateOf(existing?.phones?.firstOrNull()?.first ?: phone0) }
     var email by remember { mutableStateOf(existing?.emails?.firstOrNull().orEmpty()) }
+    var note by remember { mutableStateOf(existing?.let { readNote(context, it.person.id) }.orEmpty()) }
+    var linkTick by remember { mutableIntStateOf(0) }
+    val linked = remember(existing, linkTick) { existing?.let { linkedOf(context, it.person.id) }.orEmpty() }
+    var unlink by remember { mutableStateOf<Linked?>(null) }
+    var picking by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<Uri?>(null) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(existing) { if (existing != null) preview = withContext(Dispatchers.IO) { loadPhoto(context, existing.person.id) } }
@@ -477,7 +484,7 @@ private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) picked = it }
     BackHandler(onBack = onDone)
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(BG).verticalScroll(rememberScrollState())) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onDone).padding(8.dp))
             Text(if (existing == null) "Yeni kişi" else "Düzenle", Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = INK, fontSize = 17.sp)
@@ -488,6 +495,7 @@ private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
                         val raw = saveContact(context, existing, first.trim(), last.trim(), phone.trim(), email.trim())
                         val u = picked
                         if (raw != null && u != null) savePhoto(context, raw, u)
+                        if (raw != null) saveNote(context, raw, note.trim())
                     }
                         .onSuccess {
                             val where = googleAccount(context)?.let { "Google hesabına ($it)" } ?: "telefona"
@@ -516,7 +524,131 @@ private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
             HorizontalDivider(Modifier.padding(start = 14.dp), color = LINE)
             Field("E-posta", email, KeyboardType.Email) { email = it }
         }
+        // Notlar
+        Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp)) {
+            Text("Notlar", color = INK, fontSize = 15.sp)
+            BasicTextField(note, { note = it }, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(top = 6.dp))
+        }
+        if (existing != null) {
+            // Bağlı kişiler: bu kişiyi oluşturan hesap kayıtları (Gmail, SIM, telefon...)
+            Text("BAĞLI KİŞİLER", Modifier.padding(start = 32.dp, top = 22.dp, bottom = 6.dp), color = MUTED, fontSize = 13.sp)
+            Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD)) {
+                linked.forEach { l ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(22.dp).clip(CircleShape).background(if (linked.size > 1) RED else MUTED.copy(alpha = 0.4f))
+                            .clickable(enabled = linked.size > 1) { unlink = l }, contentAlignment = Alignment.Center) {
+                            Box(Modifier.width(10.dp).height(2.dp).background(Color.White))
+                        }
+                        Text(l.account, Modifier.padding(start = 12.dp).width(92.dp), color = INK, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(l.name, Modifier.weight(1f), color = ACCENT, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("›", color = MUTED, fontSize = 20.sp)
+                    }
+                    HorizontalDivider(Modifier.padding(start = 48.dp), color = LINE)
+                }
+                Row(Modifier.fillMaxWidth().clickable { picking = true }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(22.dp).clip(CircleShape).background(Color(0xFF34C759)), contentAlignment = Alignment.Center) {
+                        Text("+", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text("kişi bağla…", Modifier.padding(start = 12.dp), color = INK, fontSize = 16.sp)
+                }
+            }
+            Text("Kişiyi sil", Modifier.fillMaxWidth().padding(16.dp).padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
+                .clickable { deleting = true }.padding(14.dp), color = RED, fontSize = 17.sp)
+        }
+        Spacer(Modifier.height(30.dp))
     }
+    unlink?.let { l ->
+        AlertDialog(onDismissRequest = { unlink = null },
+            title = { Text("Bağlantı kaldırılsın mı?") },
+            text = { Text("${l.account} hesabındaki \"${l.name}\" kaydı bu kişiden ayrılır ve ayrı bir kişi olarak görünür. Hiçbir bilgi silinmez.") },
+            confirmButton = { TextButton(onClick = {
+                existing?.let { e -> linkedOf(context, e.person.id).filter { it.rawId != l.rawId }.forEach { o -> aggregate(context, l.rawId, o.rawId, together = false) } }
+                unlink = null; linkTick++
+            }) { Text("Ayır", color = RED) } },
+            dismissButton = { TextButton(onClick = { unlink = null }) { Text("Vazgeç") } })
+    }
+    if (picking && existing != null) {
+        var q by remember { mutableStateOf("") }
+        AlertDialog(onDismissRequest = { picking = false },
+            title = { Text("Bağlanacak kişiyi seç") },
+            text = {
+                Column {
+                    Field("Ara", q) { q = it }
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(people.filter { it.id != existing.person.id && (q.isBlank() || it.name.contains(q, true)) }.take(80), key = { it.id }) { p ->
+                            Text(p.name, Modifier.fillMaxWidth().clickable {
+                                val mine = linkedOf(context, existing.person.id).firstOrNull()
+                                if (mine != null) linkedOf(context, p.id).forEach { o -> aggregate(context, mine.rawId, o.rawId, together = true) }
+                                picking = false; linkTick++
+                                Toast.makeText(context, "${p.name} bu kişiye bağlandı", Toast.LENGTH_SHORT).show()
+                            }.padding(vertical = 12.dp), color = INK, fontSize = 16.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picking = false }) { Text("Kapat") } })
+    }
+    if (deleting && existing != null) AlertDialog(onDismissRequest = { deleting = false },
+        title = { Text("${existing.person.name} silinsin mi?") },
+        text = { Text("Kişi bütün bağlı hesaplardan (Google, telefon) silinir.") },
+        confirmButton = { TextButton(onClick = {
+            deleting = false
+            runCatching { context.contentResolver.delete(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, existing.person.id), null, null) }
+            onDeleted()
+        }) { Text("Sil", color = RED) } },
+        dismissButton = { TextButton(onClick = { deleting = false }) { Text("Vazgeç") } })
+}
+
+data class Linked(val rawId: Long, val account: String, val name: String)
+
+/** Kişiyi oluşturan hesap kayıtları. */
+private fun linkedOf(c: Context, contactId: Long): List<Linked> = runCatching {
+    c.contentResolver.query(ContactsContract.RawContacts.CONTENT_URI,
+        arrayOf(ContactsContract.RawContacts._ID, ContactsContract.RawContacts.ACCOUNT_TYPE, ContactsContract.RawContacts.ACCOUNT_NAME, ContactsContract.RawContacts.DISPLAY_NAME_PRIMARY),
+        "${ContactsContract.RawContacts.CONTACT_ID}=? AND ${ContactsContract.RawContacts.DELETED}=0", arrayOf(contactId.toString()), null)?.use { cur ->
+        val out = mutableListOf<Linked>()
+        while (cur.moveToNext()) {
+            val type = cur.getString(1).orEmpty(); val acc = cur.getString(2).orEmpty()
+            val label = when {
+                type == "com.google" -> "Gmail"
+                type.contains("sim", true) || acc.contains("sim", true) -> "SIM"
+                type.contains("whatsapp") -> "WhatsApp"
+                type.contains("telegram") -> "Telegram"
+                type.contains("xiaomi") || type.contains("miui") -> "Xiaomi"
+                type.contains("exchange") || type.contains("outlook") -> "Outlook"
+                type.isBlank() || type.contains("local", true) || type.contains("phone", true) -> "Telefon"
+                else -> type.substringAfterLast('.').replaceFirstChar(Char::uppercase)
+            }
+            out.add(Linked(cur.getLong(0), label, cur.getString(3).orEmpty()))
+        }
+        out
+    }.orEmpty()
+}.getOrDefault(emptyList())
+
+/** İki hesap kaydını tek kişide birleştirir ya da ayırır. */
+private fun aggregate(c: Context, a: Long, b: Long, together: Boolean) = runCatching {
+    val ops = arrayListOf(ContentProviderOperation.newUpdate(ContactsContract.AggregationExceptions.CONTENT_URI)
+        .withValue(ContactsContract.AggregationExceptions.TYPE, if (together) ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER else ContactsContract.AggregationExceptions.TYPE_KEEP_SEPARATE)
+        .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, a).withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, b).build())
+    c.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+}
+
+private fun readNote(c: Context, contactId: Long): String = runCatching {
+    c.contentResolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.CommonDataKinds.Note.NOTE),
+        "${ContactsContract.Data.CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=?", arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE), null)
+        ?.use { if (it.moveToFirst()) it.getString(0).orEmpty() else "" }.orEmpty()
+}.getOrDefault("")
+
+private fun saveNote(c: Context, rawId: Long, note: String) = runCatching {
+    val where = "${ContactsContract.Data.RAW_CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=?"
+    val args = arrayOf(rawId.toString(), ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE)
+    val exists = c.contentResolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data._ID), where, args, null)?.use { it.count > 0 } == true
+    if (exists) c.contentResolver.update(ContactsContract.Data.CONTENT_URI, android.content.ContentValues().apply { put(ContactsContract.CommonDataKinds.Note.NOTE, note) }, where, args)
+    else if (note.isNotBlank()) c.contentResolver.insert(ContactsContract.Data.CONTENT_URI, android.content.ContentValues().apply {
+        put(ContactsContract.Data.RAW_CONTACT_ID, rawId); put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE)
+        put(ContactsContract.CommonDataKinds.Note.NOTE, note)
+    })
 }
 
 @Composable
