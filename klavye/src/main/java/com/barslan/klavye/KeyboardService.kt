@@ -410,7 +410,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     }
 
     private fun saveSettings(n: Settings) { ui.settings = n; Prefs.save(this, n) }
-    fun setTheme(id: Int) = saveSettings(ui.settings.copy(theme = id))
+    fun chooseTheme(id: Int) = saveSettings(ui.settings.copy(theme = id))
     fun setBorders(on: Boolean) = saveSettings(ui.settings.copy(keyBorders = on))
     fun setOneHand(side: Int) = saveSettings(ui.settings.copy(oneHand = side))
 

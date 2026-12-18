@@ -785,7 +785,7 @@ private fun ThemePanel(s: KeyboardService, p: Pal, height: Dp) {
             items(list.size) { i ->
                 val (id, name) = list[i]
                 ThemeSwatch(palette(context, id, st.dark), name, st.settings.theme == id, p.ink, p.accent, photo) {
-                    if (id == THEME_PHOTO && photo == null) s.openSettings(photo = true) else s.setTheme(id)
+                    if (id == THEME_PHOTO && photo == null) s.openSettings(photo = true) else s.chooseTheme(id)
                 }
             }
         }
