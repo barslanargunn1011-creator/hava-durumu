@@ -19,6 +19,9 @@ private const val API = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 private const val API2 = "https://site.api.espn.com/apis/v2/sports/soccer"
 private const val WEB = "https://site.web.api.espn.com/apis/common/v3/sports/soccer"
 
+/** "bb:nba" gibi basketbol kimlikleri için ESPN basketbol adresi, diğerleri futbol. */
+fun base(slug: String) = if (slug.startsWith("bb:")) "https://site.api.espn.com/apis/site/v2/sports/basketball/${slug.removePrefix("bb:")}" else "$API/$slug"
+
 // =====================================================================
 // Türkiye yayıncıları (2026-27 sezonu yayın hakları; maç bazında kanal
 // numarası veri kaynaklarında olmadığı için yarışmanın hak sahibi gösterilir)
@@ -33,7 +36,8 @@ private val TR_TV = mapOf(
     "por.1" to "S Sport / beIN Sports", "ned.1" to "S Sport · HT Spor", "sco.1" to "S Sport Plus", "ksa.1" to "S Sport · HT Spor",
     "esp.copa_del_rey" to "HT Spor", "esp.super_cup" to "HT Spor", "bra.1" to "D-Smart", "arg.1" to "D-Smart", "afc.champions" to "D-Smart",
     "uefa.nations" to "ATV · A Spor", "fifa.world" to "TRT 1 · tabii", "fifa.worldq.uefa" to "TRT 1 · tabii", "uefa.euro" to "TRT 1 · tabii",
-    "uefa.euroq" to "TRT 1 · tabii", "usa.1" to "Apple TV"
+    "uefa.euroq" to "TRT 1 · tabii", "usa.1" to "Apple TV",
+    "bb:nba" to "S Sport · S Sport 2 · TV+", "bb:wnba" to "", "bb:mens-college-basketball" to "", "bb:womens-college-basketball" to ""
 )
 
 /** Maçın Türkiye'deki yayıncısı. Türkiye milli takım hazırlık maçları da TRT'de. */
@@ -63,12 +67,12 @@ data class Game(
     val tv get() = trTv(slug, home.name, away.name)
 }
 
-private fun time(s: String): Long = runCatching { Instant.parse(s).toEpochMilli() }
+internal fun time(s: String): Long = runCatching { Instant.parse(s).toEpochMilli() }
     .recoverCatching { OffsetDateTime.parse(s).toInstant().toEpochMilli() }
     .recoverCatching { Instant.parse(s.replace("Z", ":00Z")).toEpochMilli() }
     .getOrDefault(0L)
 
-private fun teamLogo(t: JSONObject?): String =
+internal fun teamLogo(t: JSONObject?): String =
     t?.optJSONArray("logos")?.optJSONObject(0)?.optString("href")?.takeIf { it.isNotBlank() }
         ?: t?.optString("logo")?.takeIf { it.isNotBlank() }
         ?: t?.optString("id")?.takeIf { it.isNotBlank() }?.let { "https://a.espncdn.com/i/teamlogos/soccer/500/$it.png" } ?: ""
@@ -105,7 +109,7 @@ private fun clockOf(status: JSONObject?, state: String): String {
     }
 }
 
-private fun parseGame(ev: JSONObject, slug: String, leagueName: String, leagueLogo: String): Game? {
+internal fun parseGame(ev: JSONObject, slug: String, leagueName: String, leagueLogo: String): Game? {
     val comp = ev.optJSONArray("competitions")?.optJSONObject(0) ?: return null
     val cs = comp.optJSONArray("competitors") ?: return null
     val all = (0 until cs.length()).mapNotNull { cs.optJSONObject(it) }
@@ -264,16 +268,20 @@ data class Standing(val rank: Int, val teamId: String, val name: String, val log
 data class Table(val name: String, val rows: List<Standing>)
 
 suspend fun standings(slug: String, season: Int? = null): List<Table> {
-    val j = get("$API2/$slug/standings" + (season?.let { "?season=$it" } ?: ""))
+    val bb = slug.startsWith("bb:")
+    val j = get((if (bb) "https://site.api.espn.com/apis/v2/sports/basketball/${slug.removePrefix("bb:")}" else "$API2/$slug") + "/standings" + (season?.let { "?season=$it" } ?: ""))
     fun parse(node: JSONObject): Table? {
         val entries = node.optJSONObject("standings")?.optJSONArray("entries") ?: return null
         val rows = (0 until entries.length()).mapNotNull { entries.optJSONObject(it) }.map { e ->
             val t = e.optJSONObject("team")
             val s = e.optJSONArray("stats")?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) }.associate { it.optString("name") to it.optString("displayValue") } }.orEmpty()
-            Standing(s["rank"]?.toIntOrNull() ?: 0, t?.optString("id").orEmpty(), t?.optString("shortDisplayName")?.takeIf { it.isNotBlank() } ?: t?.optString("displayName").orEmpty(),
+            if (bb) Standing(s["playoffSeed"]?.toIntOrNull() ?: 0, t?.optString("id").orEmpty(), t?.optString("shortDisplayName")?.takeIf { it.isNotBlank() } ?: t?.optString("displayName").orEmpty(),
+                teamLogo(t), ((s["wins"]?.toIntOrNull() ?: 0) + (s["losses"]?.toIntOrNull() ?: 0)).toString(), s["wins"].orEmpty(), s["gamesBehind"].orEmpty(),
+                s["losses"].orEmpty(), s["differential"] ?: s["pointDifferential"].orEmpty(), s["winPercent"].orEmpty(), e.optJSONObject("note")?.optString("description").orEmpty())
+            else Standing(s["rank"]?.toIntOrNull() ?: 0, t?.optString("id").orEmpty(), t?.optString("shortDisplayName")?.takeIf { it.isNotBlank() } ?: t?.optString("displayName").orEmpty(),
                 teamLogo(t), s["gamesPlayed"].orEmpty(), s["wins"].orEmpty(), s["ties"].orEmpty(), s["losses"].orEmpty(),
                 s["pointDifferential"].orEmpty(), s["points"].orEmpty(), e.optJSONObject("note")?.optString("description").orEmpty())
-        }.sortedBy { if (it.rank == 0) 999 else it.rank }
+        }.let { l -> if (bb) l.sortedByDescending { it.points.toDoubleOrNull() ?: 0.0 } else l.sortedBy { if (it.rank == 0) 999 else it.rank } }
         return Table(node.optString("name"), rows)
     }
     val kids = j.optJSONArray("children")
@@ -290,7 +298,9 @@ data class Player(val id: String, val name: String, val jersey: String, val pos:
 fun headshot(id: String) = "https://a.espncdn.com/i/headshots/soccer/players/full/$id.png"
 
 private val POS_TR = mapOf("G" to "Kaleci", "GK" to "Kaleci", "D" to "Defans", "M" to "Orta saha", "F" to "Forvet",
-    "Goalkeeper" to "Kaleci", "Defender" to "Defans", "Midfielder" to "Orta saha", "Forward" to "Forvet")
+    "Goalkeeper" to "Kaleci", "Defender" to "Defans", "Midfielder" to "Orta saha", "Forward" to "Forvet",
+    "Guard" to "Guard", "Point Guard" to "Oyun kurucu", "Shooting Guard" to "Şutör guard", "Small Forward" to "Kısa forvet",
+    "Power Forward" to "Uzun forvet", "Center" to "Pivot", "PG" to "Oyun kurucu", "SG" to "Şutör guard", "SF" to "Kısa forvet", "PF" to "Uzun forvet", "C" to "Pivot")
 fun posTr(p: String) = POS_TR[p] ?: p
 
 private val PSTAT_TR = mapOf("appearances" to "Maç", "starts" to "İlk 11", "totalGoals" to "Gol", "goalAssists" to "Asist", "subIns" to "Yedekten giriş",
@@ -305,7 +315,7 @@ private val LABEL_TR = mapOf("APP" to "Maç", "GP" to "Maç", "STRT" to "İlk 11
     "SH" to "Şut", "ST" to "İsb.Şut", "FC" to "Faul", "FA" to "M.Faul", "YC" to "Sarı", "RC" to "Kırmızı", "OF" to "Ofsayt", "SV" to "Kurt.",
     "GA" to "Yenilen", "CS" to "Gol yemeden", "OG" to "K.K.", "PKG" to "Pen.Gol")
 
-private fun parsePlayer(a: JSONObject): Player {
+internal fun parsePlayer(a: JSONObject): Player {
     val id = a.optString("id")
     val stats = mutableListOf<Pair<String, String>>()
     a.optJSONObject("statistics")?.optJSONObject("splits")?.optJSONArray("categories")?.let { cats ->
@@ -325,7 +335,7 @@ private fun parsePlayer(a: JSONObject): Player {
 
 /** Takım kadrosu; season verilirse o sezonun (ör. 2019 = 2019/20) kadrosu. */
 suspend fun squad(slug: String, teamId: String, season: Int?): List<Player> {
-    val j = get("$API/$slug/teams/$teamId/roster" + (season?.let { "?season=$it" } ?: ""))
+    val j = get("${base(slug)}/teams/$teamId/roster" + (season?.let { "?season=$it" } ?: ""))
     val arr = j.optJSONArray("athletes") ?: return emptyList()
     val out = mutableListOf<Player>()
     for (i in 0 until arr.length()) {
@@ -334,7 +344,7 @@ suspend fun squad(slug: String, teamId: String, season: Int?): List<Player> {
         if (items != null) for (k in 0 until items.length()) items.optJSONObject(k)?.let { out.add(parsePlayer(it)) } // pozisyona göre gruplu biçim
         else out.add(parsePlayer(o))
     }
-    val order = listOf("Kaleci", "Defans", "Orta saha", "Forvet")
+    val order = listOf("Kaleci", "Defans", "Orta saha", "Forvet", "Oyun kurucu", "Guard", "Şutör guard", "Kısa forvet", "Uzun forvet", "Pivot")
     return out.sortedWith(compareBy({ order.indexOf(it.pos).let { i -> if (i < 0) 9 else i } }, { it.jersey.toIntOrNull() ?: 99 }))
 }
 
@@ -343,9 +353,12 @@ data class PlayerInfo(val p: Player, val full: String, val born: String, val tea
                       val value: String = "")
 
 /** Futbolcu sayfası: kişisel bilgiler ve (varsa) sezon sezon istatistikler. */
-suspend fun playerInfo(id: String): PlayerInfo = coroutineScope {
-    val main = async { runCatching { get("$WEB/athletes/$id") }.getOrNull() }
-    val stats = async { runCatching { get("$WEB/athletes/$id/stats") }.getOrNull() }
+suspend fun playerInfo(ref: String): PlayerInfo = coroutineScope {
+    val parts = ref.split(':')
+    val id = parts.last()
+    val web = if (parts.size == 3) "https://site.web.api.espn.com/apis/common/v3/sports/basketball/${parts[1]}" else WEB
+    val main = async { runCatching { get("$web/athletes/$id") }.getOrNull() }
+    val stats = async { runCatching { get("$web/athletes/$id/stats") }.getOrNull() }
     val a = main.await()?.optJSONObject("athlete") ?: JSONObject().put("id", id)
     val p = parsePlayer(a)
     val born = a.optString("dateOfBirth").take(10).let { d -> runCatching { LocalDate.parse(d).format(DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale("tr"))) }.getOrDefault("") }
@@ -390,7 +403,7 @@ suspend fun getText(url: String): String = withContext(Dispatchers.IO) {
 // Krallıklar: gol, asist, kart liderleri
 // =====================================================================
 
-data class Leader(val id: String, val name: String, val team: String, val teamLogo: String, val photo: String, val value: Int, val sub: String)
+data class Leader(val id: String, val name: String, val team: String, val teamLogo: String, val photo: String, val value: Double, val sub: String)
 
 private val LEADER_TR = mapOf("goals" to "Gol", "assists" to "Asist", "yellow" to "Sarı kart", "red" to "Kırmızı kart", "shots" to "Şut", "saves" to "Kurtarış",
     "appear" to "Maç")
@@ -399,7 +412,7 @@ private val LEADER_TR = mapOf("goals" to "Gol", "assists" to "Asist", "yellow" t
 suspend fun leaders(slug: String, season: Int?): Map<String, List<Leader>> = coroutineScope {
     val q = season?.let { "?season=$it" } ?: ""
     val ready = runCatching {
-        val j = get("$API/$slug/statistics$q")
+        val j = get("${base(slug)}/statistics$q")
         val out = LinkedHashMap<String, List<Leader>>()
         val stats = j.optJSONArray("stats") ?: j.optJSONArray("leaders") ?: JSONArray()
         for (i in 0 until stats.length()) {
@@ -412,7 +425,7 @@ suspend fun leaders(slug: String, season: Int?): Map<String, List<Leader>> = cor
                 val t = a.optJSONObject("team") ?: l.optJSONObject("team")
                 Leader(a.optString("id"), a.optString("displayName"), t?.optString("displayName").orEmpty(), teamLogo(t),
                     a.optJSONObject("headshot")?.optString("href")?.takeIf { it.isNotBlank() } ?: headshot(a.optString("id")),
-                    l.optDouble("value", l.optString("displayValue").toDoubleOrNull() ?: 0.0).toInt(), l.optString("shortDisplayValue"))
+                    l.optDouble("value", l.optString("displayValue").toDoubleOrNull() ?: 0.0), l.optString("shortDisplayValue"))
             }.filter { it.name.isNotBlank() }
         }
         out.filterValues { it.isNotEmpty() }
@@ -423,10 +436,16 @@ suspend fun leaders(slug: String, season: Int?): Map<String, List<Leader>> = cor
     val teamList = runCatching { teams(slug) }.getOrDefault(emptyList())
     val all = teamList.map { t -> async { runCatching { squad(slug, t.id, season).map { it to t } }.getOrDefault(emptyList()) } }.awaitAll().flatten()
     fun top(label: String) = all.mapNotNull { (p, t) ->
-        p.stats.firstOrNull { it.first == label }?.second?.toDoubleOrNull()?.toInt()?.takeIf { it > 0 }?.let { v ->
+        p.stats.firstOrNull { it.first == label }?.second?.replace(",", ".")?.toDoubleOrNull()?.takeIf { it > 0 }?.let { v ->
             Leader(p.id, p.name, t.name, t.logo, p.photo, v, p.stats.firstOrNull { it.first == "Maç" }?.second?.let { "$it maç" }.orEmpty())
         }
     }.sortedByDescending { it.value }.take(30)
+    if (slug.startsWith("bb:")) {
+        val labels = all.flatMap { it.first.stats.map { s -> s.first } }.distinct()
+        fun find(vararg keys: String) = labels.firstOrNull { l -> keys.any { l.contains(it, true) } }
+        return@coroutineScope linkedMapOf("Sayı" to find("Point", "Sayı"), "Ribaund" to find("Rebound"), "Asist" to find("Assist", "Asist"),
+            "Top çalma" to find("Steal"), "Blok" to find("Block")).mapNotNull { (k, v) -> v?.let { k to top(it) } }.toMap().filterValues { it.isNotEmpty() }
+    }
     linkedMapOf("Gol" to top("Gol"), "Asist" to top("Asist"), "Sarı kart" to top("Sarı kart"), "Kırmızı kart" to top("Kırmızı kart"),
         "Maç" to top("Maç")).filterValues { it.isNotEmpty() }
 }

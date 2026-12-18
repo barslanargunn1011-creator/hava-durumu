@@ -87,7 +87,7 @@ private fun logoOf(team: JSONObject?): String =
         ?: ""
 
 suspend fun teams(slug: String): List<Team> {
-    val json = get("$BASE/$slug/teams")
+    val json = get("${base(slug)}/teams")
     val list = json.optJSONArray("sports")?.optJSONObject(0)?.optJSONArray("leagues")?.optJSONObject(0)
         ?.optJSONArray("teams") ?: JSONArray()
     return (0 until list.length()).mapNotNull { list.optJSONObject(it)?.optJSONObject("team") }.map {

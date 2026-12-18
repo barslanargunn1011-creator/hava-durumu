@@ -54,6 +54,7 @@ object Nav {
     var game by mutableStateOf<Pair<String, String>?>(null)
     var squad by mutableStateOf<Team?>(null)
     var player by mutableStateOf<String?>(null)
+    var basket by mutableStateOf(false)
 }
 
 fun currentSeason(): Int { val d = LocalDate.now(); return if (d.monthValue >= 7) d.year else d.year - 1 }
@@ -95,14 +96,24 @@ fun Root(teamTab: @Composable () -> Unit) {
     val g = Nav.game; val p = Nav.player; val sq = Nav.squad
     when {
         p != null -> { BackHandler { Nav.player = null }; PlayerScreen(p) { Nav.player = null }; return }
-        g != null -> { BackHandler { Nav.game = null }; GameScreen(g.first, g.second) { Nav.game = null }; return }
+        g != null -> { BackHandler { Nav.game = null }
+            if (g.first.startsWith("bb:")) BasketGameScreen(g.first, g.second) { Nav.game = null } else GameScreen(g.first, g.second) { Nav.game = null }; return }
         sq != null -> { BackHandler { Nav.squad = null }; SquadScreen(sq) { Nav.squad = null }; return }
     }
     BackHandler(enabled = tab != 0) { tab = 0 }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> MatchesTab()
+                0 -> Column {
+                    Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(4.dp)) {
+                        listOf("⚽ Futbol" to false, "🏀 Basketbol" to true).forEach { (t, b) ->
+                            Text(t, Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (Nav.basket == b) (if (b) Color(0xFFFF8A3D) else S_GREEN) else Color.Transparent)
+                                .clickable { Nav.basket = b }.padding(vertical = 8.dp), color = if (Nav.basket == b) Color.Black else Color.White,
+                                fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
+                    }
+                    if (Nav.basket) BasketMatches() else MatchesTab()
+                }
                 1 -> StandingsTab()
                 2 -> NewsTab()
                 else -> teamTab()
@@ -430,7 +441,8 @@ val TABLE_LEAGUES = listOf(
     "eng.1" to "Premier Lig", "esp.1" to "La Liga", "ita.1" to "Serie A", "ger.1" to "Bundesliga", "fra.1" to "Ligue 1", "por.1" to "Portekiz",
     "ned.1" to "Hollanda", "bel.1" to "Belçika", "sco.1" to "İskoçya", "ksa.1" to "Suudi Arabistan", "eng.2" to "Championship", "esp.2" to "La Liga 2",
     "ita.2" to "Serie B", "ger.2" to "2. Bundesliga", "fra.2" to "Ligue 2", "gre.1" to "Yunanistan", "aut.1" to "Avusturya", "sui.1" to "İsviçre",
-    "den.1" to "Danimarka", "rus.1" to "Rusya", "usa.1" to "MLS", "bra.1" to "Brezilya", "arg.1" to "Arjantin", "mex.1" to "Meksika", "jpn.1" to "Japonya"
+    "den.1" to "Danimarka", "rus.1" to "Rusya", "usa.1" to "MLS", "bra.1" to "Brezilya", "arg.1" to "Arjantin", "mex.1" to "Meksika", "jpn.1" to "Japonya",
+    "bb:nba" to "🏀 NBA", "bb:wnba" to "🏀 WNBA"
 )
 
 @Composable
@@ -478,7 +490,7 @@ private fun StandingsTab() {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp)) {
                         Text("#", Modifier.width(26.dp), color = S_MUTED, fontSize = 12.sp)
                         Text("Takım", Modifier.weight(1f), color = S_MUTED, fontSize = 12.sp)
-                        listOf("O", "G", "B", "M", "AV", "P").forEach { Text(it, Modifier.width(if (it == "AV") 34.dp else 26.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center) }
+                        (if (slug.startsWith("bb:")) listOf("O", "G", "GB", "M", "AV", "%") else listOf("O", "G", "B", "M", "AV", "P")).forEach { Text(it, Modifier.width(if (it == "AV") 34.dp else 26.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center) }
                     }
                 }
                 items(table.rows, key = { table.name + it.teamId }) { r ->
@@ -546,7 +558,7 @@ private fun SquadScreen(team: Team, onBack: () -> Unit) {
             l.orEmpty().groupBy { it.pos }.forEach { (pos, ps) ->
                 item(key = "h$pos") { Text(pos.ifBlank { "Diğer" }, color = S_GREEN, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
                 items(ps, key = { it.id + pos }) { p ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { Nav.player = p.id }.padding(vertical = 8.dp, horizontal = 4.dp),
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { Nav.player = if (team.league.startsWith("bb:")) "${team.league}:${p.id}" else p.id }.padding(vertical = 8.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(p.jersey, Modifier.width(28.dp), color = S_MUTED, fontSize = 14.sp, textAlign = TextAlign.Center)
                         Pic(p.photo, 44.dp, circle = true)
@@ -740,7 +752,7 @@ private fun LeadersView(slug: String, season: Int?) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 20.dp)) {
             itemsIndexed(d[current].orEmpty()) { i, l ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (i < 3) S_CARD else Color.Transparent)
-                    .clickable { if (l.id.isNotBlank()) Nav.player = l.id }.padding(horizontal = 8.dp, vertical = 8.dp).padding(bottom = 2.dp),
+                    .clickable { if (l.id.isNotBlank()) Nav.player = if (slug.startsWith("bb:")) "$slug:${l.id}" else l.id }.padding(horizontal = 8.dp, vertical = 8.dp).padding(bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", Modifier.width(26.dp), color = if (i < 3) S_GREEN else S_MUTED, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     Pic(l.photo, 42.dp, circle = true)
@@ -751,7 +763,7 @@ private fun LeadersView(slug: String, season: Int?) {
                             Text(listOf(l.team, l.sub).filter { it.isNotBlank() }.joinToString(" · "), color = S_MUTED, fontSize = 12.sp, maxLines = 1)
                         }
                     }
-                    Text("${l.value}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(if (l.value % 1.0 == 0.0) "${l.value.toInt()}" else "%.1f".format(l.value), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
