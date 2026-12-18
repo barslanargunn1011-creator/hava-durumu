@@ -117,11 +117,11 @@ private fun download(url: String, file: File): Boolean = runCatching {
 
 /** Kurumun güncel logosu; birkaç kaynak sırayla denenir, diskte 7 gün saklanır. */
 suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dispatchers.IO) {
-    val domain = domainFor(name) ?: return@withContext null
+    val domain = domainFor(name) ?: guessDomain(context, name) ?: return@withContext null
     if (cache.containsKey(domain)) return@withContext cache[domain]
     val dir = File(context.cacheDir, "logos").apply { mkdirs() }
     val file = File(dir, "$domain.img")
-    val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7 * 86_400_000L
+    val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 3 * 86_400_000L
     var bmp = if (fresh) BitmapFactory.decodeFile(file.path) else null
     if (bmp == null) {
         val sources = listOf(
@@ -138,4 +138,25 @@ suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dis
     }
     cache[domain] = bmp
     bmp
+}
+
+/**
+ * Listede olmayan herhangi bir kurum için adından site tahmini (dünyadaki her firma için).
+ * Yalnızca gerçekten ikonu olan site kabul edilir; sonuç kaydedilir.
+ */
+private fun guessDomain(context: Context, name: String): String? {
+    val key = squash(name)
+    if (key.length !in 3..24 || key.none { it.isLetter() }) return null
+    val prefs = context.getSharedPreferences("logo_guess", Context.MODE_PRIVATE)
+    prefs.getString(key, null)?.let { return it.ifEmpty { null } }
+    val found = listOf("$key.com.tr", "$key.com", "$key.gov.tr", "$key.net", "$key.org", "$key.co", "$key.io").firstOrNull { domain ->
+        runCatching {
+            val c = URL("https://icons.duckduckgo.com/ip3/$domain.ico").openConnection() as HttpURLConnection
+            c.connectTimeout = 6000; c.readTimeout = 6000
+            val ok = c.responseCode == 200
+            c.disconnect(); ok
+        }.getOrDefault(false)
+    }
+    prefs.edit().putString(key, found.orEmpty()).apply()
+    return found
 }
