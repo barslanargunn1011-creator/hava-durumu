@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
@@ -72,13 +73,14 @@ data class Pal(
 
 fun palette(dark: Boolean): Pal {
     val blur = Build.VERSION.SDK_INT >= 31
+    // Gboard'a yakın: opak zemin, düz tuşlar; harf tuşları açık, özel tuşlar biraz koyu.
     return if (dark) Pal(
-        card = Color(if (blur) 0xB3141519 else 0xF2141519), key = Color(0x30FFFFFF), keySpecial = Color(0x18FFFFFF), keyPressed = Color(0x60FFFFFF),
-        ink = Color.White, muted = Color(0xFFA9ADB8), accent = Color(0xFF5B8CFF), edge = Color(0x45FFFFFF), glow = Color(0x1CFFFFFF),
-        popup = Color(0xFF3B3E47), dark = true
+        card = Color(if (blur) 0xE6202124 else 0xFF202124), key = Color(0xFF53565D), keySpecial = Color(0xFF3A3C42), keyPressed = Color(0xFF6E727A),
+        ink = Color.White, muted = Color(0xFFB8BCC4), accent = Color(0xFF8AB4F8), edge = Color.Transparent, glow = Color.Transparent,
+        popup = Color(0xFF5A5D65), dark = true
     ) else Pal(
-        card = Color(if (blur) 0xB8EEF1F6 else 0xF5EEF1F6), key = Color(0xF5FFFFFF), keySpecial = Color(0xFFD2D7E1), keyPressed = Color(0xFFBFC6D3),
-        ink = Color(0xFF14161B), muted = Color(0xFF6A7080), accent = Color(0xFF2F6BFF), edge = Color(0xD9FFFFFF), glow = Color(0x99FFFFFF),
+        card = Color(if (blur) 0xE6D3D7DE else 0xFFD3D7DE), key = Color(0xFFFFFFFF), keySpecial = Color(0xFFADB3BD), keyPressed = Color(0xFFDDE1E8),
+        ink = Color(0xFF1F1F1F), muted = Color(0xFF5F6368), accent = Color(0xFF1A73E8), edge = Color.Transparent, glow = Color.Transparent,
         popup = Color.White, dark = false
     )
 }
@@ -94,10 +96,7 @@ fun KeyboardUi(s: KeyboardService) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 6.dp)) {
         Column(
             Modifier.fillMaxWidth()
-                .shadow(16.dp, RoundedCornerShape(28.dp), ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.3f))
-                .clip(RoundedCornerShape(28.dp)).background(p.card)
-                .background(Brush.verticalGradient(listOf(p.glow, Color.Transparent)))
-                .border(1.dp, Brush.verticalGradient(listOf(p.edge, p.edge.copy(alpha = 0.05f))), RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(p.card)
                 .padding(horizontal = 4.dp, vertical = 6.dp)
         ) {
             TopStrip(s, p)
@@ -445,8 +444,9 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
             }
     ) {
         frame
-        val r = 9.dp.toPx()
+        val r = 8.dp.toPx()
         val active = touches.values.filter { it.mode == 0 || it.mode == 3 || it.mode == 4 }.mapNotNull { it.box }.toSet()
+        val onAccent = if (p.dark) Color(0xFF0F1B33) else Color.White
         for (b in boxes) {
             val k = b.key
             val pressed = b in active
@@ -459,24 +459,27 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
             }
             if (!p.dark) drawRoundRect(Color(0x22000000), b.rect.topLeft + Offset(0f, 1.2.dp.toPx()), b.rect.size, CornerRadius(r))
             drawRoundRect(bg, b.rect.topLeft, b.rect.size, CornerRadius(r))
-            drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (p.dark) 0.08f else 0.5f), Color.Transparent), b.rect.top, b.rect.top + b.rect.height * 0.6f),
-                b.rect.topLeft, Size(b.rect.width, b.rect.height * 0.6f), CornerRadius(r))
-            val text = when (k.code) {
-                Code.CHAR -> shown(k.label)
-                Code.SHIFT -> if (st.shift == 2) "⇪" else "⇧"
-                Code.ENTER -> st.enterLabel
-                Code.SPACE -> if (k.label.isNotBlank()) k.label else ""
-                else -> k.label
-            }
-            if (text.isNotEmpty()) {
-                val big = k.code == Code.CHAR && text.length <= 2
-                val style = TextStyle(
-                    color = when { k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift > 0) -> Color.White; k.code == Code.SPACE -> p.muted; else -> p.ink },
-                    fontSize = when { big -> 22.sp; k.code == Code.SHIFT || k.code == Code.DELETE -> 20.sp; k.code == Code.EMOJI -> 20.sp; else -> 14.sp },
-                    fontWeight = if (big) FontWeight.Normal else FontWeight.Medium
-                )
-                val lay = measurer.measure(text, style, maxLines = 1)
-                drawText(lay, topLeft = Offset(b.rect.center.x - lay.size.width / 2f, b.rect.center.y - lay.size.height / 2f))
+            val isIcon = k.code == Code.SHIFT || k.code == Code.DELETE || (k.code == Code.ENTER && st.enterLabel == "↵")
+            if (isIcon) {
+                val lit = k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift > 0)
+                drawKeyIcon(k.code, st.shift, b.rect.center, if (lit) onAccent else p.ink)
+            } else {
+                val text = when (k.code) {
+                    Code.CHAR -> shown(k.label)
+                    Code.ENTER -> st.enterLabel
+                    Code.SPACE -> if (k.label.isNotBlank()) k.label else ""
+                    else -> k.label
+                }
+                if (text.isNotEmpty()) {
+                    val big = k.code == Code.CHAR && text.length <= 2
+                    val style = TextStyle(
+                        color = when { k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift > 0) -> onAccent; k.code == Code.SPACE -> p.muted; else -> p.ink },
+                        fontSize = when { big -> 22.sp; k.code == Code.EMOJI -> 20.sp; k.code == Code.SPACE -> 14.sp; else -> 16.sp },
+                        fontWeight = if (big) FontWeight.Normal else FontWeight.Medium
+                    )
+                    val lay = measurer.measure(text, style, maxLines = 1)
+                    drawText(lay, topLeft = Offset(b.rect.center.x - lay.size.width / 2f, b.rect.center.y - lay.size.height / 2f))
+                }
             }
             k.hint?.let { h ->
                 val lay = measurer.measure(h, TextStyle(color = p.muted, fontSize = 10.sp))
@@ -524,6 +527,55 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
             val left = (b.center.x - w).coerceAtLeast(0f); val top = b.top - h - 6.dp.toPx()
             drawRoundRect(Color(0xFFE5484D), Offset(left, top), Size(w, h), CornerRadius(h / 2))
             drawText(lay, topLeft = Offset(left + 12.dp.toPx(), top + 6.dp.toPx()))
+        }
+    }
+}
+
+/** Gboard tarzı özel tuş ikonları (⌫ ⇧ ↵), çizgiyle. */
+private fun DrawScope.drawKeyIcon(code: Code, shift: Int, c: Offset, color: Color) {
+    val s = 20.dp.toPx()
+    val w = 2.dp.toPx()
+    when (code) {
+        Code.DELETE -> {
+            val body = Path().apply {
+                moveTo(c.x - s * 0.5f, c.y)
+                lineTo(c.x - s * 0.15f, c.y - s * 0.42f)
+                lineTo(c.x + s * 0.5f, c.y - s * 0.42f)
+                lineTo(c.x + s * 0.5f, c.y + s * 0.42f)
+                lineTo(c.x - s * 0.15f, c.y + s * 0.42f)
+                close()
+            }
+            drawPath(body, color, style = Stroke(w, join = StrokeJoin.Round))
+            drawLine(color, Offset(c.x + s * 0.06f, c.y - s * 0.17f), Offset(c.x + s * 0.3f, c.y + s * 0.17f), w, StrokeCap.Round)
+            drawLine(color, Offset(c.x + s * 0.3f, c.y - s * 0.17f), Offset(c.x + s * 0.06f, c.y + s * 0.17f), w, StrokeCap.Round)
+        }
+        Code.SHIFT -> {
+            val arrow = Path().apply {
+                moveTo(c.x, c.y - s * 0.5f)
+                lineTo(c.x + s * 0.42f, c.y - s * 0.02f)
+                lineTo(c.x + s * 0.2f, c.y - s * 0.02f)
+                lineTo(c.x + s * 0.2f, c.y + s * 0.42f)
+                lineTo(c.x - s * 0.2f, c.y + s * 0.42f)
+                lineTo(c.x - s * 0.2f, c.y - s * 0.02f)
+                lineTo(c.x - s * 0.42f, c.y - s * 0.02f)
+                close()
+            }
+            if (shift == 2) drawPath(arrow, color) else drawPath(arrow, color, style = Stroke(w, join = StrokeJoin.Round))
+            if (shift == 2) drawLine(color, Offset(c.x - s * 0.4f, c.y + s * 0.52f), Offset(c.x + s * 0.4f, c.y + s * 0.52f), w, StrokeCap.Round)
+        }
+        else -> {
+            val ret = Path().apply {
+                moveTo(c.x + s * 0.42f, c.y - s * 0.4f)
+                lineTo(c.x + s * 0.42f, c.y + s * 0.08f)
+                lineTo(c.x - s * 0.42f, c.y + s * 0.08f)
+            }
+            val head = Path().apply {
+                moveTo(c.x - s * 0.14f, c.y - s * 0.16f)
+                lineTo(c.x - s * 0.42f, c.y + s * 0.08f)
+                lineTo(c.x - s * 0.14f, c.y + s * 0.32f)
+            }
+            drawPath(ret, color, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(head, color, style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }
