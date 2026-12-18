@@ -141,9 +141,7 @@ private fun TopStrip(s: KeyboardService, p: Pal) {
                             s.commitText(clip); st.freshClip = null
                         }
                     }
-                    STRIP_TOOLS.forEach { id -> IconBtn({ openTool(s, id) }) { ToolIcon(id, p.muted) } }
                 }
-                IconBtn({ openTool(s, "voice") }) { MicIcon(p.muted, 22.dp) }
             }
         }
     }
