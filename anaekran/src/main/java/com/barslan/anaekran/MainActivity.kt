@@ -273,7 +273,7 @@ private fun HomeScreen() {
 
     Box(Modifier.fillMaxSize()) {
         Backdrop(glow)
-        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 28.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 24.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -296,7 +296,7 @@ private fun HomeScreen() {
                     // Beş kart yan yana sığacak genişlikte
                     val cardWidth = (maxWidth - 16.dp * 4) / 5
                     LazyRow(
-                        modifier = Modifier.fillMaxWidth().height(140.dp),
+                        modifier = Modifier.fillMaxWidth().height(128.dp),
                         contentPadding = PaddingValues(vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
@@ -320,13 +320,13 @@ private fun HomeScreen() {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .glass(RoundedCornerShape(48.dp), alpha = 0.08f),
+                    .glass(RoundedCornerShape(48.dp), alpha = 0.12f),
             ) {
                 // Canlı TV sabit: en başta durur, diğer uygulamalar onun sağından kayar.
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(180.dp)
+                        .height(196.dp)
                         .padding(horizontal = 40.dp, vertical = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -385,7 +385,7 @@ private fun Backdrop(glow: Color) {
         drawRect(BaseBackdrop)
         drawRect(
             Brush.radialGradient(
-                listOf(glow.copy(alpha = 0.6f), Color.Transparent),
+                listOf(glow.copy(alpha = 0.4f), Color.Transparent),
                 center = Offset(size.width * 0.5f, size.height * 0.4f),
                 radius = size.width * 0.55f,
             ),
@@ -412,7 +412,7 @@ private fun Clock() {
         Text(
             now.format(TIME_FORMAT),
             color = Color.White,
-            fontSize = 56.sp,
+            fontSize = 64.sp,
             fontWeight = FontWeight.Light,
         )
         Text(
@@ -477,7 +477,7 @@ private fun RecentCard(app: LaunchApp, width: Dp, onFocus: () -> Unit, onClick: 
     Column(
         Modifier
             .width(width)
-            .height(140.dp)
+            .height(128.dp)
             .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
             .glass(shape, alpha = 0.14f)
             .padding(horizontal = 12.dp, vertical = 16.dp),
@@ -536,7 +536,7 @@ private fun LiveTvSlot(
         val shape = RoundedCornerShape(40.dp)
         Column(
             Modifier
-                .size(136.dp)
+                .size(150.dp)
                 .focusRequester(focusRequester)
                 .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
                 .glass(shape, alpha = 0.14f),
@@ -564,7 +564,7 @@ private fun DockTile(
     val tileShape = RoundedCornerShape(40.dp)
     Box(
         Modifier
-            .size(136.dp)
+            .size(150.dp)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .graphicsLayer {
                 scaleX = scale
