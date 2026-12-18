@@ -109,6 +109,10 @@ class LiveService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel("service", "Arka plan", NotificationManager.IMPORTANCE_MIN).apply {
             setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_SECRET
+            enableLights(false)
+            enableVibration(false)
+            setSound(null, null)
         })
         nm.createNotificationChannel(NotificationChannel("score", "Canlı skor", NotificationManager.IMPORTANCE_DEFAULT).apply {
             setSound(null, null); enableVibration(false); setShowBadge(false)
@@ -126,9 +130,12 @@ class LiveService : Service() {
         )
         val n = NotificationCompat.Builder(this, "service")
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Başlatıcı çalışıyor")
-            .setContentText("Kilit ekranı, şarj ve kulaklık animasyonları, canlı skor")
+            .setContentTitle("")
+            .setContentText("")
             .setPriority(NotificationCompat.PRIORITY_MIN)
+            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+            .setSilent(true)
+            .setShowWhen(false)
             .setOngoing(true)
             .setContentIntent(pi)
             .build()
