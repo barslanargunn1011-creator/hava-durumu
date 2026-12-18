@@ -21,6 +21,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -100,13 +104,20 @@ class MainActivity : ComponentActivity() {
             }.getOrNull() ?: uri.lastPathSegment.orEmpty()
             Clip(uri, name, 0, 0, "")
         }
+        addOnPictureInPictureModeChangedListener { Pip.active = it.isInPictureInPictureMode }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
-                    Box(Modifier.safeDrawingPadding()) { Screen(incoming) { finish() } }
+                    Screen(incoming) { finish() }
                 }
             }
         }
+    }
+
+    // Android 12 öncesi: ana ekrana dönünce oynayan video kayan pencereye geçer
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Build.VERSION.SDK_INT < 31 && Pip.playing) Pip.enter(this)
     }
 }
 
@@ -122,18 +133,11 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
 
     val current = playing
     if (current != null) {
-        BackHandler { if (incoming != null && current == incoming) onExit() else playing = null }
-        Column(Modifier.fillMaxSize()) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text(current.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (current.folder.isNotEmpty()) Text(current.folder, color = MUTED, fontSize = 12.sp, maxLines = 1)
-            }
-            Box(Modifier.weight(1f)) { key(current.uri) { VideoPlayer(current) } }
-        }
+        key(current.uri) { VideoPlayer(current) { if (incoming != null && current == incoming) onExit() else playing = null } }
         return
     }
     if (!granted) {
-        Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
             Text("Videolarını gösterebilmem için izin gerekiyor.")
             Button(onClick = { ask.launch(permission) }, Modifier.padding(top = 16.dp)) { Text("İzin ver") }
         }
@@ -141,25 +145,58 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
     }
     val list = clips
     val groups = remember(list) { list.orEmpty().groupBy { dayTitle(it.date) } }
-    LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.padding(start = 24.dp, top = 24.dp, bottom = 8.dp)) {
-                Text("Videolar", fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                Text(if (list == null) "Yükleniyor…" else "${list.size} video", color = MUTED, fontSize = 14.sp)
-            }
-        }
-        groups.forEach { (day, items) ->
+    // Kaldığın yerden: konumu kaydedilmiş videolar (oynatıcıdan dönünce yenilenir)
+    val saved = remember(list, current) { positions(context).all.mapNotNull { (k, v) -> (v as? Long)?.let { k to it } }.toMap() }
+    val resume = remember(list, saved) { list.orEmpty().filter { saved.containsKey(it.uri.toString()) }.take(12) }
+    fun progress(c: Clip) = if (c.duration > 0) ((saved[c.uri.toString()] ?: 0L).toFloat() / c.duration).coerceIn(0f, 1f) else 0f
+    Box(Modifier.fillMaxSize()) {
+        Aurora()
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3), modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+            contentPadding = PaddingValues(start = 10.dp, end = 10.dp, bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(day, Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp), fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Column(Modifier.padding(start = 12.dp, top = 18.dp, bottom = 6.dp)) {
+                    Text("Videolar", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(if (list == null) "Yükleniyor…" else "${list.size} video", color = MUTED, fontSize = 14.sp)
+                }
             }
-            items(items, key = { it.uri.toString() }) { clip ->
-                Box(Modifier.aspectRatio(1f).background(Color(0xFF1C1C22)).clickable { playing = clip }) {
-                    Thumb(clip)
-                    Text(
-                        "▶ " + duration(clip.duration), Modifier.align(Alignment.BottomStart).padding(6.dp),
-                        fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                        style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 6f))
-                    )
+            if (resume.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    Text("Kaldığın yerden", Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(resume, key = { "r" + it.uri }) { clip ->
+                            Column(Modifier.width(210.dp).glass(RoundedCornerShape(20.dp)).clickable { playing = clip }.padding(6.dp)) {
+                                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(15.dp)).background(Color(0xFF1C1C22))) {
+                                    Thumb(clip)
+                                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.White.copy(alpha = 0.25f))) {
+                                        Box(Modifier.fillMaxHeight().fillMaxWidth(progress(clip)).background(Color.White))
+                                    }
+                                }
+                                Text(clip.name, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp), color = Color.White, fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(duration((saved[clip.uri.toString()] ?: 0L)) + " / " + duration(clip.duration), Modifier.padding(start = 6.dp, bottom = 2.dp),
+                                    color = MUTED, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
+            groups.forEach { (day, items) ->
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Text(day, Modifier.padding(start = 12.dp, top = 18.dp, bottom = 4.dp), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                items(items, key = { it.uri.toString() }) { clip ->
+                    Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp)).background(Color(0xFF1C1C22)).clickable { playing = clip }) {
+                        Thumb(clip)
+                        Text(duration(clip.duration), Modifier.align(Alignment.BottomEnd).padding(6.dp).glass(RoundedCornerShape(10.dp))
+                            .padding(horizontal = 7.dp, vertical = 2.dp), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        val p = progress(clip)
+                        if (p > 0f) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(p).background(Color.White))
+                        }
+                    }
                 }
             }
         }
