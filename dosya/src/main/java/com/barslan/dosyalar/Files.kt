@@ -223,3 +223,17 @@ fun categorySizes(root: File): Map<Kind, Long> {
         .filter { it.isFile }.forEach { f -> val k = kindOf(f); m[k] = (m[k] ?: 0L) + f.length() }
     return m
 }
+
+/** APK dosyasının içindeki uygulama simgesi (kurulu olmasa da). */
+fun apkIcon(context: Context, f: File): Bitmap? = thumbs.get("apk:" + f.path) ?: runCatching {
+    val pm = context.packageManager
+    val info = pm.getPackageArchiveInfo(f.path, 0)?.applicationInfo ?: return null
+    info.sourceDir = f.path
+    info.publicSourceDir = f.path
+    val d = pm.getApplicationIcon(info)
+    val bmp = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    d.setBounds(0, 0, 144, 144)
+    d.draw(canvas)
+    bmp
+}.getOrNull()?.also { thumbs.put("apk:" + f.path, it) }

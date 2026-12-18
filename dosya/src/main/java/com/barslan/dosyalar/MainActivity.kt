@@ -11,6 +11,8 @@ import android.os.StatFs
 import android.provider.Settings
 import android.text.format.Formatter
 import android.widget.Toast
+import android.content.ClipData
+import androidx.core.content.FileProvider
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -87,6 +89,41 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Başka uygulamalar "dosya seç" dediğinde açılır; seçilen dosyalar o uygulamaya geri verilir. */
+class PickActivity : ComponentActivity() {
+    private var resumes by mutableIntStateOf(0)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val multiple = intent?.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false) == true
+        Toast.makeText(this, if (multiple) "Dosyaya dokun ya da basılı tutup birkaç tane seç" else "Göndermek için bir dosyaya dokun", Toast.LENGTH_SHORT).show()
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = ACCENT, surface = CARD)) {
+                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) {
+                    Explorer(resumes, null, onPick = { files -> deliver(if (multiple) files else files.take(1)) }) {}
+                }
+            }
+        }
+    }
+
+    private fun deliver(files: List<File>) {
+        val uris = files.mapNotNull { f -> runCatching { FileProvider.getUriForFile(this, "com.barslan.dosyalar.files", f) }.getOrNull() }
+        if (uris.isEmpty()) { setResult(RESULT_CANCELED); finish(); return }
+        val result = Intent().setData(uris[0]).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val type = contentResolver.getType(uris[0])
+        if (type != null) result.setDataAndType(uris[0], type)
+        result.clipData = ClipData.newUri(contentResolver, files[0].name, uris[0]).also { clip -> uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) } }
+        setResult(RESULT_OK, result)
+        finish()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumes++
+    }
+}
+
 private data class Item(val file: File, val dir: Boolean, val modified: Long, val count: Int, val size: Long)
 
 private fun describe(files: List<File>) = files.map {
@@ -112,7 +149,7 @@ private fun dayTitle(millis: Long): String {
 }
 
 @Composable
-private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
+private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Unit)? = null, onHandled: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val root = remember { Environment.getExternalStorageDirectory() }
@@ -486,7 +523,8 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         onOpen = {
                             if (entry.dir) {
                                 searching = false; query = ""; kind = null; tab = 1; go(entry.file)
-                            } else if (isArchive(entry.file)) archive = entry.file else openFile(context, entry.file)
+                            } else if (onPick != null) onPick(listOf(entry.file))
+                            else if (isArchive(entry.file)) archive = entry.file else openFile(context, entry.file)
                         },
                         onShare = { shareFile(context, entry.file) },
                         onTv = if (isApk(entry.file)) ({ tvFiles = listOf(entry.file) }) else null,
@@ -551,6 +589,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().glass(strong = true).horizontalScroll(rememberScrollState())
                 .padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                if (onPick != null && chosen.isNotEmpty() && chosen.none { it.dir }) TextButton(onClick = { onPick(chosen.map { it.file }) }) {
+                    Text("✓  Seç (${chosen.size})", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
                     Text("↗  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -688,6 +729,16 @@ private fun FileIcon(item: Item, size: Dp) {
         return
     }
     val kind = kindOf(item.file)
+    if (kind == Kind.APK) {
+        val context = LocalContext.current
+        val icon by produceState<Bitmap?>(null, item.file.path) {
+            value = withContext(Dispatchers.IO) { apkIcon(context, item.file) }
+        }
+        icon?.let {
+            Image(it.asImageBitmap(), null, Modifier.size(size).padding(size * 0.04f))
+            return
+        }
+    }
     if (kind == Kind.IMAGE || kind == Kind.VIDEO) {
         val bitmap by produceState<Bitmap?>(null, item.file.path) {
             value = withContext(Dispatchers.IO) { thumbnail(item.file, kind) }
