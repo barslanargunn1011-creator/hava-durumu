@@ -340,7 +340,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
             title = {
                 Column {
                     Text(e.name.ifBlank { prettyNumber(e.number) }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (e.name.isNotBlank()) PhoneNumber(e.number, MUTED, 14.sp, Look.field)
+                    if (e.name.isNotBlank()) Box(Modifier.padding(top = 8.dp)) { PhoneChips(e.number, INK, Look.field) }
                 }
             },
             text = {
@@ -448,18 +448,27 @@ private fun ContactsTab(list: List<Contact>) {
 private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Contact>) {
     val context = LocalContext.current
     val digits = number.filter { it.isDigit() }
-    val match = if (digits.length >= 3) contacts.firstOrNull { it.number.filter(Char::isDigit).endsWith(digits.takeLast(10)) } else null
+    // Yazılan parçayla (önek olarak da olsa) eşleşen kayıtlı kişi; tam eşleşme öncelikli
+    val typed = nationalDigits(number)
+    val match = if (typed.length >= 3) contacts.sortedBy { nationalDigits(it.number) != typed }
+        .firstOrNull { nationalDigits(it.number).startsWith(typed) } else null
     Column(Modifier.fillMaxSize().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        if (splitNumber(number) != null) PhoneNumber(number, INK, if (number.length > 12) 28.sp else 34.sp, Look.field, center = true)
-        else Text(number, color = INK, fontSize = if (number.length > 12) 28.sp else 36.sp, maxLines = 1)
-        Text(match?.name ?: if (number.isNotEmpty() && digits.length >= 3) "Kişi ekle" else " ", color = GREEN, fontSize = 15.sp,
-            modifier = Modifier.padding(top = 4.dp, bottom = 22.dp).clickable(enabled = match == null && number.isNotEmpty()) {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
-                        .putExtra(ContactsContract.Intents.Insert.PHONE, number))
-                }
-            })
+        // Numara alanı: sabit yükseklikte; üstte kayıtlı kişi adı, altta numara
+        Column(Modifier.fillMaxWidth().heightIn(min = 124.dp).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+            if (match != null) Text(match.name, color = GREEN, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            else if (number.isNotEmpty() && digits.length >= 3) Text("Kişi ekle", color = GREEN, fontSize = 15.sp,
+                modifier = Modifier.padding(bottom = 4.dp).clickable {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                            .putExtra(ContactsContract.Intents.Insert.PHONE, number))
+                    }
+                })
+            Spacer(Modifier.height(4.dp))
+            if (splitNumber(number) != null) PhoneNumber(number, INK, if (number.length > 12) 28.sp else 34.sp, Look.field, center = true)
+            else Text(number.ifEmpty { " " }, color = INK, fontSize = if (number.length > 12) 28.sp else 36.sp, maxLines = 1)
+        }
+        Spacer(Modifier.height(22.dp))
         Keys(dark = Look.dark, onLong0 = { onChange(number + "+") }) { onChange(number + it) }
         Spacer(Modifier.height(20.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {

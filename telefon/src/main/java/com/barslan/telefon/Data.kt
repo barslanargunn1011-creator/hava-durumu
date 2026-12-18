@@ -164,3 +164,20 @@ fun normalizeNumber(raw: String): String? {
 
 /** Düz metin gereken yerler için: "+90 543 485 70 69". */
 fun prettyNumber(raw: String): String = splitNumber(raw)?.let { "${it.first} ${it.second}" } ?: raw
+
+/** Eşleştirme için ulusal kısım: "+90 506 175 12 00", "0506…", "90506…" -> "5061751200". */
+fun nationalDigits(raw: String): String {
+    var d = raw.filter { it.isDigit() }
+    if (d.startsWith("00")) d = d.drop(2)
+    if (d.startsWith("90") && d.length > 10) d = d.drop(2)
+    else if (d.startsWith("0")) d = d.drop(1)
+    return d
+}
+
+/** Türkiye numarasını [ülke kodu, alan kodu, numara] olarak böler. Tanınmazsa null. */
+fun trParts(raw: String): List<String>? {
+    val n = nationalDigits(raw)
+    if (n.length != 10 || !n.startsWith("5")) return null
+    val rest = n.drop(3)
+    return listOf("+90", n.take(3), "${rest.take(3)} ${rest.drop(3).take(2)} ${rest.drop(5)}".trim())
+}

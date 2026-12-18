@@ -363,10 +363,22 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
             }
         }
         d?.phones?.forEach { (num, type) ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
-                .clickable { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }.padding(14.dp)) {
-                Text(type, fontSize = 13.sp, color = INK)
-                Text(num, fontSize = 17.sp, color = ACCENT)
+            val parts = trParts(num)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+                .clickable { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(ACCENT))
+                    Spacer(Modifier.width(8.dp))
+                    Text(type, fontSize = 14.sp, color = MUTED, fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(Modifier.height(12.dp))
+                if (parts != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    parts.forEachIndexed { i, part ->
+                        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (Look.dark) Color(0xFF2C2C30) else Color(0xFFE3E3E8)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Text(part, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = if (i == 0) ACCENT else INK, maxLines = 1)
+                        }
+                    }
+                } else Text(num, fontSize = 17.sp, color = ACCENT)
             }
         }
         d?.emails?.forEach { e ->
@@ -513,4 +525,18 @@ private fun QuickSheet(p: Person, onDismiss: () -> Unit, onOpenCard: () -> Unit)
             }
         }
     }
+}
+
+/** Türkiye numarasını ülke kodu, alan kodu ve numara olarak böler: "+905061751200" -> [+90, 506, 175 12 00]. Tanınmazsa null. */
+fun trParts(raw: String): List<String>? {
+    var d = raw.filter { it.isDigit() }
+    if (d.startsWith("00")) d = d.drop(2)
+    val n = when {
+        d.length == 12 && d.startsWith("90") -> d.drop(2)
+        d.length == 11 && d.startsWith("0") -> d.drop(1)
+        d.length == 10 && d.startsWith("5") -> d
+        else -> return null
+    }
+    val rest = n.drop(3)
+    return listOf("+90", n.take(3), "${rest.take(3)} ${rest.drop(3).take(2)} ${rest.drop(5)}".trim())
 }
