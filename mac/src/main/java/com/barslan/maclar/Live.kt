@@ -198,7 +198,8 @@ suspend fun gamesOn(date: LocalDate, force: Boolean = false): List<Game> = corou
         }
     }
     val zone = java.time.ZoneId.systemDefault()
-    val list = jobs.awaitAll().flatten().distinctBy { it.id }
+    val cup = async { cupGamesOn(date) }
+    val list = (jobs.awaitAll().flatten() + cup.await()).distinctBy { it.id }
         .filter { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() == date || it.state == "in" && date == LocalDate.now() }
     if (list.isNotEmpty()) dayCache[key] = System.currentTimeMillis() to list
     list

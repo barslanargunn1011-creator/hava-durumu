@@ -56,11 +56,11 @@ object Nav {
     var player by mutableStateOf<String?>(null)
     var basket by mutableStateOf(false)
     var web by mutableStateOf<Pair<String, String>?>(null)
+    var cup by mutableStateOf(false)
 }
 
 /** Açık veri akışı olmayan Türk ligleri: resmi / yayıncı sayfası uygulamanın içinde açılır. */
 val TR_PAGES_FOOTBALL = listOf(
-    "Ziraat Türkiye Kupası" to "https://www.tff.org/Default.aspx?pageId=1771",
     "Nesine 2. Lig" to "https://www.tff.org/default.aspx?pageID=976",
     "Nesine 3. Lig" to "https://www.tff.org/Default.aspx?pageId=971",
     "Bölgesel Amatör Lig (BAL)" to "https://www.tff.org/default.aspx?pageID=1535"
@@ -77,8 +77,11 @@ fun TurkishLinks(basket: Boolean) {
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(S_CARD).padding(vertical = 6.dp)) {
         Text(if (basket) "🇹🇷 Türk basketbol ligleri" else "🇹🇷 Türkiye Kupası ve alt ligler", Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(if (basket) "BSL yayını: beIN Sports · Skor ve puan durumu sayfası uygulama içinde açılır" else "Kupa yayını: ATV · A Spor · Fikstür, sonuç ve puan durumu TFF'nin resmi sayfasından", Modifier.padding(horizontal = 14.dp),
+        Text(if (basket) "BSL yayını: beIN Sports · Skor ve puan durumu sayfası uygulama içinde açılır" else "Kupa yayını: ATV · A Spor · Alt ligler TFF'nin resmi sayfasından", Modifier.padding(horizontal = 14.dp),
             color = S_MUTED, fontSize = 11.sp)
+        if (!basket) Row(Modifier.fillMaxWidth().clickable { Nav.cup = true }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("🏆 Ziraat Türkiye Kupası · bütün turlar", Modifier.weight(1f), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold); Text("›", color = S_MUTED, fontSize = 18.sp)
+        }
         pages.forEach { (t, u) ->
             Row(Modifier.fillMaxWidth().clickable { Nav.web = t to u }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(t, Modifier.weight(1f), color = Color.White, fontSize = 14.sp); Text("›", color = S_MUTED, fontSize = 18.sp)
@@ -151,6 +154,7 @@ fun Root(teamTab: @Composable () -> Unit) {
         g != null -> { BackHandler { Nav.game = null }
             if (g.first.startsWith("bb:")) BasketGameScreen(g.first, g.second) { Nav.game = null } else GameScreen(g.first, g.second) { Nav.game = null }; return }
         sq != null -> { BackHandler { Nav.squad = null }; SquadScreen(sq) { Nav.squad = null }; return }
+        Nav.cup -> { BackHandler { Nav.cup = false }; CupScreen { Nav.cup = false }; return }
         Nav.web != null -> { val w = Nav.web!!; WebPage(w.first, w.second) { Nav.web = null }; return }
     }
     BackHandler(enabled = tab != 0) { tab = 0 }
@@ -236,7 +240,7 @@ private fun MatchesTab() {
         }
         val shown = all.filter { g ->
             when (filter) { 1 -> g.state == "in"; 2 -> g.slug.startsWith("tur.") || g.home.name.startsWith("Türk") || g.away.name.startsWith("Türk")
-                || g.home.name.startsWith("Turk") || g.away.name.startsWith("Turk"); 3 -> g.tv.isNotBlank(); 4 -> g.slug in CUP_SLUGS || g.slug.startsWith("uefa.") || g.slug.startsWith("conmebol.") || g.slug.startsWith("caf.c") || g.slug == "afc.champions"; else -> true }
+                || g.home.name.startsWith("Turk") || g.away.name.startsWith("Turk"); 3 -> g.tv.isNotBlank(); 4 -> g.slug in CUP_SLUGS || g.slug.startsWith("uefa.") || g.slug.startsWith("conmebol.") || g.slug.startsWith("caf.c") || g.slug == "afc.champions" || g.slug == "tur.cup"; else -> true }
         }
         val groups = shown.groupBy { it.slug }.toList().sortedBy { (slug, _) -> DAY_LEAGUES.indexOf(slug) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp)) {
@@ -286,7 +290,7 @@ private fun LeagueCard(title: String, logo: String, collapsed: Boolean, onToggle
 
 @Composable
 fun GameRow(g: Game) {
-    Row(Modifier.fillMaxWidth().clickable { Nav.game = g.slug to g.id }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable { if (g.slug == "tur.cup" && g.id.startsWith("cup")) Nav.cup = true else Nav.game = g.slug to g.id }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(44.dp)) {
             when (g.state) {
                 "in" -> Text(g.clock, color = S_RED, fontSize = 12.sp, fontWeight = FontWeight.Bold)
