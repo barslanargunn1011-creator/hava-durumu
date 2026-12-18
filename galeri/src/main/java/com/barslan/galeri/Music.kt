@@ -1,0 +1,199 @@
+package com.barslan.galeri
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.MediaMetadata
+import android.media.MediaPlayer
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
+import android.net.Uri
+import android.os.Build
+import android.os.IBinder
+import android.provider.MediaStore
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+data class Song(val uri: Uri, val title: String, val artist: String, val album: String, val duration: Long)
+
+fun loadSongs(context: Context): List<Song> {
+    val list = mutableListOf<Song>()
+    context.contentResolver.query(
+        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+        arrayOf("_id", "title", "artist", "album", "duration", "_display_name"),
+        "is_music != 0 OR _display_name LIKE '%.mp3'", null, "title COLLATE NOCASE"
+    )?.use { c ->
+        while (c.moveToNext()) {
+            val artist = c.getString(2).orEmpty().let { if (it == "<unknown>") "" else it }
+            list.add(Song(
+                ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, c.getLong(0)),
+                c.getString(1)?.takeIf { it.isNotBlank() } ?: c.getString(5).orEmpty(),
+                artist, c.getString(3).orEmpty(), c.getLong(4)
+            ))
+        }
+    }
+    return list
+}
+
+/** Çalma durumu; ekran ve servis aynı süreçte olduğu için ortak tutulur. */
+object Player {
+    var queue by mutableStateOf<List<Song>>(emptyList())
+    var index by mutableIntStateOf(0)
+    var playing by mutableStateOf(false)
+    var position by mutableIntStateOf(0)
+    var duration by mutableIntStateOf(0)
+    val current get() = queue.getOrNull(index)
+
+    fun play(context: Context, songs: List<Song>, start: Int) {
+        queue = songs
+        index = start
+        send(context, MusicService.PLAY)
+    }
+
+    fun send(context: Context, action: String, value: Int = 0) {
+        val i = Intent(context, MusicService::class.java).setAction(action).putExtra("v", value)
+        if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(i) else context.startService(i)
+    }
+}
+
+class MusicService : Service() {
+    companion object {
+        const val PLAY = "play"; const val TOGGLE = "toggle"; const val NEXT = "next"
+        const val PREV = "prev"; const val SEEK = "seek"; const val STOP = "stop"
+    }
+
+    private var player: MediaPlayer? = null
+    private lateinit var session: MediaSession
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            player?.let { if (it.isPlaying) Player.position = it.currentPosition }
+            ticker.postDelayed(this, 500)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        session = MediaSession(this, "muzik").apply {
+            setCallback(object : MediaSession.Callback() {
+                override fun onPlay() = toggle(true)
+                override fun onPause() = toggle(false)
+                override fun onSkipToNext() = move(1)
+                override fun onSkipToPrevious() = move(-1)
+                override fun onSeekTo(pos: Long) { player?.seekTo(pos.toInt()); Player.position = pos.toInt(); update() }
+                override fun onStop() = stopAll()
+            })
+            isActive = true
+        }
+        ticker.post(tick)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Android 8+ servisin hemen ön plana geçmesini ister
+        showNotification()
+        when (intent?.action) {
+            PLAY -> start()
+            TOGGLE -> toggle(!Player.playing)
+            NEXT -> move(1)
+            PREV -> move(-1)
+            SEEK -> { player?.seekTo(intent.getIntExtra("v", 0)); Player.position = intent.getIntExtra("v", 0); update() }
+            STOP -> stopAll()
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun start() {
+        val song = Player.current ?: return stopAll()
+        player?.release()
+        Player.position = 0
+        player = MediaPlayer().apply {
+            setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            runCatching { setDataSource(this@MusicService, song.uri) }.onFailure { Player.playing = false; return }
+            setOnPreparedListener { it.start(); Player.playing = true; Player.duration = it.duration; update() }
+            setOnCompletionListener { if (Player.index < Player.queue.lastIndex) move(1) else { Player.playing = false; update() } }
+            setOnErrorListener { _, _, _ -> Player.playing = false; update(); true }
+            prepareAsync()
+        }
+        update()
+    }
+
+    private fun toggle(on: Boolean) {
+        val p = player ?: return start()
+        if (on) p.start() else p.pause()
+        Player.playing = on
+        update()
+    }
+
+    private fun move(step: Int) {
+        if (Player.queue.isEmpty()) return
+        // Önceki: 3 saniyeden fazla çaldıysa şarkının başına döner
+        if (step < 0 && (player?.currentPosition ?: 0) > 3000) { player?.seekTo(0); Player.position = 0; update(); return }
+        Player.index = (Player.index + step).mod(Player.queue.size)
+        start()
+    }
+
+    private fun stopAll() {
+        player?.release(); player = null
+        Player.playing = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun update() {
+        val song = Player.current
+        session.setMetadata(MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, song?.title.orEmpty())
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, song?.artist.orEmpty())
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, Player.duration.toLong()).build())
+        session.setPlaybackState(PlaybackState.Builder()
+            .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+                PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP)
+            .setState(if (Player.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, Player.position.toLong(), 1f).build())
+        showNotification()
+    }
+
+    private fun action(icon: Int, title: String, what: String) = Notification.Action.Builder(
+        android.graphics.drawable.Icon.createWithResource(this, icon), title,
+        PendingIntent.getService(this, what.hashCode(), Intent(this, MusicService::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE)
+    ).build()
+
+    private fun showNotification() {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel("music", "Müzik", NotificationManager.IMPORTANCE_LOW))
+        val song = Player.current
+        val n = Notification.Builder(this, "music")
+            .setSmallIcon(R.drawable.ic_note)
+            .setContentTitle(song?.title ?: "Müzik")
+            .setContentText(song?.artist.orEmpty())
+            .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MusicActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+            .setDeleteIntent(PendingIntent.getService(this, 9, Intent(this, MusicService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE))
+            .addAction(action(R.drawable.ic_prev, "Önceki", PREV))
+            .addAction(if (Player.playing) action(R.drawable.ic_pause, "Duraklat", TOGGLE) else action(R.drawable.ic_play, "Oynat", TOGGLE))
+            .addAction(action(R.drawable.ic_next, "Sonraki", NEXT))
+            .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).setShowActionsInCompactView(0, 1, 2))
+            .setOngoing(Player.playing)
+            .build()
+        if (Build.VERSION.SDK_INT >= 29) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        else startForeground(7, n)
+        if (!Player.playing) stopForeground(STOP_FOREGROUND_DETACH)
+    }
+
+    override fun onDestroy() {
+        ticker.removeCallbacks(tick)
+        player?.release()
+        session.release()
+        super.onDestroy()
+    }
+}
