@@ -16,6 +16,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -91,8 +96,9 @@ class MainActivity : ComponentActivity() {
         Folders.purge(applicationContext)
         setContent {
             Themed(ACCENT) {
-                Box(Modifier.fillMaxSize().background(SURFACE).safeDrawingPadding()) {
-                    App(target, draft) { target = null; draft = "" }
+                Box(Modifier.fillMaxSize()) {
+                    Aurora()
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) { App(target, draft) { target = null; draft = "" } }
                 }
             }
         }
@@ -212,7 +218,7 @@ private fun ThreadList(
         }
     }
     val shown = threads.filter { query.isBlank() || names[it.id].orEmpty().contains(query, true) || it.snippet.contains(query, true) }
-        .filter { cat == 0 || kinds[it.id] == cat }
+        .filter { cat == 0 || (cat == 4 && it.unread) || kinds[it.id] == cat }
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
@@ -272,8 +278,8 @@ private fun ThreadList(
             // Kişisel ve bildirim mesajları hap sekmelerle ayrılır
             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).horizontalScroll(rememberScrollState())
                 .glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
-                listOf("Tümü", "Kişisel", "İşlemler", "Bildirimler").forEachIndexed { i, t ->
-                    val unread = if (i == 0) 0 else threads.count { it.unread && kinds[it.id] == i }
+                listOf(0 to "Tümü", 4 to "Okunmamış", 1 to "Kişisel", 2 to "İşlemler", 3 to "Bildirimler").forEach { (i, t) ->
+                    val unread = when (i) { 0 -> 0; 4 -> threads.count { it.unread }; else -> threads.count { it.unread && kinds[it.id] == i } }
                     Text(t + if (unread > 0) "  $unread" else "", Modifier.clip(RoundedCornerShape(20.dp)).background(if (cat == i) ACCENT else Color.Transparent)
                         .clickable { cat = i }.padding(horizontal = 16.dp, vertical = 8.dp),
                         color = if (cat == i) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -317,12 +323,15 @@ private fun ThreadList(
                         }
                     })
                     SwipeToDismissBox(state, backgroundContent = {
-                        val right = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
-                        Box(Modifier.fillMaxSize().background(if (right) RED else ACCENT).padding(horizontal = 24.dp),
-                            contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
-                            Text(if (right) "🗑 Sil" else "🗄 Arşivle", color = Color.White, fontWeight = FontWeight.Bold)
+                        val dir = state.dismissDirection
+                        if (dir != SwipeToDismissBoxValue.Settled) {
+                            val right = dir == SwipeToDismissBoxValue.StartToEnd
+                            Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(26.dp)).background(if (right) RED else ACCENT)
+                                .padding(horizontal = 24.dp), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
+                                Text(if (right) "🗑 Sil" else "🗄 Arşivle", color = Color.White, fontWeight = FontWeight.Bold)
+                            }
                         }
-                    }) { Box(Modifier.background(SURFACE)) { row() } }
+                    }) { row() }
                 } else row()
             }
         }
@@ -415,8 +424,9 @@ private fun blockedList(c: android.content.Context): List<String> = runCatching 
 
 @Composable
 private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, sub: String?, onClick: () -> Unit, onLong: () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(if (on) ACCENT.copy(alpha = 0.10f) else SURFACE).combinedClickable(onClick = onClick, onLongClick = onLong)) {
-        Row(Modifier.padding(start = 8.dp, end = 16.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp).glass(RoundedCornerShape(26.dp), elevation = 3.dp)
+        .background(if (on) ACCENT.copy(alpha = 0.14f) else Color.Transparent).combinedClickable(onClick = onClick, onLongClick = onLong)) {
+        Row(Modifier.padding(start = 6.dp, end = 16.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(22.dp), contentAlignment = Alignment.Center) {
                 if (selecting) Box(
                     Modifier.size(20.dp).clip(CircleShape).then(if (on) Modifier.background(ACCENT) else Modifier.border(1.5.dp, MUTED, CircleShape)),
@@ -434,7 +444,7 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                 val code = if (System.currentTimeMillis() - t.date < 30 * 60_000L) otpOf(t.snippet) else null
                 if (code != null && !selecting) {
                     val context = LocalContext.current
-                    Row(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT.copy(alpha = 0.14f)).clickable { copyCode(context, code) }
+                    Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(ACCENT.copy(alpha = 0.14f)).border(1.dp, ACCENT.copy(alpha = 0.3f), RoundedCornerShape(18.dp)).clickable { copyCode(context, code) }
                         .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🔐 $code", color = INK, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("  Kopyala", color = ACCENT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -442,7 +452,6 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                 }
             }
         }
-        HorizontalDivider(Modifier.padding(start = 94.dp), color = LINE)
     }
 }
 
@@ -508,8 +517,16 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 }
                 item(key = m.id) {
                     val on = m.id in picked
+                    // Yeni gelen/giden mesaj yaylanarak belirir
+                    val pop = remember(m.id) { Animatable(if (System.currentTimeMillis() - m.date < 15_000L) 0.4f else 1f) }
+                    LaunchedEffect(m.id) { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)) }
                     Row(
-                        Modifier.fillMaxWidth().padding(vertical = 2.dp).combinedClickable(
+                        Modifier.animateItem(placementSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
+                            .graphicsLayer {
+                                scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f)
+                                transformOrigin = TransformOrigin(if (m.mine) 1f else 0f, 1f)
+                            }
+                            .fillMaxWidth().padding(vertical = 2.dp).combinedClickable(
                             onClick = { if (marking) picked = if (on) picked - m.id else picked + m.id },
                             onLongClick = { marking = true; picked = picked + m.id }
                         ),
@@ -527,15 +544,18 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                                     .background(if (m.failed) RED else if (m.mine) ACCENT else BUBBLE).padding(horizontal = 14.dp, vertical = 8.dp)) {
                                     Text(if (code != null) highlightCode(m.body, code) else AnnotatedString(m.body),
                                         color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp)
-                                    if (code != null) Row(Modifier.padding(top = 8.dp, bottom = 2.dp).clip(RoundedCornerShape(16.dp)).background(ACCENT.copy(alpha = 0.12f))
-                                        .border(1.dp, ACCENT.copy(alpha = 0.35f), RoundedCornerShape(16.dp)).clickable { copyCode(context, code) }
-                                        .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f, fill = false)) {
-                                            Text("🔐 Doğrulama kodu", color = MUTED, fontSize = 12.sp)
-                                            Text(code.chunked(if (code.length > 4) 3 else 2).joinToString(" "), color = INK, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                        }
-                                        Text("Kopyala", Modifier.padding(start = 14.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT).padding(horizontal = 12.dp, vertical = 7.dp),
+                                }
+                                // Doğrulama kodu: balonun hemen altında tek dokunuşla kopyala
+                                if (code != null) {
+                                    val show = remember(m.id) { Animatable(0f) }
+                                    LaunchedEffect(m.id) { show.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) }
+                                    Row(Modifier.padding(top = 6.dp).graphicsLayer { scaleX = show.value; scaleY = show.value; alpha = show.value.coerceIn(0f, 1f); transformOrigin = TransformOrigin(0f, 0f) }
+                                        .glass(RoundedCornerShape(22.dp), elevation = 6.dp).clickable { copyCode(context, code) }
+                                        .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("⧉ Kopyala", Modifier.clip(RoundedCornerShape(16.dp)).background(ACCENT).padding(horizontal = 12.dp, vertical = 6.dp),
                                             color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("  " + code.chunked(if (code.length > 4) 3 else 2).joinToString(" "), color = INK, fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                                     }
                                 }
                                 if (m.failed) Text("Gönderilemedi", color = RED, fontSize = 11.sp)
@@ -556,8 +576,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
         } else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicTextField(
                 text, { text = it }, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT), maxLines = 5,
-                modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).border(1.dp, LINE, RoundedCornerShape(20.dp))
-                    .background(FIELD.copy(alpha = 0.5f)).padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.weight(1f).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(horizontal = 16.dp, vertical = 11.dp),
                 decorationBox = { inner -> if (text.isEmpty()) Text("Kısa Mesaj", color = MUTED); inner() }
             )
             Box(

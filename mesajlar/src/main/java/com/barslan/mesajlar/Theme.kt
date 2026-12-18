@@ -93,3 +93,15 @@ fun androidx.compose.ui.Modifier.glass(
     .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Look.dark) 0.14f else 0.6f), Color.White.copy(alpha = 0.02f))))
     .border(1.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Look.dark) 0.34f else 0.9f),
         (if (Look.dark) Color.White else Color.Black).copy(alpha = 0.06f))), shape)
+
+/** Arka plan: temaya göre yumuşak renk bulutları; cam paneller bu renkleri hafifçe yansıtır. */
+@Composable
+fun Aurora() = androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+    drawRect(if (Look.dark) Color(0xFF060609) else Color(0xFFF4F6FB))
+    fun blob(c: Color, x: Float, y: Float, r: Float) {
+        val center = androidx.compose.ui.geometry.Offset(size.width * x, size.height * y)
+        drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(c, Color.Transparent), center, size.width * r), size.width * r, center)
+    }
+    if (Look.dark) { blob(Color(0x552F7BF6), 0f, 0.02f, 0.85f); blob(Color(0x4422C7A9), 1f, 0.45f, 0.8f); blob(Color(0x33B05CFF), 0.15f, 1f, 0.85f) }
+    else { blob(Color(0x553D8BFF), 0f, 0.02f, 0.85f); blob(Color(0x4434D6B5), 1f, 0.45f, 0.8f); blob(Color(0x33C08CFF), 0.15f, 1f, 0.85f) }
+}
