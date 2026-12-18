@@ -99,8 +99,9 @@ fun domainFor(name: String): String? {
     BRANDS[whole]?.let { return it }
     val words = normalize(name).split(Regex("[^a-z0-9]+")).filter { it.isNotBlank() }
     // İki kelimelik eşleşme önce (ör. garanti + emeklilik), sonra tek kelime, sonra baştan eşleşme
-    words.zipWithNext { a, b -> a + b }.firstNotNullOfOrNull { BRANDS[it] }?.let { return it }
-    words.firstNotNullOfOrNull { w -> BRANDS[w]?.takeIf { w.length >= 2 } }?.let { return it }
+    // Yalnızca adın başına bakılır: "Aras Kargo" eşleşir, "Muhammed Emin Aras" eşleşmez
+    if (words.size >= 2) BRANDS[words[0] + words[1]]?.let { return it }
+    words.firstOrNull()?.let { w -> BRANDS[w]?.takeIf { w.length >= 2 } }?.let { return it }
     return BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.value
 }
 
@@ -147,6 +148,7 @@ suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dis
 private fun guessDomain(context: Context, name: String): String? {
     val key = squash(name)
     if (key.length !in 3..24 || key.none { it.isLetter() }) return null
+    if (normalize(name).trim().split(Regex("\\s+")).size > 2) return null // kişi adına benzeyen uzun adlar tahmin edilmez
     val prefs = context.getSharedPreferences("logo_guess", Context.MODE_PRIVATE)
     prefs.getString(key, null)?.let { return it.ifEmpty { null } }
     val found = listOf("$key.com.tr", "$key.com", "$key.gov.tr", "$key.net", "$key.org", "$key.co", "$key.io").firstOrNull { domain ->

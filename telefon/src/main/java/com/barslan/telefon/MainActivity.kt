@@ -158,7 +158,11 @@ private fun Avatar(name: String, size: Int = 42, id: Long = 0, number: String = 
                 number.isNotBlank() -> photoFor(context, number, large = false)
                 else -> null
             }
-        } ?: brandLogo(context, name)?.also { isLogo = true }
+        } ?: run {
+            // Rehberde kayıtlı kişiye asla firma logosu konmaz
+            val saved = id > 0 || (number.isNotBlank() && withContext(Dispatchers.IO) { nameFor(context, number) } != null)
+            if (saved) null else brandLogo(context, name)?.also { isLogo = true }
+        }
     }
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(if (isLogo) Color.White else avatarColor(name))
