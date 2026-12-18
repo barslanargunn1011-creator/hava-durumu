@@ -89,7 +89,16 @@ class MusicService : Service() {
         }
     }
 
+    // Duraklatılmış oynatıcı bir süre sonra kapanır; böylece bildirim ve kilit ekranı kartı sonsuza kadar kalmaz.
+    private val idleStop = Runnable { if (!Player.playing) stopAll() }
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    // Uygulama son kullanılanlardan kaydırılınca, çalmıyorsa her şeyi kapat.
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!Player.playing) stopAll()
+        super.onTaskRemoved(rootIntent)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -110,6 +119,8 @@ class MusicService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Android 8+ servisin hemen ön plana geçmesini ister
         showNotification()
+        // Çalınacak şarkı yoksa (ör. uygulama kapanıp yeniden açıldıysa) boş bildirim bırakma.
+        if (intent?.action != PLAY && Player.current == null) { stopAll(); return START_NOT_STICKY }
         when (intent?.action) {
             PLAY -> start()
             TOGGLE -> toggle(!Player.playing)
@@ -162,8 +173,11 @@ class MusicService : Service() {
     private fun stopAll() {
         player?.release(); player = null
         Player.playing = false
+        ticker.removeCallbacks(idleStop)
+        session.isActive = false
         drawMusicWidgets(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).cancel(7)
         stopSelf()
     }
 
@@ -179,6 +193,8 @@ class MusicService : Service() {
             .setState(if (Player.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, Player.position.toLong(), 1f).build())
         showNotification()
         drawMusicWidgets(this)
+        ticker.removeCallbacks(idleStop)
+        if (!Player.playing) ticker.postDelayed(idleStop, 10 * 60 * 1000L)
     }
 
     private fun action(icon: Int, title: String, what: String) = Notification.Action.Builder(
@@ -209,8 +225,11 @@ class MusicService : Service() {
 
     override fun onDestroy() {
         ticker.removeCallbacks(tick)
+        ticker.removeCallbacks(idleStop)
         player?.release()
+        session.isActive = false
         session.release()
+        getSystemService(NotificationManager::class.java).cancel(7)
         super.onDestroy()
     }
 }
