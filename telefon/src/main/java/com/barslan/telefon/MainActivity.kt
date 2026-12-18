@@ -99,6 +99,7 @@ private fun Phone(dialNumber: String?) {
     var contacts by remember { mutableStateOf<List<Contact>>(emptyList()) }
     var calls by remember { mutableStateOf<List<CallEntry>>(emptyList()) }
     var reload by remember { mutableIntStateOf(0) }
+    var card by remember { mutableStateOf<Contact?>(null) }
     val roles = context.getSystemService(RoleManager::class.java)
     var isDefault by remember { mutableStateOf(roles.isRoleHeld(RoleManager.ROLE_DIALER)) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { reload++ }
@@ -111,6 +112,7 @@ private fun Phone(dialNumber: String?) {
         calls = withContext(Dispatchers.IO) { loadCalls(context) }
     }
 
+    card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
     Column(Modifier.fillMaxSize()) {
         if (!isDefault) {
             Row(
@@ -124,9 +126,9 @@ private fun Phone(dialNumber: String?) {
         }
         Box(Modifier.weight(1f)) {
             when (tab) {
-                0 -> Favorites(contacts.filter { it.starred })
+                0 -> Favorites(contacts.filter { it.starred }) { card = it }
                 1 -> Recents(calls) { reload++ }
-                2 -> ContactsTab(contacts)
+                2 -> ContactsTab(contacts) { card = it }
                 else -> Dialer(number, { number = it }, contacts)
             }
         }
@@ -180,7 +182,7 @@ private fun Avatar(name: String, size: Int = 42, id: Long = 0, number: String = 
 }
 
 @Composable
-private fun Favorites(list: List<Contact>) {
+private fun Favorites(list: List<Contact>, onOpen: (Contact) -> Unit) {
     val context = LocalContext.current
     Column {
         Title("Favoriler")
@@ -188,7 +190,7 @@ private fun Favorites(list: List<Contact>) {
         var open by remember { mutableStateOf<Long?>(null) }
         LazyColumn {
             items(list, key = { it.id }) { c ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { onOpen(c) }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(c.name, 48, c.id)
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text(c.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -407,7 +409,7 @@ private fun BlockedList(onBack: () -> Unit) {
 }
 
 @Composable
-private fun ContactsTab(list: List<Contact>) {
+private fun ContactsTab(list: List<Contact>, onOpen: (Contact) -> Unit) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
     val shown = list.filter { query.isBlank() || it.name.contains(query, true) || it.number.filter(Char::isDigit).contains(query.filter(Char::isDigit).ifEmpty { "\u0000" }) }
@@ -428,7 +430,7 @@ private fun ContactsTab(list: List<Contact>) {
                     item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontWeight = FontWeight.Bold) }
                 }
                 item(key = c.id) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { onOpen(c) }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Avatar(c.name, 48, c.id)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -453,6 +455,45 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
     val typed = nationalDigits(number)
     val match = if (typed.length >= 3) contacts.sortedBy { nationalDigits(it.number) != typed }
         .firstOrNull { nationalDigits(it.number).startsWith(typed) } else null
+    // Yazmaya başlayınca rehberden eşleşenler (numarada geçen rakamlar ya da tuşlardaki harflerle isim)
+    val raw = number.filter { it.isDigit() }
+    val suggestions = remember(number, contacts) {
+        if (raw.isEmpty()) emptyList() else contacts.filter { c ->
+            val d = c.number.filter(Char::isDigit)
+            d.contains(raw) || (typed.isNotEmpty() && nationalDigits(c.number).contains(typed)) || (raw.length >= 2 && t9(c.name).any { it.startsWith(raw) })
+        }.sortedWith(compareBy({ !nationalDigits(it.number).startsWith(typed) || typed.isEmpty() }, { it.name.lowercase(turkish) })).distinctBy { it.id to it.number }.take(60)
+    }
+    if (suggestions.isNotEmpty()) {
+        Column(Modifier.fillMaxSize().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Tüm kişiler", Modifier.fillMaxWidth().padding(start = 20.dp, top = 10.dp, bottom = 6.dp), color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp)) {
+                items(suggestions, key = { "${it.id}-${it.number}" }) { c ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+                        .clickable { onChange(c.number.filter { it.isDigit() || it == '+' }) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(c.name, 46, c.id)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(c.name, color = INK, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(highlight(prettyNumber(c.number), raw, typed), color = MUTED, fontSize = 14.sp, maxLines = 1)
+                        }
+                        Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(INK, 22.dp) }
+                    }
+                }
+            }
+            val big = when { number.length > 12 -> 28.sp; number.length > 9 -> 34.sp; else -> 40.sp }
+            Text(number, color = INK, fontSize = big, maxLines = 1, modifier = Modifier.padding(top = 8.dp, bottom = 6.dp))
+            Keys(dark = Look.dark, onLong0 = { onChange(number + "+") }) { onChange(number + it) }
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(80.dp))
+                Box(Modifier.padding(horizontal = 26.dp)) { RoundButton("", GREEN, "✆") { if (number.isNotBlank()) call(context, number) } }
+                Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
+                    Text("⌫", fontSize = 26.sp, color = MUTED, modifier = Modifier.clickable { onChange(number.dropLast(1)) }.padding(12.dp))
+                }
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // Üst satır: yeni numarada sol üstte kişi ekleme simgesi
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 8.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -609,5 +650,29 @@ private fun dayTitle(millis: Long): String {
         today -> "Bugün"
         today.minusDays(1) -> "Dün"
         else -> d.format(DateTimeFormatter.ofPattern(if (d.year == today.year) "d MMMM EEEE" else "d MMMM yyyy", turkish))
+    }
+}
+
+/** İsimdeki kelimelerin tuş takımı karşılığı (ABC=2 ... WXYZ=9, Türkçe harfler dahil). */
+private fun t9(name: String): List<String> {
+    val map = mapOf('a' to '2', 'b' to '2', 'c' to '2', 'ç' to '2', 'd' to '3', 'e' to '3', 'f' to '3', 'g' to '4', 'ğ' to '4', 'h' to '4', 'ı' to '4', 'i' to '4',
+        'j' to '5', 'k' to '5', 'l' to '5', 'm' to '6', 'n' to '6', 'o' to '6', 'ö' to '6', 'p' to '7', 'q' to '7', 'r' to '7', 's' to '7', 'ş' to '7',
+        't' to '8', 'u' to '8', 'ü' to '8', 'v' to '8', 'w' to '9', 'x' to '9', 'y' to '9', 'z' to '9')
+    return name.lowercase(Locale("tr", "TR")).split(' ', '-', '.').filter { it.isNotBlank() }.map { w -> w.mapNotNull { map[it] ?: it.takeIf(Char::isDigit) }.joinToString("") }
+}
+
+/** Numarada yazılan rakamları vurgular. */
+private fun highlight(shown: String, raw: String, typed: String): androidx.compose.ui.text.AnnotatedString {
+    val digits = shown.filter { it.isDigit() }
+    var start = if (typed.isNotEmpty()) digits.indexOf(typed) else -1
+    var len = typed.length
+    if (start < 0) { start = digits.indexOf(raw); len = raw.length }
+    return androidx.compose.ui.text.buildAnnotatedString {
+        var di = 0
+        shown.forEach { ch ->
+            val on = ch.isDigit() && start >= 0 && di in start until start + len
+            if (on) withStyle(androidx.compose.ui.text.SpanStyle(color = GREEN, fontWeight = FontWeight.Bold)) { append(ch) } else append(ch)
+            if (ch.isDigit()) di++
+        }
     }
 }
