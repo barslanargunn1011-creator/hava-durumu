@@ -26,13 +26,13 @@ import java.util.Date
 data class Builtin(val id: Int, val name: String, val cx: Int, val cy: Int)
 
 val BUILTINS = listOf(
-    Builtin(-1, "Saat ve hava", 4, 2),
-    Builtin(-2, "Hava durumu", 2, 2),
-    Builtin(-7, "Hava durumu (geniş)", 4, 2),
-    Builtin(-3, "Pil", 2, 2),
+    Builtin(-1, "Saat ve hava", 4, 1),
+    Builtin(-2, "Hava durumu", 2, 1),
+    Builtin(-7, "Hava durumu (büyük)", 4, 2),
+    Builtin(-8, "Canlı skor", 2, 1),
+    Builtin(-4, "Canlı skor (geniş)", 4, 1),
+    Builtin(-3, "Pil", 1, 1),
     Builtin(-6, "Takvim", 2, 2),
-    Builtin(-4, "Canlı skor", 4, 2),
-    Builtin(-8, "Canlı skor (küçük)", 2, 2),
     Builtin(-5, "Müzik", 4, 1)
 )
 
@@ -58,14 +58,16 @@ fun BuiltinWidget(id: Int, modifier: Modifier) {
     val media by Bus.media.collectAsState()
     when (id) {
         -1 -> ClockWeather(now, weather, modifier)
-        -2 -> WeatherSmall(weather, modifier.noRippleClick { openWeatherApp(ctx) })
+        -2 -> WeatherGlass(weather, modifier.noRippleClick { openWeatherApp(ctx) })
         -7 -> WeatherWide(weather, now, modifier.noRippleClick { openWeatherApp(ctx) })
-        -3 -> BatteryWidget(bat, modifier)
+        -3 -> BatteryIcon(bat, modifier)
         -6 -> CalendarWidget(now, modifier)
         -4, -8 -> {
             val l = live
-            if (l != null) {
-                LiveCard(l, modifier, compact = id == -8) { openScoreApp(ctx) }
+            if (l != null && id == -8) {
+                ScoreSmall(l, Prefs(ctx), modifier.noRippleClick { openScoreApp(ctx) })
+            } else if (l != null) {
+                LiveCard(l, modifier, compact = true) { openScoreApp(ctx) }
             } else {
                 Column(
                     modifier.clip(WidgetShape).background(Color(0xE617191F)).noRippleClick {
@@ -118,7 +120,7 @@ private fun ClockWeather(now: Long, w: WeatherNow?, modifier: Modifier) {
     val shadow = TextStyle(shadow = SoftShadow, color = Color.White)
     Row(modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).noRippleClick { openClock(ctx) }) {
-            Text(hm(now), style = shadow.copy(fontSize = 64.sp, fontWeight = FontWeight.Light, lineHeight = 68.sp))
+            Text(hm(now), style = shadow.copy(fontSize = 54.sp, fontWeight = FontWeight.Light, lineHeight = 58.sp))
             Text(dateLong(now), style = shadow.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium))
         }
         if (w != null) {
@@ -211,5 +213,66 @@ private fun CalendarWidget(now: Long, modifier: Modifier) {
         } else {
             Box(Modifier.size(6.dp).clip(CircleShape).background(Color.Transparent))
         }
+    }
+}
+
+
+@Composable
+private fun WeatherGlass(w: WeatherNow?, modifier: Modifier) {
+    Column(
+        modifier.clip(WidgetShape).background(Color(0x40000000)).padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (w != null) WeatherGlyph(w.code, w.day, 34.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(if (w != null) "${w.temp}°" else "--°", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text(
+            w?.city?.substringBefore(" ·") ?: "Hava durumu", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun ScoreSmall(l: Live, p: Prefs, modifier: Modifier) {
+    val myHome = l.home.equals(p.teamName, true) || p.teamName.contains(l.home, true) || l.home.contains(p.teamName, true)
+    val myLogo = if (myHome) l.homeLogo else l.awayLogo
+    val opp = if (myHome) l.away else l.home
+    Column(modifier.clip(WidgetShape).background(Color(0xF2141414)).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NetImage(myLogo, Modifier.size(30.dp))
+            Spacer(Modifier.weight(1f))
+            if (l.state == "in") {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF2DD36F)))
+                Spacer(Modifier.width(4.dp))
+                Text(l.clock, color = Color(0xFF2DD36F), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            } else {
+                Box(Modifier.size(26.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                    Glyph("ball", 18.dp, Color(0xFF141414))
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            (if (myHome) "Ev · " else "Deplasman · ") + opp, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            when (l.state) {
+                "pre" -> (if (isToday(l.time)) "Bugün" else dateShort(l.time)) + "  " + l.clock
+                else -> "${l.homeScore} - ${l.awayScore}" + if (l.state == "post") "  · MS" else ""
+            },
+            color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun BatteryIcon(b: Battery, modifier: Modifier) {
+    Box(modifier.clip(SquircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+        BatteryRing(b.level, b.charging, 40.dp, 5.dp, Color(0x1A000000))
+        if (!b.charging) Text("${b.level}", color = Color(0xFF1C1C1E), fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }

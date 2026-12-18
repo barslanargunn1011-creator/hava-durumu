@@ -167,14 +167,16 @@ fun SettingsScreen(a: SettingsActivity) {
                     PermRow("Diğer uygulamaların üzerinde göster", "Kilit ekranı, şarj ve kulaklık animasyonları için", a.hasOverlay()) { a.openOverlay() }
                     PermRow("Bildirim erişimi", "Kilit ekranında bildirimler, müzik ve simge rozetleri", a.hasListener()) { a.openListener() }
                     PermRow("Bildirim izni", "Canlı skor ve gol bildirimi", a.hasNotify()) { a.askNotifications() }
+                    PermRow("Erişilebilirlik", "Çift dokunarak ekranı kapatmak için", LockA11y.enabled(a)) { LockA11y.ask(a) }
                     PermRow("Yakındaki cihazlar", "Bluetooth kulaklığın pil yüzdesi", a.hasBt()) { a.askBluetooth() }
                     NavRow("Xiaomi ek izinleri", "\"Kilit ekranında göster\" ve \"Arka planda çalışırken açılır pencere\" izinlerini aç") { a.openMiuiPerms() }
                     NavRow("Pil kısıtlaması", "Arka planda kapanmaması için \"Kısıtlama yok\" seç") { a.openBattery() }
                 }
 
                 Group("Ana ekran") {
-                    Segment("Düzen", listOf("Klasik", "Çekmeceli"), if (p.classic) 0 else 1) { set { p.classic = it == 0 } }
                     Segment("Sütun sayısı", listOf("4", "5"), if (p.cols == 5) 1 else 0) { set { p.cols = if (it == 1) 5 else 4 } }
+                    Segment("Satır sayısı", listOf("5", "6", "7"), (p.rows - 5).coerceIn(0, 2)) { set { p.rows = 5 + it } }
+                    SwitchRow("Çift dokunarak ekranı kapat", "Boş bir yere iki kez dokun", p.dblTap) { set { p.dblTap = it } }
                     Segment("Simge boyutu", listOf("Küçük", "Orta", "Büyük"), when { p.iconScale < 95 -> 0; p.iconScale > 105 -> 2; else -> 1 }) {
                         set { p.iconScale = listOf(88, 100, 114)[it] }
                     }
@@ -185,7 +187,7 @@ fun SettingsScreen(a: SettingsActivity) {
                         a.go(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Duvar kağıdı"))
                     }
                     Text(
-                        "Widget eklemek için ana ekranda boş bir yere uzun bas › Widget'lar. Simgeleri taşımak için düzenleme modunda önce simgeye, sonra hedefe dokun.",
+                        "Widget eklemek için boş bir yere uzun bas › Widget'lar. Simgeyi basılı tutup sürükle; başka simgenin üstüne bırakınca klasör olur. Klasöre uzun basıp büyük/küçük yapabilirsin.",
                         color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(16.dp)
                     )
                 }

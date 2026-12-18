@@ -54,6 +54,7 @@ object Apps {
         val px = (dm.density * 72).toInt()
         val collator = Collator.getInstance(TR)
         val items = runCatching { la.getActivityList(null, Process.myUserHandle()) }.getOrDefault(emptyList())
+            .filter { it.componentName.packageName != ctx.packageName }
             .mapNotNull { info ->
                 runCatching {
                     val bmp = render(info.getIcon(dm.densityDpi), px, themed)

@@ -210,6 +210,13 @@ fun Glyph(kind: String, size: Dp, color: Color = Color.White) {
                 drawLine(color, Offset(w * 0.28f, w * 0.28f), Offset(w * 0.72f, w * 0.72f), w * 0.12f, StrokeCap.Round)
                 drawLine(color, Offset(w * 0.72f, w * 0.28f), Offset(w * 0.28f, w * 0.72f), w * 0.12f, StrokeCap.Round)
             }
+            "ball" -> {
+                drawCircle(color, w * 0.46f, Offset(w * 0.5f, w * 0.5f), style = Stroke(w * 0.08f))
+                drawPath(Path().apply {
+                    moveTo(w * 0.5f, w * 0.3f); lineTo(w * 0.69f, w * 0.44f); lineTo(w * 0.62f, w * 0.66f)
+                    lineTo(w * 0.38f, w * 0.66f); lineTo(w * 0.31f, w * 0.44f); close()
+                }, color)
+            }
             "plus" -> {
                 drawLine(color, Offset(w * 0.5f, w * 0.2f), Offset(w * 0.5f, w * 0.8f), w * 0.11f, StrokeCap.Round)
                 drawLine(color, Offset(w * 0.2f, w * 0.5f), Offset(w * 0.8f, w * 0.5f), w * 0.11f, StrokeCap.Round)

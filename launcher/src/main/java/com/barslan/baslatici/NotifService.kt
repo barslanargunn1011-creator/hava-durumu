@@ -68,7 +68,7 @@ class NotifService : NotificationListenerService() {
                 val text = (e?.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: e?.getCharSequence(Notification.EXTRA_TEXT))
                     ?.toString().orEmpty()
                 if (title.isBlank() && text.isBlank()) null
-                else Notif(sbn.key, sbn.packageName, Apps.labelFor(this, sbn.packageName), title, text, sbn.postTime, sbn.notification.contentIntent)
+                else Notif(sbn.key, sbn.packageName, Apps.labelFor(this, sbn.packageName), title, text, sbn.postTime, sbn.notification.contentIntent, sbn.notification.number.coerceAtLeast(1))
             }
     }
 

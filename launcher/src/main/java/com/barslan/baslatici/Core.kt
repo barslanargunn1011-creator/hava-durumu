@@ -46,14 +46,33 @@ class Prefs(ctx: Context) {
     private fun list(k: String) = s(k, "").split("|").filter { it.isNotBlank() }
 
     var classic: Boolean get() = b("classic", true); set(v) = sp.edit().putBoolean("classic", v).apply()
-    var cols: Int get() = i("cols", 4); set(v) = sp.edit().putInt("cols", v).apply()
+    var cols: Int get() = i("cols", 5); set(v) = sp.edit().putInt("cols", v).apply()
+    var rows: Int get() = i("rows", 6); set(v) = sp.edit().putInt("rows", v).apply()
+    var dblTap: Boolean get() = b("dblTap", true); set(v) = sp.edit().putBoolean("dblTap", v).apply()
     var iconScale: Int get() = i("iconScale", 100); set(v) = sp.edit().putInt("iconScale", v).apply()
     var labels: Boolean get() = b("labels", true); set(v) = sp.edit().putBoolean("labels", v).apply()
     var themed: Boolean get() = b("themed", false); set(v) = sp.edit().putBoolean("themed", v).apply()
     var clockWidget: Boolean get() = b("clockWidget", true); set(v) = sp.edit().putBoolean("clockWidget", v).apply()
     var badges: Boolean get() = b("badges", true); set(v) = sp.edit().putBoolean("badges", v).apply()
 
-    var home: List<String> get() = list("home"); set(v) = sp.edit().putString("home", v.joinToString("|")).apply()
+    /** Ana ekran sırası: uygulama anahtarı, "folder:ID", "w:ID" (widget) ya da "#" (sayfa sonu). */
+    var home: List<String>
+        get() = if (sp.contains("home2")) s("home2", "").split("\n").filter { it.isNotBlank() }
+            else listOf("w:-1") + list("home")
+        set(v) = sp.edit().putString("home2", v.joinToString("\n")).apply()
+
+    var folders: List<Folder>
+        get() = runCatching {
+            val arr = JSONArray(s("folders", "[]"))
+            (0 until arr.length()).map { k ->
+                val o = arr.getJSONObject(k)
+                val a = o.optJSONArray("apps") ?: JSONArray()
+                Folder(o.getString("id"), o.optString("name", "Klasör"), (0 until a.length()).map { a.getString(it) }, o.optInt("size", 1))
+            }
+        }.getOrDefault(emptyList())
+        set(v) = sp.edit().putString("folders", JSONArray(v.map {
+            JSONObject().put("id", it.id).put("name", it.name).put("apps", JSONArray(it.apps)).put("size", it.size)
+        }).toString()).apply()
     var dock: List<String> get() = list("dock"); set(v) = sp.edit().putString("dock", v.joinToString("|")).apply()
     var recent: List<String> get() = list("recent"); set(v) = sp.edit().putString("recent", v.joinToString("|")).apply()
 
@@ -101,8 +120,11 @@ val LOCK_STYLES = listOf("Klasik", "Kalın", "Dikey", "Sola yaslı", "Ayrık", "
 
 data class Notif(
     val key: String, val pkg: String, val app: String, val title: String, val text: String,
-    val time: Long, val intent: PendingIntent?
+    val time: Long, val intent: PendingIntent?, val num: Int = 1
 )
+
+/** size: 0 = küçük (1×1), 1 = büyük 2×2 (iri simgeler), 2 = büyük 2×2 (3×3 görünüm) */
+data class Folder(val id: String, val name: String, val apps: List<String>, val size: Int = 1)
 
 data class Media(
     val title: String, val artist: String, val art: Bitmap?, val playing: Boolean, val pkg: String,
