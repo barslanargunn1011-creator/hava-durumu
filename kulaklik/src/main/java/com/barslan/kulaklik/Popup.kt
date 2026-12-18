@@ -87,7 +87,9 @@ private class Session(val c: Context, val wm: WindowManager, val v: PodsView, va
         HandlerCompat.postDelayed(main, { if (!closed) r() }, token, ms)
     }
 
-    fun autoClose(ms: Long) = later(ms) { if (v.touching) autoClose(1500) else close() }
+    fun autoClose(ms: Long) {
+        later(ms) { if (v.touching) autoClose(1500) else close() }
+    }
 
     fun close() {
         v.close()
