@@ -25,7 +25,6 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.offset
 import androidx.compose.ui.unit.IntOffset
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
