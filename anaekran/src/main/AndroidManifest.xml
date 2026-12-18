@@ -9,8 +9,13 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- İzlemeye devam et: TV'nin Watch Next listesini okumak için. Ana ekrandan izin istenir. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

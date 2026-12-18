@@ -7,6 +7,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.graphics.BitmapFactory
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -234,12 +238,23 @@ private fun HomeScreen() {
     var recents by remember { mutableStateOf(Recents.load(context)) }
     val glowColors = remember { mutableStateMapOf<String, Color>() }
     val firstTile = remember { FocusRequester() }
+    val watchNext = remember { WatchNext(context) }
+    var hasAccess by remember { mutableStateOf(watchNext.hasAccess()) }
+    val watchEntries by watchNext.entries.collectAsState(initial = emptyMap())
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        watchNext.onAccessChanged()
+        hasAccess = watchNext.hasAccess()
+    }
 
     // Ana ekrana dönüldüğünde "İzlemeye devam et" listesini yenile.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) recents = Recents.load(context)
+            if (event == Lifecycle.Event.ON_RESUME) {
+                recents = Recents.load(context)
+                watchNext.onAccessChanged()
+                hasAccess = watchNext.hasAccess()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -274,6 +289,16 @@ private fun HomeScreen() {
         launch(context, app)
     }
 
+    // İzlemeye devam et: TV'nin Watch Next kaydına tıklayınca uygulamanın kendi ekranı açılır.
+    val openContinue: (LastPlayed) -> Unit = { entry ->
+        val intent = watchNext.intentFor(entry)
+        if (intent != null) {
+            runCatching { context.startActivity(intent) }
+        } else {
+            apps.firstOrNull { it.packageName == entry.packageName }?.let { open(it) }
+        }
+    }
+
     val glowTarget = focusedApp?.let { glowColors[it.packageName] } ?: DefaultGlow
     val glow by animateColorAsState(targetValue = glowTarget, animationSpec = tween(700), label = "glow")
 
@@ -291,13 +316,21 @@ private fun HomeScreen() {
             }
             Spacer(Modifier.height(12.dp))
 
-            if (recentApps.isNotEmpty()) {
-                Text(
-                    "İZLEMEYE DEVAM ET",
-                    color = Color.White.copy(alpha = 0.6f),
-                    fontSize = 13.sp,
-                    letterSpacing = 3.sp,
-                )
+            val continueWatch = remember(watchEntries) { watchEntries.values.sortedByDescending { it.updatedAt } }
+            val permissionNeeded = watchNext.isOffered() && !hasAccess
+            if (continueWatch.isNotEmpty() || recentApps.isNotEmpty() || permissionNeeded) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "İZLEMEYE DEVAM ET",
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 13.sp,
+                        letterSpacing = 3.sp,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (permissionNeeded) {
+                        AccessChip(onClick = { permissionLauncher.launch(WatchNext.PERMISSION) })
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     // Beş kart yan yana sığacak genişlikte
@@ -307,13 +340,25 @@ private fun HomeScreen() {
                         contentPadding = PaddingValues(vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        items(recentApps, key = { it.packageName }) { app ->
-                            RecentCard(
-                                app = app,
-                                width = cardWidth,
-                                onFocus = { focusedApp = app },
-                                onClick = { open(app) },
-                            )
+                        if (continueWatch.isNotEmpty()) {
+                            items(continueWatch, key = { "watch:${it.packageName}" }) { entry ->
+                                ContinueCard(
+                                    entry = entry,
+                                    appLabel = apps.firstOrNull { it.packageName == entry.packageName }?.label ?: entry.packageName,
+                                    width = cardWidth,
+                                    onFocus = { focusedApp = apps.firstOrNull { it.packageName == entry.packageName } },
+                                    onClick = { openContinue(entry) },
+                                )
+                            }
+                        } else {
+                            items(recentApps, key = { it.packageName }) { app ->
+                                RecentCard(
+                                    app = app,
+                                    width = cardWidth,
+                                    onFocus = { focusedApp = app },
+                                    onClick = { open(app) },
+                                )
+                            }
                         }
                     }
                 }
@@ -698,6 +743,87 @@ private fun SkyScene(code: Int?, isDay: Boolean, hour: Int) {
     }
 }
 
+// İzlemeye devam et kartı: içeriğin kapağı, adı, uygulama adı ve ilerleme çizgisi.
+@Composable
+private fun ContinueCard(entry: LastPlayed, appLabel: String, width: Dp, onFocus: () -> Unit, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .width(width)
+            .height(128.dp)
+            .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
+            .clip(shape)
+            .background(Color.Black.copy(alpha = 0.25f)),
+    ) {
+        ArtworkImage(entry.artworkPath, Modifier.fillMaxSize())
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))),
+        )
+        Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(
+                entry.title,
+                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                appLabel,
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        entry.progress?.let { progress ->
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth(progress)
+                    .height(4.dp)
+                    .background(Color.White),
+            )
+        }
+        Box(Modifier.fillMaxSize().border(1.dp, Color.White.copy(alpha = 0.25f), shape))
+    }
+}
+
+@Composable
+private fun ArtworkImage(path: String?, modifier: Modifier) {
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, path) {
+        value = if (path == null) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+            }
+        }
+    }
+    val image = bitmap
+    if (image != null) {
+        Image(bitmap = image, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+    } else {
+        Box(modifier.background(Color.White.copy(alpha = 0.08f)))
+    }
+}
+
+@Composable
+private fun AccessChip(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Text(
+        "İzleme geçmişi için izin ver",
+        color = Color.White,
+        fontSize = 14.sp,
+        modifier = Modifier
+            .tvFocusable(shape, onClick = onClick)
+            .glass(shape, alpha = 0.14f)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+    )
+}
+
 // Yuvarlak uçlu cam hap: uygulamanın ikonu ve adı. Odaklanınca beyaza döner ve büyür.
 @Composable
 private fun DockPill(
@@ -963,12 +1089,12 @@ private fun Modifier.glass(shape: Shape, alpha: Float): Modifier = this
     .clip(shape)
     .background(
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = alpha + 0.06f), Color.White.copy(alpha = alpha * 0.5f)),
+            listOf(Color.White.copy(alpha = alpha + 0.12f), Color.White.copy(alpha = alpha * 0.4f)),
         ),
     )
     .border(
         1.dp,
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.06f))),
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.08f))),
         shape,
     )
 
