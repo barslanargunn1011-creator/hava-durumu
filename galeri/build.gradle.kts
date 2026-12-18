@@ -11,8 +11,8 @@ android {
         applicationId = "com.barslan.galeri"
         minSdk = 30
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.14"
+        versionCode = 16
+        versionName = "1.15"
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
@@ -30,4 +30,5 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core:1.13.1")
+    implementation("com.google.mlkit:image-labeling:17.0.9")
 }

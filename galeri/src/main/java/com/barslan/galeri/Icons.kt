@@ -85,7 +85,7 @@ private fun Icon(draw: DrawScope.() -> Unit) = Canvas(Modifier.size(26.dp), onDr
 
 @Composable
 fun IconSlot(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.padding(2.dp).size(44.dp).glass(CircleShape, elevation = 6.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable

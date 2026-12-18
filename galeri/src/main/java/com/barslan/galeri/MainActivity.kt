@@ -43,6 +43,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -87,6 +88,7 @@ open class MainActivity : ComponentActivity() {
         val view = intent?.action == Intent.ACTION_VIEW || intent?.action == "com.android.camera.action.REVIEW"
         val incoming = if (view) intent.data else null
         val type = intent?.type
+        ViewPrefs.load(this); AiIndex.load(this)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
@@ -145,12 +147,16 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     LaunchedEffect(resumes, reload) {
         granted = allowed(context)
         if (granted) {
-            media = withContext(Dispatchers.IO) { loadMedia(context) }
+            media = withContext(Dispatchers.IO) { ViewPrefs.sorted(loadMedia(context)) }
             loaded = true
             withContext(Dispatchers.IO) { runCatching { refreshPhotoWidgets(context) } }
         }
     }
 
+    // Sıralama değişince listeyi yeniden diz; fotoğrafları arka planda yapay zekâ ile etiketle
+    LaunchedEffect(ViewPrefs.sort) { media = ViewPrefs.sorted(media) }
+    LaunchedEffect(loaded, media.size) { if (loaded && media.isNotEmpty()) runCatching { AiIndex.run(context, media) } }
+    var viewMenu by remember { mutableStateOf(false) }
     // Kamera ya da başka bir uygulama bir dosya açtırdıysa
     if (incoming != null && !handled) {
         val id = if (incoming.authority == "media") incoming.lastPathSegment?.toLongOrNull() else null
@@ -219,18 +225,31 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                 if (searching && !selecting) {
                     TextField(
                         value = query, onValueChange = { query = it }, singleLine = true,
-                        placeholder = { Text("Ad ya da albüm ara") },
-                        modifier = Modifier.weight(1f), shape = RoundedCornerShape(24.dp),
+                        placeholder = { Text("✦ Ara: kedi, deniz 2024, aralık kar…") },
+                        modifier = Modifier.weight(1f).glass(RoundedCornerShape(26.dp), elevation = 6.dp), shape = RoundedCornerShape(26.dp),
                         colors = TextFieldDefaults.colors(
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                            focusedContainerColor = Color(0xFF1C1C22), unfocusedContainerColor = Color(0xFF1C1C22)
+                            focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent
                         )
                     )
                     IconSlot({ searching = false; query = "" }) { CloseIcon(Color.White) }
                 } else {
                     Spacer(Modifier.weight(1f))
                     if (!selecting) IconSlot({ searching = true }) { SearchIcon(Color.White) }
+                    if (!selecting) IconSlot({ viewMenu = true }) { Text("⋯", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
                 }
+            }
+            if (searching && !selecting) {
+                // Yapay zekâ araması: öneriler ve tarama durumu
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AI_SUGGESTIONS.forEach { s -> GlassChip(s, query.trim() == s) { query = s } }
+                }
+                Text(
+                    if (AiIndex.total == 0 || AiIndex.indexed >= AiIndex.total) "✦ Yapay zekâ araması hazır · fotoğrafların içindekiler telefonda taranır"
+                    else "✦ Fotoğraflar taranıyor: ${AiIndex.indexed} / ${AiIndex.total} · arama tarandıkça gelişir",
+                    Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 12.sp
+                )
             }
             if (!searching || selecting) {
                 Text(
@@ -247,13 +266,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     KINDS.forEachIndexed { i, (name, _) ->
-                        val on = kind == i
-                        Text(
-                            name,
-                            Modifier.clip(RoundedCornerShape(20.dp)).background(if (on) Color.White else Color(0xFF26262C))
-                                .clickable { kind = i }.padding(horizontal = 16.dp, vertical = 8.dp),
-                            color = if (on) Color.Black else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
-                        )
+                        GlassChip(name, kind == i) { kind = i }
                     }
                 }
                 if (selecting || kind != 0) {
@@ -272,12 +285,10 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         val key = album
-        val filtered = (if (searching && query.isNotBlank()) shown.filter {
-            it.name.contains(query.trim(), true) || it.album.contains(query.trim(), true)
-        } else shown).filter { KINDS[kind].second(it) }
-        Box(Modifier.weight(1f)) {
+        val filtered = (if (searching && query.isNotBlank()) shown.filter { aiMatch(it, query) } else shown).filter { KINDS[kind].second(it) }
+        Box(Modifier.fillMaxSize()) {
             when {
                 key != null -> {
                     BackHandler(enabled = !selecting && !searching) { if (videoMode) onExit() else album = null }
@@ -293,7 +304,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
         }
         if (selecting) {
             val trash = key == "trash"
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 12.dp).fillMaxWidth().glass(strong = true).padding(vertical = 10.dp)) {
                 if (trash) {
                     ActionItem("Geri yükle", Modifier.weight(1f), { RestoreIcon(it) }) {
                         run(MediaStore.createTrashRequest(resolver, chosen.map { it.uri }, false))
@@ -320,13 +331,33 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                 }
             }
         } else if (key == null) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(250.dp).glass(RoundedCornerShape(32.dp)).padding(6.dp)) {
                 NavItem("Fotoğraflar", tab == 0, Modifier.weight(1f), { PictureIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(0) } }
                 NavItem("Albümler", tab == 1, Modifier.weight(1f), { StackIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(1) } }
             }
         }
     }
 
+    if (viewMenu) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { viewMenu = false; ViewPrefs.save(context) }) {
+            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(30.dp), strong = true).padding(20.dp)) {
+                Text("Görünüm", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Izgara sütunları", Modifier.padding(top = 16.dp, bottom = 8.dp), color = MUTED, fontSize = 13.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { (2..6).forEach { n -> GlassChip("$n", ViewPrefs.columns == n) { ViewPrefs.columns = n } } }
+                Text("Sıralama", Modifier.padding(top = 16.dp, bottom = 8.dp), color = MUTED, fontSize = 13.sp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SORT_NAMES.forEachIndexed { i, s -> GlassChip(s, ViewPrefs.sort == i) { ViewPrefs.sort = i } }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Gün başlıkları", Modifier.weight(1f)); Switch(ViewPrefs.days, { ViewPrefs.days = it })
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Yuvarlak köşeli küçük resimler", Modifier.weight(1f)); Switch(ViewPrefs.rounded, { ViewPrefs.rounded = it })
+                }
+                TextButton(onClick = { viewMenu = false; ViewPrefs.save(context) }, Modifier.align(Alignment.End)) { Text("Tamam") }
+            }
+        }
+    }
     if (adding) {
         val folders = remember(media) {
             live.map { it.folder to it.album }.distinct()
@@ -439,7 +470,10 @@ private fun Grid(
     list: List<Media>, selected: Set<Uri>, header: @Composable () -> Unit,
     onToggle: (Media) -> Unit, onToggleDay: (List<Media>) -> Unit, empty: String, onOpen: (Media) -> Unit
 ) {
-    val groups = remember(list) { list.groupBy { dayTitle(it.date) } }
+    val groups = remember(list, ViewPrefs.days, ViewPrefs.sort) {
+        if (ViewPrefs.days && ViewPrefs.sort <= 1) list.groupBy { dayTitle(it.date) } else mapOf("" to list)
+    }
+    val gap = if (ViewPrefs.rounded) 3.dp else 2.dp
     val selecting = selected.isNotEmpty()
     val state = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -458,9 +492,10 @@ private fun Grid(
     }
     LazyVerticalGrid(
         state = state,
-        columns = GridCells.Fixed(4),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        columns = GridCells.Fixed(ViewPrefs.columns),
+        horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalArrangement = Arrangement.spacedBy(gap),
+        contentPadding = PaddingValues(start = if (ViewPrefs.rounded) 4.dp else 0.dp, end = if (ViewPrefs.rounded) 4.dp else 0.dp, bottom = 110.dp),
         modifier = Modifier.pointerInput(list) {
             // Uzun basıp sürükleyince parmağın geçtiği tüm fotoğraflar seçilir veya seçimi kaldırılır.
             var want = true
@@ -494,7 +529,7 @@ private fun Grid(
             Text(empty, Modifier.padding(24.dp), color = MUTED)
         }
         groups.forEach { (day, entries) ->
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            if (day.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                 val sources = entries.map { it.album }.distinct()
                 Row(
                     Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 24.dp, bottom = 10.dp),
@@ -519,7 +554,7 @@ private fun Grid(
             items(entries, key = { it.uri.toString() }) { m ->
                 val on = m.uri in selected
                 Box(
-                    Modifier.aspectRatio(1f).combinedClickable(
+                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(if (ViewPrefs.rounded) 8.dp else 0.dp)).combinedClickable(
                         onClick = { if (selecting) onToggle(m) else onOpen(m) },
                         onLongClick = { } // uzun basma seçimi üstteki sürükleme hareketi yapar
                     )
@@ -572,7 +607,7 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
     }
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 110.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -627,7 +662,8 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
 private fun NavItem(title: String, selected: Boolean, modifier: Modifier, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
     val color = if (selected) Color.White else MUTED
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        modifier.clip(RoundedCornerShape(26.dp)).background(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+            .clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         icon(color)
@@ -686,12 +722,11 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
         confirm.launch(IntentSenderRequest.Builder(request.intentSender).build())
     val resolver = context.contentResolver
 
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(item.name, fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(item.folder, fontSize = 12.sp, color = Color.Gray, maxLines = 1)
-        }
-        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
+    var chrome by remember { mutableStateOf(true) }
+    Box(Modifier.fillMaxSize()) {
+        HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().pointerInput(Unit) {
+            androidx.compose.foundation.gestures.detectTapGestures(onTap = { chrome = !chrome })
+        }) { page ->
             val m = list[page]
             if (!m.video) {
                 Zoomable(m)
@@ -704,7 +739,11 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (chrome) Column(Modifier.align(Alignment.TopCenter).padding(12.dp).fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(item.name, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(SimpleDateFormat("d MMMM yyyy HH:mm", turkish).format(Date(item.date)) + " · " + item.album, fontSize = 12.sp, color = Color(0xFFBFC3CA), maxLines = 1)
+        }
+        if (chrome) Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().glass(strong = true).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             if (item.trashed) {
                 ViewerAction("Geri yükle", VIEW_TEXT, { RestoreIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), false)) }
                 ViewerAction("Kalıcı sil", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createDeleteRequest(resolver, listOf(item.uri))) }
@@ -719,7 +758,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                 ViewerAction(if (item.favorite) "Favoriden çıkar" else "Favori", VIEW_TEXT, { HeartIcon(it, item.favorite) }) {
                     run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
                 }
-                if (!item.video) ViewerAction("AI", VIEW_TEXT, { Text("✦", color = it, fontSize = 24.sp) }) { editing = true }
+                if (!item.video) ViewerAction("Düzenle", VIEW_TEXT, { Text("✦", color = it, fontSize = 24.sp) }) { editing = true }
                 ViewerAction("Bilgi", VIEW_TEXT, { Text("ⓘ", color = it, fontSize = 24.sp) }) { info = true }
                 ViewerAction("Çöpe at", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }
             }
@@ -786,8 +825,8 @@ private val VIEW_RED = Color(0xFFFF7B72)
 @Composable
 private fun RowScope.ViewerAction(label: String, color: Color, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
     Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF1C1C22))
-            .clickable(onClick = onClick).padding(vertical = 14.dp),
+        Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { icon(color) }
