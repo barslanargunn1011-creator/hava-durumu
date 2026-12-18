@@ -133,7 +133,8 @@ private fun Phone(dialNumber: String?) {
             listOf("★" to "Favoriler", "🕘" to "Son aramalar", "👤" to "Kişiler", "⌗" to "Tuş takımı").forEachIndexed { i, (icon, title) ->
                 Column(Modifier.weight(1f).clickable { tab = i }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(icon, fontSize = 22.sp, color = if (tab == i) GREEN else MUTED)
-                    Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal)
+                    Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -171,7 +172,7 @@ private fun Favorites(list: List<Contact>) {
                         Text(c.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         Text("cep", color = MUTED, fontSize = 13.sp)
                     }
-                    Text("✆", color = GREEN, fontSize = 22.sp)
+                    PhoneGlyph(GREEN, 24.dp)
                 }
                 HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
             }
@@ -239,17 +240,21 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
-                Row(Modifier.fillMaxWidth().clickable { if (spam) info = e else call(context, e.number) }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth().clickable { info = e }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(e.name.ifBlank { e.number }, 44)
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(whenText(e.date), color = MUTED, fontSize = 14.sp)
-                    Text("  ⓘ", color = GREEN, fontSize = 18.sp, modifier = Modifier.clickable { info = e })
+                    Text(whenText(e.date), color = MUTED, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                    // Sağdaki arama düğmesi: dokununca doğrudan arar
+                    Box(Modifier.padding(start = 6.dp).size(44.dp).clip(CircleShape).clickable { call(context, e.number) }, contentAlignment = Alignment.Center) {
+                        PhoneGlyph(if (spam) MUTED else INK, 24.dp)
+                    }
                 }
-                HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
+                HorizontalDivider(Modifier.padding(start = 72.dp), color = LINE)
             }
         }
     }
@@ -378,5 +383,21 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                 if (number.isNotEmpty()) Text("⌫", fontSize = 26.sp, color = MUTED, modifier = Modifier.clickable { onChange(number.dropLast(1)) }.padding(12.dp))
             }
         }
+    }
+}
+
+/** Çizgi ahize ikonu (arama düğmeleri için). */
+@Composable
+fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val k = this.size.width / 24f
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(6.6f * k, 10.8f * k); cubicTo(8f * k, 13.6f * k, 10.4f * k, 15.9f * k, 13.2f * k, 17.4f * k)
+            lineTo(15.4f * k, 15.2f * k); cubicTo(15.7f * k, 14.9f * k, 16.1f * k, 14.8f * k, 16.4f * k, 15f * k)
+            cubicTo(17.5f * k, 15.4f * k, 18.7f * k, 15.6f * k, 20f * k, 15.6f * k); lineTo(20f * k, 20f * k)
+            cubicTo(11f * k, 20f * k, 4f * k, 13f * k, 4f * k, 4f * k); lineTo(8.4f * k, 4f * k)
+            cubicTo(8.4f * k, 5.3f * k, 8.6f * k, 6.5f * k, 9f * k, 7.6f * k); cubicTo(9.1f * k, 7.9f * k, 9f * k, 8.3f * k, 8.8f * k, 8.6f * k); close()
+        }
+        drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * k, join = androidx.compose.ui.graphics.StrokeJoin.Round))
     }
 }

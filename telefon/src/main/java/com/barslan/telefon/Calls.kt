@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -162,10 +163,13 @@ private fun CallScreen(call: Call?) {
         if (photo == null) Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
             Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
         }
-        Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.padding(top = 18.dp), color = Color.White, fontSize = 32.sp, textAlign = TextAlign.Center)
-        if (name != null) Text(number, color = Color(0xFFB8C0CC), fontSize = 16.sp)
-        Text(status, Modifier.padding(top = 6.dp), color = Color(0xFFB8C0CC), fontSize = 17.sp)
-        if (keypad) Text(typed, Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp)
+        // İsim, numara ve durum her biri tek satır; uzun isim sonda "…" ile kısalır
+        Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White, fontSize = 30.sp,
+            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (name != null) Text(number, Modifier.fillMaxWidth().padding(top = 2.dp), color = Color(0xFFD0D5DC), fontSize = 16.sp,
+            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
+        if (keypad) Text(typed.takeLast(16), Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
         if (state == Call.STATE_RINGING) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -222,7 +226,7 @@ private fun Toggle(label: String, icon: String, on: Boolean, onClick: () -> Unit
             Modifier.size(76.dp).clip(CircleShape).background(if (on) Color.White else Color(0x33FFFFFF)).clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) { Text(icon, fontSize = 28.sp, color = if (on) Color.Black else Color.White) }
-        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp)
+        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
     }
 }
 
@@ -232,7 +236,7 @@ fun RoundButton(label: String, color: Color, icon: String, onClick: () -> Unit) 
         Box(Modifier.size(76.dp).clip(CircleShape).background(color).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
             Text(icon, fontSize = 32.sp, color = Color.White)
         }
-        if (label.isNotEmpty()) Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp)
+        if (label.isNotEmpty()) Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
     }
 }
 

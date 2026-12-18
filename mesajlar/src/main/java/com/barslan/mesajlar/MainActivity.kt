@@ -190,6 +190,7 @@ private fun ThreadList(
     var menu by remember { mutableStateOf(false) }
     var look by remember { mutableStateOf(false) }
     var trashChoice by remember { mutableStateOf<Thread?>(null) }
+    var askDelete by remember { mutableStateOf<Thread?>(null) }
     val selecting = selected.isNotEmpty()
     BackHandler(enabled = selecting) { selected = emptySet() }
     val names = remember(threads) { threads.associate { it.id to (nameFor(context, it.address) ?: it.address) } }
@@ -262,14 +263,19 @@ private fun ThreadList(
                         onLong = { selected = selected + t.id })
                 }
                 if (screen == Screen.MAIN && !selecting) {
-                    // Sağa ya da sola kaydırınca sohbet Silinenler'e taşınır
+                    // Sağa kaydır: sorarak sil. Sola kaydır: arşive at.
                     val state = rememberSwipeToDismissBoxState(confirmValueChange = {
-                        if (it != SwipeToDismissBoxValue.Settled) { Folders.trashThreads(context, listOf(t.id)); toast(context, "Silinenler'e taşındı"); true } else false
+                        when (it) {
+                            SwipeToDismissBoxValue.StartToEnd -> { askDelete = t; false }
+                            SwipeToDismissBoxValue.EndToStart -> { Folders.archive(context, listOf(t.id), true); toast(context, "Arşive eklendi"); true }
+                            else -> false
+                        }
                     })
                     SwipeToDismissBox(state, backgroundContent = {
-                        Box(Modifier.fillMaxSize().background(RED).padding(horizontal = 24.dp),
-                            contentAlignment = if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd) {
-                            Text("🗑 Sil", color = Color.White, fontWeight = FontWeight.Bold)
+                        val right = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+                        Box(Modifier.fillMaxSize().background(if (right) RED else ACCENT).padding(horizontal = 24.dp),
+                            contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
+                            Text(if (right) "🗑 Sil" else "🗄 Arşivle", color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }) { Box(Modifier.background(SURFACE)) { row() } }
                 } else row()
@@ -312,6 +318,15 @@ private fun ThreadList(
             text = { Text("Bu sohbeti geri yüklemek mi, kalıcı olarak silmek mi istiyorsun?") },
             confirmButton = { TextButton(onClick = { trashChoice = null; Folders.restoreThread(context, t.id) }) { Text("Geri yükle") } },
             dismissButton = { TextButton(onClick = { trashChoice = null; permanentDelete(context, listOf(t.id)) }) { Text("Kalıcı sil", color = RED) } }
+        )
+    }
+    askDelete?.let { t ->
+        AlertDialog(
+            onDismissRequest = { askDelete = null },
+            title = { Text("Sohbet silinsin mi?") },
+            text = { Text("${names[t.id].orEmpty()} ile sohbet Silinenler'e taşınacak, ${Folders.KEEP_DAYS} gün içinde geri yükleyebilirsin.") },
+            confirmButton = { TextButton(onClick = { askDelete = null; Folders.trashThreads(context, listOf(t.id)); toast(context, "Silinenler'e taşındı") }) { Text("Sil", color = RED) } },
+            dismissButton = { TextButton(onClick = { askDelete = null }) { Text("Vazgeç") } }
         )
     }
     if (look) LookDialog { look = false }

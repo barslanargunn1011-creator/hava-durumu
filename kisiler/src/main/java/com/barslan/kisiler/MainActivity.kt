@@ -103,8 +103,11 @@ private fun rawIdOf(c: Context, contactId: Long): Long? = c.contentResolver.quer
 private fun saveContact(c: Context, existing: Details?, first: String, last: String, phone: String, email: String): Long? {
     val ops = ArrayList<ContentProviderOperation>()
     if (existing == null) {
+        // Yeni kişi telefondaki Google hesabına kaydedilir (yoksa telefona)
+        val google = googleAccount(c)
         ops.add(ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
-            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null).withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null).build())
+            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, google?.let { "com.google" })
+            .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, google).build())
         ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
             .withValue(ContactsContract.Data.MIMETYPE, StructuredName.CONTENT_ITEM_TYPE)
             .withValue(StructuredName.GIVEN_NAME, first).withValue(StructuredName.FAMILY_NAME, last).build())
@@ -128,8 +131,31 @@ private fun saveContact(c: Context, existing: Details?, first: String, last: Str
         if (email.isNotBlank()) upsert(Email.CONTENT_ITEM_TYPE, mapOf(Email.ADDRESS to email))
     }
     val results = c.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+    // Numara otomatik olarak SIM karta da yazılır
+    if (phone.isNotBlank()) lastSimResult = saveToSim(c, "$first $last".trim(), phone)
     return if (existing == null) results.firstOrNull()?.uri?.let { ContentUris.parseId(it) } else rawIdOf(c, existing.person.id)
 }
+
+/** Rehberde kayıtlı ilk Google hesabının adı (ör. ad@gmail.com). */
+private fun googleAccount(c: Context): String? = runCatching {
+    c.contentResolver.query(ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts.ACCOUNT_NAME),
+        "${ContactsContract.RawContacts.ACCOUNT_TYPE}=?", arrayOf("com.google"), null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+}.getOrNull()
+
+var lastSimResult: Boolean? = null
+
+/** Kişiyi SIM karta yazar; SIM adları kısa olduğu için ad 14 harfe kısaltılır. */
+private fun saveToSim(c: Context, name: String, phone: String): Boolean = runCatching {
+    val values = ContentValues().apply {
+        put("tag", name.take(14)); put("number", phone.filter { it.isDigit() || it == '+' })
+        put("name", name.take(14))
+    }
+    val subs = runCatching {
+        c.getSystemService(android.telephony.SubscriptionManager::class.java).activeSubscriptionInfoList?.map { it.subscriptionId }
+    }.getOrNull().orEmpty()
+    val targets = subs.map { Uri.parse("content://icc/adn/subId/$it") } + Uri.parse("content://icc/adn")
+    targets.firstNotNullOfOrNull { uri -> runCatching { c.contentResolver.insert(uri, values) }.getOrNull() } != null
+}.getOrDefault(false)
 
 /** Fotoğrafı kişinin büyük (tam ekran) fotoğrafı olarak kaydeder. */
 private fun savePhoto(c: Context, rawId: Long, source: Uri) {
@@ -191,14 +217,14 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun App(insertPhone: String?, onExit: () -> Unit) {
     val context = LocalContext.current
-    val perms = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
-    var granted by remember { mutableStateOf(perms.all { has(context, it) }) }
+    val perms = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_PHONE_STATE)
+    var granted by remember { mutableStateOf(perms.take(2).all { has(context, it) }) }
     var people by remember { mutableStateOf<List<Person>>(emptyList()) }
     var open by remember { mutableStateOf<Person?>(null) }
     var editing by remember { mutableStateOf<Details?>(null) }
     var creating by remember { mutableStateOf(insertPhone != null) }
     var reload by remember { mutableIntStateOf(0) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = perms.all { p -> has(context, p) } }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = perms.take(2).all { p -> has(context, p) } }
     LaunchedEffect(Unit) { if (!granted) ask.launch(perms) }
     LaunchedEffect(granted, reload) { people = withContext(Dispatchers.IO) { loadPeople(context) } }
 
@@ -401,11 +427,17 @@ private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
             Text(if (existing == null) "Yeni kişi" else "Düzenle", Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = INK, fontSize = 17.sp)
             Text("Bitti", color = if (first.isNotBlank() || last.isNotBlank()) ACCENT else MUTED, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable(enabled = first.isNotBlank() || last.isNotBlank()) {
+                    lastSimResult = null
                     runCatching {
                         val raw = saveContact(context, existing, first.trim(), last.trim(), phone.trim(), email.trim())
                         val u = picked
                         if (raw != null && u != null) savePhoto(context, raw, u)
                     }
+                        .onSuccess {
+                            val where = googleAccount(context)?.let { "Google hesabına ($it)" } ?: "telefona"
+                            val sim = when (lastSimResult) { true -> " ve SIM karta"; false -> " (SIM karta yazılamadı)"; null -> "" }
+                            Toast.makeText(context, "Kaydedildi: $where$sim", Toast.LENGTH_LONG).show()
+                        }
                         .onFailure { Toast.makeText(context, "Kaydedilemedi", Toast.LENGTH_SHORT).show() }
                     onDone()
                 }.padding(8.dp))
