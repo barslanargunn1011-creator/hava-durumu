@@ -45,6 +45,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -288,17 +289,22 @@ private fun HomeScreen() {
                     letterSpacing = 3.sp,
                 )
                 Spacer(Modifier.height(8.dp))
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth().height(130.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
-                ) {
-                    items(recentApps, key = { it.packageName }) { app ->
-                        RecentCard(
-                            app = app,
-                            onFocus = { focusedApp = app },
-                            onClick = { open(app) },
-                        )
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    // Beş kart yan yana sığacak genişlikte
+                    val cardWidth = (maxWidth - 16.dp * 4) / 5
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth().height(140.dp),
+                        contentPadding = PaddingValues(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(recentApps, key = { it.packageName }) { app ->
+                            RecentCard(
+                                app = app,
+                                width = cardWidth,
+                                onFocus = { focusedApp = app },
+                                onClick = { open(app) },
+                            )
+                        }
                     }
                 }
             }
@@ -444,35 +450,6 @@ private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClic
     }
 }
 
-// "İzlemeye devam et" kartı: son açılan uygulama, buzlu cam üzerinde.
-@Composable
-private fun RecentCard(app: LaunchApp, onFocus: () -> Unit, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
-    Row(
-        Modifier
-            .width(300.dp)
-            .height(130.dp)
-            .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
-            .glass(shape, alpha = 0.14f)
-            .padding(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppIcon(app.packageName, Modifier.size(78.dp).clip(RoundedCornerShape(20.dp)), onColor = {})
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                app.label,
-                color = Color.White,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text("Devam et", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
-        }
-    }
-}
 
 // Raftaki uygulama: odaklanınca büyür, parıltı alır ve ortamın rengini ekranın arkasına yayar.
 @Composable
