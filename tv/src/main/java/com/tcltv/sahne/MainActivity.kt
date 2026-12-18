@@ -20,6 +20,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Lets the phone's Dosya Yöneticisi send apps to this TV.
+        com.tcltv.sahne.share.AppInbox.get(this).start()
         setContent {
             SahneApp(viewModel = viewModel, resumeTick = resumeTick.intValue)
         }

@@ -123,6 +123,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var items by remember { mutableStateOf<List<Item>>(emptyList()) }
+    var tvFiles by remember { mutableStateOf<List<File>?>(null) }
     var loading by remember { mutableStateOf(true) }
     var reload by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
@@ -182,6 +183,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         return
     }
     if (cloud) { CloudScreen { cloud = false; reload++ }; return }
+    tvFiles?.let { list -> TvSendScreen(list) { tvFiles = null; picked = emptySet() }; return }
     if (lan) { LanScreen(lanDir ?: if (tab == 1 && kind == null) dir else root) { lan = false; lanDir = null; reload++ }; return }
     archive?.let { a ->
         ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
@@ -487,6 +489,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                             } else if (isArchive(entry.file)) archive = entry.file else openFile(context, entry.file)
                         },
                         onShare = { shareFile(context, entry.file) },
+                        onTv = if (isApk(entry.file)) ({ tvFiles = listOf(entry.file) }) else null,
                         onCopy = { clipboard = entry.file to false; toast("Hedef klasöre gidip Yapıştır'a bas.") },
                         onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
                         onRename = { renaming = entry.file },
@@ -550,6 +553,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
                     Text("↗  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (chosen.isNotEmpty() && chosen.all { isApk(it.file) }) TextButton(onClick = { tvFiles = chosen.map { it.file } }) {
+                    Text("📺  TV'ye gönder", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 if (tab == 2) TextButton(enabled = !busy, onClick = { restoreOne(chosen.map { it.file }) }) {
                     Text("↺  Geri yükle", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -704,7 +710,7 @@ private fun FileRow(
     onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
-    onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null
+    onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null, onTv: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -770,6 +776,7 @@ private fun FileRow(
                     QuickAction("Sil", { TrashIcon(it, 22.dp) }, Color(0xFFFF8A80)) { act(onDelete) }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), color = Color(0x1FFFFFFF))
+                onTv?.let { t -> MenuLine("TV'ye gönder ve kur", { TvIcon(it, 20.dp) }) { act(t) } }
                 onApple?.let { a -> MenuLine("iPhone · iPad · Mac'e gönder", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
                 MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
                 MenuLine("Tümünü seç", { CheckCircleIcon(it, 20.dp) }) { act(onSelectAll) }

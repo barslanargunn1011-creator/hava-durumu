@@ -39,6 +39,8 @@ class TvNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         publish()
+        // Keeps the app inbox reachable while another app is on screen.
+        com.tcltv.sahne.share.AppInbox.get(this).start()
         // A reconnect can arrive without a disconnect first; never leave the old session listeners registered.
         recorder?.stop()
         recorder = MediaHistoryRecorder(this, ComponentName(this, TvNotificationListener::class.java)).also { it.start() }

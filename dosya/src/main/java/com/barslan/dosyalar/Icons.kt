@@ -182,3 +182,11 @@ fun CheckCircleIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
     drawCircle(color, w * 0.38f, Offset(w * 0.5f, w * 0.5f), style = Stroke(w * 0.08f))
     seg(color, 0.33f, 0.52f, 0.45f, 0.64f); seg(color, 0.45f, 0.64f, 0.68f, 0.38f)
 }
+
+@Composable
+fun TvIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    val w = this.size.width
+    val h = this.size.height
+    drawRoundRect(color, Offset(w * 0.08f, h * 0.18f), Size(w * 0.84f, h * 0.56f), CornerRadius(w * 0.08f), style = Stroke(w * 0.09f))
+    drawLine(color, Offset(w * 0.32f, h * 0.88f), Offset(w * 0.68f, h * 0.88f), w * 0.09f, StrokeCap.Round)
+}
