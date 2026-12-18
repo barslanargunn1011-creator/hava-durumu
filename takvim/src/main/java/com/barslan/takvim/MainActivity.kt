@@ -1,0 +1,383 @@
+package com.barslan.takvim
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.YearMonth
+import java.util.concurrent.Executors
+
+private val RED = Color(0xFFFF3B30)
+private val SYNC = Executors.newSingleThreadExecutor()
+
+class MainActivity : ComponentActivity() {
+    private var open by mutableStateOf<String?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        CrashLog.install(applicationContext)
+        val crash = CrashLog.take(this)
+        enableEdgeToEdge()
+        open = intent?.getStringExtra("open")
+        Ticker.scheduleTick(applicationContext)
+        SyncJob.schedule(applicationContext)
+        Alerts.channels(applicationContext)
+        setContent {
+            Themed(RED) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    App(open, crash)
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        open = intent.getStringExtra("open")
+    }
+}
+
+private enum class Tab(val title: String) { Month("Ay"), Day("Gün"), Matches("Maçlar"), Settings("Ayarlar") }
+
+@Composable
+private fun App(openTarget: String?, crash: String?) {
+    val context = LocalContext.current
+    var tab by remember { mutableStateOf(Tab.Month) }
+    var selected by remember { mutableStateOf(LocalDate.now()) }
+    var month by remember { mutableStateOf(YearMonth.now()) }
+    var editing by remember { mutableStateOf<Event?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var crashShown by remember { mutableStateOf(crash) }
+    val version = Changes.version
+
+    LaunchedEffect(openTarget) {
+        when {
+            openTarget == null -> {}
+            openTarget.startsWith("day/") -> { runCatching { selected = LocalDate.parse(openTarget.removePrefix("day/")) }; tab = Tab.Day }
+            openTarget == "month" -> tab = Tab.Month
+            openTarget == "matches" -> tab = Tab.Matches
+        }
+    }
+    // Açılışta fikstürü bir kez çek
+    LaunchedEffect(Unit) {
+        if (System.currentTimeMillis() - Store.long(context, "synced") > 6 * 3600_000L) {
+            SYNC.execute { Fixtures.sync(context); Changes.notify(context) }
+        }
+    }
+
+    crashShown?.let { text ->
+        AlertDialog(
+            onDismissRequest = { crashShown = null },
+            title = { Text("Uygulama son açılışta kapandı") },
+            text = { Text(text.take(900), fontSize = 11.sp) },
+            confirmButton = { TextButton(onClick = { crashShown = null }) { Text("Tamam") } }
+        )
+    }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Tab.values().forEach { t ->
+                    NavigationBarItem(
+                        selected = tab == t,
+                        onClick = { tab = t },
+                        icon = { Text(when (t) { Tab.Month -> "▦"; Tab.Day -> "☰"; Tab.Matches -> "⚽"; Tab.Settings -> "⚙" }, fontSize = 18.sp) },
+                        label = { Text(t.title) }
+                    )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (tab == Tab.Month || tab == Tab.Day) {
+                FloatingActionButton(onClick = { creating = true }, containerColor = RED, contentColor = Color.White) { Text("+", fontSize = 26.sp) }
+            }
+        }
+    ) { pad ->
+        Box(Modifier.padding(pad).fillMaxSize()) {
+            key(version) {
+                when (tab) {
+                    Tab.Month -> MonthScreen(month, selected, onMonth = { month = it }, onPick = { selected = it; tab = Tab.Day })
+                    Tab.Day -> DayScreen(selected, onPrev = { selected = selected.minusDays(1) }, onNext = { selected = selected.plusDays(1) },
+                        onEdit = { editing = it })
+                    Tab.Matches -> MatchesScreen()
+                    Tab.Settings -> SettingsScreen()
+                }
+            }
+        }
+    }
+
+    if (creating || editing != null) {
+        EventDialog(
+            existing = editing,
+            initialDay = selected,
+            onDismiss = { creating = false; editing = null },
+        )
+    }
+}
+
+@Composable
+private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMonth) -> Unit, onPick: (LocalDate) -> Unit) {
+    val context = LocalContext.current
+    val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
+    val today = LocalDate.now()
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { onMonth(month.minusMonths(1)) }) { Text("‹", fontSize = 22.sp) }
+            Text("${monthName(month.monthValue)} ${month.year}", modifier = Modifier.weight(1f),
+                fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            TextButton(onClick = { onMonth(YearMonth.now()) }) { Text("Bugün", color = RED) }
+            TextButton(onClick = { onMonth(month.plusMonths(1)) }) { Text("›", fontSize = 22.sp) }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            WEEK_LETTERS.forEach { Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, color = Color(0xFF8E8E93), fontSize = 12.sp) }
+        }
+        val start = gridStart(month.atDay(1))
+        Column(Modifier.fillMaxWidth()) {
+            for (w in 0 until weeksIn(month.atDay(1))) {
+                Row(Modifier.fillMaxWidth()) {
+                    for (d in 0 until 7) {
+                        val day = start.plusDays((w * 7 + d).toLong())
+                        val inMonth = YearMonth.from(day) == month
+                        val isToday = day == today
+                        val isSel = day == selected
+                        val match = Agenda.matchOn(context, day)
+                        Column(
+                            Modifier.weight(1f).height(60.dp).clickable(enabled = inMonth) { onPick(day) },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                Modifier.size(34.dp).clip(CircleShape)
+                                    .background(if (isToday) RED else if (isSel) Color(0x22FF3B30) else Color.Transparent),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (match != null && inMonth) {
+                                    Image(logo, null, Modifier.size(26.dp))
+                                } else {
+                                    Text(if (inMonth) day.dayOfMonth.toString() else "",
+                                        color = when {
+                                            isToday -> Color.White
+                                            !inMonth -> Color.Transparent
+                                            day.dayOfWeek.value >= 6 -> Color(0xFF8E8E93)
+                                            else -> MaterialTheme.colorScheme.onSurface
+                                        }, fontSize = 16.sp)
+                                }
+                            }
+                            Box(Modifier.size(5.dp).clip(CircleShape).background(
+                                if (inMonth && match == null && Agenda.hasAnything(context, day)) RED else Color.Transparent))
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Gün seçmek için tıkla", color = Color(0xFF8E8E93), fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun DayScreen(day: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, onEdit: (Event) -> Unit) {
+    val context = LocalContext.current
+    val items = remember(day) { Agenda.items(context, day) }
+    val logo = remember { Fixtures.logo(context, 64).asImageBitmap() }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onPrev) { Text("‹", fontSize = 22.sp) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(dayName(day.dayOfWeek), color = RED, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text("${day.dayOfMonth} ${monthName(day.monthValue)} ${day.year}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            TextButton(onClick = onNext) { Text("›", fontSize = 22.sp) }
+        }
+        if (items.isEmpty()) {
+            Text("Bu gün için etkinlik yok", color = Color(0xFF8E8E93), modifier = Modifier.padding(top = 24.dp))
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(items) { item ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable(enabled = item.event != null) { item.event?.let(onEdit) }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (item.match != null) Image(logo, null, Modifier.size(34.dp))
+                    else Box(Modifier.size(width = 4.dp, height = 34.dp).background(Color(item.color), RoundedCornerShape(2.dp)))
+                    Column(Modifier.padding(start = 12.dp)) {
+                        Text(item.title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        if (item.subtitle.isNotBlank()) Text(item.subtitle, color = Color(0xFF8E8E93), fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var title by remember { mutableStateOf(existing?.title ?: "") }
+    var location by remember { mutableStateOf(existing?.location ?: "") }
+    var day by remember { mutableStateOf(existing?.startDate?.toString() ?: initialDay.toString()) }
+    var startH by remember { mutableStateOf(existing?.let { java.time.Instant.ofEpochMilli(it.start).atZone(zone).hour.toString() } ?: "9") }
+    var endH by remember { mutableStateOf(existing?.let { java.time.Instant.ofEpochMilli(it.end).atZone(zone).hour.toString() } ?: "10") }
+    var allDay by remember { mutableStateOf(existing?.allDay ?: false) }
+    var color by remember { mutableIntStateOf(existing?.color ?: 4) }
+    var repeat by remember { mutableIntStateOf(existing?.repeat ?: 0) }
+    var alert by remember { mutableIntStateOf(existing?.alert ?: 15) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (existing == null) "Yeni Etkinlik" else "Etkinlik") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(title, { title = it }, label = { Text("Başlık") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(location, { location = it }, label = { Text("Konum") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(day, { day = it }, label = { Text("Tarih (yyyy-aa-gg)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(allDay, { allDay = it }); Text("Tüm gün")
+                }
+                if (!allDay) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(startH, { startH = it }, label = { Text("Başlangıç saat") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(endH, { endH = it }, label = { Text("Bitiş saat") }, singleLine = true, modifier = Modifier.weight(1f))
+                }
+                Text("Renk", fontSize = 12.sp, color = Color(0xFF8E8E93))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EVENT_COLORS.forEachIndexed { i, c ->
+                        Box(Modifier.size(26.dp).clip(CircleShape).background(Color(c))
+                            .clickable { color = i }, contentAlignment = Alignment.Center) {
+                            if (color == i) Text("✓", color = Color.White, fontSize = 12.sp)
+                        }
+                    }
+                }
+                Text("Tekrar: " + REPEAT_NAMES[repeat], modifier = Modifier.clickable { repeat = (repeat + 1) % REPEAT_NAMES.size }, color = RED)
+                Text("Hatırlatma: " + alertName(alert), modifier = Modifier.clickable {
+                    alert = ALERT_OPTIONS[(ALERT_OPTIONS.indexOf(alert).coerceAtLeast(0) + 1) % ALERT_OPTIONS.size]
+                }, color = RED)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val d = runCatching { LocalDate.parse(day.trim()) }.getOrNull() ?: return@TextButton
+                val sh = startH.toIntOrNull()?.coerceIn(0, 23) ?: 9
+                val eh = endH.toIntOrNull()?.coerceIn(0, 23) ?: (sh + 1)
+                val s = if (allDay) d.atStartOfDay(zone) else LocalDateTime.of(d, java.time.LocalTime.of(sh, 0)).atZone(zone)
+                val e = if (allDay) d.plusDays(0).atTime(23, 59).atZone(zone) else LocalDateTime.of(d, java.time.LocalTime.of(maxOf(eh, sh), 0)).atZone(zone)
+                Store.upsert(context, Event(
+                    id = existing?.id ?: System.currentTimeMillis(), title = title.trim(), location = location.trim(),
+                    allDay = allDay, start = s.toInstant().toEpochMilli(), end = e.toInstant().toEpochMilli(),
+                    color = color, repeat = repeat, alert = alert
+                ))
+                onDismiss()
+            }) { Text("Kaydet") }
+        },
+        dismissButton = {
+            Row {
+                if (existing != null) TextButton(onClick = { Store.delete(context, existing.id); onDismiss() }) { Text("Sil", color = RED) }
+                TextButton(onClick = onDismiss) { Text("İptal") }
+            }
+        }
+    )
+}
+
+@Composable
+private fun MatchesScreen() {
+    val context = LocalContext.current
+    var busy by remember { mutableStateOf(false) }
+    var info by remember { mutableStateOf(Store.string(context, "sync_info")) }
+    val matches = remember(Changes.version) { Store.matches(context) }
+    val logo = remember { Fixtures.logo(context, 56).asImageBitmap() }
+    val today = LocalDate.now()
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Beşiktaş fikstürü", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Button(enabled = !busy, onClick = {
+                busy = true
+                SYNC.execute {
+                    Fixtures.sync(context); Changes.notify(context)
+                    info = Store.string(context, "sync_info"); busy = false
+                }
+            }, colors = ButtonDefaults.buttonColors(containerColor = RED)) { Text(if (busy) "…" else "Güncelle") }
+        }
+        Text(info.ifBlank { "Henüz çekilmedi (TFF · UEFA · FIFA)" }, color = Color(0xFF8E8E93), fontSize = 12.sp)
+        Spacer(Modifier.height(8.dp))
+        if (matches.isEmpty()) Text("Maç bulunamadı. İnternet bağlantını kontrol edip Güncelle'ye bas.", color = Color(0xFF8E8E93))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(matches) { m ->
+                val past = m.date.isBefore(today)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .background(if (m.date == today) Color(0xFF000000) else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(logo, null, Modifier.size(34.dp))
+                    Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                        Text(m.label, fontWeight = FontWeight.SemiBold, color = if (m.date == today) Color.White else MaterialTheme.colorScheme.onSurface)
+                        Text("${m.date.dayOfMonth} ${monthName(m.date.monthValue)} ${dayName(m.date.dayOfWeek)} · ${m.timeText} · ${m.competition}",
+                            fontSize = 12.sp, color = Color(0xFF8E8E93))
+                    }
+                    if (m.score.isNotEmpty()) Text(m.score, fontWeight = FontWeight.Bold)
+                    else if (past) Text("—", color = Color(0xFF8E8E93))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsScreen() {
+    val context = LocalContext.current
+    var showMatches by remember { mutableStateOf(Store.showMatches(context)) }
+    var showHolidays by remember { mutableStateOf(Store.showHolidays(context)) }
+    var matchNotify by remember { mutableStateOf(Store.matchNotify(context)) }
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Ayarlar", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        SettingRow("Beşiktaş maç günlerini göster", showMatches) { showMatches = it; Store.setFlag(context, "show_matches", it) }
+        SettingRow("Resmi tatilleri göster", showHolidays) { showHolidays = it; Store.setFlag(context, "show_holidays", it) }
+        SettingRow("Maç günü bildirimi", matchNotify) {
+            matchNotify = it; Store.setFlag(context, "match_notify", it)
+            if (it && Build.VERSION.SDK_INT >= 33 &&
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        Text("Maç verileri: TFF (Süper Lig), UEFA (Avrupa/Şampiyonlar/Konferans), FIFA (kupalar). Logo: UEFA/FIFA.",
+            fontSize = 12.sp, color = Color(0xFF8E8E93))
+    }
+}
+
+@Composable
+private fun SettingRow(label: String, value: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        Switch(checked = value, onCheckedChange = onChange)
+    }
+}
