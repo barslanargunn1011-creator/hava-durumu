@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -725,7 +726,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     var chrome by remember { mutableStateOf(true) }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-            androidx.compose.foundation.gestures.detectTapGestures(onTap = { chrome = !chrome })
+            detectTapGestures(onTap = { chrome = !chrome })
         }) { page ->
             val m = list[page]
             if (!m.video) {
