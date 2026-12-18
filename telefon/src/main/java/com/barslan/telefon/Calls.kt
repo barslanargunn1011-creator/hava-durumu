@@ -160,17 +160,37 @@ private fun CallScreen(call: Call?) {
         Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(if (photo != null) 24.dp else 48.dp))
-        if (photo == null) Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
-            if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
-            else PersonGlyph(Color.White, 48.dp)
+        val ringing = state == Call.STATE_RINGING
+        Spacer(Modifier.height(if (ringing) (if (photo != null) 24.dp else 48.dp) else 12.dp))
+        if (ringing) {
+            // Gelen arama: ortada büyük isim ve numara
+            if (photo == null) Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+                if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+                else PersonGlyph(Color.White, 48.dp)
+            }
+            Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White,
+                fontSize = 32.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
+            Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
+        } else {
+            // Görüşme: sol üstte kişi kartı, altında süre ve durum
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(68.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+                    photo?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    if (photo == null) {
+                        if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                        else PersonGlyph(Color.White, 30.dp)
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", color = Color.White, fontSize = 26.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 15.sp, Color(0x33FFFFFF))
+                    Text(status, Modifier.padding(top = 2.dp), color = Color(0xFFB0B6BF), fontSize = 15.sp, maxLines = 1)
+                }
+            }
         }
-        // İsim, numara ve durum her biri tek satır; uzun isim sonda "…" ile kısalır
-        // Her aramada aynı düzen: üstte isim (kayıtlı değilse "Bilinmeyen numara"), altında ülke kodu ayrık numara
-        Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White,
-            fontSize = 30.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
-        Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
         if (keypad) Text(typed.takeLast(16), Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
         if (state == Call.STATE_RINGING) {
