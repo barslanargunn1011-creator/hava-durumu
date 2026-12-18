@@ -3,10 +3,15 @@ package com.barslan.anaekran
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.provider.Settings
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.graphics.BitmapFactory
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -54,11 +59,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -102,6 +109,10 @@ private fun loadApps(pm: PackageManager, self: String): List<LaunchApp> {
 private fun launch(context: Context, app: LaunchApp) {
     runCatching { context.startActivity(Intent(app.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
+
+// Medya geçmişi için bildirim erişimi açık mı?
+private fun listenerEnabled(context: Context): Boolean =
+    NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
 // Son açılan uygulamalar: "İzlemeye devam et" satırı bunlardan oluşur.
 object Recents {
@@ -147,6 +158,14 @@ object Weather {
             .putFloat("lat", place.lat.toFloat())
             .putFloat("lon", place.lon.toFloat())
             .apply()
+    }
+
+    // Konum otomatik bulunsun mu? İlk açılışta açık; elle il seçilince kapanır.
+    fun followsLocation(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("auto", true)
+
+    fun setFollowsLocation(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("auto", value).apply()
     }
 
     suspend fun now(place: Place): Now = withContext(Dispatchers.IO) {
@@ -242,12 +261,53 @@ private fun HomeScreen() {
     var restoring by remember { mutableStateOf(false) }
     val glowColors = remember { mutableStateMapOf<String, Color>() }
     val firstTile = remember { FocusRequester() }
+    val watchNext = remember { WatchNext(context) }
+    var hasAccess by remember { mutableStateOf(watchNext.hasAccess()) }
+    val watchEntries by watchNext.entries.collectAsState(initial = emptyMap())
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        watchNext.onAccessChanged()
+        hasAccess = watchNext.hasAccess()
+    }
+
+    // Medya geçmişi: MediaListener kaydeder, ana ekran okur.
+    val mediaHistory = remember { MediaHistory.get(context) }
+    val mediaEntries by mediaHistory.entries.collectAsState()
+    var listenerGranted by remember { mutableStateOf(listenerEnabled(context)) }
+
+    // Konum: "Konumumu bul" ya da açılışta otomatik. Bulunamazsa son konum kalır.
+    var locating by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    fun findLocation() {
+        locating = true
+        scope.launch {
+            val found = runCatching { currentPlace(context) }.getOrNull()
+            if (found != null) {
+                Weather.save(context, found)
+                place = found
+            }
+            locating = false
+        }
+    }
+    val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.any { it }) findLocation()
+    }
+    val locate: () -> Unit = {
+        Weather.setFollowsLocation(context, true)
+        if (hasLocationPermission(context)) findLocation() else locationLauncher.launch(LOCATION_PERMISSIONS)
+    }
 
     // Ana ekrana dönüldüğünde "İzlemeye devam et" listesini yenile.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) recents = Recents.load(context)
+            if (event == Lifecycle.Event.ON_RESUME) {
+                recents = Recents.load(context)
+                watchNext.onAccessChanged()
+                hasAccess = watchNext.hasAccess()
+                listenerGranted = listenerEnabled(context)
+                // İzin verilince ya da ayarlardan dönülünce konum yeniden bulunur.
+                if (Weather.followsLocation(context) && hasLocationPermission(context) && !locating) findLocation()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -270,6 +330,11 @@ private fun HomeScreen() {
         runCatching { firstTile.requestFocus() }
     }
 
+    // Açılışta konum otomatik bulunur; ilk açılışta izin istenir.
+    LaunchedEffect(Unit) {
+        if (Weather.followsLocation(context)) locate()
+    }
+
     BackHandler(enabled = pickingCity) { pickingCity = false }
 
     val recentApps = recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
@@ -285,6 +350,16 @@ private fun HomeScreen() {
         launch(context, app)
     }
 
+    // İzlemeye devam et: TV'nin Watch Next kaydına tıklayınca uygulamanın kendi ekranı açılır.
+    val openContinue: (LastPlayed) -> Unit = { entry ->
+        val intent = watchNext.intentFor(entry)
+        if (intent != null) {
+            runCatching { context.startActivity(intent) }
+        } else {
+            apps.firstOrNull { it.packageName == entry.packageName }?.let { open(it) }
+        }
+    }
+
     val glowTarget = focusedApp?.let { glowColors[it.packageName] } ?: DefaultGlow
     val glow by animateColorAsState(targetValue = glowTarget, animationSpec = tween(700), label = "glow")
 
@@ -298,17 +373,44 @@ private fun HomeScreen() {
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Clock()
-                WeatherPill(place = place, now = now, failed = failed) { pickingCity = true }
+                WeatherPill(place = place, now = now, failed = failed, locating = locating) { pickingCity = true }
             }
             Spacer(Modifier.height(12.dp))
 
-            if (recentApps.isNotEmpty()) {
-                Text(
-                    "İZLEMEYE DEVAM ET",
-                    color = Color.White.copy(alpha = 0.6f),
-                    fontSize = 13.sp,
-                    letterSpacing = 3.sp,
-                )
+            // Aynı uygulamanın iki kaydı varsa en yenisi alınır; TV'nin uygulama bağlantısı korunur.
+            val continueWatch = remember(watchEntries, mediaEntries) {
+                (watchEntries.values + mediaEntries.values)
+                    .groupBy { it.packageName }
+                    .map { (_, group) ->
+                        val newest = group.maxBy { it.updatedAt }
+                        newest.copy(intentUri = newest.intentUri ?: group.firstNotNullOfOrNull { it.intentUri })
+                    }
+                    .sortedByDescending { it.updatedAt }
+            }
+            val watchNeeded = watchNext.isOffered() && !hasAccess
+            val permissionNeeded = watchNeeded || !listenerGranted
+            if (continueWatch.isNotEmpty() || recentApps.isNotEmpty() || permissionNeeded) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "İZLEMEYE DEVAM ET",
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 13.sp,
+                        letterSpacing = 3.sp,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (permissionNeeded) {
+                        AccessChip(
+                            text = if (watchNeeded) "İzleme geçmişi için izin ver" else "Medya geçmişi için izin ver",
+                            onClick = {
+                                if (watchNeeded) {
+                                    permissionLauncher.launch(WatchNext.PERMISSION)
+                                } else {
+                                    runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                                }
+                            },
+                        )
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     // Beş kart yan yana sığacak genişlikte
@@ -318,13 +420,25 @@ private fun HomeScreen() {
                         contentPadding = PaddingValues(vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        items(recentApps, key = { it.packageName }) { app ->
-                            RecentCard(
-                                app = app,
-                                width = cardWidth,
-                                onFocus = { focusedApp = app },
-                                onClick = { open(app) },
-                            )
+                        if (continueWatch.isNotEmpty()) {
+                            items(continueWatch, key = { "watch:${it.packageName}" }) { entry ->
+                                ContinueCard(
+                                    entry = entry,
+                                    appLabel = apps.firstOrNull { it.packageName == entry.packageName }?.label ?: entry.packageName,
+                                    width = cardWidth,
+                                    onFocus = { focusedApp = apps.firstOrNull { it.packageName == entry.packageName } },
+                                    onClick = { openContinue(entry) },
+                                )
+                            }
+                        } else {
+                            items(recentApps, key = { it.packageName }) { app ->
+                                RecentCard(
+                                    app = app,
+                                    width = cardWidth,
+                                    onFocus = { focusedApp = app },
+                                    onClick = { open(app) },
+                                )
+                            }
                         }
                     }
                 }
@@ -390,9 +504,14 @@ private fun HomeScreen() {
         if (pickingCity) {
             CityPicker(
                 onPick = {
+                    Weather.setFollowsLocation(context, false)
                     Weather.save(context, it)
                     place = it
                     pickingCity = false
+                },
+                onLocate = {
+                    pickingCity = false
+                    locate()
                 },
                 onClose = { pickingCity = false },
             )
@@ -507,7 +626,7 @@ private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("tr"))
 
 @Composable
-private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClick: () -> Unit) {
+private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, locating: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
         Modifier
@@ -528,22 +647,27 @@ private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClic
             fontWeight = FontWeight.Medium,
         )
         Spacer(Modifier.width(14.dp))
-        Column {
+        Column(Modifier.widthIn(max = 460.dp)) {
             Text(
-                place.name,
+                if (locating) "Konum aranıyor…" else place.name,
                 color = Color.White,
                 fontSize = 16.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                when {
-                    now != null -> conditionText(now.code)
-                    failed -> "Alınamadı"
-                    else -> "Yükleniyor"
-                },
+                listOfNotNull(
+                    when {
+                        now != null -> conditionText(now.code)
+                        failed -> "Alınamadı"
+                        else -> "Yükleniyor"
+                    },
+                    place.region.takeIf { it.isNotBlank() },
+                ).joinToString(" · "),
                 color = Color.White.copy(alpha = 0.7f),
                 fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -769,6 +893,87 @@ private fun SkyScene(code: Int?, isDay: Boolean, hour: Int) {
     }
 }
 
+// İzlemeye devam et kartı: içeriğin kapağı, adı, uygulama adı ve ilerleme çizgisi.
+@Composable
+private fun ContinueCard(entry: LastPlayed, appLabel: String, width: Dp, onFocus: () -> Unit, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .width(width)
+            .height(128.dp)
+            .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
+            .clip(shape)
+            .background(Color.Black.copy(alpha = 0.25f)),
+    ) {
+        ArtworkImage(entry.artworkPath, Modifier.fillMaxSize())
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))),
+        )
+        Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(
+                entry.title,
+                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                appLabel,
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        entry.progress?.let { progress ->
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth(progress)
+                    .height(4.dp)
+                    .background(Color.White),
+            )
+        }
+        Box(Modifier.fillMaxSize().border(1.dp, Color.White.copy(alpha = 0.25f), shape))
+    }
+}
+
+@Composable
+private fun ArtworkImage(path: String?, modifier: Modifier) {
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, path) {
+        value = if (path == null) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+            }
+        }
+    }
+    val image = bitmap
+    if (image != null) {
+        Image(bitmap = image, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+    } else {
+        Box(modifier.background(Color.White.copy(alpha = 0.08f)))
+    }
+}
+
+@Composable
+private fun AccessChip(text: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Text(
+        text,
+        color = Color.White,
+        fontSize = 14.sp,
+        modifier = Modifier
+            .tvFocusable(shape, onClick = onClick)
+            .glass(shape, alpha = 0.14f)
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+    )
+}
+
 // Yuvarlak uçlu cam hap: uygulamanın ikonu ve adı. Odaklanınca beyaza döner ve büyür.
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
@@ -911,7 +1116,7 @@ private fun averageColor(bitmap: android.graphics.Bitmap): Color {
 }
 
 @Composable
-private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
+private fun CityPicker(onPick: (Place) -> Unit, onLocate: () -> Unit, onClose: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<Place>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
@@ -965,6 +1170,16 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
                 "İl, ilçe ya da köy adını yazın",
                 color = Color.White.copy(alpha = 0.6f),
                 fontSize = 16.sp,
+            )
+            val locateShape = RoundedCornerShape(50)
+            Text(
+                "📍  Konumumu bul",
+                color = Color.White,
+                fontSize = 18.sp,
+                modifier = Modifier
+                    .tvFocusable(locateShape, onClick = onLocate)
+                    .glass(locateShape, alpha = 0.12f)
+                    .padding(horizontal = 22.dp, vertical = 12.dp),
             )
             Spacer(Modifier.height(20.dp))
             BasicTextField(
@@ -1037,12 +1252,12 @@ private fun Modifier.glass(shape: Shape, alpha: Float): Modifier = this
     .clip(shape)
     .background(
         Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = alpha + 0.06f), Color.White.copy(alpha = alpha * 0.5f)),
+            listOf(Color.White.copy(alpha = alpha + 0.12f), Color.White.copy(alpha = alpha * 0.4f)),
         ),
     )
     .border(
         1.dp,
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.06f))),
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.08f))),
         shape,
     )
 

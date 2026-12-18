@@ -9,8 +9,16 @@
         android:required="false" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- İzlemeye devam et: TV'nin Watch Next listesini okumak için. Ana ekrandan izin istenir. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -40,5 +48,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- Medya oturumlarını okumak için bildirim erişimi; kullanıcı ayarlardan açar. -->
+        <service
+            android:name=".MediaListener"
+            android:exported="true"
+            android:label="Ana Ekran"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
