@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
+import java.time.DayOfWeek
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.text.style.TextOverflow
@@ -163,8 +165,9 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
     val context = LocalContext.current
     val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
     val today = LocalDate.now()
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    val card = MaterialTheme.colorScheme.surfaceContainerHigh
+    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { onMonth(month.minusMonths(1)) }) { Text("‹", fontSize = 22.sp) }
             Text("${monthName(month.monthValue)} ${month.year}", modifier = Modifier.weight(1f),
                 fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -172,49 +175,67 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
             TextButton(onClick = { onMonth(YearMonth.now()) }) { Text("Bugün", color = RED) }
             TextButton(onClick = { onMonth(month.plusMonths(1)) }) { Text("›", fontSize = 22.sp) }
         }
-        Row(Modifier.fillMaxWidth()) {
-            WEEK_LETTERS.forEach { Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, color = Color(0xFF8E8E93), fontSize = 12.sp) }
+        Text("${dayName(selected.dayOfWeek)}, ${selected.dayOfMonth} ${monthName(selected.monthValue)} ${selected.year}",
+            color = Color(0xFF8E8E93), fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
+        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+            for (d in DayOfWeek.values()) {
+                Text(dayName(d), Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    color = if (d.value >= 6) RED else Color(0xFF8E8E93), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
         val start = gridStart(month.atDay(1))
-        Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             for (w in 0 until weeksIn(month.atDay(1))) {
-                Row(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (d in 0 until 7) {
                         val day = start.plusDays((w * 7 + d).toLong())
                         val inMonth = YearMonth.from(day) == month
                         val isToday = day == today
                         val isSel = day == selected
-                        val match = Agenda.matchOn(context, day)
+                        val match = if (inMonth) Agenda.matchOn(context, day) else null
+                        val hasDot = inMonth && match == null && Agenda.hasAnything(context, day)
+                        val holiday = inMonth && Store.showHolidays(context) && Holidays.on(day).isNotEmpty()
                         Column(
-                            Modifier.weight(1f).height(60.dp).clickable(enabled = inMonth) { onPick(day) },
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            Modifier.weight(1f).fillMaxHeight()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(when {
+                                    match != null -> Color.Black
+                                    !inMonth -> Color.Transparent
+                                    else -> card
+                                })
+                                .border(if (isSel) 2.dp else 0.dp, if (isSel) RED else Color.Transparent, RoundedCornerShape(14.dp))
+                                .clickable(enabled = inMonth) { onPick(day) }
+                                .padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.SpaceBetween
                         ) {
                             Box(
-                                Modifier.size(34.dp).clip(CircleShape)
-                                    .background(if (isToday) RED else if (isSel) Color(0x22FF3B30) else Color.Transparent),
+                                Modifier.size(26.dp).clip(CircleShape).background(if (isToday && match == null) RED else Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
-                                if (match != null && inMonth) {
-                                    Image(logo, null, Modifier.size(26.dp))
-                                } else {
-                                    Text(if (inMonth) day.dayOfMonth.toString() else "",
+                                if (inMonth) {
+                                    Text(day.dayOfMonth.toString(), fontSize = 14.sp,
+                                        fontWeight = if (isToday || match != null) FontWeight.Bold else FontWeight.Normal,
                                         color = when {
+                                            match != null -> Color.White
                                             isToday -> Color.White
-                                            !inMonth -> Color.Transparent
-                                            day.dayOfWeek.value >= 6 -> Color(0xFF8E8E93)
+                                            day.dayOfWeek.value >= 6 -> RED
                                             else -> MaterialTheme.colorScheme.onSurface
-                                        }, fontSize = 16.sp)
+                                        })
                                 }
                             }
-                            Box(Modifier.size(5.dp).clip(CircleShape).background(
-                                if (inMonth && match == null && Agenda.hasAnything(context, day)) RED else Color.Transparent))
+                            if (match != null) Image(logo, null, Modifier.size(26.dp))
+                            else if (holiday) Text("★", color = Color(0xFF34C759), fontSize = 10.sp)
+                            else if (hasDot) Box(Modifier.size(5.dp).clip(CircleShape).background(RED))
+                            else Spacer(Modifier.height(5.dp))
                         }
                     }
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text("Gün seçmek için tıkla", color = Color(0xFF8E8E93), fontSize = 12.sp)
+        Text("Bir güne dokunarak etkinliklerini gör", color = Color(0xFF8E8E93), fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
     }
 }
 
