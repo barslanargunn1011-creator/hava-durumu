@@ -7,6 +7,8 @@
  * Adapted from Convx's IosOverscroll.kt (GPL-3.0):
  * https://github.com/cosmictaserdev-creator/Convx
  */
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.barslan.muzik
 
 import androidx.compose.animation.core.Spring

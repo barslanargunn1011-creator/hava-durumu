@@ -49,6 +49,9 @@ import java.io.InputStream
  * network on every play and showed none at all offline, which is the failure
  * this whole object exists to prevent.
  */
+/** Kelime kelime söz etiketi (BitChord'un yazdığı alan adı). Yalnızca okunur. */
+private const val WORD_LYRICS_FIELD = "BITCHORD_LYRICS"
+
 object EmbeddedLyrics {
 
     private const val TAG = "BitChord"
@@ -76,9 +79,7 @@ object EmbeddedLyrics {
                 .onFailure { Log.d(TAG, "no embedded lyrics in $uriString: ${it.message}") }
                 .getOrNull()
                 ?: return@withContext null
-            // The same last pass the network sources get, so a downloaded track
-            // and a streamed one draw their backing vocals the same way.
-            linesOf(raw)?.withBackgroundVocals()
+            linesOf(raw)
         }
 
     /**
@@ -87,7 +88,7 @@ object EmbeddedLyrics {
      * MP3's `USLT` usually holds (#1020). Null when there is nothing to show.
      */
     internal fun linesOf(raw: String): List<LyricLine>? {
-        val synced = LrcLib.parseLrc(raw).takeIf { lines -> lines.any { it.text.isNotBlank() } }
+        val synced = parseLyrics(raw).filter { it.ms >= 0L }.takeIf { lines -> lines.any { it.text.isNotBlank() } }
         if (synced != null) return synced
         // An LRC header with no stamped lines under it (`[ar:…]`, `[ti:…]`,
         // `[length:…]`) is metadata, not words to sing.

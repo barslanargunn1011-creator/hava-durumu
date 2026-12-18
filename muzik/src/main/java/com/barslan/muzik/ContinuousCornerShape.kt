@@ -132,11 +132,10 @@ class ContinuousCornerShape(
 
 /**
  * The same corners as this shape, cut continuous — see [ContinuousCornerShape].
- * A [SquirclePillShape] is already as continuous as it is meant to be.
  */
 fun CornerBasedShape.continuous(smoothing: Float = GLASS_CORNER_SMOOTHING): CornerBasedShape =
     when (this) {
-        is ContinuousCornerShape, is SquirclePillShape -> this
+        is ContinuousCornerShape -> this
         else -> ContinuousCornerShape(topStart, topEnd, bottomEnd, bottomStart, smoothing)
     }
 
