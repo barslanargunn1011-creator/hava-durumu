@@ -13,10 +13,12 @@ android {
         targetSdk = 35
         versionCode = 8
         versionName = "1.7"
+        // YouTube Data API anahtarı depo sırrından gelir; boşsa YouTube araması kapalı kalır.
+        buildConfigField("String", "YOUTUBE_API_KEY", "\"${System.getenv("YOUTUBE_API_KEY").orEmpty().trim()}\"")
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

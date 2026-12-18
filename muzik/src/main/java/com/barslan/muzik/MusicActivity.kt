@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 // Koyu, kapak odaklı kendi tasarımımız
@@ -411,6 +412,16 @@ private fun Search(all: List<Song>, open: (Page) -> Unit) {
     val context = LocalContext.current
     var q by remember { mutableStateOf("") }
     val hits = remember(q, all) { if (q.isBlank()) emptyList() else all.filter { it.title.contains(q, true) || it.artist.contains(q, true) || it.album.contains(q, true) } }
+    // YouTube araması: yazma durunca 600 ms sonra başlar; yazı değişince önceki arama iptal edilir
+    var yt by remember { mutableStateOf<Result<List<YtVideo>>?>(null) }
+    var ytOpen by remember { mutableStateOf<YtVideo?>(null) }
+    LaunchedEffect(q) {
+        yt = null
+        if (q.isNotBlank() && YouTube.hasKey) {
+            delay(600)
+            yt = withContext(Dispatchers.IO) { YouTube.search(q.trim()) }
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(LocalTopPad.current))
         BasicTextField(q, { q = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 16.sp), cursorBrush = SolidColor(Color.White),
@@ -424,8 +435,21 @@ private fun Search(all: List<Song>, open: (Page) -> Unit) {
             } else {
                 if (hits.isEmpty()) item { Text("Sonuç yok", color = MUTED, modifier = Modifier.padding(8.dp)) }
                 items(hits, key = { it.uri.toString() }) { s -> SongRow(s) { Player.play(context, hits, hits.indexOf(s)) } }
+                item { Text("YouTube", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 4.dp)) }
+                val r = yt
+                when {
+                    !YouTube.hasKey -> item { Text("YouTube araması kapalı: depoya YOUTUBE_API_KEY sırrı eklenmeli.", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
+                    r == null -> item { Text("Aranıyor…", color = MUTED, modifier = Modifier.padding(8.dp)) }
+                    r.isFailure -> item { Text(r.exceptionOrNull()?.message ?: "Arama başarısız", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
+                    else -> {
+                        val vids = r.getOrNull().orEmpty()
+                        if (vids.isEmpty()) item { Text("YouTube'da sonuç yok", color = MUTED, modifier = Modifier.padding(8.dp)) }
+                        items(vids, key = { it.id }) { v -> YtRow(v) { Player.send(context, MusicService.STOP); ytOpen = v } }
+                    }
+                }
             }
         }
+        ytOpen?.let { v -> YouTubePlayer(v) { ytOpen = null } }
     }
 }
 

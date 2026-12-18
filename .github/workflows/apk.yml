@@ -27,6 +27,7 @@ jobs:
       - run: gradle assembleDebug
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       - run: |
           cp app/build/outputs/apk/debug/app-debug.apk hava-durumu.apk
           cp galeri/build/outputs/apk/debug/galeri-debug.apk galeri.apk
