@@ -551,15 +551,12 @@ private fun DockPill(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(targetValue = if (focused) 1.08f else 1f, animationSpec = tween(200), label = "pillScale")
     val pill = RoundedCornerShape(50)
     Row(
         Modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                shadowElevation = if (focused) 30f else 0f
+                shadowElevation = 0f
                 this.shape = pill
                 clip = false
             }
@@ -573,7 +570,7 @@ private fun DockPill(
                 onClick = onClick,
             )
             .clip(pill)
-            .background(if (focused) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.12f))
+            .background(if (focused) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.12f))
             .padding(start = 10.dp, end = 26.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -581,7 +578,7 @@ private fun DockPill(
         Spacer(Modifier.width(16.dp))
         Text(
             app.label,
-            color = if (focused) Color(0xFF0A0C18) else Color.White,
+            color = Color.White,
             fontSize = 19.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
