@@ -146,6 +146,7 @@ fun SettingsScreen(a: SettingsActivity) {
     var v by remember { mutableIntStateOf(0) }
     val r = tick + v // okuma: değişince yeniden çizilir
     var dialog by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
     BackHandler(dialog.isNotEmpty()) { dialog = "" }
 
     fun set(block: () -> Unit) { block(); v++ }
@@ -183,6 +184,14 @@ fun SettingsScreen(a: SettingsActivity) {
                     SwitchRow("Uygulama adlarını göster", null, p.labels) { set { p.labels = it } }
                     SwitchRow("Tematik simgeler", "Android 13+ tek renk simge desteği olan uygulamalar", p.themed) { set { p.themed = it } }
                     SwitchRow("Bildirim rozetleri", "Okunmamış bildirimi olan simgede kırmızı nokta", p.badges) { set { p.badges = it } }
+                    NavRow("Otomatik klasörle", "Uygulamaları ada göre TV, Google, Araçlar, Alışveriş ve Faturalar klasörlerine koyar") {
+                        scope.launch {
+                            Apps.load(a, p.themed)
+                            val n = AutoFolder.run(a)
+                            android.widget.Toast.makeText(a, if (n == 0) "Eşleşen uygulama bulunamadı" else "$n uygulama klasörlendi", android.widget.Toast.LENGTH_SHORT).show()
+                            v++
+                        }
+                    }
                     NavRow("Duvar kağıdı", "Sistem duvar kağıdı seçicisini aç") {
                         a.go(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Duvar kağıdı"))
                     }
