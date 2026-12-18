@@ -169,7 +169,7 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
     val card = MaterialTheme.colorScheme.surfaceContainerHigh
     val muted = Color(0xFF8E8E93)
     val soft = RED.copy(alpha = 0.75f)
-    val matchTint = if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF2C2C2E) else Color(0xFFE9E9EE)
+    val matchTint = if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF3B2226) else Color(0xFFFBE7EA)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { onMonth(month.minusMonths(1)) }) { Text("‹", fontSize = 22.sp, color = soft) }
