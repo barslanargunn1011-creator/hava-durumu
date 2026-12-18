@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
@@ -152,6 +153,8 @@ private fun MusicScreen() {
     val toneB by animateColorAsState(raw.second, tween(900), label = "tonB")
     val tones = Tones(toneA, toneB)
     val haze = remember { HazeState() }
+    // iOS tarzı yaylanan kaydırma (BitChord'dan)
+    val overscroll = rememberIosOverscrollFactory()
     val topPad = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + TOP_BAR_H
     val sheetOpen = full && Player.current != null
     val scrolled = remember { mutableStateOf(false) }
@@ -164,7 +167,7 @@ private fun MusicScreen() {
     }
     CompositionLocalProvider(
         LocalTones provides tones, LocalHaze provides haze, LocalTopPad provides topPad,
-        LocalScrolled provides scrolled,
+        LocalScrolled provides scrolled, LocalOverscrollFactory provides overscroll,
         LocalSongMenu provides { menuSong = it },
         LocalShowInfo provides { infoSong = it }
     ) {
@@ -255,7 +258,7 @@ private fun Dock(tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) 
     Column(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MiniPlayer(openFull)
-        BoxWithConstraints(Modifier.fillMaxWidth().frost(tones.main, RoundedCornerShape(34.dp), haze, elevation = 14.dp).padding(5.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().frost(tones.main, RoundedCornerShape(34.dp).continuous(), haze, elevation = 14.dp).padding(5.dp)) {
             val slot = maxWidth / 3f
             // Seçili sekmenin altındaki kayan kapsül: yaylı hareketle yan sekmeye kayar
             val pillX by animateDpAsState(slot * tab.ordinal.toFloat(), spring<Dp>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "hapX")
@@ -527,7 +530,7 @@ private fun MiniPlayer(onOpen: () -> Unit) {
     val s = Player.current ?: return
     val tones = LocalTones.current
     val haze = LocalHaze.current
-    Column(Modifier.fillMaxWidth().frost(tones.second, RoundedCornerShape(24.dp), haze, elevation = 10.dp).clickable(onClick = onOpen)) {
+    Column(Modifier.fillMaxWidth().frost(tones.second, RoundedCornerShape(24.dp).continuous(), haze, elevation = 10.dp).clickable(onClick = onOpen)) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Cover(s, 44.dp, 12.dp)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
@@ -566,7 +569,12 @@ private fun NowPlaying(onClose: () -> Unit) {
     // Sözler, ses bilgisi ve kapak süzülmesi
     var lyricsOn by remember { mutableStateOf(false) }
     var lyricsText by remember(s.uri) { mutableStateOf(Lyrics.get(context, s)) }
-    val lyricLines = remember(lyricsText) { parseLyrics(lyricsText.orEmpty()) }
+    // Kayıtlı söz yoksa dosyanın içindeki gömülü sözlere bakılır (ID3, MP4, FLAC, Vorbis)
+    val embedded by produceState<List<LyricLine>?>(null, s.uri) { value = EmbeddedLyrics.forUri(context, s.uri.toString()) }
+    val lyricLines = remember(lyricsText, embedded) {
+        if (!lyricsText.isNullOrBlank()) parseLyrics(lyricsText.orEmpty())
+        else embedded.orEmpty().let { e -> if (EmbeddedLyrics.isSynced(e)) e else e.map { it.copy(ms = -1L) } }
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val t = runCatching { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull()
@@ -636,7 +644,7 @@ private fun NowPlaying(onClose: () -> Unit) {
             )
         } else {
             Spacer(Modifier.weight(1f))
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artScale * kenBurns; scaleY = artScale * kenBurns }.shadow(28.dp, RoundedCornerShape(26.dp), spotColor = tones.main).clip(RoundedCornerShape(26.dp))
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artScale * kenBurns; scaleY = artScale * kenBurns }.shadow(28.dp, RoundedCornerShape(26.dp).continuous(), spotColor = tones.main).clip(RoundedCornerShape(26.dp).continuous())
                 .background(Brush.linearGradient(listOf(tones.main, tones.second))),
                 contentAlignment = Alignment.Center) {
                 val b = bmp
@@ -645,7 +653,7 @@ private fun NowPlaying(onClose: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
         }
-        Column(Modifier.padding(top = 18.dp, bottom = 12.dp).fillMaxWidth().glass(tones.main, RoundedCornerShape(30.dp), elevation = 12.dp)
+        Column(Modifier.padding(top = 18.dp, bottom = 12.dp).fillMaxWidth().glass(tones.main, RoundedCornerShape(30.dp).continuous(), elevation = 12.dp)
             .padding(horizontal = 18.dp, vertical = 14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
