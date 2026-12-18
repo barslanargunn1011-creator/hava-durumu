@@ -29,13 +29,13 @@ private fun visible(f: File) = f.name != "Android" && !f.name.startsWith(".") &&
 fun findByType(root: File, types: Set<String>): List<File> = root.walkTopDown()
     .onEnter { it == root || visible(it) }
     .filter { it.isFile && it.extension.lowercase() in types }
-    .sortedByDescending { it.lastModified() }
+    .map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first }
     .toList()
 
 fun recent(root: File): List<File> = root.walkTopDown()
     .onEnter { it == root || visible(it) }
     .filter { it.isFile && !it.name.startsWith(".") }
-    .sortedByDescending { it.lastModified() }
+    .map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first }
     .take(150)
     .toList()
 
@@ -145,7 +145,7 @@ fun restoreFromTrash(context: Context, f: File, root: File): Boolean = runCatchi
 
 /** Silinenler klasöründeki öğeler, en yeni silinen en üstte. */
 fun trashItems(root: File): List<File> = File(root, TRASH_NAME).listFiles().orEmpty()
-    .sortedByDescending { it.lastModified() }
+    .map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first }
 
 
 // =====================================================================
@@ -213,7 +213,7 @@ fun smartSearch(root: File, raw: String): List<Hit> {
             }
         }
     }
-    return out.sortedByDescending { it.file.lastModified() }
+    return out.map { it to it.file.lastModified() }.sortedByDescending { it.second }.map { it.first }
 }
 
 /** Türlere göre kaplanan alan (depolama çubuğu için). */

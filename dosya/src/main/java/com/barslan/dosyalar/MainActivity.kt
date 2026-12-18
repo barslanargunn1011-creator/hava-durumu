@@ -191,7 +191,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         if (searching && query.isNotBlank()) delay(300)
         val k = kind
         val d = dir
-        items = withContext(Dispatchers.IO) {
+        items = withContext(Dispatchers.IO) { runCatching {
             describe(
                 when {
                     searching && query.isNotBlank() -> smartSearch(root, query.trim()).also { hits ->
@@ -205,8 +205,10 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         .filter { !it.name.startsWith(".") && !(d == root && it.name == TRASH_NAME) }
                         .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
                 }
-            )
-        }
+            ).distinctBy { it.file.path }
+                // Son kullanılanlarda gün başlıkları tekrarlanmasın diye listeyi okunan tarihe göre yeniden sırala
+                .let { list -> if (tab == 0 && k == null && !searching) list.sortedByDescending { it.modified } else list }
+        }.getOrDefault(emptyList()) }
         loading = false
     }
 
@@ -449,12 +451,14 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             }
             val grouped = tab == 0 && kind == null && !searching
             var lastDay = ""
+            val usedDays = HashSet<String>()
             items.forEach { entry ->
                 if (grouped) {
                     val day = dayTitle(entry.modified)
                     if (day != lastDay) {
                         lastDay = day
-                        item(key = "day-$day") {
+                        val dayKey = if (usedDays.add(day)) "day-$day" else "day-$day-${entry.file.path}"
+                        item(key = dayKey) {
                             Text(day, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), color = ACCENT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
