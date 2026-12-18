@@ -830,6 +830,7 @@ private fun FileRow(
                 onTv?.let { t -> MenuLine("TV'ye gönder ve kur", { TvIcon(it, 20.dp) }) { act(t) } }
                 onApple?.let { a -> MenuLine("iPhone · iPad · Mac'e gönder", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
                 MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
+                MenuLine("Seç", { CheckCircleIcon(it, 20.dp) }) { act(onToggle) }
                 MenuLine("Tümünü seç", { CheckCircleIcon(it, 20.dp) }) { act(onSelectAll) }
                 onRestore?.let { r -> MenuLine("Geri yükle", { RestoreIcon(it, 20.dp) }) { act(r) } }
                 MenuLine("Kalıcı sil", { TrashIcon(it, 20.dp) }, Color(0xFFFF7B72)) { act(onPermanent) }
