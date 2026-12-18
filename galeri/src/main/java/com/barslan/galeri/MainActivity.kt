@@ -669,14 +669,12 @@ private fun Thumb(item: Media) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = start) { list.size }
     var info by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
     val item = list[pager.currentPage.coerceIn(0, list.lastIndex)]
     if (editing) { AiEditor(item) { saved -> editing = false; if (saved) onDeleted() }; return }
 
@@ -706,33 +704,24 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-            TextButton(onClick = { menu = true }) {
-                Text("⋯  Seçenekler", color = VIEW_TEXT, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
-        }
-        if (menu) ModalBottomSheet(onDismissRequest = { menu = false }, containerColor = Color(0xFF1C1C22)) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
-                if (item.trashed) {
-                    SheetRow("Geri yükle", VIEW_TEXT) { menu = false; run(MediaStore.createTrashRequest(resolver, listOf(item.uri), false)) }
-                    SheetRow("Kalıcı sil", VIEW_RED) { menu = false; run(MediaStore.createDeleteRequest(resolver, listOf(item.uri))) }
-                } else {
-                    SheetRow("Paylaş", VIEW_TEXT) {
-                        menu = false
-                        val send = Intent(Intent.ACTION_SEND)
-                            .setType(if (item.video) "video/*" else "image/*")
-                            .putExtra(Intent.EXTRA_STREAM, item.uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(send, "Paylaş"))
-                    }
-                    SheetRow(if (item.favorite) "♥  Favoriden çıkar" else "♡  Favori", VIEW_TEXT) {
-                        menu = false
-                        run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
-                    }
-                    if (!item.video) SheetRow("✦  AI ile düzenle", VIEW_TEXT) { menu = false; editing = true }
-                    SheetRow("Bilgi", VIEW_TEXT) { menu = false; info = true }
-                    SheetRow("Çöpe at", VIEW_RED) { menu = false; run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (item.trashed) {
+                ViewerAction("Geri yükle", VIEW_TEXT, { RestoreIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), false)) }
+                ViewerAction("Kalıcı sil", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createDeleteRequest(resolver, listOf(item.uri))) }
+            } else {
+                ViewerAction("Paylaş", VIEW_TEXT, { ShareIcon(it) }) {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType(if (item.video) "video/*" else "image/*")
+                        .putExtra(Intent.EXTRA_STREAM, item.uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    context.startActivity(Intent.createChooser(send, "Paylaş"))
                 }
+                ViewerAction(if (item.favorite) "Favoriden çıkar" else "Favori", VIEW_TEXT, { HeartIcon(it, item.favorite) }) {
+                    run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
+                }
+                if (!item.video) ViewerAction("AI", VIEW_TEXT, { Text("✦", color = it, fontSize = 24.sp) }) { editing = true }
+                ViewerAction("Bilgi", VIEW_TEXT, { Text("ⓘ", color = it, fontSize = 24.sp) }) { info = true }
+                ViewerAction("Çöpe at", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }
             }
         }
     }
@@ -792,11 +781,17 @@ private fun Zoomable(item: Media) {
 private val VIEW_TEXT = Color(0xFFE5E5EA)
 private val VIEW_RED = Color(0xFFFF7B72)
 
-/** Seçenek sayfasındaki tek satır. */
+
+/** Fotoğraf altındaki büyük işlem kutusu: ikon ve yazı birlikte, eşit genişlikte. */
 @Composable
-private fun SheetRow(label: String, color: Color, onClick: () -> Unit) {
-    Text(
-        label, color = color, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 16.dp)
-    )
+private fun RowScope.ViewerAction(label: String, color: Color, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF1C1C22))
+            .clickable(onClick = onClick).padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { icon(color) }
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
 }
