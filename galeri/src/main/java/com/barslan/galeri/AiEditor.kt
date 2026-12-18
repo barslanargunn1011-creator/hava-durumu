@@ -324,7 +324,7 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                                 }
                                 push(out); mask = null; busy = false
                             }
-                        }, Modifier.weight(1f)) { Text("Sil") }
+                        }, modifier = Modifier.weight(1f)) { Text("Sil") }
                     }
                 }
                 Tool.FIX -> {
@@ -332,7 +332,7 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                         val img = image ?: return@Button
                         busy = true
                         scope.launch { val out = withContext(Dispatchers.Default) { autoFix(img) }; push(out); busy = false }
-                    }, Modifier.fillMaxWidth()) { Text("✨ Otomatik düzelt") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("✨ Otomatik düzelt") }
                     SliderRow("Parlaklık", bright, -80f..80f) { bright = it }
                     SliderRow("Kontrast", contrast, 0.6f..1.6f) { contrast = it }
                     SliderRow("Doygunluk", sat, 0f..2f) { sat = it }
