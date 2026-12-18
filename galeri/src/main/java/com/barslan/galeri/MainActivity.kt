@@ -606,7 +606,9 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     val context = LocalContext.current
     val pager = rememberPagerState(initialPage = start) { list.size }
     var info by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
     val item = list[pager.currentPage.coerceIn(0, list.lastIndex)]
+    if (editing) { AiEditor(item) { saved -> editing = false; if (saved) onDeleted() }; return }
 
     // Onayları Android kendisi sorar
     val confirm = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
@@ -653,6 +655,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                 TextButton(onClick = {
                     run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
                 }) { Text(if (item.favorite) "♥ Favori" else "♡ Favori") }
+                if (!item.video) TextButton(onClick = { editing = true }) { Text("✦ AI", color = Color(0xFFB57CFF), fontWeight = FontWeight.Bold) }
                 TextButton(onClick = { info = true }) { Text("Bilgi") }
                 TextButton(onClick = { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }) {
                     Text("Çöpe at", color = Color(0xFFFF6B6B))
