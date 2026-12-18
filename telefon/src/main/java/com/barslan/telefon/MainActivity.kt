@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.barslan.telefon
 
 import android.Manifest
@@ -276,7 +278,25 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
-                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Sağa kaydır: ara · sola kaydır: mesaj (satır yerine geri döner)
+                val swipe = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
+                    when (v) {
+                        SwipeToDismissBoxValue.StartToEnd -> call(context, e.number)
+                        SwipeToDismissBoxValue.EndToStart -> runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
+                        else -> {}
+                    }
+                    false
+                }, positionalThreshold = { it * 0.35f })
+                SwipeToDismissBox(swipe, backgroundContent = {
+                    val toCall = swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+                    val toSms = swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart
+                    Row(Modifier.fillMaxSize().background(if (toCall) GREEN else if (toSms) IOS_BLUE else Color.Transparent).padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (toCall) Arrangement.Start else Arrangement.End) {
+                        if (toCall) { PhoneGlyph(Color.White, 26.dp, filled = true); Text("  Ara", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+                        if (toSms) { Text("Mesaj  ", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold); OptGlyph(Glyph.CHAT, Color.White) }
+                    }
+                }) {
+                Row(Modifier.fillMaxWidth().background(BG).heightIn(min = 72.dp).clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(e.name.ifBlank { e.number }, 48, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         if (e.name.isBlank() && splitNumber(e.number) != null)
@@ -291,6 +311,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     Box(Modifier.padding(start = 6.dp).size(44.dp).clip(CircleShape).clickable { call(context, e.number) }, contentAlignment = Alignment.Center) {
                         PhoneGlyph(if (spam) MUTED else INK, 24.dp)
                     }
+                }
                 }
                 if (expanded == e.id) {
                     val saved = e.name.isNotBlank()
