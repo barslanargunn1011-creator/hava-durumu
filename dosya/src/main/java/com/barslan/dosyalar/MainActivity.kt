@@ -161,6 +161,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var query by remember { mutableStateOf("") }
     var items by remember { mutableStateOf<List<Item>>(emptyList()) }
     var tvFiles by remember { mutableStateOf<List<File>?>(null) }
+    // Yeniden açılışta (resumes) yeniden kontrol edilir; ZArchiver silinmişse menü ve açılış otomatik değişir.
+    val zInstalled = remember(resumes) { zarchiverPackage(context) != null }
     var loading by remember { mutableStateOf(true) }
     var reload by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
@@ -524,7 +526,10 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                             if (entry.dir) {
                                 searching = false; query = ""; kind = null; tab = 1; go(entry.file)
                             } else if (onPick != null) onPick(listOf(entry.file))
-                            else if (isArchive(entry.file)) archive = entry.file else openFile(context, entry.file)
+                            else if (isArchive(entry.file)) {
+                                // ZArchiver kuruluysa arşivi orada açar; silinmişse uygulama içi arşiv ekranı kullanılır.
+                                if (!openWithZArchiver(context, entry.file)) archive = entry.file
+                            } else openFile(context, entry.file)
                         },
                         onShare = { shareFile(context, entry.file) },
                         onTv = if (isApk(entry.file)) ({ tvFiles = listOf(entry.file) }) else null,
@@ -545,7 +550,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         onPermanent = { deleting = entry.file },
                         onRestore = if (tab == 2) ({ restoreOne(listOf(entry.file)) }) else null,
                         snippet = if (searching) snippets[entry.file.path] else null,
-                        onApple = { lanDir = if (entry.dir) entry.file else entry.file.parentFile; lan = true }
+                        onApple = { lanDir = if (entry.dir) entry.file else entry.file.parentFile; lan = true },
+                        onZArchiver = if (!entry.dir && isArchive(entry.file) && zInstalled) ({ openWithZArchiver(context, entry.file) }) else null
                     )
                 }
             }
@@ -761,7 +767,8 @@ private fun FileRow(
     onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
-    onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null, onTv: (() -> Unit)? = null
+    onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null, onTv: (() -> Unit)? = null,
+    onZArchiver: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -828,6 +835,7 @@ private fun FileRow(
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), color = Color(0x1FFFFFFF))
                 onTv?.let { t -> MenuLine("TV'ye gönder ve kur", { TvIcon(it, 20.dp) }) { act(t) } }
+                onZArchiver?.let { z -> MenuLine("ZArchiver ile aç", { ArchiveIcon(it, 20.dp) }) { act(z) } }
                 onApple?.let { a -> MenuLine("iPhone · iPad · Mac'e gönder", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
                 MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
                 MenuLine("Seç", { CheckCircleIcon(it, 20.dp) }) { act(onToggle) }

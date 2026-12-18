@@ -93,6 +93,25 @@ fun openFile(context: Context, f: File) {
     }.onFailure { Toast.makeText(context, "Bu dosyayı açacak uygulama yok.", Toast.LENGTH_SHORT).show() }
 }
 
+/** ZArchiver'ın kurulu paket adı (ücretsiz ya da Pro); yoksa null. */
+fun zarchiverPackage(context: Context): String? =
+    listOf("ru.zdevs.zarchiver", "ru.zdevs.zarchiver.pro").firstOrNull { pkg ->
+        runCatching { context.packageManager.getPackageInfo(pkg, 0); true }.getOrDefault(false)
+    }
+
+/** Arşivi ZArchiver'da açar. Açılamazsa false döner; çağıran uygulama içi arşiv ekranına geçer. */
+fun openWithZArchiver(context: Context, f: File): Boolean {
+    val pkg = zarchiverPackage(context) ?: return false
+    return runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW).setDataAndType(uriFor(context, f), mime(f))
+                .setPackage(pkg)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        true
+    }.getOrDefault(false)
+}
+
 fun shareFile(context: Context, f: File) {
     runCatching {
         val send = Intent(Intent.ACTION_SEND).setType(mime(f))

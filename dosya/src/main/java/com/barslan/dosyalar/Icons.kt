@@ -190,3 +190,9 @@ fun TvIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
     drawRoundRect(color, Offset(w * 0.08f, h * 0.18f), Size(w * 0.84f, h * 0.56f), CornerRadius(w * 0.08f), style = Stroke(w * 0.09f))
     drawLine(color, Offset(w * 0.32f, h * 0.88f), Offset(w * 0.68f, h * 0.88f), w * 0.09f, StrokeCap.Round)
 }
+
+@Composable
+fun ArchiveIcon(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
+    seg(color, 0.22f, 0.2f, 0.78f, 0.2f); seg(color, 0.78f, 0.2f, 0.78f, 0.82f); seg(color, 0.78f, 0.82f, 0.22f, 0.82f); seg(color, 0.22f, 0.82f, 0.22f, 0.2f)
+    seg(color, 0.5f, 0.2f, 0.5f, 0.34f); seg(color, 0.5f, 0.44f, 0.5f, 0.56f); seg(color, 0.5f, 0.66f, 0.5f, 0.74f)
+}
