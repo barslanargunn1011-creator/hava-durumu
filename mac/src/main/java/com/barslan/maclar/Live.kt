@@ -154,7 +154,8 @@ suspend fun gamesOn(date: LocalDate, force: Boolean = false): List<Game> = corou
 // =====================================================================
 
 data class LinePlayer(val id: String, val name: String, val jersey: String, val pos: String, val starter: Boolean,
-                      val place: Int, val subIn: Boolean, val subOut: Boolean, val goals: Int, val yellow: Boolean, val red: Boolean)
+                      val place: Int, val subIn: Boolean, val subOut: Boolean, val goals: Int, val yellow: Boolean, val red: Boolean,
+                      val assists: Int = 0, val stats: List<Pair<String, String>> = emptyList())
 data class Lineup(val teamId: String, val formation: String, val players: List<LinePlayer>)
 data class Moment(val minute: String, val kind: String, val text: String, val home: Boolean)
 data class GameCenter(
@@ -220,11 +221,15 @@ suspend fun gameCenter(slug: String, id: String): GameCenter {
             val t = r.optJSONObject(i) ?: continue
             val list = t.optJSONArray("roster") ?: continue
             val players = (0 until list.length()).mapNotNull { list.optJSONObject(it) }.map { p ->
-                val stats = p.optJSONArray("stats")?.let { s -> (0 until s.length()).mapNotNull { s.optJSONObject(it) }.associate { it.optString("name") to it.optString("displayValue") } }.orEmpty()
+                val raw = p.optJSONArray("stats")?.let { s -> (0 until s.length()).mapNotNull { s.optJSONObject(it) } }.orEmpty()
+                val stats = raw.associate { it.optString("name") to it.optString("displayValue") }
+                val shown = raw.mapNotNull { st -> (PSTAT_TR[st.optString("name")] ?: st.optString("displayName").takeIf { it.isNotBlank() })?.let { it to st.optString("displayValue") } }
+                    .filter { it.second.isNotBlank() }.distinctBy { it.first }
                 LinePlayer(p.optJSONObject("athlete")?.optString("id").orEmpty(), p.optJSONObject("athlete")?.optString("displayName").orEmpty(),
                     p.optString("jersey"), p.optJSONObject("position")?.optString("abbreviation").orEmpty(), p.optBoolean("starter"),
                     p.optString("formationPlace").toIntOrNull() ?: 0, p.optBoolean("subbedIn"), p.optBoolean("subbedOut"),
-                    stats["totalGoals"]?.toIntOrNull() ?: 0, (stats["yellowCards"]?.toIntOrNull() ?: 0) > 0, (stats["redCards"]?.toIntOrNull() ?: 0) > 0)
+                    stats["totalGoals"]?.toIntOrNull() ?: 0, (stats["yellowCards"]?.toIntOrNull() ?: 0) > 0, (stats["redCards"]?.toIntOrNull() ?: 0) > 0,
+                    stats["goalAssists"]?.toIntOrNull() ?: 0, shown)
             }
             val l = Lineup(t.optJSONObject("team")?.optString("id").orEmpty(), t.optString("formation"), players)
             if (t.optString("homeAway") == "home" || l.teamId == homeId) home = l else away = l
@@ -288,16 +293,25 @@ private val POS_TR = mapOf("G" to "Kaleci", "GK" to "Kaleci", "D" to "Defans", "
     "Goalkeeper" to "Kaleci", "Defender" to "Defans", "Midfielder" to "Orta saha", "Forward" to "Forvet")
 fun posTr(p: String) = POS_TR[p] ?: p
 
-private val PSTAT_TR = mapOf("appearances" to "Maç", "totalGoals" to "Gol", "goalAssists" to "Asist", "subIns" to "Yedekten giriş",
-    "yellowCards" to "Sarı kart", "redCards" to "Kırmızı kart", "totalShots" to "Şut", "shotsOnTarget" to "İsabetli şut",
-    "saves" to "Kurtarış", "goalsConceded" to "Yenilen gol", "shotsFaced" to "Karşılanan şut", "foulsCommitted" to "Faul", "foulsSuffered" to "Maruz kalınan faul")
+private val PSTAT_TR = mapOf("appearances" to "Maç", "starts" to "İlk 11", "totalGoals" to "Gol", "goalAssists" to "Asist", "subIns" to "Yedekten giriş",
+    "yellowCards" to "Sarı kart", "redCards" to "Kırmızı kart", "totalShots" to "Şut", "shotsOnTarget" to "İsabetli şut", "offsides" to "Ofsayt",
+    "saves" to "Kurtarış", "goalsConceded" to "Yenilen gol", "shotsFaced" to "Karşılanan şut", "foulsCommitted" to "Faul", "foulsSuffered" to "Maruz kalınan faul",
+    "ownGoals" to "Kendi kalesine", "penaltyKickGoals" to "Penaltı golü", "minutes" to "Dakika", "cleanSheet" to "Gol yemeden", "penaltyKicksSaved" to "Kurtarılan penaltı",
+    "accuratePasses" to "İsabetli pas", "totalPasses" to "Pas", "totalTackles" to "Top kapma", "interceptions" to "Araya girme", "totalClearance" to "Uzaklaştırma",
+    "totalCrosses" to "Orta", "accurateCrosses" to "İsabetli orta", "headedGoals" to "Kafa golü", "hitWoodwork" to "Direkten dönen")
+
+/** Kariyer tablosundaki kısaltmaların Türkçesi. */
+private val LABEL_TR = mapOf("APP" to "Maç", "GP" to "Maç", "STRT" to "İlk 11", "SUB" to "Yedek", "MIN" to "Dk", "G" to "Gol", "A" to "Asist",
+    "SH" to "Şut", "ST" to "İsb.Şut", "FC" to "Faul", "FA" to "M.Faul", "YC" to "Sarı", "RC" to "Kırmızı", "OF" to "Ofsayt", "SV" to "Kurt.",
+    "GA" to "Yenilen", "CS" to "Gol yemeden", "OG" to "K.K.", "PKG" to "Pen.Gol")
 
 private fun parsePlayer(a: JSONObject): Player {
     val id = a.optString("id")
     val stats = mutableListOf<Pair<String, String>>()
     a.optJSONObject("statistics")?.optJSONObject("splits")?.optJSONArray("categories")?.let { cats ->
         for (i in 0 until cats.length()) cats.optJSONObject(i)?.optJSONArray("stats")?.let { s ->
-            for (k in 0 until s.length()) s.optJSONObject(k)?.let { st -> PSTAT_TR[st.optString("name")]?.let { stats.add(it to st.optString("displayValue")) } }
+            for (k in 0 until s.length()) s.optJSONObject(k)?.let { st ->
+                (PSTAT_TR[st.optString("name")] ?: st.optString("displayName").takeIf { it.isNotBlank() })?.let { stats.add(it to st.optString("displayValue")) } }
         }
     }
     val pos = a.optJSONObject("position")
@@ -324,7 +338,9 @@ suspend fun squad(slug: String, teamId: String, season: Int?): List<Player> {
     return out.sortedWith(compareBy({ order.indexOf(it.pos).let { i -> if (i < 0) 9 else i } }, { it.jersey.toIntOrNull() ?: 99 }))
 }
 
-data class PlayerInfo(val p: Player, val full: String, val born: String, val team: String, val teamLogo: String, val seasons: List<List<String>>, val labels: List<String>)
+data class CareerTable(val title: String, val labels: List<String>, val rows: List<List<String>>)
+data class PlayerInfo(val p: Player, val full: String, val born: String, val team: String, val teamLogo: String, val careers: List<CareerTable>,
+                      val value: String = "")
 
 /** Futbolcu sayfası: kişisel bilgiler ve (varsa) sezon sezon istatistikler. */
 suspend fun playerInfo(id: String): PlayerInfo = coroutineScope {
@@ -335,9 +351,12 @@ suspend fun playerInfo(id: String): PlayerInfo = coroutineScope {
     val born = a.optString("dateOfBirth").take(10).let { d -> runCatching { LocalDate.parse(d).format(DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale("tr"))) }.getOrDefault("") }
     val birthPlace = a.optJSONObject("birthPlace")?.let { listOf(it.optString("city"), it.optString("country")).filter { s -> s.isNotBlank() }.joinToString(", ") }.orEmpty()
     val team = a.optJSONObject("team")
-    var labels = emptyList<String>(); val rows = mutableListOf<List<String>>()
-    stats.await()?.optJSONArray("categories")?.optJSONObject(0)?.let { cat ->
-        labels = cat.optJSONArray("labels")?.let { l -> (0 until l.length()).map { l.optString(it) } }.orEmpty()
+    val careers = mutableListOf<CareerTable>()
+    val cats = stats.await()?.optJSONArray("categories") ?: JSONArray()
+    for (c in 0 until cats.length()) {
+        val cat = cats.optJSONObject(c) ?: continue
+        val labels = cat.optJSONArray("labels")?.let { l -> (0 until l.length()).map { LABEL_TR[l.optString(it)] ?: l.optString(it) } }.orEmpty()
+        val rows = mutableListOf<List<String>>()
         cat.optJSONArray("statistics")?.let { s ->
             for (i in 0 until s.length()) {
                 val r = s.optJSONObject(i) ?: continue
@@ -347,9 +366,13 @@ suspend fun playerInfo(id: String): PlayerInfo = coroutineScope {
                 rows.add(listOf(season, tm) + vals)
             }
         }
+        cat.optJSONArray("totals")?.let { t -> rows.add(0, listOf("Toplam", "") + (0 until t.length()).map { t.optString(it) }) }
+        val title = cat.optString("displayName").let { when { it.contains("league", true) -> "Lig maçları"; it.contains("cup", true) -> "Kupa maçları"
+            it.contains("international", true) -> "Milli takım"; it.contains("all", true) || it.isBlank() -> "Tüm maçlar"; else -> it } }
+        if (rows.isNotEmpty()) careers.add(CareerTable(title, labels, rows.sortedByDescending { if (it[0] == "Toplam") "9999" else it[0] }))
     }
     PlayerInfo(p, a.optString("fullName").ifBlank { p.name }, listOf(born, birthPlace).filter { it.isNotBlank() }.joinToString(" · "),
-        team?.optString("displayName").orEmpty(), teamLogo(team), rows.reversed(), labels)
+        team?.optString("displayName").orEmpty(), teamLogo(team), careers)
 }
 
 // =====================================================================
@@ -361,4 +384,49 @@ suspend fun getText(url: String): String = withContext(Dispatchers.IO) {
     c.connectTimeout = 10000; c.readTimeout = 12000; c.instanceFollowRedirects = true
     c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Maclar/1.0")
     try { c.inputStream.bufferedReader().use { it.readText() } } finally { c.disconnect() }
+}
+
+// =====================================================================
+// Krallıklar: gol, asist, kart liderleri
+// =====================================================================
+
+data class Leader(val id: String, val name: String, val team: String, val teamLogo: String, val photo: String, val value: Int, val sub: String)
+
+private val LEADER_TR = mapOf("goals" to "Gol", "assists" to "Asist", "yellow" to "Sarı kart", "red" to "Kırmızı kart", "shots" to "Şut", "saves" to "Kurtarış",
+    "appear" to "Maç")
+
+/** Ligin istatistik liderleri. Önce ESPN'in hazır listesi, yoksa bütün takım kadrolarından hesaplanır. */
+suspend fun leaders(slug: String, season: Int?): Map<String, List<Leader>> = coroutineScope {
+    val q = season?.let { "?season=$it" } ?: ""
+    val ready = runCatching {
+        val j = get("$API/$slug/statistics$q")
+        val out = LinkedHashMap<String, List<Leader>>()
+        val stats = j.optJSONArray("stats") ?: j.optJSONArray("leaders") ?: JSONArray()
+        for (i in 0 until stats.length()) {
+            val s = stats.optJSONObject(i) ?: continue
+            val key = (s.optString("name") + " " + s.optString("displayName")).lowercase()
+            val title = LEADER_TR.entries.firstOrNull { key.contains(it.key) }?.value ?: s.optString("displayName")
+            val arr = s.optJSONArray("leaders") ?: continue
+            out[title] = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { l ->
+                val a = l.optJSONObject("athlete") ?: JSONObject()
+                val t = a.optJSONObject("team") ?: l.optJSONObject("team")
+                Leader(a.optString("id"), a.optString("displayName"), t?.optString("displayName").orEmpty(), teamLogo(t),
+                    a.optJSONObject("headshot")?.optString("href")?.takeIf { it.isNotBlank() } ?: headshot(a.optString("id")),
+                    l.optDouble("value", l.optString("displayValue").toDoubleOrNull() ?: 0.0).toInt(), l.optString("shortDisplayValue"))
+            }.filter { it.name.isNotBlank() }
+        }
+        out.filterValues { it.isNotEmpty() }
+    }.getOrNull()
+    if (!ready.isNullOrEmpty()) return@coroutineScope ready
+
+    // Yedek yol: ligdeki her takımın kadrosu paralel indirilip toplanır
+    val teamList = runCatching { teams(slug) }.getOrDefault(emptyList())
+    val all = teamList.map { t -> async { runCatching { squad(slug, t.id, season).map { it to t } }.getOrDefault(emptyList()) } }.awaitAll().flatten()
+    fun top(label: String) = all.mapNotNull { (p, t) ->
+        p.stats.firstOrNull { it.first == label }?.second?.toDoubleOrNull()?.toInt()?.takeIf { it > 0 }?.let { v ->
+            Leader(p.id, p.name, t.name, t.logo, p.photo, v, p.stats.firstOrNull { it.first == "Maç" }?.second?.let { "$it maç" }.orEmpty())
+        }
+    }.sortedByDescending { it.value }.take(30)
+    linkedMapOf("Gol" to top("Gol"), "Asist" to top("Asist"), "Sarı kart" to top("Sarı kart"), "Kırmızı kart" to top("Kırmızı kart"),
+        "Maç" to top("Maç")).filterValues { it.isNotEmpty() }
 }
