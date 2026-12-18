@@ -89,7 +89,7 @@ open class MainActivity : ComponentActivity() {
         val view = intent?.action == Intent.ACTION_VIEW || intent?.action == "com.android.camera.action.REVIEW"
         val incoming = if (view) intent.data else null
         val type = intent?.type
-        ViewPrefs.load(this); AiIndex.load(this)
+        ViewPrefs.load(this); AiIndex.load(this); Vault.load(this)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
@@ -131,6 +131,28 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     var album by remember { mutableStateOf<String?>(if (videoMode) "video" else null) }
     var open by remember { mutableStateOf<Int?>(null) }
     var reload by remember { mutableIntStateOf(0) }
+    // Gizli albüm için cihaz kilidi. Cihazda kilit yoksa koruma da yoktur, doğrudan açılır.
+    val keyguard = context.getSystemService(android.app.KeyguardManager::class.java)
+    val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == android.app.Activity.RESULT_OK) { Vault.unlocked = true; album = "vault" }
+    }
+    // Gizli albüm kilitlenince (uygulama arka plana gidince) o albümü ve açık görüntüleyiciyi kapat
+    LaunchedEffect(Vault.unlocked) { if (!Vault.unlocked && album == "vault") { album = null; open = null } }
+    DisposableEffect(keyguard) {
+        Vault.request = {
+            val intent = keyguard?.takeIf { it.isDeviceSecure }?.createConfirmDeviceCredentialIntent("Gizli", "Gizli öğeleri görmek için kilidi aç")
+            if (intent == null) Vault.unlocked = true else unlockLauncher.launch(intent)
+        }
+        onDispose { Vault.request = null }
+    }
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) Vault.unlocked = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     var loaded by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(setOf<Uri>()) }
     var searching by remember { mutableStateOf(false) }
@@ -186,7 +208,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
         return
     }
 
-    val live = media.filter { !it.trashed }
+    val live = media.filter { !it.trashed && !Vault.hides(it) }
     val shown = album?.let { listFor(it, media) } ?: live
     if (open != null && shown.isEmpty()) open = null
     val index = open
@@ -306,7 +328,11 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
         if (selecting) {
             val trash = key == "trash"
             Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 12.dp).fillMaxWidth().glass(strong = true).padding(vertical = 10.dp)) {
-                if (trash) {
+                if (key == "vault") {
+                    ActionItem("Gizlilikten çıkar", Modifier.weight(1f), { PictureIcon(it) }) {
+                        Vault.show(context, chosen.map { it.uri }); selected = emptySet()
+                    }
+                } else if (trash) {
                     ActionItem("Geri yükle", Modifier.weight(1f), { RestoreIcon(it) }) {
                         run(MediaStore.createTrashRequest(resolver, chosen.map { it.uri }, false))
                     }
@@ -326,6 +352,9 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                         run(MediaStore.createFavoriteRequest(resolver, chosen.map { it.uri }, !allFav))
                     }
                     ActionItem("Albüme ekle", Modifier.weight(1f), { AlbumAddIcon(it) }) { adding = true }
+                    ActionItem("Gizle", Modifier.weight(1f), { PictureIcon(it) }) {
+                        Vault.hide(context, chosen.map { it.uri }); selected = emptySet()
+                    }
                     ActionItem("Sil", Modifier.weight(1f), { TrashIcon(it) }) {
                         run(MediaStore.createTrashRequest(resolver, chosen.map { it.uri }, true))
                     }
@@ -419,13 +448,14 @@ private val ACCENT = Color(0xFF9FB4FF)
 
 /** Albüm anahtarları: all, fav, camera, video, shots, trash ya da b:<klasör id>. */
 private fun listFor(key: String, media: List<Media>): List<Media> {
-    val live = media.filter { !it.trashed }
+    val live = media.filter { !it.trashed && !Vault.hides(it) }
     return when (key) {
         "all" -> live
         "fav" -> live.filter { it.favorite }
         "camera" -> live.filter { it.folder.equals("DCIM/Camera", ignoreCase = true) }
         "video" -> live.filter { it.video }
         "shots" -> live.filter { isScreenshot(it) }
+        "vault" -> media.filter { !it.trashed && Vault.hides(it) }
         "trash" -> media.filter { it.trashed }
         else -> {
             val id = key.removePrefix("b:").toLongOrNull()
@@ -444,6 +474,7 @@ private fun albumTitle(key: String, media: List<Media>) = when (key) {
     "video" -> "Videolar"
     "shots" -> "Ekran görüntüleri"
     "trash" -> "Çöp kutusu"
+    "vault" -> "Gizli"
     else -> media.firstOrNull { "b:${it.albumId}" == key }?.album ?: ""
 }
 
@@ -586,8 +617,8 @@ private data class AlbumCard(val key: String, val title: String, val items: List
 
 @Composable
 private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (String) -> Unit) {
-    val sections = remember(media) {
-        val live = media.filter { !it.trashed }
+    val sections = remember(media, Vault.ids.size) {
+        val live = media.filter { !it.trashed && !Vault.hides(it) }
         val main = listOf("all", "fav", "camera", "video", "shots").mapNotNull { key ->
             val items = listFor(key, media)
             if (items.isEmpty() && key !in setOf("all", "fav")) null
@@ -635,6 +666,24 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                         lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text("${card.items.size}", color = MUTED, fontSize = 14.sp)
+                }
+            }
+        }
+        // Gizli albüm: açmak için cihaz kilidi istenir
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            val hiddenCount = Vault.ids.size
+            Row(
+                Modifier.fillMaxWidth().padding(top = 24.dp).clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF1C1C22)).clickable { if (Vault.unlocked) onOpen("vault") else Vault.request?.invoke() }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF26262C)), contentAlignment = Alignment.Center) {
+                    Text(if (Vault.unlocked) "🔓" else "🔒", fontSize = 24.sp)
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Gizli", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(if (Vault.unlocked) "$hiddenCount öğe" else "Açmak için kilidi kullan", fontSize = 12.sp, color = Color(0xFFAAAAAA))
                 }
             }
         }

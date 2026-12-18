@@ -90,6 +90,16 @@ private fun sky(w: Weather?) = Brush.verticalGradient(
 
 private fun deg(v: Double) = "${v.roundToInt()}°"
 
+// ABD AQI ölçeği (Open-Meteo us_aqi) için Türkçe sınıflandırma
+private fun aqiLabel(v: Int) = when {
+    v <= 50 -> "İyi"
+    v <= 100 -> "Orta"
+    v <= 150 -> "Hassas gruplara zararlı"
+    v <= 200 -> "Sağlıksız"
+    v <= 300 -> "Çok sağlıksız"
+    else -> "Tehlikeli"
+}
+
 @Composable
 fun App() {
     val context = LocalContext.current
@@ -280,6 +290,20 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
             }
         }
         item {
+            Card("YAĞIŞ OLASILIĞI (24 SAAT)") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
+                    items(w.hours) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("%${it.rain}", fontSize = 10.sp)
+                            Box(Modifier.width(14.dp).height(4.dp + (80.dp * it.rain / 100f))
+                                .clip(RoundedCornerShape(4.dp)).background(Color(0xFF6EC6FF)))
+                            Text(it.time, fontSize = 10.sp)
+                        }
+                    }
+                }
+            }
+        }
+        item {
             val low = w.days.minOf { it.min }
             val high = w.days.maxOf { it.max }
             Card("10 GÜNLÜK TAHMİN") {
@@ -293,6 +317,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
                 Pair2("HİSSEDİLEN", deg(w.feels), "NEM", "%${w.humidity}")
                 Pair2("RÜZGAR", "${w.wind.roundToInt()} km/sa", "UV İNDEKSİ", "${w.uv.roundToInt()}")
                 Pair2("BASINÇ", "${w.pressure.roundToInt()} hPa", "YAĞIŞ OLASILIĞI", "%${w.days[0].rain}")
+                Pair2("HAVA KALİTESİ", w.aqi?.let { "$it · ${aqiLabel(it)}" } ?: "Veri yok", "ŞU AN YAĞIŞ", "%${w.hours.firstOrNull()?.rain ?: 0}")
             }
         }
         item { Text("Veri: Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp) }
