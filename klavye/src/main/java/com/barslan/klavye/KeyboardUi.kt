@@ -65,60 +65,27 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Renk paleti: koyu/açık, Android 12+ (gerçek bulanıklık) için daha saydam. */
-data class Pal(
-    val card: Color, val key: Color, val keySpecial: Color, val keyPressed: Color, val ink: Color, val muted: Color,
-    val accent: Color, val onAccent: Color, val popup: Color, val dark: Boolean
-)
-
-/** Gboard tarzı renkler: Android 12+ duvar kâğıdından gelen Material You tonları, eski sürümlerde klasik gri. */
-fun palette(context: android.content.Context, dark: Boolean): Pal {
-    if (Build.VERSION.SDK_INT >= 31) {
-        fun c(id: Int) = Color(context.getColor(id))
-        val r = android.R.color::class.java
-        fun sys(name: String) = c(r.getField(name).getInt(null))
-        return runCatching {
-            if (dark) Pal(
-                card = sys("system_neutral1_900"), key = sys("system_neutral1_800"), keySpecial = sys("system_neutral2_700"),
-                keyPressed = sys("system_neutral1_600"), ink = sys("system_neutral1_50"), muted = sys("system_neutral2_300"),
-                accent = sys("system_accent1_200"), onAccent = sys("system_accent1_800"), popup = sys("system_neutral1_700"), dark = true
-            ) else Pal(
-                card = sys("system_neutral2_100"), key = sys("system_neutral1_10"), keySpecial = sys("system_neutral2_200"),
-                keyPressed = sys("system_neutral2_300"), ink = sys("system_neutral1_900"), muted = sys("system_neutral2_600"),
-                accent = sys("system_accent1_600"), onAccent = Color.White, popup = sys("system_neutral1_10"), dark = false
-            )
-        }.getOrElse { classic(dark) }
-    }
-    return classic(dark)
-}
-
-private fun classic(dark: Boolean) = if (dark) Pal(
-    card = Color(0xFF202124), key = Color(0xFF53565D), keySpecial = Color(0xFF3A3C42), keyPressed = Color(0xFF6E727A),
-    ink = Color.White, muted = Color(0xFFB8BCC4), accent = Color(0xFF8AB4F8), onAccent = Color(0xFF0F1B33), popup = Color(0xFF5A5D65), dark = true
-) else Pal(
-    card = Color(0xFFD3D7DE), key = Color.White, keySpecial = Color(0xFFADB3BD), keyPressed = Color(0xFFDDE1E8),
-    ink = Color(0xFF1F1F1F), muted = Color(0xFF5F6368), accent = Color(0xFF1A73E8), onAccent = Color.White, popup = Color.White, dark = false
-)
-
 @Composable
 fun KeyboardUi(s: KeyboardService) {
     val st = s.ui
-    val p = palette(LocalView.current.context, st.dark)
+    val p = palette(LocalView.current.context, st.settings.theme, st.dark, st.settings.keyBorders)
     val rowH = (52f * st.settings.height).dp
     val mode = if ((st.panel == Panel.TRANSLATE || st.panel == Panel.AI) && st.mode == Mode.NUMPAD) Mode.LETTERS else st.mode
     val rows = layoutFor(mode, st.settings.numberRow && mode == Mode.LETTERS)
     val keysH = rowH * rows.size
-    Box(Modifier.fillMaxWidth().background(p.card).navigationBarsPadding()) {
-        Column(Modifier.fillMaxWidth().padding(start = 3.dp, end = 3.dp, top = 2.dp, bottom = 4.dp)) {
+    Box(Modifier.fillMaxWidth().background(p.bg)) {
+        if (p.image) PhotoBackground(Modifier.matchParentSize())
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 3.dp, end = 3.dp, top = 2.dp, bottom = 4.dp)) {
             TopStrip(s, p)
             when (st.panel) {
                 Panel.MENU -> MenuPanel(s, p, keysH)
+                Panel.THEME -> ThemePanel(s, p, keysH)
                 Panel.EMOJI -> EmojiPanel(s, p, keysH)
                 Panel.CLIPBOARD -> ClipPanel(s, p, keysH)
                 Panel.EDITOR -> EditorPanel(s, p, keysH)
                 Panel.VOICE -> VoicePanel(s, p, keysH)
-                Panel.TRANSLATE, Panel.AI -> { BufferPanel(s, p); Keys(s, p, rows, rowH) }
-                null -> Keys(s, p, rows, rowH)
+                Panel.TRANSLATE, Panel.AI -> { BufferPanel(s, p); KeysArea(s, p, rows, rowH) }
+                null -> KeysArea(s, p, rows, rowH)
             }
         }
     }
@@ -168,13 +135,12 @@ private fun TopStrip(s: KeyboardService, p: Pal) {
             }
             else -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconBtn({ st.panel = Panel.MENU }) { GridIcon(p.muted, 22.dp) }
-                val clip = st.freshClip
-                if (clip != null) {
-                    Pill("📋 " + clip.replace('\n', ' ').take(18) + if (clip.length > 18) "…" else "", p, Modifier.padding(start = 4.dp), active = true) {
-                        s.commitText(clip); st.freshClip = null
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                    st.freshClip?.let { clip ->
+                        Pill("📋 " + clip.replace('\n', ' ').take(18) + if (clip.length > 18) "…" else "", p, Modifier.padding(horizontal = 4.dp), active = true) {
+                            s.commitText(clip); st.freshClip = null
+                        }
                     }
-                    Spacer(Modifier.weight(1f))
-                } else Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
                     STRIP_TOOLS.forEach { id -> IconBtn({ openTool(s, id) }) { ToolIcon(id, p.muted) } }
                 }
                 IconBtn({ openTool(s, "voice") }) { MicIcon(p.muted, 22.dp) }
@@ -200,6 +166,12 @@ private fun PanelHeader(s: KeyboardService, p: Pal) {
             Panel.EMOJI -> Text("Emoji", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Panel.VOICE -> Text("Sesle yazma", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Panel.MENU -> Text("Araçlar", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Panel.THEME -> {
+                Text("Tema", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Pill(if (st.settings.keyBorders) "Tuş kenarlıkları: açık" else "Tuş kenarlıkları: kapalı", p, active = st.settings.keyBorders) {
+                    s.setBorders(!st.settings.keyBorders)
+                }
+            }
             null -> {}
         }
     }
@@ -456,7 +428,7 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
                 else -> p.key
             }
             drawRoundRect(bg, b.rect.topLeft, b.rect.size, CornerRadius(r))
-            val isIcon = k.code == Code.SHIFT || k.code == Code.DELETE || (k.code == Code.ENTER && st.enterLabel == "↵")
+            val isIcon = k.code == Code.SHIFT || k.code == Code.DELETE || k.code == Code.EMOJI || (k.code == Code.ENTER && st.enterLabel == "↵")
             if (isIcon) {
                 val color = when {
                     k.code == Code.ENTER || (k.code == Code.SHIFT && st.shift == 2) -> p.onAccent
@@ -468,7 +440,7 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
                 val text = when (k.code) {
                     Code.CHAR -> shown(k.label)
                     Code.ENTER -> st.enterLabel
-                    Code.SPACE -> if (k.label.isNotBlank()) k.label else ""
+                    Code.SPACE -> ""
                     else -> k.label
                 }
                 if (text.isNotEmpty()) {
@@ -537,6 +509,12 @@ private fun DrawScope.drawKeyIcon(code: Code, shift: Int, c: Offset, color: Colo
     val s = 20.dp.toPx()
     val w = 2.dp.toPx()
     when (code) {
+        Code.EMOJI -> {
+            drawCircle(color, s * 0.46f, c, style = Stroke(w))
+            drawCircle(color, s * 0.06f, Offset(c.x - s * 0.17f, c.y - s * 0.1f))
+            drawCircle(color, s * 0.06f, Offset(c.x + s * 0.17f, c.y - s * 0.1f))
+            drawArc(color, 25f, 130f, false, Offset(c.x - s * 0.24f, c.y - s * 0.12f), Size(s * 0.48f, s * 0.4f), style = Stroke(w, cap = StrokeCap.Round))
+        }
         Code.DELETE -> {
             val body = Path().apply {
                 moveTo(c.x - s * 0.5f, c.y)
@@ -695,7 +673,7 @@ private fun RowScope.EdKey(s: KeyboardService, p: Pal, view: android.view.View, 
 
 // ——— Gboard tarzı araçlar ———
 
-private val STRIP_TOOLS = listOf("clip", "translate", "ai", "editor", "numpad")
+private val STRIP_TOOLS = listOf("emoji", "clip", "translate", "ai", "theme", "editor", "onehand", "numpad", "settings", "switch")
 
 @Composable
 private fun IconBtn(onClick: () -> Unit, content: @Composable () -> Unit) {
@@ -715,6 +693,7 @@ private fun ToolIcon(id: String, c: Color) {
         "theme" -> ThemeIcon(c, 22.dp)
         "settings" -> GearIcon(c, 22.dp)
         "switch" -> GlobeIcon(c, 22.dp)
+        "onehand" -> OneHandIcon(c, 22.dp)
     }
 }
 
@@ -728,7 +707,8 @@ private fun openTool(s: KeyboardService, id: String) {
         "numpad" -> { st.panel = null; st.mode = Mode.NUMPAD; s.refresh() }
         "clip" -> st.panel = Panel.CLIPBOARD
         "emoji" -> st.panel = Panel.EMOJI
-        "theme" -> s.cycleTheme()
+        "theme" -> st.panel = Panel.THEME
+        "onehand" -> { st.panel = null; s.setOneHand(if (st.settings.oneHand == 0) 2 else 0) }
         "settings" -> { st.panel = null; s.openSettings() }
         "switch" -> { st.panel = null; s.switchKeyboard() }
     }
@@ -737,11 +717,10 @@ private fun openTool(s: KeyboardService, id: String) {
 /** ⊞ menüsü: tüm araçlar tek ekranda. */
 @Composable
 private fun MenuPanel(s: KeyboardService, p: Pal, height: Dp) {
-    val theme = when (s.ui.settings.theme) { 1 -> "Açık"; 2 -> "Koyu"; else -> "Sistem" }
     val tiles = listOf(
-        "ai" to "AI Sohbet", "translate" to "Çeviri", "voice" to "Sesle yaz", "editor" to "Metin düzenleme",
-        "numpad" to "Hesap makinesi", "clip" to "Pano", "emoji" to "Emoji", "theme" to "Tema: $theme",
-        "settings" to "Ayarlar", "switch" to "Klavye değiştir"
+        "theme" to "Tema", "clip" to "Pano", "translate" to "Çeviri", "ai" to "AI Sohbet",
+        "editor" to "Metin düzenleme", "onehand" to "Tek elle mod", "voice" to "Sesle yaz", "numpad" to "Hesap makinesi",
+        "emoji" to "Emoji", "settings" to "Ayarlar", "switch" to "Klavye değiştir"
     )
     Column(Modifier.fillMaxWidth().height(height).padding(horizontal = 6.dp), verticalArrangement = Arrangement.SpaceEvenly) {
         tiles.chunked(4).forEach { row ->
@@ -755,6 +734,59 @@ private fun MenuPanel(s: KeyboardService, p: Pal, height: Dp) {
                     }
                 }
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+
+/** Tek elle mod: klavye bir yana daralır, kenarda büyüt/yan değiştir düğmeleri. */
+@Composable
+private fun KeysArea(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
+    val side = s.ui.settings.oneHand
+    if (side == 0) { Keys(s, p, rows, rowH); return }
+    Row(Modifier.fillMaxWidth()) {
+        if (side == 2) OneHandBar(s, p, rowH * rows.size)
+        Box(Modifier.weight(1f)) { Keys(s, p, rows, rowH) }
+        if (side == 1) OneHandBar(s, p, rowH * rows.size)
+    }
+}
+
+@Composable
+private fun OneHandBar(s: KeyboardService, p: Pal, height: Dp) {
+    Column(Modifier.width(54.dp).height(height), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
+        IconBtn({ s.setOneHand(0) }) { Text("⤢", color = p.muted, fontSize = 22.sp) }
+        IconBtn({ s.setOneHand(if (s.ui.settings.oneHand == 1) 2 else 1) }) { Text(if (s.ui.settings.oneHand == 1) "›" else "‹", color = p.muted, fontSize = 30.sp) }
+    }
+}
+
+@Composable
+private fun PhotoBackground(modifier: Modifier) {
+    val context = LocalView.current.context
+    val stamp = themePhoto(context).lastModified()
+    val bmp = remember(stamp) { loadThemePhoto(context) }
+    if (bmp != null) Box(modifier) {
+        androidx.compose.foundation.Image(bmp, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(Color(0x5C000000)))
+    }
+}
+
+/** Gboard'daki gibi tema seçici: gruplar halinde önizlemeler. */
+@Composable
+private fun ThemePanel(s: KeyboardService, p: Pal, height: Dp) {
+    val st = s.ui
+    val context = LocalView.current.context
+    val photo = remember(themePhoto(context).lastModified()) { loadThemePhoto(context, 8) }
+    LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxWidth().height(height).padding(horizontal = 4.dp)) {
+        THEME_GROUPS.forEach { (group, list) ->
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                Text(group, Modifier.padding(start = 6.dp, top = 8.dp, bottom = 2.dp), color = p.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            items(list.size) { i ->
+                val (id, name) = list[i]
+                ThemeSwatch(palette(context, id, st.dark), name, st.settings.theme == id, p.ink, p.accent, photo) {
+                    if (id == THEME_PHOTO && photo == null) s.openSettings(photo = true) else s.setTheme(id)
+                }
             }
         }
     }

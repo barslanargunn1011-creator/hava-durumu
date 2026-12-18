@@ -33,23 +33,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.launch
 
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val askMic = intent?.getBooleanExtra("mikrofon", false) == true
+        val askPhoto = intent?.getBooleanExtra("foto", false) == true
         setContent {
             val dark = isSystemInDarkTheme()
             MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Color(0xFF5B8CFF)) else lightColorScheme(primary = Color(0xFF2F6BFF))) {
-                Setup(dark, askMic)
+                Setup(dark, askMic, askPhoto)
             }
         }
     }
 }
 
 @Composable
-private fun Setup(dark: Boolean, askMic: Boolean) {
+private fun Setup(dark: Boolean, askMic: Boolean, askPhoto: Boolean) {
     val context = LocalContext.current
     val imm = remember { context.getSystemService(InputMethodManager::class.java) }
     var tick by remember { mutableIntStateOf(0) }
@@ -66,9 +68,34 @@ private fun Setup(dark: Boolean, askMic: Boolean) {
     }
     var mic by remember(tick) { mutableStateOf(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { mic = it }
-    LaunchedEffect(Unit) { if (askMic && !mic) micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
     var s by remember { mutableStateOf(Prefs.load(context)) }
     fun update(n: Settings) { s = n; Prefs.save(context, n) }
+    var photoStamp by remember { mutableLongStateOf(themePhoto(context).lastModified()) }
+    val photo = remember(photoStamp) { loadThemePhoto(context, 8) }
+    val scope = rememberCoroutineScope()
+    // Kendi fotoğrafını tema yap: küçültüp uygulamanın içine kaydeder
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+                    var sample = 1
+                    while (bounds.outWidth / (sample * 2) >= 1440) sample *= 2
+                    val bmp = context.contentResolver.openInputStream(uri)?.use {
+                        android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+                    } ?: return@runCatching false
+                    themePhoto(context).outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) }
+                    true
+                }.getOrDefault(false)
+            }
+            if (ok) { photoStamp = themePhoto(context).lastModified(); update(s.copy(theme = THEME_PHOTO)) }
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (askMic && !mic) micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        if (askPhoto) pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
 
     val ink = if (dark) Color.White else Color(0xFF14161B)
     val muted = if (dark) Color(0xFFA9ADB8) else Color(0xFF6A7080)
@@ -103,13 +130,26 @@ private fun Setup(dark: Boolean, askMic: Boolean) {
             }
 
             Card(card, dark) {
-                Text("Görünüm", color = ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(0 to "Sistem", 1 to "Açık", 2 to "Koyu").forEach { (v, label) ->
-                        Text(label, Modifier.clip(RoundedCornerShape(18.dp)).background(if (s.theme == v) accent else card).clickable { update(s.copy(theme = v)) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp), color = if (s.theme == v) Color.White else ink)
+                Text("Tema", color = ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                THEME_GROUPS.forEach { (group, list) ->
+                    Text(group, Modifier.padding(top = 10.dp, bottom = 2.dp), color = muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    list.chunked(4).forEach { row ->
+                        Row(Modifier.fillMaxWidth()) {
+                            row.forEach { (id, name) ->
+                                ThemeSwatch(palette(context, id, dark, s.keyBorders), name, s.theme == id, ink, accent, photo, Modifier.weight(1f)) {
+                                    if (id == THEME_PHOTO) pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                    else update(s.copy(theme = id))
+                                }
+                            }
+                            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
+                if (s.theme == THEME_PHOTO) TextButton(onClick = { pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                    Text("Başka fotoğraf seç")
+                }
+                Toggle("Tuş kenarlıkları", "Kapalıyken harfler doğrudan zeminde görünür", s.keyBorders, ink, muted) { update(s.copy(keyBorders = it)) }
+                Toggle("Tek elle mod", "Klavyeyi bir yana daralt (üst şeritten de açılır)", s.oneHand != 0, ink, muted) { update(s.copy(oneHand = if (it) 2 else 0)) }
                 Text("Klavye yüksekliği: %${(s.height * 100).toInt()}", color = ink, modifier = Modifier.padding(top = 8.dp))
                 Slider(s.height, { update(s.copy(height = (Math.round(it * 20) / 20f))) }, valueRange = 0.8f..1.25f)
             }

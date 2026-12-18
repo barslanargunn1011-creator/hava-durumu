@@ -81,3 +81,9 @@ fun GlobeIcon(c: Color, size: Dp) = Ico(size) { w ->
     drawOval(c, Offset(w * 0.32f, w * 0.12f), Size(w * 0.36f, w * 0.76f), style = Stroke(w * 0.07f))
     seg(c, 0.14f, 0.5f, 0.86f, 0.5f)
 }
+
+@Composable
+fun OneHandIcon(c: Color, size: Dp) = Ico(size) { w ->
+    drawRoundRect(c, Offset(w * 0.14f, w * 0.26f), Size(w * 0.72f, w * 0.5f), CornerRadius(w * 0.08f), style = Stroke(w * 0.08f))
+    drawRoundRect(c, Offset(w * 0.44f, w * 0.36f), Size(w * 0.32f, w * 0.3f), CornerRadius(w * 0.05f))
+}

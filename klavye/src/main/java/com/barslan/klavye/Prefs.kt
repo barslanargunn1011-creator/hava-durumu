@@ -11,8 +11,10 @@ data class Settings(
     val popup: Boolean = true,
     val autocap: Boolean = true,
     val doubleSpace: Boolean = true,
-    val theme: Int = 0,          // 0 sistem, 1 açık, 2 koyu
-    val height: Float = 1f
+    val theme: Int = 0,          // Themes.kt: THEME_GROUPS
+    val height: Float = 1f,
+    val keyBorders: Boolean = true,
+    val oneHand: Int = 0         // 0 kapalı, 1 sol, 2 sağ
 )
 
 object Prefs {
@@ -22,14 +24,16 @@ object Prefs {
         Settings(
             it.getBoolean("glide", true), it.getBoolean("autocorrect", true), it.getBoolean("numberRow", false),
             it.getBoolean("vibrate", true), it.getBoolean("popup", true), it.getBoolean("autocap", true),
-            it.getBoolean("doubleSpace", true), it.getInt("theme", 0), it.getFloat("height", 1f)
+            it.getBoolean("doubleSpace", true), it.getInt("theme", 0), it.getFloat("height", 1f),
+            it.getBoolean("keyBorders", true), it.getInt("oneHand", 0)
         )
     }
 
     fun save(c: Context, s: Settings) {
         p(c).edit().putBoolean("glide", s.glide).putBoolean("autocorrect", s.autocorrect).putBoolean("numberRow", s.numberRow)
             .putBoolean("vibrate", s.vibrate).putBoolean("popup", s.popup).putBoolean("autocap", s.autocap)
-            .putBoolean("doubleSpace", s.doubleSpace).putInt("theme", s.theme).putFloat("height", s.height).apply()
+            .putBoolean("doubleSpace", s.doubleSpace).putInt("theme", s.theme).putFloat("height", s.height)
+            .putBoolean("keyBorders", s.keyBorders).putInt("oneHand", s.oneHand).apply()
     }
 
     fun strings(c: Context, key: String): List<String> =

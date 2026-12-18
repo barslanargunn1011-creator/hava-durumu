@@ -39,7 +39,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 
-enum class Panel { EMOJI, CLIPBOARD, EDITOR, TRANSLATE, AI, VOICE, MENU }
+enum class Panel { EMOJI, CLIPBOARD, EDITOR, TRANSLATE, AI, VOICE, MENU, THEME }
 
 /** Klavyenin ekrana yansıyan durumu. */
 class KbState {
@@ -108,6 +108,14 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
     override fun onEvaluateFullscreenMode() = false
 
     override fun onCreateInputView(): View {
+        window.window?.let { w ->
+            runCatching {
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
+                @Suppress("DEPRECATION")
+                if (Build.VERSION.SDK_INT < 35) w.navigationBarColor = android.graphics.Color.TRANSPARENT
+                if (Build.VERSION.SDK_INT >= 29) w.isNavigationBarContrastEnforced = false
+            }
+        }
         window.window?.decorView?.let {
             it.setViewTreeLifecycleOwner(this)
             it.setViewTreeViewModelStoreOwner(this)
@@ -125,7 +133,7 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         super.onStartInputView(editorInfo, restarting)
         info = editorInfo
         ui.settings = Prefs.load(this)
-        ui.dark = when (ui.settings.theme) { 1 -> false; 2 -> true; else -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES }
+        ui.dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val cls = editorInfo.inputType and InputType.TYPE_MASK_CLASS
         val variation = editorInfo.inputType and InputType.TYPE_MASK_VARIATION
         ui.mode = if (cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME) Mode.NUMPAD else Mode.LETTERS
@@ -401,15 +409,13 @@ class KeyboardService : InputMethodService(), LifecycleOwner, ViewModelStoreOwne
         Prefs.putStrings(this, "araclar", ui.tools)
     }
 
-    fun cycleTheme() {
-        val n = ui.settings.copy(theme = (ui.settings.theme + 1) % 3)
-        ui.settings = n
-        Prefs.save(this, n)
-        ui.dark = when (n.theme) { 1 -> false; 2 -> true; else -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES }
-    }
+    private fun saveSettings(n: Settings) { ui.settings = n; Prefs.save(this, n) }
+    fun setTheme(id: Int) = saveSettings(ui.settings.copy(theme = id))
+    fun setBorders(on: Boolean) = saveSettings(ui.settings.copy(keyBorders = on))
+    fun setOneHand(side: Int) = saveSettings(ui.settings.copy(oneHand = side))
 
-    fun openSettings() {
-        runCatching { startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    fun openSettings(photo: Boolean = false) {
+        runCatching { startActivity(Intent(this, SettingsActivity::class.java).putExtra("foto", photo).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     fun switchKeyboard() {
