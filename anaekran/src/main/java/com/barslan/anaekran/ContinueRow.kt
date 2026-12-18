@@ -2,7 +2,7 @@
 package com.barslan.anaekran
 
 import android.graphics.BitmapFactory
-import androidx.compose.animation.animateDpAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
