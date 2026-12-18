@@ -301,6 +301,7 @@ private fun LibraryTab(all: List<Song>, open: (Page) -> Unit) {
     val v = Library.version
     val albums = remember(all) { all.filter { it.album.isNotBlank() }.groupBy { it.album }.toList().sortedBy { it.first.lowercase() } }
     val artists = remember(all) { all.filter { it.artist.isNotBlank() }.groupBy { it.artist }.toList().sortedBy { it.first.lowercase() } }
+    val likedCount = remember(v, all) { Library.liked(context).count { k -> all.any { it.uri.toString() == k } } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
         item {
             Text("Kitaplık", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 14.dp))
@@ -310,7 +311,6 @@ private fun LibraryTab(all: List<Song>, open: (Page) -> Unit) {
         }
         when (view) {
             0 -> {
-                val likedCount = remember(v, all) { Library.liked(context).count { k -> all.any { it.uri.toString() == k } } }
                 item { ListTile("♥", "Sevilen şarkılar", "Otomatik liste · $likedCount şarkı", Brush.linearGradient(listOf(Color(0xFFFF4E45), Color(0xFFB0306A)))) { open(Page.Collection("Sevilen şarkılar", 0)) } }
                 item { ListTile("↺", "Son çalınanlar", "Otomatik liste", Brush.linearGradient(listOf(Color(0xFF4E7BFF), Color(0xFF2EC4B6)))) { open(Page.Collection("Son çalınanlar", 1)) } }
                 item { ListTile("♪", "Tüm şarkılar", "${all.size} şarkı", Brush.linearGradient(listOf(Color(0xFF8E5BFF), Color(0xFF3A2A5E)))) { open(Page.Collection("Tüm şarkılar", 2)) } }
