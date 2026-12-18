@@ -32,9 +32,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -57,6 +59,8 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.sin
 
 private const val PREFS = "ana_ekran"
 private const val WEATHER_REFRESH_MS = 15 * 60_000L
@@ -274,6 +278,7 @@ private fun HomeScreen() {
     val glow by animateColorAsState(targetValue = glowTarget, animationSpec = tween(700), label = "glow")
 
     Box(Modifier.fillMaxSize()) {
+        SkyScene(code = now?.code, isDay = now?.isDay ?: true, hour = LocalDateTime.now().hour)
         Backdrop(glow)
         Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 24.dp)) {
             Row(
@@ -373,7 +378,6 @@ private fun HomeScreen() {
 @Composable
 private fun Backdrop(glow: Color) {
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(BaseBackdrop)
         drawRect(
             Brush.radialGradient(
                 listOf(glow.copy(alpha = 0.4f), Color.Transparent),
@@ -411,7 +415,21 @@ private fun Clock() {
             color = Color.White.copy(alpha = 0.7f),
             fontSize = 18.sp,
         )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            greetingFor(now.hour),
+            color = Color.White,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
+}
+
+private fun greetingFor(hour: Int): String = when (hour) {
+    in 5..11 -> "Günaydın"
+    in 12..17 -> "İyi günler"
+    in 18..21 -> "İyi akşamlar"
+    else -> "İyi geceler"
 }
 
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -538,6 +556,145 @@ private fun LiveTvSlot(
             Spacer(Modifier.height(6.dp))
             Text("Canlı TV", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+// Hava durumuna ve saate göre gökyüzü: gün batımı, ay ve yıldızlar, yağmur, kar, sis, şimşek.
+private enum class SkyKind { NONE, CLEAR, CLOUD, RAIN, SNOW, STORM, FOG }
+
+private fun skyKind(code: Int?): SkyKind = when (code) {
+    null -> SkyKind.NONE
+    0, 1 -> SkyKind.CLEAR
+    2, 3 -> SkyKind.CLOUD
+    45, 48 -> SkyKind.FOG
+    in 51..67, in 80..82 -> SkyKind.RAIN
+    in 71..77, 85, 86 -> SkyKind.SNOW
+    95, 96, 99 -> SkyKind.STORM
+    else -> SkyKind.CLOUD
+}
+
+private fun skyPalette(hour: Int): Pair<Color, Color> = when (hour) {
+    in 5..7 -> Color(0xFF2B3A7A) to Color(0xFFF2A77A)
+    in 8..16 -> Color(0xFF2F6FC4) to Color(0xFFA9D6F5)
+    in 17..19 -> Color(0xFF3B2A6B) to Color(0xFFFF8A65)
+    in 20..21 -> Color(0xFF1B1F4A) to Color(0xFF6B4E9B)
+    else -> Color(0xFF060918) to Color(0xFF18214A)
+}
+
+@Composable
+private fun SkyScene(code: Int?, isDay: Boolean, hour: Int) {
+    val clock = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var start = -1L
+        while (true) {
+            withFrameNanos { frame ->
+                if (start < 0L) start = frame
+                clock.floatValue = (frame - start) / 1_000_000_000f
+            }
+        }
+    }
+    val seeds = remember {
+        val random = java.util.Random(7)
+        FloatArray(600) { random.nextFloat() }
+    }
+    val kind = skyKind(code)
+    val night = !isDay || hour < 6 || hour > 20
+    val (top, bottom) = skyPalette(hour)
+
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        // Animasyon sadece çizim aşamasında okunur; ekran yeniden kurulmaz.
+        val t = clock.floatValue
+
+        drawRect(Brush.verticalGradient(listOf(top, bottom), startY = 0f, endY = h))
+
+        // Güneş ya da ay
+        val body = Offset(w * 0.82f, h * 0.2f)
+        if (night) {
+            drawCircle(Brush.radialGradient(listOf(Color(0x55E8ECFF), Color.Transparent), center = body, radius = w * 0.1f), radius = w * 0.1f, center = body)
+            drawCircle(Color(0xFFEFF3FF).copy(alpha = 0.85f), radius = w * 0.018f, center = body)
+        } else {
+            drawCircle(Brush.radialGradient(listOf(Color(0x88FFE08A), Color.Transparent), center = body, radius = w * 0.16f), radius = w * 0.16f, center = body)
+            drawCircle(Color(0xFFFFF4C8), radius = w * 0.022f, center = body)
+        }
+
+        // Tepeler: iki katman siluet manzara
+        fun hill(baseY: Float, amp: Float, phase: Float, color: Color) {
+            val path = Path().apply {
+                moveTo(0f, h)
+                var x = 0f
+                while (x <= w) {
+                    val y = baseY + sin(x * 0.0032f + phase) * amp + sin(x * 0.0091f + phase * 2f) * amp * 0.35f
+                    lineTo(x, y)
+                    x += 14f
+                }
+                lineTo(w, h)
+                close()
+            }
+            drawPath(path, color)
+        }
+        hill(h * 0.78f, h * 0.05f, 0.6f, Color(0xFF0B1030).copy(alpha = 0.55f))
+        hill(h * 0.86f, h * 0.035f, 2.1f, Color(0xFF05070F).copy(alpha = 0.75f))
+
+        // Hava durumu hareketi
+        when (kind) {
+            SkyKind.RAIN, SkyKind.STORM -> {
+                for (i in 0 until 150) {
+                    val x = seeds[i * 4] * w
+                    val speed = 0.9f + seeds[i * 4 + 1] * 0.7f
+                    val y = ((seeds[i * 4 + 2] + t * speed) % 1f) * h
+                    drawLine(Color.White.copy(alpha = 0.28f), Offset(x, y), Offset(x - 8f, y + 28f), strokeWidth = 2f)
+                }
+                if (kind == SkyKind.STORM) {
+                    val phase = t % 6.3f
+                    if (phase < 0.14f) drawRect(Color.White.copy(alpha = 0.32f * (1f - phase / 0.14f)))
+                }
+            }
+            SkyKind.SNOW -> {
+                for (i in 0 until 110) {
+                    val speed = 0.05f + seeds[i * 4 + 1] * 0.08f
+                    val y = ((seeds[i * 4 + 2] + t * speed) % 1f) * h
+                    val x = seeds[i * 4] * w + sin(t * 0.8f + i) * 16f
+                    drawCircle(Color.White.copy(alpha = 0.7f), radius = 2f + seeds[i * 4 + 3] * 3f, center = Offset(x, y))
+                }
+            }
+            SkyKind.CLOUD -> {
+                for (i in 0 until 5) {
+                    val speed = 0.012f + seeds[i] * 0.02f
+                    val x = (((seeds[100 + i] + t * speed) % 1.3f) - 0.15f) * w
+                    val y = h * (0.1f + seeds[110 + i] * 0.22f)
+                    drawOval(Color.White.copy(alpha = 0.12f), topLeft = Offset(x, y), size = Size(w * (0.2f + seeds[120 + i] * 0.1f), h * 0.09f))
+                }
+            }
+            SkyKind.FOG -> {
+                for (i in 0 until 5) {
+                    val y = h * (0.18f + i * 0.15f)
+                    val dx = sin(t * 0.12f + i) * w * 0.08f
+                    drawRect(Color.White.copy(alpha = 0.08f), topLeft = Offset(dx, y), size = Size(w, h * 0.12f))
+                }
+            }
+            else -> {}
+        }
+
+        // Açık gecede yıldızlar
+        if (night && (kind == SkyKind.CLEAR || kind == SkyKind.CLOUD || kind == SkyKind.NONE)) {
+            for (i in 0 until 90) {
+                val x = seeds[(i * 5) % 600] * w
+                val y = seeds[(i * 5 + 1) % 600] * h * 0.6f
+                val alpha = 0.35f + 0.65f * abs(sin(t * (0.6f + seeds[(i * 5 + 2) % 600] * 1.4f) + i))
+                drawCircle(Color.White.copy(alpha = alpha), radius = 1.2f + seeds[(i * 5 + 3) % 600] * 1.4f, center = Offset(x, y))
+            }
+        }
+
+        // Yazıların okunması için hafif karartma
+        drawRect(
+            Brush.verticalGradient(
+                listOf(Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.55f)),
+                startY = 0f,
+                endY = h,
+            ),
+        )
     }
 }
 
