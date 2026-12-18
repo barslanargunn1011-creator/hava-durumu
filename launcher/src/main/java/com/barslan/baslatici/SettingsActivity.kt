@@ -243,7 +243,7 @@ fun SettingsScreen(a: SettingsActivity) {
                 }
 
                 Group("Hava durumu") {
-                    NavRow("Şehir", p.city) { dialog = "city" }
+                    NavRow("Şehir", if (p.cityChosen) p.city else "Seçilmedi") { dialog = "city" }
                 }
 
                 Group("Canlı skor") {
@@ -372,6 +372,7 @@ private fun CityDialog(a: SettingsActivity, p: Prefs, onClose: () -> Unit) {
                     name, color = INK, fontSize = 16.sp,
                     modifier = Modifier.fillMaxWidth().noRippleClick {
                         p.city = name.substringBefore(" ·")
+                        p.cityChosen = true
                         p.lat = lat
                         p.lon = lon
                         p.weatherTime = 0

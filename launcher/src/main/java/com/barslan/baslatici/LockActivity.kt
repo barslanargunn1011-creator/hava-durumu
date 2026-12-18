@@ -330,16 +330,13 @@ private fun NotifCard(a: LockActivity, n: Notif, now: Long) {
     }
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = 0.86f))
-            .noRippleClick { a.openPending(n.intent) }.padding(14.dp)
+            .noRippleClick { a.openPending(n.intent) }.padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) Image(icon, null, Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text(n.app, color = Color(0xFF6C6C70), fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 1)
+            Text(n.app, color = Color(0xFF1C1C1E), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
             Text(ago, color = Color(0xFF8A8A8E), fontSize = 12.sp)
         }
-        Spacer(Modifier.height(4.dp))
-        if (n.title.isNotBlank()) Text(n.title, color = Color(0xFF1C1C1E), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (n.text.isNotBlank()) Text(n.text, color = Color(0xFF3A3A3C), fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -98,7 +98,8 @@ class Prefs(ctx: Context) {
     var scoreNotif: Boolean get() = b("scoreNotif", true); set(v) = sp.edit().putBoolean("scoreNotif", v).apply()
     var goalAlert: Boolean get() = b("goalAlert", true); set(v) = sp.edit().putBoolean("goalAlert", v).apply()
 
-    var city: String get() = s("city", "İstanbul"); set(v) = sp.edit().putString("city", v).apply()
+    var city: String get() = s("city", ""); set(v) = sp.edit().putString("city", v).apply()
+    var cityChosen: Boolean get() = b("cityChosen", false); set(v) = sp.edit().putBoolean("cityChosen", v).apply()
     var lat: Float get() = sp.getFloat("lat", 41.01f); set(v) = sp.edit().putFloat("lat", v).apply()
     var lon: Float get() = sp.getFloat("lon", 28.98f); set(v) = sp.edit().putFloat("lon", v).apply()
 
@@ -227,6 +228,7 @@ fun squirclePoints(w: Float, h: Float, n: Double = 4.4, steps: Int = 120): List<
 object Weather {
     fun cached(ctx: Context): WeatherNow? {
         val p = Prefs(ctx)
+        if (!p.cityChosen) return null
         val j = runCatching { JSONObject(p.weatherJson) }.getOrNull() ?: return null
         return WeatherNow(
             j.optInt("t"), j.optInt("c"), j.optBoolean("d", true), j.optInt("mx"), j.optInt("mn"), p.city
@@ -235,6 +237,7 @@ object Weather {
 
     suspend fun refresh(ctx: Context, force: Boolean = false): WeatherNow? {
         val p = Prefs(ctx)
+        if (!p.cityChosen) { Bus.weather.value = null; return null }
         if (Bus.weather.value == null) Bus.weather.value = cached(ctx)
         if (!force && System.currentTimeMillis() - p.weatherTime < 30 * 60_000L && Bus.weather.value != null) {
             return Bus.weather.value
