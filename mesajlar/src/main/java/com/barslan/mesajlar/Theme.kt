@@ -6,6 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -76,3 +80,16 @@ fun LookDialog(onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text("Tamam") } }
     )
 }
+
+/** Yumuşak ışıklı cam yüzey: yarı saydam katman, üstten ışık, parlak ince kenar ve yumuşak gölge. */
+fun androidx.compose.ui.Modifier.glass(
+    shape: androidx.compose.ui.graphics.Shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+    strong: Boolean = false, elevation: androidx.compose.ui.unit.Dp = 10.dp
+): androidx.compose.ui.Modifier = this
+    .then(androidx.compose.ui.Modifier.shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = if (Look.dark) 0.5f else 0.12f),
+        spotColor = Color.Black.copy(alpha = if (Look.dark) 0.6f else 0.18f)))
+    .clip(shape)
+    .background(if (Look.dark) Color(if (strong) 0xE01C1C21 else 0xB81C1C21) else Color(if (strong) 0xF2FFFFFF else 0xCCFFFFFF))
+    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Look.dark) 0.14f else 0.6f), Color.White.copy(alpha = 0.02f))))
+    .border(1.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Look.dark) 0.34f else 0.9f),
+        (if (Look.dark) Color.White else Color.Black).copy(alpha = 0.06f))), shape)

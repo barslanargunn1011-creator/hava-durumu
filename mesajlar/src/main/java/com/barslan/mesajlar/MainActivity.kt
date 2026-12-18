@@ -194,8 +194,11 @@ private fun ThreadList(
     val selecting = selected.isNotEmpty()
     BackHandler(enabled = selecting) { selected = emptySet() }
     val names = remember(threads) { threads.associate { it.id to (nameFor(context, it.address) ?: it.address) } }
+    var cat by remember { mutableIntStateOf(0) } // 0 tümü, 1 kişisel, 2 bildirimler
     val shown = threads.filter { query.isBlank() || names[it.id].orEmpty().contains(query, true) || it.snippet.contains(query, true) }
+        .filter { when (cat) { 1 -> isPersonal(it.address) || nameFor(context, it.address) != null; 2 -> !(isPersonal(it.address) || nameFor(context, it.address) != null); else -> true } }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         // Üst çubuk
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -231,14 +234,29 @@ private fun ThreadList(
                 }
             }
         }
-        Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = INK,
+        // Tek elle kullanım: liste biraz aşağıdan başlar, üstte büyük başlık
+        if (screen == Screen.MAIN && !selecting) Spacer(Modifier.height(64.dp))
+        Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 36.sp, fontWeight = FontWeight.Bold, color = INK,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (note != null) Text(note, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontSize = 13.sp)
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).clip(RoundedCornerShape(12.dp)).background(FIELD).padding(12.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp)
+                .padding(horizontal = 18.dp, vertical = 13.dp),
+            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Mesajlarda ara", color = MUTED); inner() }
         )
+        if (screen == Screen.MAIN && !selecting) {
+            // Kişisel ve bildirim mesajları hap sekmelerle ayrılır
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
+                listOf("Tümü", "Kişisel", "Bildirimler").forEachIndexed { i, t ->
+                    val unread = when (i) { 1 -> threads.count { it.unread && (isPersonal(it.address) || nameFor(context, it.address) != null) }
+                        2 -> threads.count { it.unread && !(isPersonal(it.address) || nameFor(context, it.address) != null) }; else -> 0 }
+                    Text(t + if (unread > 0) "  $unread" else "", Modifier.clip(RoundedCornerShape(20.dp)).background(if (cat == i) ACCENT else Color.Transparent)
+                        .clickable { cat = i }.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = if (cat == i) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
         if (showDefaultBanner) Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT.copy(alpha = 0.12f))
                 .clickable(onClick = onDefault).padding(14.dp),
@@ -248,7 +266,7 @@ private fun ThreadList(
             Text("Ayarla ›", color = ACCENT, fontWeight = FontWeight.Bold)
         }
         if (screen == Screen.SPAM) BlockedNumbers()
-        LazyColumn(Modifier.weight(1f)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 100.dp)) {
             if (shown.isEmpty()) item {
                 Text(if (has(context, Manifest.permission.READ_SMS)) "Burada mesaj yok." else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED)
             }
@@ -285,10 +303,10 @@ private fun ThreadList(
                 } else row()
             }
         }
-        // Çoklu seçim işlemleri
+    }
+        // Çoklu seçim işlemleri: alttaki cam çubukta
         if (selecting) {
-            HorizontalDivider(color = LINE)
-            Row(Modifier.fillMaxWidth().background(SURFACE).padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.align(Alignment.BottomCenter).padding(14.dp).fillMaxWidth().glass(strong = true).padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 val ids = selected.toList()
                 val actions = when (screen) {
                     Screen.TRASH -> listOf(
@@ -313,6 +331,10 @@ private fun ThreadList(
                         modifier = Modifier.clickable { action(); selected = emptySet() }.padding(12.dp))
                 }
             }
+        }
+        if (!selecting && screen == Screen.MAIN) Row(Modifier.align(Alignment.BottomEnd).padding(18.dp).glass(RoundedCornerShape(28.dp), elevation = 12.dp)
+            .clickable(onClick = onCompose).padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("✎", color = ACCENT, fontSize = 20.sp); Text("  Yeni mesaj", color = INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
     trashChoice?.let { t ->
@@ -386,6 +408,15 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                     Text(shortTime(t.date) + " ›", color = MUTED, fontSize = 13.sp)
                 }
                 Text(sub ?: t.snippet, color = if (sub != null) RED else MUTED, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val code = if (System.currentTimeMillis() - t.date < 30 * 60_000L) otpOf(t.snippet) else null
+                if (code != null && !selecting) {
+                    val context = LocalContext.current
+                    Row(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT.copy(alpha = 0.14f)).clickable { copyCode(context, code) }
+                        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🔐 $code", color = INK, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("  Kopyala", color = ACCENT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
         }
         HorizontalDivider(Modifier.padding(start = 90.dp), color = LINE)
@@ -475,6 +506,18 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                                     color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp
                                 )
                                 if (m.failed) Text("Gönderilemedi", color = RED, fontSize = 11.sp)
+                                if (!m.mine) otpOf(m.body)?.let { code ->
+                                    // Doğrulama kodu kartı: tek dokunuşla kopyala
+                                    Row(Modifier.padding(top = 6.dp).widthIn(max = 280.dp).glass(RoundedCornerShape(18.dp), elevation = 6.dp)
+                                        .clickable { copyCode(context, code) }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Column(Modifier.weight(1f, fill = false)) {
+                                            Text("🔐 Doğrulama kodu", color = MUTED, fontSize = 12.sp)
+                                            Text(code.chunked(if (code.length > 4) 3 else 2).joinToString(" "), color = INK, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        }
+                                        Text("Kopyala", Modifier.padding(start = 14.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT).padding(horizontal = 12.dp, vertical = 7.dp),
+                                            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
                             }
                         }
                     }

@@ -140,6 +140,15 @@ class SmsReceiver : BroadcastReceiver() {
             .setContentTitle(nameFor(c, address) ?: address)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
+            .apply {
+                // Doğrulama kodu varsa tek dokunuşla kopyalama düğmesi
+                otpOf(body)?.let { code ->
+                    val copy = PendingIntent.getBroadcast(c, thread.toInt() + 7, Intent(c, CopyCodeReceiver::class.java).putExtra("code", code).putExtra("id", thread.toInt()),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    addAction(Notification.Action.Builder(null, "Kodu kopyala: $code", copy).build())
+                    setSubText("Doğrulama kodu")
+                }
+            }
             .setContentIntent(open).setAutoCancel(true).build())
     }
 }
