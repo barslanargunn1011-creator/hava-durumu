@@ -283,7 +283,7 @@ fun PhoneNumber(raw: String, color: Color, size: androidx.compose.ui.unit.TextUn
             Text(raw, color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
             Text(parts.first, Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(codeBg)
-                .padding(horizontal = 6.dp, vertical = 1.dp), color = color, fontSize = size * 0.8f, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                .padding(horizontal = 5.dp), color = color, fontSize = size * 0.78f, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(parts.second, Modifier.padding(start = 6.dp), color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

@@ -144,7 +144,7 @@ private fun Phone(dialNumber: String?) {
 
 @Composable
 private fun Title(text: String) =
-    Text(text, Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
+    Text(text, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
 
 /** Kişi fotoğrafı > firma logosu > baş harfler. */
 @Composable
@@ -187,11 +187,11 @@ private fun Favorites(list: List<Contact>) {
         var open by remember { mutableStateOf<Long?>(null) }
         LazyColumn {
             items(list, key = { it.id }) { c ->
-                Row(Modifier.fillMaxWidth().clickable { open = if (open == c.id) null else c.id }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(c.name, 42, c.id)
+                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(c.name, 48, c.id)
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text(c.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        Text("cep", color = MUTED, fontSize = 13.sp)
+                        PhoneNumber(c.number, MUTED, 13.sp, Look.field)
                     }
                     Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(GREEN, 24.dp) }
                 }
@@ -263,8 +263,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
-                Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(e.name.ifBlank { e.number }, 44, number = e.number)
+                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(e.name.ifBlank { e.number }, 48, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         if (e.name.isBlank() && splitNumber(e.number) != null)
                             PhoneNumber(e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
@@ -296,7 +296,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                         add(Opt(Glyph.BLOCK, "Engelle veya spam bildir", RED) { info = e })
                     })
                 }
-                HorizontalDivider(Modifier.padding(start = 72.dp), color = LINE)
+                HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
             }
         }
     }
@@ -416,9 +416,9 @@ private fun ContactsTab(list: List<Contact>) {
                     item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontWeight = FontWeight.Bold) }
                 }
                 item(key = c.id) {
-                    Row(Modifier.fillMaxWidth().clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(c.name, 40, c.id)
+                        Avatar(c.name, 48, c.id)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(c.name, color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             PhoneNumber(c.number, MUTED, 13.sp, Look.field)
@@ -426,7 +426,7 @@ private fun ContactsTab(list: List<Contact>) {
                         Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(INK, 22.dp) }
                     }
                     if (open == c.id) ContactOptions(c.number)
-                    HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
+                    HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
                 }
             }
         }
