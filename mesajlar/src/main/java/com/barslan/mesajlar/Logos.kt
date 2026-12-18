@@ -1,0 +1,141 @@
+package com.barslan.mesajlar
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Kurumların site adresleri: mesaj gönderen adı ya da arayan firmanın adı buradan eşleşir, logo bu siteden çekilir. */
+private val BRANDS = mapOf(
+    "vodafone" to "vodafone.com.tr", "vodafonepay" to "vodafone.com.tr", "turkcell" to "turkcell.com.tr", "turktelekom" to "turktelekom.com.tr",
+    "ttmobil" to "turktelekom.com.tr", "turknet" to "turk.net", "superonline" to "superonline.net", "millenicom" to "millenicom.com.tr",
+    "paycell" to "paycell.com.tr", "bip" to "bip.com", "fizy" to "fizy.com", "tvplus" to "tvplus.com.tr",
+    "tivibu" to "tivibu.com.tr", "dsmart" to "dsmart.com.tr", "digiturk" to "digiturk.com.tr", "beinsports" to "beinsports.com.tr",
+    "tod" to "tod.tv", "exxen" to "exxen.com", "blutv" to "blutv.com", "netflix" to "netflix.com",
+    "spotify" to "spotify.com", "youtube" to "youtube.com", "disney" to "disneyplus.com", "primevideo" to "primevideo.com",
+    "gain" to "gain.tv", "tabii" to "tabii.com", "garanti" to "garantibbva.com.tr", "garantibbva" to "garantibbva.com.tr",
+    "bonus" to "garantibbva.com.tr", "garantiemeklilik" to "garantibbvaemeklilik.com.tr", "enpara" to "enpara.com", "akbank" to "akbank.com",
+    "axess" to "akbank.com", "wings" to "akbank.com", "yapikredi" to "yapikredi.com.tr", "world" to "yapikredi.com.tr",
+    "ziraat" to "ziraatbank.com.tr", "ziraatbank" to "ziraatbank.com.tr", "bankkart" to "ziraatbank.com.tr", "isbank" to "isbank.com.tr",
+    "isbankasi" to "isbank.com.tr", "maximum" to "isbank.com.tr", "qnb" to "qnb.com.tr", "finansbank" to "qnb.com.tr",
+    "cardfinans" to "qnb.com.tr", "denizbank" to "denizbank.com", "fastpay" to "denizbank.com", "halkbank" to "halkbank.com.tr",
+    "paraf" to "halkbank.com.tr", "vakifbank" to "vakifbank.com.tr", "teb" to "teb.com.tr", "cepteteb" to "teb.com.tr",
+    "ing" to "ing.com.tr", "ingbank" to "ing.com.tr", "kuveytturk" to "kuveytturk.com.tr", "albaraka" to "albaraka.com.tr",
+    "turkiyefinans" to "turkiyefinans.com.tr", "vakifkatilim" to "vakifkatilim.com.tr", "ziraatkatilim" to "ziraatkatilim.com.tr", "emlakkatilim" to "emlakkatilim.com.tr",
+    "fibabanka" to "fibabanka.com.tr", "odeabank" to "odeabank.com.tr", "sekerbank" to "sekerbank.com.tr", "anadolubank" to "anadolubank.com.tr",
+    "burganbank" to "burgan.com.tr", "alternatifbank" to "alternatifbank.com.tr", "icbc" to "icbc.com.tr", "hsbc" to "hsbc.com.tr",
+    "citibank" to "citibank.com.tr", "papara" to "papara.com", "ininal" to "ininal.com", "tosla" to "tosla.com",
+    "param" to "param.com.tr", "hepsipay" to "hepsipay.com", "colendi" to "colendi.com", "midas" to "getmidas.com",
+    "hangikredi" to "hangikredi.com", "hesapkurdu" to "hesapkurdu.com", "binance" to "binance.com", "btcturk" to "btcturk.com",
+    "paribu" to "paribu.com", "bitlo" to "bitlo.com", "iyzico" to "iyzico.com", "moka" to "moka.com",
+    "allianz" to "allianz.com.tr", "axa" to "axasigorta.com.tr", "anadolusigorta" to "anadolusigorta.com.tr", "aksigorta" to "aksigorta.com.tr",
+    "mapfre" to "mapfre.com.tr", "sompo" to "somposigorta.com.tr", "turkiyesigorta" to "turkiyesigorta.com.tr", "agesa" to "agesa.com.tr",
+    "anadoluhayat" to "anadoluhayat.com.tr", "allianzyasam" to "allianz.com.tr", "neova" to "neova.com.tr", "hdi" to "hdisigorta.com.tr",
+    "quick" to "quicksigorta.com", "unico" to "unicosigorta.com.tr", "ray" to "raysigorta.com.tr", "bereket" to "bereket.com.tr",
+    "hepsiburada" to "hepsiburada.com", "trendyol" to "trendyol.com", "trendyolgo" to "trendyol.com", "trendyolyemek" to "trendyol.com",
+    "n11" to "n11.com", "amazon" to "amazon.com.tr", "ciceksepeti" to "ciceksepeti.com", "pttavm" to "pttavm.com",
+    "morhipo" to "morhipo.com", "getir" to "getir.com", "yemeksepeti" to "yemeksepeti.com", "banabi" to "yemeksepeti.com",
+    "migros" to "migros.com.tr", "macrocenter" to "macrocenter.com.tr", "a101" to "a101.com.tr", "bim" to "bim.com.tr",
+    "sok" to "sokmarket.com.tr", "carrefoursa" to "carrefoursa.com", "file" to "file.com.tr", "teknosa" to "teknosa.com",
+    "mediamarkt" to "mediamarkt.com.tr", "vatan" to "vatanbilgisayar.com", "vatanbilgisayar" to "vatanbilgisayar.com", "itopya" to "itopya.com",
+    "lcwaikiki" to "lcw.com", "lcw" to "lcw.com", "defacto" to "defacto.com.tr", "koton" to "koton.com",
+    "boyner" to "boyner.com.tr", "gratis" to "gratis.com", "watsons" to "watsons.com.tr", "rossmann" to "rossmann.com.tr",
+    "flo" to "flo.com.tr", "instreet" to "instreet.com.tr", "mavi" to "mavi.com", "colins" to "colins.com.tr",
+    "lcwaikikicom" to "lcw.com", "ikea" to "ikea.com.tr", "koctas" to "koctas.com.tr", "bauhaus" to "bauhaus.com.tr",
+    "englishhome" to "englishhome.com", "madamecoco" to "madamecoco.com", "karaca" to "karaca.com", "tefal" to "tefal.com.tr",
+    "arcelik" to "arcelik.com.tr", "beko" to "beko.com.tr", "vestel" to "vestel.com.tr", "samsung" to "samsung.com",
+    "xiaomi" to "mi.com", "apple" to "apple.com", "huawei" to "huawei.com", "sahibinden" to "sahibinden.com",
+    "letgo" to "letgo.com", "dolap" to "dolap.com", "modanisa" to "modanisa.com", "beymen" to "beymen.com",
+    "zara" to "zara.com", "hm" to "hm.com", "nike" to "nike.com", "adidas" to "adidas.com.tr",
+    "decathlon" to "decathlon.com.tr", "dr" to "dr.com.tr", "idefix" to "idefix.com", "kitapyurdu" to "kitapyurdu.com",
+    "dominos" to "dominos.com.tr", "burgerking" to "burgerking.com.tr", "mcdonalds" to "mcdonalds.com.tr", "starbucks" to "starbucks.com.tr",
+    "kfc" to "kfc.com.tr", "popeyes" to "popeyes.com.tr", "littlecaesars" to "littlecaesars.com.tr", "simit" to "simitsarayi.com",
+    "mado" to "mado.com.tr", "marti" to "marti.tech", "bitaksi" to "bitaksi.com", "uber" to "uber.com",
+    "bolt" to "bolt.eu", "scotty" to "scotty.app", "ptt" to "ptt.gov.tr", "edevlet" to "turkiye.gov.tr",
+    "turkiyegov" to "turkiye.gov.tr", "mhrs" to "mhrs.gov.tr", "enabiz" to "enabiz.gov.tr", "iskur" to "iskur.gov.tr",
+    "sgk" to "sgk.gov.tr", "gib" to "gib.gov.tr", "hazine" to "hmb.gov.tr", "nvi" to "nvi.gov.tr",
+    "egm" to "egm.gov.tr", "meb" to "meb.gov.tr", "osym" to "osym.gov.tr", "yok" to "yok.gov.tr",
+    "saglik" to "saglik.gov.tr", "tcdd" to "tcdd.gov.tr", "hgs" to "hgs.com.tr", "ogs" to "kgm.gov.tr",
+    "kgm" to "kgm.gov.tr", "toki" to "toki.gov.tr", "emlakkonut" to "emlakkonut.com.tr", "ibb" to "ibb.istanbul",
+    "abb" to "ankara.bel.tr", "enerjisa" to "enerjisa.com.tr", "ck" to "ckenerji.com.tr", "ckbogazici" to "ckbogazicienerji.com.tr",
+    "igdas" to "igdas.istanbul", "iski" to "iski.istanbul", "baskentgaz" to "baskentgaz.com.tr", "aski" to "aski.gov.tr",
+    "izsu" to "izsu.gov.tr", "izmirgaz" to "izmirgaz.com.tr", "aksa" to "aksadogalgaz.com.tr", "bedas" to "bedas.com.tr",
+    "ayedas" to "ayedas.com.tr", "toroslar" to "toroslaredas.com.tr", "iett" to "iett.istanbul", "istanbulkart" to "istanbulkart.istanbul",
+    "havaist" to "hava.ist", "egoankara" to "ego.gov.tr", "ego" to "ego.gov.tr", "metro" to "metro.istanbul",
+    "araskargo" to "araskargo.com.tr", "aras" to "araskargo.com.tr", "yurtici" to "yurticikargo.com", "yurticikargo" to "yurticikargo.com",
+    "mngkargo" to "mngkargo.com.tr", "mng" to "mngkargo.com.tr", "suratkargo" to "suratkargo.com.tr", "surat" to "suratkargo.com.tr",
+    "pttkargo" to "ptt.gov.tr", "ups" to "ups.com", "dhl" to "dhl.com", "fedex" to "fedex.com",
+    "hepsijet" to "hepsijet.com", "trendyolexpress" to "trendyol.com", "kolaygelsin" to "kolaygelsin.com", "sendeo" to "sendeo.com.tr",
+    "thy" to "turkishairlines.com", "turkishairlines" to "turkishairlines.com", "pegasus" to "flypgs.com", "ajet" to "ajet.com",
+    "sunexpress" to "sunexpress.com", "obilet" to "obilet.com", "enuygun" to "enuygun.com", "biletall" to "biletall.com",
+    "metroturizm" to "metroturizm.com.tr", "pamukkale" to "pamukkale.com.tr", "kamilkoc" to "kamilkoc.com.tr", "acibadem" to "acibadem.com.tr",
+    "medicalpark" to "medicalpark.com.tr", "memorial" to "memorial.com.tr", "florence" to "florence.com.tr", "liv" to "livhospital.com",
+    "medipol" to "medipol.com.tr", "dunyagoz" to "dunyagoz.com", "eczane" to "e-eczane.com.tr", "google" to "google.com",
+    "whatsapp" to "whatsapp.com", "instagram" to "instagram.com", "facebook" to "facebook.com", "meta" to "meta.com",
+    "microsoft" to "microsoft.com", "outlook" to "outlook.com", "twitter" to "x.com", "x" to "x.com",
+    "tiktok" to "tiktok.com", "telegram" to "telegram.org", "linkedin" to "linkedin.com", "steam" to "steampowered.com",
+    "playstation" to "playstation.com", "epic" to "epicgames.com", "yandex" to "yandex.com.tr", "booking" to "booking.com",
+    "airbnb" to "airbnb.com", "trivago" to "trivago.com.tr", "tatilbudur" to "tatilbudur.com", "etstur" to "etstur.com",
+    "jolly" to "jollytur.com", "setur" to "setur.com.tr", "opet" to "opet.com.tr", "shell" to "shell.com.tr",
+    "bp" to "bp.com", "po" to "po.com.tr", "petrolofisi" to "po.com.tr", "totalenergies" to "totalenergies.com.tr",
+    "aytemiz" to "aytemiz.com.tr", "moil" to "moil.com.tr", "bonusflas" to "garantibbva.com.tr", "garantiemek" to "garantibbvaemeklilik.com.tr",
+    "vodafonetr" to "vodafone.com.tr"
+)
+
+private fun normalize(s: String) = s.lowercase(Locale("tr", "TR"))
+    .replace('ı', 'i').replace('ğ', 'g').replace('ü', 'u').replace('ş', 's').replace('ö', 'o').replace('ç', 'c')
+
+private fun squash(s: String) = normalize(s).filter { it.isLetterOrDigit() }
+
+/** Ada bakarak kurumun sitesini bulur (VODAFONE, *Enpara*, "Garanti Emeklilik Batı…" gibi). */
+fun domainFor(name: String): String? {
+    if (name.none { it.isLetter() }) return null
+    val whole = squash(name)
+    BRANDS[whole]?.let { return it }
+    val words = normalize(name).split(Regex("[^a-z0-9]+")).filter { it.isNotBlank() }
+    // İki kelimelik eşleşme önce (ör. garanti + emeklilik), sonra tek kelime, sonra baştan eşleşme
+    words.zipWithNext { a, b -> a + b }.firstNotNullOfOrNull { BRANDS[it] }?.let { return it }
+    words.firstNotNullOfOrNull { w -> BRANDS[w]?.takeIf { w.length >= 2 } }?.let { return it }
+    return BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.value
+}
+
+private val cache = HashMap<String, Bitmap?>()
+
+private fun download(url: String, file: File): Boolean = runCatching {
+    val c = URL(url).openConnection() as HttpURLConnection
+    c.connectTimeout = 8000; c.readTimeout = 8000
+    c.setRequestProperty("User-Agent", "Mozilla/5.0")
+    c.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+    c.disconnect()
+    true
+}.getOrDefault(false)
+
+/** Kurumun güncel logosu; birkaç kaynak sırayla denenir, diskte 7 gün saklanır. */
+suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dispatchers.IO) {
+    val domain = domainFor(name) ?: return@withContext null
+    if (cache.containsKey(domain)) return@withContext cache[domain]
+    val dir = File(context.cacheDir, "logos").apply { mkdirs() }
+    val file = File(dir, "$domain.img")
+    val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 7 * 86_400_000L
+    var bmp = if (fresh) BitmapFactory.decodeFile(file.path) else null
+    if (bmp == null) {
+        val sources = listOf(
+            "https://www.google.com/s2/favicons?domain=$domain&sz=256",
+            "https://icons.duckduckgo.com/ip3/$domain.ico",
+            "https://www.google.com/s2/favicons?domain=$domain&sz=64"
+        )
+        for (url in sources) {
+            if (download(url, file)) {
+                bmp = BitmapFactory.decodeFile(file.path)?.takeIf { it.width >= 16 }
+                if (bmp != null) break
+            }
+        }
+    }
+    cache[domain] = bmp
+    bmp
+}

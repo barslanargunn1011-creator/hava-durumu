@@ -13,6 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -145,15 +146,29 @@ private fun Phone(dialNumber: String?) {
 private fun Title(text: String) =
     Text(text, Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
 
+/** Kişi fotoğrafı > firma logosu > baş harfler. */
 @Composable
-private fun Avatar(name: String, size: Int = 42, id: Long = 0) {
+private fun Avatar(name: String, size: Int = 42, id: Long = 0, number: String = "") {
     val context = LocalContext.current
-    val photo by produceState<android.graphics.Bitmap?>(null, id) {
-        if (id > 0) value = withContext(Dispatchers.IO) { photoForId(context, id) }
+    var isLogo by remember(name, number, id) { mutableStateOf(false) }
+    val photo by produceState<android.graphics.Bitmap?>(null, id, number, name) {
+        value = withContext(Dispatchers.IO) {
+            when {
+                id > 0 -> photoForId(context, id)
+                number.isNotBlank() -> photoFor(context, number, large = false)
+                else -> null
+            }
+        } ?: brandLogo(context, name)?.also { isLogo = true }
     }
-    Box(Modifier.size(size.dp).clip(CircleShape).background(avatarColor(name)), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(size.dp).clip(CircleShape).background(if (isLogo) Color.White else avatarColor(name))
+            .then(if (isLogo) Modifier.border(1.dp, LINE, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center
+    ) {
         val p = photo
-        if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name,
+            if (isLogo) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
+            contentScale = if (isLogo) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop)
         else Text(initials(name), color = Color.White, fontSize = (size / 2.6).sp, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -245,7 +260,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
                 Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(e.name.ifBlank { e.number }, 44)
+                    Avatar(e.name.ifBlank { e.number }, 44, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

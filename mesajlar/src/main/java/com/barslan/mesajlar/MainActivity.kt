@@ -535,7 +535,7 @@ private fun NewMessage(onCancel: () -> Unit, onPick: (String) -> Unit) {
 private fun Avatar(number: String, name: String, size: Int) {
     val context = LocalContext.current
     val photo by produceState<Bitmap?>(null, number) {
-        value = withContext(Dispatchers.IO) { photoFor(context, number) } ?: senderLogo(context, number)
+        value = withContext(Dispatchers.IO) { photoFor(context, number) } ?: brandLogo(context, number)
     }
     val logo = photo != null && domainFor(number) != null && nameFor(context, number) == null
     Box(
