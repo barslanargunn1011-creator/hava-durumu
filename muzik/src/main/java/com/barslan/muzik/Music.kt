@@ -23,13 +23,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-data class Song(val uri: Uri, val title: String, val artist: String, val album: String, val duration: Long)
+data class Song(val uri: Uri, val title: String, val artist: String, val album: String, val duration: Long, val albumId: Long = 0, val added: Long = 0)
 
 fun loadSongs(context: Context): List<Song> {
     val list = mutableListOf<Song>()
     context.contentResolver.query(
         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-        arrayOf("_id", "title", "artist", "album", "duration", "_display_name"),
+        arrayOf("_id", "title", "artist", "album", "duration", "_display_name", "album_id", "date_added"),
         "is_music != 0 OR _display_name LIKE '%.mp3'", null, "title COLLATE NOCASE"
     )?.use { c ->
         while (c.moveToNext()) {
@@ -37,7 +37,7 @@ fun loadSongs(context: Context): List<Song> {
             list.add(Song(
                 ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, c.getLong(0)),
                 c.getString(1)?.takeIf { it.isNotBlank() } ?: c.getString(5).orEmpty(),
-                artist, c.getString(3).orEmpty(), c.getLong(4)
+                artist, c.getString(3).orEmpty().let { if (it == "<unknown>") "" else it }, c.getLong(4), c.getLong(6), c.getLong(7)
             ))
         }
     }
@@ -51,7 +51,14 @@ object Player {
     var playing by mutableStateOf(false)
     var position by mutableIntStateOf(0)
     var duration by mutableIntStateOf(0)
+    var shuffle by mutableStateOf(false)
+    var repeat by mutableIntStateOf(0) // 0 kapalı, 1 tümü, 2 tek şarkı
     val current get() = queue.getOrNull(index)
+
+    fun shufflePlay(context: Context, songs: List<Song>) {
+        if (songs.isEmpty()) return
+        shuffle = true; play(context, songs.shuffled(), 0)
+    }
 
     fun play(context: Context, songs: List<Song>, start: Int) {
         queue = songs
@@ -117,12 +124,19 @@ class MusicService : Service() {
         val song = Player.current ?: return stopAll()
         player?.release()
         Player.position = 0
+        Library.played(this, song)
         player = MediaPlayer().apply {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             runCatching { setDataSource(this@MusicService, song.uri) }.onFailure { Player.playing = false; return }
             setOnPreparedListener { it.start(); Player.playing = true; Player.duration = it.duration; update() }
-            setOnCompletionListener { if (Player.index < Player.queue.lastIndex) move(1) else { Player.playing = false; update() } }
+            setOnCompletionListener {
+                when {
+                    Player.repeat == 2 -> start()
+                    Player.index < Player.queue.lastIndex || Player.repeat == 1 -> move(1)
+                    else -> { Player.playing = false; update() }
+                }
+            }
             setOnErrorListener { _, _, _ -> Player.playing = false; update(); true }
             prepareAsync()
         }
@@ -196,4 +210,41 @@ class MusicService : Service() {
         session.release()
         super.onDestroy()
     }
+}
+
+/** Sevilen şarkılar ve son çalınanlar (telefonda saklanır). */
+object Library {
+    private fun prefs(c: Context) = c.getSharedPreferences("kitaplik", Context.MODE_PRIVATE)
+    var version by mutableIntStateOf(0)
+    fun liked(c: Context): Set<String> = prefs(c).getStringSet("liked", emptySet()).orEmpty()
+    fun isLiked(c: Context, s: Song) = s.uri.toString() in liked(c)
+    fun toggleLike(c: Context, s: Song) {
+        val set = liked(c).toMutableSet(); val k = s.uri.toString()
+        if (!set.remove(k)) set.add(k)
+        prefs(c).edit().putStringSet("liked", set).apply(); version++
+    }
+    fun recent(c: Context): List<String> = prefs(c).getString("recent", "").orEmpty().split("\n").filter { it.isNotBlank() }
+    fun played(c: Context, s: Song) {
+        val list = (listOf(s.uri.toString()) + recent(c).filter { it != s.uri.toString() }).take(40)
+        prefs(c).edit().putString("recent", list.joinToString("\n")).apply(); version++
+    }
+}
+
+private val art = android.util.LruCache<String, android.graphics.Bitmap>(120)
+private val noArt = HashSet<String>()
+
+/** Şarkının ya da albümün kapak resmi (dosyanın içinden). */
+fun cover(c: Context, s: Song, px: Int = 360): android.graphics.Bitmap? {
+    val k = s.uri.toString() + px
+    art.get(k)?.let { return it }
+    if (k in noArt) return null
+    val b = runCatching {
+        if (Build.VERSION.SDK_INT >= 29) c.contentResolver.loadThumbnail(s.uri, android.util.Size(px, px), null)
+        else android.media.MediaMetadataRetriever().run {
+            setDataSource(c, s.uri); val bytes = embeddedPicture; release()
+            bytes?.let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
+        }
+    }.getOrNull()
+    if (b != null) art.put(k, b) else noArt.add(k)
+    return b
 }
