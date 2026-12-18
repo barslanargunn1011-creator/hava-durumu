@@ -2,6 +2,20 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <package android:name="com.google.android.apps.docs" />
+        <package android:name="com.dropbox.android" />
+        <package android:name="com.microsoft.skydrive" />
+        <package android:name="mega.privacy.android.app" />
+        <package android:name="ru.yandex.disk" />
+        <package android:name="com.box.android" />
+        <package android:name="com.pcloud.pcloud" />
+        <package android:name="com.dubox.drive" />
+        <package android:name="com.miui.cloudservice" />
+        <package android:name="com.apple.android.icloud" />
+        <intent><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent>
+    </queries>
     <application android:label="Dosyalar" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>

@@ -130,6 +130,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     var cleaning by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf(setOf<String>()) }
     var deletingMany by remember { mutableStateOf(false) }
+    var cloud by remember { mutableStateOf(false) }
+    var lan by remember { mutableStateOf(false) }
+    var archive by remember { mutableStateOf<File?>(null) }
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
@@ -167,6 +170,12 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
 
     if (cleaning) {
         Cleaner(root) { cleaning = false; reload++ }
+        return
+    }
+    if (cloud) { CloudScreen { cloud = false; reload++ }; return }
+    if (lan) { LanScreen(if (tab == 1 && kind == null) dir else root) { lan = false; reload++ }; return }
+    archive?.let { a ->
+        ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
         return
     }
 
@@ -363,6 +372,24 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         }
                         Text("›", color = MUTED, fontSize = 26.sp)
                     }
+                    listOf(
+                        Triple("☁️", "Bulut hesapları", "Drive, Dropbox, OneDrive tek yerde") to { cloud = true },
+                        Triple("📡", "Ağ üzerinden aktar", "Bilgisayar ya da TV ile Wi-Fi'dan paylaş") to { lan = true }
+                    ).forEach { (t, action) ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
+                                .clip(RoundedCornerShape(22.dp)).background(CARD).clickable(onClick = action)
+                                .padding(horizontal = 18.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(t.first, fontSize = 26.sp)
+                            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                                Text(t.second, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                Text(t.third, color = MUTED, fontSize = 13.sp)
+                            }
+                            Text("›", color = MUTED, fontSize = 26.sp)
+                        }
+                    }
                 }
             }
             if (!loading && items.isEmpty()) item {
@@ -402,7 +429,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         onOpen = {
                             if (entry.dir) {
                                 searching = false; query = ""; kind = null; tab = 1; go(entry.file)
-                            } else openFile(context, entry.file)
+                            } else if (isArchive(entry.file)) archive = entry.file else openFile(context, entry.file)
                         },
                         onShare = { shareFile(context, entry.file) },
                         onCopy = { clipboard = entry.file to false; toast("Hedef klasöre gidip Yapıştır'a bas.") },
@@ -445,6 +472,17 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
                     Text("↗  Paylaş", color = if (chosen.none { it.dir }) Color.White else MUTED, fontSize = 16.sp)
                 }
+                TextButton(enabled = !busy, onClick = {
+                    busy = true
+                    val list = chosen.map { it.file }
+                    val into = list.first().parentFile ?: root
+                    scope.launch {
+                        val zip = withContext(Dispatchers.IO) { runCatching { compress(list, into) }.getOrNull() }
+                        busy = false; picked = emptySet()
+                        toast(if (zip != null) "${zip.name} oluşturuldu" else "Sıkıştırılamadı")
+                        reload++
+                    }
+                }) { Text("🗜  ZIP", color = Color.White, fontSize = 16.sp) }
                 TextButton(onClick = { deletingMany = true }) { Text("🗑  Sil", color = Color(0xFFFF6B6B), fontSize = 16.sp) }
             }
         } else Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
