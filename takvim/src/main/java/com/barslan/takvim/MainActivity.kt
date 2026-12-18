@@ -29,6 +29,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
@@ -78,6 +81,8 @@ private fun App(openTarget: String?, crash: String?) {
     var editing by remember { mutableStateOf<Event?>(null) }
     var creating by remember { mutableStateOf(false) }
     var crashShown by remember { mutableStateOf(crash) }
+    var sheetDay by remember { mutableStateOf<LocalDate?>(null) }
+    var look by remember { mutableStateOf(false) }
     val version = Changes.version
 
     LaunchedEffect(openTarget) {
@@ -126,7 +131,7 @@ private fun App(openTarget: String?, crash: String?) {
         Box(Modifier.padding(pad).fillMaxSize()) {
             key(version) {
                 when (tab) {
-                    Tab.Month -> MonthScreen(month, selected, onMonth = { month = it }, onPick = { selected = it; tab = Tab.Day })
+                    Tab.Month -> MonthScreen(month, selected, onMonth = { month = it }, onPick = { selected = it; sheetDay = it }, onLook = { look = true })
                     Tab.Day -> DayScreen(selected, onPrev = { selected = selected.minusDays(1) }, onNext = { selected = selected.plusDays(1) },
                         onEdit = { editing = it })
                     Tab.Matches -> MatchesScreen()
@@ -135,6 +140,14 @@ private fun App(openTarget: String?, crash: String?) {
             }
         }
     }
+
+    sheetDay?.let { d ->
+        DaySheet(d,
+            onDismiss = { sheetDay = null },
+            onEdit = { editing = it; sheetDay = null },
+            onAdd = { selected = d; creating = true; sheetDay = null })
+    }
+    if (look) LookDialog { look = false }
 
     if (creating || editing != null) {
         EventDialog(
@@ -146,7 +159,7 @@ private fun App(openTarget: String?, crash: String?) {
 }
 
 @Composable
-private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMonth) -> Unit, onPick: (LocalDate) -> Unit) {
+private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMonth) -> Unit, onPick: (LocalDate) -> Unit, onLook: () -> Unit) {
     val context = LocalContext.current
     val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
     val today = LocalDate.now()
@@ -155,6 +168,7 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
             TextButton(onClick = { onMonth(month.minusMonths(1)) }) { Text("‹", fontSize = 22.sp) }
             Text("${monthName(month.monthValue)} ${month.year}", modifier = Modifier.weight(1f),
                 fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            TextButton(onClick = onLook) { Text("◐ Görünüm", color = RED, fontSize = 14.sp, maxLines = 1) }
             TextButton(onClick = { onMonth(YearMonth.now()) }) { Text("Bugün", color = RED) }
             TextButton(onClick = { onMonth(month.plusMonths(1)) }) { Text("›", fontSize = 22.sp) }
         }
@@ -379,5 +393,61 @@ private fun SettingRow(label: String, value: Boolean, onChange: (Boolean) -> Uni
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
         Switch(checked = value, onCheckedChange = onChange)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DaySheet(day: LocalDate, onDismiss: () -> Unit, onEdit: (Event) -> Unit, onAdd: () -> Unit) {
+    val context = LocalContext.current
+    val list = remember(day, Changes.version) { Agenda.items(context, day) }
+    val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 28.dp)) {
+            Text(dayName(day.dayOfWeek), color = RED, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("${day.dayOfMonth} ${monthName(day.monthValue)} ${day.year}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                list.forEach { item ->
+                    Column(
+                        Modifier.width(84.dp).clip(RoundedCornerShape(18.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable(enabled = item.event != null) { item.event?.let(onEdit) }
+                            .padding(vertical = 12.dp, horizontal = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(Modifier.size(46.dp).clip(CircleShape).background(
+                            when {
+                                item.match != null -> Color.Black
+                                item.holiday -> Color(item.color)
+                                else -> Color(item.color)
+                            }), contentAlignment = Alignment.Center) {
+                            when {
+                                item.match != null -> Image(logo, null, Modifier.size(34.dp))
+                                item.holiday -> Text("★", color = Color.White, fontSize = 20.sp)
+                                else -> Text(item.title.take(1).uppercase(TR), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(item.title, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+                Column(
+                    Modifier.width(84.dp).clip(RoundedCornerShape(18.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable { onAdd() }
+                        .padding(vertical = 12.dp, horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(Modifier.size(46.dp).clip(CircleShape).background(RED), contentAlignment = Alignment.Center) {
+                        Text("+", color = Color.White, fontSize = 24.sp)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Ekle", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            if (list.isEmpty()) Text("Bu gün için etkinlik yok", color = Color(0xFF8E8E93), modifier = Modifier.padding(top = 10.dp))
+        }
     }
 }
