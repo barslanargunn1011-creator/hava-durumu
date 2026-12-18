@@ -321,14 +321,13 @@ private fun HomeScreen() {
             }
             Box(
                 Modifier
-                    .fillMaxWidth()
-                    .glass(RoundedCornerShape(48.dp), alpha = 0.12f),
+                    .fillMaxWidth(),
             ) {
                 // Canlı TV sabit: en başta durur, diğer uygulamalar onun sağından kayar.
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .height(196.dp)
+                        .height(150.dp)
                         .padding(horizontal = 40.dp, vertical = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -342,10 +341,11 @@ private fun HomeScreen() {
                     Spacer(Modifier.width(28.dp))
                     LazyRow(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
-                        horizontalArrangement = Arrangement.spacedBy(28.dp),
+                        contentPadding = PaddingValues(vertical = 17.dp),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
                     ) {
                         items(otherApps, key = { it.packageName }) { app ->
-                            DockTile(
+                            DockPill(
                                 app = app,
                                 focusRequester = null,
                                 onFocus = { focusedApp = app },
@@ -356,17 +356,6 @@ private fun HomeScreen() {
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                focusedApp?.label.orEmpty(),
-                color = Color.White,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
         if (pickingCity) {
             CityPicker(
@@ -527,7 +516,7 @@ private fun LiveTvSlot(
     onClick: () -> Unit,
 ) {
     if (app != null) {
-        DockTile(
+        DockPill(
             app = app,
             focusRequester = focusRequester,
             onFocus = onFocus,
@@ -549,6 +538,55 @@ private fun LiveTvSlot(
             Spacer(Modifier.height(6.dp))
             Text("Canlı TV", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
+    }
+}
+
+// Yuvarlak uçlu cam hap: uygulamanın ikonu ve adı. Odaklanınca beyaza döner ve büyür.
+@Composable
+private fun DockPill(
+    app: LaunchApp,
+    focusRequester: FocusRequester?,
+    onFocus: () -> Unit,
+    onColor: (Color) -> Unit,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(targetValue = if (focused) 1.08f else 1f, animationSpec = tween(200), label = "pillScale")
+    val pill = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                shadowElevation = if (focused) 30f else 0f
+                this.shape = pill
+                clip = false
+            }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocus()
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            )
+            .clip(pill)
+            .background(if (focused) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.12f))
+            .padding(start = 10.dp, end = 26.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(app.packageName, Modifier.size(60.dp).clip(RoundedCornerShape(18.dp)), onColor)
+        Spacer(Modifier.width(16.dp))
+        Text(
+            app.label,
+            color = if (focused) Color(0xFF0A0C18) else Color.White,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
