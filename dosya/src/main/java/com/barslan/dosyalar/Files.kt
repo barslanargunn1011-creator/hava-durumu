@@ -24,7 +24,7 @@ enum class Kind(val title: String, val color: Color, val exts: Set<String>) {
 
 fun kindOf(f: File) = Kind.entries.firstOrNull { f.extension.lowercase() in it.exts } ?: Kind.OTHER
 
-private fun visible(f: File) = f.name != "Android" && !f.name.startsWith(".")
+private fun visible(f: File) = f.name != "Android" && !f.name.startsWith(".") && f.name != TRASH_NAME
 
 fun findByType(root: File, types: Set<String>): List<File> = root.walkTopDown()
     .onEnter { it == root || visible(it) }
@@ -124,3 +124,7 @@ fun moveToTrash(f: File, root: File): Boolean = runCatching {
     val target = freeName(dir, f.name)
     f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
 }.getOrDefault(false)
+
+/** Silinenler klasöründeki öğeler, en yeni silinen en üstte. */
+fun trashItems(root: File): List<File> = File(root, TRASH_NAME).listFiles().orEmpty()
+    .sortedByDescending { it.lastModified() }

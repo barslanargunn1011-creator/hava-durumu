@@ -454,18 +454,26 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
         .firstOrNull { nationalDigits(it.number).startsWith(typed) } else null
     Column(Modifier.fillMaxSize().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        // Numara alanı: sabit yükseklikte; üstte kayıtlı kişi adı, altta numara
-        Column(Modifier.fillMaxWidth().heightIn(min = 124.dp).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
-            if (match != null) Text(match.name, color = GREEN, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            else if (number.isNotEmpty() && digits.length >= 3) Text("Kişi ekle", color = GREEN, fontSize = 15.sp,
-                modifier = Modifier.padding(bottom = 4.dp).clickable {
+        // Ayrı bir panel: üstte kişi adı (büyük), altta numara yazma alanı
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = 150.dp)
+                .clip(RoundedCornerShape(26.dp)).background(Look.field).padding(horizontal = 18.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+        ) {
+            if (match != null) Text(
+                match.name, color = INK, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            ) else if (number.isNotEmpty() && digits.length >= 3) Text(
+                "Yeni kişi olarak ekle", color = GREEN, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable {
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
                             .putExtra(ContactsContract.Intents.Insert.PHONE, number))
                     }
-                })
-            Spacer(Modifier.height(4.dp))
-            if (splitNumber(number) != null) PhoneNumber(number, INK, if (number.length > 12) 28.sp else 34.sp, Look.field, center = true)
+                }.padding(horizontal = 10.dp, vertical = 4.dp)
+            ) else Text(" ", fontSize = 17.sp)
+            Spacer(Modifier.height(10.dp))
+            if (splitNumber(number) != null) PhoneNumber(number, INK, if (number.length > 12) 28.sp else 34.sp, Look.card, center = true)
             else Text(number.ifEmpty { " " }, color = INK, fontSize = if (number.length > 12) 28.sp else 36.sp, maxLines = 1)
         }
         Spacer(Modifier.height(22.dp))

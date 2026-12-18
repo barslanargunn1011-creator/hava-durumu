@@ -193,8 +193,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                     searching -> emptyList()
                     k != null -> findByType(root, k.exts)
                     tab == 0 -> recent(root)
+                    tab == 2 -> trashItems(root)
                     else -> d.listFiles().orEmpty()
-                        .filter { !it.name.startsWith(".") }
+                        .filter { !it.name.startsWith(".") && !(d == root && it.name == TRASH_NAME) }
                         .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
                 }
             )
@@ -216,6 +217,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             searching -> { searching = false; query = "" }
             kind != null -> kind = null
             tab == 0 -> tab = 1
+            tab == 2 -> tab = 1
             else -> go(dir.parentFile ?: root)
         }
     }
@@ -294,6 +296,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             val title = when {
                 kind != null -> kind!!.title
                 tab == 0 -> "Son kullanılanlar"
+                tab == 2 -> "Silinenler"
                 dir == root -> "Depolama"
                 else -> dir.name
             }
@@ -438,13 +441,15 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
                         onRename = { renaming = entry.file },
                         onDelete = {
+                          if (tab == 2) deleting = entry.file else {
                             busy = true
                             scope.launch {
                                 val ok = withContext(Dispatchers.IO) { moveToTrash(entry.file, root) }
                                 busy = false
-                                toast(if (ok) "Silinenler klasörüne taşındı." else "Taşınamadı.")
+                                toast(if (ok) "Silinenler'e taşındı." else "Taşınamadı.")
                                 reload++
                             }
+                          }
                         },
                         onPermanent = { deleting = entry.file }
                     )
@@ -506,6 +511,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 if (tab == 1 && kind == null) go(root)
                 tab = 1; kind = null; searching = false; query = ""
             }
+            NavItem("Silinenler", tab == 2, Modifier.weight(1f), {
+                Text("🗑", fontSize = 22.sp)
+            }) { tab = 2; kind = null; searching = false; query = "" }
         }
     }
 
@@ -525,11 +533,12 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     }
 
     if (deletingMany) {
+        val inTrash = tab == 2
         val chosen = items.filter { it.file.path in picked }
         val size = chosen.sumOf { it.size }
         AlertDialog(
             onDismissRequest = { deletingMany = false },
-            title = { Text("${chosen.size} öge Silinenler klasörüne taşınsın mı?") },
+            title = { Text(if (inTrash) "${chosen.size} öge kalıcı olarak silinsin mi?" else "${chosen.size} öge Silinenler'e taşınsın mı?") },
             text = {
                 Text(
                     (if (size > 0) "${Formatter.formatShortFileSize(context, size)} yer kullanılıyor. " else "") +
@@ -542,7 +551,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                     busy = true
                     val list = chosen.map { it.file }
                     scope.launch {
-                        val failed = withContext(Dispatchers.IO) { list.count { !moveToTrash(it, root) } }
+                        val failed = withContext(Dispatchers.IO) {
+                            list.count { if (inTrash) !it.deleteRecursively() else !moveToTrash(it, root) }
+                        }
                         busy = false
                         picked = emptySet()
                         if (failed > 0) toast("$failed öge silinemedi.")
@@ -678,7 +689,7 @@ private fun FileRow(
                     add("☑  Seç" to onToggle)
                     add("☑  Tümünü seç" to onSelectAll)
                     add((if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç") to onSelectType)
-                    add("Sil (Silinenler'e taşı)" to onDelete)
+                    add("Sil" to onDelete)
                     add("Kalıcı sil" to onPermanent)
                 }
                 actions.forEach { (title, action) ->
