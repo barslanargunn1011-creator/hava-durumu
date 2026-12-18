@@ -257,6 +257,19 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
     quick?.let { q -> QuickSheet(q, onDismiss = { quick = null }, onOpenCard = { open = q }) }
 }
 
+/** Tüm kişileri tek çok kişilik vCard (.vcf) olarak paylaşır. Kişi listesi sistem kişi deposundan alınır. */
+private fun shareAllContacts(c: Context) {
+    val keys = mutableListOf<String>()
+    c.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.LOOKUP_KEY), null, null, null)?.use {
+        while (it.moveToNext()) it.getString(0)?.let(keys::add)
+    }
+    if (keys.isEmpty()) { android.widget.Toast.makeText(c, "Paylaşılacak kişi yok", android.widget.Toast.LENGTH_SHORT).show(); return }
+    val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_MULTI_VCARD_URI, keys.joinToString(":"))
+    c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(ContactsContract.Contacts.CONTENT_VCARD_TYPE)
+        .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Tüm kişileri paylaş (${keys.size})")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
 @Composable
 private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit) {
     var query by remember { mutableStateOf("") }
@@ -280,6 +293,9 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
                 Text("◐", fontSize = 20.sp, color = ACCENT)
             }
             if (look) LookDialog { look = false }
+            Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { shareAllContacts(context) }, contentAlignment = Alignment.Center) {
+                Text("📤", fontSize = 18.sp)
+            }
             Box(Modifier.size(42.dp).glass(CircleShape, elevation = 6.dp).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
                 Text("+", fontSize = 26.sp, color = ACCENT, fontWeight = FontWeight.Medium)
             }

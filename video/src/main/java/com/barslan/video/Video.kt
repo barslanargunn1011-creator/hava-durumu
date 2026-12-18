@@ -10,6 +10,8 @@ import android.provider.Settings
 import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -45,7 +47,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
@@ -60,6 +64,20 @@ import kotlinx.coroutines.delay
 private val SOFT = Color(0xFFB9BCC8)
 private val TNUM = TextStyle(fontFeatureSettings = "tnum")
 private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+
+/** Medya öğesi; srt verilirse SubRip altyazı olarak eklenir (Türkçe etiketli, varsayılan). */
+@UnstableApi
+private fun mediaItem(uri: Uri, srt: Uri?): MediaItem {
+    val b = MediaItem.Builder().setUri(uri)
+    if (srt != null) b.setSubtitleConfigurations(listOf(
+        MediaItem.SubtitleConfiguration.Builder(srt)
+            .setMimeType(MimeTypes.APPLICATION_SUBRIP)
+            .setLanguage("tr")
+            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+            .build()
+    ))
+    return b.build()
+}
 
 private fun time(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
@@ -101,7 +119,7 @@ fun VideoPlayer(item: Clip, onBack: () -> Unit) {
     val activity = context as? Activity
     val player = remember(item.uri) {
         ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(item.uri))
+            setMediaItem(mediaItem(item.uri, null))
             val saved = positions(context).getLong(item.uri.toString(), 0L)
             if (saved > 0) seekTo(saved)
             prepare()
@@ -121,6 +139,23 @@ fun VideoPlayer(item: Clip, onBack: () -> Unit) {
     var touch by remember { mutableIntStateOf(0) }
     var dragging by remember { mutableStateOf(false) }
     var landscape by remember { mutableStateOf(false) }
+
+    // Harici altyazı (SubRip .srt). Seçilince medya, konumu koruyarak yeniden hazırlanır.
+    var subtitle by remember(item.uri) { mutableStateOf<Uri?>(null) }
+    var subtitleApplied by remember(item.uri) { mutableStateOf<Uri?>(null) }
+    val pickSubtitle = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) { subtitle = uri; flash = "Altyazı yüklendi"; touch++ }
+    }
+    LaunchedEffect(subtitle) {
+        if (subtitle == subtitleApplied) return@LaunchedEffect
+        val pos = player.currentPosition
+        val wasPlaying = player.playWhenReady
+        player.setMediaItem(mediaItem(item.uri, subtitle), false)
+        player.seekTo(pos)
+        player.prepare()
+        player.playWhenReady = wasPlaying
+        subtitleApplied = subtitle
+    }
 
     val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     val maxVol = remember { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
@@ -271,6 +306,12 @@ fun VideoPlayer(item: Clip, onBack: () -> Unit) {
                             activity?.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                             touch++
                         }) { RotateIcon(it, 22.dp) }
+                        // Altyazı: kapalıyken dokununca .srt seçilir, açıkken dokununca kapanır (değiştirmek için iki kez dokun)
+                        Side({
+                            if (subtitle == null) pickSubtitle.launch(arrayOf("*/*"))
+                            else { subtitle = null; flash = "Altyazı kapatıldı" }
+                            touch++
+                        }, subtitle != null) { Text("CC", color = it, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Side({ Pip.enter(activity) }) { PipIcon(it, 22.dp) }
                     }
                     when (panel) {

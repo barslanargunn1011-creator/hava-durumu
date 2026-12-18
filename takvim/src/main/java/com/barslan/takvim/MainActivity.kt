@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Tab(val title: String) { Month("Ay"), Day("Gün"), Matches("Maçlar"), Settings("Ayarlar") }
+private enum class Tab(val title: String) { Month("Ay"), Week("Hafta"), Day("Gün"), Matches("Maçlar"), Settings("Ayarlar") }
 
 @Composable
 private fun App(openTarget: String?, crash: String?) {
@@ -141,6 +141,8 @@ private fun App(openTarget: String?, crash: String?) {
                     key(version) {
                         when (t) {
                             Tab.Month -> MonthScreen(month, selected, onMonth = { month = it }, onPick = { selected = it; sheetDay = it }, onLook = { look = true })
+                            Tab.Week -> WeekScreen(selected, onPrev = { selected = selected.minusWeeks(1) }, onNext = { selected = selected.plusWeeks(1) },
+                                onPick = { selected = it; sheetDay = it }, onEdit = { editing = it })
                             Tab.Day -> DayScreen(selected, onPrev = { selected = selected.minusDays(1) }, onNext = { selected = selected.plusDays(1) },
                                 onEdit = { editing = it })
                             Tab.Matches -> MatchesScreen()
@@ -150,7 +152,7 @@ private fun App(openTarget: String?, crash: String?) {
                 }
             }
             // Kayan "Bugün" düğmesi: başka bir aya/güne gidince belirir
-            val away = (tab == Tab.Month && month != YearMonth.now()) || (tab == Tab.Day && selected != LocalDate.now())
+            val away = (tab == Tab.Month && month != YearMonth.now()) || ((tab == Tab.Day || tab == Tab.Week) && selected != LocalDate.now())
             AnimatedVisibility(away, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
                 enter = fadeIn() + scaleIn(spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), initialScale = 0.6f),
                 exit = fadeOut() + scaleOut(targetScale = 0.7f)) {
@@ -158,7 +160,7 @@ private fun App(openTarget: String?, crash: String?) {
                     .clickable { month = YearMonth.now(); selected = LocalDate.now() }.padding(horizontal = 20.dp, vertical = 10.dp),
                     color = RED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
-            if (tab == Tab.Month || tab == Tab.Day) Box(
+            if (tab == Tab.Month || tab == Tab.Week || tab == Tab.Day) Box(
                 Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 96.dp).size(56.dp)
                     .shadow(12.dp, CircleShape, spotColor = RED).clip(CircleShape).background(RED).clickable { creating = true },
                 contentAlignment = Alignment.Center
@@ -171,7 +173,7 @@ private fun App(openTarget: String?, crash: String?) {
                     val pill by animateColorAsState(if (on) RED.copy(alpha = 0.16f) else Color.Transparent, label = "hap")
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(pill).clickable { tab = t }.padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(when (t) { Tab.Month -> "▦"; Tab.Day -> "☰"; Tab.Matches -> "⚽"; Tab.Settings -> "⚙" }, fontSize = 18.sp,
+                        Text(when (t) { Tab.Month -> "▦"; Tab.Week -> "▥"; Tab.Day -> "☰"; Tab.Matches -> "⚽"; Tab.Settings -> "⚙" }, fontSize = 18.sp,
                             color = if (on) RED else MaterialTheme.colorScheme.onSurface)
                         Text(t.title, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                             color = if (on) RED else Color(0xFF8E8E93))
@@ -326,6 +328,62 @@ private fun DayScreen(day: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, on
                     Column(Modifier.padding(start = 12.dp)) {
                         Text(item.title, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                         if (item.subtitle.isNotBlank()) Text(item.subtitle, color = Color(0xFF8E8E93), fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Haftalık görünüm: seçili haftanın 7 günü, her günün etkinlikleriyle alt alta. */
+@Composable
+private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, onPick: (LocalDate) -> Unit, onEdit: (Event) -> Unit) {
+    val context = LocalContext.current
+    val monday = anchor.with(DayOfWeek.MONDAY)
+    val sunday = monday.plusDays(6)
+    val days = remember(monday) { (0L..6L).map { monday.plusDays(it) } }
+    val byDay = remember(monday, Changes.version) { days.associateWith { Agenda.items(context, it) } }
+    val today = LocalDate.now()
+    val logo = remember { Fixtures.logo(context, 64).asImageBitmap() }
+    val muted = Color(0xFF8E8E93)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { Text("‹", fontSize = 22.sp, color = RED) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Hafta", color = RED, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(
+                    "${monday.dayOfMonth} ${monthName(monday.monthValue)} – ${sunday.dayOfMonth} ${monthName(sunday.monthValue)} ${sunday.year}",
+                    fontSize = 17.sp, fontWeight = FontWeight.Bold
+                )
+            }
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onNext), contentAlignment = Alignment.Center) { Text("›", fontSize = 22.sp, color = RED) }
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 120.dp)) {
+            days.forEach { day ->
+                val list = byDay[day].orEmpty()
+                val isToday = day == today
+                item(key = "d$day") {
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp).clickable { onPick(day) }.padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("${dayName(day.dayOfWeek)} ${day.dayOfMonth}", color = if (isToday) RED else MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Spacer(Modifier.weight(1f))
+                        if (list.isEmpty()) Text("boş", color = muted, fontSize = 12.sp)
+                    }
+                }
+                items(list) { item ->
+                    Row(
+                        Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp), elevation = 3.dp)
+                            .clickable(enabled = item.event != null) { item.event?.let(onEdit) }
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (item.match != null) Image(logo, null, Modifier.size(30.dp))
+                        else Box(Modifier.size(width = 4.dp, height = 30.dp).background(Color(item.color), RoundedCornerShape(2.dp)))
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text(item.title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            if (item.subtitle.isNotBlank()) Text(item.subtitle, color = muted, fontSize = 12.sp)
+                        }
                     }
                 }
             }

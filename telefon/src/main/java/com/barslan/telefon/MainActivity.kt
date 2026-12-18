@@ -237,16 +237,26 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     var expanded by remember { mutableStateOf<Long?>(null) }
     var history by remember { mutableStateOf<String?>(null) }
     var showBlocked by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    // Arama: ada ya da numaraya göre (numarada yalnızca rakamlar karşılaştırılır)
     val list = all.filter {
         when (filter) {
             1 -> it.type == CallLog.Calls.MISSED_TYPE || it.type == CallLog.Calls.REJECTED_TYPE
             2 -> isSpam(it)
             else -> true
         }
+    }.filter {
+        query.isBlank() || it.name.contains(query, true) ||
+            (query.any(Char::isDigit) && it.number.filter(Char::isDigit).contains(query.filter(Char::isDigit)))
     }
     if (showBlocked) { BlockedList { showBlocked = false; onChanged() }; return }
     Column {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
+        BasicTextField(
+            query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(GREEN),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
+            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
+        )
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
             listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
                 Text(
                     t, Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (filter == i) CARD else Color.Transparent)

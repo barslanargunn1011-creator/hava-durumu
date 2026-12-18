@@ -14,7 +14,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,7 +24,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -232,6 +236,10 @@ private fun HomeScreen() {
     var pickingCity by remember { mutableStateOf(false) }
     var focusedApp by remember { mutableStateOf<LaunchApp?>(null) }
     var recents by remember { mutableStateOf(Recents.load(context)) }
+    // Raf düzeni: sıra ya da gizlenenler değişince artar, raf yeniden hesaplanır
+    var layout by remember { mutableIntStateOf(0) }
+    var dockMenu by remember { mutableStateOf<LaunchApp?>(null) }
+    var restoring by remember { mutableStateOf(false) }
     val glowColors = remember { mutableStateMapOf<String, Color>() }
     val firstTile = remember { FocusRequester() }
 
@@ -267,7 +275,10 @@ private fun HomeScreen() {
     val recentApps = recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
     val liveTv = apps.firstOrNull { isLiveTv(it.label) }
         ?: pmLiveTvFallback(context)
-    val otherApps = apps.filter { it.packageName != liveTv?.packageName }
+    val otherApps = remember(apps, liveTv?.packageName, layout) {
+        Shortcuts.arrange(context, apps.filter { it.packageName != liveTv?.packageName })
+    }
+    val hiddenCount = remember(layout) { Shortcuts.hidden(context).size }
     val open: (LaunchApp) -> Unit = { app ->
         Recents.push(context, app.packageName)
         recents = Recents.load(context)
@@ -356,7 +367,21 @@ private fun HomeScreen() {
                                 onFocus = { focusedApp = app },
                                 onColor = { glowColors[app.packageName] = it },
                                 onClick = { open(app) },
+                                onLongClick = { dockMenu = app },
                             )
+                        }
+                        // Gizlenen uygulamalar varsa sonda sayısı görünür; dokununca geri eklenir
+                        if (hiddenCount > 0) item(key = "gizliler") {
+                            Box(
+                                Modifier.fillMaxHeight()
+                                    .clip(RoundedCornerShape(50))
+                                    .background(Color.White.copy(alpha = 0.12f))
+                                    .clickable { restoring = true }
+                                    .padding(horizontal = 24.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("＋ $hiddenCount gizli", color = Color.White, fontSize = 17.sp)
+                            }
                         }
                     }
                 }
@@ -370,6 +395,52 @@ private fun HomeScreen() {
                     pickingCity = false
                 },
                 onClose = { pickingCity = false },
+            )
+        }
+
+        // Uzun basılan raf uygulaması: taşı ya da gizle
+        dockMenu?.let { app ->
+            val index = otherApps.indexOfFirst { it.packageName == app.packageName }
+            AlertDialog(
+                onDismissRequest = { dockMenu = null },
+                title = { Text(app.label) },
+                text = {
+                    Column {
+                        if (index > 0) TextButton(onClick = {
+                            Shortcuts.move(context, otherApps, app.packageName, -1); layout++; dockMenu = null
+                        }) { Text("← Sola taşı") }
+                        if (index in 0 until otherApps.lastIndex) TextButton(onClick = {
+                            Shortcuts.move(context, otherApps, app.packageName, 1); layout++; dockMenu = null
+                        }) { Text("Sağa taşı →") }
+                        if (index > 0) TextButton(onClick = {
+                            Shortcuts.move(context, otherApps, app.packageName, Shortcuts.TO_FRONT); layout++; dockMenu = null
+                        }) { Text("Başa taşı") }
+                        TextButton(onClick = {
+                            Shortcuts.hide(context, app.packageName); layout++; dockMenu = null
+                        }) { Text("Gizle") }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { dockMenu = null }) { Text("Kapat") } },
+            )
+        }
+
+        // Gizlenenleri geri ekle
+        if (restoring) {
+            val hiddenApps = apps.filter { it.packageName in Shortcuts.hidden(context) }
+            AlertDialog(
+                onDismissRequest = { restoring = false },
+                title = { Text("Gizlenen uygulamalar") },
+                text = {
+                    Column {
+                        if (hiddenApps.isEmpty()) Text("Gizli uygulama yok")
+                        hiddenApps.forEach { app ->
+                            TextButton(onClick = { Shortcuts.unhide(context, app.packageName); layout++ }) {
+                                Text("+ ${app.label}")
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { restoring = false }) { Text("Kapat") } },
             )
         }
     }
@@ -700,12 +771,14 @@ private fun SkyScene(code: Int?, isDay: Boolean, hour: Int) {
 
 // Yuvarlak uçlu cam hap: uygulamanın ikonu ve adı. Odaklanınca beyaza döner ve büyür.
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun DockPill(
     app: LaunchApp,
     focusRequester: FocusRequester?,
     onFocus: () -> Unit,
     onColor: (Color) -> Unit,
     onClick: () -> Unit,
+    onLongClick: () -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     val pill = RoundedCornerShape(50)
@@ -721,10 +794,11 @@ private fun DockPill(
                 focused = it.isFocused
                 if (it.isFocused) onFocus()
             }
-            .clickable(
+            .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick,
+                onLongClick = onLongClick,
             )
             .clip(pill)
             .background(if (focused) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.12f))
