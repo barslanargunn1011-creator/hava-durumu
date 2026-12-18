@@ -41,5 +41,6 @@
             <meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true" />
             <intent-filter><action android:name="android.telecom.InCallService" /></intent-filter>
         </service>
+        <receiver android:name=".RemindReceiver" android:exported="false" />
     </application>
 </manifest>

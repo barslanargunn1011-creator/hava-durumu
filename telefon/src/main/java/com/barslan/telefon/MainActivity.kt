@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 
 package com.barslan.telefon
 
@@ -17,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -188,20 +190,23 @@ private fun Favorites(list: List<Contact>, onOpen: (Contact) -> Unit) {
     val context = LocalContext.current
     Column {
         Title("Favoriler")
-        if (list.isEmpty()) Text("Kişiler uygulamasında bir kişiyi yıldızlayınca burada görünür.", Modifier.padding(20.dp), color = MUTED)
-        var open by remember { mutableStateOf<Long?>(null) }
-        LazyColumn {
-            items(list, key = { it.id }) { c ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { onOpen(c) }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(c.name, 48, c.id)
-                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Text(c.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        PhoneNumber(c.number, MUTED, 13.sp, Look.field)
+        if (list.isEmpty()) Text("Bir kişinin kartında ☆'ye dokununca burada görünür.", Modifier.padding(20.dp), color = MUTED)
+        // iOS gibi dört sütunlu kutucuklar: dokun ara, basılı tut kişi kartı
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            items(list.size, key = { list[it].id }) { i ->
+                val c = list[i]
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(0.72f).clip(RoundedCornerShape(22.dp)).background(CARD)
+                        .combinedClickable(onClick = { call(context, c.number) }, onLongClick = { onOpen(c) }), contentAlignment = Alignment.Center) {
+                        Avatar(c.name, 58, c.id)
                     }
-                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(GREEN, 24.dp) }
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        PhoneGlyph(MUTED, 12.dp, filled = true)
+                        Text(c.name.substringBefore(' '), Modifier.padding(start = 3.dp), color = MUTED, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-                if (open == c.id) ContactOptions(c.number)
-                HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
             }
         }
     }

@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.gestures.draggable
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -163,13 +166,9 @@ private fun CallScreen(call: Call?) {
         val ringing = state == Call.STATE_RINGING
         Spacer(Modifier.height(if (ringing) (if (photo != null) 24.dp else 48.dp) else 12.dp))
         if (ringing) {
-            // Gelen arama: ortada büyük isim ve numara
-            if (photo == null) Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
-                if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
-                else PersonGlyph(Color.White, 48.dp)
-            }
-            Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White,
-                fontSize = 32.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Gelen arama (iOS gibi): üstte ince yazıyla isim, altında numara ve durum
+            Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", Modifier.fillMaxWidth().padding(top = 8.dp), color = Color.White,
+                fontSize = 34.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
             Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
         } else {
@@ -194,16 +193,18 @@ private fun CallScreen(call: Call?) {
         if (keypad) Text(typed.takeLast(16), Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
         if (state == Call.STATE_RINGING) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                RoundButton("Reddet", Color(0xFFEB4D4B), "✕") {
-                    call?.reject(false, null)
-                    context.getSystemService(NotificationManager::class.java).cancel(1)
+            val done = { context.getSystemService(NotificationManager::class.java).cancel(1) }
+            Row(Modifier.fillMaxWidth().padding(bottom = 28.dp), horizontalArrangement = Arrangement.SpaceAround) {
+                SmallAction("⏰", "Hatırlat") {
+                    remindLater(context, number, name); call?.reject(false, null); done()
                 }
-                RoundButton("Cevapla", Color(0xFF34C77B), "✆") {
-                    call?.answer(VideoProfile.STATE_AUDIO_ONLY)
-                    context.getSystemService(NotificationManager::class.java).cancel(1)
+                SmallAction("💬", "Mesaj") {
+                    call?.reject(false, null); done()
+                    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
+                SmallAction("✕", "Reddet", Color(0xFFEB4D4B)) { call?.reject(false, null); done() }
             }
+            SlideToAnswer { call?.answer(VideoProfile.STATE_AUDIO_ONLY); done() }
         } else {
             if (keypad) {
                 Keys(small = true) { d ->
@@ -327,5 +328,68 @@ fun PhoneChips(raw: String, color: Color, box: Color, modifier: Modifier = Modif
                 Text(part, color = if (i == 0) Color(0xFF3D7BFF) else color, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
+    }
+}
+
+@Composable
+private fun SmallAction(icon: String, label: String, color: Color = Color(0x33FFFFFF), onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(52.dp).clip(CircleShape).background(color).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+            Text(icon, fontSize = 22.sp, color = Color.White)
+        }
+        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp)
+    }
+}
+
+/** iOS'taki "cevaplamak için kaydır" çubuğu. */
+@Composable
+private fun SlideToAnswer(onAnswer: () -> Unit) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    var width by remember { mutableIntStateOf(0) }
+    val knob = with(density) { 68.dp.toPx() }
+    val pad = with(density) { 5.dp.toPx() }
+    val max = (width - knob - pad * 2).coerceAtLeast(1f)
+    var x by remember { mutableFloatStateOf(0f) }
+    val anim = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var answered by remember { mutableStateOf(false) }
+    val shimmer = androidx.compose.animation.core.rememberInfiniteTransition(label = "s")
+    val glow by shimmer.animateFloat(0.35f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1100),
+        androidx.compose.animation.core.RepeatMode.Reverse), label = "g")
+    Box(Modifier.fillMaxWidth().height(78.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(39.dp)).background(Color(0x44FFFFFF))
+        .onSizeChanged { width = it.width }, contentAlignment = Alignment.CenterStart) {
+        Text("Cevaplamak için kaydır", Modifier.fillMaxWidth().padding(start = 60.dp), color = Color.White.copy(alpha = glow * (1f - (x / max).coerceIn(0f, 1f))),
+            fontSize = 19.sp, textAlign = TextAlign.Center)
+        Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((pad + x + anim.value).toInt(), 0) }.size(68.dp).clip(CircleShape).background(Color(0xFF34C77B))
+            .draggable(androidx.compose.foundation.gestures.rememberDraggableState { d -> if (!answered) x = (x + d).coerceIn(0f, max) },
+                androidx.compose.foundation.gestures.Orientation.Horizontal,
+                onDragStopped = {
+                    if (x > max * 0.8f) { x = max; answered = true; onAnswer() }
+                    else { val from = x; x = 0f; scope.launch { anim.snapTo(from); anim.animateTo(0f) } }
+                }), contentAlignment = Alignment.Center) {
+            PhoneGlyph(Color.White, 32.dp, filled = true)
+        }
+    }
+}
+
+
+/** "Hatırlat": 1 saat sonra "geri ara" bildirimi. */
+fun remindLater(context: Context, number: String, name: String?) {
+    val i = Intent(context, RemindReceiver::class.java).putExtra("number", number).putExtra("name", name ?: number)
+    val pi = PendingIntent.getBroadcast(context, number.hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    context.getSystemService(android.app.AlarmManager::class.java).set(android.app.AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 60 * 60_000L, pi)
+    android.widget.Toast.makeText(context, "1 saat sonra hatırlatılacak", android.widget.Toast.LENGTH_SHORT).show()
+}
+
+class RemindReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val number = intent.getStringExtra("number").orEmpty()
+        val name = intent.getStringExtra("name") ?: number
+        val nm = context.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("hatirlat", "Hatırlatmalar", NotificationManager.IMPORTANCE_HIGH))
+        val dial = PendingIntent.getActivity(context, number.hashCode(), Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number")).setPackage(context.packageName),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        nm.notify(number.hashCode(), Notification.Builder(context, "hatirlat").setSmallIcon(android.R.drawable.sym_action_call)
+            .setContentTitle("$name kişisini geri ara").setContentText("Gelen aramayı sonra hatırlatmamı istedin").setContentIntent(dial).setAutoCancel(true).build())
     }
 }

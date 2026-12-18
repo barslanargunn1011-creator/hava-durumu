@@ -135,36 +135,59 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
     val main = numbers.first().first
     val hasWa = remember { listOf("com.whatsapp", "com.whatsapp.w4b").any { context.packageManager.getLaunchIntentForPackage(it) != null } }
 
-    Column(Modifier.fillMaxSize().background(Look.bg)) {
-        // Üst çubuk: geri, favori, düzenle
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹ Kişiler", Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onBack).padding(8.dp), color = ACCENT, fontSize = 17.sp)
+    var showHistory by remember { mutableStateOf(false) }
+    if (showHistory) { CallHistoryScreen(contact.name, history.ifEmpty { emptyList() }, calls.filter { it.number.filter(Char::isDigit).takeLast(10) in keys }) { showHistory = false }; return }
+    val tint = Color(0xFF5F6E74)
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tint, 0.55f to tint.copy(alpha = 0.55f), 1f to Look.bg))) {
+        // Üst çubuk: yuvarlak geri, favori ve Düzenle
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                Text("‹", color = Color.White, fontSize = 28.sp)
+            }
             Spacer(Modifier.weight(1f))
-            Text(if (starred) "★" else "☆", Modifier.clip(CircleShape).clickable {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable {
                 if (has(context, Manifest.permission.WRITE_CONTACTS)) { if (setStarred(context, contact.id, !starred)) starred = !starred }
                 else askWrite.launch(Manifest.permission.WRITE_CONTACTS)
-            }.padding(8.dp), color = if (starred) Color(0xFFFFCC00) else ACCENT, fontSize = 24.sp)
-            Text("Düzenle", Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+            }, contentAlignment = Alignment.Center) { Text(if (starred) "★" else "☆", color = if (starred) Color(0xFFFFCC00) else Color.White, fontSize = 22.sp) }
+            Spacer(Modifier.width(8.dp))
+            Text("Düzenle", Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).clickable {
                 runCatching { context.startActivity(Intent(Intent.ACTION_EDIT, android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contact.id))) }
-            }.padding(8.dp), color = ACCENT, fontSize = 17.sp)
+            }.padding(horizontal = 16.dp, vertical = 11.dp), color = Color.White, fontSize = 16.sp)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            BigAvatar(contact, 132.dp)
-            Text(contact.name, Modifier.padding(top = 14.dp), color = Look.ink, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+            BigAvatar(contact, 168.dp)
+            Text(contact.name, Modifier.fillMaxWidth().padding(top = 26.dp, start = 4.dp), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
 
-            // Dört eylem düğmesi
-            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionTile("ara", true, Modifier.weight(1f), { PhoneGlyph(ACCENT, 24.dp, filled = true) }) { call(context, main) }
-                ActionTile("mesaj", true, Modifier.weight(1f), { Bubble(ACCENT, 24.dp) }) {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$main"))) }
-                }
-                ActionTile("görüntülü", true, Modifier.weight(1f), { Camera(ACCENT, 26.dp) }) {
+            // Dört yuvarlak eylem düğmesi: mesaj, ara, görüntülü, e-posta
+            Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                val mail = info.emails.firstOrNull()
+                CircleAction(true, { Bubble(Color.White, 24.dp) }) { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$main"))) } }
+                CircleAction(true, { PhoneGlyph(Color.White, 24.dp, filled = true) }) { call(context, main) }
+                CircleAction(true, { Camera(Color.White, 26.dp) }) {
                     if (!videoCall(context, main) && hasWa) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${waNumber(main)}"))) }
                 }
-                val mail = info.emails.firstOrNull()
-                ActionTile("e-posta", mail != null, Modifier.weight(1f), { Mail(if (mail != null) ACCENT else Look.muted, 24.dp) }) {
+                CircleAction(mail != null, { Mail(if (mail != null) Color.White else Color(0x77FFFFFF), 24.dp) }) {
                     mail?.let { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }
+                }
+            }
+            Text("Ayrıntılar", Modifier.padding(top = 18.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x40FFFFFF)).padding(horizontal = 14.dp, vertical = 6.dp),
+                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+
+            // Son arama ve Arama geçmişi
+            Group(Modifier.padding(top = 14.dp)) {
+                val last = history.firstOrNull()
+                if (last != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(kindText(last), color = Look.muted, fontSize = 15.sp)
+                        Text(lengthText(last), color = if (isMissed(last)) RED else Look.ink, fontSize = 16.sp)
+                    }
+                    Text(stamp(last.date), color = Look.muted, fontSize = 15.sp)
+                } else Text("Bu kişiyle arama geçmişi yok.", Modifier.padding(16.dp), color = Look.muted, fontSize = 15.sp)
+                HorizontalDivider(Modifier.padding(start = 16.dp), color = Look.line)
+                Row(Modifier.fillMaxWidth().clickable { showHistory = true }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Arama geçmişi", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp)
+                    Text("›", color = Look.muted, fontSize = 22.sp)
                 }
             }
 
@@ -191,32 +214,6 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text("e-posta", color = Look.ink, fontSize = 14.sp)
                         Text(e, color = ACCENT, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-
-            // Son etkinlik
-            SectionTitle("Son etkinlik")
-            Group {
-                if (history.isEmpty()) Text("Bu kişiyle arama geçmişi yok.", Modifier.padding(16.dp), color = Look.muted, fontSize = 15.sp)
-                history.forEachIndexed { i, e ->
-                    if (i > 0) HorizontalDivider(Modifier.padding(start = 56.dp), color = Look.line)
-                    val missed = e.type == CallLog.Calls.MISSED_TYPE || e.type == CallLog.Calls.REJECTED_TYPE
-                    val out = e.type == CallLog.Calls.OUTGOING_TYPE
-                    Row(Modifier.fillMaxWidth().clickable { call(context, e.number) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { PhoneGlyph(if (missed) RED else Look.muted, 20.dp) }
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(when {
-                                missed -> "Cevapsız arama"
-                                e.duration > 0 -> "Arama süresi: ${duration(e.duration)}"
-                                out -> "Cevaplanmadı"
-                                else -> "Gelen arama"
-                            }, color = if (missed) RED else Look.ink, fontSize = 16.sp)
-                            Text((if (out) "↗ Giden" else if (missed) "↙ Cevapsız" else "↙ Gelen") + " · " +
-                                (numbers.firstOrNull { it.first.filter(Char::isDigit).takeLast(10) == e.number.filter(Char::isDigit).takeLast(10) }?.second ?: "Mobil"),
-                                color = Look.muted, fontSize = 13.sp)
-                        }
-                        Text(ago(e.date), color = Look.muted, fontSize = 14.sp)
                     }
                 }
             }
@@ -327,4 +324,61 @@ private fun Mail(color: Color, size: Dp) = Canvas(Modifier.size(size)) {
     drawRoundRect(color, Offset(3f * k, 5.5f * k), Size(18f * k, 13f * k), androidx.compose.ui.geometry.CornerRadius(2.5f * k))
     drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(4f * k, 7f * k); lineTo(12f * k, 13f * k); lineTo(20f * k, 7f * k) },
         Color.Black.copy(alpha = 0.35f), style = Stroke(1.6f * k, cap = StrokeCap.Round))
+}
+
+private fun isMissed(e: CallEntry) = e.type == CallLog.Calls.MISSED_TYPE || e.type == CallLog.Calls.REJECTED_TYPE
+private fun kindText(e: CallEntry) = when (e.type) {
+    CallLog.Calls.OUTGOING_TYPE -> "Giden arama"; CallLog.Calls.INCOMING_TYPE -> "Gelen arama"
+    CallLog.Calls.REJECTED_TYPE -> "Reddedilen arama"; CallLog.Calls.BLOCKED_TYPE -> "Engellenen arama"; else -> "Cevapsız arama"
+}
+private fun lengthText(e: CallEntry): String = when {
+    isMissed(e) -> "Cevapsız"
+    e.duration <= 0 -> if (e.type == CallLog.Calls.OUTGOING_TYPE) "İptal edildi" else "-"
+    e.duration < 60 -> "${e.duration} saniye"
+    e.duration < 3600 -> "${e.duration / 60} dakika"
+    else -> "${e.duration / 3600} saat ${e.duration % 3600 / 60} dakika"
+}
+private fun stamp(millis: Long): String {
+    val zone = ZoneId.systemDefault()
+    val t = Instant.ofEpochMilli(millis).atZone(zone)
+    val today = LocalDate.now(zone)
+    val day = when (t.toLocalDate()) { today -> "Bugün"; today.minusDays(1) -> "Dün"; else -> t.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")) }
+    return day + " · " + t.format(DateTimeFormatter.ofPattern("HH:mm"))
+}
+
+@Composable
+private fun CircleAction(enabled: Boolean, icon: @Composable () -> Unit, onClick: () -> Unit) {
+    Box(Modifier.size(60.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) { icon() }
+}
+
+/** Kişinin bütün arama geçmişi (iOS "Arama Geçmişi" sayfası gibi). */
+@Composable
+private fun CallHistoryScreen(name: String, unused: List<CallEntry>, all: List<CallEntry>, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    Column(Modifier.fillMaxSize().background(Look.bg)) {
+        Box(Modifier.fillMaxWidth().padding(14.dp)) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Look.card).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                Text("✕", color = Look.ink, fontSize = 18.sp)
+            }
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(name, color = Look.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Arama geçmişi", color = Look.muted, fontSize = 14.sp)
+            }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Group {
+                if (all.isEmpty()) Text("Arama geçmişi yok.", Modifier.padding(16.dp), color = Look.muted)
+                all.forEachIndexed { i, e ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp, end = 16.dp), color = Look.line)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(kindText(e), color = Look.muted, fontSize = 15.sp)
+                            Text(lengthText(e), color = if (isMissed(e)) RED else Look.ink, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp))
+                        }
+                        Text(stamp(e.date), color = Look.muted, fontSize = 15.sp)
+                    }
+                }
+            }
+        }
+    }
 }
