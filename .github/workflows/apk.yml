@@ -37,10 +37,9 @@ jobs:
           cp telefon/build/outputs/apk/debug/telefon-debug.apk telefon.apk
           cp kisiler/build/outputs/apk/debug/kisiler-debug.apk kisiler.apk
           cp mesajlar/build/outputs/apk/debug/mesajlar-debug.apk mesajlar.apk
-          cp tv/build/outputs/apk/debug/tv-debug.apk tv-baslatici.apk
           cp takvim/build/outputs/apk/debug/takvim-debug.apk takvim.apk
           cp anaekran/build/outputs/apk/debug/anaekran-debug.apk ana-ekran-tv.apk
       - if: github.ref == 'refs/heads/main'
-        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk muzik.apk telefon.apk kisiler.apk mesajlar.apk tv-baslatici.apk takvim.apk ana-ekran-tv.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk muzik.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
