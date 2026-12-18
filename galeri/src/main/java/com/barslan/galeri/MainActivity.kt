@@ -87,7 +87,7 @@ open class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
-                    Box(Modifier.safeDrawingPadding()) { Gallery(resumes, incoming, type, this is VideoActivity) { finish() } }
+                    Box(Modifier.safeDrawingPadding()) { Gallery(resumes, incoming, type, false) { finish() } }
                 }
             }
         }
@@ -711,6 +711,3 @@ private fun Zoomable(item: Media) {
         }
     }
 }
-
-/** Ayrı "Video Oynatıcı" ikonu: Galeri'nin video albümüyle açılır, videolar yine Galeri'nin içinde oynar. */
-class VideoActivity : MainActivity()

@@ -1,4 +1,4 @@
-package com.barslan.galeri
+package com.barslan.muzik
 
 import android.app.Notification
 import android.app.NotificationChannel

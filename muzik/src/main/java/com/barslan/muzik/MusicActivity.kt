@@ -1,4 +1,4 @@
-package com.barslan.galeri
+package com.barslan.muzik
 
 import android.Manifest
 import android.content.pm.PackageManager
