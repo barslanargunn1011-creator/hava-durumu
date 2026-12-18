@@ -106,13 +106,13 @@ fun refreshWidgets(c: Context) {
             v.setTextViewText(R.id.comp, "BEŞİKTAŞ")
             v.setTextViewText(R.id.vs, "Sıradaki maç")
             v.setTextViewText(R.id.opp, "Fikstür bekleniyor")
-            v.setTextViewText(R.id.when, "Uygulamayı açınca güncellenir")
+            v.setTextViewText(R.id.whenText, "Uygulamayı açınca güncellenir")
             v.setTextViewText(R.id.count, "")
         } else {
             v.setTextViewText(R.id.comp, nm.competition.uppercase(TR))
             v.setTextViewText(R.id.vs, if (nm.bjkHome) "Beşiktaş – (iç saha)" else "(deplasman) – Beşiktaş")
             v.setTextViewText(R.id.opp, pretty(nm.opponent))
-            v.setTextViewText(R.id.when, "${dayName(nm.date.dayOfWeek)}, ${nm.date.dayOfMonth} ${monthName(nm.date.monthValue)} · ${nm.timeText}")
+            v.setTextViewText(R.id.whenText, "${dayName(nm.date.dayOfWeek)}, ${nm.date.dayOfMonth} ${monthName(nm.date.monthValue)} · ${nm.timeText}")
             val days = java.time.temporal.ChronoUnit.DAYS.between(today, nm.date)
             v.setTextViewText(R.id.count, when {
                 days <= 0L -> "BUGÜN ⚽"
