@@ -20,8 +20,8 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
-        // TMDB token is optional; without it Continue watching uses the apps' own artwork.
-        buildConfigField("String", "TMDB_TOKEN", "\"\"")
+        // TMDB token comes from the TMDB_TOKEN repository secret; without it Continue watching uses the apps' own artwork.
+        buildConfigField("String", "TMDB_TOKEN", "\"${System.getenv("TMDB_TOKEN").orEmpty().trim()}\"")
     }
 
     externalNativeBuild {
