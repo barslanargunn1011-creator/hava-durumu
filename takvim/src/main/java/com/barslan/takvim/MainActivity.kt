@@ -20,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -166,28 +167,32 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
     val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
     val today = LocalDate.now()
     val card = MaterialTheme.colorScheme.surfaceContainerHigh
-    Column(Modifier.fillMaxSize().padding(horizontal = 10.dp)) {
+    val muted = Color(0xFF8E8E93)
+    val soft = RED.copy(alpha = 0.75f)
+    val matchTint = if (MaterialTheme.colorScheme.background == Color.Black) Color(0xFF2C2C2E) else Color(0xFFE9E9EE)
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { onMonth(month.minusMonths(1)) }) { Text("‹", fontSize = 22.sp) }
+            TextButton(onClick = { onMonth(month.minusMonths(1)) }) { Text("‹", fontSize = 22.sp, color = soft) }
             Text("${monthName(month.monthValue)} ${month.year}", modifier = Modifier.weight(1f),
-                fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            TextButton(onClick = onLook) { Text("◐ Görünüm", color = RED, fontSize = 14.sp, maxLines = 1) }
-            TextButton(onClick = { onMonth(YearMonth.now()) }) { Text("Bugün", color = RED) }
-            TextButton(onClick = { onMonth(month.plusMonths(1)) }) { Text("›", fontSize = 22.sp) }
+                fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center)
+            TextButton(onClick = onLook) { Text("◐ Görünüm", color = soft, fontSize = 13.sp, maxLines = 1) }
+            TextButton(onClick = { onMonth(YearMonth.now()) }) { Text("Bugün", color = soft, fontSize = 13.sp) }
+            TextButton(onClick = { onMonth(month.plusMonths(1)) }) { Text("›", fontSize = 22.sp, color = soft) }
         }
         Text("${dayName(selected.dayOfWeek)}, ${selected.dayOfMonth} ${monthName(selected.monthValue)} ${selected.year}",
-            color = Color(0xFF8E8E93), fontSize = 13.sp, modifier = Modifier.padding(start = 6.dp, bottom = 6.dp))
-        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+            color = muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
             for (d in DayOfWeek.values()) {
                 Text(dayName(d), Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
                     overflow = TextOverflow.Clip,
-                    color = if (d.value >= 6) RED else Color(0xFF8E8E93), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    color = if (d.value >= 6) soft else muted, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
         }
         val start = gridStart(month.atDay(1))
-        Column(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (w in 0 until weeksIn(month.atDay(1))) {
-                Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth().height(70.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (d in 0 until 7) {
                         val day = start.plusDays((w * 7 + d).toLong())
                         val inMonth = YearMonth.from(day) == month
@@ -198,44 +203,45 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
                         val holiday = inMonth && Store.showHolidays(context) && Holidays.on(day).isNotEmpty()
                         Column(
                             Modifier.weight(1f).fillMaxHeight()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(when {
-                                    match != null -> Color.Black
+                                    match != null -> matchTint
                                     !inMonth -> Color.Transparent
                                     else -> card
                                 })
-                                .border(if (isSel) 2.dp else 0.dp, if (isSel) RED else Color.Transparent, RoundedCornerShape(14.dp))
+                                .border(if (isSel) 1.5.dp else 0.dp, if (isSel) soft else Color.Transparent, RoundedCornerShape(16.dp))
                                 .clickable(enabled = inMonth) { onPick(day) }
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.SpaceBetween
+                            verticalArrangement = Arrangement.Center
                         ) {
                             Box(
-                                Modifier.size(26.dp).clip(CircleShape).background(if (isToday && match == null) RED else Color.Transparent),
+                                Modifier.size(24.dp).clip(CircleShape).background(if (isToday) soft else Color.Transparent),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (inMonth) {
-                                    Text(day.dayOfMonth.toString(), fontSize = 14.sp,
-                                        fontWeight = if (isToday || match != null) FontWeight.Bold else FontWeight.Normal,
+                                    Text(day.dayOfMonth.toString(), fontSize = 13.sp,
+                                        fontWeight = if (isToday || match != null) FontWeight.SemiBold else FontWeight.Normal,
                                         color = when {
-                                            match != null -> Color.White
                                             isToday -> Color.White
-                                            day.dayOfWeek.value >= 6 -> RED
+                                            day.dayOfWeek.value >= 6 -> soft
                                             else -> MaterialTheme.colorScheme.onSurface
                                         })
                                 }
                             }
-                            if (match != null) Image(logo, null, Modifier.size(26.dp))
-                            else if (holiday) Text("★", color = Color(0xFF34C759), fontSize = 10.sp)
-                            else if (hasDot) Box(Modifier.size(5.dp).clip(CircleShape).background(RED))
-                            else Spacer(Modifier.height(5.dp))
+                            Spacer(Modifier.height(3.dp))
+                            if (match != null) Image(logo, null, Modifier.size(28.dp).alpha(0.92f))
+                            else if (holiday) Text("★", color = Color(0xFF34C759).copy(alpha = 0.8f), fontSize = 10.sp)
+                            else if (hasDot) Box(Modifier.size(4.dp).clip(CircleShape).background(soft))
+                            else Spacer(Modifier.height(4.dp))
                         }
                     }
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text("Bir güne dokunarak etkinliklerini gör", color = Color(0xFF8E8E93), fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
+        Text("Bir güne dokunarak etkinliklerini gör", color = muted, fontSize = 12.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth())
     }
 }
 
