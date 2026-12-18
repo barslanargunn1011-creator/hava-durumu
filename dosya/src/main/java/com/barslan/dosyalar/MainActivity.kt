@@ -569,9 +569,6 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             }
         } else Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 14.dp).fillMaxWidth()
             .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
-            NavItem("Son kullanılanlar", tab == 0, Modifier.weight(1f), {
-                ClockIcon(it, 24.dp, Color(0xFF26262C))
-            }) { tab = 0; kind = null; searching = false; query = "" }
             NavItem("Depolama", tab == 1 && kind == null, Modifier.weight(1f), {
                 PhoneIcon(it, 24.dp, Color(0xFF26262C))
             }) {

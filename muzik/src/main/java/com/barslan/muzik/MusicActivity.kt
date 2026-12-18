@@ -27,7 +27,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -111,35 +115,55 @@ private fun MusicScreen() {
     }
     LaunchedEffect(granted) { if (granted) songs = withContext(Dispatchers.IO) { loadSongs(context) } }
 
-    if (full && Player.current != null) {
-        BackHandler { full = false }
-        NowPlaying { full = false }
-        return
+    // Çalan şarkının kapağından iki ton: arka plan, cam paneller ve alt çubuk bunlarla renklenir
+    val cur = Player.current
+    val art by produceState<Bitmap?>(null, cur?.uri) { value = cur?.let { withContext(Dispatchers.IO) { cover(context, it, 200) } } }
+    val raw = remember(art) { tonesOf(art) }
+    val toneA by animateColorAsState(raw.main, tween(900), label = "tonA")
+    val toneB by animateColorAsState(raw.second, tween(900), label = "tonB")
+    val tones = Tones(toneA, toneB)
+    CompositionLocalProvider(LocalTones provides tones) {
+        if (full && Player.current != null) {
+            BackHandler { full = false }
+            NowPlaying { full = false }
+        } else Shell(granted, songs, tab, page, { tab = it }, { page = it }, { ask.launch(arrayOf(audioPermission)) }) { full = true }
     }
-    BackHandler(enabled = page != null || tab != Tab.HOME) { if (page != null) page = null else tab = Tab.HOME }
+}
 
+@Composable
+private fun Shell(granted: Boolean, songs: List<Song>?, tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) -> Unit, askPermission: () -> Unit, openFull: () -> Unit) {
+    val tones = LocalTones.current
+    BackHandler(enabled = page != null || tab != Tab.HOME) { if (page != null) setPage(null) else setTab(Tab.HOME) }
     val all = songs.orEmpty()
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        Box(Modifier.weight(1f)) {
+    Box(Modifier.fillMaxSize()) {
+        ToneBackdrop(tones)
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             when {
                 !granted -> Column(Modifier.padding(24.dp)) {
                     Brand()
                     Text("Şarkılarını gösterebilmem için izin gerekiyor.", color = MUTED, modifier = Modifier.padding(top = 20.dp))
-                    Button(onClick = { ask.launch(arrayOf(audioPermission)) }, Modifier.padding(top = 12.dp)) { Text("İzin ver", color = Color.Black) }
+                    Button(onClick = askPermission, Modifier.padding(top = 12.dp)) { Text("İzin ver", color = Color.Black) }
                 }
-                page != null -> Detail(page!!, all, { page = null }) { page = it }
-                tab == Tab.HOME -> Home(all, songs == null, { tab = Tab.SEARCH }) { page = it }
-                tab == Tab.SEARCH -> Search(all) { page = it }
-                else -> LibraryTab(all) { page = it }
+                page != null -> Detail(page, all, { setPage(null) }) { setPage(it) }
+                tab == Tab.HOME -> Home(all, songs == null, { setTab(Tab.SEARCH) }) { setPage(it) }
+                tab == Tab.SEARCH -> Search(all) { setPage(it) }
+                else -> LibraryTab(all) { setPage(it) }
             }
-        }
-        MiniPlayer { full = true }
-        Row(Modifier.fillMaxWidth().background(Color(0xFF0F0F0F)).padding(vertical = 6.dp)) {
-            Tab.entries.forEach { t ->
-                val on = tab == t && page == null
-                Column(Modifier.weight(1f).clickable { tab = t; page = null }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(when (t) { Tab.HOME -> "⌂"; Tab.SEARCH -> "⌕"; Tab.LIBRARY -> "▤" }, color = if (on) Color.White else MUTED, fontSize = 22.sp)
-                    Text(t.title, color = if (on) Color.White else MUTED, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+            // Yüzen cam mini oynatıcı ve alt gezinme kapsülü (kapak tonunu yansıtır)
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MiniPlayer(openFull)
+                Row(Modifier.fillMaxWidth().glass(tones.main, RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
+                    Tab.entries.forEach { t ->
+                        val on = tab == t && page == null
+                        val pill by animateColorAsState(if (on) Color.White.copy(alpha = 0.18f) else Color.Transparent, label = "sekme")
+                        val ink = if (on) Color.White else MUTED
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(30.dp)).background(pill).clickable { setTab(t); setPage(null) }.padding(vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            when (t) { Tab.HOME -> HomeIcon(ink, 22.dp); Tab.SEARCH -> SearchIcon(ink, 22.dp); Tab.LIBRARY -> LibraryIcon(ink, 22.dp) }
+                            Text(t.title, color = ink, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+                        }
+                    }
                 }
             }
         }
@@ -156,7 +180,9 @@ private fun Brand() {
 
 @Composable
 private fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
-    Text(text, Modifier.clip(RoundedCornerShape(8.dp)).background(if (on) Color.White else CHIP).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
+    val tones = LocalTones.current
+    Text(text, (if (on) Modifier.clip(RoundedCornerShape(18.dp)).background(Color.White) else Modifier.glass(tones.main, RoundedCornerShape(18.dp)))
+        .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         color = if (on) Color.Black else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
 }
 
@@ -190,7 +216,7 @@ private fun Home(all: List<Song>, loading: Boolean, onSearch: () -> Unit, open: 
         when (filter) { 1 -> liked; 2 -> recent; 3 -> newest; else -> (recent + all.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay()))).distinct() }.take(16)
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 170.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Brand(); Spacer(Modifier.weight(1f))
@@ -281,7 +307,7 @@ private fun Search(all: List<Song>, open: (Page) -> Unit) {
         BasicTextField(q, { q = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 16.sp), cursorBrush = SolidColor(Color.White),
             modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(24.dp)).background(CHIP).padding(horizontal = 18.dp, vertical = 13.dp),
             decorationBox = { inner -> if (q.isEmpty()) Text("Şarkı, sanatçı ya da albüm ara", color = MUTED); inner() })
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 16.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 170.dp)) {
             if (q.isBlank()) {
                 val artists = all.map { it.artist }.filter { it.isNotBlank() }.distinct().take(12)
                 if (artists.isNotEmpty()) item { Text("Sanatçılara göz at", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp)) }
@@ -302,7 +328,7 @@ private fun LibraryTab(all: List<Song>, open: (Page) -> Unit) {
     val albums = remember(all) { all.filter { it.album.isNotBlank() }.groupBy { it.album }.toList().sortedBy { it.first.lowercase() } }
     val artists = remember(all) { all.filter { it.artist.isNotBlank() }.groupBy { it.artist }.toList().sortedBy { it.first.lowercase() } }
     val likedCount = remember(v, all) { Library.liked(context).count { k -> all.any { it.uri.toString() == k } } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 170.dp)) {
         item {
             Text("Kitaplık", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
@@ -364,9 +390,10 @@ private fun Detail(page: Page, all: List<Song>, onBack: () -> Unit, open: (Page)
             }.let { Triple(page.title, "${it.size} şarkı", it) }
         }
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    val tones = LocalTones.current
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 170.dp)) {
         item {
-            Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF3A2A5E), BG))).padding(16.dp)) {
+            Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tones.main.copy(alpha = 0.6f), Color.Transparent))).padding(16.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth()) { Text("‹", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable(onClick = onBack).padding(horizontal = 8.dp)) }
                     Cover(list.firstOrNull(), 220.dp, 10.dp, circle = page is Page.Artist)
@@ -394,18 +421,21 @@ private fun Detail(page: Page, all: List<Song>, onBack: () -> Unit, open: (Page)
 private fun MiniPlayer(onOpen: () -> Unit) {
     val context = LocalContext.current
     val s = Player.current ?: return
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF212121)).clickable(onClick = onOpen)) {
+    val tones = LocalTones.current
+    Column(Modifier.fillMaxWidth().glass(tones.second, RoundedCornerShape(24.dp), elevation = 10.dp, strong = true).clickable(onClick = onOpen)) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Cover(s, 44.dp, 4.dp)
+            Cover(s, 44.dp, 12.dp)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(s.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(s.artist.ifBlank { "Bilinmeyen sanatçı" }, color = MUTED, fontSize = 12.sp, maxLines = 1)
             }
-            Text(if (Player.playing) "❚❚" else "▶", color = Color.White, fontSize = 20.sp, modifier = Modifier.clickable { Player.send(context, MusicService.TOGGLE) }.padding(10.dp))
-            Text("⏭", color = Color.White, fontSize = 20.sp, modifier = Modifier.clickable { Player.send(context, MusicService.NEXT) }.padding(10.dp))
+            Box(Modifier.size(42.dp).clip(CircleShape).clickable { Player.send(context, MusicService.TOGGLE) }, contentAlignment = Alignment.Center) {
+                if (Player.playing) PauseIcon(Color.White, 24.dp) else PlayIcon(Color.White, 24.dp)
+            }
+            Box(Modifier.size(42.dp).clip(CircleShape).clickable { Player.send(context, MusicService.NEXT) }, contentAlignment = Alignment.Center) { NextIcon(Color.White, 22.dp) }
         }
         val p = if (Player.duration > 0) Player.position / Player.duration.toFloat() else 0f
-        Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0x33FFFFFF))) { Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White)) }
+        Box(Modifier.padding(horizontal = 16.dp).padding(bottom = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x33FFFFFF))) { Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White)) }
     }
 }
 
@@ -426,19 +456,24 @@ private fun NowPlaying(onClose: () -> Unit) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     var showQueue by remember { mutableStateOf(false) }
     val bmp by produceState<Bitmap?>(null, s.uri) { value = withContext(Dispatchers.IO) { cover(context, s, 720) } }
-    val bg by animateColorAsState(tone(bmp), label = "bg")
+    val tones = LocalTones.current
     val liked = Library.version >= 0 && Library.isLiked(context, s)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(bg, BG))).safeDrawingPadding().padding(horizontal = 24.dp),
+    Box(Modifier.fillMaxSize()) {
+    // Arka plan: kapağın büyütülmüş, buzlu (bulanık) hali ve kapak tonlarında geçiş
+    ToneBackdrop(tones)
+    bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().blur(80.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop) }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(tones.main.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.75f)))))
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("⌄", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
+            Box(Modifier.size(42.dp).glass(tones.main, CircleShape).clickable(onClick = onClose), contentAlignment = Alignment.Center) { ChevronDown(Color.White, 22.dp) }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) { Row(Modifier.glass(tones.main, RoundedCornerShape(20.dp)).padding(3.dp)) {
                 Text("Şarkı", Modifier.clip(RoundedCornerShape(16.dp)).background(if (!showQueue) Color(0x33FFFFFF) else Color.Transparent)
                     .clickable { showQueue = false }.padding(horizontal = 16.dp, vertical = 6.dp), color = Color.White, fontSize = 14.sp)
                 Text("Sıradaki", Modifier.clip(RoundedCornerShape(16.dp)).background(if (showQueue) Color(0x33FFFFFF) else Color.Transparent)
                     .clickable { showQueue = true }.padding(horizontal = 16.dp, vertical = 6.dp), color = Color.White, fontSize = 14.sp)
-            }
-            Spacer(Modifier.width(46.dp))
+            } }
+            Spacer(Modifier.width(42.dp))
         }
         if (showQueue) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
@@ -450,7 +485,8 @@ private fun NowPlaying(onClose: () -> Unit) {
             }
         } else {
             Spacer(Modifier.weight(1f))
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFF3A2A5E), Color(0xFF7A2E4A)))),
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).shadow(28.dp, RoundedCornerShape(26.dp), spotColor = tones.main).clip(RoundedCornerShape(26.dp))
+                .background(Brush.linearGradient(listOf(tones.main, tones.second))),
                 contentAlignment = Alignment.Center) {
                 val b = bmp
                 if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -458,13 +494,15 @@ private fun NowPlaying(onClose: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(top = 18.dp, bottom = 12.dp).fillMaxWidth().glass(tones.main, RoundedCornerShape(30.dp), elevation = 12.dp)
+            .padding(horizontal = 18.dp, vertical = 14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(s.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(s.artist.ifBlank { "Bilinmeyen sanatçı" }, color = MUTED, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x22FFFFFF)).clickable { Library.toggleLike(context, s) }, contentAlignment = Alignment.Center) {
-                Text(if (liked) "♥" else "♡", color = if (liked) ACCENT else Color.White, fontSize = 22.sp)
+                HeartIcon(if (liked) ACCENT else Color.White, 24.dp, liked)
             }
         }
         Slider(
@@ -479,20 +517,24 @@ private fun NowPlaying(onClose: () -> Unit) {
             Text(mmss((dragging ?: Player.position.toFloat()).toInt()), color = MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
             Text(mmss(Player.duration), color = MUTED, fontSize = 12.sp)
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("⤨", color = if (Player.shuffle) ACCENT else Color.White, fontSize = 24.sp, modifier = Modifier.clickable {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable {
                 Player.shuffle = !Player.shuffle
                 if (Player.shuffle) { val cur = Player.current; val rest = Player.queue.filter { it != cur }.shuffled()
                     Player.queue = listOfNotNull(cur) + rest; Player.index = 0 }
-            }.padding(8.dp))
-            Text("⏮", color = Color.White, fontSize = 32.sp, modifier = Modifier.clickable { Player.send(context, MusicService.PREV) }.padding(8.dp))
-            Box(Modifier.size(76.dp).clip(CircleShape).background(Color.White).clickable { Player.send(context, MusicService.TOGGLE) }, contentAlignment = Alignment.Center) {
-                Text(if (Player.playing) "❚❚" else "▶", color = Color.Black, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            }, contentAlignment = Alignment.Center) { ShuffleIcon(if (Player.shuffle) ACCENT else Color.White, 24.dp) }
+            Box(Modifier.size(54.dp).clip(CircleShape).clickable { Player.send(context, MusicService.PREV) }, contentAlignment = Alignment.Center) { NextIcon(Color.White, 32.dp, back = true) }
+            Box(Modifier.size(74.dp).clip(CircleShape).background(Color.White).clickable { Player.send(context, MusicService.TOGGLE) }, contentAlignment = Alignment.Center) {
+                if (Player.playing) PauseIcon(Color.Black, 32.dp) else PlayIcon(Color.Black, 32.dp)
             }
-            Text("⏭", color = Color.White, fontSize = 32.sp, modifier = Modifier.clickable { Player.send(context, MusicService.NEXT) }.padding(8.dp))
-            Text(if (Player.repeat == 2) "🔂" else "🔁", color = if (Player.repeat > 0) ACCENT else Color.White, fontSize = 22.sp,
-                modifier = Modifier.clickable { Player.repeat = (Player.repeat + 1) % 3 }.padding(8.dp))
+            Box(Modifier.size(54.dp).clip(CircleShape).clickable { Player.send(context, MusicService.NEXT) }, contentAlignment = Alignment.Center) { NextIcon(Color.White, 32.dp) }
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable { Player.repeat = (Player.repeat + 1) % 3 }, contentAlignment = Alignment.Center) {
+                RepeatIcon(if (Player.repeat > 0) ACCENT else Color.White, 24.dp)
+                if (Player.repeat == 2) Text("1", color = ACCENT, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
         }
-        Spacer(Modifier.height(12.dp))
+        }
+        Spacer(Modifier.height(8.dp))
+    }
     }
 }
