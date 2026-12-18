@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,6 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -54,10 +57,12 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private const val PREFS = "ana_ekran"
+private const val WEATHER_REFRESH_MS = 15 * 60_000L
+private const val RECENT_MAX = 8
 private val Accent = Color(0xFFFFB86B)
 private val BaseBackdrop = Color(0xFF080A14)
 private val DefaultGlow = Color(0xFF232A4A)
-private const val WEATHER_REFRESH_MS = 15 * 60_000L
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +94,24 @@ private fun launch(context: Context, app: LaunchApp) {
     runCatching { context.startActivity(Intent(app.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
+// Son açılan uygulamalar: "İzlemeye devam et" satırı bunlardan oluşur.
+object Recents {
+    private const val KEY = "recent"
+
+    fun load(context: Context): List<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY, "").orEmpty()
+            .split(',')
+            .filter { it.isNotBlank() }
+
+    fun push(context: Context, packageName: String) {
+        val updated = (listOf(packageName) + load(context).filter { it != packageName }).take(RECENT_MAX)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY, updated.joinToString(","))
+            .apply()
+    }
+}
+
 // ---------- Hava durumu verisi ----------
 
 data class Place(val name: String, val lat: Double, val lon: Double)
@@ -97,8 +120,6 @@ private val DEFAULT_PLACE = Place("İstanbul", 41.0082, 28.9784)
 
 object Weather {
     data class Now(val temp: Int, val code: Int, val isDay: Boolean)
-
-    private const val PREFS = "ana_ekran"
 
     fun savedPlace(context: Context): Place {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -190,7 +211,9 @@ private fun conditionEmoji(code: Int, isDay: Boolean): String = when (code) {
     else -> "☁️"
 }
 
-// ---------- Ekran: üstte saat ve hava, ortada uygulama rafı, altta seçili uygulamanın adı ----------
+// ---------- Ekran ----------
+// Üstte saat ve hava, "İzlemeye devam et" satırı, ortada buzlu cam uygulama rafı,
+// altta seçili uygulamanın adı. Arka plan odaklanan uygulamanın renginde yumuşakça parlar.
 
 @Composable
 private fun HomeScreen() {
@@ -201,8 +224,19 @@ private fun HomeScreen() {
     var failed by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var focusedApp by remember { mutableStateOf<LaunchApp?>(null) }
+    var recents by remember { mutableStateOf(Recents.load(context)) }
     val glowColors = remember { mutableStateMapOf<String, Color>() }
     val firstTile = remember { FocusRequester() }
+
+    // Ana ekrana dönüldüğünde "İzlemeye devam et" listesini yenile.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) recents = Recents.load(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(place) {
         now = null
@@ -223,12 +257,19 @@ private fun HomeScreen() {
 
     BackHandler(enabled = pickingCity) { pickingCity = false }
 
+    val recentApps = recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
+    val open: (LaunchApp) -> Unit = { app ->
+        Recents.push(context, app.packageName)
+        recents = Recents.load(context)
+        launch(context, app)
+    }
+
     val glowTarget = focusedApp?.let { glowColors[it.packageName] } ?: DefaultGlow
     val glow by animateColorAsState(targetValue = glowTarget, animationSpec = tween(700), label = "glow")
 
     Box(Modifier.fillMaxSize()) {
         Backdrop(glow)
-        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 36.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 28.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -237,37 +278,68 @@ private fun HomeScreen() {
                 Clock()
                 WeatherPill(place = place, now = now, failed = failed) { pickingCity = true }
             }
+            Spacer(Modifier.height(12.dp))
+
+            if (recentApps.isNotEmpty()) {
+                Text(
+                    "İZLEMEYE DEVAM ET",
+                    color = Color.White.copy(alpha = 0.6f),
+                    fontSize = 13.sp,
+                    letterSpacing = 3.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().height(130.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                ) {
+                    items(recentApps, key = { it.packageName }) { app ->
+                        RecentCard(
+                            app = app,
+                            onFocus = { focusedApp = app },
+                            onClick = { open(app) },
+                        )
+                    }
+                }
+            }
+
             Spacer(Modifier.weight(1f))
+
             if (apps.isEmpty()) {
                 Text("Uygulama bulunamadı", color = Color.White.copy(alpha = 0.7f), fontSize = 18.sp)
             }
-            LazyRow(
-                modifier = Modifier.fillMaxWidth().height(300.dp),
-                contentPadding = PaddingValues(horizontal = 64.dp, vertical = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(40.dp),
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .glass(RoundedCornerShape(48.dp), alpha = 0.08f),
             ) {
-                items(apps, key = { it.packageName }) { app ->
-                    DockTile(
-                        app = app,
-                        focusRequester = if (app.packageName == apps.firstOrNull()?.packageName) firstTile else null,
-                        onFocus = { focusedApp = app },
-                        onColor = { glowColors[app.packageName] = it },
-                        onClick = { launch(context, app) },
-                    )
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().height(180.dp),
+                    contentPadding = PaddingValues(horizontal = 40.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(28.dp),
+                ) {
+                    items(apps, key = { it.packageName }) { app ->
+                        DockTile(
+                            app = app,
+                            focusRequester = if (app.packageName == apps.firstOrNull()?.packageName) firstTile else null,
+                            onFocus = { focusedApp = app },
+                            onColor = { glowColors[app.packageName] = it },
+                            onClick = { open(app) },
+                        )
+                    }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 focusedApp?.label.orEmpty(),
                 color = Color.White,
-                fontSize = 30.sp,
+                fontSize = 26.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(20.dp))
         }
         if (pickingCity) {
             CityPicker(
@@ -289,7 +361,7 @@ private fun Backdrop(glow: Color) {
         drawRect(
             Brush.radialGradient(
                 listOf(glow.copy(alpha = 0.6f), Color.Transparent),
-                center = Offset(size.width * 0.5f, size.height * 0.42f),
+                center = Offset(size.width * 0.5f, size.height * 0.4f),
                 radius = size.width * 0.55f,
             ),
         )
@@ -334,9 +406,8 @@ private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClic
     val shape = RoundedCornerShape(50)
     Row(
         Modifier
-            .tvFocusable(shape, onClick)
-            .clip(shape)
-            .background(Color.White.copy(alpha = 0.12f))
+            .tvFocusable(shape, onClick = onClick)
+            .glass(shape, alpha = 0.12f)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -373,6 +444,36 @@ private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClic
     }
 }
 
+// "İzlemeye devam et" kartı: son açılan uygulama, buzlu cam üzerinde.
+@Composable
+private fun RecentCard(app: LaunchApp, onFocus: () -> Unit, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Row(
+        Modifier
+            .width(300.dp)
+            .height(130.dp)
+            .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
+            .glass(shape, alpha = 0.14f)
+            .padding(18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(app.packageName, Modifier.size(78.dp).clip(RoundedCornerShape(20.dp)), onColor = {})
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                app.label,
+                color = Color.White,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text("Devam et", color = Color.White.copy(alpha = 0.6f), fontSize = 14.sp)
+        }
+    }
+}
+
 // Raftaki uygulama: odaklanınca büyür, parıltı alır ve ortamın rengini ekranın arkasına yayar.
 @Composable
 private fun DockTile(
@@ -384,10 +485,10 @@ private fun DockTile(
 ) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(targetValue = if (focused) 1.16f else 1f, animationSpec = tween(220), label = "tileScale")
-    val tileShape = RoundedCornerShape(52.dp)
+    val tileShape = RoundedCornerShape(40.dp)
     Box(
         Modifier
-            .size(220.dp)
+            .size(136.dp)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .graphicsLayer {
                 scaleX = scale
@@ -498,7 +599,7 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.65f))
+            .background(Color.Black.copy(alpha = 0.6f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -510,7 +611,7 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
             Modifier
                 .width(680.dp)
                 .clip(RoundedCornerShape(32.dp))
-                .background(Color(0xFF151A2E))
+                .background(Color(0xE6151A2E))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .padding(32.dp),
         ) {
@@ -531,8 +632,7 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focus)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .glass(RoundedCornerShape(16.dp), alpha = 0.08f)
                     .padding(horizontal = 18.dp, vertical = 16.dp),
                 decorationBox = { inner ->
                     if (query.isEmpty()) {
@@ -565,8 +665,7 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
                             .fillMaxWidth()
                             .padding(bottom = 10.dp)
                             .tvFocusable(shape) { onPick(place) }
-                            .clip(shape)
-                            .background(Color.White.copy(alpha = 0.07f))
+                            .glass(shape, alpha = 0.07f)
                             .padding(18.dp),
                     )
                 }
@@ -575,8 +674,22 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
     }
 }
 
-// Kumanda odağı: odaklanan öğe hafifçe büyür ve sarı çerçeve alır.
-private fun Modifier.tvFocusable(shape: Shape, onClick: () -> Unit): Modifier = composed {
+// Buzlu cam: yarı saydam dolgu, üstten alta sönen parıltı ve ince ışıklı kenar.
+private fun Modifier.glass(shape: Shape, alpha: Float): Modifier = this
+    .clip(shape)
+    .background(
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = alpha + 0.06f), Color.White.copy(alpha = alpha * 0.5f)),
+        ),
+    )
+    .border(
+        1.dp,
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.06f))),
+        shape,
+    )
+
+// Kumanda odağı: odaklanan öğe hafifçe büyür ve beyaz ışıklı çerçeve alır.
+private fun Modifier.tvFocusable(shape: Shape, onFocus: () -> Unit = {}, onClick: () -> Unit): Modifier = composed {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(targetValue = if (focused) 1.06f else 1f, label = "focusScale")
     this
@@ -584,8 +697,11 @@ private fun Modifier.tvFocusable(shape: Shape, onClick: () -> Unit): Modifier = 
             scaleX = scale
             scaleY = scale
         }
-        .onFocusChanged { focused = it.isFocused }
-        .border(if (focused) 3.dp else 0.dp, if (focused) Accent else Color.Transparent, shape)
+        .onFocusChanged {
+            focused = it.isFocused
+            if (it.isFocused) onFocus()
+        }
+        .border(if (focused) 2.dp else 0.dp, if (focused) Color.White.copy(alpha = 0.9f) else Color.Transparent, shape)
         .clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
