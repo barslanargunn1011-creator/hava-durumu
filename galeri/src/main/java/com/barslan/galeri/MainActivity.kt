@@ -707,10 +707,10 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
             if (item.trashed) {
                 TextButton(onClick = { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), false)) }) {
-                    Text("Geri yükle")
+                    Text("Geri yükle", color = VIEW_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 TextButton(onClick = { run(MediaStore.createDeleteRequest(resolver, listOf(item.uri))) }) {
-                    Text("Kalıcı sil", color = Color(0xFFFF6B6B))
+                    Text("Kalıcı sil", color = VIEW_RED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             } else {
                 TextButton(onClick = {
@@ -719,14 +719,14 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                         .putExtra(Intent.EXTRA_STREAM, item.uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     context.startActivity(Intent.createChooser(send, "Paylaş"))
-                }) { Text("Paylaş") }
+                }) { Text("Paylaş", color = VIEW_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                 TextButton(onClick = {
                     run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
-                }) { Text(if (item.favorite) "♥ Favori" else "♡ Favori") }
-                if (!item.video) TextButton(onClick = { editing = true }) { Text("✦ AI", color = Color(0xFFB57CFF), fontWeight = FontWeight.Bold) }
-                TextButton(onClick = { info = true }) { Text("Bilgi") }
+                }) { Text(if (item.favorite) "♥ Favori" else "♡ Favori", color = VIEW_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                if (!item.video) TextButton(onClick = { editing = true }) { Text("✦ AI", color = VIEW_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { info = true }) { Text("Bilgi", color = VIEW_TEXT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                 TextButton(onClick = { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }) {
-                    Text("Çöpe at", color = Color(0xFFFF6B6B))
+                    Text("Çöpe at", color = VIEW_RED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -782,3 +782,7 @@ private fun Zoomable(item: Media) {
         }
     }
 }
+
+/** Fotoğraf görüntüleyicisinin alt yazıları: okunur, göz yormayan tonlar. */
+private val VIEW_TEXT = Color(0xFFE5E5EA)
+private val VIEW_RED = Color(0xFFFF7B72)
