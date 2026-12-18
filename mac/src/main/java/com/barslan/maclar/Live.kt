@@ -380,7 +380,7 @@ internal fun parsePlayer(a: JSONObject): Player {
     val pos = a.optJSONObject("position")
     return Player(id, a.optString("displayName"), a.optString("jersey"),
         posTr(pos?.optString("displayName")?.takeIf { it.isNotBlank() } ?: pos?.optString("abbreviation").orEmpty()),
-        a.optString("age").takeIf { it.isNotBlank() && it != "0" }.orEmpty(), a.optString("citizenship"),
+        a.optString("age").takeIf { it.isNotBlank() && it != "0" }.orEmpty(), countryTr(a.optString("citizenship")),
         a.optJSONObject("flag")?.optString("href").orEmpty(),
         a.optJSONObject("headshot")?.optString("href")?.takeIf { it.isNotBlank() } ?: headshot(id),
         a.optString("displayHeight"), a.optString("displayWeight"), stats.distinctBy { it.first })
@@ -402,45 +402,157 @@ suspend fun squad(slug: String, teamId: String, season: Int?): List<Player> {
     return out.sortedWith(compareBy({ order.indexOf(it.pos).let { i -> if (i < 0) 9 else i } }, { it.jersey.toIntOrNull() ?: 99 }))
 }
 
-data class CareerTable(val title: String, val labels: List<String>, val rows: List<List<String>>)
-data class PlayerInfo(val p: Player, val full: String, val born: String, val team: String, val teamLogo: String, val careers: List<CareerTable>,
-                      val value: String = "")
+data class SeasonRow(val season: String, val league: String, val team: String, val teamLogo: String, val values: Map<String, String>)
+data class ClubSpell(val years: String, val club: String, val logo: String, val apps: String, val goals: String, val kind: Int) // 0 altyapı, 1 kulüp, 2 milli
+data class PlayerInfo(val p: Player, val full: String, val born: String, val team: String, val teamLogo: String,
+                      val columns: List<String>, val seasons: List<SeasonRow>, val totals: Map<String, String>,
+                      val clubs: List<ClubSpell>, val photos: List<String>)
 
-/** Futbolcu sayfası: kişisel bilgiler ve (varsa) sezon sezon istatistikler. */
+/** Ülke adlarının Türkçesi. */
+private val COUNTRY_TR = mapOf("Turkey" to "Türkiye", "Türkiye" to "Türkiye", "Serbia" to "Sırbistan", "Croatia" to "Hırvatistan", "Bosnia and Herzegovina" to "Bosna-Hersek",
+    "Montenegro" to "Karadağ", "North Macedonia" to "Kuzey Makedonya", "Albania" to "Arnavutluk", "Kosovo" to "Kosova", "Greece" to "Yunanistan", "Bulgaria" to "Bulgaristan",
+    "Romania" to "Romanya", "Hungary" to "Macaristan", "Slovakia" to "Slovakya", "Slovenia" to "Slovenya", "Czech Republic" to "Çekya", "Czechia" to "Çekya", "Poland" to "Polonya",
+    "Ukraine" to "Ukrayna", "Russia" to "Rusya", "Georgia" to "Gürcistan", "Azerbaijan" to "Azerbaycan", "Armenia" to "Ermenistan", "Germany" to "Almanya", "France" to "Fransa",
+    "Spain" to "İspanya", "Portugal" to "Portekiz", "Italy" to "İtalya", "England" to "İngiltere", "Scotland" to "İskoçya", "Wales" to "Galler", "Northern Ireland" to "Kuzey İrlanda",
+    "Ireland" to "İrlanda", "Republic of Ireland" to "İrlanda", "Netherlands" to "Hollanda", "Belgium" to "Belçika", "Switzerland" to "İsviçre", "Austria" to "Avusturya",
+    "Denmark" to "Danimarka", "Sweden" to "İsveç", "Norway" to "Norveç", "Finland" to "Finlandiya", "Iceland" to "İzlanda", "Brazil" to "Brezilya", "Argentina" to "Arjantin",
+    "Uruguay" to "Uruguay", "Colombia" to "Kolombiya", "Chile" to "Şili", "Peru" to "Peru", "Ecuador" to "Ekvador", "Paraguay" to "Paraguay", "Venezuela" to "Venezuela",
+    "Mexico" to "Meksika", "United States" to "ABD", "USA" to "ABD", "Canada" to "Kanada", "Nigeria" to "Nijerya", "Ghana" to "Gana", "Senegal" to "Senegal", "Morocco" to "Fas",
+    "Algeria" to "Cezayir", "Tunisia" to "Tunus", "Egypt" to "Mısır", "Cameroon" to "Kamerun", "Ivory Coast" to "Fildişi Sahili", "Côte d'Ivoire" to "Fildişi Sahili",
+    "Mali" to "Mali", "Guinea" to "Gine", "DR Congo" to "Kongo DC", "Congo DR" to "Kongo DC", "Gabon" to "Gabon", "South Africa" to "Güney Afrika", "Japan" to "Japonya",
+    "South Korea" to "Güney Kore", "Korea Republic" to "Güney Kore", "China" to "Çin", "Australia" to "Avustralya", "Iran" to "İran", "Iraq" to "Irak", "Saudi Arabia" to "Suudi Arabistan",
+    "Qatar" to "Katar", "Israel" to "İsrail", "Cyprus" to "Kıbrıs", "Jamaica" to "Jamaika", "Cape Verde" to "Yeşil Burun Adaları", "Angola" to "Angola", "Lithuania" to "Litvanya",
+    "Latvia" to "Letonya", "Estonia" to "Estonya", "Belarus" to "Belarus", "Moldova" to "Moldova", "Luxembourg" to "Lüksemburg", "Uzbekistan" to "Özbekistan", "Kazakhstan" to "Kazakistan")
+fun countryTr(s: String) = COUNTRY_TR[s.trim()] ?: s
+
+/** Boy ve kiloyu metrik ve Türkçe yazar: 6' 3" → 1,91 m, 192 lbs → 87 kg. */
+fun heightTr(display: String, inches: Double = 0.0): String {
+    val inch = if (inches > 0) inches else Regex("""(\d+)'\s*(\d+)?""").find(display)?.let { it.groupValues[1].toInt() * 12 + (it.groupValues[2].toIntOrNull() ?: 0) }?.toDouble() ?: 0.0
+    if (inch > 0) return "%.2f m".format(java.util.Locale("tr"), inch * 2.54 / 100)
+    return display.replace(" cm", "").toIntOrNull()?.let { "%.2f m".format(java.util.Locale("tr"), it / 100.0) } ?: display
+}
+fun weightTr(display: String, lbs: Double = 0.0): String {
+    val l = if (lbs > 0) lbs else Regex("""(\d+)\s*lbs""").find(display)?.groupValues?.get(1)?.toDouble() ?: 0.0
+    return if (l > 0) "${Math.round(l * 0.4536)} kg" else display
+}
+
+private val CAT_LABEL = mapOf("appearances" to "Maç", "starts" to "İlk 11", "subIns" to "Yedek", "minutes" to "Dk", "totalGoals" to "Gol", "goalAssists" to "Asist",
+    "totalShots" to "Şut", "shotsOnTarget" to "İsb. şut", "foulsCommitted" to "Faul", "foulsSuffered" to "M. faul", "yellowCards" to "Sarı", "redCards" to "Kırmızı",
+    "offsides" to "Ofsayt", "saves" to "Kurtarış", "goalsConceded" to "Yenilen", "shotsFaced" to "Karşılanan şut", "cleanSheet" to "Gol yemeden", "ownGoals" to "K.K.",
+    "points" to "Sayı", "avgPoints" to "Sayı ort.", "avgRebounds" to "Ribaund ort.", "avgAssists" to "Asist ort.", "gamesPlayed" to "Maç")
+private val COL_ORDER = listOf("Maç", "İlk 11", "Yedek", "Dk", "Gol", "Asist", "Şut", "İsb. şut", "Sarı", "Kırmızı", "Faul", "M. faul", "Ofsayt", "Kurtarış", "Yenilen", "Gol yemeden")
+
+private val WLINK = Regex("""\[\[([^\]|]*)(?:\|([^\]]*))?]]""")
+private fun wplain(s: String): String {
+    var t = WLINK.replace(s) { (it.groupValues[2].ifBlank { it.groupValues[1] }) }
+    repeat(3) { t = Regex("""\{\{[^{}]*}}""").replace(t, "") }
+    return t.replace(Regex("<ref.*?(</ref>|/>)", RegexOption.DOT_MATCHES_ALL), "").replace(Regex("<[^>]+>"), "").replace("&nbsp;", " ")
+        .replace("→", "").replace("(loan)", "(kiralık)").replace(Regex("\\s+"), " ").trim()
+}
+
+/** Vikipedi'den fotoğraf ve bütün kariyer (altyapı, kulüpler, milli takım). */
+private suspend fun wikiCareer(name: String, basket: Boolean): Pair<String?, List<ClubSpell>> {
+    val q = java.net.URLEncoder.encode("$name " + if (basket) "basketball" else "footballer", "UTF-8")
+    val j = runCatching { JSONObject(getText("https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=$q&gsrlimit=1" +
+        "&prop=pageimages%7Crevisions&rvprop=content&rvslots=main&pithumbsize=400&pilicense=any")) }.getOrNull() ?: return null to emptyList()
+    val page = j.optJSONObject("query")?.optJSONArray("pages")?.optJSONObject(0) ?: return null to emptyList()
+    // Bulunan sayfa gerçekten bu oyuncu mu? Soyadı başlıkta geçmeli
+    val last = name.substringAfterLast(' ').lowercase()
+    val title = java.text.Normalizer.normalize(page.optString("title"), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
+    if (last.length > 2 && !title.contains(java.text.Normalizer.normalize(last, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), ""))) return null to emptyList()
+    val photo = page.optJSONObject("thumbnail")?.optString("source")
+    val text = page.optJSONArray("revisions")?.optJSONObject(0)?.optJSONObject("slots")?.optJSONObject("main")?.optString("content").orEmpty()
+    val box = text.substringAfter("{{Infobox", "").take(12000)
+    val params = HashMap<String, String>()
+    Regex("""\|\s*([a-z_]+\d*)\s*=\s*([^\n]*)""").findAll(box).forEach { m -> params.putIfAbsent(m.groupValues[1], m.groupValues[2].trim()) }
+    val links = HashMap<String, String>() // kulüp adı -> sayfa başlığı (logo için)
+    val out = mutableListOf<ClubSpell>()
+    fun collect(prefix: String, years: String, caps: String, goals: String, kind: Int) {
+        for (i in 1..40) {
+            val raw = params["$prefix$i"] ?: continue
+            val club = wplain(raw)
+            if (club.isBlank()) continue
+            WLINK.find(raw)?.groupValues?.get(1)?.let { links[club] = it }
+            out.add(ClubSpell(wplain(params["$years$i"].orEmpty()).replace("-", "–"), club, "", wplain(params["$caps$i"].orEmpty()), wplain(params["$goals$i"].orEmpty()).trim('(', ')'), kind))
+        }
+    }
+    collect("youthclubs", "youthyears", "youthcaps", "youthgoals", 0)
+    collect("clubs", "years", "caps", "goals", 1)
+    collect("nationalteam", "nationalyears", "nationalcaps", "nationalgoals", 2)
+    // Kulüp logoları: tek istekte bütün sayfaların küçük resmi
+    val titles = links.values.distinct().take(45)
+    val logos = HashMap<String, String>()
+    if (titles.isNotEmpty()) runCatching {
+        val t = java.net.URLEncoder.encode(titles.joinToString("|"), "UTF-8")
+        val r = JSONObject(getText("https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=pageimages&pithumbsize=96&pilicense=any&titles=$t")).optJSONObject("query")
+        val alias = HashMap<String, String>()
+        listOf("normalized", "redirects").forEach { k -> r?.optJSONArray(k)?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { alias[it.optString("from")] = it.optString("to") } } }
+        r?.optJSONArray("pages")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { p -> p.optJSONObject("thumbnail")?.optString("source")?.let { logos[p.optString("title")] = it } } }
+        links.forEach { (club, page) -> var p = page; repeat(2) { alias[p]?.let { p = it } }; logos[p]?.let { logos["#$club"] = it } }
+    }
+    return photo to out.map { it.copy(logo = logos["#${it.club}"].orEmpty()) }
+}
+
+/** Futbolcu sayfası: kişisel bilgiler, sezon sezon istatistikler ve bütün kariyeri. */
 suspend fun playerInfo(ref: String): PlayerInfo = coroutineScope {
     val parts = ref.split(':')
     val id = parts.last()
-    val web = if (parts.size == 3) "https://site.web.api.espn.com/apis/common/v3/sports/basketball/${parts[1]}" else WEB
+    val basket = parts.size == 3
+    val web = if (basket) "https://site.web.api.espn.com/apis/common/v3/sports/basketball/${parts[1]}" else WEB
     val main = async { runCatching { get("$web/athletes/$id") }.getOrNull() }
     val stats = async { runCatching { get("$web/athletes/$id/stats") }.getOrNull() }
     val a = main.await()?.optJSONObject("athlete") ?: JSONObject().put("id", id)
-    val p = parsePlayer(a)
+    val p0 = parsePlayer(a)
+    val wiki = async { runCatching { wikiCareer(a.optString("fullName").ifBlank { p0.name }, basket) }.getOrDefault(null to emptyList()) }
+    val p = p0.copy(height = heightTr(a.optString("displayHeight"), a.optDouble("height", 0.0)), weight = weightTr(a.optString("displayWeight"), a.optDouble("weight", 0.0)),
+        nation = countryTr(p0.nation))
     val born = a.optString("dateOfBirth").take(10).let { d -> runCatching { LocalDate.parse(d).format(DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale("tr"))) }.getOrDefault("") }
-    val birthPlace = a.optJSONObject("birthPlace")?.let { listOf(it.optString("city"), it.optString("country")).filter { s -> s.isNotBlank() }.joinToString(", ") }.orEmpty()
+    val birthPlace = a.optJSONObject("birthPlace")?.let { listOf(it.optString("city"), countryTr(it.optString("country"))).filter { s -> s.isNotBlank() }.joinToString(", ") }.orEmpty()
     val team = a.optJSONObject("team")
-    val careers = mutableListOf<CareerTable>()
+
+    // ESPN'in kategorilerini (genel, hücum, savunma, kalecilik) sezon + takım bazında tek tabloda birleştir
+    val merged = LinkedHashMap<String, Triple<String, String, MutableMap<String, String>>>()
+    val teamInfo = HashMap<String, Pair<String, String>>()
+    val totals = LinkedHashMap<String, String>()
     val cats = stats.await()?.optJSONArray("categories") ?: JSONArray()
     for (c in 0 until cats.length()) {
         val cat = cats.optJSONObject(c) ?: continue
-        val labels = cat.optJSONArray("labels")?.let { l -> (0 until l.length()).map { LABEL_TR[l.optString(it)] ?: l.optString(it) } }.orEmpty()
-        val rows = mutableListOf<List<String>>()
+        val names = cat.optJSONArray("names")?.let { l -> (0 until l.length()).map { l.optString(it) } }.orEmpty()
+        val labels = cat.optJSONArray("labels")?.let { l -> (0 until l.length()).map { l.optString(it) } }.orEmpty()
+        fun label(k: Int) = CAT_LABEL[names.getOrNull(k)] ?: LABEL_TR[labels.getOrNull(k)] ?: labels.getOrNull(k) ?: names.getOrNull(k).orEmpty()
         cat.optJSONArray("statistics")?.let { s ->
             for (i in 0 until s.length()) {
                 val r = s.optJSONObject(i) ?: continue
-                val season = r.optJSONObject("season")?.optString("displayName").orEmpty()
-                val tm = r.optString("teamSlug").ifBlank { r.optJSONObject("team")?.optString("displayName").orEmpty() }
-                val vals = r.optJSONArray("stats")?.let { v -> (0 until v.length()).map { v.optString(it) } }.orEmpty()
-                rows.add(listOf(season, tm) + vals)
+                val seasonName = r.optJSONObject("season")?.optString("displayName").orEmpty()
+                val slug = r.optString("teamSlug")
+                val key = seasonName + "|" + slug
+                val tid = r.optString("teamId")
+                teamInfo[key] = (slug.substringAfter('.').split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }) to
+                    (if (tid.isNotBlank()) "https://a.espncdn.com/i/teamlogos/soccer/500/$tid.png" else "")
+                val row = merged.getOrPut(key) { Triple(Regex("""\d{4}(-\d{2,4})?""").find(seasonName)?.value ?: seasonName,
+                    seasonName.replace(Regex("""\d{4}(-\d{2,4})?"""), "").trim().let { lg -> NAMES_BY_EN[lg] ?: lg }, mutableMapOf()) }
+                r.optJSONArray("stats")?.let { v -> for (k in 0 until v.length()) { val l = label(k); if (l.isNotBlank()) row.third.putIfAbsent(l, v.optString(k)) } }
             }
         }
-        cat.optJSONArray("totals")?.let { t -> rows.add(0, listOf("Toplam", "") + (0 until t.length()).map { t.optString(it) }) }
-        val title = cat.optString("displayName").let { when { it.contains("league", true) -> "Lig maçları"; it.contains("cup", true) -> "Kupa maçları"
-            it.contains("international", true) -> "Milli takım"; it.contains("all", true) || it.isBlank() -> "Tüm maçlar"; else -> it } }
-        if (rows.isNotEmpty()) careers.add(CareerTable(title, labels, rows.sortedByDescending { if (it[0] == "Toplam") "9999" else it[0] }))
+        cat.optJSONArray("totals")?.let { t -> for (k in 0 until t.length()) { val l = label(k); if (l.isNotBlank()) totals.putIfAbsent(l, t.optString(k)) } }
     }
+    val allCols = merged.values.flatMap { it.third.keys }.distinct()
+    val columns = COL_ORDER.filter { it in allCols } + allCols.filter { it !in COL_ORDER }
+    val seasons = merged.map { (k, v) -> SeasonRow(v.first, v.second, teamInfo[k]?.first.orEmpty(), teamInfo[k]?.second.orEmpty(), v.third) }
+        .sortedByDescending { it.season }
+    val (wPhoto, clubs) = wiki.await()
     PlayerInfo(p, a.optString("fullName").ifBlank { p.name }, listOf(born, birthPlace).filter { it.isNotBlank() }.joinToString(" · "),
-        team?.optString("displayName").orEmpty(), teamLogo(team), careers)
+        team?.optString("displayName").orEmpty(), teamLogo(team), columns, seasons, totals, clubs,
+        listOfNotNull(p.photo.takeIf { it.isNotBlank() }, wPhoto))
 }
+
+/** ESPN'in İngilizce lig adlarının Türkçesi. */
+private val NAMES_BY_EN = mapOf("Turkish Super Lig" to "Süper Lig", "Turkish 1. Lig" to "1. Lig", "English Premier League" to "Premier Lig", "Spanish LALIGA" to "La Liga",
+    "Spanish LaLiga" to "La Liga", "Italian Serie A" to "Serie A", "German Bundesliga" to "Bundesliga", "French Ligue 1" to "Ligue 1", "Portuguese Primeira Liga" to "Portekiz Ligi",
+    "Dutch Eredivisie" to "Eredivisie", "UEFA Champions League" to "Şampiyonlar Ligi", "UEFA Europa League" to "Avrupa Ligi", "UEFA Conference League" to "Konferans Ligi",
+    "Saudi Pro League" to "Suudi Pro Lig", "Belgian Pro League" to "Belçika Ligi", "Scottish Premiership" to "İskoçya Ligi", "Coppa Italia" to "İtalya Kupası",
+    "Spanish Copa del Rey" to "Kral Kupası", "German Cup" to "Almanya Kupası", "English FA Cup" to "FA Cup", "English Carabao Cup" to "Lig Kupası",
+    "FIFA World Cup" to "Dünya Kupası", "UEFA Nations League" to "Uluslar Ligi", "International Friendly" to "Hazırlık")
 
 // =====================================================================
 // Ham metin indirme (haber akışları için)
