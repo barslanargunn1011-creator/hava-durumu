@@ -19,6 +19,7 @@ import android.os.Build
 import android.os.IBinder
 import android.provider.MediaStore
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -54,6 +55,13 @@ object Player {
     var shuffle by mutableStateOf(false)
     var repeat by mutableIntStateOf(0) // 0 kapalı, 1 tümü, 2 tek şarkı
     val current get() = queue.getOrNull(index)
+    /** Oynatma hızı (0.5x-2x) ve uyku zamanlayıcısı (dakika, 0 kapalı). */
+    var speed by mutableFloatStateOf(1f)
+    var sleepMin by mutableIntStateOf(0)
+
+    fun setSpeed(context: Context, s: Float) { speed = s; send(context, MusicService.SPEED, (s * 100).toInt()) }
+
+    fun setSleep(context: Context, min: Int) { sleepMin = min; send(context, MusicService.SLEEP, min) }
 
     fun shufflePlay(context: Context, songs: List<Song>) {
         if (songs.isEmpty()) return
@@ -76,6 +84,7 @@ class MusicService : Service() {
     companion object {
         const val PLAY = "play"; const val TOGGLE = "toggle"; const val NEXT = "next"
         const val PREV = "prev"; const val SEEK = "seek"; const val STOP = "stop"
+        const val SPEED = "speed"; const val SLEEP = "sleep"
     }
 
     private var player: MediaPlayer? = null
@@ -91,6 +100,12 @@ class MusicService : Service() {
 
     // Duraklatılmış oynatıcı bir süre sonra kapanır; böylece bildirim ve kilit ekranı kartı sonsuza kadar kalmaz.
     private val idleStop = Runnable { if (!Player.playing) stopAll() }
+
+    // Uyku zamanlayıcısı dolunca çalmayı durdurur; oynatıcı yoksa dokunmaz (yeniden başlatmasın).
+    private val sleepStop = Runnable {
+        Player.sleepMin = 0
+        if (player != null && Player.playing) toggle(false)
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -128,6 +143,8 @@ class MusicService : Service() {
             PREV -> move(-1)
             SEEK -> { player?.seekTo(intent.getIntExtra("v", 0)); Player.position = intent.getIntExtra("v", 0); update() }
             STOP -> stopAll()
+            SPEED -> setSpeed(intent.getIntExtra("v", 100) / 100f)
+            SLEEP -> setSleep(intent.getIntExtra("v", 0))
         }
         return START_NOT_STICKY
     }
@@ -141,7 +158,10 @@ class MusicService : Service() {
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             runCatching { setDataSource(this@MusicService, song.uri) }.onFailure { Player.playing = false; return }
-            setOnPreparedListener { it.start(); Player.playing = true; Player.duration = it.duration; update() }
+            setOnPreparedListener {
+                runCatching { it.playbackParams = android.media.PlaybackParams().setSpeed(Player.speed) }
+                it.start(); Player.playing = true; Player.duration = it.duration; update()
+            }
             setOnCompletionListener {
                 when {
                     Player.repeat == 2 -> start()
@@ -153,6 +173,21 @@ class MusicService : Service() {
             prepareAsync()
         }
         update()
+    }
+
+    private fun setSpeed(s: Float) {
+        val p = player ?: return
+        runCatching {
+            val was = p.isPlaying
+            p.playbackParams = android.media.PlaybackParams().setSpeed(s)
+            if (!was) p.pause()
+        }
+    }
+
+    private fun setSleep(min: Int) {
+        ticker.removeCallbacks(sleepStop)
+        Player.sleepMin = min
+        if (min > 0) ticker.postDelayed(sleepStop, min * 60_000L)
     }
 
     private fun toggle(on: Boolean) {
@@ -174,6 +209,8 @@ class MusicService : Service() {
         player?.release(); player = null
         Player.playing = false
         ticker.removeCallbacks(idleStop)
+        ticker.removeCallbacks(sleepStop)
+        Player.sleepMin = 0
         session.isActive = false
         drawMusicWidgets(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
