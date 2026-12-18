@@ -254,6 +254,10 @@ private fun HomeScreen() {
     var failed by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var focusedApp by remember { mutableStateOf<LaunchApp?>(null) }
+    var continueKey by remember { mutableStateOf<String?>(null) }
+    var pickingTmdb by remember { mutableStateOf(false) }
+    val tmdb = remember { TmdbArtwork(context) }
+    var tmdbToken by remember { mutableStateOf(tmdb.token) }
     var recents by remember { mutableStateOf(Recents.load(context)) }
     // Raf düzeni: sıra ya da gizlenenler değişince artar, raf yeniden hesaplanır
     var layout by remember { mutableIntStateOf(0) }
@@ -335,7 +339,10 @@ private fun HomeScreen() {
         if (Weather.followsLocation(context)) locate()
     }
 
-    BackHandler(enabled = pickingCity) { pickingCity = false }
+    BackHandler(enabled = pickingCity || pickingTmdb) {
+        pickingCity = false
+        pickingTmdb = false
+    }
 
     val recentApps = recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
     val liveTv = apps.firstOrNull { isLiveTv(it.label) }
@@ -409,36 +416,41 @@ private fun HomeScreen() {
                                 }
                             },
                         )
+                    } else if (continueWatch.isNotEmpty() && tmdbToken.isEmpty()) {
+                        AccessChip(
+                            text = "Arka plan için TMDB anahtarı",
+                            onClick = { pickingTmdb = true },
+                        )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    // Beş kart yan yana sığacak genişlikte
-                    val cardWidth = (maxWidth - 16.dp * 4) / 5
+                if (continueWatch.isNotEmpty()) {
+                    ContinueRow(
+                        items = continueWatch,
+                        selectedKey = continueKey,
+                        labelOf = { entry -> apps.firstOrNull { it.packageName == entry.packageName }?.label ?: entry.packageName },
+                        colorOf = { entry -> glowColors[entry.packageName] ?: Accent },
+                        tmdb = tmdb,
+                        tmdbEnabled = tmdbToken.isNotEmpty(),
+                        onFocus = { entry ->
+                            continueKey = entry.packageName
+                            focusedApp = apps.firstOrNull { it.packageName == entry.packageName }
+                        },
+                        onOpen = openContinue,
+                    )
+                } else {
                     LazyRow(
-                        modifier = Modifier.fillMaxWidth().height(128.dp),
+                        modifier = Modifier.fillMaxWidth().height(152.dp),
                         contentPadding = PaddingValues(vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        if (continueWatch.isNotEmpty()) {
-                            items(continueWatch, key = { "watch:${it.packageName}" }) { entry ->
-                                ContinueCard(
-                                    entry = entry,
-                                    appLabel = apps.firstOrNull { it.packageName == entry.packageName }?.label ?: entry.packageName,
-                                    width = cardWidth,
-                                    onFocus = { focusedApp = apps.firstOrNull { it.packageName == entry.packageName } },
-                                    onClick = { openContinue(entry) },
-                                )
-                            }
-                        } else {
-                            items(recentApps, key = { it.packageName }) { app ->
-                                RecentCard(
-                                    app = app,
-                                    width = cardWidth,
-                                    onFocus = { focusedApp = app },
-                                    onClick = { open(app) },
-                                )
-                            }
+                        items(recentApps, key = { it.packageName }) { app ->
+                            RecentCard(
+                                app = app,
+                                width = 168.dp,
+                                onFocus = { focusedApp = app },
+                                onClick = { open(app) },
+                            )
                         }
                     }
                 }
@@ -500,6 +512,16 @@ private fun HomeScreen() {
                     }
                 }
             }
+        }
+        if (pickingTmdb) {
+            TmdbKeyPicker(
+                onSave = { key ->
+                    tmdb.setToken(key)
+                    tmdbToken = tmdb.token
+                    pickingTmdb = false
+                },
+                onClose = { pickingTmdb = false },
+            )
         }
         if (pickingCity) {
             CityPicker(
@@ -893,56 +915,9 @@ private fun SkyScene(code: Int?, isDay: Boolean, hour: Int) {
     }
 }
 
-// İzlemeye devam et kartı: içeriğin kapağı, adı, uygulama adı ve ilerleme çizgisi.
-@Composable
-private fun ContinueCard(entry: LastPlayed, appLabel: String, width: Dp, onFocus: () -> Unit, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
-    Box(
-        Modifier
-            .width(width)
-            .height(128.dp)
-            .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
-            .clip(shape)
-            .background(Color.Black.copy(alpha = 0.25f)),
-    ) {
-        ArtworkImage(entry.artworkPath, Modifier.fillMaxSize())
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))),
-        )
-        Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(
-                entry.title,
-                color = Color.White,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                appLabel,
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        entry.progress?.let { progress ->
-            Box(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth(progress)
-                    .height(4.dp)
-                    .background(Color.White),
-            )
-        }
-        Box(Modifier.fillMaxSize().border(1.dp, Color.White.copy(alpha = 0.25f), shape))
-    }
-}
 
 @Composable
-private fun ArtworkImage(path: String?, modifier: Modifier) {
+internal fun ArtworkImage(path: String?, modifier: Modifier) {
     val bitmap by produceState<ImageBitmap?>(initialValue = null, path) {
         value = if (path == null) {
             null
@@ -1069,7 +1044,7 @@ private fun DockTile(
 }
 
 @Composable
-private fun AppIcon(packageName: String, modifier: Modifier, onColor: (Color) -> Unit) {
+internal fun AppIcon(packageName: String, modifier: Modifier, onColor: (Color) -> Unit) {
     val context = LocalContext.current
     val loaded by produceState<Pair<ImageBitmap, Color>?>(initialValue = null, packageName) {
         value = withContext(Dispatchers.IO) {
@@ -1248,7 +1223,7 @@ private fun CityPicker(onPick: (Place) -> Unit, onLocate: () -> Unit, onClose: (
 }
 
 // Buzlu cam: yarı saydam dolgu, üstten alta sönen parıltı ve ince ışıklı kenar.
-private fun Modifier.glass(shape: Shape, alpha: Float): Modifier = this
+internal fun Modifier.glass(shape: Shape, alpha: Float): Modifier = this
     .clip(shape)
     .background(
         Brush.verticalGradient(
@@ -1262,7 +1237,7 @@ private fun Modifier.glass(shape: Shape, alpha: Float): Modifier = this
     )
 
 // Kumanda odağı: odaklanan öğe hafifçe büyür ve beyaz ışıklı çerçeve alır.
-private fun Modifier.tvFocusable(shape: Shape, onFocus: () -> Unit = {}, onClick: () -> Unit): Modifier = composed {
+internal fun Modifier.tvFocusable(shape: Shape, onFocus: () -> Unit = {}, onClick: () -> Unit): Modifier = composed {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(targetValue = if (focused) 1.06f else 1f, label = "focusScale")
     this
