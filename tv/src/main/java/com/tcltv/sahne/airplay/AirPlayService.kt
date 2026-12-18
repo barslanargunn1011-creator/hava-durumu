@@ -50,7 +50,7 @@ class AirPlayService : Service() {
         private const val CHANNEL = "airplay"
         private const val NOTIFICATION_ID = 7
         private const val EXTRA_NAME = "name"
-        private const val DEFAULT_NAME = "Matinee"
+        private const val DEFAULT_NAME = "Başlatıcı"
 
         /**
          * The name phones list this TV under: the TV's own device name, so two TVs in one home can be told apart, with

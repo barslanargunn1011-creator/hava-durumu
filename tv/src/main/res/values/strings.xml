@@ -175,8 +175,8 @@
     <!-- About -->
     <string name="setting_version">Version</string>
     <string name="setting_default_home">Default home screen</string>
-    <string name="setting_default_home_sub">Make Matinee open when you press Home</string>
-    <string name="note_home_settings_missing">This TV has no home app picker. Press Home once and choose Matinee when asked.</string>
+    <string name="setting_default_home_sub">Make Başlatıcı open when you press Home</string>
+    <string name="note_home_settings_missing">This TV has no home app picker. Press Home once and choose Başlatıcı when asked.</string>
     <string name="setting_reset">Reset launcher settings</string>
     <string name="reset_action">Reset</string>
     <string name="reset_confirm">Press again to confirm</string>
@@ -208,8 +208,8 @@
     <string name="setting_show_system_apps">Show system apps</string>
     <string name="setting_show_system_apps_sub">Built-in components from the TV maker; hidden by default</string>
 
-    <string name="setting_default_home_sub_set">Matinee opens when you press Home</string>
-    <string name="default_home_self">Matinee</string>
+    <string name="setting_default_home_sub_set">Başlatıcı opens when you press Home</string>
+    <string name="default_home_self">Başlatıcı</string>
     <string name="default_home_other">Another launcher</string>
 
     <!-- Last played -->
@@ -232,13 +232,13 @@
     <string name="setting_notification_access">Notification access</string>
     <string name="setting_notification_access_sub">Reads only media playback info and Play Store update notifications. Nothing leaves the TV.</string>
 
-    <string name="home_key_service_label">Matinee Home button</string>
-    <string name="home_key_service_description">Keeps Matinee as your home screen: the remote\'s Home button opens Matinee, and so does the TV\'s built-in home screen when it appears. It also runs the actions you give remote keys in Matinee\'s settings. Matinee never reads what is on the screen.</string>
-    <string name="setting_home_key">Home button opens Matinee</string>
+    <string name="home_key_service_label">Başlatıcı Home button</string>
+    <string name="home_key_service_description">Keeps Başlatıcı as your home screen: the remote\'s Home button opens Başlatıcı, and so does the TV\'s built-in home screen when it appears. It also runs the actions you give remote keys in Başlatıcı\'s settings. Başlatıcı never reads what is on the screen.</string>
+    <string name="setting_home_key">Home button opens Başlatıcı</string>
     <string name="setting_home_key_sub">Uses an accessibility permission that sees only the Home button, the keys you assign and when the built-in home screen opens. Nothing on screen is read.</string>
 
     <string name="setting_wifi_name">Show Wi‑Fi network name</string>
-    <string name="setting_wifi_name_sub">Android shares the network name only with apps that have location permission. Matinee uses it for nothing else.</string>
+    <string name="setting_wifi_name_sub">Android shares the network name only with apps that have location permission. Başlatıcı uses it for nothing else.</string>
     <string name="network_details_offline">Not connected</string>
     <string name="network_details_no_internet">No internet</string>
     <string name="network_details_ethernet">Wired connection</string>
@@ -281,28 +281,28 @@
     <string name="language_german" translatable="false">Deutsch</string>
     <string name="language_japanese" translatable="false">日本語</string>
     <string name="language_chinese" translatable="false">简体中文</string>
-    <string name="credits_made_by">Made by %1$s</string>
+    <string name="credits_made_by">Based on open-source work by %1$s (MIT)</string>
 
     <string name="minutes_ago">%1$d min ago</string>
     <string name="hours_ago">%1$d h ago</string>
     <string name="days_ago">%1$d d ago</string>
     <string name="cancel">Cancel</string>
-    <string name="home_key_disclosure_title">Let the Home button open Matinee?</string>
-    <string name="home_key_disclosure_body">Some TVs keep the Home button for their built‑in launcher and bring its home screen back after a restart. To open Matinee instead, and to run the actions you give remote keys, Matinee uses an Android accessibility permission.\n\nIt sees remote key presses only to act on the Home button and the keys you assigned; every other key passes straight through. It also sees when the TV\'s built‑in home screen opens. It does not read what is on the screen, what you type or other apps, and nothing is stored or sent anywhere.</string>
-    <string name="home_key_disclosure_steps">On the next screen, choose “Matinee Home button” and turn it on. You can turn it off there at any time.</string>
-    <string name="home_key_disclosure_direct">Matinee turns it on right away. You can turn it off here at any time.</string>
-    <string name="home_key_intro_steps">On the next screen, choose “Matinee Home button” and turn it on. You can turn it off there at any time. Or skip it for now: it’s always under Settings → Bluetooth and remote.</string>
-    <string name="home_key_intro_direct">Matinee turns it on right away, and you can turn it off at any time. Or skip it for now: it’s always under Settings → Bluetooth and remote.</string>
+    <string name="home_key_disclosure_title">Let the Home button open Başlatıcı?</string>
+    <string name="home_key_disclosure_body">Some TVs keep the Home button for their built‑in launcher and bring its home screen back after a restart. To open Başlatıcı instead, and to run the actions you give remote keys, Başlatıcı uses an Android accessibility permission.\n\nIt sees remote key presses only to act on the Home button and the keys you assigned; every other key passes straight through. It also sees when the TV\'s built‑in home screen opens. It does not read what is on the screen, what you type or other apps, and nothing is stored or sent anywhere.</string>
+    <string name="home_key_disclosure_steps">On the next screen, choose “Başlatıcı Home button” and turn it on. You can turn it off there at any time.</string>
+    <string name="home_key_disclosure_direct">Başlatıcı turns it on right away. You can turn it off here at any time.</string>
+    <string name="home_key_intro_steps">On the next screen, choose “Başlatıcı Home button” and turn it on. You can turn it off there at any time. Or skip it for now: it’s always under Settings → Bluetooth and remote.</string>
+    <string name="home_key_intro_direct">Başlatıcı turns it on right away, and you can turn it off at any time. Or skip it for now: it’s always under Settings → Bluetooth and remote.</string>
     <string name="home_key_disclosure_accept">Agree and continue</string>
-    <string name="home_key_restricted_title">Install Matinee from Google Play first</string>
-    <string name="home_key_restricted_body">This TV doesn\'t let apps installed from an APK file use accessibility permissions, so the switch turns itself back off.\n\nSet up Automatic ADB in Settings → Bluetooth and remote, or uninstall Matinee and install it from Google Play, then turn this on again.</string>
+    <string name="home_key_restricted_title">Install Başlatıcı from Google Play first</string>
+    <string name="home_key_restricted_body">This TV doesn\'t let apps installed from an APK file use accessibility permissions, so the switch turns itself back off.\n\nSet up Automatic ADB in Settings → Bluetooth and remote, or uninstall Başlatıcı and install it from Google Play, then turn this on again.</string>
     <string name="home_key_restricted_try">Try anyway</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Notifications</string>
     <string name="notifications_clear_all">Clear all</string>
     <string name="notifications_empty">You\'re all caught up.</string>
-    <string name="notifications_access_needed">Play Store updates appear here once notification access is granted to Matinee.</string>
+    <string name="notifications_access_needed">Play Store updates appear here once notification access is granted to Başlatıcı.</string>
     <string name="notice_play_source">Play Store</string>
     <string name="notice_new_device">New device: %1$s</string>
     <string name="notice_new_device_sub">Connected to %1$s</string>
@@ -319,7 +319,7 @@
     <string name="setting_notifications_sub">App updates, new devices and RAM warnings</string>
     <string name="setting_play_updates">Play Store updates</string>
     <string name="setting_play_updates_sub_ok">Shows Play Store\'s own update notifications</string>
-    <string name="setting_play_updates_sub_missing">Needs notification access for Matinee</string>
+    <string name="setting_play_updates_sub_missing">Needs notification access for Başlatıcı</string>
 
     <string name="switch_on">On</string>
     <string name="switch_off">Off</string>
@@ -345,7 +345,7 @@
     <string name="setting_locked_apps">Locked apps</string>
     <string name="note_locked_apps">Locked apps ask for the PIN every time they open.</string>
     <string name="note_locked_needs_pin">Set a PIN first. Locked apps ask for it every time they open.</string>
-    <string name="note_pin_forgot">Forgot the PIN? Clear Matinee\'s data in the TV\'s app settings to start over.</string>
+    <string name="note_pin_forgot">Forgot the PIN? Clear Başlatıcı\'s data in the TV\'s app settings to start over.</string>
     <string name="menu_open">Open</string>
     <string name="menu_move">Move</string>
     <string name="menu_rename">Rename</string>
@@ -419,17 +419,17 @@
     <string name="menu_reset_name">Use the app\'s own name</string>
     <string name="home_key_stopped">Stopped</string>
     <string name="home_key_stopped_title">The Home button service has stopped</string>
-    <string name="home_key_stopped_body">The switch is still on, but Android stopped the service and won\'t start it again by itself.\n\nOn the next screen, open “Matinee Home button”, turn it off, then turn it on again.</string>
+    <string name="home_key_stopped_body">The switch is still on, but Android stopped the service and won\'t start it again by itself.\n\nOn the next screen, open “Başlatıcı Home button”, turn it off, then turn it on again.</string>
     <string name="home_key_stopped_open">Open accessibility settings</string>
     <string name="home_key_off_title">The Home button was switched off</string>
-    <string name="home_key_off_body">The TV switched off “Matinee Home button”, so the Home button opens the built-in home screen again. Some TVs do this when they close apps in standby.\n\nOn the next screen, open “Matinee Home button” and turn it on again. If you switched it off yourself, choose Cancel and Matinee won\'t ask again.</string>
-    <string name="notice_self_update">Matinee %1$s is available</string>
+    <string name="home_key_off_body">The TV switched off “Başlatıcı Home button”, so the Home button opens the built-in home screen again. Some TVs do this when they close apps in standby.\n\nOn the next screen, open “Başlatıcı Home button” and turn it on again. If you switched it off yourself, choose Cancel and Başlatıcı won\'t ask again.</string>
+    <string name="notice_self_update">Başlatıcı %1$s is available</string>
     <string name="notice_self_update_sub">From GitHub · installs in one step</string>
     <string name="notice_self_update_downloading">Downloading… %1$d%%</string>
     <string name="notice_self_update_confirming">Confirm the update on the screen that opens. Select it again if nothing opened</string>
     <string name="notice_self_update_failed">The update couldn\'t be installed</string>
     <string name="setting_updates">Updates</string>
-    <string name="setting_updates_sub">Matinee looks for new versions on GitHub every few hours and shows them under the bell. Select to check now.</string>
+    <string name="setting_updates_sub">Başlatıcı looks for new versions on GitHub every few hours and shows them under the bell. Select to check now.</string>
     <string name="updates_check">Check now</string>
     <string name="updates_checking">Checking…</string>
     <string name="updates_up_to_date">Up to date</string>
@@ -441,9 +441,9 @@
     <string name="notice_play_updates_sub">See pending updates in the Play Store</string>
     <string name="close">Close</string>
     <string name="setting_auto_adb">Automatic ADB</string>
-    <string name="setting_auto_adb_sub">Matinee grants its own permissions and turns the Home button back on when the TV switches it off</string>
-    <string name="adb_body">Matinee connects once to this TV\'s own debugging port to give itself permissions that Android only grants through it: changing secure settings, so it can turn the Home button back on by itself, and notification access. Everything stays on the TV.\n\n1. In the TV\'s Developer options, turn on USB debugging and network (ADB) debugging.\n2. Select Connect. When the TV asks, tick “Always allow” and choose Allow.</string>
-    <string name="adb_ready_body">Automatic ADB is set up. Matinee turns the Home button back on by itself whenever the TV switches it off.\n\nThe permissions stay if you turn network debugging off again, but a key\'s normal short press and Turn off screen need it left on.</string>
+    <string name="setting_auto_adb_sub">Başlatıcı grants its own permissions and turns the Home button back on when the TV switches it off</string>
+    <string name="adb_body">Başlatıcı connects once to this TV\'s own debugging port to give itself permissions that Android only grants through it: changing secure settings, so it can turn the Home button back on by itself, and notification access. Everything stays on the TV.\n\n1. In the TV\'s Developer options, turn on USB debugging and network (ADB) debugging.\n2. Select Connect. When the TV asks, tick “Always allow” and choose Allow.</string>
+    <string name="adb_ready_body">Automatic ADB is set up. Başlatıcı turns the Home button back on by itself whenever the TV switches it off.\n\nThe permissions stay if you turn network debugging off again, but a key\'s normal short press and Turn off screen need it left on.</string>
     <string name="adb_connect">Connect</string>
     <string name="adb_connecting_short">Waiting…</string>
     <string name="adb_connecting">Waiting for the TV. Choose Allow on the prompt it shows.</string>
@@ -460,16 +460,16 @@
     <string name="press_double">Double press</string>
     <string name="action_normal">Normal</string>
     <string name="action_nothing">Do nothing</string>
-    <string name="action_matinee_home">Matinee home</string>
-    <string name="action_matinee_settings">Matinee settings</string>
+    <string name="action_matinee_home">Başlatıcı home</string>
+    <string name="action_matinee_settings">Başlatıcı settings</string>
     <string name="action_screen_off">Turn off screen</string>
     <string name="action_open_app">Open an app</string>
     <string name="action_open_input">Switch to an input</string>
     <string name="key_remove">Remove assignment</string>
-    <string name="note_remote_keys">Assigned keys work while the Matinee Home button is on. Keys without an action keep working as before.</string>
+    <string name="note_remote_keys">Assigned keys work while the Başlatıcı Home button is on. Keys without an action keep working as before.</string>
     <string name="note_key_normal">Normal keeps the key\'s own action for that press. When a long or double press is assigned, the normal short press needs Automatic ADB; without it, the short press does nothing.</string>
     <string name="home_key_switch_off_title">Turn off the Home button?</string>
-    <string name="home_key_switch_off_body">The remote\'s Home button will open the TV\'s own home screen again, and assigned keys stop working. Matinee won\'t turn it back on until you do.</string>
+    <string name="home_key_switch_off_body">The remote\'s Home button will open the TV\'s own home screen again, and assigned keys stop working. Başlatıcı won\'t turn it back on until you do.</string>
     <string name="home_key_switch_off">Turn off</string>
     <string name="key_menu">Menu</string>
     <string name="key_settings">Settings</string>
@@ -501,7 +501,7 @@
     <string name="setting_focus_outline_sub">Turn off for a cleaner look; the selected app still grows and glows</string>
     <string name="setting_launch_animation">Open apps from their card</string>
     <string name="setting_launch_animation_sub">Apps grow out of the selected card and the home screen settles back when you return</string>
-    <string name="notice_self_update_permission">Allow Matinee to install apps in the TV\'s settings, or set up Automatic ADB</string>
+    <string name="notice_self_update_permission">Allow Başlatıcı to install apps in the TV\'s settings, or set up Automatic ADB</string>
     <string name="notice_action_allow">Allow</string>
     <string name="notice_action_reopen">Open again</string>
     <string name="setting_background_apps">Background apps</string>
@@ -515,22 +515,22 @@
     <string name="note_background_apps">Closing stops the app completely, like Force stop in the TV\'s settings. Close all skips the apps you keep out of cleanups.</string>
     <string name="input_switch_failed">This TV can\'t switch to that input directly. Use the TV\'s own source button.</string>
     <string name="setting_setup">Setup</string>
-    <string name="setting_setup_sub">The Home button, last played and the screensaver: what Matinee needs from the TV</string>
+    <string name="setting_setup_sub">The Home button, last played and the screensaver: what Başlatıcı needs from the TV</string>
     <string name="setup_complete">All set</string>
     <plurals name="setup_missing">
         <item quantity="one">%d missing</item>
         <item quantity="other">%d missing</item>
     </plurals>
-    <string name="note_setup">If the TV opens its main settings instead of the right screen, it doesn\'t have that screen. Set up Automatic ADB and Matinee turns these on itself.</string>
+    <string name="note_setup">If the TV opens its main settings instead of the right screen, it doesn\'t have that screen. Set up Automatic ADB and Başlatıcı turns these on itself.</string>
     <string name="setting_screensaver">Screensaver</string>
     <string name="setting_screensaver_sub">A large clock over your wallpaper while the TV is idle</string>
     <string name="setting_screensaver_sub_matinee">Select to go back to the TV\'s own screensaver</string>
-    <string name="screensaver_matinee">Matinee</string>
+    <string name="screensaver_matinee">Başlatıcı</string>
     <string name="screensaver_other">Another</string>
     <string name="screensaver_choose">Choose</string>
-    <string name="screensaver_label">Matinee clock</string>
+    <string name="screensaver_label">Başlatıcı clock</string>
     <string name="continue_hint_title">See what you watched last</string>
-    <string name="continue_hint_body">Matinee needs notification access to fill this row. Press OK to allow it. To hide this, turn off Show last played under Settings → Home screen.</string>
+    <string name="continue_hint_body">Başlatıcı needs notification access to fill this row. Press OK to allow it. To hide this, turn off Show last played under Settings → Home screen.</string>
     <string name="setting_snowfall">Snowfall</string>
     <string name="setting_snowfall_sub">Gentle snow behind your apps and on the screensaver</string>
     <string name="snowfall_auto">Automatic</string>
@@ -570,12 +570,12 @@
     <string name="phone_remote_needs_adb">Keys, text and links need Automatic ADB, set up just above.</string>
     <string name="phone_remote_turn_off">Turn off</string>
     <string name="phone_remote_no_network">The TV isn\'t connected to a local network.</string>
-    <string name="phone_remote_page_title">Matinee remote</string>
+    <string name="phone_remote_page_title">Başlatıcı remote</string>
     <string name="phone_remote_page_text">Type on the TV</string>
     <string name="phone_remote_page_send">Send</string>
     <string name="phone_remote_page_link">Open a link on the TV</string>
     <string name="phone_remote_page_open">Open</string>
-    <string name="phone_remote_page_adb">Turn on Automatic ADB in Matinee\'s settings first.</string>
+    <string name="phone_remote_page_adb">Turn on Automatic ADB in Başlatıcı\'s settings first.</string>
     <string name="phone_remote_page_lost">Lost the TV. Scan the code again.</string>
     <string name="sleep_timer">Sleep timer</string>
     <string name="sleep_timer_off">Off</string>
@@ -585,8 +585,8 @@
     <string name="sleep_warning_title">The TV turns off in %1$s</string>
     <string name="sleep_warning_extend">Keep watching (+%1$d min)</string>
     <string name="sleep_warning_cancel">Turn off the timer</string>
-    <string name="sleep_timer_checking">Waiting for the TV to allow Matinee…</string>
-    <string name="sleep_timer_refused">The TV refused Automatic ADB. Allow Matinee on its prompt.</string>
+    <string name="sleep_timer_checking">Waiting for the TV to allow Başlatıcı…</string>
+    <string name="sleep_timer_refused">The TV refused Automatic ADB. Allow Başlatıcı on its prompt.</string>
     <string name="phone_notifications">Phone notifications</string>
     <string name="phone_notifications_sub">Messages from your phone or home automations appear over what you watch</string>
     <string name="phone_notifications_running">Listening for messages sent to this TV</string>

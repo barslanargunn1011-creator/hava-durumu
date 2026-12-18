@@ -173,8 +173,8 @@
     <!-- About -->
     <string name="setting_version">版本</string>
     <string name="setting_default_home">默认主屏幕</string>
-    <string name="setting_default_home_sub">按主页键时打开 Matinee</string>
-    <string name="note_home_settings_missing">这台电视没有主屏幕应用选择器。请按一次主页键，并在询问时选择 Matinee。</string>
+    <string name="setting_default_home_sub">按主页键时打开 Başlatıcı</string>
+    <string name="note_home_settings_missing">这台电视没有主屏幕应用选择器。请按一次主页键，并在询问时选择 Başlatıcı。</string>
     <string name="setting_reset">重置启动器设置</string>
     <string name="reset_action">重置</string>
     <string name="reset_confirm">再按一次以确认</string>
@@ -206,8 +206,8 @@
     <string name="setting_show_system_apps">显示系统应用</string>
     <string name="setting_show_system_apps_sub">电视厂商的内置组件；默认隐藏</string>
 
-    <string name="setting_default_home_sub_set">按主页键时会打开 Matinee</string>
-    <string name="default_home_self">Matinee</string>
+    <string name="setting_default_home_sub_set">按主页键时会打开 Başlatıcı</string>
+    <string name="default_home_self">Başlatıcı</string>
     <string name="default_home_other">其他启动器</string>
 
     <!-- Last played -->
@@ -230,13 +230,13 @@
     <string name="setting_notification_access">通知使用权</string>
     <string name="setting_notification_access_sub">仅读取媒体播放信息和 Play Store 更新通知。所有数据都不会离开电视。</string>
 
-    <string name="home_key_service_label">Matinee 主页键</string>
-    <string name="home_key_service_description">让 Matinee 保持为你的主屏幕：按遥控器的主页键会打开 Matinee，电视自带的主屏幕出现时也会打开 Matinee。它还会执行你在 Matinee 设置中为遥控器按键分配的操作。Matinee 从不读取屏幕内容。</string>
-    <string name="setting_home_key">主页键打开 Matinee</string>
+    <string name="home_key_service_label">Başlatıcı 主页键</string>
+    <string name="home_key_service_description">让 Başlatıcı 保持为你的主屏幕：按遥控器的主页键会打开 Başlatıcı，电视自带的主屏幕出现时也会打开 Başlatıcı。它还会执行你在 Başlatıcı 设置中为遥控器按键分配的操作。Başlatıcı 从不读取屏幕内容。</string>
+    <string name="setting_home_key">主页键打开 Başlatıcı</string>
     <string name="setting_home_key_sub">使用仅检测主页键、你分配的按键和内置主屏幕打开的无障碍权限。不会读取屏幕上的任何内容。</string>
 
     <string name="setting_wifi_name">显示 Wi‑Fi 网络名称</string>
-    <string name="setting_wifi_name_sub">Android 只向拥有位置权限的应用提供网络名称。Matinee 不会将其用于其他用途。</string>
+    <string name="setting_wifi_name_sub">Android 只向拥有位置权限的应用提供网络名称。Başlatıcı 不会将其用于其他用途。</string>
     <string name="network_details_offline">未连接</string>
     <string name="network_details_no_internet">无法访问互联网</string>
     <string name="network_details_ethernet">有线连接</string>
@@ -277,22 +277,22 @@
     <string name="hours_ago">%1$d 小时前</string>
     <string name="days_ago">%1$d 天前</string>
     <string name="cancel">取消</string>
-    <string name="home_key_disclosure_title">让主页键打开 Matinee？</string>
-    <string name="home_key_disclosure_body">有些电视把主页键留给自带的启动器，重启后会恢复其主屏幕。为了改为打开 Matinee，并执行你为遥控器按键分配的操作，Matinee 使用一项 Android 无障碍权限。\n\n它只为响应主页键和你分配的按键而查看按键操作；其他按键都会原样通过。它也会察觉电视自带的主屏幕何时打开。它不会读取屏幕内容、你输入的内容或其他应用，也不会保存或发送任何数据。</string>
-    <string name="home_key_disclosure_steps">在下一个屏幕中选择“Matinee 主页键”并开启。你可以随时在那里关闭它。</string>
-    <string name="home_key_disclosure_direct">Matinee 会立即开启它。你可以随时在这里关闭。</string>
-    <string name="home_key_intro_steps">在下一个屏幕中选择“Matinee 主页键”并开启。你可以随时在那里关闭它。也可以暂时跳过：它始终位于 设置 → Bluetooth 和遥控器。</string>
-    <string name="home_key_intro_direct">Matinee 会立即开启它，你可以随时关闭。也可以暂时跳过：它始终位于 设置 → Bluetooth 和遥控器。</string>
+    <string name="home_key_disclosure_title">让主页键打开 Başlatıcı？</string>
+    <string name="home_key_disclosure_body">有些电视把主页键留给自带的启动器，重启后会恢复其主屏幕。为了改为打开 Başlatıcı，并执行你为遥控器按键分配的操作，Başlatıcı 使用一项 Android 无障碍权限。\n\n它只为响应主页键和你分配的按键而查看按键操作；其他按键都会原样通过。它也会察觉电视自带的主屏幕何时打开。它不会读取屏幕内容、你输入的内容或其他应用，也不会保存或发送任何数据。</string>
+    <string name="home_key_disclosure_steps">在下一个屏幕中选择“Başlatıcı 主页键”并开启。你可以随时在那里关闭它。</string>
+    <string name="home_key_disclosure_direct">Başlatıcı 会立即开启它。你可以随时在这里关闭。</string>
+    <string name="home_key_intro_steps">在下一个屏幕中选择“Başlatıcı 主页键”并开启。你可以随时在那里关闭它。也可以暂时跳过：它始终位于 设置 → Bluetooth 和遥控器。</string>
+    <string name="home_key_intro_direct">Başlatıcı 会立即开启它，你可以随时关闭。也可以暂时跳过：它始终位于 设置 → Bluetooth 和遥控器。</string>
     <string name="home_key_disclosure_accept">同意并继续</string>
-    <string name="home_key_restricted_title">请先从 Google Play 安装 Matinee</string>
-    <string name="home_key_restricted_body">这台电视不允许通过 APK 文件安装的应用使用无障碍权限，因此开关会自动关闭。\n\n请在“设置 → Bluetooth 和遥控器”中设置自动 ADB，或卸载 Matinee 后从 Google Play 安装，然后再开启此项。</string>
+    <string name="home_key_restricted_title">请先从 Google Play 安装 Başlatıcı</string>
+    <string name="home_key_restricted_body">这台电视不允许通过 APK 文件安装的应用使用无障碍权限，因此开关会自动关闭。\n\n请在“设置 → Bluetooth 和遥控器”中设置自动 ADB，或卸载 Başlatıcı 后从 Google Play 安装，然后再开启此项。</string>
     <string name="home_key_restricted_try">仍然尝试</string>
 
     <!-- Notifications -->
     <string name="notifications_title">通知</string>
     <string name="notifications_clear_all">全部清除</string>
     <string name="notifications_empty">没有新通知。</string>
-    <string name="notifications_access_needed">授予 Matinee 通知使用权后，Play Store 更新会显示在这里。</string>
+    <string name="notifications_access_needed">授予 Başlatıcı 通知使用权后，Play Store 更新会显示在这里。</string>
     <string name="notice_play_source">Play Store</string>
     <string name="notice_new_device">新设备：%1$s</string>
     <string name="notice_new_device_sub">已连接到 %1$s</string>
@@ -308,7 +308,7 @@
     <string name="setting_notifications_sub">应用更新、新设备和 RAM 警告</string>
     <string name="setting_play_updates">Play Store 更新</string>
     <string name="setting_play_updates_sub_ok">显示 Play Store 自身的更新通知</string>
-    <string name="setting_play_updates_sub_missing">需要为 Matinee 授予通知使用权</string>
+    <string name="setting_play_updates_sub_missing">需要为 Başlatıcı 授予通知使用权</string>
 
     <string name="switch_on">开</string>
     <string name="switch_off">关</string>
@@ -334,7 +334,7 @@
     <string name="setting_locked_apps">已锁定的应用</string>
     <string name="note_locked_apps">已锁定的应用每次打开都需要输入 PIN。</string>
     <string name="note_locked_needs_pin">请先设置 PIN。已锁定的应用每次打开都需要输入。</string>
-    <string name="note_pin_forgot">忘记 PIN？请在电视的应用设置中清除 Matinee 的数据后重新开始。</string>
+    <string name="note_pin_forgot">忘记 PIN？请在电视的应用设置中清除 Başlatıcı 的数据后重新开始。</string>
     <string name="menu_open">打开</string>
     <string name="menu_move">移动</string>
     <string name="menu_rename">重命名</string>
@@ -408,17 +408,17 @@
     <string name="menu_reset_name">使用应用原本的名称</string>
     <string name="home_key_stopped">已停止</string>
     <string name="home_key_stopped_title">主页按钮服务已停止</string>
-    <string name="home_key_stopped_body">开关仍为开启，但 Android 已停止该服务，且不会自行重新启动。\n\n在下一个界面中打开“Matinee 主页键”，先关闭再重新开启。</string>
+    <string name="home_key_stopped_body">开关仍为开启，但 Android 已停止该服务，且不会自行重新启动。\n\n在下一个界面中打开“Başlatıcı 主页键”，先关闭再重新开启。</string>
     <string name="home_key_stopped_open">打开无障碍设置</string>
     <string name="home_key_off_title">主页键已被关闭</string>
-    <string name="home_key_off_body">电视关闭了“Matinee 主页键”，因此主页按钮又会打开内置主屏幕。部分电视在待机时关闭应用会出现这种情况。\n\n在下一个界面中打开“Matinee 主页键”并重新开启。如果是你自己关闭的，请选择“取消”，Matinee 将不再询问。</string>
-    <string name="notice_self_update">Matinee %1$s 已推出</string>
+    <string name="home_key_off_body">电视关闭了“Başlatıcı 主页键”，因此主页按钮又会打开内置主屏幕。部分电视在待机时关闭应用会出现这种情况。\n\n在下一个界面中打开“Başlatıcı 主页键”并重新开启。如果是你自己关闭的，请选择“取消”，Başlatıcı 将不再询问。</string>
+    <string name="notice_self_update">Başlatıcı %1$s 已推出</string>
     <string name="notice_self_update_sub">来自 GitHub · 一步安装</string>
     <string name="notice_self_update_downloading">正在下载… %1$d%%</string>
     <string name="notice_self_update_confirming">请在打开的界面中确认更新。如果没有打开，请再次选择</string>
     <string name="notice_self_update_failed">无法安装更新</string>
     <string name="setting_updates">更新</string>
-    <string name="setting_updates_sub">Matinee 每隔几小时在 GitHub 上检查新版本，并显示在铃铛下方。选择即可立即检查。</string>
+    <string name="setting_updates_sub">Başlatıcı 每隔几小时在 GitHub 上检查新版本，并显示在铃铛下方。选择即可立即检查。</string>
     <string name="updates_check">立即检查</string>
     <string name="updates_checking">正在检查…</string>
     <string name="updates_up_to_date">已是最新</string>
@@ -430,9 +430,9 @@
     <string name="notice_play_updates_sub">在 Play 商店查看待安装的更新</string>
     <string name="close">关闭</string>
     <string name="setting_auto_adb">自动 ADB</string>
-    <string name="setting_auto_adb_sub">Matinee 自行授予权限，电视关闭主页键时会重新开启</string>
-    <string name="adb_body">Matinee 会连接一次这台电视自身的调试端口，为自己授予 Android 只通过这种方式提供的权限：修改安全设置（以便自动重新开启主页键）和通知使用权。一切都在电视上完成。\n\n1. 在电视的开发者选项中开启 USB 调试和网络（ADB）调试。\n2. 选择“连接”。电视询问时，勾选“始终允许”并选择“允许”。</string>
-    <string name="adb_ready_body">自动 ADB 已设置完成。每当电视关闭主页键，Matinee 都会自动重新开启它。\n\n即使再次关闭网络调试，权限也会保留；但按键的普通短按和“关闭屏幕”需要保持开启。</string>
+    <string name="setting_auto_adb_sub">Başlatıcı 自行授予权限，电视关闭主页键时会重新开启</string>
+    <string name="adb_body">Başlatıcı 会连接一次这台电视自身的调试端口，为自己授予 Android 只通过这种方式提供的权限：修改安全设置（以便自动重新开启主页键）和通知使用权。一切都在电视上完成。\n\n1. 在电视的开发者选项中开启 USB 调试和网络（ADB）调试。\n2. 选择“连接”。电视询问时，勾选“始终允许”并选择“允许”。</string>
+    <string name="adb_ready_body">自动 ADB 已设置完成。每当电视关闭主页键，Başlatıcı 都会自动重新开启它。\n\n即使再次关闭网络调试，权限也会保留；但按键的普通短按和“关闭屏幕”需要保持开启。</string>
     <string name="adb_connect">连接</string>
     <string name="adb_connecting_short">等待中…</string>
     <string name="adb_connecting">正在等待电视。请在电视显示的提示中选择“允许”。</string>
@@ -449,16 +449,16 @@
     <string name="press_double">双击</string>
     <string name="action_normal">默认</string>
     <string name="action_nothing">不执行任何操作</string>
-    <string name="action_matinee_home">Matinee 主屏幕</string>
-    <string name="action_matinee_settings">Matinee 设置</string>
+    <string name="action_matinee_home">Başlatıcı 主屏幕</string>
+    <string name="action_matinee_settings">Başlatıcı 设置</string>
     <string name="action_screen_off">关闭屏幕</string>
     <string name="action_open_app">打开应用</string>
     <string name="action_open_input">切换到输入源</string>
     <string name="key_remove">移除分配</string>
-    <string name="note_remote_keys">已分配的按键在 Matinee 主页键开启时生效。未分配操作的按键照常工作。</string>
+    <string name="note_remote_keys">已分配的按键在 Başlatıcı 主页键开启时生效。未分配操作的按键照常工作。</string>
     <string name="note_key_normal">“默认”保留该按法下按键原本的功能。若分配了长按或双击，普通短按需要自动 ADB；没有它时，短按不执行任何操作。</string>
     <string name="home_key_switch_off_title">要关闭主页键吗？</string>
-    <string name="home_key_switch_off_body">遥控器的主页键将重新打开电视自带的主屏幕，已分配的按键也会停止工作。在你重新开启之前，Matinee 不会再开启它。</string>
+    <string name="home_key_switch_off_body">遥控器的主页键将重新打开电视自带的主屏幕，已分配的按键也会停止工作。在你重新开启之前，Başlatıcı 不会再开启它。</string>
     <string name="home_key_switch_off">关闭</string>
     <string name="key_menu">菜单</string>
     <string name="key_settings">设置</string>
@@ -490,7 +490,7 @@
     <string name="setting_focus_outline_sub">关闭后更简洁；选中的应用仍会放大并发光</string>
     <string name="setting_launch_animation">从卡片打开应用</string>
     <string name="setting_launch_animation_sub">应用从选中的卡片放大打开，返回时主屏幕平滑归位</string>
-    <string name="notice_self_update_permission">请在电视设置中允许 Matinee 安装应用，或设置自动 ADB</string>
+    <string name="notice_self_update_permission">请在电视设置中允许 Başlatıcı 安装应用，或设置自动 ADB</string>
     <string name="notice_action_allow">允许</string>
     <string name="notice_action_reopen">重新打开</string>
     <string name="setting_background_apps">后台应用</string>
@@ -504,21 +504,21 @@
     <string name="note_background_apps">关闭会像电视设置中的“强制停止”一样完全停止应用。“全部关闭”不会影响你从清理中排除的应用。</string>
     <string name="input_switch_failed">这台电视无法直接切换到该输入源。请使用电视自带的信号源按钮。</string>
     <string name="setting_setup">设置向导</string>
-    <string name="setting_setup_sub">主页键、上次播放和屏幕保护程序：Matinee 需要电视提供的功能</string>
+    <string name="setting_setup_sub">主页键、上次播放和屏幕保护程序：Başlatıcı 需要电视提供的功能</string>
     <string name="setup_complete">全部就绪</string>
     <plurals name="setup_missing">
         <item quantity="other">缺少 %d 项</item>
     </plurals>
-    <string name="note_setup">如果电视打开的是主设置而不是对应界面，说明电视没有该界面。设置自动 ADB 后，Matinee 会自动开启这些功能。</string>
+    <string name="note_setup">如果电视打开的是主设置而不是对应界面，说明电视没有该界面。设置自动 ADB 后，Başlatıcı 会自动开启这些功能。</string>
     <string name="setting_screensaver">屏幕保护程序</string>
     <string name="setting_screensaver_sub">电视空闲时，在壁纸上显示大号时钟</string>
     <string name="setting_screensaver_sub_matinee">选择即可恢复电视自带的屏幕保护程序</string>
-    <string name="screensaver_matinee">Matinee</string>
+    <string name="screensaver_matinee">Başlatıcı</string>
     <string name="screensaver_other">其他</string>
     <string name="screensaver_choose">选择</string>
-    <string name="screensaver_label">Matinee 时钟</string>
+    <string name="screensaver_label">Başlatıcı 时钟</string>
     <string name="continue_hint_title">在这里查看上次观看的内容</string>
-    <string name="continue_hint_body">这一行需要 Matinee 的通知使用权。按 OK 允许。如需隐藏，请在 设置 → 主屏幕 中关闭“显示上次播放”。</string>
+    <string name="continue_hint_body">这一行需要 Başlatıcı 的通知使用权。按 OK 允许。如需隐藏，请在 设置 → 主屏幕 中关闭“显示上次播放”。</string>
     <string name="setting_snowfall">飘雪</string>
     <string name="setting_snowfall_sub">在应用后面和屏幕保护程序上飘落的轻柔雪花</string>
     <string name="snowfall_auto">自动</string>
@@ -557,12 +557,12 @@
     <string name="phone_remote_needs_adb">按键、文字和链接需要上方的自动 ADB。</string>
     <string name="phone_remote_turn_off">关闭</string>
     <string name="phone_remote_no_network">电视未连接到本地网络。</string>
-    <string name="phone_remote_page_title">Matinee 遥控器</string>
+    <string name="phone_remote_page_title">Başlatıcı 遥控器</string>
     <string name="phone_remote_page_text">在电视上输入</string>
     <string name="phone_remote_page_send">发送</string>
     <string name="phone_remote_page_link">在电视上打开链接</string>
     <string name="phone_remote_page_open">打开</string>
-    <string name="phone_remote_page_adb">请先在 Matinee 设置中开启自动 ADB。</string>
+    <string name="phone_remote_page_adb">请先在 Başlatıcı 设置中开启自动 ADB。</string>
     <string name="phone_remote_page_lost">找不到电视。请重新扫描二维码。</string>
     <string name="sleep_timer">睡眠定时</string>
     <string name="sleep_timer_off">关闭</string>
@@ -572,8 +572,8 @@
     <string name="sleep_warning_title">电视将在 %1$s 后关闭</string>
     <string name="sleep_warning_extend">继续观看，再看 %1$d 分钟</string>
     <string name="sleep_warning_cancel">关闭定时器</string>
-    <string name="sleep_timer_checking">正在等待电视允许 Matinee…</string>
-    <string name="sleep_timer_refused">电视拒绝了自动 ADB。请在提示中允许 Matinee。</string>
+    <string name="sleep_timer_checking">正在等待电视允许 Başlatıcı…</string>
+    <string name="sleep_timer_refused">电视拒绝了自动 ADB。请在提示中允许 Başlatıcı。</string>
     <string name="phone_notifications">手机通知</string>
     <string name="phone_notifications_sub">来自手机或智能家居的消息会显示在正在观看的画面上</string>
     <string name="phone_notifications_running">正在接收发送到这台电视的消息</string>

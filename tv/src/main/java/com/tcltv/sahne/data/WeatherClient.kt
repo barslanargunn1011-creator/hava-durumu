@@ -68,16 +68,21 @@ class WeatherClient {
         val trimmed = query.trim()
         if (trimmed.length < 2) return emptyList()
         val encoded = URLEncoder.encode(trimmed, "UTF-8")
-        val json = getWithRetry("https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=6&language=$language&format=json")
-        val results = json.optJSONArray("results") ?: return emptyList()
+        // Hava Durumu uygulamasıyla aynı: önce Türkiye'deki il, ilçe, belde ve köyler; bulunamazsa tüm dünya
+        val base = "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=30&language=tr&format=json"
+        val turkey = getWithRetry("$base&countryCode=TR").optJSONArray("results")
+        val results = turkey?.takeIf { it.length() > 0 } ?: getWithRetry(base).optJSONArray("results") ?: return emptyList()
         return (0 until results.length()).mapNotNull { index ->
             val item = results.optJSONObject(index) ?: return@mapNotNull null
             val name = item.optString("name").takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val latitude = item.optDouble("latitude")
             val longitude = item.optDouble("longitude")
             if (latitude.isNaN() || longitude.isNaN()) return@mapNotNull null
-            val region = listOf(item.optString("admin1"), item.optString("country")).filter { it.isNotBlank() }
-            val display = if (region.isEmpty()) name else "$name, ${region.first()}"
+            // Tam konum: köy/ilçe, ilçe, il (yurt dışında ülke de)
+            val parts = listOf(item.optString("admin3"), item.optString("admin2"), item.optString("admin1"))
+                .filter { it.isNotBlank() && it != name }.distinct().toMutableList()
+            if (item.optString("country_code") != "TR") item.optString("country").takeIf { it.isNotBlank() }?.let { parts.add(it) }
+            val display = (listOf(name) + parts).joinToString(", ")
             WeatherLocation(display, latitude, longitude)
         }
     }

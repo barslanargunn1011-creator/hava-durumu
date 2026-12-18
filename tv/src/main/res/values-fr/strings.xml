@@ -173,8 +173,8 @@
     <!-- About -->
     <string name="setting_version">Version</string>
     <string name="setting_default_home">Écran d\'accueil par défaut</string>
-    <string name="setting_default_home_sub">Ouvrir Matinee quand vous appuyez sur Accueil</string>
-    <string name="note_home_settings_missing">Ce téléviseur ne permet pas de choisir l\'appli d\'accueil. Appuyez une fois sur Accueil et choisissez Matinee si on vous le demande.</string>
+    <string name="setting_default_home_sub">Ouvrir Başlatıcı quand vous appuyez sur Accueil</string>
+    <string name="note_home_settings_missing">Ce téléviseur ne permet pas de choisir l\'appli d\'accueil. Appuyez une fois sur Accueil et choisissez Başlatıcı si on vous le demande.</string>
     <string name="setting_reset">Réinitialiser les paramètres du lanceur</string>
     <string name="reset_action">Réinitialiser</string>
     <string name="reset_confirm">Appuyez à nouveau pour confirmer</string>
@@ -206,8 +206,8 @@
     <string name="setting_show_system_apps">Afficher les applis système</string>
     <string name="setting_show_system_apps_sub">Composants intégrés du fabricant du téléviseur ; masqués par défaut</string>
 
-    <string name="setting_default_home_sub_set">Matinee s\'ouvre quand vous appuyez sur Accueil</string>
-    <string name="default_home_self">Matinee</string>
+    <string name="setting_default_home_sub_set">Başlatıcı s\'ouvre quand vous appuyez sur Accueil</string>
+    <string name="default_home_self">Başlatıcı</string>
     <string name="default_home_other">Un autre lanceur</string>
 
     <!-- Last played -->
@@ -230,13 +230,13 @@
     <string name="setting_notification_access">Accès aux notifications</string>
     <string name="setting_notification_access_sub">Lit uniquement les infos de lecture multimédia et les notifications de mise à jour du Play Store. Rien ne quitte le téléviseur.</string>
 
-    <string name="home_key_service_label">Bouton Accueil Matinee</string>
-    <string name="home_key_service_description">Garde Matinee comme écran d\'accueil : le bouton Accueil de la télécommande ouvre Matinee, de même que l\'écran d\'accueil intégré de la TV quand il apparaît. Il exécute aussi les actions que vous attribuez aux touches dans les paramètres de Matinee. Matinee ne lit jamais ce qui est à l\'écran.</string>
-    <string name="setting_home_key">Le bouton Accueil ouvre Matinee</string>
+    <string name="home_key_service_label">Bouton Accueil Başlatıcı</string>
+    <string name="home_key_service_description">Garde Başlatıcı comme écran d\'accueil : le bouton Accueil de la télécommande ouvre Başlatıcı, de même que l\'écran d\'accueil intégré de la TV quand il apparaît. Il exécute aussi les actions que vous attribuez aux touches dans les paramètres de Başlatıcı. Başlatıcı ne lit jamais ce qui est à l\'écran.</string>
+    <string name="setting_home_key">Le bouton Accueil ouvre Başlatıcı</string>
     <string name="setting_home_key_sub">Utilise une autorisation d\'accessibilité qui ne voit que le bouton Accueil, les touches que vous attribuez et l\'ouverture de l\'écran d\'accueil intégré. Rien n\'est lu à l\'écran.</string>
 
     <string name="setting_wifi_name">Afficher le nom du réseau Wi‑Fi</string>
-    <string name="setting_wifi_name_sub">Android ne communique le nom du réseau qu\'aux applis autorisées à accéder à la localisation. Matinee ne l\'utilise pour rien d\'autre.</string>
+    <string name="setting_wifi_name_sub">Android ne communique le nom du réseau qu\'aux applis autorisées à accéder à la localisation. Başlatıcı ne l\'utilise pour rien d\'autre.</string>
     <string name="network_details_offline">Non connecté</string>
     <string name="network_details_no_internet">Pas d\'Internet</string>
     <string name="network_details_ethernet">Connexion filaire</string>
@@ -277,22 +277,22 @@
     <string name="hours_ago">Il y a %1$d h</string>
     <string name="days_ago">Il y a %1$d j</string>
     <string name="cancel">Annuler</string>
-    <string name="home_key_disclosure_title">Ouvrir Matinee avec le bouton Accueil ?</string>
-    <string name="home_key_disclosure_body">Certaines TV réservent le bouton Accueil à leur launcher intégré et rétablissent son écran d\'accueil après un redémarrage. Pour ouvrir Matinee à la place, et pour exécuter les actions que vous attribuez aux touches, Matinee utilise une autorisation d\'accessibilité Android.\n\nIl ne voit les appuis sur la télécommande que pour agir sur le bouton Accueil et les touches que vous avez attribuées ; toutes les autres touches passent telles quelles. Il voit aussi quand l\'écran d\'accueil intégré de la TV s\'ouvre. Il ne lit pas ce qui est à l\'écran, ce que vous tapez ni les autres applis, et rien n\'est enregistré ni envoyé.</string>
-    <string name="home_key_disclosure_steps">Sur l\'écran suivant, choisissez « Bouton Accueil Matinee » et activez-le. Vous pouvez le désactiver là à tout moment.</string>
-    <string name="home_key_disclosure_direct">Matinee l\'active immédiatement. Vous pouvez le désactiver ici à tout moment.</string>
-    <string name="home_key_intro_steps">Sur l\'écran suivant, choisissez « Bouton Accueil Matinee » et activez-le. Vous pouvez le désactiver là à tout moment. Ou passez pour l\'instant : c\'est toujours dans Paramètres → Bluetooth et télécommande.</string>
-    <string name="home_key_intro_direct">Matinee l\'active tout de suite, et vous pouvez le désactiver à tout moment. Ou passez pour l\'instant : c\'est toujours dans Paramètres → Bluetooth et télécommande.</string>
+    <string name="home_key_disclosure_title">Ouvrir Başlatıcı avec le bouton Accueil ?</string>
+    <string name="home_key_disclosure_body">Certaines TV réservent le bouton Accueil à leur launcher intégré et rétablissent son écran d\'accueil après un redémarrage. Pour ouvrir Başlatıcı à la place, et pour exécuter les actions que vous attribuez aux touches, Başlatıcı utilise une autorisation d\'accessibilité Android.\n\nIl ne voit les appuis sur la télécommande que pour agir sur le bouton Accueil et les touches que vous avez attribuées ; toutes les autres touches passent telles quelles. Il voit aussi quand l\'écran d\'accueil intégré de la TV s\'ouvre. Il ne lit pas ce qui est à l\'écran, ce que vous tapez ni les autres applis, et rien n\'est enregistré ni envoyé.</string>
+    <string name="home_key_disclosure_steps">Sur l\'écran suivant, choisissez « Bouton Accueil Başlatıcı » et activez-le. Vous pouvez le désactiver là à tout moment.</string>
+    <string name="home_key_disclosure_direct">Başlatıcı l\'active immédiatement. Vous pouvez le désactiver ici à tout moment.</string>
+    <string name="home_key_intro_steps">Sur l\'écran suivant, choisissez « Bouton Accueil Başlatıcı » et activez-le. Vous pouvez le désactiver là à tout moment. Ou passez pour l\'instant : c\'est toujours dans Paramètres → Bluetooth et télécommande.</string>
+    <string name="home_key_intro_direct">Başlatıcı l\'active tout de suite, et vous pouvez le désactiver à tout moment. Ou passez pour l\'instant : c\'est toujours dans Paramètres → Bluetooth et télécommande.</string>
     <string name="home_key_disclosure_accept">Accepter et continuer</string>
-    <string name="home_key_restricted_title">Installez d\'abord Matinee depuis Google Play</string>
-    <string name="home_key_restricted_body">Cette TV n\'autorise pas les applis installées depuis un fichier APK à utiliser les autorisations d\'accessibilité ; l\'interrupteur se désactive donc tout seul.\n\nConfigurez l\'ADB automatique dans Paramètres → Bluetooth et télécommande, ou désinstallez Matinee et installez-la depuis Google Play, puis réactivez ceci.</string>
+    <string name="home_key_restricted_title">Installez d\'abord Başlatıcı depuis Google Play</string>
+    <string name="home_key_restricted_body">Cette TV n\'autorise pas les applis installées depuis un fichier APK à utiliser les autorisations d\'accessibilité ; l\'interrupteur se désactive donc tout seul.\n\nConfigurez l\'ADB automatique dans Paramètres → Bluetooth et télécommande, ou désinstallez Başlatıcı et installez-la depuis Google Play, puis réactivez ceci.</string>
     <string name="home_key_restricted_try">Essayer quand même</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Notifications</string>
     <string name="notifications_clear_all">Tout effacer</string>
     <string name="notifications_empty">Vous êtes à jour.</string>
-    <string name="notifications_access_needed">Les mises à jour du Play Store s\'afficheront ici une fois l\'accès aux notifications accordé à Matinee.</string>
+    <string name="notifications_access_needed">Les mises à jour du Play Store s\'afficheront ici une fois l\'accès aux notifications accordé à Başlatıcı.</string>
     <string name="notice_play_source">Play Store</string>
     <string name="notice_new_device">Nouvel appareil : %1$s</string>
     <string name="notice_new_device_sub">Connecté à %1$s</string>
@@ -310,7 +310,7 @@
     <string name="setting_notifications_sub">Mises à jour d\'applis, nouveaux appareils et alertes RAM</string>
     <string name="setting_play_updates">Mises à jour du Play Store</string>
     <string name="setting_play_updates_sub_ok">Affiche les notifications de mise à jour du Play Store</string>
-    <string name="setting_play_updates_sub_missing">Nécessite l\'accès aux notifications pour Matinee</string>
+    <string name="setting_play_updates_sub_missing">Nécessite l\'accès aux notifications pour Başlatıcı</string>
 
     <string name="switch_on">Activé</string>
     <string name="switch_off">Désactivé</string>
@@ -336,7 +336,7 @@
     <string name="setting_locked_apps">Applis verrouillées</string>
     <string name="note_locked_apps">Les applis verrouillées demandent le code PIN à chaque ouverture.</string>
     <string name="note_locked_needs_pin">Définissez d\'abord un code PIN. Les applis verrouillées le demandent à chaque ouverture.</string>
-    <string name="note_pin_forgot">Code PIN oublié ? Effacez les données de Matinee dans les réglages des applis du téléviseur pour recommencer.</string>
+    <string name="note_pin_forgot">Code PIN oublié ? Effacez les données de Başlatıcı dans les réglages des applis du téléviseur pour recommencer.</string>
     <string name="menu_open">Ouvrir</string>
     <string name="menu_move">Déplacer</string>
     <string name="menu_rename">Renommer</string>
@@ -410,17 +410,17 @@
     <string name="menu_reset_name">Utiliser le nom de l\'appli</string>
     <string name="home_key_stopped">Arrêté</string>
     <string name="home_key_stopped_title">Le service du bouton Accueil s\'est arrêté</string>
-    <string name="home_key_stopped_body">L\'interrupteur est toujours activé, mais Android a arrêté le service et ne le relancera pas de lui-même.\n\nSur l\'écran suivant, ouvrez « Bouton Accueil Matinee », désactivez-le puis réactivez-le.</string>
+    <string name="home_key_stopped_body">L\'interrupteur est toujours activé, mais Android a arrêté le service et ne le relancera pas de lui-même.\n\nSur l\'écran suivant, ouvrez « Bouton Accueil Başlatıcı », désactivez-le puis réactivez-le.</string>
     <string name="home_key_stopped_open">Ouvrir les réglages d\'accessibilité</string>
     <string name="home_key_off_title">Le bouton Accueil a été désactivé</string>
-    <string name="home_key_off_body">Le téléviseur a désactivé « Bouton Accueil Matinee » : le bouton Accueil rouvre donc l\'écran d\'accueil intégré. Certains téléviseurs le font en fermant les apps en veille.\n\nSur l\'écran suivant, ouvrez « Bouton Accueil Matinee » et réactivez-le. Si vous l\'avez désactivé vous-même, choisissez Annuler et Matinee ne redemandera pas.</string>
-    <string name="notice_self_update">Matinee %1$s est disponible</string>
+    <string name="home_key_off_body">Le téléviseur a désactivé « Bouton Accueil Başlatıcı » : le bouton Accueil rouvre donc l\'écran d\'accueil intégré. Certains téléviseurs le font en fermant les apps en veille.\n\nSur l\'écran suivant, ouvrez « Bouton Accueil Başlatıcı » et réactivez-le. Si vous l\'avez désactivé vous-même, choisissez Annuler et Başlatıcı ne redemandera pas.</string>
+    <string name="notice_self_update">Başlatıcı %1$s est disponible</string>
     <string name="notice_self_update_sub">Depuis GitHub · s\'installe en une étape</string>
     <string name="notice_self_update_downloading">Téléchargement… %1$d %%</string>
     <string name="notice_self_update_confirming">Confirmez la mise à jour sur l\'écran qui s\'ouvre. Resélectionnez-la si rien ne s\'est ouvert</string>
     <string name="notice_self_update_failed">La mise à jour n\'a pas pu être installée</string>
     <string name="setting_updates">Mises à jour</string>
-    <string name="setting_updates_sub">Matinee cherche de nouvelles versions sur GitHub toutes les quelques heures et les affiche sous la cloche. Sélectionnez pour vérifier maintenant.</string>
+    <string name="setting_updates_sub">Başlatıcı cherche de nouvelles versions sur GitHub toutes les quelques heures et les affiche sous la cloche. Sélectionnez pour vérifier maintenant.</string>
     <string name="updates_check">Vérifier maintenant</string>
     <string name="updates_checking">Vérification…</string>
     <string name="updates_up_to_date">À jour</string>
@@ -432,9 +432,9 @@
     <string name="notice_play_updates_sub">Voir les mises à jour en attente dans le Play Store</string>
     <string name="close">Fermer</string>
     <string name="setting_auto_adb">ADB automatique</string>
-    <string name="setting_auto_adb_sub">Matinee s\'accorde ses autorisations et réactive le bouton Accueil quand la TV le désactive</string>
-    <string name="adb_body">Matinee se connecte une fois au port de débogage de cette TV pour s\'accorder des autorisations qu\'Android ne donne que par ce biais : modifier les paramètres sécurisés, afin de réactiver lui-même le bouton Accueil, et l\'accès aux notifications. Tout reste sur la TV.\n\n1. Dans les Options pour les développeurs de la TV, activez le débogage USB et le débogage réseau (ADB).\n2. Choisissez Connecter. Quand la TV le demande, cochez « Toujours autoriser » et choisissez Autoriser.</string>
-    <string name="adb_ready_body">L\'ADB automatique est configuré. Matinee réactive le bouton Accueil chaque fois que la TV le désactive.\n\nLes autorisations restent si vous désactivez à nouveau le débogage réseau, mais l\'appui court normal d\'une touche et Éteindre l\'écran en ont besoin.</string>
+    <string name="setting_auto_adb_sub">Başlatıcı s\'accorde ses autorisations et réactive le bouton Accueil quand la TV le désactive</string>
+    <string name="adb_body">Başlatıcı se connecte une fois au port de débogage de cette TV pour s\'accorder des autorisations qu\'Android ne donne que par ce biais : modifier les paramètres sécurisés, afin de réactiver lui-même le bouton Accueil, et l\'accès aux notifications. Tout reste sur la TV.\n\n1. Dans les Options pour les développeurs de la TV, activez le débogage USB et le débogage réseau (ADB).\n2. Choisissez Connecter. Quand la TV le demande, cochez « Toujours autoriser » et choisissez Autoriser.</string>
+    <string name="adb_ready_body">L\'ADB automatique est configuré. Başlatıcı réactive le bouton Accueil chaque fois que la TV le désactive.\n\nLes autorisations restent si vous désactivez à nouveau le débogage réseau, mais l\'appui court normal d\'une touche et Éteindre l\'écran en ont besoin.</string>
     <string name="adb_connect">Connecter</string>
     <string name="adb_connecting_short">Attente…</string>
     <string name="adb_connecting">En attente de la TV. Choisissez Autoriser dans la fenêtre qu\'elle affiche.</string>
@@ -451,16 +451,16 @@
     <string name="press_double">Double appui</string>
     <string name="action_normal">Normal</string>
     <string name="action_nothing">Ne rien faire</string>
-    <string name="action_matinee_home">Accueil de Matinee</string>
-    <string name="action_matinee_settings">Paramètres de Matinee</string>
+    <string name="action_matinee_home">Accueil de Başlatıcı</string>
+    <string name="action_matinee_settings">Paramètres de Başlatıcı</string>
     <string name="action_screen_off">Éteindre l\'écran</string>
     <string name="action_open_app">Ouvrir une appli</string>
     <string name="action_open_input">Passer à une entrée</string>
     <string name="key_remove">Retirer l\'attribution</string>
-    <string name="note_remote_keys">Les touches attribuées fonctionnent tant que le bouton Accueil de Matinee est activé. Les touches sans action fonctionnent comme avant.</string>
+    <string name="note_remote_keys">Les touches attribuées fonctionnent tant que le bouton Accueil de Başlatıcı est activé. Les touches sans action fonctionnent comme avant.</string>
     <string name="note_key_normal">Normal conserve l\'action propre de la touche pour cet appui. Si un appui long ou double est attribué, l\'appui court normal a besoin de l\'ADB automatique ; sans lui, il ne fait rien.</string>
     <string name="home_key_switch_off_title">Désactiver le bouton Accueil ?</string>
-    <string name="home_key_switch_off_body">Le bouton Accueil de la télécommande ouvrira de nouveau l\'écran d\'accueil de la TV et les touches attribuées cesseront de fonctionner. Matinee ne le réactivera pas tant que vous ne le ferez pas.</string>
+    <string name="home_key_switch_off_body">Le bouton Accueil de la télécommande ouvrira de nouveau l\'écran d\'accueil de la TV et les touches attribuées cesseront de fonctionner. Başlatıcı ne le réactivera pas tant que vous ne le ferez pas.</string>
     <string name="home_key_switch_off">Désactiver</string>
     <string name="key_menu">Menu</string>
     <string name="key_settings">Paramètres</string>
@@ -492,7 +492,7 @@
     <string name="setting_focus_outline_sub">Désactivez pour un rendu plus épuré ; l\'appli sélectionnée grossit et brille toujours</string>
     <string name="setting_launch_animation">Ouvrir les applis depuis leur carte</string>
     <string name="setting_launch_animation_sub">Les applis s\'ouvrent en grandissant depuis la carte sélectionnée, et l\'écran d\'accueil se remet en place au retour</string>
-    <string name="notice_self_update_permission">Autorisez Matinee à installer des applis dans les réglages de la TV, ou configurez l\'ADB automatique</string>
+    <string name="notice_self_update_permission">Autorisez Başlatıcı à installer des applis dans les réglages de la TV, ou configurez l\'ADB automatique</string>
     <string name="notice_action_allow">Autoriser</string>
     <string name="notice_action_reopen">Rouvrir</string>
     <string name="setting_background_apps">Applis en arrière-plan</string>
@@ -506,23 +506,23 @@
     <string name="note_background_apps">Fermer arrête complètement l\'appli, comme Forcer l\'arrêt dans les réglages de la TV. Tout fermer épargne les applis exclues du nettoyage.</string>
     <string name="input_switch_failed">Cette TV ne peut pas passer directement à cette entrée. Utilisez le bouton de source de la TV.</string>
     <string name="setting_setup">Configuration</string>
-    <string name="setting_setup_sub">Le bouton Accueil, la dernière lecture et l\'écran de veille : ce dont Matinee a besoin du téléviseur</string>
+    <string name="setting_setup_sub">Le bouton Accueil, la dernière lecture et l\'écran de veille : ce dont Başlatıcı a besoin du téléviseur</string>
     <string name="setup_complete">Tout est prêt</string>
     <plurals name="setup_missing">
         <item quantity="one">%d manquant</item>
         <item quantity="other">%d manquants</item>
         <item quantity="many">%d manquants</item>
     </plurals>
-    <string name="note_setup">Si le téléviseur ouvre ses paramètres principaux au lieu du bon écran, il n\'a pas cet écran. Configurez l\'ADB automatique et Matinee les activera lui-même.</string>
+    <string name="note_setup">Si le téléviseur ouvre ses paramètres principaux au lieu du bon écran, il n\'a pas cet écran. Configurez l\'ADB automatique et Başlatıcı les activera lui-même.</string>
     <string name="setting_screensaver">Écran de veille</string>
     <string name="setting_screensaver_sub">Une grande horloge sur votre fond d\'écran quand le téléviseur est inactif</string>
     <string name="setting_screensaver_sub_matinee">Sélectionnez pour revenir à l\'écran de veille du téléviseur</string>
-    <string name="screensaver_matinee">Matinee</string>
+    <string name="screensaver_matinee">Başlatıcı</string>
     <string name="screensaver_other">Autre</string>
     <string name="screensaver_choose">Choisir</string>
-    <string name="screensaver_label">Horloge Matinee</string>
+    <string name="screensaver_label">Horloge Başlatıcı</string>
     <string name="continue_hint_title">Retrouvez ce que vous avez regardé</string>
-    <string name="continue_hint_body">Matinee a besoin de l\'accès aux notifications pour remplir cette rangée. Appuyez sur OK pour l\'autoriser. Pour la masquer, désactivez Afficher la dernière lecture dans Paramètres → Écran d\'accueil.</string>
+    <string name="continue_hint_body">Başlatıcı a besoin de l\'accès aux notifications pour remplir cette rangée. Appuyez sur OK pour l\'autoriser. Pour la masquer, désactivez Afficher la dernière lecture dans Paramètres → Écran d\'accueil.</string>
     <string name="setting_snowfall">Neige</string>
     <string name="setting_snowfall_sub">Une neige légère derrière vos applis et sur l\'écran de veille</string>
     <string name="snowfall_auto">Automatique</string>
@@ -563,12 +563,12 @@
     <string name="phone_remote_needs_adb">Les touches, le texte et les liens nécessitent l\'ADB automatique, juste au-dessus.</string>
     <string name="phone_remote_turn_off">Désactiver</string>
     <string name="phone_remote_no_network">La TV n\'est connectée à aucun réseau local.</string>
-    <string name="phone_remote_page_title">Télécommande Matinee</string>
+    <string name="phone_remote_page_title">Télécommande Başlatıcı</string>
     <string name="phone_remote_page_text">Écrire sur la TV</string>
     <string name="phone_remote_page_send">Envoyer</string>
     <string name="phone_remote_page_link">Ouvrir un lien sur la TV</string>
     <string name="phone_remote_page_open">Ouvrir</string>
-    <string name="phone_remote_page_adb">Activez d\'abord l\'ADB automatique dans les paramètres de Matinee.</string>
+    <string name="phone_remote_page_adb">Activez d\'abord l\'ADB automatique dans les paramètres de Başlatıcı.</string>
     <string name="phone_remote_page_lost">TV introuvable. Scannez à nouveau le code.</string>
     <string name="sleep_timer">Minuterie de veille</string>
     <string name="sleep_timer_off">Désactivée</string>
@@ -579,7 +579,7 @@
     <string name="sleep_warning_extend">Continuer, %1$d min de plus</string>
     <string name="sleep_warning_cancel">Désactiver la minuterie</string>
     <string name="sleep_timer_checking">En attente de l’autorisation de la TV…</string>
-    <string name="sleep_timer_refused">La TV a refusé l’ADB automatique. Autorisez Matinee dans sa fenêtre.</string>
+    <string name="sleep_timer_refused">La TV a refusé l’ADB automatique. Autorisez Başlatıcı dans sa fenêtre.</string>
     <string name="phone_notifications">Notifications du téléphone</string>
     <string name="phone_notifications_sub">Les messages du téléphone ou de la domotique s’affichent par-dessus ce que vous regardez</string>
     <string name="phone_notifications_running">À l’écoute des messages envoyés à ce téléviseur</string>

@@ -173,8 +173,8 @@
     <!-- About -->
     <string name="setting_version">Sürüm</string>
     <string name="setting_default_home">Varsayılan ana ekran</string>
-    <string name="setting_default_home_sub">Home tuşuna basınca Matinee açılsın</string>
-    <string name="note_home_settings_missing">Bu TV\'de ana ekran seçici yok. Home tuşuna bir kez bas ve sorulduğunda Matinee\'yi seç.</string>
+    <string name="setting_default_home_sub">Home tuşuna basınca Başlatıcı açılsın</string>
+    <string name="note_home_settings_missing">Bu TV\'de ana ekran seçici yok. Home tuşuna bir kez bas ve sorulduğunda Başlatıcı\'yı seç.</string>
     <string name="setting_reset">Launcher ayarlarını sıfırla</string>
     <string name="reset_action">Sıfırla</string>
     <string name="reset_confirm">Onaylamak için tekrar bas</string>
@@ -206,8 +206,8 @@
     <string name="setting_show_system_apps">Sistem uygulamalarını göster</string>
     <string name="setting_show_system_apps_sub">TV üreticisinin yerleşik bileşenleri; varsayılan olarak gizli</string>
 
-    <string name="setting_default_home_sub_set">Home tuşuna basınca Matinee açılır</string>
-    <string name="default_home_self">Matinee</string>
+    <string name="setting_default_home_sub_set">Home tuşuna basınca Başlatıcı açılır</string>
+    <string name="default_home_self">Başlatıcı</string>
     <string name="default_home_other">Başka launcher</string>
 
     <!-- Last played -->
@@ -230,13 +230,13 @@
     <string name="setting_notification_access">Bildirim erişimi</string>
     <string name="setting_notification_access_sub">Yalnızca oynatılan medya bilgisi ve Play Store güncelleme bildirimleri okunur. Hiçbiri TV\'den çıkmaz.</string>
 
-    <string name="home_key_service_label">Matinee Home tuşu</string>
-    <string name="home_key_service_description">Matinee\'yi ana ekranın olarak tutar: kumandanın Home tuşu ve TV\'nin yerleşik ana ekranı açıldığında Matinee açılır. Matinee ayarlarında kumanda tuşlarına atadığın görevleri de çalıştırır. Matinee ekranda ne olduğunu asla okumaz.</string>
-    <string name="setting_home_key">Home tuşu Matinee\'yi açsın</string>
+    <string name="home_key_service_label">Başlatıcı Home tuşu</string>
+    <string name="home_key_service_description">Başlatıcı\'yı ana ekranın olarak tutar: kumandanın Home tuşu ve TV\'nin yerleşik ana ekranı açıldığında Başlatıcı açılır. Başlatıcı ayarlarında kumanda tuşlarına atadığın görevleri de çalıştırır. Başlatıcı ekranda ne olduğunu asla okumaz.</string>
+    <string name="setting_home_key">Home tuşu Başlatıcı\'yı açsın</string>
     <string name="setting_home_key_sub">Yalnızca Home tuşunu, görev atadığın tuşları ve yerleşik ana ekranın açıldığını gören bir erişilebilirlik izni kullanır. Ekrandaki hiçbir şey okunmaz.</string>
 
     <string name="setting_wifi_name">Wi‑Fi ağ adını göster</string>
-    <string name="setting_wifi_name_sub">Android ağ adını yalnızca konum izni olan uygulamalara verir. Matinee bu izni başka hiçbir şey için kullanmaz.</string>
+    <string name="setting_wifi_name_sub">Android ağ adını yalnızca konum izni olan uygulamalara verir. Başlatıcı bu izni başka hiçbir şey için kullanmaz.</string>
     <string name="network_details_offline">Bağlantı yok</string>
     <string name="network_details_no_internet">İnternet yok</string>
     <string name="network_details_ethernet">Kablolu bağlantı</string>
@@ -271,28 +271,28 @@
     <string name="system_tv_settings_sub">Görüntü, ses, ağ, uygulamalar ve TV\'nin sunduğu diğer her şey</string>
     <string name="setting_language">Dil</string>
     <string name="language_system">Sistem</string>
-    <string name="credits_made_by">%1$s tarafından geliştirildi</string>
+    <string name="credits_made_by">Açık kaynak temel: %1$s (MIT lisansı)</string>
 
     <string name="minutes_ago">%1$d dk önce</string>
     <string name="hours_ago">%1$d sa önce</string>
     <string name="days_ago">%1$d gün önce</string>
     <string name="cancel">Vazgeç</string>
-    <string name="home_key_disclosure_title">Home tuşu Matinee\'yi açsın mı?</string>
-    <string name="home_key_disclosure_body">Bazı TV\'ler Home tuşunu kendi yerleşik ana ekranına ayırır ve yeniden başlatınca o ekranı geri getirir. Bunun yerine Matinee\'nin açılması ve kumanda tuşlarına atadığın görevlerin çalışması için Matinee bir Android erişilebilirlik izni kullanır.\n\nKumanda tuşlarına basıldığını yalnızca Home tuşu ve görev atadığın tuşlar için görür; diğer bütün tuşlar olduğu gibi geçer. TV\'nin yerleşik ana ekranının açıldığını da görür. Ekranda ne olduğunu, ne yazdığını ya da başka uygulamaları okumaz; hiçbir şey kaydedilmez ve hiçbir yere gönderilmez.</string>
-    <string name="home_key_disclosure_steps">Sonraki ekranda “Matinee Home tuşu” seçeneğini seçip aç. İstediğin zaman oradan kapatabilirsin.</string>
-    <string name="home_key_disclosure_direct">Matinee onu hemen açar. İstediğin zaman buradan kapatabilirsin.</string>
-    <string name="home_key_intro_steps">Sonraki ekranda “Matinee Home tuşu” seçeneğini seçip aç. İstediğin zaman oradan kapatabilirsin. İstersen şimdilik geç: her zaman Ayarlar → Bluetooth ve Kumanda altında.</string>
-    <string name="home_key_intro_direct">Matinee bunu hemen açar, istediğin zaman kapatabilirsin. İstersen şimdilik geç: her zaman Ayarlar → Bluetooth ve Kumanda altında.</string>
+    <string name="home_key_disclosure_title">Home tuşu Başlatıcı\'yı açsın mı?</string>
+    <string name="home_key_disclosure_body">Bazı TV\'ler Home tuşunu kendi yerleşik ana ekranına ayırır ve yeniden başlatınca o ekranı geri getirir. Bunun yerine Başlatıcı\'nın açılması ve kumanda tuşlarına atadığın görevlerin çalışması için Başlatıcı bir Android erişilebilirlik izni kullanır.\n\nKumanda tuşlarına basıldığını yalnızca Home tuşu ve görev atadığın tuşlar için görür; diğer bütün tuşlar olduğu gibi geçer. TV\'nin yerleşik ana ekranının açıldığını da görür. Ekranda ne olduğunu, ne yazdığını ya da başka uygulamaları okumaz; hiçbir şey kaydedilmez ve hiçbir yere gönderilmez.</string>
+    <string name="home_key_disclosure_steps">Sonraki ekranda “Başlatıcı Home tuşu” seçeneğini seçip aç. İstediğin zaman oradan kapatabilirsin.</string>
+    <string name="home_key_disclosure_direct">Başlatıcı onu hemen açar. İstediğin zaman buradan kapatabilirsin.</string>
+    <string name="home_key_intro_steps">Sonraki ekranda “Başlatıcı Home tuşu” seçeneğini seçip aç. İstediğin zaman oradan kapatabilirsin. İstersen şimdilik geç: her zaman Ayarlar → Bluetooth ve Kumanda altında.</string>
+    <string name="home_key_intro_direct">Başlatıcı bunu hemen açar, istediğin zaman kapatabilirsin. İstersen şimdilik geç: her zaman Ayarlar → Bluetooth ve Kumanda altında.</string>
     <string name="home_key_disclosure_accept">Kabul et ve devam et</string>
-    <string name="home_key_restricted_title">Önce Matinee\'yi Google Play\'den kur</string>
-    <string name="home_key_restricted_body">Bu TV, APK dosyasından kurulan uygulamaların erişilebilirlik izni kullanmasına izin vermiyor; bu yüzden anahtar kendiliğinden kapanıyor.\n\nAyarlar → Bluetooth ve Kumanda\'dan Otomatik ADB\'yi kur ya da Matinee\'yi kaldırıp Google Play\'den kur, sonra bunu tekrar aç.</string>
+    <string name="home_key_restricted_title">Önce Başlatıcı\'yı Google Play\'den kur</string>
+    <string name="home_key_restricted_body">Bu TV, APK dosyasından kurulan uygulamaların erişilebilirlik izni kullanmasına izin vermiyor; bu yüzden anahtar kendiliğinden kapanıyor.\n\nAyarlar → Bluetooth ve Kumanda\'dan Otomatik ADB\'yi kur ya da Başlatıcı\'yı kaldırıp Google Play\'den kur, sonra bunu tekrar aç.</string>
     <string name="home_key_restricted_try">Yine de dene</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Bildirimler</string>
     <string name="notifications_clear_all">Tümünü temizle</string>
     <string name="notifications_empty">Yeni bildirim yok.</string>
-    <string name="notifications_access_needed">Play Store güncellemeleri, Matinee\'ye bildirim erişimi verilince burada görünür.</string>
+    <string name="notifications_access_needed">Play Store güncellemeleri, Başlatıcı\'ya bildirim erişimi verilince burada görünür.</string>
     <string name="notice_play_source">Play Store</string>
     <string name="notice_new_device">Yeni cihaz: %1$s</string>
     <string name="notice_new_device_sub">%1$s girişine bağlandı</string>
@@ -309,7 +309,7 @@
     <string name="setting_notifications_sub">Uygulama güncellemeleri, yeni cihazlar ve RAM uyarıları</string>
     <string name="setting_play_updates">Play Store güncellemeleri</string>
     <string name="setting_play_updates_sub_ok">Play Store\'un kendi güncelleme bildirimlerini gösterir</string>
-    <string name="setting_play_updates_sub_missing">Matinee için bildirim erişimi gerekiyor</string>
+    <string name="setting_play_updates_sub_missing">Başlatıcı için bildirim erişimi gerekiyor</string>
 
     <string name="switch_on">Açık</string>
     <string name="switch_off">Kapalı</string>
@@ -335,7 +335,7 @@
     <string name="setting_locked_apps">Kilitli uygulamalar</string>
     <string name="note_locked_apps">Kilitli uygulamalar her açılışta PIN sorar.</string>
     <string name="note_locked_needs_pin">Önce bir PIN belirle. Kilitli uygulamalar her açılışta PIN sorar.</string>
-    <string name="note_pin_forgot">PIN\'i unuttun mu? Baştan başlamak için TV\'nin uygulama ayarlarından Matinee verilerini temizle.</string>
+    <string name="note_pin_forgot">PIN\'i unuttun mu? Baştan başlamak için TV\'nin uygulama ayarlarından Başlatıcı verilerini temizle.</string>
     <string name="menu_open">Aç</string>
     <string name="menu_move">Taşı</string>
     <string name="menu_rename">Adını değiştir</string>
@@ -409,17 +409,17 @@
     <string name="menu_reset_name">Uygulamanın kendi adını kullan</string>
     <string name="home_key_stopped">Durdu</string>
     <string name="home_key_stopped_title">Home tuşu hizmeti durdu</string>
-    <string name="home_key_stopped_body">Anahtar hâlâ açık, ancak Android hizmeti durdurdu ve kendiliğinden yeniden başlatmıyor.\n\nSonraki ekranda “Matinee Home tuşu”nu açın, kapatın ve yeniden açın.</string>
+    <string name="home_key_stopped_body">Anahtar hâlâ açık, ancak Android hizmeti durdurdu ve kendiliğinden yeniden başlatmıyor.\n\nSonraki ekranda “Başlatıcı Home tuşu”nu açın, kapatın ve yeniden açın.</string>
     <string name="home_key_stopped_open">Erişilebilirlik ayarlarını aç</string>
     <string name="home_key_off_title">Home tuşu kapatılmış</string>
-    <string name="home_key_off_body">TV “Matinee Home tuşu”nu kapatmış, bu yüzden Home tuşu yine yerleşik ana ekranı açıyor. Bazı TV\'ler bekleme modunda uygulamaları kapatırken bunu yapar.\n\nSonraki ekranda “Matinee Home tuşu”nu açın ve yeniden etkinleştirin. Kendiniz kapattıysanız Vazgeç\'i seçin, Matinee bir daha sormaz.</string>
-    <string name="notice_self_update">Matinee %1$s hazır</string>
+    <string name="home_key_off_body">TV “Başlatıcı Home tuşu”nu kapatmış, bu yüzden Home tuşu yine yerleşik ana ekranı açıyor. Bazı TV\'ler bekleme modunda uygulamaları kapatırken bunu yapar.\n\nSonraki ekranda “Başlatıcı Home tuşu”nu açın ve yeniden etkinleştirin. Kendiniz kapattıysanız Vazgeç\'i seçin, Başlatıcı bir daha sormaz.</string>
+    <string name="notice_self_update">Başlatıcı %1$s hazır</string>
     <string name="notice_self_update_sub">GitHub\'dan · tek adımda kurulur</string>
     <string name="notice_self_update_downloading">İndiriliyor… %%%1$d</string>
     <string name="notice_self_update_confirming">Açılan ekranda güncellemeyi onaylayın. Ekran açılmadıysa tekrar seçin</string>
     <string name="notice_self_update_failed">Güncelleme kurulamadı</string>
     <string name="setting_updates">Güncellemeler</string>
-    <string name="setting_updates_sub">Matinee birkaç saatte bir GitHub\'da yeni sürüm arar ve zilin altında gösterir. Şimdi bakmak için seç.</string>
+    <string name="setting_updates_sub">Başlatıcı birkaç saatte bir GitHub\'da yeni sürüm arar ve zilin altında gösterir. Şimdi bakmak için seç.</string>
     <string name="updates_check">Şimdi kontrol et</string>
     <string name="updates_checking">Kontrol ediliyor…</string>
     <string name="updates_up_to_date">Güncel</string>
@@ -431,9 +431,9 @@
     <string name="notice_play_updates_sub">Bekleyen güncellemeleri Play Store\'da gör</string>
     <string name="close">Kapat</string>
     <string name="setting_auto_adb">Otomatik ADB</string>
-    <string name="setting_auto_adb_sub">Matinee izinlerini kendisi verir; TV Home tuşunu kapatırsa geri açar</string>
-    <string name="adb_body">Matinee, Android\'in yalnızca hata ayıklama yoluyla verdiği izinleri kendine vermek için bu TV\'nin kendi hata ayıklama bağlantı noktasına bir kez bağlanır: Home tuşunu kendiliğinden geri açabilmek için güvenli ayarları değiştirme izni ve bildirim erişimi. Her şey TV\'de kalır.\n\n1. TV\'nin Geliştirici seçeneklerinde USB hata ayıklamayı ve ağ (ADB) hata ayıklamayı aç.\n2. Bağlan\'ı seç. TV sorduğunda “Her zaman izin ver”i işaretleyip İzin ver\'i seç.</string>
-    <string name="adb_ready_body">Otomatik ADB kuruldu. TV Home tuşunu ne zaman kapatırsa Matinee onu kendiliğinden geri açar.\n\nAğ hata ayıklamayı yeniden kapatsan da izinler kalır; ama bir tuşun normal kısa basması ve Ekranı kapat için açık kalması gerekir.</string>
+    <string name="setting_auto_adb_sub">Başlatıcı izinlerini kendisi verir; TV Home tuşunu kapatırsa geri açar</string>
+    <string name="adb_body">Başlatıcı, Android\'in yalnızca hata ayıklama yoluyla verdiği izinleri kendine vermek için bu TV\'nin kendi hata ayıklama bağlantı noktasına bir kez bağlanır: Home tuşunu kendiliğinden geri açabilmek için güvenli ayarları değiştirme izni ve bildirim erişimi. Her şey TV\'de kalır.\n\n1. TV\'nin Geliştirici seçeneklerinde USB hata ayıklamayı ve ağ (ADB) hata ayıklamayı aç.\n2. Bağlan\'ı seç. TV sorduğunda “Her zaman izin ver”i işaretleyip İzin ver\'i seç.</string>
+    <string name="adb_ready_body">Otomatik ADB kuruldu. TV Home tuşunu ne zaman kapatırsa Başlatıcı onu kendiliğinden geri açar.\n\nAğ hata ayıklamayı yeniden kapatsan da izinler kalır; ama bir tuşun normal kısa basması ve Ekranı kapat için açık kalması gerekir.</string>
     <string name="adb_connect">Bağlan</string>
     <string name="adb_connecting_short">Bekleniyor…</string>
     <string name="adb_connecting">TV bekleniyor. Gösterdiği pencerede İzin ver\'i seç.</string>
@@ -450,16 +450,16 @@
     <string name="press_double">Çift basma</string>
     <string name="action_normal">Normal</string>
     <string name="action_nothing">Hiçbir şey yapma</string>
-    <string name="action_matinee_home">Matinee ana ekranı</string>
-    <string name="action_matinee_settings">Matinee ayarları</string>
+    <string name="action_matinee_home">Başlatıcı ana ekranı</string>
+    <string name="action_matinee_settings">Başlatıcı ayarları</string>
     <string name="action_screen_off">Ekranı kapat</string>
     <string name="action_open_app">Uygulama aç</string>
     <string name="action_open_input">Girişe geç</string>
     <string name="key_remove">Atamayı kaldır</string>
-    <string name="note_remote_keys">Atanan tuşlar Matinee Home tuşu açıkken çalışır. Görev atanmamış tuşlar eskisi gibi çalışmaya devam eder.</string>
+    <string name="note_remote_keys">Atanan tuşlar Başlatıcı Home tuşu açıkken çalışır. Görev atanmamış tuşlar eskisi gibi çalışmaya devam eder.</string>
     <string name="note_key_normal">Normal, o basma için tuşun kendi görevini korur. Uzun ya da çift basmaya görev atandığında normal kısa basma için Otomatik ADB gerekir; o olmadan kısa basma hiçbir şey yapmaz.</string>
     <string name="home_key_switch_off_title">Home tuşu kapatılsın mı?</string>
-    <string name="home_key_switch_off_body">Kumandanın Home tuşu yeniden TV\'nin kendi ana ekranını açar ve atanan tuşlar çalışmaz. Sen açana kadar Matinee onu geri açmaz.</string>
+    <string name="home_key_switch_off_body">Kumandanın Home tuşu yeniden TV\'nin kendi ana ekranını açar ve atanan tuşlar çalışmaz. Sen açana kadar Başlatıcı onu geri açmaz.</string>
     <string name="home_key_switch_off">Kapat</string>
     <string name="key_menu">Menü</string>
     <string name="key_settings">Ayarlar</string>
@@ -491,7 +491,7 @@
     <string name="setting_focus_outline_sub">Daha sade görünüm için kapat; seçili uygulama yine büyür ve parlar</string>
     <string name="setting_launch_animation">Uygulamaları kartından aç</string>
     <string name="setting_launch_animation_sub">Uygulama seçili karttan büyüyerek açılır, dönüşte ana ekran yerine oturur</string>
-    <string name="notice_self_update_permission">TV ayarlarından Matinee\'ye uygulama kurma izni ver ya da Otomatik ADB\'yi kur</string>
+    <string name="notice_self_update_permission">TV ayarlarından Başlatıcı\'ya uygulama kurma izni ver ya da Otomatik ADB\'yi kur</string>
     <string name="notice_action_allow">İzin ver</string>
     <string name="notice_action_reopen">Tekrar aç</string>
     <string name="setting_background_apps">Arka plan uygulamaları</string>
@@ -505,22 +505,22 @@
     <string name="note_background_apps">Kapatmak uygulamayı TV ayarlarındaki Zorla durdur gibi tamamen durdurur. Hepsini kapat, temizliğin dışında tuttuğun uygulamalara dokunmaz.</string>
     <string name="input_switch_failed">Bu TV o girişe doğrudan geçemiyor. TV\'nin kendi kaynak tuşunu kullan.</string>
     <string name="setting_setup">Kurulum</string>
-    <string name="setting_setup_sub">Home tuşu, son izlenenler ve ekran koruyucu: Matinee\'nin TV\'den ihtiyacı olanlar</string>
+    <string name="setting_setup_sub">Home tuşu, son izlenenler ve ekran koruyucu: Başlatıcı\'nın TV\'den ihtiyacı olanlar</string>
     <string name="setup_complete">Tamam</string>
     <plurals name="setup_missing">
         <item quantity="one">%d eksik</item>
         <item quantity="other">%d eksik</item>
     </plurals>
-    <string name="note_setup">TV doğru ekran yerine ana ayarlarını açıyorsa o ekran TV\'de yok demektir. Otomatik ADB\'yi kurarsan Matinee bunları kendisi açar.</string>
+    <string name="note_setup">TV doğru ekran yerine ana ayarlarını açıyorsa o ekran TV\'de yok demektir. Otomatik ADB\'yi kurarsan Başlatıcı bunları kendisi açar.</string>
     <string name="setting_screensaver">Ekran koruyucu</string>
     <string name="setting_screensaver_sub">TV boştayken duvar kâğıdının üstünde büyük bir saat</string>
     <string name="setting_screensaver_sub_matinee">TV\'nin kendi ekran koruyucusuna dönmek için seç</string>
-    <string name="screensaver_matinee">Matinee</string>
+    <string name="screensaver_matinee">Başlatıcı</string>
     <string name="screensaver_other">Başka</string>
     <string name="screensaver_choose">Seç</string>
-    <string name="screensaver_label">Matinee saati</string>
+    <string name="screensaver_label">Başlatıcı saati</string>
     <string name="continue_hint_title">Son izlediklerin burada görünsün</string>
-    <string name="continue_hint_body">Bu satır için Matinee\'nin bildirim erişimine ihtiyacı var. İzin vermek için OK\'a bas. Gizlemek için Ayarlar → Ana Ekran\'dan Son izlenenleri göster\'i kapat.</string>
+    <string name="continue_hint_body">Bu satır için Başlatıcı\'nın bildirim erişimine ihtiyacı var. İzin vermek için OK\'a bas. Gizlemek için Ayarlar → Ana Ekran\'dan Son izlenenleri göster\'i kapat.</string>
     <string name="setting_snowfall">Kar yağışı</string>
     <string name="setting_snowfall_sub">Uygulamalarının arkasında ve ekran koruyucuda hafif kar</string>
     <string name="snowfall_auto">Otomatik</string>
@@ -560,12 +560,12 @@
     <string name="phone_remote_needs_adb">Tuşlar, yazı ve bağlantılar için hemen yukarıdaki Otomatik ADB gerekli.</string>
     <string name="phone_remote_turn_off">Kapat</string>
     <string name="phone_remote_no_network">TV yerel bir ağa bağlı değil.</string>
-    <string name="phone_remote_page_title">Matinee kumanda</string>
+    <string name="phone_remote_page_title">Başlatıcı kumanda</string>
     <string name="phone_remote_page_text">TV\'de yaz</string>
     <string name="phone_remote_page_send">Gönder</string>
     <string name="phone_remote_page_link">TV\'de bağlantı aç</string>
     <string name="phone_remote_page_open">Aç</string>
-    <string name="phone_remote_page_adb">Önce Matinee ayarlarından Otomatik ADB\'yi aç.</string>
+    <string name="phone_remote_page_adb">Önce Başlatıcı ayarlarından Otomatik ADB\'yi aç.</string>
     <string name="phone_remote_page_lost">TV\'ye ulaşılamıyor. Kodu yeniden okut.</string>
     <string name="sleep_timer">Uyku zamanlayıcısı</string>
     <string name="sleep_timer_off">Kapalı</string>
@@ -575,8 +575,8 @@
     <string name="sleep_warning_title">TV %1$s içinde kapanacak</string>
     <string name="sleep_warning_extend">İzlemeye devam et, %1$d dk daha</string>
     <string name="sleep_warning_cancel">Zamanlayıcıyı kapat</string>
-    <string name="sleep_timer_checking">TV\'nin Matinee\'ye izin vermesi bekleniyor…</string>
-    <string name="sleep_timer_refused">TV Otomatik ADB\'yi reddetti. Penceresinde Matinee\'ye izin ver.</string>
+    <string name="sleep_timer_checking">TV\'nin Başlatıcı\'ya izin vermesi bekleniyor…</string>
+    <string name="sleep_timer_refused">TV Otomatik ADB\'yi reddetti. Penceresinde Başlatıcı\'ya izin ver.</string>
     <string name="phone_notifications">Telefon bildirimleri</string>
     <string name="phone_notifications_sub">Telefonundan veya ev otomasyonundan gelen mesajlar izlediğinin üstünde görünür</string>
     <string name="phone_notifications_running">Bu TV’ye gönderilen mesajlar dinleniyor</string>

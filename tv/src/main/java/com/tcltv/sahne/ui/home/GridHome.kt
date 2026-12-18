@@ -84,7 +84,7 @@ import com.tcltv.sahne.ui.glass
 import com.tcltv.sahne.ui.interStyle
 import com.tcltv.sahne.ui.rememberFocusSheen
 
-private const val COLUMNS = 6
+private const val COLUMNS = 11
 private const val TILE_RADIUS = 14
 private const val GRID_SIDE = 48
 // Shared by the shelf's inner padding and the grid rows, so shelf tiles line up with the grid columns below.

@@ -189,7 +189,7 @@ class PhoneRemote private constructor(context: Context) {
                 // Android's "input text" takes only ASCII; the clipboard and a paste key carry any language.
                 main.post {
                     val clipboard = appContext.getSystemService(ClipboardManager::class.java)
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Matinee", text))
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Başlatıcı", text))
                     run("input keyevent ${KeyEvent.KEYCODE_PASTE}")
                 }
                 Response(204, "text/plain", "")

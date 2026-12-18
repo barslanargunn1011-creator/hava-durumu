@@ -834,12 +834,6 @@ private fun Credits() {
                 BasicText(stringResource(R.string.credits_made_by, DEVELOPER_NAME), style = interStyle(12.sp, 500, Palette.TextSecondary))
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CreditChip(R.drawable.ic_world, DEVELOPER_SITE)
-            CreditChip(R.drawable.ic_brand_x, DEVELOPER_X)
-            CreditChip(R.drawable.ic_brand_github, DEVELOPER_GITHUB)
-        }
     }
 }
 

@@ -173,8 +173,8 @@
     <!-- About -->
     <string name="setting_version">Version</string>
     <string name="setting_default_home">Standard-Startbildschirm</string>
-    <string name="setting_default_home_sub">Matinee beim Drücken der Home-Taste öffnen</string>
-    <string name="note_home_settings_missing">Dieser Fernseher hat keine Auswahl für die Start-App. Drücke einmal die Home-Taste und wähle Matinee, wenn du gefragt wirst.</string>
+    <string name="setting_default_home_sub">Başlatıcı beim Drücken der Home-Taste öffnen</string>
+    <string name="note_home_settings_missing">Dieser Fernseher hat keine Auswahl für die Start-App. Drücke einmal die Home-Taste und wähle Başlatıcı, wenn du gefragt wirst.</string>
     <string name="setting_reset">Launcher-Einstellungen zurücksetzen</string>
     <string name="reset_action">Zurücksetzen</string>
     <string name="reset_confirm">Zum Bestätigen erneut drücken</string>
@@ -206,8 +206,8 @@
     <string name="setting_show_system_apps">System-Apps anzeigen</string>
     <string name="setting_show_system_apps_sub">Integrierte Komponenten des TV-Herstellers; standardmäßig ausgeblendet</string>
 
-    <string name="setting_default_home_sub_set">Matinee öffnet sich beim Drücken der Home-Taste</string>
-    <string name="default_home_self">Matinee</string>
+    <string name="setting_default_home_sub_set">Başlatıcı öffnet sich beim Drücken der Home-Taste</string>
+    <string name="default_home_self">Başlatıcı</string>
     <string name="default_home_other">Anderer Launcher</string>
 
     <!-- Last played -->
@@ -230,13 +230,13 @@
     <string name="setting_notification_access">Benachrichtigungszugriff</string>
     <string name="setting_notification_access_sub">Liest nur Infos zur Medienwiedergabe und Update-Benachrichtigungen des Play Store. Nichts verlässt den Fernseher.</string>
 
-    <string name="home_key_service_label">Matinee Home-Taste</string>
-    <string name="home_key_service_description">Behält Matinee als Startbildschirm: Die Home-Taste der Fernbedienung öffnet Matinee, ebenso wenn der eingebaute Startbildschirm des Fernsehers erscheint. Außerdem führt es die Aktionen aus, die du in den Matinee-Einstellungen Tasten zuweist. Matinee liest nie, was auf dem Bildschirm ist.</string>
-    <string name="setting_home_key">Home-Taste öffnet Matinee</string>
+    <string name="home_key_service_label">Başlatıcı Home-Taste</string>
+    <string name="home_key_service_description">Behält Başlatıcı als Startbildschirm: Die Home-Taste der Fernbedienung öffnet Başlatıcı, ebenso wenn der eingebaute Startbildschirm des Fernsehers erscheint. Außerdem führt es die Aktionen aus, die du in den Başlatıcı-Einstellungen Tasten zuweist. Başlatıcı liest nie, was auf dem Bildschirm ist.</string>
+    <string name="setting_home_key">Home-Taste öffnet Başlatıcı</string>
     <string name="setting_home_key_sub">Verwendet eine Bedienungshilfen-Berechtigung, die nur die Home-Taste, die von dir belegten Tasten und das Öffnen des integrierten Startbildschirms sieht. Bildschirminhalte werden nicht gelesen.</string>
 
     <string name="setting_wifi_name">Wi‑Fi-Netzwerknamen anzeigen</string>
-    <string name="setting_wifi_name_sub">Android gibt den Netzwerknamen nur an Apps mit Standortberechtigung weiter. Matinee nutzt sie für nichts anderes.</string>
+    <string name="setting_wifi_name_sub">Android gibt den Netzwerknamen nur an Apps mit Standortberechtigung weiter. Başlatıcı nutzt sie für nichts anderes.</string>
     <string name="network_details_offline">Nicht verbunden</string>
     <string name="network_details_no_internet">Kein Internet</string>
     <string name="network_details_ethernet">Kabelverbindung</string>
@@ -277,22 +277,22 @@
     <string name="hours_ago">vor %1$d Std.</string>
     <string name="days_ago">vor %1$d Tagen</string>
     <string name="cancel">Abbrechen</string>
-    <string name="home_key_disclosure_title">Soll die Home-Taste Matinee öffnen?</string>
-    <string name="home_key_disclosure_body">Manche Fernseher reservieren die Home-Taste für ihren eingebauten Launcher und holen dessen Startbildschirm nach einem Neustart zurück. Damit sich stattdessen Matinee öffnet und die Aktionen laufen, die du Tasten zuweist, nutzt Matinee eine Android-Bedienungshilfen-Berechtigung.\n\nEs sieht Tastendrücke nur, um auf die Home-Taste und die von dir belegten Tasten zu reagieren; alle anderen Tasten gehen unverändert durch. Es sieht auch, wann sich der eingebaute Startbildschirm öffnet. Es liest weder den Bildschirminhalt noch deine Eingaben oder andere Apps, und nichts wird gespeichert oder gesendet.</string>
-    <string name="home_key_disclosure_steps">Wähle auf dem nächsten Bildschirm „Matinee-Home-Taste“ und schalte sie ein. Du kannst sie dort jederzeit ausschalten.</string>
-    <string name="home_key_disclosure_direct">Matinee schaltet sie sofort ein. Du kannst sie hier jederzeit ausschalten.</string>
-    <string name="home_key_intro_steps">Wähle auf dem nächsten Bildschirm „Matinee-Home-Taste“ und schalte sie ein. Du kannst sie dort jederzeit ausschalten. Oder überspringe es vorerst: Es ist immer unter Einstellungen → Bluetooth und Fernbedienung.</string>
-    <string name="home_key_intro_direct">Matinee schaltet sie sofort ein, und du kannst sie jederzeit ausschalten. Oder überspringe es vorerst: Es ist immer unter Einstellungen → Bluetooth und Fernbedienung.</string>
+    <string name="home_key_disclosure_title">Soll die Home-Taste Başlatıcı öffnen?</string>
+    <string name="home_key_disclosure_body">Manche Fernseher reservieren die Home-Taste für ihren eingebauten Launcher und holen dessen Startbildschirm nach einem Neustart zurück. Damit sich stattdessen Başlatıcı öffnet und die Aktionen laufen, die du Tasten zuweist, nutzt Başlatıcı eine Android-Bedienungshilfen-Berechtigung.\n\nEs sieht Tastendrücke nur, um auf die Home-Taste und die von dir belegten Tasten zu reagieren; alle anderen Tasten gehen unverändert durch. Es sieht auch, wann sich der eingebaute Startbildschirm öffnet. Es liest weder den Bildschirminhalt noch deine Eingaben oder andere Apps, und nichts wird gespeichert oder gesendet.</string>
+    <string name="home_key_disclosure_steps">Wähle auf dem nächsten Bildschirm „Başlatıcı-Home-Taste“ und schalte sie ein. Du kannst sie dort jederzeit ausschalten.</string>
+    <string name="home_key_disclosure_direct">Başlatıcı schaltet sie sofort ein. Du kannst sie hier jederzeit ausschalten.</string>
+    <string name="home_key_intro_steps">Wähle auf dem nächsten Bildschirm „Başlatıcı-Home-Taste“ und schalte sie ein. Du kannst sie dort jederzeit ausschalten. Oder überspringe es vorerst: Es ist immer unter Einstellungen → Bluetooth und Fernbedienung.</string>
+    <string name="home_key_intro_direct">Başlatıcı schaltet sie sofort ein, und du kannst sie jederzeit ausschalten. Oder überspringe es vorerst: Es ist immer unter Einstellungen → Bluetooth und Fernbedienung.</string>
     <string name="home_key_disclosure_accept">Zustimmen und weiter</string>
-    <string name="home_key_restricted_title">Installiere Matinee zuerst über Google Play</string>
-    <string name="home_key_restricted_body">Dieser Fernseher erlaubt aus einer APK-Datei installierten Apps keine Bedienungshilfen-Berechtigungen, daher schaltet sich der Schalter wieder aus.\n\nRichte unter Einstellungen → Bluetooth und Fernbedienung automatisches ADB ein oder deinstalliere Matinee und installiere es aus Google Play; schalte dies danach wieder ein.</string>
+    <string name="home_key_restricted_title">Installiere Başlatıcı zuerst über Google Play</string>
+    <string name="home_key_restricted_body">Dieser Fernseher erlaubt aus einer APK-Datei installierten Apps keine Bedienungshilfen-Berechtigungen, daher schaltet sich der Schalter wieder aus.\n\nRichte unter Einstellungen → Bluetooth und Fernbedienung automatisches ADB ein oder deinstalliere Başlatıcı und installiere es aus Google Play; schalte dies danach wieder ein.</string>
     <string name="home_key_restricted_try">Trotzdem versuchen</string>
 
     <!-- Notifications -->
     <string name="notifications_title">Benachrichtigungen</string>
     <string name="notifications_clear_all">Alle löschen</string>
     <string name="notifications_empty">Du bist auf dem neuesten Stand.</string>
-    <string name="notifications_access_needed">Play Store-Updates erscheinen hier, sobald Matinee Benachrichtigungszugriff hat.</string>
+    <string name="notifications_access_needed">Play Store-Updates erscheinen hier, sobald Başlatıcı Benachrichtigungszugriff hat.</string>
     <string name="notice_play_source">Play Store</string>
     <string name="notice_new_device">Neues Gerät: %1$s</string>
     <string name="notice_new_device_sub">Verbunden mit %1$s</string>
@@ -309,7 +309,7 @@
     <string name="setting_notifications_sub">App-Updates, neue Geräte und RAM-Warnungen</string>
     <string name="setting_play_updates">Play Store-Updates</string>
     <string name="setting_play_updates_sub_ok">Zeigt die Update-Benachrichtigungen des Play Store</string>
-    <string name="setting_play_updates_sub_missing">Benötigt Benachrichtigungszugriff für Matinee</string>
+    <string name="setting_play_updates_sub_missing">Benötigt Benachrichtigungszugriff für Başlatıcı</string>
 
     <string name="switch_on">An</string>
     <string name="switch_off">Aus</string>
@@ -335,7 +335,7 @@
     <string name="setting_locked_apps">Gesperrte Apps</string>
     <string name="note_locked_apps">Gesperrte Apps fragen bei jedem Öffnen nach der PIN.</string>
     <string name="note_locked_needs_pin">Lege zuerst eine PIN fest. Gesperrte Apps fragen bei jedem Öffnen danach.</string>
-    <string name="note_pin_forgot">PIN vergessen? Lösche die Matinee-Daten in den App-Einstellungen des Fernsehers, um neu zu beginnen.</string>
+    <string name="note_pin_forgot">PIN vergessen? Lösche die Başlatıcı-Daten in den App-Einstellungen des Fernsehers, um neu zu beginnen.</string>
     <string name="menu_open">Öffnen</string>
     <string name="menu_move">Verschieben</string>
     <string name="menu_rename">Umbenennen</string>
@@ -409,17 +409,17 @@
     <string name="menu_reset_name">Eigenen Namen der App verwenden</string>
     <string name="home_key_stopped">Angehalten</string>
     <string name="home_key_stopped_title">Der Dienst für die Home-Taste wurde angehalten</string>
-    <string name="home_key_stopped_body">Der Schalter ist noch an, aber Android hat den Dienst angehalten und startet ihn nicht selbst neu.\n\nÖffne im nächsten Bildschirm „Matinee Home-Taste“, schalte sie aus und wieder ein.</string>
+    <string name="home_key_stopped_body">Der Schalter ist noch an, aber Android hat den Dienst angehalten und startet ihn nicht selbst neu.\n\nÖffne im nächsten Bildschirm „Başlatıcı Home-Taste“, schalte sie aus und wieder ein.</string>
     <string name="home_key_stopped_open">Bedienungshilfen öffnen</string>
     <string name="home_key_off_title">Die Home-Taste wurde ausgeschaltet</string>
-    <string name="home_key_off_body">Der Fernseher hat „Matinee Home-Taste“ ausgeschaltet, deshalb öffnet die Home-Taste wieder den eingebauten Startbildschirm. Manche Fernseher tun das, wenn sie im Standby Apps schließen.\n\nÖffne im nächsten Bildschirm „Matinee Home-Taste“ und schalte sie wieder ein. Wenn du sie selbst ausgeschaltet hast, wähle Abbrechen, dann fragt Matinee nicht mehr.</string>
-    <string name="notice_self_update">Matinee %1$s ist verfügbar</string>
+    <string name="home_key_off_body">Der Fernseher hat „Başlatıcı Home-Taste“ ausgeschaltet, deshalb öffnet die Home-Taste wieder den eingebauten Startbildschirm. Manche Fernseher tun das, wenn sie im Standby Apps schließen.\n\nÖffne im nächsten Bildschirm „Başlatıcı Home-Taste“ und schalte sie wieder ein. Wenn du sie selbst ausgeschaltet hast, wähle Abbrechen, dann fragt Başlatıcı nicht mehr.</string>
+    <string name="notice_self_update">Başlatıcı %1$s ist verfügbar</string>
     <string name="notice_self_update_sub">Von GitHub · Installation in einem Schritt</string>
     <string name="notice_self_update_downloading">Wird geladen … %1$d %%</string>
     <string name="notice_self_update_confirming">Bestätige das Update auf dem Bildschirm, der sich öffnet. Wähle es erneut, wenn sich nichts geöffnet hat</string>
     <string name="notice_self_update_failed">Das Update konnte nicht installiert werden</string>
     <string name="setting_updates">Updates</string>
-    <string name="setting_updates_sub">Matinee sucht alle paar Stunden auf GitHub nach neuen Versionen und zeigt sie unter der Glocke. Auswählen, um jetzt zu prüfen.</string>
+    <string name="setting_updates_sub">Başlatıcı sucht alle paar Stunden auf GitHub nach neuen Versionen und zeigt sie unter der Glocke. Auswählen, um jetzt zu prüfen.</string>
     <string name="updates_check">Jetzt prüfen</string>
     <string name="updates_checking">Wird geprüft…</string>
     <string name="updates_up_to_date">Aktuell</string>
@@ -431,9 +431,9 @@
     <string name="notice_play_updates_sub">Ausstehende Updates im Play Store ansehen</string>
     <string name="close">Schließen</string>
     <string name="setting_auto_adb">Automatisches ADB</string>
-    <string name="setting_auto_adb_sub">Matinee erteilt sich seine Berechtigungen und schaltet die Home-Taste wieder ein, wenn der Fernseher sie abschaltet</string>
-    <string name="adb_body">Matinee verbindet sich einmal mit dem Debugging-Port dieses Fernsehers, um sich Berechtigungen zu geben, die Android nur auf diesem Weg erteilt: sichere Einstellungen ändern, damit es die Home-Taste selbst wieder einschalten kann, und Benachrichtigungszugriff. Alles bleibt auf dem Fernseher.\n\n1. Schalte in den Entwickleroptionen des Fernsehers USB-Debugging und Netzwerk-(ADB-)Debugging ein.\n2. Wähle Verbinden. Wenn der Fernseher fragt, setze „Immer zulassen“ und wähle Zulassen.</string>
-    <string name="adb_ready_body">Automatisches ADB ist eingerichtet. Matinee schaltet die Home-Taste von selbst wieder ein, wann immer der Fernseher sie abschaltet.\n\nDie Berechtigungen bleiben, auch wenn du das Netzwerk-Debugging wieder ausschaltest, aber der normale kurze Druck einer Taste und Bildschirm ausschalten brauchen es eingeschaltet.</string>
+    <string name="setting_auto_adb_sub">Başlatıcı erteilt sich seine Berechtigungen und schaltet die Home-Taste wieder ein, wenn der Fernseher sie abschaltet</string>
+    <string name="adb_body">Başlatıcı verbindet sich einmal mit dem Debugging-Port dieses Fernsehers, um sich Berechtigungen zu geben, die Android nur auf diesem Weg erteilt: sichere Einstellungen ändern, damit es die Home-Taste selbst wieder einschalten kann, und Benachrichtigungszugriff. Alles bleibt auf dem Fernseher.\n\n1. Schalte in den Entwickleroptionen des Fernsehers USB-Debugging und Netzwerk-(ADB-)Debugging ein.\n2. Wähle Verbinden. Wenn der Fernseher fragt, setze „Immer zulassen“ und wähle Zulassen.</string>
+    <string name="adb_ready_body">Automatisches ADB ist eingerichtet. Başlatıcı schaltet die Home-Taste von selbst wieder ein, wann immer der Fernseher sie abschaltet.\n\nDie Berechtigungen bleiben, auch wenn du das Netzwerk-Debugging wieder ausschaltest, aber der normale kurze Druck einer Taste und Bildschirm ausschalten brauchen es eingeschaltet.</string>
     <string name="adb_connect">Verbinden</string>
     <string name="adb_connecting_short">Warten…</string>
     <string name="adb_connecting">Warte auf den Fernseher. Wähle in der angezeigten Abfrage Zulassen.</string>
@@ -450,16 +450,16 @@
     <string name="press_double">Doppelt drücken</string>
     <string name="action_normal">Normal</string>
     <string name="action_nothing">Nichts tun</string>
-    <string name="action_matinee_home">Matinee-Startseite</string>
-    <string name="action_matinee_settings">Matinee-Einstellungen</string>
+    <string name="action_matinee_home">Başlatıcı-Startseite</string>
+    <string name="action_matinee_settings">Başlatıcı-Einstellungen</string>
     <string name="action_screen_off">Bildschirm ausschalten</string>
     <string name="action_open_app">App öffnen</string>
     <string name="action_open_input">Zu einem Eingang wechseln</string>
     <string name="key_remove">Belegung entfernen</string>
-    <string name="note_remote_keys">Belegte Tasten funktionieren, solange die Matinee-Home-Taste eingeschaltet ist. Tasten ohne Aktion funktionieren wie bisher.</string>
+    <string name="note_remote_keys">Belegte Tasten funktionieren, solange die Başlatıcı-Home-Taste eingeschaltet ist. Tasten ohne Aktion funktionieren wie bisher.</string>
     <string name="note_key_normal">Normal behält die eigene Aktion der Taste für diesen Druck. Ist ein langer oder doppelter Druck belegt, braucht der normale kurze Druck automatisches ADB; ohne es bewirkt er nichts.</string>
     <string name="home_key_switch_off_title">Home-Taste ausschalten?</string>
-    <string name="home_key_switch_off_body">Die Home-Taste öffnet wieder den Startbildschirm des Fernsehers, und belegte Tasten funktionieren nicht mehr. Matinee schaltet sie erst wieder ein, wenn du es tust.</string>
+    <string name="home_key_switch_off_body">Die Home-Taste öffnet wieder den Startbildschirm des Fernsehers, und belegte Tasten funktionieren nicht mehr. Başlatıcı schaltet sie erst wieder ein, wenn du es tust.</string>
     <string name="home_key_switch_off">Ausschalten</string>
     <string name="key_menu">Menü</string>
     <string name="key_settings">Einstellungen</string>
@@ -491,7 +491,7 @@
     <string name="setting_focus_outline_sub">Für eine schlichtere Optik ausschalten; die gewählte App wird weiterhin größer und leuchtet</string>
     <string name="setting_launch_animation">Apps aus ihrer Karte öffnen</string>
     <string name="setting_launch_animation_sub">Apps wachsen aus der gewählten Karte heraus, und beim Zurückkehren gleitet der Startbildschirm an seinen Platz</string>
-    <string name="notice_self_update_permission">Erlaube Matinee in den TV-Einstellungen das Installieren von Apps oder richte automatisches ADB ein</string>
+    <string name="notice_self_update_permission">Erlaube Başlatıcı in den TV-Einstellungen das Installieren von Apps oder richte automatisches ADB ein</string>
     <string name="notice_action_allow">Zulassen</string>
     <string name="notice_action_reopen">Erneut öffnen</string>
     <string name="setting_background_apps">Hintergrund-Apps</string>
@@ -505,22 +505,22 @@
     <string name="note_background_apps">Schließen beendet die App vollständig, wie Beenden erzwingen in den TV-Einstellungen. Alle schließen lässt die vom Aufräumen ausgenommenen Apps in Ruhe.</string>
     <string name="input_switch_failed">Dieser Fernseher kann nicht direkt zu diesem Eingang wechseln. Nutze die Quellentaste des Fernsehers.</string>
     <string name="setting_setup">Einrichtung</string>
-    <string name="setting_setup_sub">Home-Taste, zuletzt gespielt und Bildschirmschoner: was Matinee vom Fernseher braucht</string>
+    <string name="setting_setup_sub">Home-Taste, zuletzt gespielt und Bildschirmschoner: was Başlatıcı vom Fernseher braucht</string>
     <string name="setup_complete">Alles bereit</string>
     <plurals name="setup_missing">
         <item quantity="one">%d fehlt</item>
         <item quantity="other">%d fehlen</item>
     </plurals>
-    <string name="note_setup">Öffnet der Fernseher statt des richtigen Bildschirms seine Haupteinstellungen, hat er diesen Bildschirm nicht. Richte Automatisches ADB ein, dann schaltet Matinee das selbst ein.</string>
+    <string name="note_setup">Öffnet der Fernseher statt des richtigen Bildschirms seine Haupteinstellungen, hat er diesen Bildschirm nicht. Richte Automatisches ADB ein, dann schaltet Başlatıcı das selbst ein.</string>
     <string name="setting_screensaver">Bildschirmschoner</string>
     <string name="setting_screensaver_sub">Eine große Uhr über deinem Hintergrund, wenn der Fernseher nicht benutzt wird</string>
     <string name="setting_screensaver_sub_matinee">Auswählen, um zum Bildschirmschoner des Fernsehers zurückzukehren</string>
-    <string name="screensaver_matinee">Matinee</string>
+    <string name="screensaver_matinee">Başlatıcı</string>
     <string name="screensaver_other">Andere</string>
     <string name="screensaver_choose">Wählen</string>
-    <string name="screensaver_label">Matinee-Uhr</string>
+    <string name="screensaver_label">Başlatıcı-Uhr</string>
     <string name="continue_hint_title">Sieh, was du zuletzt geschaut hast</string>
-    <string name="continue_hint_body">Für diese Zeile braucht Matinee Benachrichtigungszugriff. Drücke OK, um ihn zu erlauben. Zum Ausblenden unter Einstellungen → Startbildschirm „Zuletzt gespielt anzeigen“ ausschalten.</string>
+    <string name="continue_hint_body">Für diese Zeile braucht Başlatıcı Benachrichtigungszugriff. Drücke OK, um ihn zu erlauben. Zum Ausblenden unter Einstellungen → Startbildschirm „Zuletzt gespielt anzeigen“ ausschalten.</string>
     <string name="setting_snowfall">Schneefall</string>
     <string name="setting_snowfall_sub">Sanfter Schnee hinter deinen Apps und im Bildschirmschoner</string>
     <string name="snowfall_auto">Automatisch</string>
@@ -560,12 +560,12 @@
     <string name="phone_remote_needs_adb">Tasten, Text und Links brauchen automatisches ADB, direkt darüber einzurichten.</string>
     <string name="phone_remote_turn_off">Ausschalten</string>
     <string name="phone_remote_no_network">Der Fernseher ist mit keinem lokalen Netzwerk verbunden.</string>
-    <string name="phone_remote_page_title">Matinee-Fernbedienung</string>
+    <string name="phone_remote_page_title">Başlatıcı-Fernbedienung</string>
     <string name="phone_remote_page_text">Auf dem Fernseher tippen</string>
     <string name="phone_remote_page_send">Senden</string>
     <string name="phone_remote_page_link">Link auf dem Fernseher öffnen</string>
     <string name="phone_remote_page_open">Öffnen</string>
-    <string name="phone_remote_page_adb">Schalte zuerst automatisches ADB in den Matinee-Einstellungen ein.</string>
+    <string name="phone_remote_page_adb">Schalte zuerst automatisches ADB in den Başlatıcı-Einstellungen ein.</string>
     <string name="phone_remote_page_lost">Fernseher nicht erreichbar. Scanne den Code erneut.</string>
     <string name="sleep_timer">Sleep-Timer</string>
     <string name="sleep_timer_off">Aus</string>
@@ -575,8 +575,8 @@
     <string name="sleep_warning_title">Der Fernseher schaltet in %1$s aus</string>
     <string name="sleep_warning_extend">Weiterschauen, %1$d Min. mehr</string>
     <string name="sleep_warning_cancel">Timer ausschalten</string>
-    <string name="sleep_timer_checking">Warte, bis der Fernseher Matinee erlaubt …</string>
-    <string name="sleep_timer_refused">Der Fernseher hat automatisches ADB abgelehnt. Erlaube Matinee in seinem Dialog.</string>
+    <string name="sleep_timer_checking">Warte, bis der Fernseher Başlatıcı erlaubt …</string>
+    <string name="sleep_timer_refused">Der Fernseher hat automatisches ADB abgelehnt. Erlaube Başlatıcı in seinem Dialog.</string>
     <string name="phone_notifications">Handy-Benachrichtigungen</string>
     <string name="phone_notifications_sub">Nachrichten vom Handy oder aus der Hausautomation erscheinen über dem laufenden Bild</string>
     <string name="phone_notifications_running">Wartet auf Nachrichten an diesen Fernseher</string>
