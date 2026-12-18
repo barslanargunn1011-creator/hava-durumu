@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = GREEN)) {
-                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { App() }
+                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { Root { App() } }
             }
         }
     }
@@ -114,6 +114,7 @@ private fun App() {
                 Text(leagueName(t.league, "") + if (error) " · bağlantı hatası" else "", color = if (error) RED else MUTED, fontSize = 13.sp)
             }
             TextButton(onClick = { load() }, enabled = !loading) { Text(if (loading) "…" else "↻", color = Color.White, fontSize = 22.sp) }
+            TextButton(onClick = { Nav.squad = t }) { Text("Kadro", color = Color.White, fontSize = 14.sp) }
             TextButton(onClick = { picking = true }) { Text("Değiştir", color = GREEN, fontSize = 14.sp) }
         }
         // Sekmeler
@@ -159,8 +160,7 @@ private fun MatchLine(m: Match, team: Team) {
     val (awayName, awayLogo) = if (m.home) m.opponent to m.opponentLogo else me to team.logo
     val zone = java.time.ZoneId.systemDefault()
     val day = java.time.Instant.ofEpochMilli(m.time).atZone(zone)
-    var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clickable { open = !open }) {
+    Column(Modifier.fillMaxWidth().clickable { Nav.game = m.slug to m.id }) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             day.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale("tr", "TR"))),
@@ -192,9 +192,9 @@ private fun MatchLine(m: Match, team: Team) {
         Text(awayName, Modifier.weight(1f), color = Color.White, fontSize = 14.sp, fontWeight = if (!m.home) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    if (m.tv.isNotBlank()) Text("📺  ${m.tv}", Modifier.fillMaxWidth().padding(bottom = 6.dp), color = MUTED, fontSize = 11.sp,
+    val tv = trTv(m.slug, team.name, m.opponent).ifBlank { m.tv }
+    if (tv.isNotBlank()) Text("📺  $tv", Modifier.fillMaxWidth().padding(bottom = 6.dp), color = MUTED, fontSize = 11.sp,
         textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    if (open) MatchDetail(m, team)
     }
 }
 
