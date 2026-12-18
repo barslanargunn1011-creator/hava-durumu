@@ -73,7 +73,11 @@ fun call(context: Context, number: String) {
     }
 }
 
-fun initials(name: String) = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "#" }
+/** Baş harfler; harf yoksa (numara) boş döner ve kişi simgesi gösterilir. */
+fun initials(name: String) = name.split(" ").filter { it.firstOrNull()?.isLetter() == true }.take(2).joinToString("") { it.first().uppercase() }
+
+/** Kayıttaki "isim" gerçekten isim mi? Bazen Android numarayı isim alanına yazar. */
+fun realName(name: String) = name.takeIf { n -> n.any { it.isLetter() } }.orEmpty()
 
 private val palette = listOf(0xFF7C8CF8, 0xFF5BC0A8, 0xFFF29E4C, 0xFFE0607E, 0xFF8E7CC3, 0xFF4FA3E0, 0xFF9CB65A)
 fun avatarColor(key: String) = Color(palette[(key.hashCode() and 0x7fffffff) % palette.size])

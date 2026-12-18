@@ -173,7 +173,8 @@ private fun Avatar(name: String, size: Int = 42, id: Long = 0, number: String = 
         if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name,
             if (isLogo) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
             contentScale = if (isLogo) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop)
-        else Text(initials(name), color = Color.White, fontSize = (size / 2.6).sp, fontWeight = FontWeight.SemiBold)
+        else if (initials(name).isNotEmpty()) Text(initials(name), color = Color.White, fontSize = (size / 2.6).sp, fontWeight = FontWeight.SemiBold)
+        else PersonGlyph(Color.White, (size * 0.5f).dp)
     }
 }
 
@@ -252,7 +253,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
         )
         if (list.isEmpty()) Text("Arama yok.", Modifier.padding(20.dp), color = MUTED)
         LazyColumn {
-            items(list, key = { it.id }) { e ->
+            items(list.map { it.copy(name = realName(it.name)) }, key = { it.id }) { e ->
                 val missed = e.type == CallLog.Calls.MISSED_TYPE || e.type == CallLog.Calls.REJECTED_TYPE
                 val spam = isSpam(e)
                 val kind = when (e.type) {
@@ -541,5 +542,15 @@ private fun OptGlyph(g: Glyph, color: Color) {
             }
             else -> {}
         }
+    }
+}
+
+/** Numarası kayıtlı olmayanlar için sade kişi simgesi. */
+@Composable
+fun PersonGlyph(color: Color, size: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        drawCircle(color, w * 0.2f, androidx.compose.ui.geometry.Offset(w / 2, w * 0.32f))
+        drawArc(color, 180f, 180f, true, androidx.compose.ui.geometry.Offset(w * 0.14f, w * 0.6f), androidx.compose.ui.geometry.Size(w * 0.72f, w * 0.7f))
     }
 }

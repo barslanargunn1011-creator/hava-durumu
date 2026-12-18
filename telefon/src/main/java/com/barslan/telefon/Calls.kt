@@ -161,7 +161,8 @@ private fun CallScreen(call: Call?) {
     ) {
         Spacer(Modifier.height(if (photo != null) 24.dp else 48.dp))
         if (photo == null) Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
-            Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+            if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+            else PersonGlyph(Color.White, 48.dp)
         }
         // İsim, numara ve durum her biri tek satır; uzun isim sonda "…" ile kısalır
         // Her aramada aynı düzen: üstte isim (kayıtlı değilse "Bilinmeyen numara"), altında ülke kodu ayrık numara
