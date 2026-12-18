@@ -11,7 +11,26 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import kotlin.math.max
+import kotlin.math.roundToInt
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +73,10 @@ private val CARD = Color(0xFF1A1A1A)
 private val CHIP = Color(0xFF272727)
 private val MUTED = Color(0xFFAAAAAA)
 private val ACCENT = Color(0xFFFF4E45)
+private val TOP_BAR_H = 56.dp
+
+/** Üst bar yüksekliği (durum çubuğu dahil); sayfa içerikleri bu kadar boşluk bırakır. */
+val LocalTopPad = compositionLocalOf { 0.dp }
 
 private fun mmss(ms: Int): String = "%d:%02d".format(ms / 60000, ms / 1000 % 60)
 
@@ -122,25 +145,42 @@ private fun MusicScreen() {
     val toneA by animateColorAsState(raw.main, tween(900), label = "tonA")
     val toneB by animateColorAsState(raw.second, tween(900), label = "tonB")
     val tones = Tones(toneA, toneB)
-    CompositionLocalProvider(LocalTones provides tones) {
-        if (full && Player.current != null) {
-            BackHandler { full = false }
-            NowPlaying { full = false }
-        } else Shell(granted, songs, tab, page, { tab = it }, { page = it }, { ask.launch(arrayOf(audioPermission)) }) { full = true }
+    val haze = remember { HazeState() }
+    val topPad = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + TOP_BAR_H
+    val sheetOpen = full && Player.current != null
+    // Geri tuşu: önce oynatıcı kapanır, sonra alt sayfa, en son ana sekme
+    BackHandler(enabled = sheetOpen) { full = false }
+    BackHandler(enabled = !sheetOpen && (page != null || tab != Tab.HOME)) {
+        if (page != null) { page = null } else { tab = Tab.HOME }
+    }
+    CompositionLocalProvider(LocalTones provides tones, LocalHaze provides haze, LocalTopPad provides topPad) {
+        Box(Modifier.fillMaxSize()) {
+            // Bulanıklık kaynağı: arka plan ve sayfalar. Cam çubuklar bunun üstünde durur.
+            Box(Modifier.fillMaxSize().hazeSource(haze)) {
+                ToneBackdrop(tones)
+                Shell(granted, songs, tab, page, { tab = it }, { page = it }, { ask.launch(arrayOf(audioPermission)) })
+            }
+            if (!sheetOpen) Chrome(tab, page, { tab = it }, { page = it }) { full = true }
+            // Oynatıcı: alttan kayarak açılır, aşağı çekilerek kapanır
+            AnimatedVisibility(
+                visible = sheetOpen,
+                enter = fadeIn(tween(220)) + slideInVertically(tween(340)) { it / 4 },
+                exit = fadeOut(tween(200)) + slideOutVertically(tween(280)) { it }
+            ) {
+                NowPlaying { full = false }
+            }
+        }
     }
 }
 
 @Composable
-private fun Shell(granted: Boolean, songs: List<Song>?, tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) -> Unit, askPermission: () -> Unit, openFull: () -> Unit) {
-    val tones = LocalTones.current
-    BackHandler(enabled = page != null || tab != Tab.HOME) { if (page != null) setPage(null) else setTab(Tab.HOME) }
+private fun Shell(granted: Boolean, songs: List<Song>?, tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) -> Unit, askPermission: () -> Unit) {
     val all = songs.orEmpty()
+    val top = LocalTopPad.current
     Box(Modifier.fillMaxSize()) {
-        ToneBackdrop(tones)
-        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+        Box(Modifier.fillMaxSize()) {
             when {
-                !granted -> Column(Modifier.padding(24.dp)) {
-                    Brand()
+                !granted -> Column(Modifier.padding(start = 24.dp, end = 24.dp, top = top + 12.dp)) {
                     Text("Şarkılarını gösterebilmem için izin gerekiyor.", color = MUTED, modifier = Modifier.padding(top = 20.dp))
                     Button(onClick = askPermission, Modifier.padding(top = 12.dp)) { Text("İzin ver", color = Color.Black) }
                 }
@@ -149,20 +189,68 @@ private fun Shell(granted: Boolean, songs: List<Song>?, tab: Tab, page: Page?, s
                 tab == Tab.SEARCH -> Search(all) { setPage(it) }
                 else -> LibraryTab(all) { setPage(it) }
             }
-            // Yüzen cam mini oynatıcı ve alt gezinme kapsülü (kapak tonunu yansıtır)
-            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MiniPlayer(openFull)
-                Row(Modifier.fillMaxWidth().glass(tones.main, RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
-                    Tab.entries.forEach { t ->
-                        val on = tab == t && page == null
-                        val pill by animateColorAsState(if (on) Color.White.copy(alpha = 0.18f) else Color.Transparent, label = "sekme")
-                        val ink = if (on) Color.White else MUTED
-                        Column(Modifier.weight(1f).clip(RoundedCornerShape(30.dp)).background(pill).clickable { setTab(t); setPage(null) }.padding(vertical = 7.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            when (t) { Tab.HOME -> HomeIcon(ink, 22.dp); Tab.SEARCH -> SearchIcon(ink, 22.dp); Tab.LIBRARY -> LibraryIcon(ink, 22.dp) }
-                            Text(t.title, color = ink, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
-                        }
+        }
+    }
+}
+
+/** Üst cam bar ve alt cam dock: sayfaların üstünde durur, arkasındaki içeriği bulanıklaştırır. */
+@Composable
+private fun Chrome(tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) -> Unit, openFull: () -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        TopBar(tab, page, setTab, setPage, Modifier.align(Alignment.TopCenter))
+        Dock(tab, page, setTab, setPage, openFull, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+@Composable
+private fun TopBar(tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) -> Unit, modifier: Modifier) {
+    val haze = LocalHaze.current
+    val tones = LocalTones.current
+    val top = LocalTopPad.current
+    val home = page == null && tab == Tab.HOME
+    val title = when (page) {
+        is Page.Album -> page.name
+        is Page.Artist -> page.name
+        is Page.Collection -> page.title
+        null -> tab.title
+    }
+    Box(modifier.fillMaxWidth().height(top).frost(tones.main, RectangleShape, haze, border = false)) {
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(TOP_BAR_H), contentAlignment = Alignment.Center) {
+            if (home) Brand()
+            else Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 56.dp))
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                if (page != null) Text("‹", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable { setPage(null) }.padding(horizontal = 14.dp))
+                Spacer(Modifier.weight(1f))
+                if (home) Text("⌕", color = Color.White, fontSize = 26.sp, modifier = Modifier.clickable { setTab(Tab.SEARCH) }.padding(horizontal = 14.dp))
+            }
+        }
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = 0.14f)))
+    }
+}
+
+@Composable
+private fun Dock(tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) -> Unit, openFull: () -> Unit, modifier: Modifier) {
+    val haze = LocalHaze.current
+    val tones = LocalTones.current
+    val pillAlpha by animateFloatAsState(if (page == null) 0.18f else 0f, tween(200), label = "hapAlfa")
+    Column(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        MiniPlayer(openFull)
+        BoxWithConstraints(Modifier.fillMaxWidth().frost(tones.main, RoundedCornerShape(34.dp), haze, elevation = 14.dp).padding(5.dp)) {
+            val slot = maxWidth / 3f
+            // Seçili sekmenin altındaki kayan kapsül: yaylı hareketle yan sekmeye kayar
+            val pillX by animateDpAsState(slot * tab.ordinal.toFloat(), spring<Dp>(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "hapX")
+            Box(Modifier.matchParentSize().width(slot).offset { IntOffset(pillX.roundToPx(), 0) }
+                .clip(RoundedCornerShape(30.dp)).background(Color.White.copy(alpha = pillAlpha)))
+            Row(Modifier.fillMaxWidth()) {
+                Tab.entries.forEach { t ->
+                    val on = tab == t && page == null
+                    val ink by animateColorAsState(if (on) Color.White else MUTED, tween(200), label = "sekmeRengi")
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(30.dp)).clickable { setTab(t); setPage(null) }.padding(vertical = 7.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        when (t) { Tab.HOME -> HomeIcon(ink, 22.dp); Tab.SEARCH -> SearchIcon(ink, 22.dp); Tab.LIBRARY -> LibraryIcon(ink, 22.dp) }
+                        Text(t.title, color = ink, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
                     }
                 }
             }
@@ -216,12 +304,9 @@ private fun Home(all: List<Song>, loading: Boolean, onSearch: () -> Unit, open: 
         when (filter) { 1 -> liked; 2 -> recent; 3 -> newest; else -> (recent + all.shuffled(java.util.Random(java.time.LocalDate.now().toEpochDay()))).distinct() }.take(16)
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 170.dp)) {
+    val top = LocalTopPad.current
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = top, bottom = 170.dp)) {
         item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Brand(); Spacer(Modifier.weight(1f))
-                Text("⌕", color = Color.White, fontSize = 26.sp, modifier = Modifier.clickable(onClick = onSearch).padding(8.dp))
-            }
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(listOf("Senin için", "Sevilenler", "Son çalınanlar", "Yeni eklenenler")) { i, t -> Chip(t, filter == i) { filter = i } }
             }
@@ -304,6 +389,7 @@ private fun Search(all: List<Song>, open: (Page) -> Unit) {
     var q by remember { mutableStateOf("") }
     val hits = remember(q, all) { if (q.isBlank()) emptyList() else all.filter { it.title.contains(q, true) || it.artist.contains(q, true) || it.album.contains(q, true) } }
     Column(Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(LocalTopPad.current))
         BasicTextField(q, { q = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 16.sp), cursorBrush = SolidColor(Color.White),
             modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(24.dp)).background(CHIP).padding(horizontal = 18.dp, vertical = 13.dp),
             decorationBox = { inner -> if (q.isEmpty()) Text("Şarkı, sanatçı ya da albüm ara", color = MUTED); inner() })
@@ -328,10 +414,9 @@ private fun LibraryTab(all: List<Song>, open: (Page) -> Unit) {
     val albums = remember(all) { all.filter { it.album.isNotBlank() }.groupBy { it.album }.toList().sortedBy { it.first.lowercase() } }
     val artists = remember(all) { all.filter { it.artist.isNotBlank() }.groupBy { it.artist }.toList().sortedBy { it.first.lowercase() } }
     val likedCount = remember(v, all) { Library.liked(context).count { k -> all.any { it.uri.toString() == k } } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 170.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = LocalTopPad.current, bottom = 170.dp)) {
         item {
-            Text("Kitaplık", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)) {
                 listOf("Listeler", "Şarkılar", "Albümler", "Sanatçılar").forEachIndexed { i, t -> Chip(t, view == i) { view = i } }
             }
         }
@@ -391,11 +476,10 @@ private fun Detail(page: Page, all: List<Song>, onBack: () -> Unit, open: (Page)
         }
     }
     val tones = LocalTones.current
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 170.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalTopPad.current, bottom = 170.dp)) {
         item {
             Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(tones.main.copy(alpha = 0.6f), Color.Transparent))).padding(16.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth()) { Text("‹", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable(onClick = onBack).padding(horizontal = 8.dp)) }
                     Cover(list.firstOrNull(), 220.dp, 10.dp, circle = page is Page.Artist)
                     Text(title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
                     Text(sub, color = MUTED, fontSize = 14.sp)
@@ -422,7 +506,8 @@ private fun MiniPlayer(onOpen: () -> Unit) {
     val context = LocalContext.current
     val s = Player.current ?: return
     val tones = LocalTones.current
-    Column(Modifier.fillMaxWidth().glass(tones.second, RoundedCornerShape(24.dp), elevation = 10.dp, strong = true).clickable(onClick = onOpen)) {
+    val haze = LocalHaze.current
+    Column(Modifier.fillMaxWidth().frost(tones.second, RoundedCornerShape(24.dp), haze, elevation = 10.dp).clickable(onClick = onOpen)) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Cover(s, 44.dp, 12.dp)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
@@ -458,7 +543,24 @@ private fun NowPlaying(onClose: () -> Unit) {
     val bmp by produceState<Bitmap?>(null, s.uri) { value = withContext(Dispatchers.IO) { cover(context, s, 720) } }
     val tones = LocalTones.current
     val liked = Library.version >= 0 && Library.isLiked(context, s)
-    Box(Modifier.fillMaxSize()) {
+    // Aşağı çekince oynatıcı kapanır; çekilmezse yerine oturur. Sıra görünümünde kaydırma listeye ait.
+    var drag by remember { mutableFloatStateOf(0f) }
+    val shownDrag by animateFloatAsState(drag, spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium), label = "sürükle")
+    // Kapak, çalarken büyük, duraklayınca küçülür (Apple Music'teki gibi)
+    val artScale by animateFloatAsState(if (Player.playing) 1f else 0.84f, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessLow), label = "kapakBoyu")
+    Box(Modifier.fillMaxSize()
+        .offset { IntOffset(0, shownDrag.roundToInt()) }
+        // Altındaki sayfaya dokunuşu geçirmez
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+        .pointerInput(showQueue) {
+            if (!showQueue) detectVerticalDragGestures(
+                onDragEnd = { if (drag > 180f) { onClose() } else { drag = 0f } },
+                onDragCancel = { drag = 0f }
+            ) { change, amount ->
+                change.consume()
+                drag = max(0f, drag + amount)
+            }
+        }) {
     // Arka plan: kapağın büyütülmüş, buzlu (bulanık) hali ve kapak tonlarında geçiş
     ToneBackdrop(tones)
     bmp?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().blur(80.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop) }
@@ -485,7 +587,7 @@ private fun NowPlaying(onClose: () -> Unit) {
             }
         } else {
             Spacer(Modifier.weight(1f))
-            Box(Modifier.fillMaxWidth().aspectRatio(1f).shadow(28.dp, RoundedCornerShape(26.dp), spotColor = tones.main).clip(RoundedCornerShape(26.dp))
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artScale; scaleY = artScale }.shadow(28.dp, RoundedCornerShape(26.dp), spotColor = tones.main).clip(RoundedCornerShape(26.dp))
                 .background(Brush.linearGradient(listOf(tones.main, tones.second))),
                 contentAlignment = Alignment.Center) {
                 val b = bmp

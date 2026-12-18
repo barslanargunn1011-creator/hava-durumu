@@ -26,12 +26,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 
 /** Çalan şarkının kapağından çıkarılan iki ton; arka plan, alt çubuk ve oynatıcı bunlarla renklenir. */
 data class Tones(val main: Color, val second: Color)
 
 val DEFAULT_TONES = Tones(Color(0xFF3A2A5E), Color(0xFF7A2E4A))
 val LocalTones = compositionLocalOf { DEFAULT_TONES }
+
+/** Bulanıklık kaynağı: sayfa içeriği bunu besler, üst ve alt cam çubuklar arkasındaki içeriği bulanıklaştırır. */
+val LocalHaze = compositionLocalOf<HazeState?> { null }
 
 /** Kapağı küçültüp üst-sol ve alt-sağ bölgelerin ortalamasını alır; çok koyu ya da soluk tonları canlandırır. */
 fun tonesOf(b: Bitmap?): Tones {
@@ -61,6 +67,23 @@ fun Modifier.glass(tint: Color, shape: Shape = RoundedCornerShape(26.dp), elevat
     .background(lerp(Color(0xFF101014), tint, 0.38f).copy(alpha = if (strong) 0.86f else 0.62f))
     .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.02f))))
     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.05f))), shape)
+
+/** Donuk cam: Haze ile arkadaki içeriği gerçekten bulanıklaştırır; kaynak yoksa kapak tonlu cama düşer. */
+fun Modifier.frost(tint: Color, shape: Shape, state: HazeState?, elevation: Dp = 0.dp, border: Boolean = true): Modifier {
+    if (state == null) return glass(tint, shape, elevation, strong = true)
+    val edge = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.05f)))
+    return this
+        .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.6f)) else Modifier)
+        .clip(shape)
+        .hazeEffect(state) {
+            backgroundColor = Color(0xFF0B0B0F)
+            tints = listOf(HazeTint(tint.copy(alpha = 0.40f)))
+            blurRadius = 24.dp
+            noiseFactor = 0.08f
+        }
+        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent)))
+        .then(if (border) Modifier.border(1.dp, edge, shape) else Modifier)
+}
 
 /** Uygulama arka planı: koyu zeminde kapak tonlarında yumuşak ışık bulutları. */
 @Composable
