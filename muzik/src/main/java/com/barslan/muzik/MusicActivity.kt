@@ -563,6 +563,7 @@ private fun NowPlaying(onClose: () -> Unit) {
     val s = Player.current ?: return
     var dragging by remember { mutableStateOf<Float?>(null) }
     var showQueue by remember { mutableStateOf(false) }
+    var showEq by remember { mutableStateOf(false) }
     val bmp by produceState<Bitmap?>(null, s.uri) { value = withContext(Dispatchers.IO) { cover(context, s, 720) } }
     val tones = LocalTones.current
     val liked = Library.version >= 0 && Library.isLiked(context, s)
@@ -692,6 +693,7 @@ private fun NowPlaying(onClose: () -> Unit) {
                 if (Player.repeat == 2) Text("1", color = ACCENT, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
         }
+        if (showEq) EqualizerSheet { showEq = false }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
             ToolChip(if (Player.speed == 1f) "1x" else "${Player.speed}x") {
                 Player.setSpeed(context, SPEEDS[(SPEEDS.indexOf(Player.speed) + 1) % SPEEDS.size])
@@ -699,6 +701,7 @@ private fun NowPlaying(onClose: () -> Unit) {
             ToolChip(if (Player.sleepMin == 0) "Uyku kapalı" else "Uyku ${Player.sleepMin} dk") {
                 Player.setSleep(context, SLEEPS[(SLEEPS.indexOf(Player.sleepMin) + 1) % SLEEPS.size])
             }
+            ToolChip("Ekolayzır") { showEq = true }
             ToolChip("Ses bilgisi") { showInfo(s) }
         }
         }

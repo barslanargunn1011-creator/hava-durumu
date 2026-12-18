@@ -84,10 +84,11 @@ class MusicService : Service() {
     companion object {
         const val PLAY = "play"; const val TOGGLE = "toggle"; const val NEXT = "next"
         const val PREV = "prev"; const val SEEK = "seek"; const val STOP = "stop"
-        const val SPEED = "speed"; const val SLEEP = "sleep"
+        const val SPEED = "speed"; const val SLEEP = "sleep"; const val EQ = "eq"
     }
 
     private var player: MediaPlayer? = null
+    private var eq: android.media.audiofx.Equalizer? = null
     private lateinit var session: MediaSession
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private var beat = 0
@@ -145,6 +146,7 @@ class MusicService : Service() {
             STOP -> stopAll()
             SPEED -> setSpeed(intent.getIntExtra("v", 100) / 100f)
             SLEEP -> setSleep(intent.getIntExtra("v", 0))
+            EQ -> eq?.let { applyBands(it) }
         }
         return START_NOT_STICKY
     }
@@ -152,6 +154,7 @@ class MusicService : Service() {
     private fun start() {
         val song = Player.current ?: return stopAll()
         player?.release()
+        eq?.release(); eq = null
         Player.position = 0
         Library.played(this, song)
         player = MediaPlayer().apply {
@@ -160,6 +163,7 @@ class MusicService : Service() {
             runCatching { setDataSource(this@MusicService, song.uri) }.onFailure { Player.playing = false; return }
             setOnPreparedListener {
                 runCatching { it.playbackParams = android.media.PlaybackParams().setSpeed(Player.speed) }
+                applyEq(it.audioSessionId)
                 it.start(); Player.playing = true; Player.duration = it.duration; update()
             }
             setOnCompletionListener {
@@ -190,6 +194,22 @@ class MusicService : Service() {
         if (min > 0) ticker.postDelayed(sleepStop, min * 60_000L)
     }
 
+    // Ekolayzır: oynatıcının ses oturumuna bağlanır; bant ayarları Eq'ten okunur
+    private fun applyEq(session: Int) {
+        runCatching {
+            eq?.release()
+            eq = android.media.audiofx.Equalizer(0, session).also { it.enabled = true; applyBands(it) }
+        }
+    }
+
+    private fun applyBands(e: android.media.audiofx.Equalizer) {
+        val saved = Eq.load(this)
+        val range = e.bandLevelRange
+        for (b in 0 until minOf(e.numberOfBands.toInt(), Eq.BANDS)) {
+            runCatching { e.setBandLevel(b.toShort(), saved[b].coerceIn(range[0].toInt(), range[1].toInt()).toShort()) }
+        }
+    }
+
     private fun toggle(on: Boolean) {
         val p = player ?: return start()
         if (on) p.start() else p.pause()
@@ -207,6 +227,7 @@ class MusicService : Service() {
 
     private fun stopAll() {
         player?.release(); player = null
+        eq?.release(); eq = null
         Player.playing = false
         ticker.removeCallbacks(idleStop)
         ticker.removeCallbacks(sleepStop)
