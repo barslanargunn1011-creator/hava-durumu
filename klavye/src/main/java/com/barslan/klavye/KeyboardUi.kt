@@ -445,7 +445,7 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
                     val big = k.code == Code.CHAR && text.length <= 2
                     val style = TextStyle(
                         color = when { k.code == Code.ENTER -> p.onAccent; k.code == Code.SPACE -> p.muted; else -> p.ink },
-                        fontSize = when { big -> 22.sp; k.code == Code.EMOJI -> 20.sp; k.code == Code.SPACE -> 14.sp; else -> 16.sp },
+                        fontSize = when { big -> 26.sp; k.code == Code.EMOJI -> 20.sp; k.code == Code.SPACE -> 14.sp; else -> 17.sp },
                         fontWeight = if (big) FontWeight.Normal else FontWeight.Medium
                     )
                     val lay = measurer.measure(text, style, maxLines = 1)
@@ -472,7 +472,7 @@ private fun Keys(s: KeyboardService, p: Pal, rows: List<List<Key>>, rowH: Dp) {
             val top = b.top - h * 0.85f
             drawRoundRect(Color(0x33000000), Offset(left, top + 3.dp.toPx()), Size(w, h), CornerRadius(r * 1.4f))
             drawRoundRect(p.popup, Offset(left, top), Size(w, h), CornerRadius(r * 1.4f))
-            val lay = measurer.measure(shown(t.box!!.key.label), TextStyle(color = p.ink, fontSize = 28.sp))
+            val lay = measurer.measure(shown(t.box!!.key.label), TextStyle(color = p.ink, fontSize = 32.sp))
             drawText(lay, topLeft = Offset(left + w / 2f - lay.size.width / 2f, top + h / 2f - lay.size.height / 2f))
         }
         // Uzun basma seçenekleri
