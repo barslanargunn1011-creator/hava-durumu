@@ -43,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import java.util.Locale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -217,7 +219,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun App(insertPhone: String?, onExit: () -> Unit) {
     val context = LocalContext.current
-    val perms = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_PHONE_STATE)
+    val perms = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE)
     var granted by remember { mutableStateOf(perms.take(2).all { has(context, it) }) }
     var people by remember { mutableStateOf<List<Person>>(emptyList()) }
     var open by remember { mutableStateOf<Person?>(null) }
@@ -340,65 +342,107 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
     val d = details
     val first = d?.phones?.firstOrNull()?.first
     fun go(i: Intent) { runCatching { context.startActivity(i) }.onFailure { Toast.makeText(context, "Açılamadı", Toast.LENGTH_SHORT).show() } }
+    val note by produceState("", p) {
+        value = withContext(Dispatchers.IO) { runCatching {
+            context.contentResolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.CommonDataKinds.Note.NOTE),
+                "${ContactsContract.Data.CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=?", arrayOf(p.id.toString(), ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE), null)
+                ?.use { c -> if (c.moveToFirst()) c.getString(0).orEmpty() else "" }.orEmpty()
+        }.getOrDefault("") }
+    }
+    @Composable fun Box12(content: @Composable ColumnScope.() -> Unit) =
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp)).background(CARD), content = content)
+    @Composable fun Link(text: String, color: Color = ACCENT, onClick: () -> Unit) =
+        Text(text, Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp), color = color, fontSize = 17.sp)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹ Kişiler", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(8.dp))
-            Spacer(Modifier.weight(1f))
-            if (d != null) Text("Düzenle", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { onEdit(d) }.padding(8.dp))
+        // iOS kişi kartı başlığı: gri zemin, fotoğraf, isim ve beş eylem kutusu
+        Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF9AA3AD), Color(0xFF7C858F)))).padding(bottom = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x40FFFFFF)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                    Text("‹", color = Color.White, fontSize = 26.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                if (d != null) Text("Düzenle", Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0x40FFFFFF)).clickable { onEdit(d) }
+                    .padding(horizontal = 16.dp, vertical = 9.dp), color = Color.White, fontSize = 16.sp)
+            }
+            Box(Modifier.clickable { photoMenu = true }) { Avatar(p.name, photo, 110) }
+            Text(p.name, Modifier.padding(top = 10.dp, start = 16.dp, end = 16.dp), fontSize = 32.sp, color = Color.White, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    Triple(Glyph.CHAT, "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
+                    Triple(Glyph.PHONE, d?.phones?.firstOrNull()?.second?.lowercase(Locale("tr")) ?: "ara", first?.let { { go(Intent(if (has(context, android.Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
+                    Triple(Glyph.CARD, "görüntülü", first?.let { { go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + it.filter(Char::isDigit).let { n -> if (n.startsWith("0")) "9$n" else n }))) } }),
+                    Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
+                    Triple(if (star) Glyph.STAR_ON else Glyph.STAR, "favori", { star = !star; setStar(context, p.id, star); onChanged() })
+                ).forEach { (glyph, label, action) ->
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x40FFFFFF)).clickable(enabled = action != null) { action?.invoke() }
+                        .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(glyph, if (action != null) Color.White else Color(0x88FFFFFF), 22.dp)
+                        Text(label, Modifier.padding(top = 4.dp), fontSize = 11.sp, color = if (action != null) Color.White else Color(0x88FFFFFF), maxLines = 1)
+                    }
+                }
+            }
         }
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.clickable { photoMenu = true }) { Avatar(p.name, photo, 120) }
-            Text(if (photo == null) "Fotoğraf ekle" else "Fotoğrafı değiştir", Modifier.padding(top = 6.dp).clickable { photoMenu = true },
-                color = ACCENT, fontSize = 14.sp)
-            Text(p.name, Modifier.padding(top = 8.dp), fontSize = 28.sp, color = INK, textAlign = TextAlign.Center)
-        }
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf(
-                Triple(Glyph.CHAT, "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
-                Triple(Glyph.PHONE, "ara", first?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
-                Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
-                Triple(if (star) Glyph.STAR_ON else Glyph.STAR, "favori", { star = !star; setStar(context, p.id, star); onChanged() })
-            ).forEach { (glyph, label, action) ->
-                ActionTile(glyph, label, Modifier.weight(1f), action)
+        Spacer(Modifier.height(10.dp))
+        // Kişi fotoğrafı satırı
+        Box12 {
+            Row(Modifier.fillMaxWidth().clickable { photoMenu = true }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Avatar(p.name, photo, 40)
+                Text(if (photo == null) "Kişi fotoğrafı ekle" else "Kişi fotoğrafı", Modifier.padding(start = 12.dp), color = INK, fontSize = 17.sp)
             }
         }
         d?.phones?.forEach { (num, type) ->
-            val parts = trParts(num)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
-                .clickable { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(ACCENT))
-                    Spacer(Modifier.width(8.dp))
-                    Text(type, fontSize = 14.sp, color = MUTED, fontWeight = FontWeight.SemiBold)
+            Box12 {
+                Column(Modifier.fillMaxWidth().clickable { go(Intent(if (has(context, android.Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+                    Text(type.lowercase(Locale("tr")), fontSize = 14.sp, color = INK)
+                    Text(trParts(num)?.joinToString(" ") ?: num, fontSize = 17.sp, color = ACCENT)
                 }
-                Spacer(Modifier.height(12.dp))
-                if (parts != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    parts.forEachIndexed { i, part ->
-                        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (Look.dark) Color(0xFF2C2C30) else Color(0xFFE3E3E8)).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                            Text(part, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = if (i == 0) ACCENT else INK, maxLines = 1)
-                        }
-                    }
-                } else Text(num, fontSize = 17.sp, color = ACCENT)
             }
         }
         d?.emails?.forEach { e ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp)) {
-                Text("e-posta", fontSize = 13.sp, color = INK)
-                Text(e, fontSize = 17.sp, color = ACCENT)
+            Box12 {
+                Column(Modifier.fillMaxWidth().clickable { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$e"))) }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+                    Text("e-posta", fontSize = 14.sp, color = INK)
+                    Text(e, fontSize = 17.sp, color = ACCENT)
+                }
             }
         }
-        if (first != null) Text("Bu arayanı engelle ya da engeli kaldır",
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable {
-                // Engelleme işini varsayılan arama uygulaması olan Telefon yapar
-                val ok = runCatching {
-                    context.startActivity(Intent("com.barslan.telefon.BLOCK").setPackage("com.barslan.telefon").putExtra("number", first))
-                }.isSuccess
-                if (!ok) runCatching {
-                    context.startActivity(context.getSystemService(android.telecom.TelecomManager::class.java).createManageBlockedNumbersIntent())
+        Box12 {
+            Column(Modifier.fillMaxWidth().heightIn(min = 84.dp).clickable { d?.let(onEdit) }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+                Text("Notlar", fontSize = 14.sp, color = INK)
+                if (note.isNotBlank()) Text(note, fontSize = 16.sp, color = INK, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Box12 {
+            if (first != null) { Link("Mesaj gönder") { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$first"))) }; HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE) }
+            Link("Kişiyi paylaş") {
+                runCatching {
+                    val lookup = ContactsContract.Contacts.getLookupUri(context.contentResolver, ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, p.id))
+                    val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_VCARD_URI, lookup?.pathSegments?.getOrNull(2) ?: "")
+                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(ContactsContract.Contacts.CONTENT_VCARD_TYPE)
+                        .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Kişiyi paylaş"))
                 }
-            }.padding(14.dp), color = RED, fontSize = 17.sp)
-        Text("Kişiyi sil", Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable { confirm = true }.padding(14.dp),
-            color = RED, fontSize = 17.sp)
+            }
+            HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE)
+            Link(if (star) "Favorilerden çıkar" else "Favorilere ekle") { star = !star; setStar(context, p.id, star); onChanged() }
+        }
+        Spacer(Modifier.height(10.dp))
+        Box12 {
+            if (first != null) {
+                Link("Bu arayanı engelle", RED) {
+                    // Engelleme işini varsayılan arama uygulaması olan Telefon yapar
+                    val ok = runCatching {
+                        context.startActivity(Intent("com.barslan.telefon.BLOCK").setPackage("com.barslan.telefon").putExtra("number", first))
+                    }.isSuccess
+                    if (!ok) runCatching { context.startActivity(context.getSystemService(android.telecom.TelecomManager::class.java).createManageBlockedNumbersIntent()) }
+                }
+                HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE)
+            }
+            Link("Kişiyi sil", RED) { confirm = true }
+        }
+        Spacer(Modifier.height(24.dp))
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },

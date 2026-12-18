@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.draggable
 import kotlinx.coroutines.launch
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -354,7 +355,7 @@ private fun SlideToAnswer(onAnswer: () -> Unit) {
     val scope = rememberCoroutineScope()
     var answered by remember { mutableStateOf(false) }
     val shimmer = androidx.compose.animation.core.rememberInfiniteTransition(label = "s")
-    val glow by shimmer.animateFloat(0.35f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1100),
+    val glow by shimmer.animateFloat(0.35f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(1100),
         androidx.compose.animation.core.RepeatMode.Reverse), label = "g")
     Box(Modifier.fillMaxWidth().height(78.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(39.dp)).background(Color(0x44FFFFFF))
         .onSizeChanged { width = it.width }, contentAlignment = Alignment.CenterStart) {

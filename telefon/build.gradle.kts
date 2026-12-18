@@ -11,7 +11,7 @@ android {
         applicationId = "com.barslan.telefon"
         minSdk = 29
         targetSdk = 35
-        versionCode = 16
+        versionCode = 17
         versionName = "1.14"
     }
     val keystore = rootProject.file("signing/debug.keystore")
