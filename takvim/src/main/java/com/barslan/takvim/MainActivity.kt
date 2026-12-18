@@ -401,10 +401,14 @@ private fun SettingsScreen() {
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Ayarlar", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        SettingRow("Beşiktaş maç günlerini göster", showMatches) { showMatches = it; Store.setFlag(context, "show_matches", it) }
+        SettingRow("Beşiktaş maç günlerini göster", showMatches) {
+            showMatches = it; Store.setFlag(context, "show_matches", it)
+            Thread { runCatching { Alerts.schedule(context.applicationContext) } }.start()
+        }
         SettingRow("Resmi tatilleri göster", showHolidays) { showHolidays = it; Store.setFlag(context, "show_holidays", it) }
         SettingRow("Maç günü bildirimi", matchNotify) {
             matchNotify = it; Store.setFlag(context, "match_notify", it)
+            Thread { runCatching { Alerts.schedule(context.applicationContext) } }.start()
             if (it && Build.VERSION.SDK_INT >= 33 &&
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
