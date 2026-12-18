@@ -132,11 +132,31 @@ fun isSpam(e: CallEntry) = e.type == CallLog.Calls.BLOCKED_TYPE || e.screenedBy.
 /** Numarayı ülke kodu ve numara olarak ayırır: "05434857069" -> ("+90", "543 485 70 69"). */
 fun splitNumber(raw: String): Pair<String, String>? {
     if (raw.isBlank() || raw.any { it.isLetter() }) return null
-    val clean = raw.filter { it.isDigit() || it == '+' }
-    if (clean.count { it.isDigit() } < 7) return null
-    val e164 = android.telephony.PhoneNumberUtils.formatNumberToE164(clean, "TR") ?: return null
+    val e164 = normalizeNumber(raw) ?: return null
     val pretty = android.telephony.PhoneNumberUtils.formatNumber(e164, "TR") ?: return null
     val code = pretty.substringBefore(' ')
     val rest = pretty.substringAfter(' ', "").replace("-", " ")
     return if (code.startsWith("+") && rest.isNotBlank()) code to rest else null
 }
+
+/**
+ * Her biçimi tek standarda çevirir: "0543…", "543…", "90543…", "0090543…", "+90 543…" -> "+90543…".
+ * Böylece aynı numara her ekranda aynı görünür.
+ */
+fun normalizeNumber(raw: String): String? {
+    var s = raw.filter { it.isDigit() || it == '+' }
+    if (s.count { it.isDigit() } < 7) return null
+    if (s.startsWith("00")) s = "+" + s.drop(2)
+    if (!s.startsWith("+")) {
+        s = when {
+            s.length == 12 && s.startsWith("90") -> "+$s"
+            s.length == 11 && s.startsWith("0") -> "+90" + s.drop(1)
+            s.length == 10 && s.startsWith("5") -> "+90$s"
+            else -> android.telephony.PhoneNumberUtils.formatNumberToE164(s, "TR") ?: return null
+        }
+    }
+    return s
+}
+
+/** Düz metin gereken yerler için: "+90 543 485 70 69". */
+fun prettyNumber(raw: String): String = splitNumber(raw)?.let { "${it.first} ${it.second}" } ?: raw

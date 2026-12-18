@@ -266,7 +266,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     Avatar(e.name.ifBlank { e.number }, 44, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         if (e.name.isBlank() && splitNumber(e.number) != null)
-                            PhoneNumber((if (spam) "" else "") + e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
+                            PhoneNumber(e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
                         else Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
@@ -303,7 +303,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
         val rows = all.filter { it.number.filter(Char::isDigit).takeLast(10) == n.filter(Char::isDigit).takeLast(10) }
         AlertDialog(
             onDismissRequest = { history = null },
-            title = { Text("Geçmiş · ${rows.firstOrNull()?.name?.ifBlank { null } ?: n}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = { Text("Geçmiş · ${rows.firstOrNull()?.name?.ifBlank { null } ?: prettyNumber(n)}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
             text = {
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(rows, key = { it.id }) { r ->
@@ -325,7 +325,12 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
         val blocked = remember(e) { isBlocked(context, e.number) }
         AlertDialog(
             onDismissRequest = { info = null },
-            title = { Text(e.name.ifBlank { e.number }) },
+            title = {
+                Column {
+                    Text(e.name.ifBlank { prettyNumber(e.number) }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (e.name.isNotBlank()) PhoneNumber(e.number, MUTED, 14.sp, Look.field)
+                }
+            },
             text = {
                 Column {
                     if (isSpam(e)) Text("Bu arama spam olarak durduruldu" + if (e.screenedBy.isNotBlank()) " (${e.screenedBy})." else ".", color = RED, fontSize = 14.sp)
@@ -374,7 +379,10 @@ private fun BlockedList(onBack: () -> Unit) {
         LazyColumn {
             items(list) { n ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(nameFor(context, n) ?: n, Modifier.weight(1f), color = INK, fontSize = 17.sp)
+                    Column(Modifier.weight(1f)) {
+                        nameFor(context, n)?.let { Text(it, color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        PhoneNumber(n, if (nameFor(context, n) == null) INK else MUTED, if (nameFor(context, n) == null) 17.sp else 13.sp, Look.field)
+                    }
                     Text("Engeli kaldır", color = RED, fontSize = 14.sp, modifier = Modifier.clickable {
                         unblock(context, n); list = blockedNumbers(context)
                     })

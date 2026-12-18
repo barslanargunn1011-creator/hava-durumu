@@ -94,7 +94,7 @@ class CallService : InCallService() {
         val number = Calls.number(call)
         val n = Notification.Builder(this, "incoming")
             .setSmallIcon(R.drawable.ic_call)
-            .setContentTitle(nameFor(this, number) ?: number.ifBlank { "Bilinmeyen numara" })
+            .setContentTitle(nameFor(this, number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara")
             .setContentText("Gelen arama")
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
@@ -164,11 +164,10 @@ private fun CallScreen(call: Call?) {
             Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
         }
         // İsim, numara ve durum her biri tek satır; uzun isim sonda "…" ile kısalır
-        if (name == null && splitNumber(number) != null)
-            PhoneNumber(number, Color.White, 30.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 18.dp), center = true)
-        else Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White, fontSize = 30.sp,
-            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (name != null) PhoneNumber(number, Color(0xFFD0D5DC), 16.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
+        // Her aramada aynı düzen: üstte isim (kayıtlı değilse "Bilinmeyen numara"), altında ülke kodu ayrık numara
+        Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White,
+            fontSize = 30.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
         Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
         if (keypad) Text(typed.takeLast(16), Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
