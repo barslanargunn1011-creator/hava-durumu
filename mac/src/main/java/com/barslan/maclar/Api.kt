@@ -141,13 +141,14 @@ private fun parseEvent(ev: JSONObject, teamId: String, slug: String, rootLeague:
 }
 
 /** Takımın lig, kupa ve Avrupa maçlarını (geçmiş ve gelecek) toplar. */
-suspend fun matches(team: Team): List<Match> = coroutineScope {
-    val slugs = (listOf(team.league) + CUPS).distinct()
+suspend fun matches(team: Team, season: Int? = null): List<Match> = coroutineScope {
+    val slugs = if (team.league.startsWith("bb:")) listOf(team.league) else (listOf(team.league) + CUPS).distinct()
     val jobs = slugs.flatMap { slug ->
         listOf(true, false).map { fixture ->
             async(Dispatchers.IO) {
                 runCatching {
-                    val json = get("$BASE/$slug/teams/${team.id}/schedule" + if (fixture) "?fixture=true" else "")
+                    val q = listOfNotNull(if (fixture) "fixture=true" else null, season?.let { "season=$it" }).joinToString("&")
+                    val json = get("${base(slug)}/teams/${team.id}/schedule" + if (q.isNotBlank()) "?$q" else "")
                     val events = json.optJSONArray("events") ?: JSONArray()
                     val rootLeague = json.optJSONArray("leagues")?.optJSONObject(0) ?: json.optJSONObject("league")
                     (0 until events.length()).mapNotNull { events.optJSONObject(it)?.let { e -> parseEvent(e, team.id, slug, rootLeague) } }

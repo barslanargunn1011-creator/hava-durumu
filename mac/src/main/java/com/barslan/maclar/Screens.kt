@@ -153,7 +153,7 @@ fun Root(teamTab: @Composable () -> Unit) {
         p != null -> { BackHandler { Nav.player = null }; PlayerScreen(p) { Nav.player = null }; return }
         g != null -> { BackHandler { Nav.game = null }
             if (g.first.startsWith("bb:")) BasketGameScreen(g.first, g.second) { Nav.game = null } else GameScreen(g.first, g.second) { Nav.game = null }; return }
-        sq != null -> { BackHandler { Nav.squad = null }; SquadScreen(sq) { Nav.squad = null }; return }
+        sq != null -> { BackHandler { Nav.squad = null }; TeamScreen(sq) { Nav.squad = null }; return }
         Nav.cup -> { BackHandler { Nav.cup = false }; CupScreen { Nav.cup = false }; return }
         Nav.web != null -> { val w = Nav.web!!; WebPage(w.first, w.second) { Nav.web = null }; return }
     }
@@ -203,6 +203,8 @@ private fun MatchesTab() {
     var reload by remember { mutableIntStateOf(0) }
     val closed = remember { mutableStateListOf<String>() }
     val myTeam = remember { savedTeam(context) }
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
     LaunchedEffect(day, reload) {
         games = null; failed = false
         while (true) {
@@ -214,7 +216,15 @@ private fun MatchesTab() {
     }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 6.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Maçlar", Modifier.weight(1f), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            if (searching) androidx.compose.foundation.text.BasicTextField(query, { query = it }, singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 16.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(S_CARD).padding(horizontal = 16.dp, vertical = 10.dp),
+                decorationBox = { inner -> if (query.isEmpty()) Text("Takım ya da lig ara", color = S_MUTED); inner() })
+            else Text("Maçlar", Modifier.weight(1f), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            TextButton(onClick = { searching = !searching; if (!searching) query = "" }) { Text(if (searching) "✕" else "🔍", color = Color.White, fontSize = 18.sp) }
+            TextButton(onClick = {
+                android.app.DatePickerDialog(context, { _, y, m, d -> day = LocalDate.of(y, m + 1, d) }, day.year, day.monthValue - 1, day.dayOfMonth).show()
+            }) { Text("📅", fontSize = 18.sp) }
             TextButton(onClick = { reload++ }) { Text("↻", color = Color.White, fontSize = 22.sp) }
         }
         val strip = rememberLazyListState(initialFirstVisibleItemIndex = 4)
@@ -233,6 +243,7 @@ private fun MatchesTab() {
         val all = games.orEmpty()
         Row(Modifier.padding(horizontal = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip("Tümü", filter == 0) { filter = 0 }
+            Chip("★ Favoriler", filter == 5) { filter = 5 }
             Chip("Canlı (${all.count { it.state == "in" }})", filter == 1) { filter = 1 }
             Chip("Türkiye", filter == 2) { filter = 2 }
             Chip("Kupalar", filter == 4) { filter = 4 }
@@ -240,27 +251,27 @@ private fun MatchesTab() {
         }
         val shown = all.filter { g ->
             when (filter) { 1 -> g.state == "in"; 2 -> g.slug.startsWith("tur.") || g.home.name.startsWith("Türk") || g.away.name.startsWith("Türk")
-                || g.home.name.startsWith("Turk") || g.away.name.startsWith("Turk"); 3 -> g.tv.isNotBlank(); 4 -> g.slug in CUP_SLUGS || g.slug.startsWith("uefa.") || g.slug.startsWith("conmebol.") || g.slug.startsWith("caf.c") || g.slug == "afc.champions" || g.slug == "tur.cup"; else -> true }
-        }
-        val groups = shown.groupBy { it.slug }.toList().sortedBy { (slug, _) -> DAY_LEAGUES.indexOf(slug) }
+                || g.home.name.startsWith("Turk") || g.away.name.startsWith("Turk"); 3 -> g.tv.isNotBlank(); 5 -> Fav.game(g.id) || Fav.team(g.home.id) || Fav.team(g.away.id) || Fav.league(g.slug); 4 -> g.slug in CUP_SLUGS || g.slug.startsWith("uefa.") || g.slug.startsWith("conmebol.") || g.slug.startsWith("caf.c") || g.slug == "afc.champions" || g.slug == "tur.cup"; else -> true }
+        }.filter { g -> query.isBlank() || g.home.name.contains(query, true) || g.away.name.contains(query, true) || g.league.contains(query, true) }
+        val v = Fav.version
+        // Favori ligler en üstte
+        val groups = shown.groupBy { it.slug }.toList().sortedWith(compareBy({ (slug, _) -> if (v >= 0 && Fav.league(slug)) 0 else 1 }, { (slug, _) -> DAY_LEAGUES.indexOf(slug) }))
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp)) {
             when {
                 games == null && !failed -> item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = S_GREEN) } }
                 failed -> item { Text("Bağlantı kurulamadı. ↻ ile tekrar dene.", color = S_RED, modifier = Modifier.padding(12.dp)) }
                 shown.isEmpty() -> item { Text("Bu gün için maç yok.", color = S_MUTED, modifier = Modifier.padding(12.dp)) }
             }
-            // Favori takımın maçı en üstte
-            myTeam?.let { t ->
-                val mine = shown.filter { it.home.id == t.id || it.away.id == t.id }
-                if (mine.isNotEmpty()) item(key = "fav") {
-                    LeagueCard("★ ${t.name}", t.logo, false, {}) { mine.forEach { GameRow(it) } }
-                }
+            // Favorilerim: yıldızlanan maçlar, takımlar ve seçili takım en üstte
+            val mine = shown.filter { g -> Fav.game(g.id) || Fav.team(g.home.id) || Fav.team(g.away.id) || (myTeam != null && (g.home.id == myTeam.id || g.away.id == myTeam.id)) }
+            if (mine.isNotEmpty() && filter != 5) item(key = "fav") {
+                LeagueCard("Favorilerim", "", false, {}, icon = "⭐") { mine.forEach { GameRow(it) } }
             }
             groups.forEach { (slug, list) ->
                 item(key = slug) {
                     val open = slug !in closed
                     LeagueCard(list.first().league, list.first().leagueLogo, !open, { if (open) closed.add(slug) else closed.remove(slug) },
-                        tv = list.first().tv, live = list.count { it.state == "in" }) {
+                        tv = list.first().tv, live = list.count { it.state == "in" }, icon = flagOf(slug), slug = slug) {
                         if (open) list.sortedWith(compareBy({ if (it.state == "in") 0 else 1 }, { it.time })).forEach { GameRow(it) }
                     }
                 }
@@ -272,16 +283,19 @@ private fun MatchesTab() {
 }
 
 @Composable
-private fun LeagueCard(title: String, logo: String, collapsed: Boolean, onToggle: () -> Unit, tv: String = "", live: Int = 0, content: @Composable () -> Unit) {
+private fun LeagueCard(title: String, logo: String, collapsed: Boolean, onToggle: () -> Unit, tv: String = "", live: Int = 0, icon: String = "", slug: String = "",
+                       content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(S_CARD)) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Pic(logo, 20.dp)
+        Row(Modifier.fillMaxWidth().background(Color(0xFF0B100E)).clickable(onClick = onToggle).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon.isNotBlank()) Text(icon, fontSize = 20.sp, modifier = Modifier.padding(end = 6.dp))
+            if (logo.isNotBlank()) Pic(logo, 20.dp)
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (tv.isNotBlank()) Text("📺 $tv", color = S_MUTED, fontSize = 11.sp, maxLines = 1)
             }
             if (live > 0) Text("$live canlı", Modifier.clip(RoundedCornerShape(8.dp)).background(S_RED).padding(horizontal = 6.dp, vertical = 2.dp), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text(if (collapsed) "▾" else "▴", color = S_MUTED, fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp))
+            if (slug.isNotBlank()) Star(Fav.league(slug)) { Fav.toggleLeague(slug) }
+            Text(if (collapsed) "▾" else "▴", color = S_MUTED, fontSize = 14.sp, modifier = Modifier.padding(start = 4.dp))
         }
         content()
         Spacer(Modifier.height(4.dp))
@@ -290,17 +304,25 @@ private fun LeagueCard(title: String, logo: String, collapsed: Boolean, onToggle
 
 @Composable
 fun GameRow(g: Game) {
-    Row(Modifier.fillMaxWidth().clickable { if (g.slug == "tur.cup" && g.id.startsWith("cup")) Nav.cup = true else Nav.game = g.slug to g.id }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(44.dp)) {
+    Row(Modifier.fillMaxWidth().clickable { if (g.slug == "tur.cup" && g.id.startsWith("cup")) Nav.cup = true else Nav.game = g.slug to g.id }
+        .padding(start = 12.dp, end = 4.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(46.dp)) {
             when (g.state) {
-                "in" -> Text(g.clock, color = S_RED, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                "in" -> Text(g.clock, color = S_RED, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 "post" -> Text(g.clock, color = S_MUTED, fontSize = 12.sp)
-                else -> Text(if (g.clock.isNotBlank()) g.clock else hhmm(g.time), color = Color.White, fontSize = 12.sp)
+                else -> Text(if (g.clock.isNotBlank()) g.clock else hhmm(g.time), color = Color.White, fontSize = 13.sp)
             }
         }
-        Column(Modifier.weight(1f)) {
-            TeamLine(g.home, g.state); Spacer(Modifier.height(5.dp)); TeamLine(g.away, g.state)
-        }
+        Text(g.home.short.ifBlank { g.home.name }, Modifier.weight(1f), color = Color.White, fontSize = 14.sp, textAlign = TextAlign.End,
+            fontWeight = if (g.home.winner) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.padding(start = 6.dp)) { Pic(g.home.logo, 18.dp) }
+        Text(if (g.state == "pre") "v" else "${g.home.score} - ${g.away.score}", Modifier.width(56.dp), color = if (g.state == "in") S_RED else Color.White,
+            fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Box(Modifier.padding(end = 6.dp)) { Pic(g.away.logo, 18.dp) }
+        Text(g.away.short.ifBlank { g.away.name }, Modifier.weight(1f), color = Color.White, fontSize = 14.sp,
+            fontWeight = if (g.away.winner) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (g.tv.isNotBlank()) Text("📺", fontSize = 12.sp)
+        Star(Fav.game(g.id), 18) { Fav.toggleGame(g.id) }
     }
 }
 
@@ -323,6 +345,8 @@ private fun GameScreen(slug: String, id: String, onBack: () -> Unit) {
     var c by remember { mutableStateOf<GameCenter?>(null) }
     var failed by remember { mutableStateOf(false) }
     var tab by remember { mutableIntStateOf(0) }
+    var side by remember { mutableIntStateOf(0) }
+    var table by remember { mutableStateOf<List<Standing>>(emptyList()) }
     LaunchedEffect(id) {
         while (true) {
             runCatching { gameCenter(slug, id) }.onSuccess { c = it }.onFailure { if (c == null) failed = true }
@@ -330,39 +354,63 @@ private fun GameScreen(slug: String, id: String, onBack: () -> Unit) {
             delay(30_000)
         }
     }
+    LaunchedEffect(id) { table = runCatching { standings(slug).flatMap { it.rows } }.getOrDefault(emptyList()) }
     val x = c; val g = x?.game
+    fun teamOf(s: Side) = Team(s.id, s.name, s.short, s.logo, slug)
     Column(Modifier.fillMaxSize()) {
-        TopBar(g?.league ?: "Maç", onBack)
-        if (x == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { if (failed) Text("Maç bilgisi alınamadı", color = S_MUTED) else CircularProgressIndicator(color = S_GREEN) }
-            return@Column
-        }
-        if (g != null) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Pic(g.home.logo, 56.dp); Text(g.home.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
-                }
-                Column(Modifier.width(120.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (g.state == "pre") {
-                        Text(hhmm(g.time), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                        Text(Instant.ofEpochMilli(g.time).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMMM EEEE", TR)), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center)
-                    } else {
-                        Text("${g.home.score} - ${g.away.score}", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                        Text(g.clock, color = if (g.state == "in") S_RED else S_MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        // Başlık: iki takım, form kutuları, tarih ya da skor
+        Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF1E3A2B), S_BG)))) {
+            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("‹", color = Color.White, fontSize = 28.sp) }
+                Spacer(Modifier.weight(1f))
+                Star(Fav.game(id), 24) { Fav.toggleGame(id) }
+                Spacer(Modifier.width(8.dp))
+            }
+            if (x == null) {
+                Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { if (failed) Text("Maç bilgisi alınamadı", color = S_MUTED) else CircularProgressIndicator(color = S_GREEN) }
+                return@Column
+            }
+            if (g != null) Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
+                listOf(g.home to x.homeForm, g.away to x.awayForm).forEachIndexed { i, (s, form) ->
+                    if (i == 1) GameCenterBox(g, x)
+                    Column(Modifier.weight(1f).clickable { if (s.id.isNotBlank()) Nav.squad = teamOf(s) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box {
+                            Face(listOf(s.logo), s.name, 60.dp, round = false)
+                            Box(Modifier.align(Alignment.TopEnd).offset(x = 22.dp, y = (-6).dp)) { Star(Fav.team(s.id), 18) { Fav.toggleTeam(s.id) } }
+                        }
+                        Text(s.short.ifBlank { s.name }.uppercase(java.util.Locale("tr")), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
+                        if (form.isNotEmpty()) Row(Modifier.padding(top = 5.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) { form.forEach { ResultBox(it, 18) } }
                     }
                 }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Pic(g.away.logo, 56.dp); Text(g.away.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
-                }
             }
-            if (g.tv.isNotBlank()) Text("📺 Türkiye: ${g.tv}", Modifier.fillMaxWidth(), color = S_GREEN, fontSize = 13.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
         }
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Özet", "İstatistik", "Kadrolar", "Bilgi").forEachIndexed { i, t -> Chip(t, tab == i) { tab = i } }
+        if (x == null) return@Column
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Detay", "Kadro", "İstatistik", "Karşılaştırma").forEachIndexed { i, t -> Chip(t, tab == i) { tab = i } }
         }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
             when (tab) {
                 0 -> {
+                    item { Text("Maç Bilgisi", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp)) }
+                    if (g != null) item {
+                        InfoCard(flagOf(slug), Instant.ofEpochMilli(g.time).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", TR)),
+                            listOf(g.league, x.round).filter { it.isNotBlank() }.distinct().joinToString(" - "))
+                    }
+                    if (x.venue.isNotBlank()) item { InfoCard("🏟", x.venue) }
+                    val refs = x.officials.ifEmpty { if (x.referee.isNotBlank()) listOf("Hakem" to x.referee) else emptyList() }
+                    refs.firstOrNull { it.first == "Hakem" }?.let { r -> item { InfoCard("🧑‍⚖️", r.second, "Hakem") } }
+                    val assistants = refs.filter { it.first != "Hakem" }
+                    if (assistants.isNotEmpty()) item {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            assistants.take(2).forEach { (role, n) -> Box(Modifier.weight(1f)) { InfoCard("🚩", n, role) } }
+                        }
+                    }
+                    if (g != null && g.tv.isNotBlank()) item { InfoCard("📺", g.tv, "Türkiye yayını") }
+                    if (x.tvAll.isNotBlank()) item { InfoCard("🌍", x.tvAll, "Uluslararası yayın") }
+                    if (x.attendance.isNotBlank()) item { InfoCard("👥", x.attendance, "Seyirci") }
+                    item { Text("Maç olayları", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)) }
                     if (x.moments.isEmpty()) item { Text(if (g?.state == "pre") "Maç henüz başlamadı." else "Olay bilgisi yok.", color = S_MUTED, modifier = Modifier.padding(8.dp)) }
                     items(x.moments) { m ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -378,30 +426,108 @@ private fun GameScreen(slug: String, id: String, onBack: () -> Unit) {
                     }
                 }
                 1 -> {
+                    if (g != null) item {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(24.dp)).background(S_CARD).padding(4.dp)) {
+                            listOf(g.home, g.away).forEachIndexed { i, s ->
+                                Row(Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (side == i) Color.Black else Color.Transparent).clickable { side = i }
+                                    .padding(vertical = 9.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                                    Face(listOf(s.logo), s.name, 22.dp, round = false)
+                                    Text(s.short.ifBlank { s.name }, Modifier.padding(start = 8.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    val l = if (side == 0) x.home else x.away
+                    val s = if (side == 0) g?.home else g?.away
+                    if (l == null) item {
+                        Text("Takım kadrosu henüz açıklanmamıştır. İlk 11 genellikle maçtan yaklaşık 1 saat önce gelir.", Modifier.fillMaxWidth().padding(vertical = 10.dp)
+                            .clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(14.dp), color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center)
+                    } else item { LineupBlock(s?.name.orEmpty(), s?.logo.orEmpty(), l) }
+                    val out = if (side == 0) x.homeOut else x.awayOut
+                    if (out.isNotEmpty()) {
+                        item { Text("Sakat ve cezalılar", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)) }
+                        items(out) { p ->
+                            Row(Modifier.fillMaxWidth().clickable { if (p.id.isNotBlank()) Nav.player = p.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Face(listOf(headshot(p.id)), p.name, 44.dp, wiki = true)
+                                Text(if (p.status == "Cezalı") "🟥" else if (p.status == "Şüpheli") "❔" else "➕", Modifier.padding(horizontal = 8.dp), fontSize = 16.sp)
+                                Column(Modifier.weight(1f)) {
+                                    Text(listOf(p.name, p.pos).filter { it.isNotBlank() }.joinToString(" - "), color = Color.White, fontSize = 15.sp)
+                                    Text(p.status, color = S_RED, fontSize = 13.sp)
+                                }
+                            }
+                            HorizontalDivider(color = S_LINE)
+                        }
+                    } else item { Text("Sakat ya da cezalı oyuncu bilgisi yok.", color = S_MUTED, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp)) }
+                }
+                2 -> {
                     if (x.stats.isEmpty()) item { Text("İstatistikler maç başlayınca gelir.", color = S_MUTED, modifier = Modifier.padding(8.dp)) }
                     items(x.stats) { st -> StatBar(st) }
                 }
-                2 -> {
-                    val h = x.home; val a = x.away
-                    if (h == null && a == null) item { Text("Kadrolar genellikle maçtan yaklaşık 1 saat önce açıklanır.", color = S_MUTED, modifier = Modifier.padding(8.dp)) }
-                    h?.let { l -> item { LineupBlock(g?.home?.name.orEmpty(), g?.home?.logo.orEmpty(), l) } }
-                    a?.let { l -> item { LineupBlock(g?.away?.name.orEmpty(), g?.away?.logo.orEmpty(), l) } }
-                }
                 else -> {
-                    val rows = listOf("📺 Türkiye yayını" to g?.tv.orEmpty(), "🌍 Uluslararası yayın" to x.tvAll.ifBlank { g?.intlTv.orEmpty() },
-                        "🏟 Stadyum" to x.venue, "🧑‍⚖️ Hakem" to x.referee, "👥 Seyirci" to x.attendance).filter { it.second.isNotBlank() }
-                    items(rows) { (k, v) ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                            Text(k, Modifier.width(170.dp), color = S_MUTED, fontSize = 14.sp); Text(v, color = Color.White, fontSize = 14.sp)
+                    if (g != null) {
+                        item { Text("Son 5 maç", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp)) }
+                        listOf(g.home to x.homeForm, g.away to x.awayForm).forEach { (s, f) ->
+                            item {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Face(listOf(s.logo), s.name, 24.dp, round = false)
+                                    Text(s.short.ifBlank { s.name }, Modifier.weight(1f).padding(start = 8.dp), color = Color.White, fontSize = 14.sp)
+                                    if (f.isEmpty()) Text("-", color = S_MUTED) else Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { f.forEach { ResultBox(it, 22) } }
+                                }
+                            }
                         }
-                        HorizontalDivider(color = S_LINE)
+                        val rows = table.filter { it.teamId == g.home.id || it.teamId == g.away.id }
+                        if (rows.isNotEmpty()) {
+                            item { Text("Puan durumu", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)) }
+                            item {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                                    Text("#", Modifier.width(26.dp), color = S_MUTED, fontSize = 12.sp); Text("Takım", Modifier.weight(1f), color = S_MUTED, fontSize = 12.sp)
+                                    listOf("O", "G", "B", "M", "AV", "P").forEach { Text(it, Modifier.width(30.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center) }
+                                }
+                            }
+                            items(rows) { r ->
+                                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("${r.rank}", Modifier.width(26.dp), color = Color.White, fontSize = 13.sp); Pic(r.logo, 18.dp)
+                                    Text(r.name, Modifier.weight(1f).padding(start = 6.dp), color = Color.White, fontSize = 14.sp, maxLines = 1)
+                                    listOf(r.played, r.win, r.draw, r.loss, r.diff, r.points).forEachIndexed { i, v ->
+                                        Text(v, Modifier.width(30.dp), color = Color.White, fontSize = 13.sp, fontWeight = if (i == 5) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.Center) }
+                                }
+                            }
+                        }
                     }
                     if (x.h2h.isNotEmpty()) {
-                        item { Text("Son karşılaşmalar (${g?.home?.short.orEmpty()})", color = S_GREEN, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp)) }
+                        item { Text("Son karşılaşmalar (${g?.home?.short.orEmpty()})", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)) }
                         items(x.h2h) { Text(it, color = Color.White, fontSize = 13.sp, modifier = Modifier.padding(vertical = 5.dp)) }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.GameCenterBox(g: Game, x: GameCenter) {
+    Column(Modifier.width(130.dp).padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val zdt = Instant.ofEpochMilli(g.time).atZone(ZoneId.systemDefault())
+        if (g.state == "pre") {
+            Text(zdt.format(DateTimeFormatter.ofPattern("EEEE", TR)).uppercase(TR), color = Color.White, fontSize = 13.sp)
+            Text(zdt.format(DateTimeFormatter.ofPattern("d MMM", TR)), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(hhmm(g.time), color = S_GREEN, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        } else {
+            Text("${g.home.score} - ${g.away.score}", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text(g.clock, color = if (g.state == "in") S_RED else S_MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+        Text(g.league, color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
+@Composable
+private fun InfoCard(icon: String, title: String, sub: String = "") {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(icon, fontSize = 20.sp)
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+            if (sub.isNotBlank()) Text(sub, color = S_MUTED, fontSize = 12.sp, maxLines = 2)
         }
     }
 }
@@ -433,7 +559,7 @@ private fun LineupBlock(team: String, logo: String, l: Lineup) {
     var sheet by remember { mutableStateOf<LinePlayer?>(null) }
     sheet?.let { p ->
         AlertDialog(onDismissRequest = { sheet = null }, containerColor = S_CARD,
-            title = { Row(verticalAlignment = Alignment.CenterVertically) { Face(listOf(headshot(p.id)), p.name, 44.dp)
+            title = { Row(verticalAlignment = Alignment.CenterVertically) { Face(listOf(headshot(p.id)), p.name, 44.dp, wiki = true)
                 Column(Modifier.padding(start = 10.dp)) { Text(p.name, color = Color.White, fontSize = 17.sp); Text("#${p.jersey} · ${p.pos}", color = S_MUTED, fontSize = 12.sp) } } },
             text = {
                 Column {
@@ -465,7 +591,7 @@ private fun LineupBlock(team: String, logo: String, l: Lineup) {
                     row.reversed().forEach { p ->
                         Column(Modifier.width(72.dp).clickable { if (p.id.isNotBlank()) sheet = p }, horizontalAlignment = Alignment.CenterHorizontally) {
                             Box {
-                                Face(listOf(headshot(p.id)), p.name, 40.dp)
+                                Face(listOf(headshot(p.id)), p.name, 40.dp, wiki = true)
                                 Text(p.jersey, Modifier.align(Alignment.BottomEnd).clip(CircleShape).background(Color.White).padding(horizontal = 4.dp),
                                     color = Color.Black, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
@@ -482,7 +608,7 @@ private fun LineupBlock(team: String, logo: String, l: Lineup) {
             bench.forEach { p ->
                 Row(Modifier.fillMaxWidth().clickable { if (p.id.isNotBlank()) sheet = p }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(p.jersey, Modifier.width(28.dp), color = S_MUTED, fontSize = 13.sp)
-                    Face(listOf(headshot(p.id)), p.name, 28.dp)
+                    Face(listOf(headshot(p.id)), p.name, 28.dp, wiki = true)
                     Text(p.name, Modifier.weight(1f).padding(start = 10.dp), color = Color.White, fontSize = 14.sp)
                     Text((if (p.subIn) "🔺 " else "") + (if (p.goals > 0) "⚽ " else "") + (if (p.assists > 0) "🅰 " else "") + p.pos, color = S_MUTED, fontSize = 12.sp)
                 }
@@ -645,28 +771,43 @@ private fun SquadScreen(team: Team, onBack: () -> Unit) {
 
 @Composable
 private fun PlayerScreen(id: String, onBack: () -> Unit) {
+    val context = LocalContext.current
     var info by remember { mutableStateOf<PlayerInfo?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var tab by remember { mutableIntStateOf(0) }
     LaunchedEffect(id) { info = runCatching { playerInfo(id) }.onFailure { failed = true }.getOrNull() }
+    val x = info
     Column(Modifier.fillMaxSize()) {
-        TopBar(info?.p?.name ?: "Futbolcu", onBack)
-        val x = info
-        if (x == null) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { if (failed) Text("Futbolcu bilgisi alınamadı", color = S_MUTED) else CircularProgressIndicator(color = S_GREEN) }; return@Column }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
-            item {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1E3A2B), S_CARD))).padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Face(x.photos, x.p.name, 130.dp, px = 400)
-                    Text(x.full, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                        if (x.teamLogo.isNotBlank()) { Pic(x.teamLogo, 20.dp); Spacer(Modifier.width(6.dp)) }
-                        Text(listOf(x.team, x.p.jersey.takeIf { it.isNotBlank() }?.let { "#$it" }.orEmpty()).filter { it.isNotBlank() }.joinToString("  ·  "), color = S_MUTED, fontSize = 14.sp)
-                    }
-                }
+        // Başlık: takım logosu, büyük yüz ve forma numarası
+        Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF1E3A2B), S_BG))), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("‹", color = Color.White, fontSize = 28.sp) }
+                Spacer(Modifier.weight(1f))
             }
-            item {
-                val facts = listOf("Mevki" to x.p.pos, "Yaş" to x.p.age, "Doğum" to x.born, "Uyruk" to x.p.nation, "Boy" to x.p.height, "Kilo" to x.p.weight).filter { it.second.isNotBlank() }
-                Column(Modifier.padding(top = 14.dp)) {
+            if (x == null) { Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
+                if (failed) Text("Futbolcu bilgisi alınamadı", color = S_MUTED) else CircularProgressIndicator(color = S_GREEN) }; return@Column }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) { if (x.teamLogo.isNotBlank()) Face(listOf(x.teamLogo), x.team, 48.dp, round = false) }
+                Box(Modifier.padding(horizontal = 18.dp)) {
+                    Face(x.photos, x.p.name, 120.dp, px = 400, wiki = true)
+                    if (x.p.jersey.isNotBlank()) Text("#${x.p.jersey}", Modifier.align(Alignment.BottomEnd).clip(RoundedCornerShape(10.dp)).background(Color(0xFF2F80ED))
+                        .padding(horizontal = 6.dp, vertical = 2.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.size(56.dp))
+            }
+            Text(x.full, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+            Text(listOf(x.p.pos, x.team).filter { it.isNotBlank() }.joinToString(" · "), color = S_MUTED, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+        }
+        if (x == null) return@Column
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Kariyer", "Profil", "İstatistik", "Haber").forEachIndexed { i, t -> Chip(t, tab == i) { tab = i } }
+        }
+        when (tab) {
+            0 -> CareerTab(x)
+            1 -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
+                item {
+                    val facts = listOf("Mevki" to x.p.pos, "Yaş" to x.p.age, "Doğum" to x.born, "Uyruk" to x.p.nation, "Boy" to x.p.height, "Kilo" to x.p.weight,
+                        "Takım" to x.team, "Forma" to x.p.jersey).filter { it.second.isNotBlank() }
                     facts.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             pair.forEach { (k, v) ->
@@ -678,91 +819,131 @@ private fun PlayerScreen(id: String, onBack: () -> Unit) {
                         }
                     }
                 }
-            }
-            if (x.p.stats.isNotEmpty()) item {
-                Text("Bu sezon", color = S_GREEN, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    x.p.stats.forEach { (k, v) ->
-                        Column(Modifier.clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(horizontal = 16.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(v, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold); Text(k, color = S_MUTED, fontSize = 11.sp)
-                        }
-                    }
-                }
-            }
-            item {
-                // Piyasa değeri: açık bir veri kaynağı olmadığı için değerin güncel tutulduğu sayfa açılır
-                val context = LocalContext.current
-                Row(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(14.dp)).background(S_CARD).clickable {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://www.transfermarkt.com.tr/schnellsuche/ergebnis/schnellsuche?query=" + Uri.encode(x.p.name)))) }
-                }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("💶", fontSize = 22.sp)
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text("Güncel piyasa değeri", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Transfermarkt'ta güncel değer ve değer geçmişi", color = S_MUTED, fontSize = 12.sp)
-                    }
-                    Text("›", color = S_MUTED, fontSize = 22.sp)
-                }
-            }
-            if (x.seasons.isNotEmpty()) {
-                item { Text("Sezon sezon istatistikler", color = S_GREEN, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp)) }
                 item {
-                    // Solda sabit sezon / takım sütunu, sağda kaydırılabilir değerler
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(8.dp)) {
-                        Column(Modifier.width(150.dp)) {
-                            Text("Sezon · Takım", Modifier.height(28.dp).padding(4.dp), color = S_MUTED, fontSize = 12.sp)
-                            x.seasons.forEach { r ->
-                                Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Face(listOf(r.teamLogo), r.team, 22.dp, round = false)
-                                    Column(Modifier.padding(start = 6.dp)) {
-                                        Text("${r.season} · ${r.team}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(r.league, color = S_MUTED, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                            }
-                            if (x.totals.isNotEmpty()) Text("Toplam", Modifier.height(36.dp).padding(top = 10.dp, start = 4.dp), color = S_GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(14.dp)).background(S_CARD).clickable {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.transfermarkt.com.tr/schnellsuche/ergebnis/schnellsuche?query=" + Uri.encode(x.p.name)))) }
+                    }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("💶", fontSize = 22.sp)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text("Güncel piyasa değeri", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Transfermarkt'ta güncel değer ve değer geçmişi", color = S_MUTED, fontSize = 12.sp)
                         }
-                        Column(Modifier.horizontalScroll(rememberScrollState())) {
-                            Row(Modifier.height(28.dp)) { x.columns.forEach { Text(it, Modifier.width(56.dp).padding(4.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1) } }
-                            x.seasons.forEach { r ->
-                                Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    x.columns.forEach { c -> val big = c == "Gol" || c == "Asist"
-                                        Text(r.values[c] ?: "-", Modifier.width(56.dp), color = if (big) S_GREEN else Color.White, fontSize = 13.sp,
-                                            fontWeight = if (big) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.Center) }
-                                }
-                            }
-                            if (x.totals.isNotEmpty()) Row(Modifier.height(36.dp).padding(top = 10.dp)) {
-                                x.columns.forEach { c -> Text(x.totals[c] ?: "", Modifier.width(56.dp), color = S_GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
-                            }
-                        }
+                        Text("›", color = S_MUTED, fontSize = 22.sp)
                     }
                 }
             }
-            listOf(1 to "Kariyer · oynadığı bütün takımlar", 2 to "Milli takım", 0 to "Altyapı").forEach { (kind, title) ->
-                val list = x.clubs.filter { it.kind == kind }
-                if (list.isNotEmpty()) {
-                    item { Text(title, color = S_GREEN, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp)) }
-                    item {
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(horizontal = 12.dp, vertical = 6.dp)) {
-                            if (kind != 0) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                                Text("Yıllar", Modifier.width(92.dp), color = S_MUTED, fontSize = 12.sp); Text("Takım", Modifier.weight(1f), color = S_MUTED, fontSize = 12.sp)
-                                Text("Maç", Modifier.width(44.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center); Text("Gol", Modifier.width(40.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center)
-                            }
-                            list.reversed().forEach { c ->
-                                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(c.years, Modifier.width(92.dp), color = S_MUTED, fontSize = 12.sp, maxLines = 1)
-                                    Face(listOf(c.logo), c.club, 24.dp, round = false)
-                                    Text(c.club, Modifier.weight(1f).padding(start = 8.dp), color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(c.apps, Modifier.width(44.dp), color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
-                                    Text(c.goals, Modifier.width(40.dp), color = S_GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            2 -> LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
+                val now = x.seasons.filter { it.season == x.seasons.firstOrNull()?.season }
+                item { Text("Bu sezon · bütün yarışmalar", color = S_GREEN, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp)) }
+                item {
+                    val keys = x.columns
+                    keys.chunked(3).forEach { row ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { k ->
+                                val sum = now.sumOf { it.values[k]?.replace(",", ".")?.toDoubleOrNull() ?: 0.0 }
+                                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(S_CARD).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(if (sum % 1.0 == 0.0) sum.toInt().toString() else "%.1f".format(sum), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                    Text(k, color = S_MUTED, fontSize = 12.sp)
                                 }
                             }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
+                if (x.columns.isEmpty() && x.p.stats.isNotEmpty()) items(x.p.stats) { (k, v) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(k, Modifier.weight(1f), color = S_MUTED); Text(v, color = Color.White, fontWeight = FontWeight.Bold) }
+                }
+                if (x.columns.isEmpty() && x.p.stats.isEmpty()) item { Text("Bu sezon için istatistik yok.", color = S_MUTED) }
             }
-            if (x.seasons.isEmpty() && x.clubs.isEmpty() && x.p.stats.isEmpty()) item { Text("Bu futbolcu için istatistik bulunamadı.", color = S_MUTED, modifier = Modifier.padding(top = 16.dp)) }
-            item { Text("Veri: ESPN · Kariyer ve fotoğraf: Vikipedi", color = S_MUTED, fontSize = 11.sp, modifier = Modifier.padding(top = 16.dp)) }
+            else -> PlayerNews(x.p.name)
+        }
+    }
+}
+
+private fun shortSeason(s: String): String = Regex("""(\d{4})-(\d{2,4})""").find(s)?.let { "${it.groupValues[1].takeLast(2)}/${it.groupValues[2].takeLast(2)}" }
+    ?: Regex("""\d{4}""").find(s)?.value?.let { "${it.takeLast(2)}/${((it.toInt() + 1) % 100).toString().padStart(2, '0')}" } ?: s
+
+@Composable
+private fun ColumnScope.CareerTab(x: PlayerInfo) {
+    var kind by remember { mutableIntStateOf(-1) } // -1 toplam
+    val cols = listOf("Maç" to "👕", "İlk 11" to "⓫", "Gol" to "⚽", "Asist" to "🎯", "Sarı" to "🟨", "Kırmızı" to "🟥")
+    // Seçilen türe göre satırlar; "Toplam"da sezon + takım bazında toplanır (milli takım hariç)
+    val rows = remember(kind, x) {
+        val base = if (kind == -1) x.seasons.filter { it.kind != 3 } else x.seasons.filter { it.kind == kind }
+        base.groupBy { shortSeason(it.season) + "|" + it.team }.map { (k, list) ->
+            val sums = cols.associate { (c, _) -> c to list.sumOf { it.values[c]?.toDoubleOrNull() ?: 0.0 }.toInt().toString() }
+            Triple(k.substringBefore('|'), list.first(), sums)
+        }.sortedByDescending { it.first }
+    }
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 24.dp)) {
+        item {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(-1 to "Toplam", 0 to "Lig", 1 to "Kupa", 2 to "Uluslararası", 3 to "Milli Takım").forEach { (k, t) -> Chip(t, kind == k) { kind = k } }
+            }
+        }
+        item {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(S_CARD)) {
+                Row(Modifier.fillMaxWidth().background(Color(0xFF0B100E)).padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sezon", Modifier.width(48.dp), color = S_MUTED, fontSize = 12.sp); Text("Takım", Modifier.weight(1f), color = S_MUTED, fontSize = 12.sp)
+                    cols.forEach { (_, icon) -> Text(icon, Modifier.width(30.dp), fontSize = 13.sp, textAlign = TextAlign.Center) }
+                }
+                if (rows.isEmpty()) Text("Bu bölüm için veri yok.", Modifier.padding(12.dp), color = S_MUTED, fontSize = 13.sp)
+                rows.forEach { (season, r, sums) ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(season, Modifier.width(48.dp), color = Color.White, fontSize = 12.sp)
+                        Face(listOf(r.teamLogo), r.team, 24.dp, round = false)
+                        Text(r.team, Modifier.weight(1f).padding(start = 8.dp), color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        cols.forEach { (c, _) -> Text(sums[c] ?: "-", Modifier.width(30.dp), color = if (c == "Gol") S_GREEN else Color.White, fontSize = 13.sp,
+                            fontWeight = if (c == "Gol") FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.Center) }
+                    }
+                    HorizontalDivider(color = S_LINE)
+                }
+            }
+        }
+        // Bütün kulüpler (Vikipedi): yıllar, maç, gol
+        val clubs = x.clubs.filter { if (kind == 3) it.kind == 2 else it.kind != 2 }
+        if (clubs.isNotEmpty()) item {
+            Column(Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(14.dp)).background(S_CARD)) {
+                Row(Modifier.fillMaxWidth().background(Color(0xFF0B100E)).padding(horizontal = 10.dp, vertical = 10.dp)) {
+                    Text("Yıllar", Modifier.width(86.dp), color = S_MUTED, fontSize = 12.sp); Text("Takım", Modifier.weight(1f), color = S_MUTED, fontSize = 12.sp)
+                    Text("👕", Modifier.width(40.dp), textAlign = TextAlign.Center); Text("⚽", Modifier.width(40.dp), textAlign = TextAlign.Center)
+                }
+                clubs.reversed().forEach { c ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(c.years.ifBlank { "-" }.replace(Regex("""\b\d{2}(\d{2})\b"""), "$1").let { if (it.endsWith("–")) it + "Bugün" else it }, Modifier.width(86.dp), color = S_MUTED, fontSize = 12.sp, maxLines = 1)
+                        Face(listOf(c.logo), c.club, 24.dp, round = false)
+                        Text(c.club + if (c.kind == 0) " (altyapı)" else "", Modifier.weight(1f).padding(start = 8.dp), color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.apps.ifBlank { "-" }, Modifier.width(40.dp), color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
+                        Text(c.goals.ifBlank { "-" }, Modifier.width(40.dp), color = S_GREEN, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    }
+                    HorizontalDivider(color = S_LINE)
+                }
+            }
+        }
+        item { Text("👕 maç · ⓫ ilk 11 · ⚽ gol · 🎯 asist · 🟨 sarı · 🟥 kırmızı · Veri: ESPN, kulüp geçmişi Vikipedi", color = S_MUTED, fontSize = 11.sp, modifier = Modifier.padding(top = 10.dp)) }
+    }
+}
+
+@Composable
+private fun ColumnScope.PlayerNews(name: String) {
+    val context = LocalContext.current
+    var list by remember { mutableStateOf<List<Article>?>(null) }
+    LaunchedEffect(name) {
+        val last = name.substringAfterLast(' ')
+        list = runCatching { (news(false) + news(true)).filter { it.title.contains(last, true) || it.summary.contains(last, true) }.distinctBy { it.title }.sortedByDescending { it.time } }.getOrDefault(emptyList())
+    }
+    LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val l = list
+        if (l == null) item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = S_GREEN) } }
+        else if (l.isEmpty()) item { Text("Bu futbolcuyla ilgili güncel haber yok.", color = S_MUTED, modifier = Modifier.padding(8.dp)) }
+        items(l.orEmpty()) { a ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(S_CARD).clickable { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(a.link))) } }.padding(10.dp)) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(a.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text("${a.source} · ${ago(a.time)}", color = S_MUTED, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                }
+                if (a.image.isNotBlank()) Box(Modifier.size(width = 96.dp, height = 66.dp).clip(RoundedCornerShape(8.dp))) { WideImage(a.image) }
+            }
         }
     }
 }
@@ -859,7 +1040,7 @@ private fun LeadersView(slug: String, season: Int?) {
                     .clickable { if (l.id.isNotBlank()) Nav.player = if (slug.startsWith("bb:")) "$slug:${l.id}" else l.id }.padding(horizontal = 8.dp, vertical = 8.dp).padding(bottom = 2.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", Modifier.width(26.dp), color = if (i < 3) S_GREEN else S_MUTED, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                    Face(listOf(l.photo), l.name, 42.dp)
+                    Face(listOf(l.photo), l.name, 42.dp, wiki = true)
                     Column(Modifier.weight(1f).padding(start = 10.dp)) {
                         Text(l.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -874,20 +1055,22 @@ private fun LeadersView(slug: String, season: Int?) {
     }
 }
 
-/** Fotoğraf sırayla denenir; hiçbiri yoksa baş harflerle renkli bir mini yüz çizilir. */
+/** Fotoğraf sırayla denenir; yoksa Vikipedi'deki fotoğrafı aranır; o da yoksa baş harflerle renkli bir mini yüz çizilir. */
 @Composable
-fun Face(urls: List<String>, name: String, size: Dp, round: Boolean = true, px: Int = 200) {
+fun Face(urls: List<String>, name: String, size: Dp, round: Boolean = true, px: Int = 200, wiki: Boolean = false) {
     val context = LocalContext.current
-    val bmp by produceState<Bitmap?>(null, urls) {
+    val bmp by produceState<Bitmap?>(null, urls, name) {
         value = null
-        for (u in urls.filter { it.isNotBlank() }) { val b = logo(context, u, px); if (b != null && b.width > 2) { value = b; break } }
+        for (u in urls.filter { it.isNotBlank() }) { val b = logo(context, u, px); if (b != null && b.width > 2) { value = b; return@produceState } }
+        if (wiki) wikiFace(name).takeIf { it.isNotBlank() }?.let { u -> logo(context, u, px)?.let { value = it } }
     }
     val shape = if (round) CircleShape else RoundedCornerShape(6.dp)
     val hue = (name.hashCode() and 0xFFFFFF)
     Box(Modifier.size(size).clip(shape).background(if (bmp == null) Brush.linearGradient(listOf(Color(0xFF000000 or (hue.toLong() and 0x7F7F7F) + 0x303030), Color(0xFF1E3A2B)))
-        else Brush.linearGradient(listOf(if (round) S_LINE else Color.Transparent, if (round) S_LINE else Color.Transparent))), contentAlignment = Alignment.Center) {
+        else Brush.linearGradient(listOf(if (round) Color.White else Color.Transparent, if (round) Color(0xFFE8ECEA) else Color.Transparent))), contentAlignment = Alignment.Center) {
         val b = bmp
-        if (b != null) Image(b.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = if (round) ContentScale.Crop else ContentScale.Fit)
+        if (b != null) Image(b.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = if (round) ContentScale.Crop else ContentScale.Fit,
+            alignment = if (round) Alignment.TopCenter else Alignment.Center)
         else Text(name.split(' ', '-').filter { it.isNotBlank() && it.first().isLetter() }.let { w -> (w.firstOrNull()?.take(1).orEmpty() + if (w.size > 1) w.last().take(1) else "") }.uppercase(),
             color = Color.White, fontSize = (size.value * 0.38f).sp, fontWeight = FontWeight.Bold)
     }

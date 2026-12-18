@@ -12,6 +12,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.withPermit
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -216,8 +217,11 @@ data class Lineup(val teamId: String, val formation: String, val players: List<L
 data class Moment(val minute: String, val kind: String, val text: String, val home: Boolean)
 data class GameCenter(
     val game: Game?, val moments: List<Moment>, val stats: List<Stat>, val home: Lineup?, val away: Lineup?,
-    val venue: String, val referee: String, val attendance: String, val tvAll: String, val h2h: List<String>
+    val venue: String, val referee: String, val attendance: String, val tvAll: String, val h2h: List<String>,
+    val officials: List<Pair<String, String>> = emptyList(), val homeForm: List<String> = emptyList(), val awayForm: List<String> = emptyList(),
+    val round: String = "", val homeOut: List<Injury> = emptyList(), val awayOut: List<Injury> = emptyList()
 )
+data class Injury(val id: String, val name: String, val pos: String, val status: String)
 
 private val STAT_TR = linkedMapOf(
     "possessionPct" to "Topla oynama %", "totalShots" to "Toplam şut", "shotsOnTarget" to "İsabetli şut", "wonCorners" to "Korner",
@@ -308,7 +312,34 @@ suspend fun gameCenter(slug: String, id: String): GameCenter {
             h2h.add(listOf(d, (if (e.optString("atVs") == "@") "Deplasman: " else "Ev: ") + opp, e.optString("score"), e.optString("gameResult")).filter { it.isNotBlank() }.joinToString("  ·  "))
         }
     }
-    return GameCenter(game, moments, stats, home, away, venue, referee, att, tvAll, h2h)
+    // Hakem ve yardımcıları
+    val officials = info?.optJSONArray("officials")?.let { o -> (0 until o.length()).mapNotNull { o.optJSONObject(it) }.map { x ->
+        val role = x.optJSONObject("position")?.optString("displayName").orEmpty().let { r -> when {
+            r.contains("assistant", true) -> "Yardımcı hakem"; r.contains("fourth", true) -> "Dördüncü hakem"; r.contains("var", true) -> "VAR"
+            else -> "Hakem" } }
+        role to x.optString("displayName").ifBlank { x.optString("fullName") }
+    } }.orEmpty().filter { it.second.isNotBlank() }
+    // Son 5 maç formu (G/B/M)
+    fun form(teamId: String) = j.optJSONObject("boxscore")?.optJSONArray("form")?.let { f ->
+        (0 until f.length()).mapNotNull { f.optJSONObject(it) }.firstOrNull { it.optJSONObject("team")?.optString("id") == teamId }
+            ?.optJSONArray("events")?.let { e -> (0 until e.length()).mapNotNull { e.optJSONObject(it)?.optString("gameResult") }
+                .map { r -> when (r.uppercase()) { "W" -> "G"; "L" -> "M"; "D", "T" -> "B"; else -> r } } }
+    }.orEmpty().take(5).reversed()
+    val round = j.optJSONObject("header")?.let { h -> h.optJSONObject("season")?.optString("name").orEmpty() + (h.optInt("week", 0).takeIf { it > 0 }?.let { " · Hafta $it" } ?: "") }.orEmpty()
+    // Sakat / cezalı oyuncular
+    fun out(teamId: String) = j.optJSONArray("injuries")?.let { arr ->
+        (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.firstOrNull { it.optJSONObject("team")?.optString("id") == teamId }?.optJSONArray("injuries")?.let { l ->
+            (0 until l.length()).mapNotNull { l.optJSONObject(it) }.map { x ->
+                val a = x.optJSONObject("athlete")
+                val st = (x.optJSONObject("details")?.optString("type") ?: "").ifBlank { x.optString("status") }
+                Injury(a?.optString("id").orEmpty(), a?.optString("displayName").orEmpty(), posTr(a?.optJSONObject("position")?.optString("displayName").orEmpty()),
+                    when { st.contains("suspen", true) -> "Cezalı"; st.contains("question", true) || st.contains("doubt", true) -> "Şüpheli"; st.isBlank() -> "Sakat"
+                        st.contains("out", true) || st.contains("injur", true) -> "Sakat"; else -> st })
+            }
+        }
+    }.orEmpty().filter { it.name.isNotBlank() }
+    return GameCenter(game, moments, stats, home, away, venue, referee, att, tvAll, h2h, officials, form(homeId), form(game?.away?.id.orEmpty()), round.trim().trim('·').trim(),
+        out(homeId), out(game?.away?.id.orEmpty()))
 }
 
 // =====================================================================
@@ -402,7 +433,18 @@ suspend fun squad(slug: String, teamId: String, season: Int?): List<Player> {
     return out.sortedWith(compareBy({ order.indexOf(it.pos).let { i -> if (i < 0) 9 else i } }, { it.jersey.toIntOrNull() ?: 99 }))
 }
 
-data class SeasonRow(val season: String, val league: String, val team: String, val teamLogo: String, val values: Map<String, String>)
+data class SeasonRow(val season: String, val league: String, val team: String, val teamLogo: String, val values: Map<String, String>, val kind: Int = 0)
+// kind: 0 lig, 1 kupa, 2 uluslararası (kulüp), 3 milli takım
+
+fun competitionKind(name: String): Int {
+    val n = name.lowercase()
+    return when {
+        listOf("world cup", "nations", "euro", "friendly", "copa am", "africa cup", "asian cup", "gold cup", "qualif").any { n.contains(it) } && !n.contains("club") -> 3
+        listOf("champions", "europa", "conference", "libertadores", "sudamericana", "club world", "super cup").any { n.contains(it) } -> 2
+        listOf("cup", "copa", "coppa", "pokal", "coupe", "taça", "taca", "trophy", "shield", "beker", "kupa").any { n.contains(it) } -> 1
+        else -> 0
+    }
+}
 data class ClubSpell(val years: String, val club: String, val logo: String, val apps: String, val goals: String, val kind: Int) // 0 altyapı, 1 kulüp, 2 milli
 data class PlayerInfo(val p: Player, val full: String, val born: String, val team: String, val teamLogo: String,
                       val columns: List<String>, val seasons: List<SeasonRow>, val totals: Map<String, String>,
@@ -500,7 +542,10 @@ suspend fun playerInfo(ref: String): PlayerInfo = coroutineScope {
     val basket = parts.size == 3
     val web = if (basket) "https://site.web.api.espn.com/apis/common/v3/sports/basketball/${parts[1]}" else WEB
     val main = async { runCatching { get("$web/athletes/$id") }.getOrNull() }
-    val stats = async { runCatching { get("$web/athletes/$id/stats") }.getOrNull() }
+    // Geçmiş sezonlar da ayrı ayrı istenir (ESPN varsayılan olarak yalnızca son sezonu verir)
+    val statsList = (listOf<Int?>(null) + (currentSeason() - 1 downTo currentSeason() - 12)).map { y ->
+        async { runCatching { get("$web/athletes/$id/stats" + (y?.let { "?season=$it" } ?: "")) }.getOrNull() }
+    }
     val a = main.await()?.optJSONObject("athlete") ?: JSONObject().put("id", id)
     val p0 = parsePlayer(a)
     val wiki = async { runCatching { wikiCareer(a.optString("fullName").ifBlank { p0.name }, basket) }.getOrDefault(null to emptyList()) }
@@ -514,9 +559,9 @@ suspend fun playerInfo(ref: String): PlayerInfo = coroutineScope {
     val merged = LinkedHashMap<String, Triple<String, String, MutableMap<String, String>>>()
     val teamInfo = HashMap<String, Pair<String, String>>()
     val totals = LinkedHashMap<String, String>()
-    val cats = stats.await()?.optJSONArray("categories") ?: JSONArray()
-    for (c in 0 until cats.length()) {
-        val cat = cats.optJSONObject(c) ?: continue
+    val allCats = statsList.awaitAll().filterNotNull().flatMap { s -> s.optJSONArray("categories")?.let { c -> (0 until c.length()).mapNotNull { c.optJSONObject(it) } }.orEmpty() }
+    var first = true
+    for (cat in allCats) {
         val names = cat.optJSONArray("names")?.let { l -> (0 until l.length()).map { l.optString(it) } }.orEmpty()
         val labels = cat.optJSONArray("labels")?.let { l -> (0 until l.length()).map { l.optString(it) } }.orEmpty()
         fun label(k: Int) = CAT_LABEL[names.getOrNull(k)] ?: LABEL_TR[labels.getOrNull(k)] ?: labels.getOrNull(k) ?: names.getOrNull(k).orEmpty()
@@ -527,19 +572,20 @@ suspend fun playerInfo(ref: String): PlayerInfo = coroutineScope {
                 val slug = r.optString("teamSlug")
                 val key = seasonName + "|" + slug
                 val tid = r.optString("teamId")
-                teamInfo[key] = (slug.substringAfter('.').split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }) to
+                teamInfo[key] = (TR_CLUBS[slug.substringAfter('.')] ?: slug.substringAfter('.').split('-').joinToString(" ") { it.replaceFirstChar(Char::uppercase) }) to
                     (if (tid.isNotBlank()) "https://a.espncdn.com/i/teamlogos/soccer/500/$tid.png" else "")
                 val row = merged.getOrPut(key) { Triple(Regex("""\d{4}(-\d{2,4})?""").find(seasonName)?.value ?: seasonName,
                     seasonName.replace(Regex("""\d{4}(-\d{2,4})?"""), "").trim().let { lg -> NAMES_BY_EN[lg] ?: lg }, mutableMapOf()) }
                 r.optJSONArray("stats")?.let { v -> for (k in 0 until v.length()) { val l = label(k); if (l.isNotBlank()) row.third.putIfAbsent(l, v.optString(k)) } }
             }
         }
-        cat.optJSONArray("totals")?.let { t -> for (k in 0 until t.length()) { val l = label(k); if (l.isNotBlank()) totals.putIfAbsent(l, t.optString(k)) } }
+        if (first) cat.optJSONArray("totals")?.let { t -> for (k in 0 until t.length()) { val l = label(k); if (l.isNotBlank()) totals.putIfAbsent(l, t.optString(k)) } }
     }
+    first = false
     val allCols = merged.values.flatMap { it.third.keys }.distinct()
     val columns = COL_ORDER.filter { it in allCols } + allCols.filter { it !in COL_ORDER }
-    val seasons = merged.map { (k, v) -> SeasonRow(v.first, v.second, teamInfo[k]?.first.orEmpty(), teamInfo[k]?.second.orEmpty(), v.third) }
-        .sortedByDescending { it.season }
+    val seasons = merged.map { (k, v) -> SeasonRow(v.first, v.second, teamInfo[k]?.first.orEmpty(), teamInfo[k]?.second.orEmpty(), v.third,
+        competitionKind(k.substringBefore('|'))) }.sortedByDescending { it.season }
     val (wPhoto, clubs) = wiki.await()
     PlayerInfo(p, a.optString("fullName").ifBlank { p.name }, listOf(born, birthPlace).filter { it.isNotBlank() }.joinToString(" · "),
         team?.optString("displayName").orEmpty(), teamLogo(team), columns, seasons, totals, clubs,
@@ -615,4 +661,33 @@ suspend fun leaders(slug: String, season: Int?): Map<String, List<Leader>> = cor
     }
     linkedMapOf("Gol" to top("Gol"), "Asist" to top("Asist"), "Sarı kart" to top("Sarı kart"), "Kırmızı kart" to top("Kırmızı kart"),
         "Maç" to top("Maç")).filterValues { it.isNotEmpty() }
+}
+
+private val TR_CLUBS = mapOf("besiktas" to "Beşiktaş", "fenerbahce" to "Fenerbahçe", "galatasaray" to "Galatasaray", "trabzonspor" to "Trabzonspor",
+    "istanbul-basaksehir" to "Başakşehir", "basaksehir" to "Başakşehir", "goztepe" to "Göztepe", "kasimpasa" to "Kasımpaşa", "genclerbirligi" to "Gençlerbirliği",
+    "eyupspor" to "Eyüpspor", "fatih-karagumruk" to "Karagümrük", "karagumruk" to "Karagümrük", "samsunspor" to "Samsunspor", "rizespor" to "Ç. Rizespor",
+    "caykur-rizespor" to "Ç. Rizespor", "antalyaspor" to "Antalyaspor", "alanyaspor" to "Alanyaspor", "konyaspor" to "Konyaspor", "kayserispor" to "Kayserispor",
+    "gaziantep-fk" to "Gaziantep FK", "kocaelispor" to "Kocaelispor", "sivasspor" to "Sivasspor", "bodrum-fk" to "Bodrum FK", "hatayspor" to "Hatayspor",
+    "adana-demirspor" to "Adana Demirspor", "ankaragucu" to "Ankaragücü", "bursaspor" to "Bursaspor", "erzurumspor" to "Erzurumspor FK", "amedspor" to "Amed SK",
+    "corum-fk" to "Çorum FK", "umraniyespor" to "Ümraniyespor", "pendikspor" to "Pendikspor", "sakaryaspor" to "Sakaryaspor", "manisa-fk" to "Manisa FK")
+
+private val faceCache = HashMap<String, String>()
+private val faceGate = kotlinx.coroutines.sync.Semaphore(4)
+
+/** Fotoğrafı olmayan oyuncu için Vikipedi'deki güncel fotoğrafın adresi (önbellekli). */
+suspend fun wikiFace(name: String, basket: Boolean = false): String {
+    if (name.isBlank()) return ""
+    faceCache[name]?.let { return it }
+    val url = faceGate.withPermit {
+        runCatching {
+            val q = java.net.URLEncoder.encode("$name " + if (basket) "basketball" else "footballer", "UTF-8")
+            val p = JSONObject(getText("https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrsearch=$q&gsrlimit=1&prop=pageimages&pithumbsize=300"))
+                .optJSONObject("query")?.optJSONArray("pages")?.optJSONObject(0)
+            val last = java.text.Normalizer.normalize(name.substringAfterLast(' '), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
+            val title = java.text.Normalizer.normalize(p?.optString("title").orEmpty(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
+            if (last.length > 2 && title.contains(last)) p?.optJSONObject("thumbnail")?.optString("source").orEmpty() else ""
+        }.getOrDefault("")
+    }
+    faceCache[name] = url
+    return url
 }
