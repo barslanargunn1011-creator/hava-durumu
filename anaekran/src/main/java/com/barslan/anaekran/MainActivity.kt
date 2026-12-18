@@ -115,9 +115,9 @@ object Recents {
 
 // ---------- Hava durumu verisi ----------
 
-data class Place(val name: String, val lat: Double, val lon: Double)
+data class Place(val name: String, val region: String, val lat: Double, val lon: Double)
 
-private val DEFAULT_PLACE = Place("İstanbul", 41.0082, 28.9784)
+private val DEFAULT_PLACE = Place("İstanbul", "Türkiye", 41.0082, 28.9784)
 
 object Weather {
     data class Now(val temp: Int, val code: Int, val isDay: Boolean)
@@ -126,6 +126,7 @@ object Weather {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         return Place(
             name = prefs.getString("name", DEFAULT_PLACE.name) ?: DEFAULT_PLACE.name,
+            region = prefs.getString("region", DEFAULT_PLACE.region) ?: DEFAULT_PLACE.region,
             lat = prefs.getFloat("lat", DEFAULT_PLACE.lat.toFloat()).toDouble(),
             lon = prefs.getFloat("lon", DEFAULT_PLACE.lon.toFloat()).toDouble(),
         )
@@ -134,6 +135,7 @@ object Weather {
     fun save(context: Context, place: Place) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("name", place.name)
+            .putString("region", place.region)
             .putFloat("lat", place.lat.toFloat())
             .putFloat("lon", place.lon.toFloat())
             .apply()
@@ -173,7 +175,7 @@ object Weather {
             if (item.optString("country_code") != "TR") {
                 item.optString("country").takeIf { it.isNotBlank() }?.let { parts.add(it) }
             }
-            Place((listOf(name) + parts).joinToString(", "), lat, lon)
+            Place(name, parts.joinToString(", "), lat, lon)
         }
     }
 
@@ -731,19 +733,33 @@ private fun CityPicker(onPick: (Place) -> Unit, onClose: () -> Unit) {
             LazyColumn(Modifier.fillMaxWidth().height(380.dp)) {
                 items(results) { place ->
                     val shape = RoundedCornerShape(16.dp)
-                    Text(
-                        place.name,
-                        color = Color.White,
-                        fontSize = 20.sp,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
+                    Column(
+                        Modifier
                             .fillMaxWidth()
                             .padding(bottom = 10.dp)
                             .tvFocusable(shape) { onPick(place) }
                             .glass(shape, alpha = 0.07f)
                             .padding(18.dp),
-                    )
+                    ) {
+                        Text(
+                            place.name,
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (place.region.isNotBlank()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                place.region,
+                                color = Color.White.copy(alpha = 0.6f),
+                                fontSize = 15.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
                 }
             }
         }
