@@ -131,6 +131,6 @@ private class Session(val c: Context, val wm: WindowManager, val v: PodsView, va
     }
 
     fun huawei(d: BluetoothDevice) {
-        hw = HuaweiBuds(d) { p -> main.post { if (!closed) v.setPods(p) } }.also { it.start() }
+        hw = HuaweiBuds(d, onPods = { p -> main.post { if (!closed) v.setPods(p) } }).also { it.start() }
     }
 }
