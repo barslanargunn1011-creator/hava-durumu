@@ -17,7 +17,9 @@ data class CallEntry(val id: Long, val number: String, val name: String, val typ
 
 fun has(context: Context, p: String) = context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
-fun loadContacts(context: Context): List<Contact> {
+fun loadContacts(context: Context): List<Contact> = runCatching { loadContactsUnsafe(context) }.getOrDefault(emptyList())
+
+private fun loadContactsUnsafe(context: Context): List<Contact> {
     if (!has(context, Manifest.permission.READ_CONTACTS)) return emptyList()
     val list = mutableListOf<Contact>()
     context.contentResolver.query(
@@ -34,17 +36,20 @@ fun loadContacts(context: Context): List<Contact> {
 
 fun loadCalls(context: Context): List<CallEntry> {
     if (!has(context, Manifest.permission.READ_CALL_LOG)) return emptyList()
-    val list = mutableListOf<CallEntry>()
-    context.contentResolver.query(
-        CallLog.Calls.CONTENT_URI,
-        arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION,
-            CallLog.Calls.CALL_SCREENING_APP_NAME, CallLog.Calls.CALL_SCREENING_COMPONENT_NAME),
-        null, null, CallLog.Calls.DATE + " DESC LIMIT 300"
-    )?.use { c ->
-        while (c.moveToNext()) list.add(CallEntry(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3), c.getLong(4), c.getLong(5),
-            c.getString(6).orEmpty(), c.getString(7).orEmpty()))
+    // Not: yeni Android sürümleri sıralamada "LIMIT" kabul etmiyor, bu yüzden sınır sonradan uygulanıyor
+    val base = arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION)
+    val extra = arrayOf(CallLog.Calls.CALL_SCREENING_APP_NAME, CallLog.Calls.CALL_SCREENING_COMPONENT_NAME)
+    fun read(projection: Array<String>): List<CallEntry> {
+        val list = mutableListOf<CallEntry>()
+        context.contentResolver.query(CallLog.Calls.CONTENT_URI, projection, null, null, CallLog.Calls.DATE + " DESC")?.use { c ->
+            while (c.moveToNext() && list.size < 300) list.add(CallEntry(
+                c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3), c.getLong(4), c.getLong(5),
+                if (projection.size > 6) c.getString(6).orEmpty() else "", if (projection.size > 7) c.getString(7).orEmpty() else ""
+            ))
+        }
+        return list
     }
-    return list
+    return runCatching { read(base + extra) }.recoverCatching { read(base) }.getOrDefault(emptyList())
 }
 
 fun nameFor(context: Context, number: String): String? {

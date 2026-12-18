@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
 
 /** Kişiler ve Mesajlar uygulamalarından gelen "engelle / engeli kaldır" isteği. */
 class BlockActivity : ComponentActivity() {
@@ -16,7 +17,7 @@ class BlockActivity : ComponentActivity() {
         val name = nameFor(this, number) ?: number
         val blocked = isBlocked(this, number)
         setContent {
-            MaterialTheme {
+            Themed(Color(0xFF2FBF71)) {
                 AlertDialog(
                     onDismissRequest = { finish() },
                     title = { Text(if (blocked) "$name engeli kaldırılsın mı?" else "$name engellensin mi?") },

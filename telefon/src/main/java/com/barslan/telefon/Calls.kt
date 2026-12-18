@@ -109,6 +109,7 @@ class CallService : InCallService() {
 class InCallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(applicationContext)
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
@@ -247,7 +248,7 @@ fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = 
             Row(horizontalArrangement = Arrangement.spacedBy(if (small) 22.dp else 26.dp)) {
                 row.forEach { (d, letters) ->
                     Column(
-                        Modifier.size(size).clip(CircleShape).background(if (dark) Color(0x33FFFFFF) else Color(0xFFE9EAEE))
+                        Modifier.size(size).clip(CircleShape).background(if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA))
                             .then(
                                 if (d == "0" && onLong0 != null)
                                     Modifier.combinedClickableCompat(onClick = { onKey(d) }, onLong = onLong0)
@@ -255,7 +256,7 @@ fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = 
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                     ) {
-                        Text(d, fontSize = if (small) 28.sp else 34.sp, color = if (dark) Color.White else Color(0xFF15171C))
+                        Text(d, fontSize = if (small) 28.sp else 34.sp, color = if (dark) Color.White else Color.Black)
                         if (letters.isNotEmpty()) Text(letters, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCCD2DA) else Color(0xFF55595F))
                     }
                 }

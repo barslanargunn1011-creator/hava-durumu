@@ -42,12 +42,13 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val BG = Color(0xFFF7F7F9)
-private val INK = Color(0xFF15171C)
-private val MUTED = Color(0xFF8A8F98)
+private val BG get() = Look.bg
+private val INK get() = Look.ink
+private val MUTED get() = Look.muted
+private val CARD get() = Look.card
 private val GREEN = Color(0xFF2FBF71)
 private val RED = Color(0xFFE5484D)
-private val LINE = Color(0xFFE6E7EB)
+private val LINE get() = Look.line
 private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
@@ -55,11 +56,24 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(applicationContext)
+        val crash = CrashLog.take(this)
         enableEdgeToEdge()
         dialNumber = intent?.data?.schemeSpecificPart
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = GREEN, background = BG)) {
-                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { Phone(dialNumber) }
+            Themed(GREEN) {
+                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) {
+                    Phone(dialNumber)
+                    var shown by remember { mutableStateOf(crash) }
+                    shown?.let { text ->
+                        AlertDialog(
+                            onDismissRequest = { shown = null },
+                            title = { Text("Uygulama son açılışta kapandı") },
+                            text = { Text("Bu ekranın görüntüsünü gönderirsen düzeltebilirim:\n\n" + text.take(900), fontSize = 11.sp) },
+                            confirmButton = { TextButton(onClick = { shown = null }) { Text("Tamam") } }
+                        )
+                    }
+                }
             }
         }
     }
@@ -98,7 +112,7 @@ private fun Phone(dialNumber: String?) {
     Column(Modifier.fillMaxSize()) {
         if (!isDefault) {
             Row(
-                Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFE8F7EF))
+                Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(16.dp)).background(GREEN.copy(alpha = 0.14f))
                     .clickable { role.launch(roles.createRequestRoleIntent(RoleManager.ROLE_DIALER)) }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -115,7 +129,7 @@ private fun Phone(dialNumber: String?) {
             }
         }
         HorizontalDivider(color = LINE)
-        Row(Modifier.fillMaxWidth().background(Color.White).padding(vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().background(CARD).padding(vertical = 8.dp)) {
             listOf("★" to "Favoriler", "🕘" to "Son aramalar", "👤" to "Kişiler", "⌗" to "Tuş takımı").forEachIndexed { i, (icon, title) ->
                 Column(Modifier.weight(1f).clickable { tab = i }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(icon, fontSize = 22.sp, color = if (tab == i) GREEN else MUTED)
@@ -195,17 +209,19 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp, start = 12.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Engellenenler", color = GREEN, fontSize = 14.sp, modifier = Modifier.clickable { showBlocked = true }.padding(6.dp))
             Spacer(Modifier.weight(1f))
-            Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFE9EAEE)).padding(2.dp)) {
+            Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
                 listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
                     Text(
-                        t, Modifier.clip(RoundedCornerShape(8.dp)).background(if (filter == i) Color.White else Color.Transparent)
+                        t, Modifier.clip(RoundedCornerShape(8.dp)).background(if (filter == i) CARD else Color.Transparent)
                             .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 6.dp),
                         color = if (i == 2 && filter == i) RED else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                     )
                 }
             }
             Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(90.dp))
+            var look by remember { mutableStateOf(false) }
+            Text("◐ Görünüm", color = GREEN, fontSize = 14.sp, modifier = Modifier.clickable { look = true }.padding(6.dp))
+            if (look) LookDialog { look = false }
         }
         Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
         if (filter == 2) Text(
@@ -310,7 +326,7 @@ private fun ContactsTab(list: List<Contact>) {
         Title("Kişiler")
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(GREEN),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE9EAEE)).padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
             decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
         )
         LazyColumn(Modifier.padding(top = 8.dp)) {
@@ -348,7 +364,7 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                         .putExtra(ContactsContract.Intents.Insert.PHONE, number))
                 }
             })
-        Keys(dark = false, onLong0 = { onChange(number + "+") }) { onChange(number + it) }
+        Keys(dark = Look.dark, onLong0 = { onChange(number + "+") }) { onChange(number + it) }
         Spacer(Modifier.height(20.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.width(80.dp))

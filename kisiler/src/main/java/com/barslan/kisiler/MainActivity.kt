@@ -55,12 +55,13 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val BG = Color(0xFFF7F7F9)
-private val CARD = Color.White
-private val INK = Color(0xFF15171C)
-private val MUTED = Color(0xFF8A8F98)
+private val BG get() = Look.bg
+private val CARD get() = Look.card
+private val INK get() = Look.ink
+private val MUTED get() = Look.muted
+private val FIELD get() = Look.field
 private val ACCENT = Color(0xFF3D7BFF)
-private val LINE = Color(0xFFE6E7EB)
+private val LINE get() = Look.line
 private val RED = Color(0xFFE5484D)
 
 data class Person(val id: Long, val name: String, val starred: Boolean)
@@ -180,7 +181,7 @@ class MainActivity : ComponentActivity() {
         val insertPhone = if (intent?.action == Intent.ACTION_INSERT || intent?.action == Intent.ACTION_INSERT_OR_EDIT)
             intent.getStringExtra(ContactsContract.Intents.Insert.PHONE).orEmpty().ifEmpty { " " } else null
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = ACCENT, background = BG)) {
+            Themed(ACCENT) {
                 Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { App(insertPhone) { finish() } }
             }
         }
@@ -222,7 +223,9 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
         }
         return
     }
-    PeopleList(people, onOpen = { open = it }, onAdd = { creating = true })
+    var quick by remember { mutableStateOf<Person?>(null) }
+    PeopleList(people, onOpen = { quick = it }, onAdd = { creating = true })
+    quick?.let { q -> QuickSheet(q, onDismiss = { quick = null }, onOpenCard = { open = q }) }
 }
 
 @Composable
@@ -232,11 +235,18 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
     Column {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Kişiler", Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
-            Text("+", fontSize = 34.sp, color = ACCENT, modifier = Modifier.clickable(onClick = onAdd).padding(8.dp))
+            var look by remember { mutableStateOf(false) }
+            Box(Modifier.padding(end = 10.dp).size(40.dp).clip(CircleShape).background(ACCENT.copy(alpha = 0.12f)).clickable { look = true }, contentAlignment = Alignment.Center) {
+                Text("◐", fontSize = 20.sp, color = ACCENT)
+            }
+            if (look) LookDialog { look = false }
+            Box(Modifier.size(40.dp).clip(CircleShape).background(ACCENT.copy(alpha = 0.12f)).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
+                Text("+", fontSize = 26.sp, color = ACCENT, fontWeight = FontWeight.Medium)
+            }
         }
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE9EAEE)).padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(FIELD).padding(12.dp),
             decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
         )
         Text("${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
@@ -261,9 +271,14 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
 
 @Composable
 private fun PersonRow(p: Person, onOpen: (Person) -> Unit) {
+    val context = LocalContext.current
+    val photo by produceState<Bitmap?>(null, p.id) { value = withContext(Dispatchers.IO) { loadPhoto(context, p.id) } }
     Column(Modifier.fillMaxWidth().background(CARD).clickable { onOpen(p) }) {
-        Text(p.name, Modifier.padding(horizontal = 20.dp, vertical = 13.dp), fontSize = 17.sp, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(p.name, photo, 38)
+            Text(p.name, Modifier.padding(start = 12.dp), fontSize = 17.sp, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        HorizontalDivider(Modifier.padding(start = 66.dp), color = LINE)
     }
 }
 
@@ -313,18 +328,12 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
-                Triple("💬", "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
-                Triple("✆", "ara", first?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
-                Triple("✉", "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
-                Triple(if (star) "★" else "☆", "favori", { star = !star; setStar(context, p.id, star); onChanged() })
-            ).forEach { (icon, label, action) ->
-                Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(CARD).clickable(enabled = action != null) { action?.invoke() }.padding(vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(icon, fontSize = 22.sp, color = if (action != null) ACCENT else MUTED)
-                    Text(label, fontSize = 12.sp, color = if (action != null) ACCENT else MUTED)
-                }
+                Triple(Glyph.CHAT, "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
+                Triple(Glyph.PHONE, "ara", first?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
+                Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
+                Triple(if (star) Glyph.STAR_ON else Glyph.STAR, "favori", { star = !star; setStar(context, p.id, star); onChanged() })
+            ).forEach { (glyph, label, action) ->
+                ActionTile(glyph, label, Modifier.weight(1f), action)
             }
         }
         d?.phones?.forEach { (num, type) ->
@@ -340,7 +349,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
                 Text(e, fontSize = 17.sp, color = ACCENT)
             }
         }
-        if (first != null) Text("Bu arayanı engelle / engeli kaldır",
+        if (first != null) Text("Bu arayanı engelle ya da engeli kaldır",
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable {
                 // Engelleme işini varsayılan arama uygulaması olan Telefon yapar
                 val ok = runCatching {
@@ -430,4 +439,46 @@ private fun Field(hint: String, value: String, type: KeyboardType = KeyboardType
         modifier = Modifier.fillMaxWidth().padding(14.dp),
         decorationBox = { inner -> if (value.isEmpty()) Text(hint, color = MUTED, fontSize = 17.sp); inner() }
     )
+}
+
+/** Kart ve açılır pencerede kullanılan aynı ölçüdeki işlem düğmesi. */
+@Composable
+fun ActionTile(glyph: Glyph, label: String, modifier: Modifier, action: (() -> Unit)?) {
+    val color = if (action != null) ACCENT else MUTED
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).background(CARD).clickable(enabled = action != null) { action?.invoke() }
+            .padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(glyph, color, 24.dp)
+        Text(label, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = color, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** Listede kişiye dokununca alttan açılan hızlı işlem penceresi. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuickSheet(p: Person, onDismiss: () -> Unit, onOpenCard: () -> Unit) {
+    val context = LocalContext.current
+    var details by remember(p) { mutableStateOf<Details?>(null) }
+    var photo by remember(p) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(p) {
+        details = withContext(Dispatchers.IO) { loadDetails(context, p) }
+        photo = withContext(Dispatchers.IO) { loadPhoto(context, p.id) }
+    }
+    val number = details?.phones?.firstOrNull()?.first
+    fun go(i: Intent) { runCatching { context.startActivity(i) }; onDismiss() }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = BG) {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Avatar(p.name, photo, 72)
+            Text(p.name, Modifier.padding(top = 10.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK, textAlign = TextAlign.Center)
+            Text(number ?: " ", color = MUTED, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ActionTile(Glyph.PHONE, "ara", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } })
+                ActionTile(Glyph.CHAT, "mesaj", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } })
+                ActionTile(Glyph.MAIL, "e-posta", Modifier.weight(1f), details?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } })
+                ActionTile(Glyph.CARD, "kart", Modifier.weight(1f)) { onDismiss(); onOpenCard() }
+            }
+        }
+    }
 }

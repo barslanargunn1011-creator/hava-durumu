@@ -1,17 +1,25 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.barslan.mesajlar
 
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -44,12 +53,15 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val BG = Color.White
-private val INK = Color(0xFF15171C)
-private val MUTED = Color(0xFF8A8F98)
 private val ACCENT = Color(0xFF2F7BF6)
-private val GRAY_BUBBLE = Color(0xFFEDEEF2)
-private val LINE = Color(0xFFE6E7EB)
+private val RED = Color(0xFFE5484D)
+private val BG get() = Look.bg
+private val SURFACE get() = Look.surface
+private val INK get() = Look.ink
+private val MUTED get() = Look.muted
+private val LINE get() = Look.line
+private val FIELD get() = Look.field
+private val BUBBLE get() = if (Look.dark) Color(0xFF26262A) else Color(0xFFE9E9EB)
 private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
@@ -69,9 +81,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         read(intent)
+        Folders.purge(applicationContext)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = ACCENT, background = BG)) {
-                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) {
+            Themed(ACCENT) {
+                Box(Modifier.fillMaxSize().background(SURFACE).safeDrawingPadding()) {
                     App(target, draft) { target = null; draft = "" }
                 }
             }
@@ -101,18 +114,23 @@ private fun shortTime(millis: Long): String {
     }
 }
 
+private enum class Screen { MAIN, ARCHIVE, TRASH, SPAM }
+
+private fun toast(c: android.content.Context, s: String) = Toast.makeText(c, s, Toast.LENGTH_SHORT).show()
+
 @Composable
 private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit) {
     val context = LocalContext.current
     var threads by remember { mutableStateOf<List<Thread>>(emptyList()) }
     var open by remember { mutableStateOf<Pair<Long, String>?>(null) }
     var composing by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
-    var folder by remember { mutableIntStateOf(0) }
+    var screen by remember { mutableStateOf(Screen.MAIN) }
     var isDef by remember { mutableStateOf(isDefault(context)) }
     val roles = context.getSystemService(RoleManager::class.java)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { changes.intValue++ }
-    val role = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { isDef = isDefault(context); changes.intValue++ }
+    val role = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        isDef = isDefault(context); Folders.purge(context); changes.intValue++
+    }
     LaunchedEffect(Unit) { if (PERMS.any { !has(context, it) }) ask.launch(PERMS) }
     LaunchedEffect(target) { if (target != null) { open = target; composing = false } }
     LaunchedEffect(changes.intValue) { threads = withContext(Dispatchers.IO) { loadThreads(context) } }
@@ -126,70 +144,232 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
         NewMessage(onCancel = { composing = false }) { address -> composing = false; open = threadFor(context, address) to address }
         return
     }
+
+    val trash = remember(changes.intValue) { Folders.trashedThreads(context) }
+    val archive = remember(changes.intValue) { Folders.archived(context) }
+    fun deleted(t: Thread) = (trash[t.id.toString()] ?: -1) >= t.date
+    val visible = threads.filter { !deleted(it) }
+    val list = when (screen) {
+        Screen.MAIN -> visible.filter { archive[it.id.toString()] == null && !isJunk(context, it.address) }
+        Screen.ARCHIVE -> visible.filter { archive[it.id.toString()] != null }
+        Screen.SPAM -> visible.filter { isJunk(context, it.address) }
+        Screen.TRASH -> threads.filter { deleted(it) }
+    }
+    if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
+
+    ThreadList(
+        title = when (screen) { Screen.MAIN -> "Mesajlar"; Screen.ARCHIVE -> "Arşivlenenler"; Screen.TRASH -> "Silinenler"; Screen.SPAM -> "Spam ve engellenenler" },
+        note = when (screen) {
+            Screen.TRASH -> "Silinen sohbetler ${Folders.KEEP_DAYS} gün burada kalır, sonra kalıcı olarak silinir." +
+                if (!isDef) " (Kalıcı silme için varsayılan SMS uygulaması olmalı.)" else ""
+            Screen.SPAM -> "Gereksiz olarak işaretlenen numaralar engellenir ve bildirim göstermez."
+            Screen.ARCHIVE -> "Arşivlenen sohbetler ana listede görünmez."
+            else -> null
+        },
+        screen = screen,
+        threads = list,
+        trash = trash,
+        showDefaultBanner = !isDef && screen == Screen.MAIN,
+        onDefault = { role.launch(roles.createRequestRoleIntent(RoleManager.ROLE_SMS)) },
+        onBack = if (screen == Screen.MAIN) null else ({ screen = Screen.MAIN }),
+        onOpen = { t -> if (screen == Screen.TRASH) Unit else open = t.id to t.address },
+        onCompose = { composing = true },
+        onMenu = { screen = it }
+    )
+}
+
+@Composable
+private fun ThreadList(
+    title: String, note: String?, screen: Screen, threads: List<Thread>, trash: Map<String, Long>,
+    showDefaultBanner: Boolean, onDefault: () -> Unit, onBack: (() -> Unit)?, onOpen: (Thread) -> Unit,
+    onCompose: () -> Unit, onMenu: (Screen) -> Unit
+) {
+    val context = LocalContext.current
+    var query by remember { mutableStateOf("") }
+    var selected by remember(screen) { mutableStateOf(setOf<Long>()) }
+    var menu by remember { mutableStateOf(false) }
+    var look by remember { mutableStateOf(false) }
+    var trashChoice by remember { mutableStateOf<Thread?>(null) }
+    val selecting = selected.isNotEmpty()
+    BackHandler(enabled = selecting) { selected = emptySet() }
+    val names = remember(threads) { threads.associate { it.id to (nameFor(context, it.address) ?: it.address) } }
+    val shown = threads.filter { query.isBlank() || names[it.id].orEmpty().contains(query, true) || it.snippet.contains(query, true) }
+
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Üst çubuk
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            when {
+                selecting -> Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { selected = emptySet() }.padding(10.dp))
+                onBack != null -> Text("‹ Mesajlar", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(10.dp))
+            }
             Spacer(Modifier.weight(1f))
-            Text("✎", color = ACCENT, fontSize = 26.sp, modifier = Modifier.clickable { composing = true }.padding(8.dp))
+            if (selecting) {
+                val all = selected.size == shown.size
+                Text(if (all) "Hiçbiri" else "Tümü", color = ACCENT, fontSize = 17.sp,
+                    modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
+            } else if (screen == Screen.MAIN) {
+                Text("✎", color = ACCENT, fontSize = 24.sp, modifier = Modifier.clickable(onClick = onCompose).padding(10.dp))
+                Box {
+                    Text("⋮", color = ACCENT, fontSize = 26.sp, modifier = Modifier.clickable { menu = true }.padding(horizontal = 12.dp, vertical = 6.dp))
+                    DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp)) {
+                        listOf(
+                            "🗄  Arşivlenenler" to { onMenu(Screen.ARCHIVE) },
+                            "🗑  Silinenler" to { onMenu(Screen.TRASH) },
+                            "🛡  Spam ve engellenenler" to { onMenu(Screen.SPAM) },
+                            "✓  Tümünü okundu olarak işaretle" to { markAllRead(context); toast(context, "Tümü okundu") },
+                            "◐  Görünüm" to { look = true }
+                        ).forEachIndexed { i, (label, action) ->
+                            if (i > 0) HorizontalDivider(color = LINE)
+                            DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() })
+                        }
+                    }
+                }
+            }
         }
-        Text("Mesajlar", Modifier.padding(start = 20.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
+        Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = INK,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (note != null) Text(note, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontSize = 13.sp)
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
-            modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(12.dp)).background(GRAY_BUBBLE).padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).clip(RoundedCornerShape(12.dp)).background(FIELD).padding(12.dp),
             decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
         )
-        if (!isDef) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFEAF2FF))
-                    .clickable { role.launch(roles.createRequestRoleIntent(RoleManager.ROLE_SMS)) }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Mesaj alıp silebilmek için varsayılan SMS uygulaması yap", Modifier.weight(1f), color = INK, fontSize = 14.sp)
-                Text("Ayarla ›", color = ACCENT, fontWeight = FontWeight.Bold)
-            }
+        if (showDefaultBanner) Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT.copy(alpha = 0.12f))
+                .clickable(onClick = onDefault).padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Mesaj alıp silebilmek için varsayılan SMS uygulaması yap", Modifier.weight(1f), color = INK, fontSize = 14.sp)
+            Text("Ayarla ›", color = ACCENT, fontWeight = FontWeight.Bold)
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Tümü", "Bilinen", "Bilinmeyen", "Gereksiz").forEachIndexed { i, t ->
-                Text(
-                    t, Modifier.clip(RoundedCornerShape(16.dp)).background(if (folder == i) INK else GRAY_BUBBLE)
-                        .clickable { folder = i }.padding(horizontal = 12.dp, vertical = 6.dp),
-                    color = if (folder == i) Color.White else INK, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                )
+        if (screen == Screen.SPAM) BlockedNumbers()
+        LazyColumn(Modifier.weight(1f)) {
+            if (shown.isEmpty()) item {
+                Text(if (has(context, Manifest.permission.READ_SMS)) "Burada mesaj yok." else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED)
             }
-        }
-        val junk = remember(changes.intValue) { spamSet(context) }
-        val shown = threads.map { it to (nameFor(context, it.address) ?: it.address) }
-            .filter { (t, _) ->
-                val isJunkThread = isJunk(context, t.address)
-                when (folder) {
-                    1 -> !isJunkThread && nameFor(context, t.address) != null
-                    2 -> !isJunkThread && nameFor(context, t.address) == null
-                    3 -> isJunkThread
-                    else -> !isJunkThread
+            items(shown, key = { it.id }) { t ->
+                val on = t.id in selected
+                val row: @Composable () -> Unit = {
+                    ThreadRow(t, names[t.id].orEmpty(), selecting, on,
+                        sub = if (screen == Screen.TRASH) trash[t.id.toString()]?.let { "${Folders.daysLeft(it)} gün sonra silinecek" } else null,
+                        onClick = {
+                            when {
+                                selecting -> selected = if (on) selected - t.id else selected + t.id
+                                screen == Screen.TRASH -> trashChoice = t
+                                else -> onOpen(t)
+                            }
+                        },
+                        onLong = { selected = selected + t.id })
                 }
-            }
-            .filter { (t, name) -> query.isBlank() || name.contains(query, true) || t.snippet.contains(query, true) }
-        if (folder == 3) Text("Gereksiz olarak işaretlenen numaralar engellenir ve bildirim göstermez.",
-            Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 12.sp)
-        if (junk.isEmpty() && folder == 3) Unit
-        LazyColumn {
-            if (shown.isEmpty()) item { Text(if (has(context, Manifest.permission.READ_SMS)) "Mesaj yok." else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED) }
-            items(shown, key = { it.first.id }) { (t, name) ->
-                Row(Modifier.fillMaxWidth().clickable { open = t.id to t.address }.padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) {
-                        if (t.unread) Box(Modifier.size(10.dp).clip(CircleShape).background(ACCENT))
-                    }
-                    Avatar(t.address, name, 46)
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Row {
-                            Text(name, Modifier.weight(1f), color = INK, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(shortTime(t.date) + " ›", color = MUTED, fontSize = 13.sp)
+                if (screen == Screen.MAIN && !selecting) {
+                    // Sağa ya da sola kaydırınca sohbet Silinenler'e taşınır
+                    val state = rememberSwipeToDismissBoxState(confirmValueChange = {
+                        if (it != SwipeToDismissBoxValue.Settled) { Folders.trashThreads(context, listOf(t.id)); toast(context, "Silinenler'e taşındı"); true } else false
+                    })
+                    SwipeToDismissBox(state, backgroundContent = {
+                        Box(Modifier.fillMaxSize().background(RED).padding(horizontal = 24.dp),
+                            contentAlignment = if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) Alignment.CenterStart else Alignment.CenterEnd) {
+                            Text("🗑 Sil", color = Color.White, fontWeight = FontWeight.Bold)
                         }
-                        Text(t.snippet, color = MUTED, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                HorizontalDivider(Modifier.padding(start = 80.dp), color = LINE)
+                    }) { Box(Modifier.background(SURFACE)) { row() } }
+                } else row()
             }
         }
+        // Çoklu seçim işlemleri
+        if (selecting) {
+            HorizontalDivider(color = LINE)
+            Row(Modifier.fillMaxWidth().background(SURFACE).padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                val ids = selected.toList()
+                val actions = when (screen) {
+                    Screen.TRASH -> listOf(
+                        "↩ Geri yükle" to { ids.forEach { Folders.restoreThread(context, it) } },
+                        "✕ Kalıcı sil" to { permanentDelete(context, ids) }
+                    )
+                    Screen.ARCHIVE -> listOf(
+                        "↩ Arşivden çıkar" to { Folders.archive(context, ids, false) },
+                        "🗑 Sil" to { Folders.trashThreads(context, ids) }
+                    )
+                    else -> listOf(
+                        "🗑 Sil" to { Folders.trashThreads(context, ids) },
+                        "🗄 Arşivle" to { Folders.archive(context, ids, true) },
+                        "✓ Okundu" to { ids.forEach { markRead(context, it) }; changes.intValue++ },
+                        (if (screen == Screen.SPAM) "✓ Spam değil" else "🛡 Spam") to {
+                            shown.filter { it.id in ids }.forEach { setJunk(context, it.address, screen != Screen.SPAM) }
+                        }
+                    )
+                }
+                actions.forEach { (label, action) ->
+                    Text(label, color = if (label.contains("Sil") || label.contains("sil")) RED else ACCENT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { action(); selected = emptySet() }.padding(12.dp))
+                }
+            }
+        }
+    }
+    trashChoice?.let { t ->
+        AlertDialog(
+            onDismissRequest = { trashChoice = null },
+            title = { Text(nameFor(context, t.address) ?: t.address) },
+            text = { Text("Bu sohbeti geri yüklemek mi, kalıcı olarak silmek mi istiyorsun?") },
+            confirmButton = { TextButton(onClick = { trashChoice = null; Folders.restoreThread(context, t.id) }) { Text("Geri yükle") } },
+            dismissButton = { TextButton(onClick = { trashChoice = null; permanentDelete(context, listOf(t.id)) }) { Text("Kalıcı sil", color = RED) } }
+        )
+    }
+    if (look) LookDialog { look = false }
+}
+
+private fun permanentDelete(c: android.content.Context, ids: List<Long>) {
+    if (!isDefault(c)) { toast(c, "Kalıcı silme için önce varsayılan SMS uygulaması yap"); return }
+    ids.forEach { id ->
+        runCatching { c.contentResolver.delete(android.provider.Telephony.Sms.CONTENT_URI, "${android.provider.Telephony.Sms.THREAD_ID}=?", arrayOf(id.toString())) }
+        Folders.restoreThread(c, id)
+    }
+    changes.intValue++
+}
+
+@Composable
+private fun BlockedNumbers() {
+    val context = LocalContext.current
+    var list by remember { mutableStateOf(blockedList(context)) }
+    if (list.isEmpty()) return
+    Text("Engellenen numaralar", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    list.forEach { n ->
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(nameFor(context, n) ?: n, Modifier.weight(1f), color = INK, fontSize = 16.sp)
+            Text("Engeli kaldır", color = RED, fontSize = 14.sp, modifier = Modifier.clickable { setJunk(context, n, false); list = blockedList(context) })
+        }
+    }
+    HorizontalDivider(color = LINE)
+}
+
+private fun blockedList(c: android.content.Context): List<String> = runCatching {
+    val out = mutableListOf<String>()
+    c.contentResolver.query(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+        arrayOf(android.provider.BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER), null, null, null)
+        ?.use { while (it.moveToNext()) out.add(it.getString(0).orEmpty()) }
+    out
+}.getOrDefault(emptyList())
+
+@Composable
+private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, sub: String?, onClick: () -> Unit, onLong: () -> Unit) {
+    Column(Modifier.fillMaxWidth().background(if (on) ACCENT.copy(alpha = 0.10f) else SURFACE).combinedClickable(onClick = onClick, onLongClick = onLong)) {
+        Row(Modifier.padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(22.dp), contentAlignment = Alignment.Center) {
+                if (selecting) Box(
+                    Modifier.size(20.dp).clip(CircleShape).then(if (on) Modifier.background(ACCENT) else Modifier.border(1.5.dp, MUTED, CircleShape)),
+                    contentAlignment = Alignment.Center
+                ) { if (on) Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                else if (t.unread) Box(Modifier.size(10.dp).clip(CircleShape).background(ACCENT))
+            }
+            Avatar(t.address, name, 48)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Row {
+                    Text(name, Modifier.weight(1f), color = INK, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(shortTime(t.date) + " ›", color = MUTED, fontSize = 13.sp)
+                }
+                Text(sub ?: t.snippet, color = if (sub != null) RED else MUTED, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        HorizontalDivider(Modifier.padding(start = 90.dp), color = LINE)
     }
 }
 
@@ -199,75 +379,118 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     val name = remember(address) { nameFor(context, address) }
     var msgs by remember { mutableStateOf<List<Msg>>(emptyList()) }
     var text by remember(draft) { mutableStateOf(draft) }
+    var marking by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(setOf<Long>()) }
+    var confirmThread by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
-    BackHandler(onBack = onBack)
+    BackHandler { if (marking) { marking = false; picked = emptySet() } else onBack() }
     LaunchedEffect(changes.intValue, threadId) {
-        msgs = withContext(Dispatchers.IO) { loadMessages(context, threadId) }
+        val hidden = Folders.trashedMessages(context)
+        val cut = Folders.trashedThreads(context)[threadId.toString()] ?: -1
+        msgs = withContext(Dispatchers.IO) { loadMessages(context, threadId) }.filter { hidden[it.id.toString()] == null && it.date > cut }
         markRead(context, threadId)
         if (msgs.isNotEmpty()) list.scrollToItem(msgs.lastIndex)
     }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", color = ACCENT, fontSize = 34.sp, modifier = Modifier.clickable(onClick = onBack).padding(horizontal = 10.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (marking) "Vazgeç" else "‹", color = ACCENT, fontSize = if (marking) 17.sp else 34.sp,
+                modifier = Modifier.clickable { if (marking) { marking = false; picked = emptySet() } else onBack() }.padding(horizontal = 12.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(address, name ?: address, 40)
-                Text((name ?: address) + " ›", color = INK, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+                Text(name ?: address, color = INK, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
             }
-            var junk by remember(changes.intValue) { mutableStateOf(isJunk(context, address)) }
-            Text(if (junk) "✓" else "⚠", color = if (junk) ACCENT else Color(0xFFE5484D), fontSize = 20.sp, modifier = Modifier.clickable {
-                setJunk(context, address, !junk)
-                android.widget.Toast.makeText(context, if (junk) "Gereksizden çıkarıldı, engel kaldırıldı" else "Gereksize taşındı ve engellendi",
-                    android.widget.Toast.LENGTH_SHORT).show()
-                junk = !junk
-            }.padding(horizontal = 8.dp))
-            Text("✆", color = ACCENT, fontSize = 22.sp, modifier = Modifier.clickable {
-                runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$address"))) }
-            }.padding(horizontal = 12.dp))
+            if (marking) {
+                val all = picked.size == msgs.size && msgs.isNotEmpty()
+                Text(if (all) "Hiçbiri" else "Tümü", color = ACCENT, fontSize = 16.sp,
+                    modifier = Modifier.clickable { picked = if (all) emptySet() else msgs.map { it.id }.toSet() }.padding(horizontal = 12.dp))
+            } else {
+                Text("İşaretle", color = ACCENT, fontSize = 15.sp, modifier = Modifier.clickable { marking = true }.padding(horizontal = 8.dp))
+                Text("Sil", color = RED, fontSize = 15.sp, modifier = Modifier.clickable { confirmThread = true }.padding(horizontal = 8.dp))
+                var more by remember { mutableStateOf(false) }
+                Box {
+                    Text("⋮", color = ACCENT, fontSize = 24.sp, modifier = Modifier.clickable { more = true }.padding(horizontal = 10.dp))
+                    DropdownMenu(more, { more = false }) {
+                        if (address.any(Char::isDigit) && address.none(Char::isLetter)) DropdownMenuItem(text = { Text("✆  Ara") }, onClick = {
+                            more = false; runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$address"))) }
+                        })
+                        val junk = isJunk(context, address)
+                        DropdownMenuItem(text = { Text(if (junk) "✓  Spam değil" else "🛡  Spam olarak işaretle ve engelle") }, onClick = {
+                            more = false; setJunk(context, address, !junk); toast(context, if (junk) "Spam'den çıkarıldı" else "Spam'e taşındı ve engellendi")
+                        })
+                        DropdownMenuItem(text = { Text("🗄  Arşivle") }, onClick = { more = false; Folders.archive(context, listOf(threadId), true); onBack() })
+                    }
+                }
+            }
         }
         HorizontalDivider(color = LINE)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 10.dp), state = list) {
             var lastDay = ""
             msgs.forEach { m ->
-                val day = Instant.ofEpochMilli(m.date).atZone(ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ofPattern("d MMMM EEEE HH:mm", turkish))
+                val day = Instant.ofEpochMilli(m.date).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMMM EEEE HH:mm", turkish))
                 val key = day.substringBeforeLast(' ')
                 if (key != lastDay) {
                     lastDay = key
                     item(key = "d${m.id}") { Text(day, Modifier.fillMaxWidth().padding(vertical = 10.dp), color = MUTED, fontSize = 12.sp, textAlign = TextAlign.Center) }
                 }
                 item(key = m.id) {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
-                        Column(horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start) {
-                            Text(
-                                m.body,
-                                Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(18.dp))
-                                    .background(if (m.failed) Color(0xFFE5484D) else if (m.mine) ACCENT else GRAY_BUBBLE)
-                                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                                color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp
-                            )
-                            if (m.failed) Text("Gönderilemedi", color = Color(0xFFE5484D), fontSize = 11.sp)
+                    val on = m.id in picked
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 2.dp).combinedClickable(
+                            onClick = { if (marking) picked = if (on) picked - m.id else picked + m.id },
+                            onLongClick = { marking = true; picked = picked + m.id }
+                        ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (marking) Box(
+                            Modifier.padding(end = 8.dp).size(22.dp).clip(CircleShape)
+                                .then(if (on) Modifier.background(ACCENT) else Modifier.border(1.5.dp, MUTED, CircleShape)),
+                            contentAlignment = Alignment.Center
+                        ) { if (on) Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        Row(Modifier.weight(1f), horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
+                            Column(horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start) {
+                                Text(
+                                    m.body,
+                                    Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(18.dp))
+                                        .background(if (m.failed) RED else if (m.mine) ACCENT else BUBBLE)
+                                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                                    color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp
+                                )
+                                if (m.failed) Text("Gönderilemedi", color = RED, fontSize = 11.sp)
+                            }
                         }
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (marking) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("${picked.size} mesaj seçildi", color = MUTED)
+                Button(
+                    enabled = picked.isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = RED),
+                    onClick = { Folders.trashMessages(context, picked); toast(context, "${picked.size} mesaj Silinenler'e taşındı"); picked = emptySet(); marking = false }
+                ) { Text("Sil") }
+            }
+        } else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             BasicTextField(
                 text, { text = it }, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT), maxLines = 5,
-                modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(Color.White)
-                    .then(Modifier.background(GRAY_BUBBLE.copy(alpha = 0.6f))).padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).border(1.dp, LINE, RoundedCornerShape(20.dp))
+                    .background(FIELD.copy(alpha = 0.5f)).padding(horizontal = 16.dp, vertical = 10.dp),
                 decorationBox = { inner -> if (text.isEmpty()) Text("Kısa Mesaj", color = MUTED); inner() }
             )
             Box(
                 Modifier.padding(start = 8.dp).size(36.dp).clip(CircleShape).background(if (text.isNotBlank()) ACCENT else LINE)
-                    .clickable(enabled = text.isNotBlank()) {
-                        runCatching { send(context, address, text.trim()) }
-                        text = ""
-                    },
+                    .clickable(enabled = text.isNotBlank()) { runCatching { send(context, address, text.trim()) }; text = "" },
                 contentAlignment = Alignment.Center
             ) { Text("↑", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
     }
+    if (confirmThread) AlertDialog(
+        onDismissRequest = { confirmThread = false },
+        title = { Text("Sohbet silinsin mi?") },
+        text = { Text("Sohbet Silinenler'e taşınır, ${Folders.KEEP_DAYS} gün içinde geri yükleyebilirsin.") },
+        confirmButton = { TextButton(onClick = { confirmThread = false; Folders.trashThreads(context, listOf(threadId)); onBack() }) { Text("Sil", color = RED) } },
+        dismissButton = { TextButton(onClick = { confirmThread = false }) { Text("Vazgeç") } }
+    )
 }
 
 @Composable
@@ -292,13 +515,22 @@ private fun NewMessage(onCancel: () -> Unit, onPick: (String) -> Unit) {
     }
 }
 
+/** Kişi fotoğrafı > kurum logosu > baş harfler. */
 @Composable
 private fun Avatar(number: String, name: String, size: Int) {
     val context = LocalContext.current
-    val photo by produceState<android.graphics.Bitmap?>(null, number) { value = withContext(Dispatchers.IO) { photoFor(context, number) } }
-    Box(Modifier.size(size.dp).clip(CircleShape).background(avatarColor(name)), contentAlignment = Alignment.Center) {
+    val photo by produceState<Bitmap?>(null, number) {
+        value = withContext(Dispatchers.IO) { photoFor(context, number) } ?: senderLogo(context, number)
+    }
+    val logo = photo != null && domainFor(number) != null && nameFor(context, number) == null
+    Box(
+        Modifier.size(size.dp).clip(CircleShape).background(if (logo) Color.White else avatarColor(name))
+            .then(if (logo) Modifier.border(1.dp, LINE, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center
+    ) {
         val p = photo
-        if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        if (p != null) Image(p.asImageBitmap(), name, if (logo) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
+            contentScale = if (logo) ContentScale.Fit else ContentScale.Crop)
         else Text(if (name.firstOrNull()?.isLetter() == true) initials(name) else "#", color = Color.White, fontSize = (size / 3).sp, fontWeight = FontWeight.SemiBold)
     }
 }
