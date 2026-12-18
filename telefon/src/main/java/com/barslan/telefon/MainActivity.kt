@@ -180,43 +180,119 @@ private fun whenText(millis: Long): String {
 @Composable
 private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     val context = LocalContext.current
-    var missedOnly by remember { mutableStateOf(false) }
-    val list = all.filter { !missedOnly || it.type == CallLog.Calls.MISSED_TYPE || it.type == CallLog.Calls.REJECTED_TYPE }
+    var filter by remember { mutableIntStateOf(0) }
+    var info by remember { mutableStateOf<CallEntry?>(null) }
+    var showBlocked by remember { mutableStateOf(false) }
+    val list = all.filter {
+        when (filter) {
+            1 -> it.type == CallLog.Calls.MISSED_TYPE || it.type == CallLog.Calls.REJECTED_TYPE
+            2 -> isSpam(it)
+            else -> true
+        }
+    }
+    if (showBlocked) { BlockedList { showBlocked = false; onChanged() }; return }
     Column {
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) {
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp, start = 12.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Engellenenler", color = GREEN, fontSize = 14.sp, modifier = Modifier.clickable { showBlocked = true }.padding(6.dp))
+            Spacer(Modifier.weight(1f))
             Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFE9EAEE)).padding(2.dp)) {
-                listOf("Tümü" to false, "Cevapsız" to true).forEach { (t, v) ->
+                listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
                     Text(
-                        t, Modifier.clip(RoundedCornerShape(8.dp)).background(if (missedOnly == v) Color.White else Color.Transparent)
-                            .clickable { missedOnly = v }.padding(horizontal = 22.dp, vertical = 6.dp),
-                        color = INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                        t, Modifier.clip(RoundedCornerShape(8.dp)).background(if (filter == i) Color.White else Color.Transparent)
+                            .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 6.dp),
+                        color = if (i == 2 && filter == i) RED else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
                     )
                 }
             }
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(90.dp))
         }
-        Title("Son aramalar")
+        Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
+        if (filter == 2) Text(
+            "Spam Kalkanı ya da engel listen tarafından durdurulan aramalar.", Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 13.sp
+        )
         if (list.isEmpty()) Text("Arama yok.", Modifier.padding(20.dp), color = MUTED)
         LazyColumn {
             items(list, key = { it.id }) { e ->
                 val missed = e.type == CallLog.Calls.MISSED_TYPE || e.type == CallLog.Calls.REJECTED_TYPE
+                val spam = isSpam(e)
                 val kind = when (e.type) {
                     CallLog.Calls.OUTGOING_TYPE -> "↗ Giden"
                     CallLog.Calls.INCOMING_TYPE -> "↙ Gelen"
                     CallLog.Calls.REJECTED_TYPE -> "Reddedildi"
+                    CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
                     else -> "Cevapsız"
-                }
-                Row(Modifier.fillMaxWidth().clickable { call(context, e.number) }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
+                Row(Modifier.fillMaxWidth().clickable { if (spam) info = e else call(context, e.number) }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed) RED else INK, fontSize = 17.sp,
+                        Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp)
+                        Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(whenText(e.date), color = MUTED, fontSize = 14.sp)
-                    Text("  ⓘ", color = GREEN, fontSize = 18.sp, modifier = Modifier.clickable {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
-                                .putExtra(ContactsContract.Intents.Insert.PHONE, e.number))
+                    Text("  ⓘ", color = GREEN, fontSize = 18.sp, modifier = Modifier.clickable { info = e })
+                }
+                HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
+            }
+        }
+    }
+    info?.let { e ->
+        val blocked = remember(e) { isBlocked(context, e.number) }
+        AlertDialog(
+            onDismissRequest = { info = null },
+            title = { Text(e.name.ifBlank { e.number }) },
+            text = {
+                Column {
+                    if (isSpam(e)) Text("Bu arama spam olarak durduruldu" + if (e.screenedBy.isNotBlank()) " (${e.screenedBy})." else ".", color = RED, fontSize = 14.sp)
+                    listOf(
+                        "✆  Ara" to { call(context, e.number) },
+                        "＋  Kişilere ekle" to {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                                    .putExtra(ContactsContract.Intents.Insert.PHONE, e.number))
+                            }; Unit
+                        },
+                        (if (blocked) "✓  Engeli kaldır" else "⛔  Numarayı engelle") to {
+                            val ok = if (blocked) unblock(context, e.number) else block(context, e.number)
+                            android.widget.Toast.makeText(context,
+                                if (ok) (if (blocked) "Engel kaldırıldı" else "Numara engellendi") else "Önce Telefon'u varsayılan arama uygulaması yap",
+                                android.widget.Toast.LENGTH_SHORT).show()
+                            onChanged()
+                        },
+                        "⚠  Spam olarak bildir" to {
+                            block(context, e.number)
+                            if (!openScreeningApp(context, all)) android.widget.Toast.makeText(context,
+                                "Numara engellendi. Spam Kalkanı'nda da bildirmek için o uygulamayı aç.", android.widget.Toast.LENGTH_LONG).show()
+                            onChanged()
                         }
+                    ).forEach { (label, action) ->
+                        Text(label, Modifier.fillMaxWidth().clickable { info = null; action() }.padding(vertical = 12.dp), fontSize = 16.sp,
+                            color = if (label.contains("engelle") || label.contains("Spam")) RED else INK)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { info = null }) { Text("Kapat") } }
+        )
+    }
+}
+
+@Composable
+private fun BlockedList(onBack: () -> Unit) {
+    val context = LocalContext.current
+    var list by remember { mutableStateOf(blockedNumbers(context)) }
+    androidx.activity.compose.BackHandler(onBack = onBack)
+    Column {
+        Text("‹ Geri", color = GREEN, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(16.dp))
+        Title("Engellenenler")
+        Text("Bu numaralar seni arayamaz ve SMS gönderemez.", Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 13.sp)
+        if (list.isEmpty()) Text("Engellenen numara yok.", Modifier.padding(20.dp), color = MUTED)
+        LazyColumn {
+            items(list) { n ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(nameFor(context, n) ?: n, Modifier.weight(1f), color = INK, fontSize = 17.sp)
+                    Text("Engeli kaldır", color = RED, fontSize = 14.sp, modifier = Modifier.clickable {
+                        unblock(context, n); list = blockedNumbers(context)
                     })
                 }
                 HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)

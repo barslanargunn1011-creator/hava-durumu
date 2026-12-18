@@ -12,7 +12,8 @@ import android.telecom.TelecomManager
 import androidx.compose.ui.graphics.Color
 
 data class Contact(val id: Long, val name: String, val number: String, val starred: Boolean)
-data class CallEntry(val id: Long, val number: String, val name: String, val type: Int, val date: Long, val duration: Long)
+data class CallEntry(val id: Long, val number: String, val name: String, val type: Int, val date: Long, val duration: Long,
+    val screenedBy: String = "", val screener: String = "")
 
 fun has(context: Context, p: String) = context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
@@ -36,10 +37,12 @@ fun loadCalls(context: Context): List<CallEntry> {
     val list = mutableListOf<CallEntry>()
     context.contentResolver.query(
         CallLog.Calls.CONTENT_URI,
-        arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION),
+        arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION,
+            CallLog.Calls.CALL_SCREENING_APP_NAME, CallLog.Calls.CALL_SCREENING_COMPONENT_NAME),
         null, null, CallLog.Calls.DATE + " DESC LIMIT 300"
     )?.use { c ->
-        while (c.moveToNext()) list.add(CallEntry(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3), c.getLong(4), c.getLong(5)))
+        while (c.moveToNext()) list.add(CallEntry(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3), c.getLong(4), c.getLong(5),
+            c.getString(6).orEmpty(), c.getString(7).orEmpty()))
     }
     return list
 }
@@ -87,3 +90,36 @@ fun photoForId(context: Context, id: Long, large: Boolean = false): android.grap
         android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id), large)
         ?.use { android.graphics.BitmapFactory.decodeStream(it) }
 }.getOrNull()
+
+// ---- Engelleme ve spam (Android'in ortak engel listesi; Spam Kalkanı gibi uygulamalar da bunu kullanır) ----
+
+fun isBlocked(c: Context, number: String) =
+    runCatching { android.provider.BlockedNumberContract.isBlocked(c, number) }.getOrDefault(false)
+
+fun block(c: Context, number: String): Boolean = runCatching {
+    c.contentResolver.insert(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+        android.content.ContentValues().apply { put(android.provider.BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number) })
+    true
+}.getOrDefault(false)
+
+fun unblock(c: Context, number: String): Boolean =
+    runCatching { android.provider.BlockedNumberContract.unblock(c, number) > 0 }.getOrDefault(false)
+
+fun blockedNumbers(c: Context): List<String> = runCatching {
+    val list = mutableListOf<String>()
+    c.contentResolver.query(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+        arrayOf(android.provider.BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER), null, null, null)
+        ?.use { while (it.moveToNext()) list.add(it.getString(0).orEmpty()) }
+    list
+}.getOrDefault(emptyList())
+
+/** Aramaları süzen uygulamayı (ör. Spam Kalkanı) arama kaydından bulup açar. */
+fun openScreeningApp(c: Context, calls: List<CallEntry>): Boolean {
+    val pkg = calls.firstOrNull { it.screener.isNotBlank() }?.screener?.substringBefore('/')
+        ?: return false
+    val launch = c.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+    c.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    return true
+}
+
+fun isSpam(e: CallEntry) = e.type == CallLog.Calls.BLOCKED_TYPE || e.screenedBy.isNotBlank()

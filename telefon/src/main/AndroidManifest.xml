@@ -26,6 +26,13 @@
                 <data android:scheme="tel" />
             </intent-filter>
         </activity>
+        <activity android:name=".BlockActivity" android:exported="true" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="com.barslan.telefon.BLOCK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity android:name=".InCallActivity" android:exported="false" android:launchMode="singleInstance"
             android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true" />
         <service android:name=".CallService" android:exported="true" android:permission="android.permission.BIND_INCALL_SERVICE">

@@ -125,6 +125,7 @@ class SmsReceiver : BroadcastReceiver() {
             })
         }
         changes.intValue++
+        if (isJunk(c, address)) return // gereksizden gelen mesaj bildirim göstermez
         val thread = threadFor(c, address)
         val manager = c.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("sms", "Mesajlar", NotificationManager.IMPORTANCE_HIGH))
@@ -177,4 +178,24 @@ fun photoFor(c: Context, number: String): android.graphics.Bitmap? {
             }
         }.getOrNull()
     }
+}
+
+// ---- Gereksiz (spam) ve engelleme ----
+
+private fun spamPrefs(c: Context) = c.getSharedPreferences("spam", Context.MODE_PRIVATE)
+fun spamSet(c: Context): Set<String> = spamPrefs(c).getStringSet("list", emptySet()).orEmpty()
+private fun key(n: String) = n.filter { it.isLetterOrDigit() }.takeLast(10)
+fun isJunk(c: Context, number: String) = key(number) in spamSet(c).map(::key)
+
+fun setJunk(c: Context, number: String, on: Boolean) {
+    val set = spamSet(c).filter { key(it) != key(number) }.toMutableSet()
+    if (on) set.add(number)
+    spamPrefs(c).edit().putStringSet("list", set).apply()
+    // Gereksize taşınan numara Android'in ortak engel listesine de eklenir (Spam Kalkanı ile aynı liste)
+    runCatching {
+        if (on) c.contentResolver.insert(android.provider.BlockedNumberContract.BlockedNumbers.CONTENT_URI,
+            ContentValues().apply { put(android.provider.BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number) })
+        else android.provider.BlockedNumberContract.unblock(c, number)
+    }
+    changes.intValue++
 }

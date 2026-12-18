@@ -340,6 +340,16 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
                 Text(e, fontSize = 17.sp, color = ACCENT)
             }
         }
+        if (first != null) Text("Bu arayanı engelle / engeli kaldır",
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable {
+                // Engelleme işini varsayılan arama uygulaması olan Telefon yapar
+                val ok = runCatching {
+                    context.startActivity(Intent("com.barslan.telefon.BLOCK").setPackage("com.barslan.telefon").putExtra("number", first))
+                }.isSuccess
+                if (!ok) runCatching {
+                    context.startActivity(context.getSystemService(android.telecom.TelecomManager::class.java).createManageBlockedNumbersIntent())
+                }
+            }.padding(14.dp), color = RED, fontSize = 17.sp)
         Text("Kişiyi sil", Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable { confirm = true }.padding(14.dp),
             color = RED, fontSize = 17.sp)
     }

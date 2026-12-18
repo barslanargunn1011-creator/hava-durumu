@@ -108,6 +108,7 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     var open by remember { mutableStateOf<Pair<Long, String>?>(null) }
     var composing by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    var folder by remember { mutableIntStateOf(0) }
     var isDef by remember { mutableStateOf(isDefault(context)) }
     val roles = context.getSystemService(RoleManager::class.java)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { changes.intValue++ }
@@ -146,8 +147,30 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
                 Text("Ayarla ›", color = ACCENT, fontWeight = FontWeight.Bold)
             }
         }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Tümü", "Bilinen", "Bilinmeyen", "Gereksiz").forEachIndexed { i, t ->
+                Text(
+                    t, Modifier.clip(RoundedCornerShape(16.dp)).background(if (folder == i) INK else GRAY_BUBBLE)
+                        .clickable { folder = i }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    color = if (folder == i) Color.White else INK, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+        val junk = remember(changes.intValue) { spamSet(context) }
         val shown = threads.map { it to (nameFor(context, it.address) ?: it.address) }
+            .filter { (t, _) ->
+                val isJunkThread = isJunk(context, t.address)
+                when (folder) {
+                    1 -> !isJunkThread && nameFor(context, t.address) != null
+                    2 -> !isJunkThread && nameFor(context, t.address) == null
+                    3 -> isJunkThread
+                    else -> !isJunkThread
+                }
+            }
             .filter { (t, name) -> query.isBlank() || name.contains(query, true) || t.snippet.contains(query, true) }
+        if (folder == 3) Text("Gereksiz olarak işaretlenen numaralar engellenir ve bildirim göstermez.",
+            Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 12.sp)
+        if (junk.isEmpty() && folder == 3) Unit
         LazyColumn {
             if (shown.isEmpty()) item { Text(if (has(context, Manifest.permission.READ_SMS)) "Mesaj yok." else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED) }
             items(shown, key = { it.first.id }) { (t, name) ->
@@ -190,6 +213,13 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 Avatar(address, name ?: address, 40)
                 Text((name ?: address) + " ›", color = INK, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
+            var junk by remember(changes.intValue) { mutableStateOf(isJunk(context, address)) }
+            Text(if (junk) "✓" else "⚠", color = if (junk) ACCENT else Color(0xFFE5484D), fontSize = 20.sp, modifier = Modifier.clickable {
+                setJunk(context, address, !junk)
+                android.widget.Toast.makeText(context, if (junk) "Gereksizden çıkarıldı, engel kaldırıldı" else "Gereksize taşındı ve engellendi",
+                    android.widget.Toast.LENGTH_SHORT).show()
+                junk = !junk
+            }.padding(horizontal = 8.dp))
             Text("✆", color = ACCENT, fontSize = 22.sp, modifier = Modifier.clickable {
                 runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$address"))) }
             }.padding(horizontal = 12.dp))
