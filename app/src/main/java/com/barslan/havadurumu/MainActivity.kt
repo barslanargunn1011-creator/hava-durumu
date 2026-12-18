@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -191,7 +193,17 @@ fun App() {
             .onFailure { if (it is CancellationException) throw it }
     }
 
-    Box(Modifier.fillMaxSize().background(sky(weather)).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(sky(weather))) {
+        // Yumuşak ışık: üst köşeden güneş/ay parıltısı ve alt kısımda hafif ton
+        Canvas(Modifier.fillMaxSize()) {
+            val glow = if (weather?.day == false) Color(0x335A7BFF) else Color(0x55FFF3C4)
+            drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), Offset(size.width * 0.85f, size.height * 0.05f), size.width * 0.9f),
+                size.width * 0.9f, Offset(size.width * 0.85f, size.height * 0.05f))
+            drawCircle(Brush.radialGradient(listOf(Color(0x22FFFFFF), Color.Transparent), Offset(size.width * 0.1f, size.height * 0.95f), size.width * 0.8f),
+                size.width * 0.8f, Offset(size.width * 0.1f, size.height * 0.95f))
+        }
+    }
+    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
         CompositionLocalProvider(LocalContentColor provides Color.White) {
             if (picking) {
                 BackHandler { picking = false }
@@ -205,10 +217,7 @@ fun App() {
 
 @Composable
 private fun Card(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(Color.White.copy(alpha = 0.14f)).padding(16.dp)
-    ) {
+    Column(modifier.fillMaxWidth().glass().padding(16.dp)) {
         Text(title, fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
         Spacer(Modifier.height(8.dp))
         content()
@@ -223,9 +232,10 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
         contentPadding = PaddingValues(vertical = 16.dp)
     ) {
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onPick) { Text("🔍 Konum seç", color = Color.White) }
-                TextButton(onClick = onReload) { Text("↻ Yenile", color = Color.White) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("🔍  Konum seç", Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 16.dp, vertical = 10.dp),
+                    color = Color.White, fontSize = 14.sp)
+                Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { Text("↻", fontSize = 20.sp, color = Color.White) }
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(place.name, fontSize = 30.sp, textAlign = TextAlign.Center)
@@ -345,24 +355,31 @@ private fun Picker(onSelect: (Place) -> Unit, onLocate: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text("İl, ilçe veya köy ara") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
+        androidx.compose.foundation.text.BasicTextField(
+            query, { query = it }, singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 17.sp),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+            modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp)).padding(horizontal = 20.dp, vertical = 15.dp),
+            decorationBox = { inner -> if (query.isEmpty()) Text("🔍  İl, ilçe veya köy ara", color = Color.White.copy(alpha = 0.7f), fontSize = 17.sp); inner() }
         )
-        TextButton(onClick = onLocate) {
-            Text("📍 Konumumu kullan", color = Color.White)
-        }
+        Text("📍  Konumumu kullan", Modifier.padding(vertical = 12.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onLocate)
+            .padding(horizontal = 16.dp, vertical = 10.dp), color = Color.White, fontSize = 15.sp)
         if (message.isNotEmpty()) Text(message)
-        LazyColumn {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(results) {
-                Column(Modifier.fillMaxWidth().clickable { onSelect(it) }.padding(vertical = 12.dp)) {
-                    Text(it.name, fontSize = 18.sp)
-                    Text(it.region, fontSize = 12.sp)
+                Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(20.dp)).clickable { onSelect(it) }.padding(horizontal = 18.dp, vertical = 12.dp)) {
+                    Text(it.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(it.region, fontSize = 12.sp, color = Color.White.copy(alpha = 0.75f))
                 }
             }
         }
     }
 }
+
+
+/** Gökyüzü üzerinde buzlu cam: yarı saydam beyaz, üstten ışık, parlak ince kenar. */
+private fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(26.dp)): Modifier = this
+    .clip(shape)
+    .background(Color.White.copy(alpha = 0.13f))
+    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.0f))))
+    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.06f))), shape)

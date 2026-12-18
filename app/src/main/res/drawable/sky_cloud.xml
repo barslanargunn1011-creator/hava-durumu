@@ -1,4 +1,8 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="270" android:startColor="#5B6B80" android:endColor="#93A3B6" />
-    <corners android:radius="26dp" />
-</shape>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gökyüzü tonu + üstten yumuşak ışık + cam kenar -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><gradient android:angle="270" android:startColor="#5B6B80" android:endColor="#93A3B6" /><corners android:radius="28dp" /></shape></item>
+    <item><shape><gradient android:type="radial" android:gradientRadius="70%p" android:centerX="0.15" android:centerY="0.0" android:startColor="#40FFFFFF" android:endColor="#00FFFFFF" /><corners android:radius="28dp" /></shape></item>
+    <item><shape><gradient android:angle="270" android:startColor="#22FFFFFF" android:centerColor="#00FFFFFF" android:endColor="#00FFFFFF" /><corners android:radius="28dp" /></shape></item>
+    <item><shape><corners android:radius="28dp" /><stroke android:width="1dp" android:color="#59FFFFFF" /></shape></item>
+</layer-list>

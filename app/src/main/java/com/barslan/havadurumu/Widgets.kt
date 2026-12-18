@@ -16,6 +16,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 abstract class BaseWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        updateStackWidgets(context)
         val place = savedPlace(context)
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -66,6 +67,8 @@ fun savedPlace(context: Context): Place {
 }
 
 fun updateWidgets(context: Context, place: Place, w: Weather) {
+    saveStackSnapshot(context, place, w)
+    updateStackWidgets(context)
     val manager = AppWidgetManager.getInstance(context)
     val open = PendingIntent.getActivity(
         context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE

@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/sky_day" android:padding="16dp" android:orientation="vertical">
+    <TextView android:id="@+id/place" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="Hava" android:textSize="15sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="2" android:includeFontPadding="false" />
+    <TextView android:id="@+id/temp" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="--°" android:textSize="52sp" android:textColor="#FFFFFF" android:maxLines="1" android:includeFontPadding="false" android:fontFamily="sans-serif-light" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <ImageView android:id="@+id/icon" android:layout_gravity="center_horizontal" android:layout_width="30dp" android:layout_height="30dp" android:contentDescription="Hava durumu" />
+    <TextView android:id="@+id/cond" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/range" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+</LinearLayout>

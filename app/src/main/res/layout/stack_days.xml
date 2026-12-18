@@ -1,0 +1,28 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:padding="14dp" android:orientation="vertical">
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="5 günlük" android:textSize="13sp" android:textStyle="bold" android:textColor="#D9FFFFFF" android:maxLines="1" android:ellipsize="end" android:layout_marginBottom="4dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/sdt0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+        <ImageView android:id="@+id/sdi0" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Hava" />
+        <TextView android:id="@+id/sdv0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/sdt1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+        <ImageView android:id="@+id/sdi1" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Hava" />
+        <TextView android:id="@+id/sdv1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/sdt2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+        <ImageView android:id="@+id/sdi2" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Hava" />
+        <TextView android:id="@+id/sdv2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/sdt3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+        <ImageView android:id="@+id/sdi3" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Hava" />
+        <TextView android:id="@+id/sdv3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/sdt4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+        <ImageView android:id="@+id/sdi4" android:layout_width="22dp" android:layout_height="22dp" android:contentDescription="Hava" />
+        <TextView android:id="@+id/sdv4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>

@@ -4,4 +4,6 @@
     <color name="w_muted">#FF8E8E93</color>
     <color name="w_red">#FFFF3B30</color>
     <color name="w_line">#FFE5E5EA</color>
+    <color name="w_glow">#88FFFFFF</color>
+    <color name="w_edge">#D9FFFFFF</color>
 </resources>

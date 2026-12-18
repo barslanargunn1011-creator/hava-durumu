@@ -16,6 +16,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 
 /** Uygulamaya özel tema: 0 = sistemle aynı, 1 = açık, 2 = siyah. */
 object Look {
@@ -75,4 +88,51 @@ fun LookDialog(onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Tamam") } }
     )
+}
+
+/** Buzlu cam: tema rengine göre yarı saydam zemin, üstten ışık ve parlak ince kenar. */
+fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp), elevation: androidx.compose.ui.unit.Dp = 6.dp, strong: Boolean = false): Modifier = this
+    .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = if (Look.dark) 0.5f else 0.12f),
+        spotColor = Color.Black.copy(alpha = if (Look.dark) 0.6f else 0.18f)) else Modifier)
+    .clip(shape)
+    .background(if (Look.dark) Color(0xFF1C1C21).copy(alpha = if (strong) 0.9f else 0.7f) else Color.White.copy(alpha = if (strong) 0.94f else 0.68f))
+    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Look.dark) 0.12f else 0.5f), Color.White.copy(alpha = 0.02f))))
+    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (Look.dark) 0.3f else 0.95f),
+        (if (Look.dark) Color.White else Color.Black).copy(alpha = 0.06f))), shape)
+
+/** Arka plan: temaya göre yumuşak renkli ışık bulutları. */
+@Composable
+fun Aurora() = androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+    drawRect(if (Look.dark) Color(0xFF07070A) else Color(0xFFF3F1F6))
+    fun blob(c: Color, x: Float, y: Float, r: Float) {
+        val center = Offset(size.width * x, size.height * y)
+        drawCircle(Brush.radialGradient(listOf(c, Color.Transparent), center, size.width * r), size.width * r, center)
+    }
+    if (Look.dark) {
+        blob(Color(0x55FF3B30), 0.0f, 0.0f, 0.8f); blob(Color(0x443D5AFE), 1.0f, 0.5f, 0.8f); blob(Color(0x3322D1B0), 0.2f, 1.0f, 0.8f)
+    } else {
+        blob(Color(0x55FF8A80), 0.0f, 0.0f, 0.85f); blob(Color(0x447CA8FF), 1.0f, 0.5f, 0.8f); blob(Color(0x4490E0C8), 0.2f, 1.0f, 0.85f)
+    }
+}
+
+/** Parmağı takip eden hafif ışık yansıması (dokunma ve kaydırmada). */
+fun Modifier.lightFollow(): Modifier = composed {
+    var pos by remember { mutableStateOf(Offset.Unspecified) }
+    var down by remember { mutableStateOf(false) }
+    val glow by animateFloatAsState(if (down) 1f else 0f, spring(stiffness = Spring.StiffnessLow), label = "isik")
+    this.pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val e = awaitPointerEvent(PointerEventPass.Initial)
+                e.changes.firstOrNull()?.let { pos = it.position }
+                down = e.changes.any { it.pressed }
+            }
+        }
+    }.drawWithContent {
+        drawContent()
+        if (glow > 0.01f && pos != Offset.Unspecified) {
+            val r = size.minDimension * 0.45f
+            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = (if (Look.dark) 0.14f else 0.35f) * glow), Color.Transparent), pos, r), r, pos)
+        }
+    }
 }
