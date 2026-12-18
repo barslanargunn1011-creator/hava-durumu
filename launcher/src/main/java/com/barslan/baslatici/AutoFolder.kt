@@ -31,7 +31,7 @@ object AutoFolder {
         val p = Prefs(ctx)
         val apps = Apps.list.value
         val existing = p.folders
-        val taken = existing.flatMap { it.apps }.toHashSet() + p.dock
+        val taken = (existing.flatMap { it.apps } + p.dock).toMutableSet()
         val order = p.home.toMutableList()
         val created = mutableListOf<Folder>()
 
