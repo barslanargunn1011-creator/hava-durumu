@@ -393,7 +393,7 @@ fun LanScreen(root: File, onBack: () -> Unit) {
             val s = server
             if (s == null) {
                 Text("📡", fontSize = 48.sp)
-                Text("Telefonundaki dosyaları bilgisayar ya da akıllı TV tarayıcısından aç, indir veya oraya dosya yükle.",
+                Text("iPhone, iPad, Mac, bilgisayar ya da akıllı TV'nin tarayıcısından (Safari, Chrome…) telefonundaki dosyaları aç, indir veya telefona dosya yükle. Kablo ve uygulama gerekmez.",
                     color = X_MUTED, fontSize = 14.sp, modifier = Modifier.padding(vertical = 12.dp))
                 Button(onClick = {
                     if (ip == null && localIp() == null) { toast(c, "Önce Wi-Fi'a bağlan"); return@Button }
@@ -401,7 +401,7 @@ fun LanScreen(root: File, onBack: () -> Unit) {
                 }) { Text("Aktarımı başlat") }
             } else {
                 Text("Aktarım açık", color = Color(0xFF5BD68A), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("Bilgisayar ya da TV tarayıcısına şu adresi yaz:", color = X_MUTED, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+                Text("Aynı Wi-Fi'deki iPhone/Mac'te Safari'ye ya da başka bir tarayıcıya şu adresi yaz:", color = X_MUTED, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
                 Text("http://${ip ?: "?"}:$port/?k=$key", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 12.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x22FFFFFF)).padding(12.dp))
                 Text("Sondaki k=$key kodu senin bağlantı kodun; kod olmadan kimse erişemez. Yüklenen dosyalar açtığın klasöre gelir.",

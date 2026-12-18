@@ -20,6 +20,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -133,6 +135,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
     var cloud by remember { mutableStateOf(false) }
     var lan by remember { mutableStateOf(false) }
     var archive by remember { mutableStateOf<File?>(null) }
+    var lanDir by remember { mutableStateOf<File?>(null) }
+    var snippets by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var sizes by remember { mutableStateOf<Map<Kind, Long>>(emptyMap()) }
 
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
@@ -175,7 +180,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         return
     }
     if (cloud) { CloudScreen { cloud = false; reload++ }; return }
-    if (lan) { LanScreen(if (tab == 1 && kind == null) dir else root) { lan = false; reload++ }; return }
+    if (lan) { LanScreen(lanDir ?: if (tab == 1 && kind == null) dir else root) { lan = false; lanDir = null; reload++ }; return }
     archive?.let { a ->
         ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
         return
@@ -189,8 +194,10 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         items = withContext(Dispatchers.IO) {
             describe(
                 when {
-                    searching && query.isNotBlank() -> search(root, query.trim())
+                    searching && query.isNotBlank() -> smartSearch(root, query.trim()).also { hits ->
+                        snippets = hits.filter { it.snippet.isNotBlank() }.associate { it.file.path to it.snippet } }.map { it.file }
                     searching -> emptyList()
+                    tab == 3 -> emptyList()
                     k != null -> findByType(root, k.exts)
                     tab == 0 -> recent(root)
                     tab == 2 -> trashItems(root)
@@ -227,11 +234,15 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             searching -> { searching = false; query = "" }
             kind != null -> kind = null
             tab == 0 -> tab = 1
-            tab == 2 -> tab = 1
+            tab == 2 -> tab = 3
+            tab == 3 -> tab = 1
             else -> go(dir.parentFile ?: root)
         }
     }
+    LaunchedEffect(reload, resumes) { sizes = withContext(Dispatchers.IO) { runCatching { categorySizes(root) }.getOrDefault(emptyMap()) } }
 
+    Box(Modifier.fillMaxSize()) {
+    Aurora()
     Column(Modifier.fillMaxSize()) {
         // Üst çubuk
         Row(
@@ -242,12 +253,12 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 TextButton(onClick = { searching = false; query = "" }) { Text("‹", fontSize = 28.sp, color = Color.White) }
                 TextField(
                     value = query, onValueChange = { query = it },
-                    placeholder = { Text("Dosya ara") }, singleLine = true,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(24.dp),
+                    placeholder = { Text("✦ Ad, içerik ya da \"dün pdf\"…") }, singleLine = true,
+                    modifier = Modifier.weight(1f).glass(RoundedCornerShape(26.dp), elevation = 6.dp),
+                    shape = RoundedCornerShape(26.dp),
                     colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                        focusedContainerColor = CARD, unfocusedContainerColor = CARD
+                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent
                     )
                 )
             } else {
@@ -256,6 +267,8 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         when {
                             kind != null -> kind = null
                             tab == 0 -> tab = 1
+                            tab == 2 -> tab = 3
+                            tab == 3 -> tab = 1
                             else -> go(dir.parentFile ?: root)
                         }
                     }) { Text("‹", fontSize = 28.sp, color = Color.White) }
@@ -307,6 +320,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 kind != null -> kind!!.title
                 tab == 0 -> "Son kullanılanlar"
                 tab == 2 -> "Silinenler"
+                tab == 3 -> "Kategoriler"
                 dir == root -> "Depolama"
                 else -> dir.name
             }
@@ -324,11 +338,47 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 )
             }
         }
+        if (searching) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("dün", "bu hafta pdf", "büyük video", "apk", "aralık fotoğraf", "zip").forEach { s ->
+                Text(s, Modifier.glass(RoundedCornerShape(18.dp), elevation = 3.dp).clickable { query = s }.padding(horizontal = 14.dp, vertical = 7.dp),
+                    color = Color.White, fontSize = 13.sp)
+            }
+        }
         if (busy || loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
 
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) {
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = 110.dp)) {
+            if (tab == 3 && !searching) item {
+                // Kategoriler: bütün türler, Temizle ve Silinenler
+                Kind.entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { k ->
+                            Column(Modifier.weight(1f).glass(RoundedCornerShape(24.dp), elevation = 6.dp).clickable { items = emptyList(); tab = 1; kind = k }
+                                .padding(16.dp)) {
+                                KindIcon(k, 44.dp)
+                                Text(k.title, Modifier.padding(top = 10.dp), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(Formatter.formatShortFileSize(context, sizes[k] ?: 0L), color = MUTED, fontSize = 13.sp)
+                            }
+                        }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                listOf(Triple("🗑", "Silinenler", "Silinen dosyalar burada bekler") to { tab = 2 },
+                    Triple("🧹", "Temizle", "Türe göre seç, toplu sil, yer aç") to { cleaning = true }).forEach { (t, action) ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).glass(RoundedCornerShape(24.dp), elevation = 6.dp)
+                        .clickable(onClick = action).padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(t.first, fontSize = 26.sp)
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text(t.second, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text(t.third, color = MUTED, fontSize = 13.sp)
+                        }
+                        Text("›", color = MUTED, fontSize = 26.sp)
+                    }
+                }
+            }
             if (atHome) {
                 item {
+                    StorageCard(root, sizes, resumes + reload, context.contentResolver.persistedUriPermissions.count { android.provider.DocumentsContract.isTreeUri(it.uri) })
                     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
                         Text("Tür", color = MUTED, fontSize = 15.sp, modifier = Modifier.weight(1f))
                         Text(
@@ -344,7 +394,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         ) {
                             pair.forEach { k ->
                                 Row(
-                                    Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(CARD)
+                                    Modifier.weight(1f).glass(RoundedCornerShape(22.dp), elevation = 6.dp)
                                         .clickable { items = emptyList(); kind = k }
                                         .padding(horizontal = 16.dp, vertical = 18.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -357,26 +407,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
-                    val stat = remember(resumes, reload) { StatFs(root.path) }
-                    val total = stat.totalBytes
-                    val used = total - stat.availableBytes
-                    Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Dahili depolama", color = ACCENT, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                            Text(
-                                "${Formatter.formatShortFileSize(context, used)} / ${Formatter.formatShortFileSize(context, total)}",
-                                color = MUTED, fontSize = 13.sp
-                            )
-                        }
-                        LinearProgressIndicator(
-                            progress = { used.toFloat() / total },
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
-                            trackColor = CARD
-                        )
-                    }
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                            .clip(RoundedCornerShape(22.dp)).background(CARD).clickable { cleaning = true }
+                            .glass(RoundedCornerShape(22.dp), elevation = 6.dp).clickable { cleaning = true }
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -389,11 +422,12 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                     }
                     listOf(
                         Triple("☁️", "Bulut hesapları", "Drive, Dropbox, OneDrive tek yerde") to { cloud = true },
-                        Triple("📡", "Ağ üzerinden aktar", "Bilgisayar ya da TV ile Wi-Fi'dan paylaş") to { lan = true }
+                        Triple("📡", "Ağ üzerinden aktar", "Bilgisayar ya da TV ile Wi-Fi'dan paylaş") to { lan = true },
+                        Triple("📱", "iPhone · iPad · Mac'e gönder", "Apple cihazın Safari'sinden indir ya da sürükle-bırak yükle") to { lan = true }
                     ).forEach { (t, action) ->
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
-                                .clip(RoundedCornerShape(22.dp)).background(CARD).clickable(onClick = action)
+                                .glass(RoundedCornerShape(22.dp), elevation = 6.dp).clickable(onClick = action)
                                 .padding(horizontal = 18.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -462,7 +496,9 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                           }
                         },
                         onPermanent = { deleting = entry.file },
-                        onRestore = if (tab == 2) ({ restoreOne(listOf(entry.file)) }) else null
+                        onRestore = if (tab == 2) ({ restoreOne(listOf(entry.file)) }) else null,
+                        snippet = if (searching) snippets[entry.file.path] else null,
+                        onApple = { lanDir = if (entry.dir) entry.file else entry.file.parentFile; lan = true }
                     )
                 }
             }
@@ -472,8 +508,8 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         val board = clipboard
         if (board != null && tab == 1 && kind == null && !searching) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(20.dp)).background(CARD).padding(horizontal = 16.dp, vertical = 6.dp),
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 92.dp)
+                    .glass(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(board.first.name, Modifier.weight(1f), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -491,10 +527,20 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             }
         }
 
-        // Alt menü (seçim varken işlem çubuğu)
-        if (selecting) {
+    }
+        // Alt menü: seçim varken işlem çubuğu, yoksa havada süzülen cam sekme kapsülü
+        if (selecting && tab == 2) {
+            // Silinenler: Galeri'deki gibi iki büyük işlem — Geri yükle / Kalıcı sil
             val chosen = items.filter { it.file.path in picked }
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 14.dp, vertical = 12.dp).fillMaxWidth()
+                .glass(RoundedCornerShape(32.dp), strong = true).padding(vertical = 10.dp)) {
+                BigAction("Geri yükle", Modifier.weight(1f), !busy, { RestoreIcon(it, 30.dp) }) { restoreOne(chosen.map { it.file }) }
+                BigAction("Kalıcı sil", Modifier.weight(1f), !busy, { TrashIcon(it, 30.dp) }) { deletingMany = true }
+            }
+        } else if (selecting) {
+            val chosen = items.filter { it.file.path in picked }
+            Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().glass(strong = true).horizontalScroll(rememberScrollState())
+                .padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
                     Text("↗  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -515,19 +561,20 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                 }) { Text("🗜  ZIP", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 TextButton(onClick = { deletingMany = true }) { Text("🗑  Sil", color = BAR_RED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
-        } else Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        } else Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 14.dp).fillMaxWidth()
+            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
             NavItem("Son kullanılanlar", tab == 0, Modifier.weight(1f), {
-                ClockIcon(it, 26.dp, BG)
+                ClockIcon(it, 24.dp, Color(0xFF26262C))
             }) { tab = 0; kind = null; searching = false; query = "" }
-            NavItem("Depolama", tab == 1, Modifier.weight(1f), {
-                PhoneIcon(it, 26.dp, BG)
+            NavItem("Depolama", tab == 1 && kind == null, Modifier.weight(1f), {
+                PhoneIcon(it, 24.dp, Color(0xFF26262C))
             }) {
                 if (tab == 1 && kind == null) go(root)
                 tab = 1; kind = null; searching = false; query = ""
             }
-            NavItem("Silinenler", tab == 2, Modifier.weight(1f), {
-                Text("🗑", fontSize = 22.sp)
-            }) { tab = 2; kind = null; searching = false; query = "" }
+            NavItem("Kategoriler", tab == 3 || tab == 2 || kind != null, Modifier.weight(1f), {
+                Text("▦", fontSize = 20.sp, color = it)
+            }) { tab = 3; kind = null; searching = false; query = "" }
         }
     }
 
@@ -556,7 +603,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
             text = {
                 Text(
                     (if (size > 0) "${Formatter.formatShortFileSize(context, size)} yer kullanılıyor. " else "") +
-                        "Silinenler klasöründen geri alabilirsiniz."
+                        (if (inTrash) "Bu işlem geri alınamaz." else "Silinenler klasöründen geri alabilirsiniz.")
                 )
             },
             confirmButton = {
@@ -615,8 +662,9 @@ private fun NavItem(
     icon: @Composable (Color) -> Unit, onClick: () -> Unit
 ) {
     val color = if (selected) Color.White else MUTED
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent, label = "nav")
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        modifier.clip(RoundedCornerShape(28.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         icon(color)
@@ -653,15 +701,15 @@ private fun FileRow(
     onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
-    onRestore: (() -> Unit)? = null
+    onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth()
-            .background(if (checked == true) Color(0xFF1F2A44) else Color.Transparent)
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp).clip(RoundedCornerShape(20.dp))
+            .background(if (checked == true) Color(0x553D7BFF) else Color(0x1AFFFFFF))
             .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = { if (checked != null) onToggle() else menu = true })
-            .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 12.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         FileIcon(item, 52.dp)
@@ -674,6 +722,8 @@ private fun FileRow(
             val date = SimpleDateFormat("dd/MM/yyyy", turkish).format(Date(item.modified))
             val detail = if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size)
             Text("$date  |  $detail", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+            if (!snippet.isNullOrBlank()) Text("✦ " + snippet, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x22A99BFF))
+                .padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFD9D4FF), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (showFolder) {
                 val parent = item.file.parentFile?.path?.removePrefix(root.path)?.trim('/').orEmpty()
                 Text(
@@ -698,6 +748,7 @@ private fun FileRow(
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 val actions = buildList {
                     if (!item.dir) add("Paylaş" to onShare)
+                    onApple?.let { add("📱 iPhone · iPad · Mac'e gönder" to it) }
                     add("Kopyala" to onCopy)
                     add("Taşı" to onMove)
                     add("Yeniden adlandır" to onRename)
@@ -736,3 +787,58 @@ private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, on
 /** Alt çubuk yazıları: okunur, ama parlak değil. */
 private val BAR = Color(0xFFE5E5EA)
 private val BAR_RED = Color(0xFFFF7B72)
+
+
+/** Depolama kartı: animasyonla dolan, türlere göre renkli çubuk. */
+@Composable
+private fun StorageCard(root: File, sizes: Map<Kind, Long>, tick: Int, clouds: Int) {
+    val context = LocalContext.current
+    val stat = remember(tick) { android.os.StatFs(root.path) }
+    val total = stat.totalBytes.coerceAtLeast(1)
+    val used = total - stat.availableBytes
+    var start by remember { mutableStateOf(false) }
+    LaunchedEffect(tick) { start = false; kotlinx.coroutines.delay(60); start = true }
+    val grow by androidx.compose.animation.core.animateFloatAsState(if (start) 1f else 0f,
+        androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "bar")
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(26.dp)).padding(18.dp)) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.weight(1f)) {
+                Text("Dahili depolama", color = MUTED, fontSize = 13.sp)
+                Text(Formatter.formatShortFileSize(context, used), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("/ " + Formatter.formatShortFileSize(context, total) + "  ·  %" + (used * 100 / total), color = MUTED, fontSize = 13.sp)
+        }
+        // Türlere göre dilimli çubuk (ağırlıkların toplamı 1)
+        val other = (used - sizes.values.sum()).coerceAtLeast(0)
+        val parts = Kind.entries.map { (sizes[it] ?: 0L) to it.color } + listOf(other to Color(0xFF6B7280))
+        Row(Modifier.padding(top = 12.dp).fillMaxWidth().height(14.dp).clip(RoundedCornerShape(7.dp)).background(Color(0x22FFFFFF))) {
+            parts.forEach { (bytes, c) ->
+                val f = bytes.toFloat() / total
+                if (f > 0.002f) Box(Modifier.weight(f * grow + 0.0001f).fillMaxHeight().background(c))
+            }
+            Spacer(Modifier.weight((1f - parts.sumOf { it.first }.toFloat() / total * grow).coerceAtLeast(0.0001f)))
+        }
+        Row(Modifier.padding(top = 10.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            (Kind.entries.filter { (sizes[it] ?: 0L) > 0 }.map { it.title to it.color to (sizes[it] ?: 0L) } +
+                listOf("Sistem ve diğer" to Color(0xFF6B7280) to (used - sizes.values.sum()).coerceAtLeast(0))).forEach { (tc, v) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(tc.second))
+                    Text(" ${tc.first} " + Formatter.formatShortFileSize(context, v), color = MUTED, fontSize = 12.sp)
+                }
+            }
+        }
+        Text(if (clouds > 0) "☁️ $clouds bağlı bulut klasörü · doluluk oranını bulut uygulaması gösterir" else "☁️ Bulut hesaplarını aşağıdaki karttan bağlayabilirsin",
+            Modifier.padding(top = 10.dp), color = MUTED, fontSize = 12.sp)
+    }
+}
+
+
+/** Simge üstte, yazı altta büyük işlem düğmesi (Galeri'deki çöp kutusu çubuğu ile aynı). */
+@Composable
+private fun BigAction(title: String, modifier: Modifier, enabled: Boolean, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        icon(if (enabled) Color.White else MUTED)
+        Text(title, Modifier.padding(top = 4.dp), color = if (enabled) Color(0xFFE5E5EA) else MUTED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}

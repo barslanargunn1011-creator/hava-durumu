@@ -16,7 +16,7 @@
         <package android:name="com.apple.android.icloud" />
         <intent><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent>
     </queries>
-    <application android:label="Dosyalar" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
+    <application android:label="Dosya Yöneticisi" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

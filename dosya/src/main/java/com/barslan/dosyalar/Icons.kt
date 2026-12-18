@@ -15,43 +15,20 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.Dp
 
-/** Köşesi kıvrık kâğıt şeklinde, türüne göre renkli dosya ikonu. */
+/** Yuvarlak hatlı, pastel tonlu dosya türü simgesi. */
 @Composable
 fun KindIcon(kind: Kind, size: Dp) {
     Canvas(Modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val left = w * 0.16f
-        val right = w * 0.84f
-        val top = h * 0.06f
-        val bottom = h * 0.94f
-        val r = w * 0.1f
-        val fold = w * 0.22f
-        val body = Path().apply {
-            moveTo(left, top + r)
-            quadraticBezierTo(left, top, left + r, top)
-            lineTo(right - fold, top)
-            lineTo(right, top + fold)
-            lineTo(right, bottom - r)
-            quadraticBezierTo(right, bottom, right - r, bottom)
-            lineTo(left + r, bottom)
-            quadraticBezierTo(left, bottom, left, bottom - r)
-            close()
-        }
-        drawPath(body, kind.color)
-        drawPath(
-            Path().apply {
-                moveTo(right - fold, top)
-                lineTo(right - fold, top + fold * 0.8f)
-                quadraticBezierTo(right - fold, top + fold, right - fold * 0.8f, top + fold)
-                lineTo(right, top + fold)
-                close()
-            },
-            Color.White.copy(alpha = 0.45f)
-        )
+        val top = h * 0.04f
+        // Yumuşak köşeli kare zemin, üstten açık alta koyu pastel geçiş
+        drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lighten(kind.color, 0.25f), kind.color)),
+            Offset(w * 0.04f, h * 0.04f), Size(w * 0.92f, h * 0.92f), CornerRadius(w * 0.3f))
+        drawRoundRect(Color.White.copy(alpha = 0.22f), Offset(w * 0.04f, h * 0.04f), Size(w * 0.92f, h * 0.4f), CornerRadius(w * 0.3f))
         val white = Color.White
         val cx = w / 2
-        val cy = h * 0.6f
+        val cy = h * 0.52f
         val g = w * 0.17f
         val stroke = w * 0.065f
         when (kind) {
@@ -88,7 +65,7 @@ fun KindIcon(kind: Kind, size: Dp) {
             Kind.ARCHIVE -> {
                 for (i in 0 until 4) {
                     val x = cx + if (i % 2 == 0) -g * 0.3f else 0f
-                    drawRect(white, Offset(x, top + h * 0.1f + i * h * 0.09f), Size(g * 0.3f, h * 0.06f))
+                    drawRect(white, Offset(x, top + h * 0.08f + i * h * 0.08f), Size(g * 0.3f, h * 0.055f))
                 }
                 drawRoundRect(white, Offset(cx - g * 0.35f, cy + g * 0.2f), Size(g * 0.7f, g * 0.7f), CornerRadius(g * 0.15f))
             }
@@ -102,12 +79,14 @@ fun FolderIcon(size: Dp) {
     Canvas(Modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        val back = Color(0xFFF5A623)
-        val front = Color(0xFFFFC23D)
-        drawRoundRect(back, Offset(w * 0.06f, h * 0.16f), Size(w * 0.4f, h * 0.2f), CornerRadius(w * 0.06f))
-        drawRoundRect(back, Offset(w * 0.06f, h * 0.24f), Size(w * 0.88f, h * 0.6f), CornerRadius(w * 0.08f))
-        drawRoundRect(Color.White.copy(alpha = 0.9f), Offset(w * 0.14f, h * 0.3f), Size(w * 0.72f, h * 0.14f), CornerRadius(w * 0.03f))
-        drawRoundRect(front, Offset(w * 0.06f, h * 0.38f), Size(w * 0.88f, h * 0.46f), CornerRadius(w * 0.08f))
+        // Pastel mavi, yuvarlak hatlı klasör
+        val back = Color(0xFF7FA8F5)
+        val front = Color(0xFFA9C6FF)
+        drawRoundRect(back, Offset(w * 0.06f, h * 0.14f), Size(w * 0.42f, h * 0.22f), CornerRadius(w * 0.12f))
+        drawRoundRect(back, Offset(w * 0.06f, h * 0.22f), Size(w * 0.88f, h * 0.64f), CornerRadius(w * 0.16f))
+        drawRoundRect(Color.White.copy(alpha = 0.85f), Offset(w * 0.14f, h * 0.29f), Size(w * 0.72f, h * 0.14f), CornerRadius(w * 0.06f))
+        drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(front, back)), Offset(w * 0.06f, h * 0.37f), Size(w * 0.88f, h * 0.49f), CornerRadius(w * 0.16f))
+        drawRoundRect(Color.White.copy(alpha = 0.25f), Offset(w * 0.06f, h * 0.37f), Size(w * 0.88f, h * 0.12f), CornerRadius(w * 0.16f))
     }
 }
 
@@ -138,5 +117,31 @@ fun SearchIcon(color: Color, size: Dp) {
         val w = this.size.width
         drawCircle(color, w * 0.3f, Offset(w * 0.42f, w * 0.42f), style = Stroke(w * 0.08f))
         drawLine(color, Offset(w * 0.64f, w * 0.64f), Offset(w * 0.88f, w * 0.88f), w * 0.09f, StrokeCap.Round)
+    }
+}
+
+
+private fun lighten(c: Color, f: Float) = Color(c.red + (1 - c.red) * f, c.green + (1 - c.green) * f, c.blue + (1 - c.blue) * f, c.alpha)
+
+
+@Composable
+fun TrashIcon(color: Color, size: Dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val st = Stroke(w * 0.075f, cap = StrokeCap.Round)
+        fun l(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, Offset(w * x1, w * y1), Offset(w * x2, w * y2), w * 0.075f, StrokeCap.Round)
+        l(0.16f, 0.26f, 0.84f, 0.26f); l(0.4f, 0.14f, 0.6f, 0.14f)
+        drawPath(Path().apply { moveTo(w * 0.24f, w * 0.3f); lineTo(w * 0.3f, w * 0.86f); lineTo(w * 0.7f, w * 0.86f); lineTo(w * 0.76f, w * 0.3f) }, color, style = st)
+        l(0.43f, 0.42f, 0.44f, 0.72f); l(0.57f, 0.42f, 0.56f, 0.72f)
+    }
+}
+
+@Composable
+fun RestoreIcon(color: Color, size: Dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        drawArc(color, 200f, 290f, false, Offset(w * 0.18f, w * 0.18f), Size(w * 0.64f, w * 0.64f), style = Stroke(w * 0.075f, cap = StrokeCap.Round))
+        drawLine(color, Offset(w * 0.2f, w * 0.18f), Offset(w * 0.2f, w * 0.4f), w * 0.075f, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.2f, w * 0.4f), Offset(w * 0.42f, w * 0.4f), w * 0.075f, StrokeCap.Round)
     }
 }

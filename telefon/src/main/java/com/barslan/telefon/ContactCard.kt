@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -54,6 +55,11 @@ import kotlinx.coroutines.withContext
 private val ACCENT = Color(0xFF0A84FF)
 private val GREEN = Color(0xFF2FBF71)
 private val RED = Color(0xFFFF453A)
+// Kart rengi: koyu temada siyah yerine daha açık, yarı saydam gri; ince kenarlıkla zeminden ayrılır
+private val cardBg get() = if (Look.dark) Color(0xFF3A4044) else Look.card
+private val cardEdge get() = if (Look.dark) Color(0x26FFFFFF) else Color(0x14000000)
+private val chipBg get() = if (Look.dark) Color(0x24FFFFFF) else Look.field
+private val cardLine get() = if (Look.dark) Color(0x22FFFFFF) else Look.line
 
 data class ContactInfo(val numbers: List<Pair<String, String>>, val emails: List<String>, val starred: Boolean)
 
@@ -138,7 +144,7 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
     var showHistory by remember { mutableStateOf(false) }
     if (showHistory) { CallHistoryScreen(contact.name, history.ifEmpty { emptyList() }, calls.filter { it.number.filter(Char::isDigit).takeLast(10) in keys }) { showHistory = false }; return }
     val tint = Color(0xFF5F6E74)
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tint, 0.55f to tint.copy(alpha = 0.55f), 1f to Look.bg))) {
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tint, 0.55f to if (Look.dark) Color(0xFF3B4448) else tint.copy(alpha = 0.55f), 1f to if (Look.dark) Color(0xFF22272A) else Look.bg))) {
         // Üst çubuk: yuvarlak geri, favori ve Düzenle
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
@@ -184,7 +190,7 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
                     }
                     Text(stamp(last.date), color = Look.muted, fontSize = 15.sp)
                 } else Text("Bu kişiyle arama geçmişi yok.", Modifier.padding(16.dp), color = Look.muted, fontSize = 15.sp)
-                HorizontalDivider(Modifier.padding(start = 16.dp), color = Look.line)
+                HorizontalDivider(Modifier.padding(start = 16.dp), color = cardLine)
                 Row(Modifier.fillMaxWidth().clickable { showHistory = true }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Arama geçmişi", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp)
                     Text("›", color = Look.muted, fontSize = 22.sp)
@@ -194,22 +200,22 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
             // Numaralar
             Group(Modifier.padding(top = 20.dp)) {
                 numbers.forEachIndexed { i, (n, label) ->
-                    if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = Look.line)
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = cardLine)
                     Row(Modifier.fillMaxWidth().clickable { call(context, n) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(label.lowercase(Locale("tr")), color = Look.ink, fontSize = 14.sp)
-                            PhoneNumber(n, ACCENT, 17.sp, Look.field)
+                            PhoneNumber(n, ACCENT, 17.sp, chipBg)
                         }
-                        Box(Modifier.size(38.dp).clip(CircleShape).background(Look.field)
+                        Box(Modifier.size(38.dp).clip(CircleShape).background(chipBg)
                             .clickable { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$n"))) } }, contentAlignment = Alignment.Center) {
                             Bubble(ACCENT, 20.dp)
                         }
                     }
                 }
             }
-            if (info.emails.isNotEmpty()) Group(Modifier.padding(top = 12.dp)) {
+            if (info.emails.isNotEmpty()) Group(Modifier.padding(top = 14.dp)) {
                 info.emails.forEachIndexed { i, e ->
-                    if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = Look.line)
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 16.dp), color = cardLine)
                     Column(Modifier.fillMaxWidth().clickable { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$e"))) } }
                         .padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text("e-posta", color = Look.ink, fontSize = 14.sp)
@@ -239,7 +245,8 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
             }
 
             // Alt seçenekler (iOS kartındaki gibi düz bağlantılar)
-            Group(Modifier.padding(top = 20.dp)) {
+            Spacer(Modifier.height(28.dp))
+            Group {
                 LinkRow("Kişiyi paylaş") {
                     runCatching {
                         val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_VCARD_URI,
@@ -248,12 +255,14 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Kişiyi paylaş"))
                     }
                 }
-                HorizontalDivider(Modifier.padding(start = 16.dp), color = Look.line)
+            }
+            Group(Modifier.padding(top = 10.dp)) {
                 LinkRow(if (starred) "Favorilerden çıkar" else "Favorilere ekle") {
                     if (has(context, Manifest.permission.WRITE_CONTACTS)) { if (setStarred(context, contact.id, !starred)) starred = !starred }
                     else askWrite.launch(Manifest.permission.WRITE_CONTACTS)
                 }
-                HorizontalDivider(Modifier.padding(start = 16.dp), color = Look.line)
+            }
+            Group(Modifier.padding(top = 10.dp)) {
                 LinkRow("Bu arayanı engelle", RED) { runCatching { context.startActivity(Intent(context, BlockActivity::class.java).putExtra("number", main)) } }
             }
             Spacer(Modifier.height(32.dp))
@@ -268,7 +277,8 @@ private fun SectionTitle(t: String) {
 
 @Composable
 private fun Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Look.card), content = content)
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(cardBg)
+        .border(0.8.dp, cardEdge, RoundedCornerShape(16.dp)), content = content)
 }
 
 @Composable

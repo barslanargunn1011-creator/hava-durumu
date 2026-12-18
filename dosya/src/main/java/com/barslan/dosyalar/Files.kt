@@ -13,13 +13,13 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 enum class Kind(val title: String, val color: Color, val exts: Set<String>) {
-    DOC("Belgeler", Color(0xFFFFA726), setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "odt", "csv")),
-    IMAGE("Resimler", Color(0xFFEF5361), setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "bmp")),
-    VIDEO("Videolar", Color(0xFF7B6CF6), setOf("mp4", "mkv", "mov", "avi", "3gp", "webm")),
-    MUSIC("Müzik", Color(0xFF22C38E), setOf("mp3", "m4a", "wav", "ogg", "flac", "aac", "opus", "amr")),
-    APK("Uygulamalar", Color(0xFF42A5F5), setOf("apk")),
-    ARCHIVE("Arşivler", Color(0xFF8D7B6E), setOf("zip", "rar", "7z", "tar", "gz")),
-    OTHER("Diğer", Color(0xFF8E99A8), emptySet())
+    DOC("Belgeler", Color(0xFFFFB86B), setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "odt", "csv")),
+    IMAGE("Resimler", Color(0xFFFF8FA3), setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "bmp")),
+    VIDEO("Videolar", Color(0xFFA99BFF), setOf("mp4", "mkv", "mov", "avi", "3gp", "webm")),
+    MUSIC("Müzik", Color(0xFF5FD6A4), setOf("mp3", "m4a", "wav", "ogg", "flac", "aac", "opus", "amr")),
+    APK("Uygulamalar", Color(0xFF7CC4FF), setOf("apk")),
+    ARCHIVE("Arşivler", Color(0xFFD2A98A), setOf("zip", "rar", "7z", "tar", "gz")),
+    OTHER("Diğer", Color(0xFFAEB7C4), emptySet())
 }
 
 fun kindOf(f: File) = Kind.entries.firstOrNull { f.extension.lowercase() in it.exts } ?: Kind.OTHER
@@ -146,3 +146,80 @@ fun restoreFromTrash(context: Context, f: File, root: File): Boolean = runCatchi
 /** Silinenler klasöründeki öğeler, en yeni silinen en üstte. */
 fun trashItems(root: File): List<File> = File(root, TRASH_NAME).listFiles().orEmpty()
     .sortedByDescending { it.lastModified() }
+
+
+// =====================================================================
+// Akıllı arama: ada ek olarak içerik (metin dosyaları), tarih ifadeleri
+// ("dün", "geçen hafta", "aralık", "2025"), tür ("pdf", "video", "apk")
+// ve boyut ("büyük") ile arar. Eşleşen satır kartta gösterilir.
+// =====================================================================
+
+private val TEXT_EXTS = setOf("txt", "md", "csv", "json", "xml", "html", "htm", "log", "srt", "ini", "conf", "kt", "java", "py", "js", "css", "yml", "yaml", "vcf", "ics")
+private val TR_MONTHS = listOf("ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık")
+private val TYPE_WORDS = mapOf(
+    "pdf" to setOf("pdf"), "belge" to Kind.DOC.exts, "belgeler" to Kind.DOC.exts, "word" to setOf("doc", "docx"), "excel" to setOf("xls", "xlsx", "csv"),
+    "sunum" to setOf("ppt", "pptx"), "resim" to Kind.IMAGE.exts, "fotoğraf" to Kind.IMAGE.exts, "foto" to Kind.IMAGE.exts, "video" to Kind.VIDEO.exts,
+    "müzik" to Kind.MUSIC.exts, "şarkı" to Kind.MUSIC.exts, "ses" to Kind.MUSIC.exts, "apk" to Kind.APK.exts, "uygulama" to Kind.APK.exts,
+    "zip" to Kind.ARCHIVE.exts, "arşiv" to Kind.ARCHIVE.exts, "rar" to setOf("rar"), "metin" to TEXT_EXTS
+)
+
+data class Hit(val file: File, val snippet: String)
+
+fun smartSearch(root: File, raw: String): List<Hit> {
+    val tr = java.util.Locale("tr", "TR")
+    var q = raw.lowercase(tr).trim()
+    val zone = java.time.ZoneId.systemDefault()
+    val today = java.time.LocalDate.now(zone)
+    val dateTests = mutableListOf<(java.time.LocalDate) -> Boolean>()
+    mapOf<String, (java.time.LocalDate) -> Boolean>(
+        "bugün" to { d -> d == today }, "dün" to { d -> d == today.minusDays(1) },
+        "geçen hafta" to { d -> d.isAfter(today.minusDays(15)) && d.isBefore(today.minusDays(6)) }, "bu hafta" to { d -> d.isAfter(today.minusDays(7)) },
+        "bu ay" to { d -> d.year == today.year && d.monthValue == today.monthValue },
+        "geçen ay" to { d -> d.withDayOfMonth(1) == today.minusMonths(1).withDayOfMonth(1) },
+        "bu yıl" to { d -> d.year == today.year }, "geçen yıl" to { d -> d.year == today.year - 1 }
+    ).forEach { (p, t) -> if (q.contains(p)) { dateTests.add(t); q = q.replace(p, " ") } }
+    var types: Set<String>? = null
+    var big = false
+    val words = mutableListOf<String>()
+    for (w in q.split(' ', ',').map { it.trim() }.filter { it.isNotBlank() && it !in setOf("dosya", "dosyası", "dosyaları", "ve", "ile", "olan", "içinde", "geçen") }) {
+        when {
+            w.length == 4 && w.all(Char::isDigit) -> { val y = w.toInt(); dateTests.add { it.year == y } }
+            w in TR_MONTHS -> { val m = TR_MONTHS.indexOf(w) + 1; dateTests.add { it.monthValue == m } }
+            TYPE_WORDS.containsKey(w) -> types = (types ?: emptySet()) + TYPE_WORDS[w]!!
+            w == "büyük" || w == "büyükler" -> big = true
+            else -> words.add(w)
+        }
+    }
+    val out = mutableListOf<Hit>()
+    root.walkTopDown().onEnter { it == root || (it.name != "Android" && !it.name.startsWith(".")) }.forEach { f ->
+        if (f == root || out.size >= 300) return@forEach
+        if (types != null && (f.isDirectory || f.extension.lowercase() !in types!!)) return@forEach
+        if (big && (f.isDirectory || f.length() < 20L * 1024 * 1024)) return@forEach
+        if (dateTests.isNotEmpty()) {
+            val d = java.time.Instant.ofEpochMilli(f.lastModified()).atZone(zone).toLocalDate()
+            if (dateTests.any { !it(d) }) return@forEach
+        }
+        if (words.isEmpty()) { if (types != null || big || dateTests.isNotEmpty()) out.add(Hit(f, "")); return@forEach }
+        val name = f.name.lowercase(tr)
+        if (words.all { name.contains(it) }) { out.add(Hit(f, "")); return@forEach }
+        // İçerikte ara: küçük metin dosyaları
+        if (f.isFile && f.extension.lowercase() in TEXT_EXTS && f.length() < 1_000_000) {
+            val text = runCatching { f.readText() }.getOrNull() ?: return@forEach
+            val low = text.lowercase(tr)
+            if (words.all { low.contains(it) }) {
+                val i = low.indexOf(words.first())
+                val start = (i - 40).coerceAtLeast(0)
+                out.add(Hit(f, "…" + text.substring(start, (i + 80).coerceAtMost(text.length)).replace('\n', ' ').trim() + "…"))
+            }
+        }
+    }
+    return out.sortedByDescending { it.file.lastModified() }
+}
+
+/** Türlere göre kaplanan alan (depolama çubuğu için). */
+fun categorySizes(root: File): Map<Kind, Long> {
+    val m = HashMap<Kind, Long>()
+    root.walkTopDown().onEnter { it == root || (it.name != "Android" && !it.name.startsWith(".")) }
+        .filter { it.isFile }.forEach { f -> val k = kindOf(f); m[k] = (m[k] ?: 0L) + f.length() }
+    return m
+}
