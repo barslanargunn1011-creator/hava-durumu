@@ -117,12 +117,30 @@ fun shareFiles(context: Context, files: List<File>) {
 /** Silinen öğelerin taşındığı klasör adı (kök dizinde görünür). */
 const val TRASH_NAME = "Silinenler"
 
-/** Öğeyi Silinenler klasörüne taşır; geri almak için klasörden tekrar taşınabilir. */
-fun moveToTrash(f: File, root: File): Boolean = runCatching {
+private const val TRASH_PREFS = "trash_origin"
+
+/** Öğeyi Silinenler klasörüne taşır; eski konumu kaydeder ki geri yüklenebilsin. */
+fun moveToTrash(context: Context, f: File, root: File): Boolean = runCatching {
     val dir = File(root, TRASH_NAME).apply { mkdirs() }
     if (f.parentFile?.canonicalPath == dir.canonicalPath) return false
+    val origin = f.parentFile?.absolutePath ?: root.absolutePath
     val target = freeName(dir, f.name)
-    f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
+    val ok = f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
+    if (ok) context.getSharedPreferences(TRASH_PREFS, Context.MODE_PRIVATE).edit()
+        .putString(target.name, origin + "\n" + f.name).apply()
+    ok
+}.getOrDefault(false)
+
+/** Silinenler'deki öğeyi eski klasörüne geri koyar; eski klasör yoksa Depolama'nın köküne. */
+fun restoreFromTrash(context: Context, f: File, root: File): Boolean = runCatching {
+    val prefs = context.getSharedPreferences(TRASH_PREFS, Context.MODE_PRIVATE)
+    val saved = prefs.getString(f.name, null)
+    val originDir = saved?.substringBefore('\n')?.takeIf { it.isNotBlank() }?.let { File(it) }?.takeIf { it.isDirectory } ?: root
+    val originName = saved?.substringAfter('\n', "")?.takeIf { it.isNotBlank() } ?: f.name
+    val target = freeName(originDir, originName)
+    val ok = f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
+    if (ok) prefs.edit().remove(f.name).apply()
+    ok
 }.getOrDefault(false)
 
 /** Silinenler klasöründeki öğeler, en yeni silinen en üstte. */

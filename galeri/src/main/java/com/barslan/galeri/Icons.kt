@@ -110,6 +110,6 @@ fun ActionItem(title: String, modifier: Modifier, icon: @Composable (Color) -> U
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         icon(Color.White)
-        Text(title, color = Color.White, fontSize = 13.sp, maxLines = 1)
+        Text(title, color = Color(0xFFE5E5EA), fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
     }
 }

@@ -203,6 +203,16 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         loading = false
     }
 
+    fun restoreOne(files: List<File>) {
+        busy = true
+        scope.launch {
+            val failed = withContext(Dispatchers.IO) { files.count { !restoreFromTrash(context, it, root) } }
+            busy = false; picked = emptySet()
+            toast(if (failed == 0) "Geri yüklendi." else "$failed öge geri yüklenemedi.")
+            reload++
+        }
+    }
+
     fun go(target: File) {
         items = emptyList()
         dir = target
@@ -444,14 +454,15 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                           if (tab == 2) deleting = entry.file else {
                             busy = true
                             scope.launch {
-                                val ok = withContext(Dispatchers.IO) { moveToTrash(entry.file, root) }
+                                val ok = withContext(Dispatchers.IO) { moveToTrash(context, entry.file, root) }
                                 busy = false
                                 toast(if (ok) "Silinenler'e taşındı." else "Taşınamadı.")
                                 reload++
                             }
                           }
                         },
-                        onPermanent = { deleting = entry.file }
+                        onPermanent = { deleting = entry.file },
+                        onRestore = if (tab == 2) ({ restoreOne(listOf(entry.file)) }) else null
                     )
                 }
             }
@@ -484,11 +495,14 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         if (selecting) {
             val chosen = items.filter { it.file.path in picked }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = Color.White, fontSize = 16.sp) }
+                TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
-                    Text("↗  Paylaş", color = if (chosen.none { it.dir }) Color.White else MUTED, fontSize = 16.sp)
+                    Text("↗  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
-                TextButton(enabled = !busy, onClick = {
+                if (tab == 2) TextButton(enabled = !busy, onClick = { restoreOne(chosen.map { it.file }) }) {
+                    Text("↺  Geri yükle", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (tab != 2) TextButton(enabled = !busy, onClick = {
                     busy = true
                     val list = chosen.map { it.file }
                     val into = list.first().parentFile ?: root
@@ -498,8 +512,8 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         toast(if (zip != null) "${zip.name} oluşturuldu" else "Sıkıştırılamadı")
                         reload++
                     }
-                }) { Text("🗜  ZIP", color = Color.White, fontSize = 16.sp) }
-                TextButton(onClick = { deletingMany = true }) { Text("🗑  Sil", color = Color(0xFFFF6B6B), fontSize = 16.sp) }
+                }) { Text("🗜  ZIP", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { deletingMany = true }) { Text("🗑  Sil", color = BAR_RED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
         } else Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
             NavItem("Son kullanılanlar", tab == 0, Modifier.weight(1f), {
@@ -552,7 +566,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                     val list = chosen.map { it.file }
                     scope.launch {
                         val failed = withContext(Dispatchers.IO) {
-                            list.count { if (inTrash) !it.deleteRecursively() else !moveToTrash(it, root) }
+                            list.count { if (inTrash) !it.deleteRecursively() else !moveToTrash(context, it, root) }
                         }
                         busy = false
                         picked = emptySet()
@@ -638,7 +652,8 @@ private fun FileRow(
     item: Item, showFolder: Boolean, root: File, checked: Boolean?, onToggle: () -> Unit,
     onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
-    onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit
+    onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
+    onRestore: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -690,6 +705,7 @@ private fun FileRow(
                     add("☑  Tümünü seç" to onSelectAll)
                     add((if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç") to onSelectType)
                     add("Sil" to onDelete)
+                    onRestore?.let { add("Geri yükle" to it) }
                     add("Kalıcı sil" to onPermanent)
                 }
                 actions.forEach { (title, action) ->
@@ -716,3 +732,7 @@ private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, on
         dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
     )
 }
+
+/** Alt çubuk yazıları: okunur, ama parlak değil. */
+private val BAR = Color(0xFFE5E5EA)
+private val BAR_RED = Color(0xFFFF7B72)
