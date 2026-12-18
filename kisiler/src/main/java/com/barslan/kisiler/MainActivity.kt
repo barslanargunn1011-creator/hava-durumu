@@ -261,28 +261,39 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
 private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit) {
     var query by remember { mutableStateOf("") }
     val shown = people.filter { query.isBlank() || it.name.contains(query, true) }
+    val context = LocalContext.current
+    Box(Modifier.fillMaxSize()) {
+    // Cam yüzeylerin arkasında yumuşak ışık lekeleri
+    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        val w = size.width; val h = size.height
+        fun blob(cx: Float, cy: Float, r: Float, c: Color) = drawCircle(Brush.radialGradient(listOf(c, Color.Transparent),
+            androidx.compose.ui.geometry.Offset(cx, cy), r), r, androidx.compose.ui.geometry.Offset(cx, cy))
+        val a = if (Look.dark) 0.2f else 0.28f
+        blob(w * 0.1f, h * 0.12f, w * 0.7f, ACCENT.copy(alpha = a)); blob(w * 0.95f, h * 0.55f, w * 0.75f, Color(0xFF2FBF71).copy(alpha = a))
+        blob(w * 0.3f, h * 0.95f, w * 0.8f, Color(0xFFAF52DE).copy(alpha = a * 0.8f))
+    }
     Column {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Kişiler", Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
             var look by remember { mutableStateOf(false) }
-            Box(Modifier.padding(end = 10.dp).size(40.dp).clip(CircleShape).background(ACCENT.copy(alpha = 0.12f)).clickable { look = true }, contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { look = true }, contentAlignment = Alignment.Center) {
                 Text("◐", fontSize = 20.sp, color = ACCENT)
             }
             if (look) LookDialog { look = false }
-            Box(Modifier.size(40.dp).clip(CircleShape).background(ACCENT.copy(alpha = 0.12f)).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(42.dp).glass(CircleShape, elevation = 6.dp).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
                 Text("+", fontSize = 26.sp, color = ACCENT, fontWeight = FontWeight.Medium)
             }
         }
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(FIELD).padding(12.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(horizontal = 18.dp, vertical = 13.dp),
+            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Kişilerde ara", color = MUTED); inner() }
         )
         Text("${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
-        LazyColumn {
+        LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 110.dp)) {
             val favs = shown.filter { it.starred }
             if (favs.isNotEmpty() && query.isBlank()) {
-                item { Text("★ Favoriler", Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
+                item { Text("★ Favoriler", Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
                 favs.forEach { p -> item(key = "f${p.id}") { PersonRow(p, onOpen) } }
             }
             var last = ""
@@ -290,11 +301,21 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
                 val letter = p.name.first().uppercase()
                 if (letter != last) {
                     last = letter
-                    item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
+                    item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
                 }
                 item(key = p.id) { PersonRow(p, onOpen) }
             }
         }
+    }
+    // Altta havada süzülen kaydırmalı sekme: Son aramalar / Kişiler
+    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).width(260.dp).glass(RoundedCornerShape(30.dp), elevation = 14.dp).padding(5.dp)) {
+        Text("🕘 Son aramalar", Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).clickable {
+            runCatching { context.startActivity(context.packageManager.getLaunchIntentForPackage("com.barslan.telefon")
+                ?: Intent(Intent.ACTION_DIAL)) }
+        }.padding(vertical = 11.dp), color = MUTED, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 1)
+        Text("👤 Kişiler", Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(ACCENT.copy(alpha = 0.18f)).padding(vertical = 11.dp),
+            color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+    }
     }
 }
 
@@ -302,12 +323,10 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
 private fun PersonRow(p: Person, onOpen: (Person) -> Unit) {
     val context = LocalContext.current
     val photo by produceState<Bitmap?>(null, p.id) { value = withContext(Dispatchers.IO) { loadPhoto(context, p.id) } }
-    Column(Modifier.fillMaxWidth().background(CARD).clickable { onOpen(p) }) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Avatar(p.name, photo, 38)
-            Text(p.name, Modifier.padding(start = 12.dp), fontSize = 17.sp, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        HorizontalDivider(Modifier.padding(start = 66.dp), color = LINE)
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).glass(RoundedCornerShape(18.dp), elevation = 2.dp).clickable { onOpen(p) }
+        .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Avatar(p.name, photo, 40)
+        Text(p.name, Modifier.padding(start = 12.dp), fontSize = 17.sp, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
