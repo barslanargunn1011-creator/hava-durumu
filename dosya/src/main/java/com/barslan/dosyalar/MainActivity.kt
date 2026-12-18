@@ -437,7 +437,16 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                         onCopy = { clipboard = entry.file to false; toast("Hedef klasöre gidip Yapıştır'a bas.") },
                         onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
                         onRename = { renaming = entry.file },
-                        onDelete = { deleting = entry.file }
+                        onDelete = {
+                            busy = true
+                            scope.launch {
+                                val ok = withContext(Dispatchers.IO) { moveToTrash(entry.file, root) }
+                                busy = false
+                                toast(if (ok) "Silinenler klasörüne taşındı." else "Taşınamadı.")
+                                reload++
+                            }
+                        },
+                        onPermanent = { deleting = entry.file }
                     )
                 }
             }
@@ -520,12 +529,11 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
         val size = chosen.sumOf { it.size }
         AlertDialog(
             onDismissRequest = { deletingMany = false },
-            title = { Text("${chosen.size} öge kalıcı olarak silinsin mi?") },
+            title = { Text("${chosen.size} öge Silinenler klasörüne taşınsın mı?") },
             text = {
                 Text(
-                    (if (chosen.any { it.dir }) "Seçilen klasörlerin içindekiler de silinecek. " else "") +
-                        (if (size > 0) "${Formatter.formatShortFileSize(context, size)} yer açılacak. " else "") +
-                        "Geri getirilemez."
+                    (if (size > 0) "${Formatter.formatShortFileSize(context, size)} yer kullanılıyor. " else "") +
+                        "Silinenler klasöründen geri alabilirsiniz."
                 )
             },
             confirmButton = {
@@ -534,7 +542,7 @@ private fun Explorer(resumes: Int, request: String?, onHandled: () -> Unit) {
                     busy = true
                     val list = chosen.map { it.file }
                     scope.launch {
-                        val failed = withContext(Dispatchers.IO) { list.count { !it.deleteRecursively() } }
+                        val failed = withContext(Dispatchers.IO) { list.count { !moveToTrash(it, root) } }
                         busy = false
                         picked = emptySet()
                         if (failed > 0) toast("$failed öge silinemedi.")
@@ -619,7 +627,7 @@ private fun FileRow(
     item: Item, showFolder: Boolean, root: File, checked: Boolean?, onToggle: () -> Unit,
     onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
-    onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit
+    onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -670,7 +678,8 @@ private fun FileRow(
                     add("☑  Seç" to onToggle)
                     add("☑  Tümünü seç" to onSelectAll)
                     add((if (item.dir) "☑  Tüm klasörleri seç" else "☑  Tüm ${kindOf(item.file).title.lowercase()} dosyalarını seç") to onSelectType)
-                    add("Sil" to onDelete)
+                    add("Sil (Silinenler'e taşı)" to onDelete)
+                    add("Kalıcı sil" to onPermanent)
                 }
                 actions.forEach { (title, action) ->
                     DropdownMenuItem(text = { Text(title) }, onClick = { menu = false; action() })

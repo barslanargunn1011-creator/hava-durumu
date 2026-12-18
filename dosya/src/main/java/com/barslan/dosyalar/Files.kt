@@ -113,3 +113,14 @@ fun shareFiles(context: Context, files: List<File>) {
         context.startActivity(Intent.createChooser(send, "Paylaş"))
     }.onFailure { Toast.makeText(context, "Paylaşılamadı.", Toast.LENGTH_SHORT).show() }
 }
+
+/** Silinen öğelerin taşındığı klasör adı (kök dizinde görünür). */
+const val TRASH_NAME = "Silinenler"
+
+/** Öğeyi Silinenler klasörüne taşır; geri almak için klasörden tekrar taşınabilir. */
+fun moveToTrash(f: File, root: File): Boolean = runCatching {
+    val dir = File(root, TRASH_NAME).apply { mkdirs() }
+    if (f.parentFile?.canonicalPath == dir.canonicalPath) return false
+    val target = freeName(dir, f.name)
+    f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
+}.getOrDefault(false)

@@ -30,6 +30,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.*
@@ -434,10 +436,53 @@ private fun Grid(
 ) {
     val groups = remember(list) { list.groupBy { dayTitle(it.date) } }
     val selecting = selected.isNotEmpty()
+    val state = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    val byKey = remember(list) { list.associateBy { it.uri.toString() } }
+    val curSelected by rememberUpdatedState(selected)
+    val curToggle by rememberUpdatedState(onToggle)
+    // Parmağın altındaki fotoğrafı bulur (yalnızca görünür hücreler kontrol edilir).
+    fun hit(p: Offset): Media? {
+        for (info in state.layoutInfo.visibleItemsInfo) {
+            val k = info.key as? String ?: continue
+            val m = byKey[k] ?: continue
+            if (p.x >= info.offset.x && p.x < info.offset.x + info.size.width &&
+                p.y >= info.offset.y && p.y < info.offset.y + info.size.height) return m
+        }
+        return null
+    }
     LazyVerticalGrid(
+        state = state,
         columns = GridCells.Fixed(4),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.pointerInput(list) {
+            // Uzun basıp sürükleyince parmağın geçtiği tüm fotoğraflar seçilir veya seçimi kaldırılır.
+            var want = true
+            val visited = HashSet<Uri>()
+            fun mark(m: Media?) {
+                if (m == null || !visited.add(m.uri)) return
+                if ((m.uri in curSelected) != want) curToggle(m)
+            }
+            detectDragGesturesAfterLongPress(
+                onDragStart = { p ->
+                    val first = hit(p)
+                    visited.clear()
+                    want = first?.let { it.uri !in curSelected } ?: true
+                    mark(first)
+                },
+                onDrag = { change, _ ->
+                    val y = change.position.y
+                    val h = state.layoutInfo.viewportSize.height
+                    val edge = 140f
+                    if (y < edge) scope.launch { state.scrollBy(-24f) }
+                    else if (y > h - edge) scope.launch { state.scrollBy(24f) }
+                    mark(hit(change.position))
+                },
+                onDragEnd = { visited.clear() },
+                onDragCancel = { visited.clear() }
+            )
+        }
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { header() }
         if (list.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
@@ -471,7 +516,7 @@ private fun Grid(
                 Box(
                     Modifier.aspectRatio(1f).combinedClickable(
                         onClick = { if (selecting) onToggle(m) else onOpen(m) },
-                        onLongClick = { onToggle(m) }
+                        onLongClick = { } // uzun basma seçimi üstteki sürükleme hareketi yapar
                     )
                 ) {
                     Thumb(m)
