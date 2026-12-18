@@ -7,43 +7,26 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -56,7 +39,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.composed
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +55,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val Accent = Color(0xFFFFB86B)
+private val BaseBackdrop = Color(0xFF080A14)
+private val DefaultGlow = Color(0xFF232A4A)
 private const val WEATHER_REFRESH_MS = 15 * 60_000L
 
 class MainActivity : ComponentActivity() {
@@ -206,7 +190,7 @@ private fun conditionEmoji(code: Int, isDay: Boolean): String = when (code) {
     else -> "☁️"
 }
 
-// ---------- Ekran ----------
+// ---------- Ekran: üstte saat ve hava, ortada uygulama rafı, altta seçili uygulamanın adı ----------
 
 @Composable
 private fun HomeScreen() {
@@ -216,48 +200,74 @@ private fun HomeScreen() {
     var now by remember { mutableStateOf<Weather.Now?>(null) }
     var failed by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
+    var focusedApp by remember { mutableStateOf<LaunchApp?>(null) }
+    val glowColors = remember { mutableStateMapOf<String, Color>() }
+    val firstTile = remember { FocusRequester() }
 
     LaunchedEffect(place) {
         now = null
         while (true) {
             runCatching { Weather.now(place) }
-                .onSuccess { now = it; failed = false }
+                .onSuccess {
+                    now = it
+                    failed = false
+                }
                 .onFailure { failed = true }
             delay(WEATHER_REFRESH_MS)
         }
     }
 
+    LaunchedEffect(apps) {
+        runCatching { firstTile.requestFocus() }
+    }
+
     BackHandler(enabled = pickingCity) { pickingCity = false }
 
+    val glowTarget = focusedApp?.let { glowColors[it.packageName] } ?: DefaultGlow
+    val glow by animateColorAsState(targetValue = glowTarget, animationSpec = tween(700), label = "glow")
+
     Box(Modifier.fillMaxSize()) {
-        Aurora()
-        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 40.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                Clock(Modifier.weight(1f))
-                WeatherCard(place = place, now = now, failed = failed) { pickingCity = true }
+        Backdrop(glow)
+        Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 36.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Clock()
+                WeatherPill(place = place, now = now, failed = failed) { pickingCity = true }
             }
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "UYGULAMALAR",
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 14.sp,
-                letterSpacing = 3.sp,
-            )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.weight(1f))
             if (apps.isEmpty()) {
                 Text("Uygulama bulunamadı", color = Color.White.copy(alpha = 0.7f), fontSize = 18.sp)
             }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(6),
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().height(300.dp),
+                contentPadding = PaddingValues(horizontal = 64.dp, vertical = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(40.dp),
             ) {
                 items(apps, key = { it.packageName }) { app ->
-                    AppTile(app) { launch(context, app) }
+                    DockTile(
+                        app = app,
+                        focusRequester = if (app.packageName == apps.firstOrNull()?.packageName) firstTile else null,
+                        onFocus = { focusedApp = app },
+                        onColor = { glowColors[app.packageName] = it },
+                        onClick = { launch(context, app) },
+                    )
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                focusedApp?.label.orEmpty(),
+                color = Color.White,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(20.dp))
         }
         if (pickingCity) {
             CityPicker(
@@ -273,53 +283,45 @@ private fun HomeScreen() {
 }
 
 @Composable
-private fun Aurora() {
+private fun Backdrop(glow: Color) {
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(Color(0xFF0A0C18))
+        drawRect(BaseBackdrop)
         drawRect(
             Brush.radialGradient(
-                listOf(Color(0x663D7BFF), Color.Transparent),
-                center = Offset(size.width * 0.12f, size.height * 0.05f),
-                radius = size.width * 0.6f,
+                listOf(glow.copy(alpha = 0.6f), Color.Transparent),
+                center = Offset(size.width * 0.5f, size.height * 0.42f),
+                radius = size.width * 0.55f,
             ),
         )
         drawRect(
-            Brush.radialGradient(
-                listOf(Color(0x55FF6B9A), Color.Transparent),
-                center = Offset(size.width * 0.92f, size.height * 0.95f),
-                radius = size.width * 0.5f,
-            ),
-        )
-        drawRect(
-            Brush.radialGradient(
-                listOf(Color(0x33FFB86B), Color.Transparent),
-                center = Offset(size.width * 0.75f, size.height * 0.2f),
-                radius = size.width * 0.35f,
+            Brush.verticalGradient(
+                listOf(Color.Transparent, BaseBackdrop.copy(alpha = 0.85f)),
+                startY = size.height * 0.6f,
+                endY = size.height,
             ),
         )
     }
 }
 
 @Composable
-private fun Clock(modifier: Modifier = Modifier) {
+private fun Clock() {
     val now by produceState(initialValue = LocalDateTime.now()) {
         while (true) {
             value = LocalDateTime.now()
             delay(1_000L)
         }
     }
-    Column(modifier) {
+    Column(horizontalAlignment = Alignment.End) {
         Text(
             now.format(TIME_FORMAT),
             color = Color.White,
-            fontSize = 92.sp,
+            fontSize = 56.sp,
             fontWeight = FontWeight.Light,
-            lineHeight = 92.sp,
         )
         Text(
             now.format(DATE_FORMAT).replaceFirstChar { it.uppercaseChar() },
-            color = Color.White.copy(alpha = 0.75f),
-            fontSize = 20.sp,
+            color = Color.White.copy(alpha = 0.7f),
+            fontSize = 18.sp,
         )
     }
 }
@@ -328,101 +330,139 @@ private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("tr"))
 
 @Composable
-private fun WeatherCard(place: Place, now: Weather.Now?, failed: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(32.dp)
-    Column(
+private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Row(
         Modifier
-            .width(380.dp)
             .tvFocusable(shape, onClick)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.10f))
-            .padding(24.dp),
+            .background(Color.White.copy(alpha = 0.12f))
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "KONUM · DEĞİŞTİR",
-            color = Color.White.copy(alpha = 0.6f),
-            fontSize = 12.sp,
-            letterSpacing = 2.sp,
+            if (now != null) conditionEmoji(now.code, now.isDay) else "⏳",
+            fontSize = 26.sp,
         )
+        Spacer(Modifier.width(10.dp))
         Text(
-            place.name,
+            if (now != null) "${now.temp}°" else "--°",
             color = Color.White,
-            fontSize = 20.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Medium,
         )
-        Spacer(Modifier.height(14.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.width(14.dp))
+        Column {
             Text(
-                if (now != null) conditionEmoji(now.code, now.isDay) else "⏳",
-                fontSize = 48.sp,
+                place.name,
+                color = Color.White,
+                fontSize = 16.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(
-                    if (now != null) "${now.temp}°" else "--°",
-                    color = Color.White,
-                    fontSize = 52.sp,
-                    fontWeight = FontWeight.Light,
-                )
-                Text(
-                    when {
-                        now != null -> conditionText(now.code)
-                        failed -> "Alınamadı"
-                        else -> "Yükleniyor"
-                    },
-                    color = Color.White.copy(alpha = 0.75f),
-                    fontSize = 16.sp,
-                )
+            Text(
+                when {
+                    now != null -> conditionText(now.code)
+                    failed -> "Alınamadı"
+                    else -> "Yükleniyor"
+                },
+                color = Color.White.copy(alpha = 0.7f),
+                fontSize = 13.sp,
+            )
+        }
+    }
+}
+
+// Raftaki uygulama: odaklanınca büyür, parıltı alır ve ortamın rengini ekranın arkasına yayar.
+@Composable
+private fun DockTile(
+    app: LaunchApp,
+    focusRequester: FocusRequester?,
+    onFocus: () -> Unit,
+    onColor: (Color) -> Unit,
+    onClick: () -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(targetValue = if (focused) 1.16f else 1f, animationSpec = tween(220), label = "tileScale")
+    val tileShape = RoundedCornerShape(52.dp)
+    Box(
+        Modifier
+            .size(220.dp)
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                shadowElevation = if (focused) 40f else 0f
+                this.shape = tileShape
+                clip = false
             }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocus()
+            }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick,
+            ),
+    ) {
+        AppIcon(app.packageName, Modifier.fillMaxSize().clip(tileShape), onColor)
+        if (focused) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .clip(tileShape)
+                    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Transparent))),
+            )
         }
     }
 }
 
 @Composable
-private fun AppTile(app: LaunchApp, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .tvFocusable(shape, onClick)
-            .clip(shape)
-            .background(Color.White.copy(alpha = 0.07f))
-            .padding(vertical = 16.dp, horizontal = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AppIcon(app.packageName, Modifier.size(72.dp))
-        Spacer(Modifier.height(10.dp))
-        Text(
-            app.label,
-            color = Color.White,
-            fontSize = 15.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun AppIcon(packageName: String, modifier: Modifier) {
+private fun AppIcon(packageName: String, modifier: Modifier, onColor: (Color) -> Unit) {
     val context = LocalContext.current
-    val icon by produceState<ImageBitmap?>(initialValue = null, packageName) {
+    val loaded by produceState<Pair<ImageBitmap, Color>?>(initialValue = null, packageName) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                context.packageManager.getApplicationIcon(packageName)
-                    .toBitmap(width = 192, height = 192)
-                    .asImageBitmap()
+                val drawable = context.packageManager.getApplicationIcon(packageName)
+                val big = drawable.toBitmap(width = 256, height = 256).asImageBitmap()
+                Pair(big, averageColor(drawable.toBitmap(width = 8, height = 8)))
             }.getOrNull()
         }
     }
-    val bitmap = icon
-    if (bitmap != null) {
-        Image(bitmap = bitmap, contentDescription = null, modifier = modifier)
-    } else {
-        Box(modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f)))
+    LaunchedEffect(loaded) {
+        loaded?.let { onColor(it.second) }
     }
+    val icon = loaded?.first
+    if (icon != null) {
+        Image(bitmap = icon, contentDescription = null, modifier = modifier)
+    } else {
+        Box(modifier.background(Color.White.copy(alpha = 0.12f)))
+    }
+}
+
+// İkonun ortalama rengi; arka planda koyulaştırılmış olarak kullanılır.
+private fun averageColor(bitmap: android.graphics.Bitmap): Color {
+    var r = 0f
+    var g = 0f
+    var b = 0f
+    var n = 0
+    for (x in 0 until bitmap.width) {
+        for (y in 0 until bitmap.height) {
+            val px = bitmap.getPixel(x, y)
+            if (android.graphics.Color.alpha(px) < 128) continue
+            r += android.graphics.Color.red(px)
+            g += android.graphics.Color.green(px)
+            b += android.graphics.Color.blue(px)
+            n++
+        }
+    }
+    if (n == 0) return DefaultGlow
+    return Color(
+        red = r / n / 255f * 0.6f,
+        green = g / n / 255f * 0.6f,
+        blue = b / n / 255f * 0.6f,
+    )
 }
 
 @Composable
