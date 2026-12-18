@@ -313,7 +313,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
     BackHandler(onBack = onBack)
     val d = details
     val first = d?.phones?.firstOrNull()?.first
-    fun go(i: Intent) = runCatching { context.startActivity(i) }.onFailure { Toast.makeText(context, "Açılamadı", Toast.LENGTH_SHORT).show() }
+    fun go(i: Intent) { runCatching { context.startActivity(i) }.onFailure { Toast.makeText(context, "Açılamadı", Toast.LENGTH_SHORT).show() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹ Kişiler", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(8.dp))
