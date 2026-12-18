@@ -75,7 +75,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
     private var resumes by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
-                    Box(Modifier.safeDrawingPadding()) { Gallery(resumes, incoming, type) { finish() } }
+                    Box(Modifier.safeDrawingPadding()) { Gallery(resumes, incoming, type, this is VideoActivity) { finish() } }
                 }
             }
         }
@@ -114,12 +114,12 @@ private fun allowed(context: Context): Boolean {
 private val turkish = Locale("tr", "TR")
 
 @Composable
-private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> Unit) {
+private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Boolean, onExit: () -> Unit) {
     val context = LocalContext.current
     var media by remember { mutableStateOf<List<Media>>(emptyList()) }
     var granted by remember { mutableStateOf(allowed(context)) }
     var tab by remember { mutableIntStateOf(0) }
-    var album by remember { mutableStateOf<String?>(null) }
+    var album by remember { mutableStateOf<String?>(if (videoMode) "video" else null) }
     var open by remember { mutableStateOf<Int?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
@@ -274,8 +274,8 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, onExit: () -> U
         Box(Modifier.weight(1f)) {
             when {
                 key != null -> {
-                    BackHandler(enabled = !selecting && !searching) { album = null }
-                    Grid(filtered, selected, { Header(albumTitle(key, media), { album = null }, "${shown.size} öge") },
+                    BackHandler(enabled = !selecting && !searching) { if (videoMode) onExit() else album = null }
+                    Grid(filtered, selected, { Header(albumTitle(key, media), { if (videoMode) onExit() else album = null }, "${shown.size} öge") },
                         ::toggle, ::toggleDay, if (key == "trash") "Çöp kutusu boş." else "Burada bir şey yok.") { open = shown.indexOf(it) }
                 }
                 tab == 1 -> Albums(media, { Header("Albümler", null) }) { album = it }
@@ -711,3 +711,6 @@ private fun Zoomable(item: Media) {
         }
     }
 }
+
+/** Ayrı "Video Oynatıcı" ikonu: Galeri'nin video albümüyle açılır, videolar yine Galeri'nin içinde oynar. */
+class VideoActivity : MainActivity()
