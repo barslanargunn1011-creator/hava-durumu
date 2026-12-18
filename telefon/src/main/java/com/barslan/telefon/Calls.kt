@@ -164,10 +164,11 @@ private fun CallScreen(call: Call?) {
             Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
         }
         // İsim, numara ve durum her biri tek satır; uzun isim sonda "…" ile kısalır
-        Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White, fontSize = 30.sp,
+        if (name == null && splitNumber(number) != null)
+            PhoneNumber(number, Color.White, 30.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 18.dp), center = true)
+        else Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.fillMaxWidth().padding(top = 18.dp), color = Color.White, fontSize = 30.sp,
             fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (name != null) Text(number, Modifier.fillMaxWidth().padding(top = 2.dp), color = Color(0xFFD0D5DC), fontSize = 16.sp,
-            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (name != null) PhoneNumber(number, Color(0xFFD0D5DC), 16.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
         Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
         if (keypad) Text(typed.takeLast(16), Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
@@ -272,3 +273,18 @@ fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun Modifier.combinedClickableCompat(onClick: () -> Unit, onLong: () -> Unit) =
     this.combinedClickable(onClick = onClick, onLongClick = onLong)
+
+/** Ülke kodu küçük bir kutuda, numara yanında; ayrıştırılamazsa numara olduğu gibi yazılır. */
+@Composable
+fun PhoneNumber(raw: String, color: Color, size: androidx.compose.ui.unit.TextUnit, codeBg: Color, modifier: Modifier = Modifier, center: Boolean = false) {
+    val parts = remember(raw) { splitNumber(raw) }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (center) Arrangement.Center else Arrangement.Start) {
+        if (parts == null) {
+            Text(raw, color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else {
+            Text(parts.first, Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(codeBg)
+                .padding(horizontal = 6.dp, vertical = 1.dp), color = color, fontSize = size * 0.8f, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(parts.second, Modifier.padding(start = 6.dp), color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}

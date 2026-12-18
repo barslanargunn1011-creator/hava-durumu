@@ -226,21 +226,20 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     }
     if (showBlocked) { BlockedList { showBlocked = false; onChanged() }; return }
     Column {
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp, start = 12.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Engellenenler", color = GREEN, fontSize = 14.sp, modifier = Modifier.clickable { showBlocked = true }.padding(6.dp))
-            Spacer(Modifier.weight(1f))
-            Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
-                listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
-                    Text(
-                        t, Modifier.clip(RoundedCornerShape(8.dp)).background(if (filter == i) CARD else Color.Transparent)
-                            .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 6.dp),
-                        color = if (i == 2 && filter == i) RED else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
-                    )
-                }
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
+            listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
+                Text(
+                    t, Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (filter == i) CARD else Color.Transparent)
+                        .clickable { filter = i }.padding(vertical = 7.dp),
+                    color = if (i == 2 && filter == i) RED else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1
+                )
             }
-            Spacer(Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("⛔ Engellenenler", Modifier.weight(1f).clickable { showBlocked = true }.padding(vertical = 8.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
             var look by remember { mutableStateOf(false) }
-            Text("◐ Görünüm", color = GREEN, fontSize = 14.sp, modifier = Modifier.clickable { look = true }.padding(6.dp))
+            Text("◐ Görünüm", Modifier.clickable { look = true }.padding(vertical = 8.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
             if (look) LookDialog { look = false }
         }
         Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
@@ -262,7 +261,9 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                 Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(e.name.ifBlank { e.number }, 44, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
+                        if (e.name.isBlank() && splitNumber(e.number) != null)
+                            PhoneNumber((if (spam) "" else "") + e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
+                        else Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -405,7 +406,10 @@ private fun ContactsTab(list: List<Contact>) {
                     Row(Modifier.fillMaxWidth().clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Avatar(c.name, 40, c.id)
-                        Text(c.name, Modifier.weight(1f).padding(start = 12.dp), color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(c.name, color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            PhoneNumber(c.number, MUTED, 13.sp, Look.field)
+                        }
                         Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(INK, 22.dp) }
                     }
                     if (open == c.id) ContactOptions(c.number)
@@ -423,7 +427,8 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
     val match = if (digits.length >= 3) contacts.firstOrNull { it.number.filter(Char::isDigit).endsWith(digits.takeLast(10)) } else null
     Column(Modifier.fillMaxSize().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        Text(number, color = INK, fontSize = if (number.length > 12) 28.sp else 36.sp, maxLines = 1)
+        if (splitNumber(number) != null) PhoneNumber(number, INK, if (number.length > 12) 28.sp else 34.sp, Look.field, center = true)
+        else Text(number, color = INK, fontSize = if (number.length > 12) 28.sp else 36.sp, maxLines = 1)
         Text(match?.name ?: if (number.isNotEmpty() && digits.length >= 3) "Kişi ekle" else " ", color = GREEN, fontSize = 15.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 22.dp).clickable(enabled = match == null && number.isNotEmpty()) {
                 runCatching {

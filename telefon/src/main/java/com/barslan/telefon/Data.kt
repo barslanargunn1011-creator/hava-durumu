@@ -128,3 +128,15 @@ fun openScreeningApp(c: Context, calls: List<CallEntry>): Boolean {
 }
 
 fun isSpam(e: CallEntry) = e.type == CallLog.Calls.BLOCKED_TYPE || e.screenedBy.isNotBlank()
+
+/** Numarayı ülke kodu ve numara olarak ayırır: "05434857069" -> ("+90", "543 485 70 69"). */
+fun splitNumber(raw: String): Pair<String, String>? {
+    if (raw.isBlank() || raw.any { it.isLetter() }) return null
+    val clean = raw.filter { it.isDigit() || it == '+' }
+    if (clean.count { it.isDigit() } < 7) return null
+    val e164 = android.telephony.PhoneNumberUtils.formatNumberToE164(clean, "TR") ?: return null
+    val pretty = android.telephony.PhoneNumberUtils.formatNumber(e164, "TR") ?: return null
+    val code = pretty.substringBefore(' ')
+    val rest = pretty.substringAfter(' ', "").replace("-", " ")
+    return if (code.startsWith("+") && rest.isNotBlank()) code to rest else null
+}
