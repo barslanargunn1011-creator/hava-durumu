@@ -164,16 +164,18 @@ private fun Favorites(list: List<Contact>) {
     Column {
         Title("Favoriler")
         if (list.isEmpty()) Text("Kişiler uygulamasında bir kişiyi yıldızlayınca burada görünür.", Modifier.padding(20.dp), color = MUTED)
+        var open by remember { mutableStateOf<Long?>(null) }
         LazyColumn {
             items(list, key = { it.id }) { c ->
-                Row(Modifier.fillMaxWidth().clickable { call(context, c.number) }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable { open = if (open == c.id) null else c.id }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(c.name, 42, c.id)
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text(c.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         Text("cep", color = MUTED, fontSize = 13.sp)
                     }
-                    PhoneGlyph(GREEN, 24.dp)
+                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(GREEN, 24.dp) }
                 }
+                if (open == c.id) ContactOptions(c.number)
                 HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
             }
         }
@@ -197,6 +199,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     val context = LocalContext.current
     var filter by remember { mutableIntStateOf(0) }
     var info by remember { mutableStateOf<CallEntry?>(null) }
+    var expanded by remember { mutableStateOf<Long?>(null) }
+    var history by remember { mutableStateOf<String?>(null) }
     var showBlocked by remember { mutableStateOf(false) }
     val list = all.filter {
         when (filter) {
@@ -240,7 +244,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
-                Row(Modifier.fillMaxWidth().clickable { info = e }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Avatar(e.name.ifBlank { e.number }, 44)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
@@ -254,9 +258,48 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                         PhoneGlyph(if (spam) MUTED else INK, 24.dp)
                     }
                 }
+                if (expanded == e.id) {
+                    val saved = e.name.isNotBlank()
+                    Options(buildList {
+                        add(Opt(Glyph.PHONE, "Ara") { call(context, e.number) })
+                        add(Opt(Glyph.CHAT, "Mesaj gönder") {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
+                        })
+                        add(Opt(Glyph.HISTORY, "Geçmiş") { history = e.number })
+                        if (!saved) add(Opt(Glyph.ADD, "Kişilere ekle") {
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                                    .putExtra(ContactsContract.Intents.Insert.PHONE, e.number))
+                            }
+                        })
+                        add(Opt(Glyph.BLOCK, "Engelle veya spam bildir", RED) { info = e })
+                    })
+                }
                 HorizontalDivider(Modifier.padding(start = 72.dp), color = LINE)
             }
         }
+    }
+    history?.let { n ->
+        val rows = all.filter { it.number.filter(Char::isDigit).takeLast(10) == n.filter(Char::isDigit).takeLast(10) }
+        AlertDialog(
+            onDismissRequest = { history = null },
+            title = { Text("Geçmiş · ${rows.firstOrNull()?.name?.ifBlank { null } ?: n}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                    items(rows, key = { it.id }) { r ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                            Text(when (r.type) {
+                                CallLog.Calls.OUTGOING_TYPE -> "↗ Giden"; CallLog.Calls.INCOMING_TYPE -> "↙ Gelen"
+                                CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"; else -> "Cevapsız"
+                            }, Modifier.weight(1f), maxLines = 1)
+                            Text(java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(r.date)) +
+                                if (r.duration > 0) " · %d:%02d".format(r.duration / 60, r.duration % 60) else "", color = MUTED, maxLines = 1)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { history = null }) { Text("Kapat") } }
+        )
     }
     info?.let { e ->
         val blocked = remember(e) { isBlocked(context, e.number) }
@@ -334,6 +377,7 @@ private fun ContactsTab(list: List<Contact>) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
             decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
         )
+        var open by remember { mutableStateOf<Long?>(null) }
         LazyColumn(Modifier.padding(top = 8.dp)) {
             var last = ""
             shown.forEach { c ->
@@ -343,10 +387,13 @@ private fun ContactsTab(list: List<Contact>) {
                     item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontWeight = FontWeight.Bold) }
                 }
                 item(key = c.id) {
-                    Row(Modifier.fillMaxWidth().clickable { call(context, c.number) }.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(c.name, Modifier.weight(1f), color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(c.number, color = MUTED, fontSize = 13.sp)
+                    Row(Modifier.fillMaxWidth().clickable { open = if (open == c.id) null else c.id }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(c.name, 40, c.id)
+                        Text(c.name, Modifier.weight(1f).padding(start = 12.dp), color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(INK, 22.dp) }
                     }
+                    if (open == c.id) ContactOptions(c.number)
                     HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
                 }
             }
@@ -399,5 +446,68 @@ fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp) {
             cubicTo(8.4f * k, 5.3f * k, 8.6f * k, 6.5f * k, 9f * k, 7.6f * k); cubicTo(9.1f * k, 7.9f * k, 9f * k, 8.3f * k, 8.8f * k, 8.6f * k); close()
         }
         drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * k, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    }
+}
+
+enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK }
+data class Opt(val glyph: Glyph, val label: String, val color: Color? = null, val action: () -> Unit)
+
+/** Satırın altında açılan seçenek düğmeleri (tam genişlik, ikonlu). */
+@Composable
+private fun Options(list: List<Opt>) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
+        list.forEach { o ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(16.dp)).background(Look.field)
+                    .clickable(onClick = o.action).padding(horizontal = 16.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OptGlyph(o.glyph, o.color ?: INK)
+                Text(o.label, Modifier.padding(start = 14.dp), color = o.color ?: INK, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContactOptions(number: String) {
+    val context = LocalContext.current
+    Options(listOf(
+        Opt(Glyph.PHONE, "Ara") { call(context, number) },
+        Opt(Glyph.CHAT, "Mesaj gönder") { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))) } }
+    ))
+}
+
+@Composable
+private fun OptGlyph(g: Glyph, color: Color) {
+    if (g == Glyph.PHONE) { PhoneGlyph(color, 22.dp); return }
+    androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
+        val k = size.width / 24f
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        when (g) {
+            Glyph.CHAT -> drawPath(androidx.compose.ui.graphics.Path().apply {
+                moveTo(12f * k, 4f * k); cubicTo(6.9f * k, 4f * k, 3f * k, 7.4f * k, 3f * k, 11.5f * k)
+                cubicTo(3f * k, 13.8f * k, 4.2f * k, 15.8f * k, 6.2f * k, 17.2f * k); lineTo(5.6f * k, 20.5f * k); lineTo(9.2f * k, 18.6f * k)
+                cubicTo(10.1f * k, 18.9f * k, 11f * k, 19f * k, 12f * k, 19f * k); cubicTo(17.1f * k, 19f * k, 21f * k, 15.6f * k, 21f * k, 11.5f * k)
+                cubicTo(21f * k, 7.4f * k, 17.1f * k, 4f * k, 12f * k, 4f * k); close()
+            }, color, style = st)
+            Glyph.HISTORY -> {
+                drawArc(color, 200f, 300f, false, androidx.compose.ui.geometry.Offset(4f * k, 4f * k), androidx.compose.ui.geometry.Size(16f * k, 16f * k), style = st)
+                drawLine(color, androidx.compose.ui.geometry.Offset(12f * k, 8f * k), androidx.compose.ui.geometry.Offset(12f * k, 12f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(color, androidx.compose.ui.geometry.Offset(12f * k, 12f * k), androidx.compose.ui.geometry.Offset(15f * k, 14f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(color, androidx.compose.ui.geometry.Offset(3.5f * k, 6.5f * k), androidx.compose.ui.geometry.Offset(5f * k, 9.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            Glyph.ADD -> {
+                drawCircle(color, 3.4f * k, androidx.compose.ui.geometry.Offset(10f * k, 8.5f * k), style = st)
+                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(3.5f * k, 19.5f * k); cubicTo(4f * k, 15.5f * k, 7f * k, 14f * k, 10f * k, 14f * k); cubicTo(11.5f * k, 14f * k, 12.8f * k, 14.3f * k, 13.8f * k, 15f * k) }, color, style = st)
+                drawLine(color, androidx.compose.ui.geometry.Offset(18f * k, 13f * k), androidx.compose.ui.geometry.Offset(18f * k, 20f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(color, androidx.compose.ui.geometry.Offset(14.5f * k, 16.5f * k), androidx.compose.ui.geometry.Offset(21.5f * k, 16.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            Glyph.BLOCK -> {
+                drawCircle(color, 8f * k, androidx.compose.ui.geometry.Offset(12f * k, 12f * k), style = st)
+                drawLine(color, androidx.compose.ui.geometry.Offset(6.5f * k, 6.5f * k), androidx.compose.ui.geometry.Offset(17.5f * k, 17.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            else -> {}
+        }
     }
 }
