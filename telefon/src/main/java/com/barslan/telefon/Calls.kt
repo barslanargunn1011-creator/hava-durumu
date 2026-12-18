@@ -293,3 +293,19 @@ fun PhoneNumber(raw: String, color: Color, size: androidx.compose.ui.unit.TextUn
         }
     }
 }
+
+/** +90 numaraları ülke kodu, alan kodu ve numara kutucukları olarak; diğerleri düz metin. */
+@Composable
+fun PhoneChips(raw: String, color: Color, box: Color, modifier: Modifier = Modifier) {
+    val parts = remember(raw) { trParts(raw) }
+    if (parts == null) {
+        Text(raw, color = color, fontSize = 17.sp, modifier = modifier)
+    } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        parts.forEachIndexed { i, part ->
+            Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(box)
+                .padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Text(part, color = if (i == 0) Color(0xFF3D7BFF) else color, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    }
+}

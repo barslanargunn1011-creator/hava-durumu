@@ -122,6 +122,9 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     var media by remember { mutableStateOf<List<Media>>(emptyList()) }
     var granted by remember { mutableStateOf(allowed(context)) }
     var tab by remember { mutableIntStateOf(0) }
+    val tabPager = rememberPagerState(initialPage = tab) { 2 }
+    val tabScope = rememberCoroutineScope()
+    LaunchedEffect(tabPager.settledPage) { tab = tabPager.settledPage }
     var album by remember { mutableStateOf<String?>(if (videoMode) "video" else null) }
     var open by remember { mutableStateOf<Int?>(null) }
     var reload by remember { mutableIntStateOf(0) }
@@ -281,9 +284,10 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                     Grid(filtered, selected, { Header(albumTitle(key, media), { if (videoMode) onExit() else album = null }, "${shown.size} öge") },
                         ::toggle, ::toggleDay, if (key == "trash") "Çöp kutusu boş." else "Burada bir şey yok.") { open = shown.indexOf(it) }
                 }
-                tab == 1 -> Albums(media, { Header("Albümler", null) }) { album = it }
-                else -> Grid(filtered, selected, { Header("Fotoğraflar", null) }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.") {
-                    open = live.indexOf(it)
+                else -> HorizontalPager(state = tabPager, modifier = Modifier.fillMaxSize(), userScrollEnabled = !selecting) { page ->
+                    if (page == 0) Grid(filtered, selected, { Header("Fotoğraflar", null) }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.") {
+                        open = live.indexOf(it)
+                    } else Albums(media, { Header("Albümler", null) }) { album = it }
                 }
             }
         }
@@ -317,8 +321,8 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
             }
         } else if (key == null) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                NavItem("Fotoğraflar", tab == 0, Modifier.weight(1f), { PictureIcon(it) }) { tab = 0 }
-                NavItem("Albümler", tab == 1, Modifier.weight(1f), { StackIcon(it) }) { tab = 1 }
+                NavItem("Fotoğraflar", tab == 0, Modifier.weight(1f), { PictureIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(0) } }
+                NavItem("Albümler", tab == 1, Modifier.weight(1f), { StackIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(1) } }
             }
         }
     }
@@ -548,9 +552,9 @@ private data class AlbumCard(val key: String, val title: String, val items: List
 private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (String) -> Unit) {
     val sections = remember(media) {
         val live = media.filter { !it.trashed }
-        val main = listOf("all", "fav", "camera", "video", "shots", "trash").mapNotNull { key ->
+        val main = listOf("all", "fav", "camera", "video", "shots").mapNotNull { key ->
             val items = listFor(key, media)
-            if (items.isEmpty() && key !in setOf("all", "fav", "trash")) null
+            if (items.isEmpty() && key !in setOf("all", "fav")) null
             else AlbumCard(key, albumTitle(key, media), items, items.firstOrNull())
         }
         val buckets = live.groupBy { it.albumId }.values
@@ -564,7 +568,7 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                 (f.startsWith("Pictures/", ignoreCase = true) && f.count { c -> c == '/' } == 1)
         }.sortedByDescending { it.cover?.date }
         val others = (buckets - mine.toSet()).sortedByDescending { it.items.size }
-        listOf("" to main, "Albümlerim" to mine, "Diğer albümler" to others).filter { it.second.isNotEmpty() }
+        listOf("" to main, "Albümler" to (mine + others)).filter { it.second.isNotEmpty() }
     }
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
@@ -595,6 +599,24 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                         lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text("${card.items.size}", color = MUTED, fontSize = 14.sp)
+                }
+            }
+        }
+        // Çöp kutusu en altta, kendi satırında
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            val trashCount = listFor("trash", media).size
+            Row(
+                Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 16.dp).clip(RoundedCornerShape(18.dp))
+                    .background(Color(0xFF1C1C22)).clickable { onOpen("trash") }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF26262C)), contentAlignment = Alignment.Center) {
+                    Text("🗑", fontSize = 24.sp)
+                }
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("Çöp kutusu", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("$trashCount öge", color = MUTED, fontSize = 14.sp)
                 }
             }
         }
