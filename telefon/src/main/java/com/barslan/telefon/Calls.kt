@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -123,6 +125,9 @@ private fun CallScreen(call: Call?) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val number = Calls.number(call)
     val name = remember(number) { nameFor(context, number) }
+    val photo by produceState<android.graphics.Bitmap?>(null, number) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { photoFor(context, number) }
+    }
     val state = Calls.state
     var keypad by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
@@ -142,12 +147,18 @@ private fun CallScreen(call: Call?) {
         Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> "Arama bitti"
         else -> ""
     }
+    // Kişinin fotoğrafı varsa tam ekran arka plan olur
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1F2A3A), Color(0xFF0B0F16))))) {
+        photo?.let {
+            androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99000000), Color(0x33000000), Color(0xCC000000)))))
+        }
     Column(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1F2A3A), Color(0xFF0B0F16)))).safeDrawingPadding().padding(24.dp),
+        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(Modifier.height(48.dp))
-        Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+        Spacer(Modifier.height(if (photo != null) 24.dp else 48.dp))
+        if (photo == null) Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
             Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
         }
         Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.padding(top = 18.dp), color = Color.White, fontSize = 32.sp, textAlign = TextAlign.Center)
@@ -199,6 +210,7 @@ private fun CallScreen(call: Call?) {
             }
         }
         Spacer(Modifier.height(32.dp))
+    }
     }
 }
 

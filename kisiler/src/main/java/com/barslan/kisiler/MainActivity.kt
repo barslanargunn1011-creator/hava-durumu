@@ -8,6 +8,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
@@ -92,7 +99,7 @@ private fun rawIdOf(c: Context, contactId: Long): Long? = c.contentResolver.quer
 )?.use { if (it.moveToFirst()) it.getLong(0) else null }
 
 /** Yeni kişi ekler ya da var olanın adını, ilk numarasını ve e-postasını günceller. */
-private fun saveContact(c: Context, existing: Details?, first: String, last: String, phone: String, email: String) {
+private fun saveContact(c: Context, existing: Details?, first: String, last: String, phone: String, email: String): Long? {
     val ops = ArrayList<ContentProviderOperation>()
     if (existing == null) {
         ops.add(ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
@@ -105,7 +112,7 @@ private fun saveContact(c: Context, existing: Details?, first: String, last: Str
         if (email.isNotBlank()) ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
             .withValue(ContactsContract.Data.MIMETYPE, Email.CONTENT_ITEM_TYPE).withValue(Email.ADDRESS, email).withValue(Email.TYPE, Email.TYPE_HOME).build())
     } else {
-        val raw = rawIdOf(c, existing.person.id) ?: return
+        val raw = rawIdOf(c, existing.person.id) ?: return null
         fun upsert(mime: String, values: Map<String, Any?>) {
             val where = "${ContactsContract.Data.RAW_CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=?"
             val args = arrayOf(raw.toString(), mime)
@@ -119,7 +126,42 @@ private fun saveContact(c: Context, existing: Details?, first: String, last: Str
         if (phone.isNotBlank()) upsert(Phone.CONTENT_ITEM_TYPE, mapOf(Phone.NUMBER to phone, Phone.TYPE to Phone.TYPE_MOBILE))
         if (email.isNotBlank()) upsert(Email.CONTENT_ITEM_TYPE, mapOf(Email.ADDRESS to email))
     }
-    c.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+    val results = c.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+    return if (existing == null) results.firstOrNull()?.uri?.let { ContentUris.parseId(it) } else rawIdOf(c, existing.person.id)
+}
+
+/** Fotoğrafı kişinin büyük (tam ekran) fotoğrafı olarak kaydeder. */
+private fun savePhoto(c: Context, rawId: Long, source: Uri) {
+    val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.contentResolver, source)) { d, info, _ ->
+        val side = maxOf(info.size.width, info.size.height)
+        if (side > 1440) d.setTargetSize(info.size.width * 1440 / side, info.size.height * 1440 / side)
+        d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+    }
+    val target = Uri.withAppendedPath(ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawId),
+        ContactsContract.RawContacts.DisplayPhoto.CONTENT_DIRECTORY)
+    c.contentResolver.openAssetFileDescriptor(target, "rw")?.use { fd ->
+        fd.createOutputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+    }
+}
+
+private fun removePhoto(c: Context, contactId: Long) {
+    val raw = rawIdOf(c, contactId) ?: return
+    c.contentResolver.delete(ContactsContract.Data.CONTENT_URI,
+        "${ContactsContract.Data.RAW_CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=?",
+        arrayOf(raw.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE))
+}
+
+private fun loadPhoto(c: Context, contactId: Long): Bitmap? = runCatching {
+    ContactsContract.Contacts.openContactPhotoInputStream(c.contentResolver,
+        ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId), true)?.use { BitmapFactory.decodeStream(it) }
+}.getOrNull()
+
+@Composable
+private fun Avatar(name: String, photo: Bitmap?, size: Int) {
+    Box(Modifier.size(size.dp).clip(CircleShape).background(avatarColor(name)), contentAlignment = Alignment.Center) {
+        if (photo != null) Image(photo.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else Text(initials(name), color = Color.White, fontSize = (size / 2.8).sp, fontWeight = FontWeight.SemiBold)
+    }
 }
 
 private fun setStar(c: Context, id: Long, on: Boolean) {
@@ -231,7 +273,28 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
     var details by remember(p) { mutableStateOf<Details?>(null) }
     var star by remember(p) { mutableStateOf(p.starred) }
     var confirm by remember { mutableStateOf(false) }
+    var photo by remember(p) { mutableStateOf<Bitmap?>(null) }
+    var photoMenu by remember { mutableStateOf(false) }
+    var photoTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(p) { details = withContext(Dispatchers.IO) { loadDetails(context, p) } }
+    LaunchedEffect(p, photoTick) { photo = withContext(Dispatchers.IO) { loadPhoto(context, p.id) } }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) runCatching { rawIdOf(context, p.id)?.let { savePhoto(context, it, uri) } }
+            .onFailure { Toast.makeText(context, "Fotoğraf kaydedilemedi", Toast.LENGTH_SHORT).show() }
+        photoTick++
+    }
+    if (photoMenu) AlertDialog(
+        onDismissRequest = { photoMenu = false },
+        title = { Text("Kişi fotoğrafı") },
+        text = { Text("Bu fotoğraf o kişi aradığında arama ekranında tam ekran görünür.") },
+        confirmButton = { TextButton(onClick = {
+            photoMenu = false
+            pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }) { Text("Galeri'den seç") } },
+        dismissButton = { if (photo != null) TextButton(onClick = {
+            photoMenu = false; runCatching { removePhoto(context, p.id) }; photoTick++
+        }) { Text("Kaldır", color = RED) } }
+    )
     BackHandler(onBack = onBack)
     val d = details
     val first = d?.phones?.firstOrNull()?.first
@@ -243,10 +306,10 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
             if (d != null) Text("Düzenle", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { onEdit(d) }.padding(8.dp))
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(110.dp).clip(CircleShape).background(avatarColor(p.name)), contentAlignment = Alignment.Center) {
-                Text(initials(p.name), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Text(p.name, Modifier.padding(top = 12.dp), fontSize = 28.sp, color = INK, textAlign = TextAlign.Center)
+            Box(Modifier.clickable { photoMenu = true }) { Avatar(p.name, photo, 120) }
+            Text(if (photo == null) "Fotoğraf ekle" else "Fotoğrafı değiştir", Modifier.padding(top = 6.dp).clickable { photoMenu = true },
+                color = ACCENT, fontSize = 14.sp)
+            Text(p.name, Modifier.padding(top = 8.dp), fontSize = 28.sp, color = INK, textAlign = TextAlign.Center)
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
@@ -300,6 +363,18 @@ private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
     var last by remember { mutableStateOf(if (parts.size > 1) parts.last() else "") }
     var phone by remember { mutableStateOf(existing?.phones?.firstOrNull()?.first ?: phone0) }
     var email by remember { mutableStateOf(existing?.emails?.firstOrNull().orEmpty()) }
+    var picked by remember { mutableStateOf<Uri?>(null) }
+    var preview by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(existing) { if (existing != null) preview = withContext(Dispatchers.IO) { loadPhoto(context, existing.person.id) } }
+    LaunchedEffect(picked) {
+        picked?.let { u -> preview = withContext(Dispatchers.IO) { runCatching {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, u)) { d, info, _ ->
+                val side = maxOf(info.size.width, info.size.height)
+                if (side > 400) d.setTargetSize(info.size.width * 400 / side, info.size.height * 400 / side)
+                d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            } }.getOrNull() } }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) picked = it }
     BackHandler(onBack = onDone)
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -307,14 +382,21 @@ private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
             Text(if (existing == null) "Yeni kişi" else "Düzenle", Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = INK, fontSize = 17.sp)
             Text("Bitti", color = if (first.isNotBlank() || last.isNotBlank()) ACCENT else MUTED, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clickable(enabled = first.isNotBlank() || last.isNotBlank()) {
-                    runCatching { saveContact(context, existing, first.trim(), last.trim(), phone.trim(), email.trim()) }
+                    runCatching {
+                        val raw = saveContact(context, existing, first.trim(), last.trim(), phone.trim(), email.trim())
+                        val u = picked
+                        if (raw != null && u != null) savePhoto(context, raw, u)
+                    }
                         .onFailure { Toast.makeText(context, "Kaydedilemedi", Toast.LENGTH_SHORT).show() }
                     onDone()
                 }.padding(8.dp))
         }
         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor("$first $last")), contentAlignment = Alignment.Center) {
-                Text(initials("$first $last"), color = Color.White, fontSize = 34.sp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable {
+                pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }) {
+                Avatar("$first $last", preview, 104)
+                Text(if (preview == null) "Fotoğraf ekle" else "Değiştir", Modifier.padding(top = 6.dp), color = ACCENT, fontSize = 14.sp)
             }
         }
         Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD)) {

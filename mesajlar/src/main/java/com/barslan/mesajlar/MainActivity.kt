@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -154,9 +155,7 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
                     Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) {
                         if (t.unread) Box(Modifier.size(10.dp).clip(CircleShape).background(ACCENT))
                     }
-                    Box(Modifier.size(46.dp).clip(CircleShape).background(avatarColor(name)), contentAlignment = Alignment.Center) {
-                        Text(if (name.firstOrNull()?.isLetter() == true) initials(name) else "#", color = Color.White, fontWeight = FontWeight.SemiBold)
-                    }
+                    Avatar(t.address, name, 46)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Row {
                             Text(name, Modifier.weight(1f), color = INK, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -188,9 +187,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", color = ACCENT, fontSize = 34.sp, modifier = Modifier.clickable(onClick = onBack).padding(horizontal = 10.dp))
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(avatarColor(name ?: address)), contentAlignment = Alignment.Center) {
-                    Text(if (name != null) initials(name) else "#", color = Color.White, fontSize = 15.sp)
-                }
+                Avatar(address, name ?: address, 40)
                 Text((name ?: address) + " ›", color = INK, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
             }
             Text("✆", color = ACCENT, fontSize = 22.sp, modifier = Modifier.clickable {
@@ -262,5 +259,16 @@ private fun NewMessage(onCancel: () -> Unit, onPick: (String) -> Unit) {
                 modifier = Modifier.clickable(enabled = to.isNotBlank()) { onPick(to.trim()) })
         }
         HorizontalDivider(color = LINE)
+    }
+}
+
+@Composable
+private fun Avatar(number: String, name: String, size: Int) {
+    val context = LocalContext.current
+    val photo by produceState<android.graphics.Bitmap?>(null, number) { value = withContext(Dispatchers.IO) { photoFor(context, number) } }
+    Box(Modifier.size(size.dp).clip(CircleShape).background(avatarColor(name)), contentAlignment = Alignment.Center) {
+        val p = photo
+        if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Text(if (name.firstOrNull()?.isLetter() == true) initials(name) else "#", color = Color.White, fontSize = (size / 3).sp, fontWeight = FontWeight.SemiBold)
     }
 }

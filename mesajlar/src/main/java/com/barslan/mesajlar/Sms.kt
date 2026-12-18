@@ -161,3 +161,20 @@ class QuickReplyService : Service() {
 fun initials(name: String) = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "#" }
 private val palette = listOf(0xFF7C8CF8, 0xFF5BC0A8, 0xFFF29E4C, 0xFFE0607E, 0xFF8E7CC3, 0xFF4FA3E0, 0xFF9CB65A)
 fun avatarColor(key: String) = Color(palette[(key.hashCode() and 0x7fffffff) % palette.size])
+
+private val photoCache = HashMap<String, android.graphics.Bitmap?>()
+/** Numaraya kayıtlı kişinin küçük fotoğrafı (yoksa null). */
+fun photoFor(c: Context, number: String): android.graphics.Bitmap? {
+    if (number.isBlank() || !has(c, Manifest.permission.READ_CONTACTS)) return null
+    return photoCache.getOrPut(number) {
+        runCatching {
+            val id = c.contentResolver.query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+                arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) else null }
+            id?.let {
+                ContactsContract.Contacts.openContactPhotoInputStream(c.contentResolver,
+                    android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, it), false)
+                    ?.use { s -> android.graphics.BitmapFactory.decodeStream(s) }
+            }
+        }.getOrNull()
+    }
+}

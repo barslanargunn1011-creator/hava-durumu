@@ -69,3 +69,21 @@ fun initials(name: String) = name.split(" ").filter { it.isNotBlank() }.take(2).
 
 private val palette = listOf(0xFF7C8CF8, 0xFF5BC0A8, 0xFFF29E4C, 0xFFE0607E, 0xFF8E7CC3, 0xFF4FA3E0, 0xFF9CB65A)
 fun avatarColor(key: String) = Color(palette[(key.hashCode() and 0x7fffffff) % palette.size])
+
+/** Numaraya kayıtlı kişinin büyük fotoğrafı (yoksa null). */
+fun photoFor(context: Context, number: String, large: Boolean = true): android.graphics.Bitmap? {
+    if (number.isBlank() || !has(context, Manifest.permission.READ_CONTACTS)) return null
+    return runCatching {
+        val id = context.contentResolver.query(
+            Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+            arrayOf(ContactsContract.PhoneLookup._ID), null, null, null
+        )?.use { if (it.moveToFirst()) it.getLong(0) else null } ?: return null
+        photoForId(context, id, large)
+    }.getOrNull()
+}
+
+fun photoForId(context: Context, id: Long, large: Boolean = false): android.graphics.Bitmap? = runCatching {
+    ContactsContract.Contacts.openContactPhotoInputStream(context.contentResolver,
+        android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id), large)
+        ?.use { android.graphics.BitmapFactory.decodeStream(it) }
+}.getOrNull()

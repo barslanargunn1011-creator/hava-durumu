@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -130,9 +131,15 @@ private fun Title(text: String) =
     Text(text, Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
 
 @Composable
-private fun Avatar(name: String, size: Int = 42) {
+private fun Avatar(name: String, size: Int = 42, id: Long = 0) {
+    val context = LocalContext.current
+    val photo by produceState<android.graphics.Bitmap?>(null, id) {
+        if (id > 0) value = withContext(Dispatchers.IO) { photoForId(context, id) }
+    }
     Box(Modifier.size(size.dp).clip(CircleShape).background(avatarColor(name)), contentAlignment = Alignment.Center) {
-        Text(initials(name), color = Color.White, fontSize = (size / 2.6).sp, fontWeight = FontWeight.SemiBold)
+        val p = photo
+        if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        else Text(initials(name), color = Color.White, fontSize = (size / 2.6).sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -145,7 +152,7 @@ private fun Favorites(list: List<Contact>) {
         LazyColumn {
             items(list, key = { it.id }) { c ->
                 Row(Modifier.fillMaxWidth().clickable { call(context, c.number) }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(c.name)
+                    Avatar(c.name, 42, c.id)
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text(c.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         Text("cep", color = MUTED, fontSize = 13.sp)
