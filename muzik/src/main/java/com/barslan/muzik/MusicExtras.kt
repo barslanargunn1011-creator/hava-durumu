@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocal
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
@@ -56,13 +57,13 @@ import kotlinx.coroutines.withContext
 private val MUTED_X = Color(0xFFAAAAAA)
 
 /** Sayfa kaydırılınca üst barın alt çizgisi belirir. */
-val LocalScrolled: CompositionLocal<MutableState<Boolean>> = compositionLocalOf { mutableStateOf(false) }
+val LocalScrolled: ProvidableCompositionLocal<MutableState<Boolean>> = compositionLocalOf { mutableStateOf(false) }
 
 /** Uzun basılan şarkı için alt menüyü açar. */
-val LocalSongMenu: CompositionLocal<(Song) -> Unit> = compositionLocalOf { {} }
+val LocalSongMenu: ProvidableCompositionLocal<(Song) -> Unit> = compositionLocalOf { {} }
 
 /** Ses bilgisi penceresini açar. */
-val LocalShowInfo: CompositionLocal<(Song) -> Unit> = compositionLocalOf { {} }
+val LocalShowInfo: ProvidableCompositionLocal<(Song) -> Unit> = compositionLocalOf { {} }
 
 val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 val SLEEPS = listOf(0, 15, 30, 60)
