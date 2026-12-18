@@ -375,7 +375,7 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                 ) { if (on) Text("✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 else if (t.unread) Box(Modifier.size(10.dp).clip(CircleShape).background(ACCENT))
             }
-            Avatar(t.address, name, 48)
+            Avatar(t.address, name, 48, t.snippet)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Row {
                     Text(name, Modifier.weight(1f), color = INK, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -532,12 +532,14 @@ private fun NewMessage(onCancel: () -> Unit, onPick: (String) -> Unit) {
 
 /** Kişi fotoğrafı > kurum logosu > baş harfler. */
 @Composable
-private fun Avatar(number: String, name: String, size: Int) {
+private fun Avatar(number: String, name: String, size: Int, hint: String? = null) {
     val context = LocalContext.current
-    val photo by produceState<Bitmap?>(null, number) {
-        value = withContext(Dispatchers.IO) { photoFor(context, number) } ?: brandLogo(context, number)
+    val photo by produceState<Bitmap?>(null, number, hint) {
+        value = withContext(Dispatchers.IO) { photoFor(context, number) }
+            ?: if (withContext(Dispatchers.IO) { nameFor(context, number) } != null) null // kayıtlı kişiye logo konmaz
+            else brandLogo(context, number, hint)
     }
-    val logo = photo != null && domainFor(number) != null && nameFor(context, number) == null
+    val logo = photo != null && nameFor(context, number) == null && photoFor(context, number) == null
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(if (logo) Color.White else avatarColor(name))
             .then(if (logo) Modifier.border(1.dp, LINE, CircleShape) else Modifier),

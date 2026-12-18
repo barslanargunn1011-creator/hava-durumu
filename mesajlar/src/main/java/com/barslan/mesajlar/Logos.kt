@@ -117,8 +117,11 @@ private fun download(url: String, file: File): Boolean = runCatching {
 }.getOrDefault(false)
 
 /** Kurumun güncel logosu; birkaç kaynak sırayla denenir, diskte 7 gün saklanır. */
-suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dispatchers.IO) {
-    val domain = domainFor(name) ?: guessDomain(context, name) ?: return@withContext null
+suspend fun brandLogo(context: Context, name: String, text: String? = null): Bitmap? = withContext(Dispatchers.IO) {
+    // Sıra: bilinen kurum listesi > adın sonundaki "TR" gibi ekler atılarak > adından site tahmini > mesajdaki site adresi
+    val trimmed = squash(name).removeSuffix("tr").removeSuffix("bilgi").removeSuffix("info")
+    val domain = domainFor(name) ?: domainFor(trimmed) ?: guessDomain(context, name)
+        ?: text?.let { domainFromText(it) } ?: return@withContext null
     if (cache.containsKey(domain)) return@withContext cache[domain]
     val dir = File(context.cacheDir, "logos").apply { mkdirs() }
     val file = File(dir, "$domain.img")
@@ -148,7 +151,7 @@ suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dis
 private fun guessDomain(context: Context, name: String): String? {
     val key = squash(name)
     if (key.length !in 3..24 || key.none { it.isLetter() }) return null
-    if (normalize(name).trim().split(Regex("\\s+")).size > 2) return null // kişi adına benzeyen uzun adlar tahmin edilmez
+    if (normalize(name).trim().split(Regex("\\s+")).size > 3) return null // kişi adına benzeyen uzun adlar tahmin edilmez
     val prefs = context.getSharedPreferences("logo_guess", Context.MODE_PRIVATE)
     prefs.getString(key, null)?.let { return it.ifEmpty { null } }
     val found = listOf("$key.com.tr", "$key.com", "$key.gov.tr", "$key.net", "$key.org", "$key.co", "$key.io").firstOrNull { domain ->
@@ -161,4 +164,15 @@ private fun guessDomain(context: Context, name: String): String? {
     }
     prefs.edit().putString(key, found.orEmpty()).apply()
     return found
+}
+
+private val SHORT = setOf("bit.ly", "t.co", "tinyurl.com", "goo.gl", "rb.gy", "cutt.ly", "is.gd", "ow.ly", "shorturl.at", "s.id", "t.ly", "tr.link")
+private val URL_RE = Regex("""(?i)\b(?:https?://)?(?:www\.)?((?:[a-z0-9-]+\.)+(?:com\.tr|gov\.tr|org\.tr|net\.tr|edu\.tr|bel\.tr|com|net|org|tr|io|app|co|me|info|eu|istanbul))(?:[/?#][^\s]*)?""")
+
+/** Mesaj metnindeki site adresinden ana alan adını çıkarır (ör. "m.hepsiburada.com/x" -> "hepsiburada.com"). */
+fun domainFromText(text: String): String? {
+    val host = URL_RE.findAll(text).map { it.groupValues[1].lowercase() }.firstOrNull { it !in SHORT } ?: return null
+    val parts = host.split('.')
+    val twoLevel = parts.size >= 3 && parts.last() == "tr" && parts[parts.size - 2] in setOf("com", "gov", "org", "net", "edu", "bel", "k12", "av", "gen", "web")
+    return parts.takeLast(if (twoLevel) 3 else 2).joinToString(".")
 }
