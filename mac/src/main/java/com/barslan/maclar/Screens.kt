@@ -55,6 +55,57 @@ object Nav {
     var squad by mutableStateOf<Team?>(null)
     var player by mutableStateOf<String?>(null)
     var basket by mutableStateOf(false)
+    var web by mutableStateOf<Pair<String, String>?>(null)
+}
+
+/** Açık veri akışı olmayan Türk ligleri: resmi / yayıncı sayfası uygulamanın içinde açılır. */
+val TR_PAGES_FOOTBALL = listOf(
+    "Nesine 2. Lig" to "https://www.tff.org/default.aspx?pageID=976",
+    "Nesine 3. Lig" to "https://www.tff.org/Default.aspx?pageId=971",
+    "Bölgesel Amatör Lig (BAL)" to "https://www.tff.org/default.aspx?pageID=1535"
+)
+val TR_PAGES_BASKET = listOf(
+    "Basketbol Süper Ligi · Puan durumu" to "https://www.fanatik.com.tr/lig/turkiye-super-lig/basketbol/puan-durumu/",
+    "Basketbol Süper Ligi · Fikstür" to "https://www.fanatik.com.tr/lig/turkiye-super-lig/basketbol/fikstur/",
+    "Türkiye Basketbol Ligi (TBL)" to "https://www.fotomac.com.tr/turkiyebasketbolligi"
+)
+
+@Composable
+fun TurkishLinks(basket: Boolean) {
+    val pages = if (basket) TR_PAGES_BASKET else TR_PAGES_FOOTBALL
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(S_CARD).padding(vertical = 6.dp)) {
+        Text(if (basket) "🇹🇷 Türk basketbol ligleri" else "🇹🇷 Alt ligler (2. Lig, 3. Lig, BAL)", Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(if (basket) "BSL yayını: beIN Sports · Skor ve puan durumu sayfası uygulama içinde açılır" else "Maçlar, puan durumu ve sonuçlar TFF'nin resmi sayfasından", Modifier.padding(horizontal = 14.dp),
+            color = S_MUTED, fontSize = 11.sp)
+        pages.forEach { (t, u) ->
+            Row(Modifier.fillMaxWidth().clickable { Nav.web = t to u }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t, Modifier.weight(1f), color = Color.White, fontSize = 14.sp); Text("›", color = S_MUTED, fontSize = 18.sp)
+            }
+        }
+    }
+}
+
+/** Uygulama içi tarayıcı. */
+@Composable
+fun WebPage(title: String, url: String, onBack: () -> Unit) {
+    var view by remember { mutableStateOf<android.webkit.WebView?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    BackHandler { val v = view; if (v != null && v.canGoBack()) v.goBack() else onBack() }
+    Column(Modifier.fillMaxSize()) {
+        TopBar(title, onBack)
+        if (loading) LinearProgressIndicator(Modifier.fillMaxWidth(), color = S_GREEN)
+        androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
+            android.webkit.WebView(ctx).apply {
+                settings.javaScriptEnabled = true; settings.domStorageEnabled = true
+                settings.loadWithOverviewMode = true; settings.useWideViewPort = true; settings.builtInZoomControls = true; settings.displayZoomControls = false
+                webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(v: android.webkit.WebView?, u: String?) { loading = false }
+                }
+                loadUrl(url); view = this
+            }
+        }, modifier = Modifier.weight(1f).fillMaxWidth())
+    }
 }
 
 fun currentSeason(): Int { val d = LocalDate.now(); return if (d.monthValue >= 7) d.year else d.year - 1 }
@@ -99,6 +150,7 @@ fun Root(teamTab: @Composable () -> Unit) {
         g != null -> { BackHandler { Nav.game = null }
             if (g.first.startsWith("bb:")) BasketGameScreen(g.first, g.second) { Nav.game = null } else GameScreen(g.first, g.second) { Nav.game = null }; return }
         sq != null -> { BackHandler { Nav.squad = null }; SquadScreen(sq) { Nav.squad = null }; return }
+        Nav.web != null -> { val w = Nav.web!!; WebPage(w.first, w.second) { Nav.web = null }; return }
     }
     BackHandler(enabled = tab != 0) { tab = 0 }
     Column(Modifier.fillMaxSize()) {
@@ -207,6 +259,7 @@ private fun MatchesTab() {
                     }
                 }
             }
+            item { TurkishLinks(basket = false) }
             item { Text("Skor verisi: ESPN · Türkiye yayıncıları: 2026/27 yayın hakları", color = S_MUTED, fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
         }
     }
@@ -442,7 +495,7 @@ val TABLE_LEAGUES = listOf(
     "ned.1" to "Hollanda", "bel.1" to "Belçika", "sco.1" to "İskoçya", "ksa.1" to "Suudi Arabistan", "eng.2" to "Championship", "esp.2" to "La Liga 2",
     "ita.2" to "Serie B", "ger.2" to "2. Bundesliga", "fra.2" to "Ligue 2", "gre.1" to "Yunanistan", "aut.1" to "Avusturya", "sui.1" to "İsviçre",
     "den.1" to "Danimarka", "rus.1" to "Rusya", "usa.1" to "MLS", "bra.1" to "Brezilya", "arg.1" to "Arjantin", "mex.1" to "Meksika", "jpn.1" to "Japonya",
-    "bb:nba" to "🏀 NBA", "bb:wnba" to "🏀 WNBA"
+    "el:E" to "🏀 EuroLeague", "el:U" to "🏀 EuroCup", "bb:nba" to "🏀 NBA", "bb:wnba" to "🏀 WNBA"
 )
 
 @Composable
@@ -490,7 +543,7 @@ private fun StandingsTab() {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp)) {
                         Text("#", Modifier.width(26.dp), color = S_MUTED, fontSize = 12.sp)
                         Text("Takım", Modifier.weight(1f), color = S_MUTED, fontSize = 12.sp)
-                        (if (slug.startsWith("bb:")) listOf("O", "G", "GB", "M", "AV", "%") else listOf("O", "G", "B", "M", "AV", "P")).forEach { Text(it, Modifier.width(if (it == "AV") 34.dp else 26.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center) }
+                        (if (slug.startsWith("bb:") || slug.startsWith("el:")) listOf("O", "G", "GB", "M", "AV", "%") else listOf("O", "G", "B", "M", "AV", "P")).forEach { Text(it, Modifier.width(if (it == "AV") 34.dp else 26.dp), color = S_MUTED, fontSize = 12.sp, textAlign = TextAlign.Center) }
                     }
                 }
                 items(table.rows, key = { table.name + it.teamId }) { r ->
@@ -516,6 +569,7 @@ private fun StandingsTab() {
                 }
             }
             item { Text("Takıma dokun: kadro ve futbolcular", color = S_MUTED, fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
+            item { TurkishLinks(basket = slug.startsWith("bb:") || slug.startsWith("el:")) }
         }
     }
 }
@@ -558,7 +612,7 @@ private fun SquadScreen(team: Team, onBack: () -> Unit) {
             l.orEmpty().groupBy { it.pos }.forEach { (pos, ps) ->
                 item(key = "h$pos") { Text(pos.ifBlank { "Diğer" }, color = S_GREEN, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
                 items(ps, key = { it.id + pos }) { p ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { Nav.player = if (team.league.startsWith("bb:")) "${team.league}:${p.id}" else p.id }.padding(vertical = 8.dp, horizontal = 4.dp),
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { if (!team.league.startsWith("el:")) Nav.player = if (team.league.startsWith("bb:")) "${team.league}:${p.id}" else p.id }.padding(vertical = 8.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(p.jersey, Modifier.width(28.dp), color = S_MUTED, fontSize = 14.sp, textAlign = TextAlign.Center)
                         Pic(p.photo, 44.dp, circle = true)

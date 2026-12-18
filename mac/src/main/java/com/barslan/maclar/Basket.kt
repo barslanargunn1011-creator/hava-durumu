@@ -40,7 +40,8 @@ import org.json.JSONObject
 // Basketbol verisi (ESPN): NBA, WNBA, NCAA
 // =====================================================================
 
-val BASKET_LEAGUES = listOf("bb:nba" to "NBA", "bb:wnba" to "WNBA", "bb:mens-college-basketball" to "NCAA Erkek", "bb:womens-college-basketball" to "NCAA Kadın")
+val BASKET_LEAGUES = listOf("el:E" to "EuroLeague", "el:U" to "EuroCup", "bb:nba" to "NBA", "bb:wnba" to "WNBA",
+    "bb:mens-college-basketball" to "NCAA Erkek", "bb:womens-college-basketball" to "NCAA Kadın")
 
 private fun bbClock(status: JSONObject?, state: String): String {
     val type = status?.optJSONObject("type")
@@ -66,7 +67,8 @@ private fun parseBasket(ev: JSONObject, slug: String, name: String, logo: String
 
 suspend fun basketDay(date: LocalDate): List<Game> = coroutineScope {
     val d = date.format(DateTimeFormatter.BASIC_ISO_DATE)
-    BASKET_LEAGUES.map { (slug, title) ->
+    val euro = async(Dispatchers.IO) { runCatching { elDay(date) }.getOrDefault(emptyList()) }
+    euro.await() + BASKET_LEAGUES.filter { it.first.startsWith("bb:") }.map { (slug, title) ->
         async(Dispatchers.IO) {
             withTimeoutOrNull(15_000) {
                 runCatching {
@@ -186,13 +188,14 @@ fun BasketMatches() {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(12.dp)) {
             if (g == null) item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = B_ORANGE) } }
             else if (g.isEmpty()) item { Text("Bu gün için basketbol maçı yok.", color = B_MUTED, modifier = Modifier.padding(12.dp)) }
+            item { TurkishLinks(basket = true) }
             g.orEmpty().groupBy { it.slug }.toList().sortedBy { (s, _) -> BASKET_LEAGUES.indexOfFirst { it.first == s } }.forEach { (slug, list) ->
                 item(key = slug) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(16.dp)).background(B_CARD)) {
                         Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                             Pic(list.first().leagueLogo, 20.dp)
                             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                                Text("🏀 " + list.first().league, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text("🏀 " + (BASKET_LEAGUES.firstOrNull { it.first == slug }?.second ?: list.first().league), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 if (list.first().tv.isNotBlank()) Text("📺 ${list.first().tv}", color = B_MUTED, fontSize = 11.sp)
                             }
                             val live = list.count { it.state == "in" }
@@ -203,7 +206,7 @@ fun BasketMatches() {
                     }
                 }
             }
-            item { Text("Veri: ESPN · Türkiye Basketbol Süper Ligi ve EuroLeague açık veri kaynağında olmadığı için listede yok.", color = B_MUTED, fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
+            item { Text("Veri: EuroLeague, ESPN", color = B_MUTED, fontSize = 11.sp, modifier = Modifier.padding(8.dp)) }
         }
     }
 }
@@ -215,7 +218,7 @@ fun BasketGameScreen(slug: String, id: String, onBack: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     LaunchedEffect(id) {
         while (true) {
-            runCatching { basketCenter(slug, id) }.onSuccess { c = it }.onFailure { if (c == null) failed = true }
+            runCatching { if (slug.startsWith("el:")) elCenter(slug, id) else basketCenter(slug, id) }.onSuccess { c = it }.onFailure { if (c == null) failed = true }
             if (c?.game?.state != "in") break
             delay(20_000)
         }
@@ -288,7 +291,7 @@ private fun BoxTable(t: BoxTeam, slug: String) {
                 Text("Oyuncu", Modifier.height(26.dp).width(130.dp), color = B_MUTED, fontSize = 12.sp)
                 t.players.forEachIndexed { i, p ->
                     if (i == 5) HorizontalDivider(Modifier.width(130.dp), color = B_LINE)
-                    Text((if (p.starter) "● " else "") + p.name, Modifier.height(30.dp).width(130.dp).clickable { if (p.id.isNotBlank()) Nav.player = "$slug:${p.id}" }.padding(top = 6.dp),
+                    Text((if (p.starter) "● " else "") + p.name, Modifier.height(30.dp).width(130.dp).clickable { if (p.id.isNotBlank() && slug.startsWith("bb:")) Nav.player = "$slug:${p.id}" }.padding(top = 6.dp),
                         color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text("Toplam", Modifier.height(30.dp).padding(top = 6.dp), color = B_ORANGE, fontSize = 13.sp, fontWeight = FontWeight.Bold)

@@ -37,7 +37,7 @@ private val TR_TV = mapOf(
     "esp.copa_del_rey" to "HT Spor", "esp.super_cup" to "HT Spor", "bra.1" to "D-Smart", "arg.1" to "D-Smart", "afc.champions" to "D-Smart",
     "uefa.nations" to "ATV · A Spor", "fifa.world" to "TRT 1 · tabii", "fifa.worldq.uefa" to "TRT 1 · tabii", "uefa.euro" to "TRT 1 · tabii",
     "uefa.euroq" to "TRT 1 · tabii", "usa.1" to "Apple TV",
-    "bb:nba" to "S Sport · S Sport 2 · TV+", "bb:wnba" to "", "bb:mens-college-basketball" to "", "bb:womens-college-basketball" to ""
+    "bb:nba" to "S Sport · S Sport 2 · TV+", "el:E" to "S Sport Plus · S Sport · TV+", "bb:wnba" to "", "bb:mens-college-basketball" to "", "bb:womens-college-basketball" to ""
 )
 
 /** Maçın Türkiye'deki yayıncısı. Türkiye milli takım hazırlık maçları da TRT'de. */
@@ -268,6 +268,7 @@ data class Standing(val rank: Int, val teamId: String, val name: String, val log
 data class Table(val name: String, val rows: List<Standing>)
 
 suspend fun standings(slug: String, season: Int? = null): List<Table> {
+    if (slug.startsWith("el:")) return elStandings(slug, season)
     val bb = slug.startsWith("bb:")
     val j = get((if (bb) "https://site.api.espn.com/apis/v2/sports/basketball/${slug.removePrefix("bb:")}" else "$API2/$slug") + "/standings" + (season?.let { "?season=$it" } ?: ""))
     fun parse(node: JSONObject): Table? {
@@ -335,6 +336,7 @@ internal fun parsePlayer(a: JSONObject): Player {
 
 /** Takım kadrosu; season verilirse o sezonun (ör. 2019 = 2019/20) kadrosu. */
 suspend fun squad(slug: String, teamId: String, season: Int?): List<Player> {
+    if (slug.startsWith("el:")) return elSquad(slug, teamId, season)
     val j = get("${base(slug)}/teams/$teamId/roster" + (season?.let { "?season=$it" } ?: ""))
     val arr = j.optJSONArray("athletes") ?: return emptyList()
     val out = mutableListOf<Player>()
@@ -410,6 +412,7 @@ private val LEADER_TR = mapOf("goals" to "Gol", "assists" to "Asist", "yellow" t
 
 /** Ligin istatistik liderleri. Önce ESPN'in hazır listesi, yoksa bütün takım kadrolarından hesaplanır. */
 suspend fun leaders(slug: String, season: Int?): Map<String, List<Leader>> = coroutineScope {
+    if (slug.startsWith("el:")) return@coroutineScope runCatching { elLeaders(slug, season) }.getOrDefault(emptyMap())
     val q = season?.let { "?season=$it" } ?: ""
     val ready = runCatching {
         val j = get("${base(slug)}/statistics$q")
