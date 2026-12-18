@@ -1,0 +1,257 @@
+package com.barslan.telefon
+
+import android.app.KeyguardManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.telecom.Call
+import android.telecom.CallAudioState
+import android.telecom.InCallService
+import android.telecom.VideoProfile
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+
+/** Telefon görüşmelerinin ortak durumu. */
+object Calls {
+    val list = mutableStateListOf<Call>()
+    var state by mutableIntStateOf(Call.STATE_DISCONNECTED)
+    var muted by mutableStateOf(false)
+    var speaker by mutableStateOf(false)
+    var service: CallService? = null
+    val current: Call? get() = list.lastOrNull()
+
+    val callback = object : Call.Callback() {
+        override fun onStateChanged(call: Call, newState: Int) {
+            if (call == current) state = newState
+        }
+    }
+
+    fun number(call: Call?) = call?.details?.handle?.schemeSpecificPart.orEmpty()
+}
+
+class CallService : InCallService() {
+    override fun onCreate() {
+        super.onCreate()
+        Calls.service = this
+    }
+
+    override fun onDestroy() {
+        if (Calls.service == this) Calls.service = null
+        super.onDestroy()
+    }
+
+    override fun onCallAdded(call: Call) {
+        call.registerCallback(Calls.callback)
+        Calls.list.add(call)
+        Calls.state = call.state
+        val open = Intent(this, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (call.state == Call.STATE_RINGING) showIncoming(call, open) else startActivity(open)
+    }
+
+    override fun onCallRemoved(call: Call) {
+        call.unregisterCallback(Calls.callback)
+        Calls.list.remove(call)
+        Calls.state = Calls.current?.state ?: Call.STATE_DISCONNECTED
+        if (Calls.list.isEmpty()) getSystemService(NotificationManager::class.java).cancel(1)
+    }
+
+    override fun onCallAudioStateChanged(audioState: CallAudioState) {
+        Calls.muted = audioState.isMuted
+        Calls.speaker = audioState.route == CallAudioState.ROUTE_SPEAKER
+    }
+
+    /** Gelen arama: ekran kilitliyse tam ekran bildirim, değilse doğrudan arama ekranı. */
+    private fun showIncoming(call: Call, open: Intent) {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel("incoming", "Gelen aramalar", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+        val pending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)
+        val number = Calls.number(call)
+        val n = Notification.Builder(this, "incoming")
+            .setSmallIcon(R.drawable.ic_call)
+            .setContentTitle(nameFor(this, number) ?: number.ifBlank { "Bilinmeyen numara" })
+            .setContentText("Gelen arama")
+            .setCategory(Notification.CATEGORY_CALL)
+            .setOngoing(true)
+            .setContentIntent(pending)
+            .setFullScreenIntent(pending, true)
+            .build()
+        manager.notify(1, n)
+        val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        if (!locked) runCatching { startActivity(open) }
+    }
+}
+
+class InCallActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                val call = Calls.current
+                LaunchedEffect(call) { if (call == null) { delay(800); finish() } }
+                CallScreen(call)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallScreen(call: Call?) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val number = Calls.number(call)
+    val name = remember(number) { nameFor(context, number) }
+    val state = Calls.state
+    var keypad by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    var seconds by remember { mutableIntStateOf(0) }
+    LaunchedEffect(state) {
+        if (state == Call.STATE_ACTIVE) {
+            val start = call?.details?.connectTimeMillis?.takeIf { it > 0 } ?: System.currentTimeMillis()
+            while (true) { seconds = ((System.currentTimeMillis() - start) / 1000).toInt(); delay(1000) }
+        }
+    }
+    BackHandler { }
+    val status = when (state) {
+        Call.STATE_RINGING -> "Gelen arama"
+        Call.STATE_DIALING, Call.STATE_CONNECTING -> "Aranıyor…"
+        Call.STATE_ACTIVE -> "%d:%02d".format(seconds / 60, seconds % 60)
+        Call.STATE_HOLDING -> "Beklemede"
+        Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED -> "Arama bitti"
+        else -> ""
+    }
+    Column(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1F2A3A), Color(0xFF0B0F16)))).safeDrawingPadding().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(48.dp))
+        Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+            Text(initials(name ?: ""), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text(name ?: number.ifBlank { "Bilinmeyen" }, Modifier.padding(top = 18.dp), color = Color.White, fontSize = 32.sp, textAlign = TextAlign.Center)
+        if (name != null) Text(number, color = Color(0xFFB8C0CC), fontSize = 16.sp)
+        Text(status, Modifier.padding(top = 6.dp), color = Color(0xFFB8C0CC), fontSize = 17.sp)
+        if (keypad) Text(typed, Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp)
+        Spacer(Modifier.weight(1f))
+        if (state == Call.STATE_RINGING) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                RoundButton("Reddet", Color(0xFFEB4D4B), "✕") {
+                    call?.reject(false, null)
+                    context.getSystemService(NotificationManager::class.java).cancel(1)
+                }
+                RoundButton("Cevapla", Color(0xFF34C77B), "✆") {
+                    call?.answer(VideoProfile.STATE_AUDIO_ONLY)
+                    context.getSystemService(NotificationManager::class.java).cancel(1)
+                }
+            }
+        } else {
+            if (keypad) {
+                Keys(small = true) { d ->
+                    typed += d
+                    call?.playDtmfTone(d[0]); call?.stopDtmfTone()
+                }
+            } else {
+                val holding = state == Call.STATE_HOLDING
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Toggle("Sessiz", "🔇", Calls.muted) { Calls.service?.setMuted(!Calls.muted) }
+                    Toggle("Tuşlar", "⌗", false) { keypad = true }
+                    Toggle("Hoparlör", "🔊", Calls.speaker) {
+                        Calls.service?.setAudioRoute(if (Calls.speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER)
+                    }
+                }
+                Spacer(Modifier.height(22.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Toggle("Beklet", "⏸", holding) { if (holding) call?.unhold() else call?.hold() }
+                    Toggle("Kişiler", "👤", false) {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                    Toggle("Ekle", "+", false) {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI).putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, number).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (keypad) TextButton(onClick = { keypad = false }) { Text("Gizle", color = Color.White) }
+                RoundButton("", Color(0xFFEB4D4B), "✆") { call?.disconnect() }
+            }
+        }
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun Toggle(label: String, icon: String, on: Boolean, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(76.dp).clip(CircleShape).background(if (on) Color.White else Color(0x33FFFFFF)).clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) { Text(icon, fontSize = 28.sp, color = if (on) Color.Black else Color.White) }
+        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp)
+    }
+}
+
+@Composable
+fun RoundButton(label: String, color: Color, icon: String, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(76.dp).clip(CircleShape).background(color).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+            Text(icon, fontSize = 32.sp, color = Color.White)
+        }
+        if (label.isNotEmpty()) Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp)
+    }
+}
+
+private val KEYS = listOf("1" to "", "2" to "ABC", "3" to "DEF", "4" to "GHI", "5" to "JKL", "6" to "MNO",
+    "7" to "PQRS", "8" to "TUV", "9" to "WXYZ", "*" to "", "0" to "+", "#" to "")
+
+/** Tuş takımı; hem çevirmede hem görüşme sırasında kullanılır. */
+@Composable
+fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = null, onKey: (String) -> Unit) {
+    val size = if (small) 68.dp else 80.dp
+    Column(verticalArrangement = Arrangement.spacedBy(if (small) 10.dp else 14.dp)) {
+        KEYS.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(if (small) 22.dp else 26.dp)) {
+                row.forEach { (d, letters) ->
+                    Column(
+                        Modifier.size(size).clip(CircleShape).background(if (dark) Color(0x33FFFFFF) else Color(0xFFE9EAEE))
+                            .then(
+                                if (d == "0" && onLong0 != null)
+                                    Modifier.combinedClickableCompat(onClick = { onKey(d) }, onLong = onLong0)
+                                else Modifier.clickable { onKey(d) }
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(d, fontSize = if (small) 28.sp else 34.sp, color = if (dark) Color.White else Color(0xFF15171C))
+                        if (letters.isNotEmpty()) Text(letters, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCCD2DA) else Color(0xFF55595F))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun Modifier.combinedClickableCompat(onClick: () -> Unit, onLong: () -> Unit) =
+    this.combinedClickable(onClick = onClick, onLongClick = onLong)

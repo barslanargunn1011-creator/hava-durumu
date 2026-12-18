@@ -1,0 +1,341 @@
+package com.barslan.kisiler
+
+import android.Manifest
+import android.content.ContentProviderOperation
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Email
+import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.CommonDataKinds.StructuredName
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private val BG = Color(0xFFF7F7F9)
+private val CARD = Color.White
+private val INK = Color(0xFF15171C)
+private val MUTED = Color(0xFF8A8F98)
+private val ACCENT = Color(0xFF3D7BFF)
+private val LINE = Color(0xFFE6E7EB)
+private val RED = Color(0xFFE5484D)
+
+data class Person(val id: Long, val name: String, val starred: Boolean)
+data class Details(val person: Person, val phones: List<Pair<String, String>>, val emails: List<String>)
+
+private fun has(c: Context, p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+
+private fun loadPeople(c: Context): List<Person> {
+    if (!has(c, Manifest.permission.READ_CONTACTS)) return emptyList()
+    val list = mutableListOf<Person>()
+    c.contentResolver.query(
+        ContactsContract.Contacts.CONTENT_URI,
+        arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY, ContactsContract.Contacts.STARRED),
+        null, null, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY + " COLLATE LOCALIZED ASC"
+    )?.use { while (it.moveToNext()) list.add(Person(it.getLong(0), it.getString(1).orEmpty(), it.getInt(2) == 1)) }
+    return list.filter { it.name.isNotBlank() }
+}
+
+private fun loadDetails(c: Context, p: Person): Details {
+    val phones = mutableListOf<Pair<String, String>>()
+    c.contentResolver.query(Phone.CONTENT_URI, arrayOf(Phone.NUMBER, Phone.TYPE), "${Phone.CONTACT_ID}=?", arrayOf(p.id.toString()), null)?.use {
+        while (it.moveToNext()) phones.add(it.getString(0).orEmpty() to when (it.getInt(1)) {
+            Phone.TYPE_MOBILE -> "cep"; Phone.TYPE_HOME -> "ev"; Phone.TYPE_WORK -> "iş"; else -> "telefon"
+        })
+    }
+    val emails = mutableListOf<String>()
+    c.contentResolver.query(Email.CONTENT_URI, arrayOf(Email.ADDRESS), "${Email.CONTACT_ID}=?", arrayOf(p.id.toString()), null)?.use {
+        while (it.moveToNext()) emails.add(it.getString(0).orEmpty())
+    }
+    return Details(p, phones.distinctBy { it.first.filter(Char::isDigit) }, emails.distinct())
+}
+
+private fun rawIdOf(c: Context, contactId: Long): Long? = c.contentResolver.query(
+    ContactsContract.RawContacts.CONTENT_URI, arrayOf(ContactsContract.RawContacts._ID),
+    "${ContactsContract.RawContacts.CONTACT_ID}=?", arrayOf(contactId.toString()), null
+)?.use { if (it.moveToFirst()) it.getLong(0) else null }
+
+/** Yeni kişi ekler ya da var olanın adını, ilk numarasını ve e-postasını günceller. */
+private fun saveContact(c: Context, existing: Details?, first: String, last: String, phone: String, email: String) {
+    val ops = ArrayList<ContentProviderOperation>()
+    if (existing == null) {
+        ops.add(ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
+            .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null).withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null).build())
+        ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+            .withValue(ContactsContract.Data.MIMETYPE, StructuredName.CONTENT_ITEM_TYPE)
+            .withValue(StructuredName.GIVEN_NAME, first).withValue(StructuredName.FAMILY_NAME, last).build())
+        if (phone.isNotBlank()) ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+            .withValue(ContactsContract.Data.MIMETYPE, Phone.CONTENT_ITEM_TYPE).withValue(Phone.NUMBER, phone).withValue(Phone.TYPE, Phone.TYPE_MOBILE).build())
+        if (email.isNotBlank()) ops.add(ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+            .withValue(ContactsContract.Data.MIMETYPE, Email.CONTENT_ITEM_TYPE).withValue(Email.ADDRESS, email).withValue(Email.TYPE, Email.TYPE_HOME).build())
+    } else {
+        val raw = rawIdOf(c, existing.person.id) ?: return
+        fun upsert(mime: String, values: Map<String, Any?>) {
+            val where = "${ContactsContract.Data.RAW_CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=?"
+            val args = arrayOf(raw.toString(), mime)
+            val exists = c.contentResolver.query(ContactsContract.Data.CONTENT_URI, arrayOf(ContactsContract.Data._ID), where, args, null)?.use { it.count > 0 } == true
+            val b = if (exists) ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI).withSelection(where, args)
+            else ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI).withValue(ContactsContract.Data.RAW_CONTACT_ID, raw).withValue(ContactsContract.Data.MIMETYPE, mime)
+            values.forEach { (k, v) -> b.withValue(k, v) }
+            ops.add(b.build())
+        }
+        upsert(StructuredName.CONTENT_ITEM_TYPE, mapOf(StructuredName.GIVEN_NAME to first, StructuredName.FAMILY_NAME to last, StructuredName.DISPLAY_NAME to "$first $last".trim()))
+        if (phone.isNotBlank()) upsert(Phone.CONTENT_ITEM_TYPE, mapOf(Phone.NUMBER to phone, Phone.TYPE to Phone.TYPE_MOBILE))
+        if (email.isNotBlank()) upsert(Email.CONTENT_ITEM_TYPE, mapOf(Email.ADDRESS to email))
+    }
+    c.contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+}
+
+private fun setStar(c: Context, id: Long, on: Boolean) {
+    c.contentResolver.update(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id),
+        ContentValues().apply { put(ContactsContract.Contacts.STARRED, if (on) 1 else 0) }, null, null)
+}
+
+private fun initials(name: String) = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "#" }
+private val palette = listOf(0xFF7C8CF8, 0xFF5BC0A8, 0xFFF29E4C, 0xFFE0607E, 0xFF8E7CC3, 0xFF4FA3E0, 0xFF9CB65A)
+private fun avatarColor(key: String) = Color(palette[(key.hashCode() and 0x7fffffff) % palette.size])
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val insertPhone = if (intent?.action == Intent.ACTION_INSERT || intent?.action == Intent.ACTION_INSERT_OR_EDIT)
+            intent.getStringExtra(ContactsContract.Intents.Insert.PHONE).orEmpty().ifEmpty { " " } else null
+        setContent {
+            MaterialTheme(colorScheme = lightColorScheme(primary = ACCENT, background = BG)) {
+                Box(Modifier.fillMaxSize().background(BG).safeDrawingPadding()) { App(insertPhone) { finish() } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun App(insertPhone: String?, onExit: () -> Unit) {
+    val context = LocalContext.current
+    val perms = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
+    var granted by remember { mutableStateOf(perms.all { has(context, it) }) }
+    var people by remember { mutableStateOf<List<Person>>(emptyList()) }
+    var open by remember { mutableStateOf<Person?>(null) }
+    var editing by remember { mutableStateOf<Details?>(null) }
+    var creating by remember { mutableStateOf(insertPhone != null) }
+    var reload by remember { mutableIntStateOf(0) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = perms.all { p -> has(context, p) } }
+    LaunchedEffect(Unit) { if (!granted) ask.launch(perms) }
+    LaunchedEffect(granted, reload) { people = withContext(Dispatchers.IO) { loadPeople(context) } }
+
+    if (creating || editing != null) {
+        Editor(editing, insertPhone?.trim().orEmpty(), onDone = {
+            val wasInsert = creating && insertPhone != null
+            creating = false; editing = null; reload++
+            if (wasInsert) onExit()
+        })
+        return
+    }
+    val current = open
+    if (current != null) {
+        val fresh = people.firstOrNull { it.id == current.id } ?: current
+        Card(fresh, onBack = { open = null }, onEdit = { editing = it }, onChanged = { reload++ }, onDeleted = { open = null; reload++ })
+        return
+    }
+    if (!granted) {
+        Column(Modifier.padding(32.dp)) {
+            Text("Kişilerini gösterebilmem için izin gerekiyor.", color = INK)
+            Button(onClick = { ask.launch(perms) }, Modifier.padding(top = 12.dp)) { Text("İzin ver") }
+        }
+        return
+    }
+    PeopleList(people, onOpen = { open = it }, onAdd = { creating = true })
+}
+
+@Composable
+private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val shown = people.filter { query.isBlank() || it.name.contains(query, true) }
+    Column {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Kişiler", Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
+            Text("+", fontSize = 34.sp, color = ACCENT, modifier = Modifier.clickable(onClick = onAdd).padding(8.dp))
+        }
+        BasicTextField(
+            query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE9EAEE)).padding(12.dp),
+            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
+        )
+        Text("${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
+        LazyColumn {
+            val favs = shown.filter { it.starred }
+            if (favs.isNotEmpty() && query.isBlank()) {
+                item { Text("★ Favoriler", Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
+                favs.forEach { p -> item(key = "f${p.id}") { PersonRow(p, onOpen) } }
+            }
+            var last = ""
+            shown.forEach { p ->
+                val letter = p.name.first().uppercase()
+                if (letter != last) {
+                    last = letter
+                    item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
+                }
+                item(key = p.id) { PersonRow(p, onOpen) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonRow(p: Person, onOpen: (Person) -> Unit) {
+    Column(Modifier.fillMaxWidth().background(CARD).clickable { onOpen(p) }) {
+        Text(p.name, Modifier.padding(horizontal = 20.dp, vertical = 13.dp), fontSize = 17.sp, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
+    }
+}
+
+@Composable
+private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onChanged: () -> Unit, onDeleted: () -> Unit) {
+    val context = LocalContext.current
+    var details by remember(p) { mutableStateOf<Details?>(null) }
+    var star by remember(p) { mutableStateOf(p.starred) }
+    var confirm by remember { mutableStateOf(false) }
+    LaunchedEffect(p) { details = withContext(Dispatchers.IO) { loadDetails(context, p) } }
+    BackHandler(onBack = onBack)
+    val d = details
+    val first = d?.phones?.firstOrNull()?.first
+    fun go(i: Intent) = runCatching { context.startActivity(i) }.onFailure { Toast.makeText(context, "Açılamadı", Toast.LENGTH_SHORT).show() }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("‹ Kişiler", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(8.dp))
+            Spacer(Modifier.weight(1f))
+            if (d != null) Text("Düzenle", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { onEdit(d) }.padding(8.dp))
+        }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(110.dp).clip(CircleShape).background(avatarColor(p.name)), contentAlignment = Alignment.Center) {
+                Text(initials(p.name), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Text(p.name, Modifier.padding(top = 12.dp), fontSize = 28.sp, color = INK, textAlign = TextAlign.Center)
+        }
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(
+                Triple("💬", "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
+                Triple("✆", "ara", first?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
+                Triple("✉", "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
+                Triple(if (star) "★" else "☆", "favori", { star = !star; setStar(context, p.id, star); onChanged() })
+            ).forEach { (icon, label, action) ->
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(CARD).clickable(enabled = action != null) { action?.invoke() }.padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(icon, fontSize = 22.sp, color = if (action != null) ACCENT else MUTED)
+                    Text(label, fontSize = 12.sp, color = if (action != null) ACCENT else MUTED)
+                }
+            }
+        }
+        d?.phones?.forEach { (num, type) ->
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD)
+                .clickable { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }.padding(14.dp)) {
+                Text(type, fontSize = 13.sp, color = INK)
+                Text(num, fontSize = 17.sp, color = ACCENT)
+            }
+        }
+        d?.emails?.forEach { e ->
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(CARD).padding(14.dp)) {
+                Text("e-posta", fontSize = 13.sp, color = INK)
+                Text(e, fontSize = 17.sp, color = ACCENT)
+            }
+        }
+        Text("Kişiyi sil", Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(14.dp)).background(CARD).clickable { confirm = true }.padding(14.dp),
+            color = RED, fontSize = 17.sp)
+    }
+    if (confirm) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text("${p.name} silinsin mi?") },
+        confirmButton = { TextButton(onClick = {
+            confirm = false
+            context.contentResolver.delete(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, p.id), null, null)
+            onDeleted()
+        }) { Text("Sil", color = RED) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Vazgeç") } }
+    )
+}
+
+@Composable
+private fun Editor(existing: Details?, phone0: String, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val parts = existing?.person?.name?.split(" ").orEmpty()
+    var first by remember { mutableStateOf(parts.dropLast(1).joinToString(" ").ifEmpty { parts.firstOrNull().orEmpty() }) }
+    var last by remember { mutableStateOf(if (parts.size > 1) parts.last() else "") }
+    var phone by remember { mutableStateOf(existing?.phones?.firstOrNull()?.first ?: phone0) }
+    var email by remember { mutableStateOf(existing?.emails?.firstOrNull().orEmpty()) }
+    BackHandler(onBack = onDone)
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onDone).padding(8.dp))
+            Text(if (existing == null) "Yeni kişi" else "Düzenle", Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = INK, fontSize = 17.sp)
+            Text("Bitti", color = if (first.isNotBlank() || last.isNotBlank()) ACCENT else MUTED, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable(enabled = first.isNotBlank() || last.isNotBlank()) {
+                    runCatching { saveContact(context, existing, first.trim(), last.trim(), phone.trim(), email.trim()) }
+                        .onFailure { Toast.makeText(context, "Kaydedilemedi", Toast.LENGTH_SHORT).show() }
+                    onDone()
+                }.padding(8.dp))
+        }
+        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(96.dp).clip(CircleShape).background(avatarColor("$first $last")), contentAlignment = Alignment.Center) {
+                Text(initials("$first $last"), color = Color.White, fontSize = 34.sp)
+            }
+        }
+        Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).background(CARD)) {
+            Field("Ad", first) { first = it }
+            HorizontalDivider(Modifier.padding(start = 14.dp), color = LINE)
+            Field("Soyad", last) { last = it }
+        }
+        Column(Modifier.padding(16.dp).clip(RoundedCornerShape(14.dp)).background(CARD)) {
+            Field("Telefon", phone, KeyboardType.Phone) { phone = it }
+            HorizontalDivider(Modifier.padding(start = 14.dp), color = LINE)
+            Field("E-posta", email, KeyboardType.Email) { email = it }
+        }
+    }
+}
+
+@Composable
+private fun Field(hint: String, value: String, type: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
+    BasicTextField(
+        value, onChange, singleLine = true, textStyle = TextStyle(fontSize = 17.sp, color = INK), cursorBrush = SolidColor(ACCENT),
+        keyboardOptions = KeyboardOptions(keyboardType = type),
+        modifier = Modifier.fillMaxWidth().padding(14.dp),
+        decorationBox = { inner -> if (value.isEmpty()) Text(hint, color = MUTED, fontSize = 17.sp); inner() }
+    )
+}
