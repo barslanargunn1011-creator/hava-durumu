@@ -259,6 +259,9 @@ private fun HomeScreen() {
     BackHandler(enabled = pickingCity) { pickingCity = false }
 
     val recentApps = recents.mapNotNull { pkg -> apps.firstOrNull { it.packageName == pkg } }
+    val liveTv = apps.firstOrNull { isLiveTv(it.label) }
+        ?: pmLiveTvFallback(context)
+    val otherApps = apps.filter { it.packageName != liveTv?.packageName }
     val open: (LaunchApp) -> Unit = { app ->
         Recents.push(context, app.packageName)
         recents = Recents.load(context)
@@ -319,19 +322,35 @@ private fun HomeScreen() {
                     .fillMaxWidth()
                     .glass(RoundedCornerShape(48.dp), alpha = 0.08f),
             ) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth().height(180.dp),
-                    contentPadding = PaddingValues(horizontal = 40.dp, vertical = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(28.dp),
+                // Canlı TV sabit: en başta durur, diğer uygulamalar onun sağından kayar.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .padding(horizontal = 40.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    items(apps, key = { it.packageName }) { app ->
-                        DockTile(
-                            app = app,
-                            focusRequester = if (app.packageName == apps.firstOrNull()?.packageName) firstTile else null,
-                            onFocus = { focusedApp = app },
-                            onColor = { glowColors[app.packageName] = it },
-                            onClick = { open(app) },
-                        )
+                    LiveTvSlot(
+                        app = liveTv,
+                        focusRequester = firstTile,
+                        onFocus = { focusedApp = liveTv },
+                        onColor = { liveTv?.let { app -> glowColors[app.packageName] = it } },
+                        onClick = { liveTv?.let { open(it) } },
+                    )
+                    Spacer(Modifier.width(28.dp))
+                    LazyRow(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        horizontalArrangement = Arrangement.spacedBy(28.dp),
+                    ) {
+                        items(otherApps, key = { it.packageName }) { app ->
+                            DockTile(
+                                app = app,
+                                focusRequester = null,
+                                onFocus = { focusedApp = app },
+                                onColor = { glowColors[app.packageName] = it },
+                                onClick = { open(app) },
+                            )
+                        }
                     }
                 }
             }
@@ -477,6 +496,57 @@ private fun RecentCard(app: LaunchApp, width: Dp, onFocus: () -> Unit, onClick: 
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+// Canlı TV: etiketi "Canlı TV" / "Live TV" / "TV" olan uygulama.
+private fun isLiveTv(label: String): Boolean {
+    val text = label.trim()
+    return text.contains("canlı tv", ignoreCase = true) ||
+        text.contains("live tv", ignoreCase = true) ||
+        text.equals("TV", ignoreCase = true)
+}
+
+// Uygulama listesinde bulunamazsa sistemin TV uygulamasını dene.
+private fun pmLiveTvFallback(context: Context): LaunchApp? {
+    val pm = context.packageManager
+    val pkg = "com.android.tv"
+    val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg) ?: return null
+    return LaunchApp("Canlı TV", pkg, intent)
+}
+
+// Sabit Canlı TV kutusu. Uygulama yoksa boş bir kutu gösterir, böylece yeri hep aynı kalır.
+@Composable
+private fun LiveTvSlot(
+    app: LaunchApp?,
+    focusRequester: FocusRequester,
+    onFocus: () -> Unit,
+    onColor: (Color) -> Unit,
+    onClick: () -> Unit,
+) {
+    if (app != null) {
+        DockTile(
+            app = app,
+            focusRequester = focusRequester,
+            onFocus = onFocus,
+            onColor = onColor,
+            onClick = onClick,
+        )
+    } else {
+        val shape = RoundedCornerShape(40.dp)
+        Column(
+            Modifier
+                .size(136.dp)
+                .focusRequester(focusRequester)
+                .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
+                .glass(shape, alpha = 0.14f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text("📺", fontSize = 40.sp)
+            Spacer(Modifier.height(6.dp))
+            Text("Canlı TV", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
