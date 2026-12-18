@@ -451,6 +451,35 @@ private fun WeatherPill(place: Place, now: Weather.Now?, failed: Boolean, onClic
 }
 
 
+// "İzlemeye devam et" kartı: son açılan uygulama, buzlu cam üzerinde, beş tane yan yana.
+@Composable
+private fun RecentCard(app: LaunchApp, width: Dp, onFocus: () -> Unit, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        Modifier
+            .width(width)
+            .height(140.dp)
+            .tvFocusable(shape, onFocus = onFocus, onClick = onClick)
+            .glass(shape, alpha = 0.14f)
+            .padding(horizontal = 12.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        AppIcon(app.packageName, Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)), onColor = {})
+        Spacer(Modifier.height(12.dp))
+        Text(
+            app.label,
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
 // Raftaki uygulama: odaklanınca büyür, parıltı alır ve ortamın rengini ekranın arkasına yayar.
 @Composable
 private fun DockTile(
