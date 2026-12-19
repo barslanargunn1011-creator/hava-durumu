@@ -12,7 +12,7 @@ import java.util.Date
 import java.util.Locale
 
 /** Çökme olursa nedenini dosyaya yazar; Ayarlar'da görünür. */
-class App : Application() {
+class ReklamApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val prev = Thread.getDefaultUncaughtExceptionHandler()
