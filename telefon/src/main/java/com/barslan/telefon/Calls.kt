@@ -51,6 +51,8 @@ object Calls {
     var speaker by mutableStateOf(false)
     var service: CallService? = null
     val current: Call? get() = list.lastOrNull()
+    // Görüşme bitince ekranda kısa süre kalan son numara (boşken "Gizli numara" yazılmasın diye)
+    var lastNumber = ""
 
     val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, newState: Int) {
@@ -81,6 +83,7 @@ class CallService : InCallService() {
     }
 
     override fun onCallRemoved(call: Call) {
+        if (call == Calls.current) Calls.lastNumber = Calls.number(call)
         call.unregisterCallback(Calls.callback)
         Calls.list.remove(call)
         Calls.state = Calls.current?.state ?: Call.STATE_DISCONNECTED
@@ -97,7 +100,10 @@ class CallService : InCallService() {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("incoming", "Gelen aramalar", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
         val pending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)
-        val number = Calls.number(call)
+        val live = call != null
+    val number = if (live) Calls.number(call) else Calls.lastNumber
+    // Görüşme bittikten sonra kısa süre ekranda kalırken "Gizli numara" değil, boş yazı gösterilir
+    val fallbackTitle = if (!live) "" else if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara"
         val n = Notification.Builder(this, "incoming")
             .setSmallIcon(R.drawable.ic_call)
             .setContentTitle(nameFor(this, number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara")
@@ -171,7 +177,7 @@ private fun CallScreen(call: Call?) {
         Spacer(Modifier.height(if (ringing) (if (photo != null) 24.dp else 48.dp) else 12.dp))
         if (ringing) {
             // Gelen arama (iOS gibi): üstte ince yazıyla isim, altında numara ve durum
-            Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", Modifier.fillMaxWidth().padding(top = 8.dp), color = Color.White,
+            Text(name ?: fallbackTitle, Modifier.fillMaxWidth().padding(top = 8.dp), color = Color.White,
                 fontSize = 34.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
             Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
@@ -187,7 +193,7 @@ private fun CallScreen(call: Call?) {
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(name ?: if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara", color = Color.White, fontSize = 26.sp,
+                    Text(name ?: fallbackTitle, color = Color.White, fontSize = 26.sp,
                         fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 15.sp, Color(0x33FFFFFF))
                     Text(status, Modifier.padding(top = 2.dp), color = Color(0xFFB0B6BF), fontSize = 15.sp, maxLines = 1)
