@@ -73,7 +73,12 @@ class Ticker : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_ALERT -> Alerts.fire(app)
                     ACTION_TICK -> {}
-                    else -> SyncJob.schedule(app)
+                    CalendarIcon.ACTION -> CalendarIcon.sync(app)
+                    else -> {
+                        SyncJob.schedule(app)
+                        CalendarIcon.sync(app)
+                        CalendarIcon.schedule(app)
+                    }
                 }
                 refreshWidgets(app)
                 Alerts.schedule(app)

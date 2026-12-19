@@ -8,12 +8,1317 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
     <application android:label="Takvim" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
-        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Ana ekran ikonu o günün tarihine göre değişir: CalendarIcon bu takma adları açıp kapatır. -->
+        <activity-alias android:name=".Varsayilan" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/ic_launcher" android:enabled="true" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal01Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_01_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal02Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_02_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal03Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_03_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal04Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_04_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal05Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_05_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal06Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_06_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal07Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_07_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal08Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_08_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal09Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_09_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal10Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_10_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal11Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_11_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal12Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_12_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal13Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_13_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal14Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_14_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal15Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_15_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal16Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_16_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal17Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_17_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal18Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_18_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal19Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_19_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal20Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_20_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal21Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_21_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal22Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_22_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal23Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_23_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal24Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_24_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal25Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_25_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal26Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_26_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal27Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_27_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal28Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_28_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal29Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_29_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal30Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_30_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Pazartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_pazartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Sali" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_sali" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Carsamba" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_carsamba" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Persembe" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_persembe" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Cuma" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_cuma" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Cumartesi" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_cumartesi" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Cal31Pazar" android:targetActivity=".MainActivity" android:label="Takvim" android:icon="@mipmap/cal_31_pazar" android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <service android:name=".SyncJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
 

@@ -67,6 +67,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(applicationContext)
+        CalendarIcon.sync(applicationContext)
+        CalendarIcon.schedule(applicationContext)
         val crash = CrashLog.take(this)
         enableEdgeToEdge()
         open = intent?.getStringExtra("open")
