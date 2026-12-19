@@ -514,12 +514,13 @@ private fun Grid(
     val curSelected by rememberUpdatedState(selected)
     val curToggle by rememberUpdatedState(onToggle)
     val curSelecting by rememberUpdatedState(selecting)
+    val curByKey by rememberUpdatedState(byKey)
     val vc = LocalViewConfiguration.current
     // Parmağın altındaki fotoğrafı bulur (yalnızca görünür hücreler kontrol edilir).
     fun hit(p: Offset): Media? {
         for (info in state.layoutInfo.visibleItemsInfo) {
             val k = info.key as? String ?: continue
-            val m = byKey[k] ?: continue
+            val m = curByKey[k] ?: continue
             if (p.x >= info.offset.x && p.x < info.offset.x + info.size.width &&
                 p.y >= info.offset.y && p.y < info.offset.y + info.size.height) return m
         }
@@ -531,7 +532,7 @@ private fun Grid(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
         contentPadding = PaddingValues(start = if (ViewPrefs.rounded) 4.dp else 0.dp, end = if (ViewPrefs.rounded) 4.dp else 0.dp, bottom = 110.dp),
-        modifier = Modifier.pointerInput(list) {
+        modifier = Modifier.pointerInput(Unit) {
             // Tek bir dokunuş hareketi: parmağın geçtiği fotoğraflar seçilir veya seçimi kaldırılır.
             // Seçim kapalıyken uzun basmak gerekir; seçim açıkken düz kaydırmak yeter.
             // Parmak kalkana kadar aynı hareket sürer, seçim modu açılsa bile sürükleme kesilmez.
@@ -615,10 +616,10 @@ private fun Grid(
             items(entries, key = { it.uri.toString() }) { m ->
                 val on = m.uri in selected
                 Box(
-                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(if (ViewPrefs.rounded) 8.dp else 0.dp)).combinedClickable(
-                        onClick = { if (selecting) onToggle(m) else onOpen(m) },
-                        onLongClick = { } // uzun basma seçimi üstteki sürükleme hareketi yapar
-                    )
+                    // Uzun basmayı öğe değil, üstteki sürükleme hareketi yakalar; öğe basışı tüketmez.
+                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(if (ViewPrefs.rounded) 8.dp else 0.dp)).clickable {
+                        if (selecting) onToggle(m) else onOpen(m)
+                    }
                 ) {
                     Thumb(m)
                     if (m.video) {
