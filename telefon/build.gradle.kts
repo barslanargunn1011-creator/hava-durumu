@@ -11,8 +11,8 @@ android {
         applicationId = "com.barslan.telefon"
         minSdk = 29
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.19"
+        versionCode = 23
+        versionName = "1.20"
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
