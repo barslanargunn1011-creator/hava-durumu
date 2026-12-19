@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Person
+import android.app.RemoteInput
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -146,6 +147,16 @@ class SmsReceiver : BroadcastReceiver() {
             val style = Notification.MessagingStyle(Person.Builder().setName("Ben").build())
                 .setConversationTitle(name).setGroupConversation(false)
             style.addMessage(Notification.MessagingStyle.Message(body, System.currentTimeMillis(), sender))
+            // Bildirimden doğrudan yanıt (satır içi yazı) ve okundu işaretleme
+            val replyIntent = PendingIntent.getBroadcast(c, thread.toInt() + 11,
+                Intent(c, ReplyReceiver::class.java).putExtra("address", address).putExtra("id", thread.toInt()),
+                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val reply = Notification.Action.Builder(null, "Yanıtla", replyIntent)
+                .addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel("Mesaj yaz").build()).build()
+            val readIntent = PendingIntent.getBroadcast(c, thread.toInt() + 13,
+                Intent(c, MarkReadReceiver::class.java).putExtra("thread", thread),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val read = Notification.Action.Builder(null, "Okundu", readIntent).build()
             manager.notify(thread.toInt(), Notification.Builder(c, "sms")
                 .setSmallIcon(R.drawable.ic_msg)
                 .setColor(avatarColor(name).toArgb())
@@ -155,6 +166,8 @@ class SmsReceiver : BroadcastReceiver() {
                 .setStyle(style)
                 .setShowWhen(true)
                 .apply {
+                    addAction(reply)
+                    addAction(read)
                     // Doğrulama kodu varsa tek dokunuşla kopyalama düğmesi
                     otpOf(body)?.let { code ->
                         val copy = PendingIntent.getBroadcast(c, thread.toInt() + 7, Intent(c, CopyCodeReceiver::class.java).putExtra("code", code).putExtra("id", thread.toInt()),
@@ -165,6 +178,31 @@ class SmsReceiver : BroadcastReceiver() {
                 }
                 .setContentIntent(open).setAutoCancel(true).build())
         }
+    }
+}
+
+private const val REPLY_KEY = "mesaj_yanit"
+
+/** Bildirimdeki "Yanıtla" düğmesi: yazılan metni aynı numaraya gönderir ve bildirimi kapatır. */
+class ReplyReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, intent: Intent) {
+        val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY_KEY)?.toString()?.trim().orEmpty()
+        val address = intent.getStringExtra("address").orEmpty()
+        val id = intent.getIntExtra("id", 0)
+        if (text.isEmpty() || address.isEmpty()) return
+        runCatching { send(c, address, text) }.onSuccess {
+            android.widget.Toast.makeText(c, "Yanıt gönderildi", android.widget.Toast.LENGTH_SHORT).show()
+            c.getSystemService(NotificationManager::class.java).cancel(id)
+        }
+    }
+}
+
+/** Bildirimdeki "Okundu" düğmesi: konuşmayı okundu işaretler ve bildirimi kapatır. */
+class MarkReadReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, intent: Intent) {
+        val thread = intent.getLongExtra("thread", 0L)
+        markRead(c, thread)
+        c.getSystemService(NotificationManager::class.java).cancel(thread.toInt())
     }
 }
 
