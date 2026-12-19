@@ -198,14 +198,12 @@ class LauncherState(private val ctx: Context) {
     }
 
     fun openLiveTv() {
-        val tuner = Device.tuner(ctx)
-        if (tuner != null) {
-            val direct = Device.firstChannelIntent(ctx, tuner.id)
-            if (direct != null && runCatching { ctx.startActivity(direct) }.isSuccess) return
-            if (runCatching { ctx.startActivity(Device.inputIntent(tuner.id)) }.isSuccess) return
-        }
+        // Önce TV'nin kendi Canlı TV uygulaması (kanallar direkt açılır); yoksa giriş kaynağı.
         val app = apps.firstOrNull { Apps.isLiveTvApp(it) }
-        if (app != null) launch(app) else toast("Canlı TV bulunamadı")
+        if (app != null) { launch(app); return }
+        val tuner = Device.tuner(ctx)
+        if (tuner != null && runCatching { ctx.startActivity(Device.inputIntent(tuner.id)) }.isSuccess) return
+        toast("Canlı TV bulunamadı")
     }
 
     fun openContinue(entry: LastPlayed) {

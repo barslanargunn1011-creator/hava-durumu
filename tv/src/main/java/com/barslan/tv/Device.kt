@@ -129,15 +129,6 @@ object Device {
     fun tuner(ctx: Context): Input? =
         inputs(ctx, TvInputInfo.TYPE_TUNER).firstOrNull { Regex("/HW\\d+$").containsMatchIn(it.id) }
 
-    /** Uydu/anten girişindeki kayıtlı ilk kanalı doğrudan açar; kanal listesi yoksa null (TV tarama ekranına düşer). */
-    fun firstChannelIntent(ctx: Context, inputId: String): Intent? = runCatching {
-        ctx.contentResolver.query(
-            TvContract.buildChannelsUriForInput(inputId),
-            arrayOf(TvContract.Channels._ID), null, null,
-            TvContract.Channels.COLUMN_DISPLAY_NUMBER
-        )?.use { c -> if (c.moveToFirst()) Intent(Intent.ACTION_VIEW, TvContract.buildChannelUri(c.getLong(0))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else null }
-    }.getOrNull()
-
     fun inputIntent(id: String): Intent =
         Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
