@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -161,7 +160,8 @@ private fun CallScreen(call: Call?) {
         photo?.let {
             // Fotoğraf bulanıksız, tam ekran
             androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99000000), Color(0x33000000), Color(0xCC000000)))))
+            // Yazılar okunsun diye yalnızca üst ve alt kenarlar hafifçe karartılır; fotoğraf ortada açık kalır
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0x00000000), Color(0x99000000)))))
         }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
