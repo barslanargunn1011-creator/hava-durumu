@@ -59,12 +59,12 @@ class DnsVpn : VpnService() {
             goForeground()
             launch()
         }
-        return super.onBind(intent)
+        return if (intent != null) super.onBind(intent) else null
     }
 
     private fun goForeground() {
         try {
-            val nm = getSystemService(NotificationManager::class.java)
+            val nm = getSystemService(NotificationManager::class.java)!!
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("koruma") == null) {
                 nm.createNotificationChannel(NotificationChannel("koruma", "Koruma", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
             }

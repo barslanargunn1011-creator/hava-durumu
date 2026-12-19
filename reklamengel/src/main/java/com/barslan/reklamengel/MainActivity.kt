@@ -407,7 +407,7 @@ private fun SettingsScreen() {
     var up by remember { mutableStateOf(Store.upstream) }
     val crashFile = remember { File(ctx.filesDir, "crash.txt") }
     var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else "") }
-    val pm = ctx.getSystemService(PowerManager::class.java)
+    val pm = ctx.getSystemService(PowerManager::class.java)!!
     Screen("Ayarlar") {
         item {
             Panel("Arka planda kapanmasın") {
@@ -436,7 +436,7 @@ private fun SettingsScreen() {
                 Text(crash.take(1500), color = Red, fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassButton("Kopyala") {
-                        ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("hata", crash))
+                        ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("hata", crash))
                         Toast.makeText(ctx, "Kopyalandı, bana yapıştır", Toast.LENGTH_SHORT).show()
                     }
                     GlassButton("Sil") { crashFile.delete(); crash = "" }
