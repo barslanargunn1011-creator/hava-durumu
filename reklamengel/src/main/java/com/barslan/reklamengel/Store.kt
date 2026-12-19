@@ -87,6 +87,9 @@ object Store {
         setEnabled(c, url, false)
     }
 
+    fun want(c: Context) = prefs(c).getBoolean("want", false)
+    fun setWant(c: Context, on: Boolean) { prefs(c).edit().putBoolean("want", on).apply() }
+
     fun setUpstream(c: Context, ip: String) {
         upstream = ip
         prefs(c).edit().putString("up", ip).apply()

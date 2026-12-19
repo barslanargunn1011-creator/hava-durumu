@@ -2,7 +2,13 @@ package com.barslan.reklamengel
 
 import android.app.Activity
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.Manifest
 import android.net.VpnService
 import android.os.Bundle
 import android.os.Handler
@@ -63,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import java.io.File
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -113,7 +120,14 @@ fun App() {
     var ver by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { ui = readUi(); delay(1000) } }
     val toast: (String) -> Unit = { Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show() }
+    val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        // Koruma açık olmalıyken kapanmışsa (sistem kapattıysa) yeniden başlat.
+        if (Store.want(ctx) && !DnsVpn.running && VpnService.prepare(ctx) == null) DnsVpn.start(ctx)
+    }
     val startVpn: () -> Unit = {
+        Store.setWant(ctx, true)
+        if (Build.VERSION.SDK_INT >= 33) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         DnsVpn.start(ctx)
         if (Store.lastUpdate == 0L) runUpdate(ctx, toast)
     }
@@ -122,6 +136,7 @@ fun App() {
     }
     val toggle: () -> Unit = {
         if (DnsVpn.running) {
+            Store.setWant(ctx, false)
             DnsVpn.stop(ctx)
         } else {
             val i = VpnService.prepare(ctx)
@@ -390,7 +405,44 @@ private fun ListsScreen(ui: Ui, ver: Int, onChange: () -> Unit, toast: (String) 
 private fun SettingsScreen() {
     val ctx = LocalContext.current
     var up by remember { mutableStateOf(Store.upstream) }
+    val crashFile = remember { File(ctx.filesDir, "crash.txt") }
+    var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else "") }
+    val pm = ctx.getSystemService(PowerManager::class.java)
     Screen("Ayarlar") {
+        item {
+            Panel("Arka planda kapanmasın") {
+                val free = pm.isIgnoringBatteryOptimizations(ctx.packageName)
+                Text(
+                    (if (free) "Pil kısıtlaması kaldırıldı. " else "") +
+                        "Koruma açıkken bildirimde sürekli durur, telefon açılınca ve uygulama güncellenince kendiliğinden başlar. Xiaomi'nin kapatmaması için uygulama bilgisinde “Otomatik başlatma”yı aç ve Pil tasarrufu'nu “Kısıtlama yok” yap. Son uygulamalar ekranında uygulamayı aşağı çekip kilitlemek de işe yarar.",
+                    color = Color.White, fontSize = 14.sp,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!free) GlassButton("Pil kısıtlamasını kaldır") {
+                        try {
+                            ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)))
+                        } catch (_: Exception) { openSettings(ctx, Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) }
+                    }
+                    GlassButton("Uygulama bilgisi") {
+                        try {
+                            ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)))
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+        }
+        if (crash.isNotEmpty()) item {
+            Panel("Son çökme kaydı") {
+                Text(crash.take(1500), color = Red, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassButton("Kopyala") {
+                        ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("hata", crash))
+                        Toast.makeText(ctx, "Kopyalandı, bana yapıştır", Toast.LENGTH_SHORT).show()
+                    }
+                    GlassButton("Sil") { crashFile.delete(); crash = "" }
+                }
+            }
+        }
         item {
             Panel("Üst DNS sunucusu") {
                 UPSTREAMS.forEach { (name, ip) ->

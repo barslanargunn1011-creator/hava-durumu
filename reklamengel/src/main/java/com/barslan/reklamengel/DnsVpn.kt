@@ -1,6 +1,13 @@
 package com.barslan.reklamengel
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
@@ -25,7 +32,7 @@ class DnsVpn : VpnService() {
     companion object {
         @Volatile var running = false
         private const val DNS = "10.111.222.2"
-        fun start(c: Context) { c.startService(Intent(c, DnsVpn::class.java)) }
+        fun start(c: Context) { ContextCompat.startForegroundService(c, Intent(c, DnsVpn::class.java)) }
         fun stop(c: Context) { c.startService(Intent(c, DnsVpn::class.java).setAction("stop")) }
     }
 
@@ -41,8 +48,38 @@ class DnsVpn : VpnService() {
             stopSelf()
             return START_NOT_STICKY
         }
+        goForeground()
         if (tun == null) launch()
         return START_STICKY
+    }
+
+    // "Her zaman açık VPN" hizmeti başlatmak yerine bağlanır.
+    override fun onBind(intent: Intent?): IBinder? {
+        if (intent?.action == SERVICE_INTERFACE && tun == null) {
+            goForeground()
+            launch()
+        }
+        return super.onBind(intent)
+    }
+
+    private fun goForeground() {
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("koruma") == null) {
+                nm.createNotificationChannel(NotificationChannel("koruma", "Koruma", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+            }
+            val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            val n = NotificationCompat.Builder(this, "koruma")
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("Reklam Engel açık")
+                .setContentText("Reklam ve izleyiciler engelleniyor")
+                .setContentIntent(open)
+                .setOngoing(true)
+                .setSilent(true)
+                .build()
+            val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+            ServiceCompat.startForeground(this, 1, n, type)
+        } catch (_: Exception) {}
     }
 
     private fun launch() {
@@ -127,6 +164,7 @@ class DnsVpn : VpnService() {
         pool = null
         try { tun?.close() } catch (_: Exception) {}
         tun = null
+        try { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) } catch (_: Exception) {}
     }
 
     override fun onRevoke() {
