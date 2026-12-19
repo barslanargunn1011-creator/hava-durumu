@@ -12,8 +12,8 @@ android {
         applicationId = "com.barslan.anaekran"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "2.0"
+        versionCode = 11
+        versionName = "2.1"
         // TMDB anahtarı TMDB_TOKEN repo sırrından; yoksa izleme kartları uygulamanın kendi görselini kullanır.
         buildConfigField("String", "TMDB_TOKEN", "\"${System.getenv("TMDB_TOKEN").orEmpty().trim()}\"")
     }

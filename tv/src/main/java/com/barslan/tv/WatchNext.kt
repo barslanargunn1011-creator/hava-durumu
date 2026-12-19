@@ -1,5 +1,5 @@
-// Bu dosya Matinee (github.com/Jarvis322/matinee, MIT, © 2026 Yiğit Can Polat) içindeki WatchNext'ten uyarlandı.
-// Lisans metni: tv/LICENSE-Matinee.txt
+// Bu dosyadaki bazı kodlar MIT lisanslı açık kaynak bir projeden alınmıştır (© 2026 Yiğit Can Polat).
+// Lisans metni: tv/THIRD_PARTY_LICENSE.txt
 package com.barslan.tv
 
 import android.content.ContentResolver
