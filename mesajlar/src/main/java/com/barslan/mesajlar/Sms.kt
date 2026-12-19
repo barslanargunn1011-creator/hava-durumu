@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.Person
 import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
@@ -12,12 +13,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.IBinder
 import android.provider.ContactsContract
 import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 data class Thread(val id: Long, val address: String, val snippet: String, val date: Long, val unread: Boolean, val lastIn: String = "")
 data class Msg(val id: Long, val body: String, val date: Long, val mine: Boolean, val failed: Boolean)
@@ -135,22 +138,39 @@ class SmsReceiver : BroadcastReceiver() {
             Intent(c, MainActivity::class.java).putExtra("thread", thread).putExtra("address", address)
                 .setData(Uri.parse("mesajlar://t/$thread")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        if (has(c, Manifest.permission.POST_NOTIFICATIONS)) manager.notify(thread.toInt(), Notification.Builder(c, "sms")
-            .setSmallIcon(R.drawable.ic_msg)
-            .setContentTitle(nameFor(c, address) ?: address)
-            .setContentText(body)
-            .setStyle(Notification.BigTextStyle().bigText(body))
-            .apply {
-                // Doğrulama kodu varsa tek dokunuşla kopyalama düğmesi
-                otpOf(body)?.let { code ->
-                    val copy = PendingIntent.getBroadcast(c, thread.toInt() + 7, Intent(c, CopyCodeReceiver::class.java).putExtra("code", code).putExtra("id", thread.toInt()),
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                    addAction(Notification.Action.Builder(null, "Kodu kopyala: $code", copy).build())
-                    setSubText("Doğrulama kodu")
-                }
+        if (has(c, Manifest.permission.POST_NOTIFICATIONS)) {
+            val name = nameFor(c, address) ?: address
+            val sender = Person.Builder().setName(name).setKey(address).setImportant(true)
+                .setIcon(senderIcon(c, address, name)).build()
+            // Sohbet tarzı bildirim: gönderen avatarı, konuşma başlığı ve mesaj saati
+            val style = Notification.MessagingStyle(Person.Builder().setName("Ben").build())
+                .setConversationTitle(name).setGroupConversation(false)
+            // Android 11+: aynı konuşmanın son mesajları bildirimde balon olarak kalır
+            if (Build.VERSION.SDK_INT >= 30) {
+                manager.activeNotifications.firstOrNull { it.id == thread.toInt() }?.notification
+                    ?.let { Notification.MessagingStyle.extractMessagingStyleFromNotification(it) }
+                    ?.messages?.takeLast(4)?.forEach { style.addMessage(it) }
             }
-            .setContentIntent(open).setAutoCancel(true).build())
-    }
+            style.addMessage(Notification.MessagingStyle.Message(body, System.currentTimeMillis(), sender))
+            manager.notify(thread.toInt(), Notification.Builder(c, "sms")
+                .setSmallIcon(R.drawable.ic_msg)
+                .setColor(avatarColor(name).toArgb())
+                .setCategory(Notification.CATEGORY_MESSAGE)
+                .setContentTitle(name)
+                .setContentText(body)
+                .setStyle(style)
+                .setShowWhen(true)
+                .apply {
+                    // Doğrulama kodu varsa tek dokunuşla kopyalama düğmesi
+                    otpOf(body)?.let { code ->
+                        val copy = PendingIntent.getBroadcast(c, thread.toInt() + 7, Intent(c, CopyCodeReceiver::class.java).putExtra("code", code).putExtra("id", thread.toInt()),
+                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                        addAction(Notification.Action.Builder(null, "Kodu kopyala: $code", copy).build())
+                        setSubText("Doğrulama kodu")
+                    }
+                }
+                .setContentIntent(open).setAutoCancel(true).build())
+        }
 }
 
 /** MMS bu sürümde desteklenmiyor; varsayılan uygulama olabilmek için alıcı tanımlı. */
@@ -173,6 +193,27 @@ class QuickReplyService : Service() {
 fun initials(name: String) = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "#" }
 private val palette = listOf(0xFF7C8CF8, 0xFF5BC0A8, 0xFFF29E4C, 0xFFE0607E, 0xFF8E7CC3, 0xFF4FA3E0, 0xFF9CB65A)
 fun avatarColor(key: String) = Color(palette[(key.hashCode() and 0x7fffffff) % palette.size])
+
+/** Bildirimdeki gönderen avatarı: kişi fotoğrafı varsa o, yoksa kişiye özel renkte baş harfler. */
+fun senderIcon(c: Context, address: String, name: String): android.graphics.drawable.Icon =
+    android.graphics.drawable.Icon.createWithBitmap(photoFor(c, address) ?: initialsBitmap(name))
+
+private fun initialsBitmap(name: String): android.graphics.Bitmap {
+    val s = 192
+    val bmp = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    canvas.drawCircle(s / 2f, s / 2f, s / 2f,
+        android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = avatarColor(name).toArgb() })
+    val text = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE
+        textSize = s * 0.42f
+        textAlign = android.graphics.Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+    }
+    val label = if (name.any { it.isLetter() }) initials(name) else "#"
+    canvas.drawText(label, s / 2f, s / 2f - (text.ascent() + text.descent()) / 2f, text)
+    return bmp
+}
 
 private val photoCache = HashMap<String, android.graphics.Bitmap?>()
 /** Numaraya kayıtlı kişinin küçük fotoğrafı (yoksa null). */
