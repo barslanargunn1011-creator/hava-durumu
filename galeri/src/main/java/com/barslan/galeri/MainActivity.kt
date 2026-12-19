@@ -77,6 +77,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -515,6 +517,9 @@ private fun Grid(
     val curToggle by rememberUpdatedState(onToggle)
     val curSelecting by rememberUpdatedState(selecting)
     val curByKey by rememberUpdatedState(byKey)
+    val indexByUri = remember(list) { list.withIndex().associate { (i, m) -> m.uri to i } }
+    val curIndex by rememberUpdatedState(indexByUri)
+    val curList by rememberUpdatedState(list)
     val vc = LocalViewConfiguration.current
     // Parmağın altındaki fotoğrafı bulur (yalnızca görünür hücreler kontrol edilir).
     fun hit(p: Offset): Media? {
@@ -536,24 +541,68 @@ private fun Grid(
             // Tek bir dokunuş hareketi: parmağın geçtiği fotoğraflar seçilir veya seçimi kaldırılır.
             // Seçim kapalıyken uzun basmak gerekir; seçim açıkken düz kaydırmak yeter.
             // Parmak kalkana kadar aynı hareket sürer, seçim modu açılsa bile sürükleme kesilmez.
+            // Sürükleme, başlangıç fotoğrafıyla parmağın şu anki fotoğrafı arasındaki tüm fotoğrafları (ızgara sırasıyla) seçer.
+            // Parmak geri çıkınca aralık dışında kalanlar eski hâline döner.
+            var anchor = -1
             var want = true
-            val visited = HashSet<Uri>()
-            fun mark(m: Media?) {
-                if (m == null || !visited.add(m.uri)) return
-                if ((m.uri in curSelected) != want) curToggle(m)
+            var base: Set<Uri> = emptySet()
+            val applied = HashSet<Uri>()
+            var from = 0
+            var to = -1
+            var lastPos = Offset.Zero
+            var auto: Job? = null
+            fun setTo(m: Media, target: Boolean) {
+                if ((m.uri in applied) != target) {
+                    curToggle(m)
+                    if (target) applied.add(m.uri) else applied.remove(m.uri)
+                }
+            }
+            fun applyRange(current: Int) {
+                val ordered = curList
+                val lo = minOf(anchor, current)
+                val hi = maxOf(anchor, current)
+                for (i in from..to) if (i < lo || i > hi) setTo(ordered[i], ordered[i].uri in base)
+                for (i in lo..hi) setTo(ordered[i], want)
+                from = lo
+                to = hi
             }
             fun startAt(p: Offset) {
-                val first = hit(p)
-                visited.clear()
-                want = first?.let { it.uri !in curSelected } ?: true
-                mark(first)
+                val first = hit(p) ?: return
+                anchor = curIndex[first.uri] ?: return
+                base = curSelected.toSet()
+                applied.clear()
+                applied.addAll(base)
+                want = first.uri !in base
+                from = 0
+                to = -1
+                applyRange(anchor)
+            }
+            fun endDrag() {
+                auto?.cancel()
+                auto = null
+                anchor = -1
+                applied.clear()
             }
             fun dragTo(p: Offset) {
+                lastPos = p
+                if (anchor < 0) return
+                hit(p)?.let { curIndex[it.uri] }?.let { applyRange(it) }
                 val h = state.layoutInfo.viewportSize.height
                 val edge = 140f
-                if (p.y < edge) scope.launch { state.scrollBy(-24f) }
-                else if (p.y > h - edge) scope.launch { state.scrollBy(24f) }
-                mark(hit(p))
+                if ((p.y < edge || p.y > h - edge) && auto == null) {
+                    auto = scope.launch {
+                        // Parmak kenarda durdukça liste kayar, seçim de onunla genişler
+                        while (true) {
+                            val viewport = state.layoutInfo.viewportSize.height
+                            val y = lastPos.y
+                            if (y >= edge && y <= viewport - edge) break
+                            state.scrollBy(if (y < edge) -24f else 24f)
+                            hit(lastPos)?.let { curIndex[it.uri] }?.let { applyRange(it) }
+                            delay(16)
+                        }
+                        auto = null
+                    }
+                }
             }
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -582,7 +631,7 @@ private fun Grid(
                     change.consume()
                     dragTo(change.position)
                 }
-                visited.clear()
+                endDrag()
             }
         }
     ) {
