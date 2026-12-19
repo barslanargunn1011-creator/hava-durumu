@@ -293,7 +293,7 @@ fun TileLabel(text: String, focused: Boolean) {
     Text(
         text, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         color = if (focused) Color.White else Faint, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal,
-        modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
     )
 }
 

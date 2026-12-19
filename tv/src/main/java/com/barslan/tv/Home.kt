@@ -97,8 +97,8 @@ fun HomeScreen(s: LauncherState) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 44.dp, end = 44.dp, top = 24.dp, bottom = 48.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        contentPadding = PaddingValues(start = 44.dp, end = 44.dp, top = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item { TopBar(s) }
         item { AppGrid(s, firstTile) }
@@ -292,7 +292,7 @@ fun InfoLine(label: String, value: String) {
 private fun AppGrid(s: LauncherState, firstTile: FocusRequester) {
     val apps = s.main.mapNotNull { s.byPkg[it] }.take(Prefs.MAX)
     val slots: List<TvApp?> = if (apps.size < Prefs.MAX) apps + null else apps
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         slots.chunked(6).forEachIndexed { r, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
                 row.forEachIndexed { c, app ->
@@ -336,7 +336,7 @@ private fun ContinueSection(s: LauncherState) {
     val items = (wn.values + history.values)
         .sortedByDescending { it.updatedAt }
         .distinctBy { it.packageName + "|" + it.title.lowercase() }
-        .take(15)
+        .take(5)
     Column {
         SectionTitle("İzlemeye devam et")
         if (items.isEmpty()) {
@@ -366,17 +366,17 @@ private fun ContinueCard(s: LauncherState, e: LastPlayed) {
             file?.let { runCatching { BitmapFactory.decodeFile(it)?.asImageBitmap() }.getOrNull() }
         }
     }
-    TvBox(Modifier.size(208.dp, 117.dp), shape = RoundedCornerShape(16.dp), onClick = { s.openContinue(e) }) { _ ->
+    TvBox(Modifier.size(156.dp, 88.dp), shape = RoundedCornerShape(14.dp), onClick = { s.openContinue(e) }) { _ ->
         val bg = image ?: app?.let { s.art[it.pkg]?.banner }
         if (bg != null) Image(bg, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000)), startY = 80f)))
-        Column(Modifier.align(Alignment.BottomStart).padding(10.dp)) {
-            Text(e.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000)), startY = 40f)))
+        Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
+            Text(e.title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(e.subtitle, app?.label).joinToString(" · "),
                 fontSize = 11.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            e.progress?.let { Bar(it, Color(0xFFFF4D5E), Modifier.padding(top = 5.dp).width(184.dp)) }
+            e.progress?.let { Bar(it, Color(0xFFFF4D5E), Modifier.padding(top = 4.dp).width(136.dp)) }
         }
     }
 }
