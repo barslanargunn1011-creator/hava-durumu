@@ -11,8 +11,8 @@ android {
         applicationId = "com.barslan.notlar"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.2"
+        versionCode = 6
+        versionName = "2.3"
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
@@ -29,5 +29,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.core:core:1.13.1")
 }

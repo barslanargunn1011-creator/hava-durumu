@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -43,6 +44,8 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,7 +94,7 @@ private val ACCENT = ACCENT_N
 private val RED = Color(0xFFE0453A)
 private val turkish = Locale("tr", "TR")
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private var request by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -139,6 +142,25 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
     var editing by remember { mutableStateOf<Note?>(null) }
     var trash by remember { mutableStateOf(false) }
     var addingTodo by remember { mutableStateOf<Todo?>(null) }
+    var secretNotes by remember { mutableStateOf(Store.secretNotes(context)) }
+    var secretOpen by remember { mutableStateOf(false) }
+    var editingSecret by remember { mutableStateOf(false) }
+    fun saveSecret(list: List<Note>) { secretNotes = list; Store.saveSecretNotes(context, list) }
+    val activity = context as? FragmentActivity
+    // Gizli notlar yalnızca parmak izi ile açılır
+    fun requestSecret() { if (!secretOpen) activity?.let { askFingerprint(it) { secretOpen = true } } }
+    // Uygulama arka plana gidince gizli notlar ve açık gizli düzenleyici kapanır
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                secretOpen = false
+                if (editingSecret) { editing = null; editingSecret = false }
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
 
     fun saveNotes(list: List<Note>) { notes = list; Store.saveNotes(context, list); Reminders.sync(context, list) }
     fun saveTodos(list: List<Todo>) { todos = list; Store.saveTodos(context, list) }
@@ -159,7 +181,7 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
         onHandled()
     }
 
-    val target = when { editing != null -> Scr(1, editing); trash -> Scr(2); else -> Scr(0) }
+    val target = when { editing != null -> Scr(1, editing); trash -> Scr(2); secretOpen -> Scr(3); else -> Scr(0) }
     AnimatedContent(
         targetState = target,
         transitionSpec = {
@@ -172,15 +194,28 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
         when (s.kind) {
             1 -> s.note?.let { current ->
                 key(current.id) {
-                    Editor(current, onDone = { saved ->
+                    Editor(current, secret = editingSecret, onDone = { saved ->
                         editing = null
+                        if (editingSecret) {
+                            editingSecret = false
+                            if (saved == null) return@Editor
+                            val blankSecret = saved.title.isBlank() && saved.body.isBlank() && saved.images.isEmpty()
+                            val restSecret = secretNotes.filter { it.id != saved.id }
+                            saveSecret(if (blankSecret) restSecret else listOf(saved) + restSecret)
+                            return@Editor
+                        }
                         if (saved == null) return@Editor
                         val blank = saved.title.isBlank() && saved.body.isBlank() && saved.images.isEmpty()
                         val rest = notes.filter { it.id != saved.id }
                         saveNotes(if (blank) rest else listOf(saved) + rest)
                     }, onDelete = {
                         editing = null
-                        saveNotes(notes.map { if (it.id == current.id) it.copy(trashed = true) else it })
+                        if (editingSecret) {
+                            editingSecret = false
+                            saveSecret(secretNotes.filter { it.id != current.id })
+                        } else {
+                            saveNotes(notes.map { if (it.id == current.id) it.copy(trashed = true) else it })
+                        }
                     }, onAddTodos = { list ->
                         val now = System.currentTimeMillis()
                         saveTodos(list.mapIndexed { i, t -> Todo(now + i, t, false, now) } + todos)
@@ -188,10 +223,12 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
                     })
                 }
             }
+            3 -> SecretNotes(secretNotes, { secretOpen = false }, onOpen = { editing = it; editingSecret = true },
+                onNew = { editing = Note(0, "", "", System.currentTimeMillis()); editingSecret = true })
             2 -> Trash(notes.filter { it.trashed }, onBack = { trash = false },
                 onRestore = { n -> saveNotes(notes.map { if (it.id == n.id) it.copy(trashed = false) else it }) },
                 onDelete = { ids -> saveNotes(notes.filter { it.id !in ids }) })
-            else -> Home(notes, todos, tab, { tab = it }, { editing = it }, { trash = true }, { addingTodo = it }, ::saveNotes, ::saveTodos)
+            else -> Home(notes, todos, tab, { tab = it }, { editing = it }, { trash = true }, { addingTodo = it }, ::saveNotes, ::saveTodos, { requestSecret() })
         }
     }
 
@@ -209,7 +246,7 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
 @Composable
 private fun Home(
     notes: List<Note>, todos: List<Todo>, tab: Int, setTab: (Int) -> Unit, open: (Note) -> Unit, openTrash: () -> Unit,
-    addTodo: (Todo) -> Unit, saveNotes: (List<Note>) -> Unit, saveTodos: (List<Todo>) -> Unit
+    addTodo: (Todo) -> Unit, saveNotes: (List<Note>) -> Unit, saveTodos: (List<Todo>) -> Unit, onPull: () -> Unit
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("gorunum", Context.MODE_PRIVATE) }
@@ -217,6 +254,7 @@ private fun Home(
     var selected by remember { mutableStateOf(setOf<Long>()) }
     var query by remember { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
+    val listState = rememberLazyStaggeredGridState()
     BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
 
     Box(Modifier.fillMaxSize()) {
@@ -258,9 +296,12 @@ private fun Home(
                 val live = notes.filter { !it.trashed }
                     .filter { query.isBlank() || it.title.contains(query, true) || it.body.contains(query, true) }
                     .sortedWith(compareByDescending<Note> { it.pinned }.thenByDescending { it.modified })
-                NotesGrid(live, notes.count { !it.trashed }, grid, selected, onOpen = {
-                    if (selected.isEmpty()) open(it) else selected = if (it.id in selected) selected - it.id else selected + it.id
-                }, onSelect = { selected = selected + it.id })
+                // Liste en üstteyken yukarıdan aşağı çekilince gizli notlar parmak izi ile açılır
+                Box(Modifier.pullDown(atTop = { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 }) { if (selected.isEmpty()) onPull() }) {
+                    NotesGrid(live, notes.count { !it.trashed }, grid, selected, onOpen = {
+                        if (selected.isEmpty()) open(it) else selected = if (it.id in selected) selected - it.id else selected + it.id
+                    }, onSelect = { selected = selected + it.id }, state = listState)
+                }
             } else {
                 Todos(todos, onToggle = { t -> saveTodos(todos.map { if (it.id == t.id) it.copy(done = !it.done) else it }) },
                     onEdit = addTodo, onDelete = { t -> saveTodos(todos.filter { it.id != t.id }) })
@@ -296,12 +337,13 @@ private fun GlassIcon(onClick: () -> Unit, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun NotesGrid(list: List<Note>, total: Int, grid: Boolean, selected: Set<Long>, onOpen: (Note) -> Unit, onSelect: (Note) -> Unit) {
+private fun NotesGrid(list: List<Note>, total: Int, grid: Boolean, selected: Set<Long>, onOpen: (Note) -> Unit, onSelect: (Note) -> Unit, state: LazyStaggeredGridState) {
     if (list.isEmpty()) {
         Text(if (total == 0) "Henüz not yok. + ile ilk notunu yaz." else "Sonuç yok.", Modifier.padding(24.dp), color = MUTED)
         return
     }
     LazyVerticalStaggeredGrid(
+        state = state,
         columns = StaggeredGridCells.Fixed(if (grid) 2 else 1),
         contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 110.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -410,7 +452,7 @@ private fun appendText(v: TextFieldValue, t: String): TextFieldValue {
 private val ASSISTANTS = listOf("Gemini" to "com.google.android.apps.bard", "ChatGPT" to "com.openai.chatgpt", "Claude" to "com.anthropic.claude")
 
 @Composable
-private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, onAddTodos: (List<String>) -> Unit) {
+private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, onAddTodos: (List<String>) -> Unit, secret: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf(note.title) }
@@ -485,7 +527,7 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassIcon({ finish() }) { Text("‹", fontSize = 28.sp, color = INK) }
                 Spacer(Modifier.weight(1f))
-                GlassIcon({ pickReminder() }) { Text("⏰", fontSize = 16.sp) }
+                if (!secret) GlassIcon({ pickReminder() }) { Text("⏰", fontSize = 16.sp) }
                 Spacer(Modifier.width(8.dp))
                 GlassIcon({ sheet = "ai" }) { SparkleIcon(ACCENT, 20.dp) }
                 Spacer(Modifier.width(8.dp))
@@ -561,7 +603,7 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                 else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startVoice()
                 else askMic.launch(Manifest.permission.RECORD_AUDIO)
             }, active = listening) { MicIcon(if (listening) Color.White else INK, 22.dp) }
-            ToolButton({ sheet = "ai" }) { SparkleIcon(ACCENT, 22.dp) }
+            if (!secret) ToolButton({ sheet = "ai" }) { SparkleIcon(ACCENT, 22.dp) }
         }
 
         sheet?.let { which ->
@@ -849,4 +891,29 @@ private fun GridIcon(c: Color, size: Dp) = Ico(size) { w ->
 @Composable
 private fun ListIcon(c: Color, size: Dp) = Ico(size) { w ->
     listOf(0.24f, 0.5f, 0.76f).forEach { y -> drawLine(c, Offset(w * 0.16f, w * y), Offset(w * 0.84f, w * y), w * 0.09f, StrokeCap.Round) }
+}
+
+/** Gizli notların ekranı: yalnızca parmak izi onaylanınca açılır, geri gelince kapanır. */
+@Composable
+private fun SecretNotes(list: List<Note>, onBack: () -> Unit, onOpen: (Note) -> Unit, onNew: () -> Unit) {
+    BackHandler { onBack() }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("gorunum", Context.MODE_PRIVATE) }
+    val grid = prefs.getBoolean("izgara", true)
+    val live = list.filter { !it.trashed }.sortedWith(compareByDescending<Note> { it.pinned }.thenByDescending { it.modified })
+    val listState = rememberLazyStaggeredGridState()
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlassIcon(onBack) { Text("‹", fontSize = 26.sp, color = INK) }
+                Text("Gizli notlar", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK, modifier = Modifier.padding(start = 12.dp))
+            }
+            NotesGrid(live, live.size, grid, emptySet(), onOpen = onOpen, onSelect = {}, state = listState)
+        }
+        Box(
+            Modifier.align(Alignment.BottomEnd).padding(24.dp).size(62.dp).shadow(14.dp, CircleShape, spotColor = ACCENT)
+                .clip(CircleShape).background(ACCENT).clickable { onNew() },
+            contentAlignment = Alignment.Center
+        ) { Text("+", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light) }
+    }
 }

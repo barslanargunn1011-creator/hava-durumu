@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.fragment.app.FragmentActivity
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
@@ -83,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-open class MainActivity : ComponentActivity() {
+open class MainActivity : FragmentActivity() {
     private var resumes by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -134,18 +135,14 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     var album by remember { mutableStateOf<String?>(if (videoMode) "video" else null) }
     var open by remember { mutableStateOf<Int?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    // Gizli albüm için cihaz kilidi. Cihazda kilit yoksa koruma da yoktur, doğrudan açılır.
-    val keyguard = context.getSystemService(android.app.KeyguardManager::class.java)
-    val unlockLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        if (it.resultCode == android.app.Activity.RESULT_OK) { Vault.unlocked = true; album = "vault" }
-    }
+    // Gizli albüm yalnızca parmak izi ile açılır. Ana ekranda yukarıdan aşağı çekilince istenir.
+    val activity = context as? FragmentActivity
     // Gizli albüm kilitlenince (uygulama arka plana gidince) o albümü ve açık görüntüleyiciyi kapat
     LaunchedEffect(Vault.unlocked) { if (!Vault.unlocked && album == "vault") { album = null; open = null } }
-    DisposableEffect(keyguard) {
-        Vault.request = {
-            val intent = keyguard?.takeIf { it.isDeviceSecure }?.createConfirmDeviceCredentialIntent("Gizli", "Gizli öğeleri görmek için kilidi aç")
-            if (intent == null) Vault.unlocked = true else unlockLauncher.launch(intent)
-        }
+    // Parmak izi onaylanınca gizli albüm açılır
+    LaunchedEffect(Vault.openNow) { if (Vault.openNow) { Vault.openNow = false; album = "vault" } }
+    DisposableEffect(activity) {
+        Vault.request = { activity?.let { askFingerprint(it) { Vault.unlocked = true; Vault.openNow = true } } }
         onDispose { Vault.request = null }
     }
     val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
@@ -322,7 +319,10 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                         ::toggle, ::toggleDay, if (key == "trash") "Çöp kutusu boş." else "Burada bir şey yok.") { open = shown.indexOf(it) }
                 }
                 else -> HorizontalPager(state = tabPager, modifier = Modifier.fillMaxSize(), userScrollEnabled = !selecting) { page ->
-                    if (page == 0) Grid(filtered, selected, { Header("Fotoğraflar", null) }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.") {
+                    if (page == 0) Grid(filtered, selected, { Header("Fotoğraflar", null) }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.", onPullDown = {
+                        // Ana ekranda yukarıdan aşağı çekilince gizli albüm parmak izi ile açılır
+                        if (selected.isEmpty()) { if (Vault.unlocked) album = "vault" else Vault.request?.invoke() }
+                    }) {
                         open = live.indexOf(it)
                     } else Albums(media, { Header("Albümler", null) }) { album = it }
                 }
@@ -503,7 +503,7 @@ private fun duration(ms: Long): String {
 @Composable
 private fun Grid(
     list: List<Media>, selected: Set<Uri>, header: @Composable () -> Unit,
-    onToggle: (Media) -> Unit, onToggleDay: (List<Media>) -> Unit, empty: String, onOpen: (Media) -> Unit
+    onToggle: (Media) -> Unit, onToggleDay: (List<Media>) -> Unit, empty: String, onPullDown: (() -> Unit)? = null, onOpen: (Media) -> Unit
 ) {
     val groups = remember(list, ViewPrefs.days, ViewPrefs.sort) {
         if (ViewPrefs.days && ViewPrefs.sort <= 1) list.groupBy { dayTitle(it.date) } else mapOf("" to list)
@@ -537,7 +537,7 @@ private fun Grid(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
         contentPadding = PaddingValues(start = if (ViewPrefs.rounded) 4.dp else 0.dp, end = if (ViewPrefs.rounded) 4.dp else 0.dp, bottom = 110.dp),
-        modifier = Modifier.pointerInput(Unit) {
+        modifier = Modifier.then(if (onPullDown != null) Modifier.pullDown({ state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0 }) { onPullDown?.invoke() } else Modifier).pointerInput(Unit) {
             // Tek bir dokunuş hareketi: parmağın geçtiği fotoğraflar seçilir veya seçimi kaldırılır.
             // Seçim kapalıyken uzun basmak gerekir; seçim açıkken düz kaydırmak yeter.
             // Parmak kalkana kadar aynı hareket sürer, seçim modu açılsa bile sürükleme kesilmez.
@@ -745,24 +745,6 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                         lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text("${card.items.size}", color = MUTED, fontSize = 14.sp)
-                }
-            }
-        }
-        // Gizli albüm: açmak için cihaz kilidi istenir
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            val hiddenCount = Vault.ids.size
-            Row(
-                Modifier.fillMaxWidth().padding(top = 24.dp).clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF1C1C22)).clickable { if (Vault.unlocked) onOpen("vault") else Vault.request?.invoke() }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF26262C)), contentAlignment = Alignment.Center) {
-                    Text(if (Vault.unlocked) "🔓" else "🔒", fontSize = 24.sp)
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Gizli", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text(if (Vault.unlocked) "$hiddenCount öğe" else "Açmak için kilidi kullan", fontSize = 12.sp, color = Color(0xFFAAAAAA))
                 }
             }
         }

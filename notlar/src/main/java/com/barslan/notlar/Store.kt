@@ -45,6 +45,22 @@ object Store {
         JSONObject().put("id", it.id).put("text", it.text).put("done", it.done).put("created", it.created)
     })
 
+    // Gizli notlar ayrı dosyada tutulur; ana listeye, widget'lara ve hatırlatıcılara hiç girmez.
+    @Synchronized
+    fun secretNotes(context: Context): List<Note> = read(context, "secret_notes.json").map {
+        Note(
+            it.getLong("id"), it.optString("title"), it.optString("body"), it.getLong("modified"),
+            it.optBoolean("pinned"), false, it.optJSONArray("images")?.let { a -> (0 until a.length()).map { i -> a.getString(i) } } ?: emptyList(),
+            0L
+        )
+    }
+
+    @Synchronized
+    fun saveSecretNotes(context: Context, list: List<Note>) = write(context, "secret_notes.json", list.map {
+        JSONObject().put("id", it.id).put("title", it.title).put("body", it.body)
+            .put("modified", it.modified).put("pinned", it.pinned).put("trashed", false).put("images", JSONArray(it.images))
+    })
+
     private fun read(context: Context, name: String): List<JSONObject> = runCatching {
         val a = JSONArray(file(context, name).readText())
         (0 until a.length()).map { a.getJSONObject(it) }

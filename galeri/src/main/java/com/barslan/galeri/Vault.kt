@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 
 /**
  * Gizli öğeler: dosyalara dokunulmaz, yalnızca bu uygulamanın listelerinden gizlenir.
- * Gizli albüm açılırken cihaz kilidi (PIN, desen ya da parmak izi) istenir.
+ * Gizli albüm açılırken yalnızca parmak izi istenir.
  * Not: sistemin kendi galerisi ve widget'lar bu gizlemeyi görmez.
  */
 object Vault {
@@ -16,6 +16,9 @@ object Vault {
 
     /** Gizli albüm bu oturumda açıldı mı. Uygulama durdurulunca yeniden kilitlenir. */
     var unlocked by mutableStateOf(false)
+
+    /** Parmak izi onaylanınca true olur; galeri gizli albümü açıp bunu sıfırlar. */
+    var openNow by mutableStateOf(false)
 
     /** Cihaz kilidi istemini başlatır. Galeri ekranı bunu kurar. */
     var request: (() -> Unit)? = null
