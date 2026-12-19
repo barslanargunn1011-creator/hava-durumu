@@ -39,8 +39,8 @@ import java.net.URL
 import java.net.URLEncoder
 
 // =====================================================================
-// TV'ye gönder: aynı Wi-Fi'daki TV Başlatıcı'yı bulur, APK'yi gönderir.
-// TV her gönderimde ekranda onay sorar, sonra kurulumu başlatır.
+// TV'ye gönder: aynı Wi-Fi'daki TV Başlatıcı'yı bulur, dosyaları gönderir (APK ise TV kurulumu açar).
+// TV her gönderimde ekranda onay sorar. TV'deki dosyalar: TV'den izin alıp gelen dosyaları indirir.
 // =====================================================================
 
 private const val TV_SERVICE = "_tvbaslatici._tcp."
@@ -84,12 +84,12 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
                 update(Sending(f, status = "TV'de onay bekleniyor… (kumandayla Kabul et'e bas)"))
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        sendApk(tv, f) { sent -> scope.launch(Dispatchers.Main) { update(Sending(f, sent, "Gönderiliyor")) } }
+                        sendFile(tv, f) { sent -> scope.launch(Dispatchers.Main) { update(Sending(f, sent, "Gönderiliyor")) } }
                     }
                 }
                 update(
                     result.fold(
-                        { Sending(f, f.length(), "Gönderildi, TV'de kurulum açılıyor", done = true) },
+                        { Sending(f, f.length(), if (isApk(f)) "Gönderildi, TV'de kurulum açılıyor" else "Gönderildi, TV'de Gelen dosyalar'a kaydedildi", done = true) },
                         { Sending(f, 0, it.message ?: "Gönderilemedi", done = true, failed = true) }
                     )
                 )
@@ -104,7 +104,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
         }
         Text("TV'ye gönder", Modifier.padding(horizontal = 24.dp), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
         Text(
-            if (files.size == 1) files[0].name else "${files.size} uygulama",
+            if (files.size == 1) files[0].name else "${files.size} dosya",
             Modifier.padding(horizontal = 24.dp, vertical = 4.dp), fontSize = 13.sp, color = T_MUTED, maxLines = 2, overflow = TextOverflow.Ellipsis
         )
 
@@ -215,7 +215,7 @@ private fun discoverTvs(context: Context, onFound: (Tv) -> Unit): () -> Unit {
 }
 
 /** Önce TV'ye teklif gönderir (TV ekranda onay sorar), kabul edilirse dosyayı yükler. */
-private fun sendApk(tv: Tv, file: File, onProgress: (Long) -> Unit) {
+private fun sendFile(tv: Tv, file: File, onProgress: (Long) -> Unit) {
     val base = "http://${if (tv.host.contains(':')) "[${tv.host}]" else tv.host}:${tv.port}"
     val enc = { s: String -> URLEncoder.encode(s, "UTF-8") }
     val from = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
@@ -238,7 +238,7 @@ private fun sendApk(tv: Tv, file: File, onProgress: (Long) -> Unit) {
 
     val upload = (URL("$base/upload?id=${enc(id)}").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"; connectTimeout = 8000; readTimeout = 60_000; doOutput = true
-        setRequestProperty("Content-Type", "application/vnd.android.package-archive")
+        setRequestProperty("Content-Type", "application/octet-stream")
         setFixedLengthStreamingMode(file.length())
     }
     try {
@@ -258,4 +258,186 @@ private fun sendApk(tv: Tv, file: File, onProgress: (Long) -> Unit) {
         }
         if (upload.responseCode != 200) throw IOException("TV dosyayı alamadı (${upload.responseCode})")
     } finally { upload.disconnect() }
+}
+
+
+// =====================================================================
+// TV'deki dosyalar: TV ekranda izin verince gelen dosyaları listeler, Download/TV klasörüne indirir.
+// =====================================================================
+
+private data class TvFile(val name: String, val size: Long, val time: Long)
+
+@Composable
+fun TvFilesScreen(onBack: () -> Unit) {
+    val c = LocalContext.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    BackHandler(onBack = onBack)
+    val tvs = remember { mutableStateListOf<Tv>() }
+    var searching by remember { mutableStateOf(true) }
+    var tv by remember { mutableStateOf<Tv?>(null) }
+    var token by remember { mutableStateOf<String?>(null) }
+    var status by remember { mutableStateOf("") }
+    var files by remember { mutableStateOf<List<TvFile>>(emptyList()) }
+    val progress = remember { mutableStateMapOf<String, String>() }
+
+    DisposableEffect(Unit) {
+        val stop = discoverTvs(c) { found -> if (tvs.none { it.host == found.host && it.port == found.port }) tvs += found }
+        onDispose { stop(); view.keepScreenOn = false }
+    }
+    LaunchedEffect(Unit) { delay(8000); searching = false }
+
+    fun connect(target: Tv) {
+        tv = target
+        status = "TV'de onay bekleniyor… (kumandayla İzin ver'e bas)"
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { requestBrowse(target) } }
+            r.onSuccess { t ->
+                token = t
+                status = ""
+                files = withContext(Dispatchers.IO) { runCatching { listTv(target, t) }.getOrDefault(emptyList()) }
+                if (files.isEmpty()) status = "TV'de gelen dosya yok."
+            }.onFailure { status = it.message ?: "Bağlanılamadı"; tv = null }
+        }
+    }
+
+    fun download(f: TvFile) {
+        val target = tv ?: return
+        val t = token ?: return
+        progress[f.name] = "İndiriliyor…"
+        view.keepScreenOn = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching {
+                    downloadTv(target, t, f) { got -> scope.launch(Dispatchers.Main) {
+                        progress[f.name] = "${Formatter.formatShortFileSize(c, got)} / ${Formatter.formatShortFileSize(c, f.size)}"
+                    } }
+                }
+            }
+            progress[f.name] = r.fold({ "İndirildi: Download/TV/${it.name}" }, { it.message ?: "İndirilemedi" })
+            view.keepScreenOn = false
+        }
+    }
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("‹", fontSize = 28.sp, color = Color.White) }
+        }
+        Text("TV'deki dosyalar", Modifier.padding(horizontal = 24.dp), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Text(
+            tv?.let { "Bağlı: ${it.name}" } ?: "Telefon ve TV aynı Wi-Fi'da olmalı. TV seçince TV ekranında izin sorulur.",
+            Modifier.padding(horizontal = 24.dp, vertical = 6.dp), fontSize = 13.sp, color = T_MUTED,
+        )
+        if (status.isNotEmpty()) Text(status, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), fontSize = 14.sp, color = T_ACCENT)
+        if (token == null) {
+            Column(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(22.dp)).background(T_CARD).padding(8.dp)) {
+                tvs.forEach { t ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = tv == null) { connect(t) }.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("📺", fontSize = 28.sp)
+                        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                            Text(t.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(t.host, color = T_MUTED, fontSize = 12.sp)
+                        }
+                        Text("Bağlan ›", color = T_ACCENT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                if (tvs.isEmpty()) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (searching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = T_ACCENT)
+                        Text(
+                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de TV Başlatıcı açık olmalı.",
+                            Modifier.padding(start = 12.dp), color = T_MUTED, fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+        } else {
+            files.forEach { f ->
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).clip(RoundedCornerShape(18.dp)).background(T_CARD)
+                        .clickable(enabled = progress[f.name] == null) { download(f) }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(f.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(progress[f.name] ?: Formatter.formatShortFileSize(c, f.size), color = T_MUTED, fontSize = 12.sp)
+                    }
+                    if (progress[f.name] == null) Text("İndir ↓", color = T_ACCENT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+private fun baseUrl(tv: Tv) = "http://${if (tv.host.contains(':')) "[${tv.host}]" else tv.host}:${tv.port}"
+
+private fun requestBrowse(tv: Tv): String {
+    val from = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
+    val c = (URL("${baseUrl(tv)}/browse?from=${URLEncoder.encode(from, "UTF-8")}").openConnection() as HttpURLConnection).apply {
+        requestMethod = "POST"; connectTimeout = 8000; readTimeout = 100_000; doOutput = true
+        setFixedLengthStreamingMode(0)
+    }
+    try {
+        c.outputStream.close()
+        return when (c.responseCode) {
+            200 -> c.inputStream.bufferedReader().readText().trim()
+            403 -> throw IOException("TV'de izin verilmedi")
+            409 -> throw IOException("TV şu an başka bir istekle meşgul")
+            404 -> throw IOException("TV Başlatıcı'yı güncelle (bu özellik yeni sürümde)")
+            else -> throw IOException("TV yanıt vermedi (${c.responseCode})")
+        }
+    } catch (e: java.net.ConnectException) {
+        throw IOException("TV'ye bağlanılamadı. TV açık ve aynı Wi-Fi'da mı?")
+    } finally { c.disconnect() }
+}
+
+private fun listTv(tv: Tv, token: String): List<TvFile> {
+    val c = URL("${baseUrl(tv)}/list?token=${URLEncoder.encode(token, "UTF-8")}").openConnection() as HttpURLConnection
+    c.connectTimeout = 8000; c.readTimeout = 20_000
+    try {
+        if (c.responseCode != 200) throw IOException("Liste alınamadı (${c.responseCode})")
+        val a = org.json.JSONArray(c.inputStream.bufferedReader().readText())
+        return (0 until a.length()).map { i ->
+            val o = a.getJSONObject(i)
+            TvFile(o.getString("name"), o.optLong("size"), o.optLong("time"))
+        }
+    } finally { c.disconnect() }
+}
+
+private fun downloadTv(tv: Tv, token: String, f: TvFile, onProgress: (Long) -> Unit): File {
+    val enc = { s: String -> URLEncoder.encode(s, "UTF-8") }
+    val c = URL("${baseUrl(tv)}/download?token=${enc(token)}&name=${enc(f.name)}").openConnection() as HttpURLConnection
+    c.connectTimeout = 8000; c.readTimeout = 60_000
+    val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "TV").apply { mkdirs() }
+    var target = File(dir, File(f.name).name)
+    var i = 1
+    while (target.exists()) {
+        val base = f.name.substringBeforeLast('.')
+        val ext = f.name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
+        target = File(dir, "$base ($i)$ext"); i++
+    }
+    try {
+        if (c.responseCode != 200) throw IOException("İndirilemedi (${c.responseCode})")
+        c.inputStream.use { input ->
+            target.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024)
+                var got = 0L
+                var last = 0L
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    got += n
+                    if (got - last > 512 * 1024) { last = got; onProgress(got) }
+                }
+            }
+        }
+        return target
+    } catch (e: IOException) {
+        target.delete()
+        throw e
+    } finally { c.disconnect() }
 }

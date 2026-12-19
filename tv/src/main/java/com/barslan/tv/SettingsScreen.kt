@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsInputHdmi
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
@@ -71,6 +72,7 @@ enum class SettingsItem(val title: String, val icon: ImageVector) {
     Inputs("Girişler / HDMI", Icons.Rounded.SettingsInputHdmi),
     Home("Ana Ekran", Icons.Rounded.Home),
     Parental("Ebeveyn kontrolü", Icons.Rounded.Lock),
+    Transfer("Dosya aktarımı (telefon)", Icons.Rounded.SwapHoriz),
     Storage("Cihaz / Depolama ve RAM", Icons.Rounded.Memory),
     Bluetooth("Bluetooth ve Kumanda", Icons.Rounded.Bluetooth),
     About("Hakkında", Icons.Rounded.Info),
@@ -248,6 +250,14 @@ private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, p
                 s.toast("Arka plandaki uygulamalar kapatıldı")
             }
             Action("Depolama ayarları") { open(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
+        }
+        SettingsItem.Transfer -> {
+            val inbox = remember { Inbox.get(ctx) }
+            Info("Telefondaki Dosya Yöneticisi ile aynı Wi-Fi üzerinden dosya gönder ve al. Her istek TV ekranında onayına sunulur.")
+            InfoLine("TV adresi", s.net.ip?.let { "$it:${inbox.port}" } ?: "bağlantı yok")
+            InfoLine("Gelen dosyalar", "${inbox.files().size} dosya")
+            Spacer(Modifier.height(12.dp))
+            Action("Gelen dosyaları aç", first) { s.screen = Screen.Files }
         }
         SettingsItem.Bluetooth -> {
             Info("Kumanda, kulaklık ve hoparlör eşleştir.")

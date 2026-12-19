@@ -36,6 +36,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -327,7 +330,7 @@ fun AppTile(
         }
         if (locked) {
             Icon(
-                androidx.compose.material.icons.Icons.Rounded.Lock, null, tint = Color.White,
+                Icons.Rounded.Lock, null, tint = Color.White,
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp)
                     .background(Color(0x88000000), RoundedCornerShape(9.dp)).padding(2.dp),
             )

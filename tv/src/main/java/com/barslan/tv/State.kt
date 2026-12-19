@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class Screen { Home, Settings, AllApps }
+enum class Screen { Home, Settings, AllApps, Files }
 
 enum class Row { Main, Other }
 

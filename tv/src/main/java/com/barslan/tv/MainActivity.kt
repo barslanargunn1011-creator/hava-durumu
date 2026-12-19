@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         state = LauncherState(this)
+        Inbox.get(this).start()
         ContextCompat.registerReceiver(
             this, packageReceiver,
             IntentFilter().apply {
@@ -75,7 +76,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             BackHandler(enabled = s.screen != Screen.Settings) {
-                if (s.screen == Screen.AllApps) s.screen = Screen.Home else s.homeTick++
+                if (s.screen != Screen.Home) s.screen = Screen.Home else s.homeTick++
             }
             TvTheme {
                 Box(Modifier.fillMaxSize()) {
@@ -85,6 +86,7 @@ class MainActivity : ComponentActivity() {
                             Screen.Home -> HomeScreen(s)
                             Screen.Settings -> SettingsScreen(s)
                             Screen.AllApps -> AllAppsScreen(s)
+                            Screen.Files -> FilesScreen(s)
                         }
                     }
                 }

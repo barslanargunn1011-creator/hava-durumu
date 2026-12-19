@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.SignalWifi0Bar
 import androidx.compose.material.icons.rounded.SignalWifiOff
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.Wifi1Bar
 import androidx.compose.material.icons.rounded.Wifi2Bar
@@ -349,6 +350,7 @@ private fun OtherRow(s: LauncherState) {
                 ) {
                     SquareButton(Icons.Rounded.Add, 62.dp) { s.showPicker = true }
                     SquareButton(Icons.Rounded.Apps, 62.dp) { s.screen = Screen.AllApps }
+                    SquareButton(Icons.Rounded.SwapHoriz, 62.dp) { s.screen = Screen.Files }
                     SquareButton(Icons.Rounded.Settings, 62.dp) { s.screen = Screen.Settings }
                 }
             }
