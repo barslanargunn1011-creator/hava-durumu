@@ -64,7 +64,7 @@ class LauncherState(private val ctx: Context) {
     suspend fun reloadApps() {
         val list = withContext(Dispatchers.IO) { Apps.load(ctx) }
         apps = list
-        if (prefs.mainApps == null && list.isNotEmpty()) setMain(Apps.defaultFavorites(list))
+        if (prefs.mainApps == null && list.isNotEmpty()) saveMain(Apps.defaultFavorites(list))
     }
 
     suspend fun loadArt(app: TvApp) {
@@ -120,12 +120,12 @@ class LauncherState(private val ctx: Context) {
         else -> null
     }
 
-    private fun setMain(v: List<String>) {
+    private fun saveMain(v: List<String>) {
         main = v.distinct().take(Prefs.MAX)
         prefs.mainApps = main
     }
 
-    private fun setOther(v: List<String>) {
+    private fun saveOther(v: List<String>) {
         other = v.distinct().take(Prefs.MAX)
         prefs.otherApps = other
     }
@@ -138,13 +138,13 @@ class LauncherState(private val ctx: Context) {
             return false
         }
         removeFromRows(pkg)
-        if (row == Row.Main) setMain(main + pkg) else setOther(other + pkg)
+        if (row == Row.Main) saveMain(main + pkg) else saveOther(other + pkg)
         return true
     }
 
     fun removeFromRows(pkg: String) {
-        if (pkg in main) setMain(main - pkg)
-        if (pkg in other) setOther(other - pkg)
+        if (pkg in main) saveMain(main - pkg)
+        if (pkg in other) saveOther(other - pkg)
     }
 
     fun move(pkg: String, delta: Int) {
@@ -154,12 +154,12 @@ class LauncherState(private val ctx: Context) {
             if (i < 0 || j !in list.indices) return list
             return list.toMutableList().apply { add(j, removeAt(i)) }
         }
-        if (pkg in main) setMain(shift(main)) else if (pkg in other) setOther(shift(other))
+        if (pkg in main) saveMain(shift(main)) else if (pkg in other) saveOther(shift(other))
     }
 
     // --- Kilit ---
 
-    fun setPin(v: String) {
+    fun changePin(v: String) {
         pin = v
         prefs.pin = v
         if (v.isEmpty()) {

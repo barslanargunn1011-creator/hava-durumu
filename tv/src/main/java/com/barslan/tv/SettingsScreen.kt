@@ -371,7 +371,7 @@ private fun ParentalSettings(s: LauncherState, first: FocusRequester) {
         }
         item { Action(if (s.pin.isEmpty()) "PIN belirle" else "PIN'i değiştir", first) { settingPin = true } }
         if (s.pin.isNotEmpty()) {
-            item { Action("PIN'i kaldır (tüm kilitler açılır)") { s.setPin("") } }
+            item { Action("PIN'i kaldır (tüm kilitler açılır)") { s.changePin("") } }
             item { Text("Kilitlenecek uygulamalar", fontSize = 15.sp, color = Faint, modifier = Modifier.padding(top = 10.dp)) }
             items(s.apps, key = { it.pkg }) { app ->
                 val on = app.pkg in s.locked
@@ -386,7 +386,7 @@ private fun ParentalSettings(s: LauncherState, first: FocusRequester) {
     }
     if (settingPin) {
         PinDialog("Yeni 4 haneli PIN", onDismiss = { settingPin = false }) {
-            s.setPin(it)
+            s.changePin(it)
             settingPin = false
             s.toast("PIN kaydedildi")
         }
