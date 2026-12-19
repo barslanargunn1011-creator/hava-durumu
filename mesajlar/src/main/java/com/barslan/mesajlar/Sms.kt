@@ -145,12 +145,6 @@ class SmsReceiver : BroadcastReceiver() {
             // Sohbet tarzı bildirim: gönderen avatarı, konuşma başlığı ve mesaj saati
             val style = Notification.MessagingStyle(Person.Builder().setName("Ben").build())
                 .setConversationTitle(name).setGroupConversation(false)
-            // Android 11+: aynı konuşmanın son mesajları bildirimde balon olarak kalır
-            if (Build.VERSION.SDK_INT >= 30) {
-                manager.activeNotifications.firstOrNull { it.id == thread.toInt() }?.notification
-                    ?.let { Notification.MessagingStyle.extractMessagingStyleFromNotification(it) }
-                    ?.messages?.takeLast(4)?.forEach { style.addMessage(it) }
-            }
             style.addMessage(Notification.MessagingStyle.Message(body, System.currentTimeMillis(), sender))
             manager.notify(thread.toInt(), Notification.Builder(c, "sms")
                 .setSmallIcon(R.drawable.ic_msg)
