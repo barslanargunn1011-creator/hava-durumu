@@ -8,7 +8,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.compositeOver
@@ -132,19 +131,20 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
             listOf(Color.White.copy(alpha = if (focused) 0.22f else 0.10f), Color.Transparent),
             center = glowCenter, radius = glowRadius,
         )
-        val border = Brush.verticalGradient(
-            if (focused) listOf(Color.White, Color.White.copy(alpha = 0.55f))
-            else listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f)),
-        )
-        val borderWidth = if (focused) 2.dp.toPx() else 1.dp.toPx()
-        val outline = shape.createOutline(size, layoutDirection, this)
         onDrawBehind {
             drawRect(fill)
             drawRect(sheen)
             drawCircle(glow, glowRadius, glowCenter)
-            drawOutline(outline, brush = border, style = Stroke(width = borderWidth))
         }
     }
+    .border(
+        if (focused) 2.dp else 1.dp,
+        Brush.verticalGradient(
+            if (focused) listOf(Color.White, Color.White.copy(alpha = 0.55f))
+            else listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f)),
+        ),
+        shape,
+    )
 
 /** Yumuşak geçişli, ortam ışığı odağı izleyen duvar kâğıdı. Sürekli animasyon yok. */
 @Composable
