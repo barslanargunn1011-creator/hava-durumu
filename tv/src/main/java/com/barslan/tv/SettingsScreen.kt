@@ -102,14 +102,14 @@ fun SettingsScreen(s: LauncherState) {
     }
 
     Row(Modifier.fillMaxSize().padding(start = 56.dp, end = 40.dp, top = 36.dp, bottom = 24.dp)) {
-        Column(Modifier.width(520.dp).fillMaxHeight()) {
+        Column(Modifier.width(420.dp).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(64.dp).glass(RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(34.dp))
+                Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
-                Spacer(Modifier.width(18.dp))
-                Text("Ayarlar", fontSize = 48.sp, fontWeight = FontWeight.Bold)
-                Text("  /  ${selected.title}", fontSize = 22.sp, color = Dim)
+                Spacer(Modifier.width(14.dp))
+                Text("Ayarlar", fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                Text("  /  ${selected.title}", fontSize = 16.sp, color = Dim)
             }
             LazyColumn(
                 Modifier.weight(1f).padding(top = 18.dp),
@@ -126,16 +126,16 @@ fun SettingsScreen(s: LauncherState) {
                         Row(
                             Modifier.fillMaxWidth()
                                 .then(if (focused) Modifier.background(Color(0xF2F4F6FF), RoundedCornerShape(30.dp)) else Modifier)
-                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(
-                                Modifier.size(44.dp).background(if (focused) Color(0xFF2A3042) else Color(0x22FFFFFF), RoundedCornerShape(14.dp)),
+                                Modifier.size(34.dp).background(if (focused) Color(0xFF2A3042) else Color(0x22FFFFFF), RoundedCornerShape(14.dp)),
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
-                            Spacer(Modifier.width(18.dp))
+                            ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+                            Spacer(Modifier.width(14.dp))
                             Text(
-                                item.title, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                                item.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                                 color = if (focused) Color(0xFF3A4766) else Color.White, modifier = Modifier.weight(1f),
                             )
                             if (focused) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Color(0xFF7A86A6))
@@ -154,7 +154,7 @@ fun SettingsScreen(s: LauncherState) {
                 .padding(28.dp),
         ) {
             Column {
-                Text(selected.title, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(selected.title, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(16.dp))
                 Panel(s, selected, panelFocus, pinUnlocked) { pinUnlocked = true }
             }
@@ -176,15 +176,15 @@ private fun Action(text: String, focusRequester: FocusRequester? = null, onClick
         Modifier.fillMaxWidth().padding(vertical = 4.dp), shape = RoundedCornerShape(18.dp), focusScale = 1.02f,
         focusRequester = focusRequester, onClick = onClick,
     ) { _ ->
-        Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Dim)
         }
     }
 }
 
 @Composable
-private fun Info(text: String) = Text(text, fontSize = 16.sp, color = Dim, modifier = Modifier.padding(bottom = 10.dp))
+private fun Info(text: String) = Text(text, fontSize = 14.sp, color = Dim, modifier = Modifier.padding(bottom = 10.dp))
 
 @Composable
 private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, pinUnlocked: Boolean, onPinOk: () -> Unit) {
@@ -321,7 +321,7 @@ private fun HomeSettings(s: LauncherState, first: FocusRequester) {
             Action("Konumu otomatik bul", first) { scope.launch { s.setManualPlace(null) } }
         }
         item {
-            TextInput("", if (searching) "Aranıyor…" else "Konum ara (ör. Kadıköy)") { q ->
+            TextInput("", if (searching) "Aranıyor…" else "Konum ara (ör. Karakaya Keçiören)") { q ->
                 if (q.isNotBlank()) scope.launch {
                     searching = true
                     results = searchPlaces(q)
@@ -333,11 +333,7 @@ private fun HomeSettings(s: LauncherState, first: FocusRequester) {
         items(results) { p ->
             Action(p.address) {
                 results = emptyList()
-                scope.launch {
-                    // Adı mahalle/sokak düzeyinde yazmak için adres servisine sor
-                    val full = fullAddress(ctx, p.lat, p.lon) ?: p.address
-                    s.setManualPlace(p.copy(address = full))
-                }
+                scope.launch { s.setManualPlace(p) }
             }
         }
         item {
