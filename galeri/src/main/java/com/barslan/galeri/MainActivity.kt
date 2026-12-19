@@ -31,8 +31,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.gestures.calculatePan
@@ -59,6 +57,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
@@ -80,6 +79,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 open class MainActivity : ComponentActivity() {
     private var resumes by mutableIntStateOf(0)
@@ -513,6 +513,8 @@ private fun Grid(
     val byKey = remember(list) { list.associateBy { it.uri.toString() } }
     val curSelected by rememberUpdatedState(selected)
     val curToggle by rememberUpdatedState(onToggle)
+    val curSelecting by rememberUpdatedState(selecting)
+    val vc = LocalViewConfiguration.current
     // Parmağın altındaki fotoğrafı bulur (yalnızca görünür hücreler kontrol edilir).
     fun hit(p: Offset): Media? {
         for (info in state.layoutInfo.visibleItemsInfo) {
@@ -529,9 +531,10 @@ private fun Grid(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
         contentPadding = PaddingValues(start = if (ViewPrefs.rounded) 4.dp else 0.dp, end = if (ViewPrefs.rounded) 4.dp else 0.dp, bottom = 110.dp),
-        modifier = Modifier.pointerInput(list, selecting) {
-            // Parmağın geçtiği tüm fotoğraflar seçilir veya seçimi kaldırılır.
-            // Seçim açıkken düz kaydırmak yeter (Xiaomi galerisi gibi); kapalıyken uzun basıp sürüklemek gerekir.
+        modifier = Modifier.pointerInput(list) {
+            // Tek bir dokunuş hareketi: parmağın geçtiği fotoğraflar seçilir veya seçimi kaldırılır.
+            // Seçim kapalıyken uzun basmak gerekir; seçim açıkken düz kaydırmak yeter.
+            // Parmak kalkana kadar aynı hareket sürer, seçim modu açılsa bile sürükleme kesilmez.
             var want = true
             val visited = HashSet<Uri>()
             fun mark(m: Media?) {
@@ -551,20 +554,34 @@ private fun Grid(
                 else if (p.y > h - edge) scope.launch { state.scrollBy(24f) }
                 mark(hit(p))
             }
-            if (selecting) {
-                detectDragGestures(
-                    onDragStart = { p -> startAt(p) },
-                    onDrag = { change, _ -> change.consume(); dragTo(change.position) },
-                    onDragEnd = { visited.clear() },
-                    onDragCancel = { visited.clear() }
-                )
-            } else {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { p -> startAt(p) },
-                    onDrag = { change, _ -> dragTo(change.position) },
-                    onDragEnd = { visited.clear() },
-                    onDragCancel = { visited.clear() }
-                )
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val selectingNow = curSelecting
+                val deadline = System.currentTimeMillis() + vc.longPressTimeoutMillis
+                var dragging = false
+                while (true) {
+                    val event = if (dragging || selectingNow) awaitPointerEvent() else {
+                        withTimeoutOrNull((deadline - System.currentTimeMillis()).coerceAtLeast(1L)) { awaitPointerEvent() }
+                    }
+                    if (event == null) {
+                        // Uzun basma süresi doldu: sürükleme başlar
+                        dragging = true
+                        startAt(down.position)
+                        continue
+                    }
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) break
+                    if (!dragging) {
+                        if ((change.position - down.position).getDistance() <= vc.touchSlop) continue
+                        // Uzun basmadan kayma: sayfa kaydırılır, seçim yapılmaz
+                        if (!selectingNow) break
+                        dragging = true
+                        startAt(down.position)
+                    }
+                    change.consume()
+                    dragTo(change.position)
+                }
+                visited.clear()
             }
         }
     ) {
