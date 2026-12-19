@@ -139,17 +139,38 @@ suspend fun fullAddress(ctx: Context, lat: Double, lon: Double): String? = withC
 private fun join(vararg parts: String?): String? =
     parts.mapNotNull { it?.trim()?.takeIf { s -> s.isNotEmpty() } }.distinct().joinToString(", ").ifEmpty { null }
 
-/** Elle konum seçimi: Türkiye'de il, ilçe, mahalle araması. */
+/** Elle konum seçimi: mahalle, ilçe ya da il adıyla (ör. "Karakaya Keçiören"). */
 suspend fun searchPlaces(query: String): List<Place> = runCatching {
     val q = URLEncoder.encode(query, "UTF-8")
-    val a = getJson("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=15&language=tr&countryCode=TR")
-        .optJSONArray("results") ?: return emptyList()
-    (0 until a.length()).map {
-        val o = a.getJSONObject(it)
-        val name = join(o.getString("name"), o.optString("admin2"), o.optString("admin1")) ?: o.getString("name")
-        Place(name, o.getDouble("latitude"), o.getDouble("longitude"))
+    val r = withContext(Dispatchers.IO) {
+        val c = URL(
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=12&countrycodes=tr&accept-language=tr&q=$q"
+        ).openConnection() as HttpURLConnection
+        c.connectTimeout = 10000
+        c.readTimeout = 10000
+        c.setRequestProperty("User-Agent", "TvBaslatici/2.0 (Android TV)")
+        try { org.json.JSONArray(c.inputStream.bufferedReader().use { it.readText() }) } finally { c.disconnect() }
     }
+    (0 until r.length()).mapNotNull {
+        val o = r.getJSONObject(it)
+        val a = o.optJSONObject("address") ?: return@mapNotNull null
+        fun s(vararg keys: String) = keys.firstNotNullOfOrNull { k -> a.optString(k).takeIf { v -> v.isNotBlank() } }
+        val name = join(
+            s("neighbourhood", "quarter", "suburb", "village"),
+            s("road"),
+            s("town", "county", "district", "city_district"),
+            s("province", "state", "city"),
+        ) ?: o.optString("display_name")
+        Place(name, o.getString("lat").toDouble(), o.getString("lon").toDouble())
+    }.distinctBy { it.address }
 }.getOrDefault(emptyList())
+
+/** Kısa adres: "Karakaya, Keçiören" */
+fun shortAddress(address: String): String =
+    address.split(", ").filter { it.isNotBlank() }.let { parts ->
+        val mah = parts.firstOrNull()?.removeSuffix(" Mahallesi")?.removeSuffix(" Mah.")
+        listOfNotNull(mah, parts.getOrNull(if (parts.size >= 4) 2 else 1)).distinct().joinToString(", ")
+    }
 
 @SuppressLint("MissingPermission")
 private suspend fun deviceLocation(ctx: Context): Location? {

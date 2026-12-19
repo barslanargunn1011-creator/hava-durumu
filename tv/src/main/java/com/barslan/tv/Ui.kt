@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -99,7 +100,7 @@ fun TvTheme(content: @Composable () -> Unit) {
  * Odak gezindikçe ışık o öğeye kayar, cam paneller bu renge göre tonlanır.
  */
 object Light {
-    var tint by mutableStateOf(Color(0xFF9C7AA8))
+    var tint by mutableStateOf(Color(0xFFB79BD0))
     /** Ekran oranı olarak (0..1). */
     var pos by mutableStateOf(Offset(0.25f, 0.55f))
 }
@@ -110,17 +111,17 @@ object Light {
  */
 fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = false): Modifier = this
     .shadow(
-        elevation = if (focused) 26.dp else 8.dp,
+        elevation = if (focused) 18.dp else 4.dp,
         shape = shape,
         clip = false,
         ambientColor = Color.Black.copy(alpha = 0.35f),
-        spotColor = if (focused) Light.tint.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.45f),
+        spotColor = Color.Black.copy(alpha = if (focused) 0.55f else 0.3f),
     )
     .clip(shape)
     .drawBehind {
         val tint = Light.tint
         // Ortam rengine göre tonlanmış buzlu dolgu
-        drawRect(Color(0x26FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.34f else 0.18f)))
+        drawRect(Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.30f else 0.14f)))
         drawRect(
             Brush.verticalGradient(
                 listOf(Color.White.copy(alpha = if (focused) 0.30f else 0.16f), Color.White.copy(alpha = 0.03f)),
@@ -136,7 +137,7 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
         )
     }
     .border(
-        if (focused) 2.5.dp else 1.2.dp,
+        if (focused) 2.dp else 1.dp,
         Brush.verticalGradient(
             if (focused) listOf(Color.White, Color.White.copy(alpha = 0.55f))
             else listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f)),
@@ -182,7 +183,7 @@ fun TvBox(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(22.dp),
     focusRequester: FocusRequester? = null,
-    focusScale: Float = 1.07f,
+    focusScale: Float = 1.06f,
     glass: Boolean = true,
     onFocusChange: (Boolean) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
@@ -270,77 +271,79 @@ fun WeatherIcon(code: Int, day: Boolean, size: Dp) {
     }
 }
 
-/** Kare mavi buton (1. görseldeki + / uygulamalar / ayarlar). */
+/** Cam kısayol: ikon kutusu ve altında adı (tüm uygulamalar, ayarlar vb.). */
 @Composable
-fun SquareButton(icon: ImageVector, size: Dp = 84.dp, focusRequester: FocusRequester? = null, onClick: () -> Unit) {
-    TvBox(
-        Modifier.size(size), shape = RoundedCornerShape(size * 0.28f), glass = false,
-        focusRequester = focusRequester, onClick = onClick,
-    ) { focused ->
-        Box(
-            Modifier.fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF2F95E8), Color(0xFF1E7FD6))))
-                .border(if (focused) 3.dp else 0.dp, if (focused) Color.White else Color.Transparent, RoundedCornerShape(size * 0.28f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.42f))
+fun Shortcut(icon: ImageVector, label: String, width: Dp = TILE_W, focusRequester: FocusRequester? = null, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
+        TvBox(
+            Modifier.size(width, width * 9f / 16f), shape = RoundedCornerShape(16.dp),
+            focusRequester = focusRequester, onFocusChange = { focused = it }, onClick = onClick,
+        ) { _ ->
+            Icon(icon, label, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp))
         }
+        TileLabel(label, focused)
     }
 }
 
-/** Uygulama kartı: TV banner'ı varsa onu, yoksa ikon + adı gösterir. */
+val TILE_W = 128.dp
+
+@Composable
+fun TileLabel(text: String, focused: Boolean) {
+    Text(
+        text, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+        color = if (focused) Color.White else Faint, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal,
+        modifier = Modifier.fillMaxWidth().padding(top = 7.dp),
+    )
+}
+
+/** Uygulama kartı: TV banner'ı ya da ikonu, altında adı. */
 @Composable
 fun AppTile(
     app: TvApp,
     art: Art?,
-    width: Dp,
+    width: Dp = TILE_W,
     focusRequester: FocusRequester? = null,
     locked: Boolean = false,
     onFocus: () -> Unit = {},
     onLongClick: () -> Unit,
     onClick: () -> Unit,
 ) {
+    var focused by remember { mutableStateOf(false) }
     val height = width * 9f / 16f
-    TvBox(
-        Modifier.size(width, height),
-        shape = RoundedCornerShape(18.dp),
-        focusRequester = focusRequester,
-        onFocusChange = {
-            if (it) {
-                art?.tint?.let { t -> Light.tint = t }
-                onFocus()
+    Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
+        TvBox(
+            Modifier.size(width, height),
+            shape = RoundedCornerShape(16.dp),
+            focusRequester = focusRequester,
+            onFocusChange = {
+                focused = it
+                if (it) onFocus()
+            },
+            onLongClick = onLongClick,
+            onClick = onClick,
+        ) { _ ->
+            val banner = art?.banner
+            if (banner != null) {
+                Image(banner, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else {
+                art?.icon?.let { Image(it, null, Modifier.align(Alignment.Center).size(height * 0.56f)) }
             }
-        },
-        onLongClick = onLongClick,
-        onClick = onClick,
-    ) { _ ->
-        val banner = art?.banner
-        if (banner != null) {
-            Image(banner, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        } else {
-            Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    art?.icon?.let { Image(it, null, Modifier.size(height * 0.5f)) }
-                }
-                Text(
-                    app.label, fontSize = if (width < 150.dp) 11.sp else 13.sp, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            if (locked) {
+                Icon(
+                    Icons.Rounded.Lock, null, tint = Color.White,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(16.dp)
+                        .background(Color(0x88000000), RoundedCornerShape(8.dp)).padding(2.dp),
                 )
             }
         }
-        if (locked) {
-            Icon(
-                Icons.Rounded.Lock, null, tint = Color.White,
-                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp)
-                    .background(Color(0x88000000), RoundedCornerShape(9.dp)).padding(2.dp),
-            )
-        }
+        TileLabel(app.label, focused)
     }
 }
 
 @Composable
 fun SectionTitle(text: String) {
-    Text(text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Dim, modifier = Modifier.padding(bottom = 10.dp))
+    Text(text, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Faint, modifier = Modifier.padding(bottom = 6.dp))
 }
 
 /** İnce ilerleme çubuğu. */

@@ -29,14 +29,16 @@ class Prefs(ctx: Context) {
         get() = p.getStringSet("locked", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("locked", v).apply()
 
-    /** Elle seçilen konum; null ise cihaz konumu kullanılır. */
+    /** Elle seçilen konum; null ise cihaz konumu kullanılır. Hiç seçilmemişse Keçiören Karakaya. */
     var manualPlace: Place?
         get() {
-            val n = p.getString("place_name", null) ?: return null
+            if (p.getBoolean("place_auto", false)) return null
+            val n = p.getString("place_name", null) ?: return DEFAULT_PLACE
             return Place(n, p.getFloat("place_lat", 0f).toDouble(), p.getFloat("place_lon", 0f).toDouble())
         }
         set(v) {
             val e = p.edit()
+            e.putBoolean("place_auto", v == null)
             if (v == null) e.remove("place_name") else e.putString("place_name", v.address)
                 .putFloat("place_lat", v.lat.toFloat()).putFloat("place_lon", v.lon.toFloat())
             e.apply()
@@ -44,5 +46,6 @@ class Prefs(ctx: Context) {
 
     companion object {
         const val MAX = 12
+        val DEFAULT_PLACE = Place("Karakaya Mahallesi, Keçiören, Ankara", 40.0005, 32.8590)
     }
 }
