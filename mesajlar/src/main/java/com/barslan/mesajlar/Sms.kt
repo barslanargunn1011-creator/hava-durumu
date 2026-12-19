@@ -171,6 +171,7 @@ class SmsReceiver : BroadcastReceiver() {
                 }
                 .setContentIntent(open).setAutoCancel(true).build())
         }
+    }
 }
 
 /** MMS bu sürümde desteklenmiyor; varsayılan uygulama olabilmek için alıcı tanımlı. */
