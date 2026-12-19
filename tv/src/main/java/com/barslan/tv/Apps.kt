@@ -62,7 +62,7 @@ object Apps {
         val icon = runCatching { pm.getActivityIcon(app.component) }.getOrNull()
         val b = banner?.let { bitmap(it, 320, 180) }
         val i = icon?.let { bitmap(it, 144, 144) }
-        return Art(b, i, (b ?: i)?.let { dominant(it) })
+        return Art(b, i, null)
     }
 
     private fun bitmap(d: Drawable, fallbackW: Int, fallbackH: Int): ImageBitmap? = runCatching {

@@ -3,14 +3,12 @@ package com.barslan.tv
 import android.view.KeyEvent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.compositeOver
@@ -110,42 +108,45 @@ object Light {
  * odakta derinleşen gölge.
  */
 fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = false): Modifier = this
-    .shadow(
-        elevation = if (focused) 18.dp else 4.dp,
-        shape = shape,
-        clip = false,
-        ambientColor = Color.Black.copy(alpha = 0.35f),
-        spotColor = Color.Black.copy(alpha = if (focused) 0.55f else 0.3f),
+    // Gölge yalnızca odakta: TV'nin zayıf GPU'sunda her kutuda gölge çizmek kaydırmayı yavaşlatıyor.
+    .then(
+        if (focused) Modifier.shadow(
+            elevation = 14.dp,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Black.copy(alpha = 0.35f),
+            spotColor = Color.Black.copy(alpha = 0.5f),
+        ) else Modifier
     )
     .clip(shape)
-    .drawBehind {
+    .drawWithCache {
+        // Fırçalar önbelleğe alınır; ışık değişince yeniden hesaplanır.
         val tint = Light.tint
-        // Ortam rengine göre tonlanmış buzlu dolgu
-        drawRect(Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.30f else 0.14f)))
-        drawRect(
-            Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = if (focused) 0.30f else 0.16f), Color.White.copy(alpha = 0.03f)),
-            ),
+        val fill = Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.30f else 0.14f))
+        val sheen = Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = if (focused) 0.30f else 0.16f), Color.White.copy(alpha = 0.03f)),
         )
-        // Işığın geldiği yerden iç parlama
-        drawCircle(
-            Brush.radialGradient(
-                listOf(Color.White.copy(alpha = if (focused) 0.22f else 0.10f), Color.Transparent),
-                center = Offset(size.width * 0.18f, 0f), radius = size.maxDimension * 0.75f,
-            ),
-            radius = size.maxDimension * 0.75f, center = Offset(size.width * 0.18f, 0f),
+        val glowCenter = Offset(size.width * 0.18f, 0f)
+        val glowRadius = size.maxDimension * 0.75f
+        val glow = Brush.radialGradient(
+            listOf(Color.White.copy(alpha = if (focused) 0.22f else 0.10f), Color.Transparent),
+            center = glowCenter, radius = glowRadius,
         )
-    }
-    .border(
-        if (focused) 2.dp else 1.dp,
-        Brush.verticalGradient(
+        val border = Brush.verticalGradient(
             if (focused) listOf(Color.White, Color.White.copy(alpha = 0.55f))
             else listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f)),
-        ),
-        shape,
-    )
+        )
+        val borderWidth = if (focused) 2.dp.toPx() else 1.dp.toPx()
+        val outline = shape.createOutline(size, layoutDirection, this)
+        onDrawBehind {
+            drawRect(fill)
+            drawRect(sheen)
+            drawCircle(glow, glowRadius, glowCenter)
+            drawOutline(outline, brush = border, style = Stroke(width = borderWidth))
+        }
+    }
 
-/** Yumuşak geçişli, ortam ışığı odağı izleyen duvar kâğıdı. */
+/** Yumuşak geçişli, ortam ışığı odağı izleyen duvar kâğıdı. Sürekli animasyon yok. */
 @Composable
 fun Wallpaper(modifier: Modifier = Modifier) {
     val dots = remember {
@@ -155,8 +156,6 @@ fun Wallpaper(modifier: Modifier = Modifier) {
     val tint by animateColorAsState(Light.tint, tween(900), label = "tint")
     val lx by animateFloatAsState(Light.pos.x, tween(700), label = "lx")
     val ly by animateFloatAsState(Light.pos.y, tween(700), label = "ly")
-    val breathe = rememberInfiniteTransition(label = "breathe")
-    val glow by breathe.animateFloat(0.45f, 0.6f, infiniteRepeatable(tween(4000), RepeatMode.Reverse), label = "glow")
     Canvas(modifier.fillMaxSize()) {
         drawRect(
             Brush.linearGradient(
@@ -166,7 +165,7 @@ fun Wallpaper(modifier: Modifier = Modifier) {
         )
         val c = Offset(lx * size.width, ly * size.height)
         val r = size.width * 0.55f
-        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = glow), Color.Transparent), center = c, radius = r), r, c)
+        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.5f), Color.Transparent), center = c, radius = r), r, c)
         drawRect(Brush.verticalGradient(listOf(Color(0x00000000), Color(0x55000000))))
         dots.forEach { (x, y, rr) ->
             drawCircle(Color.White.copy(alpha = 0.25f + rr / 8f), rr, Offset(x * size.width, y * size.height))
