@@ -290,23 +290,28 @@ fun InfoLine(label: String, value: String) {
 
 @Composable
 private fun AppGrid(s: LauncherState, firstTile: FocusRequester) {
-    val apps = s.main.mapNotNull { s.byPkg[it] }.take(Prefs.MAX)
-    val slots: List<TvApp?> = if (apps.size < Prefs.MAX) apps + null else apps
+    // İlk karo Canlı TV; sonra en çok 11 uygulama. Toplam 12 karo, 6×2.
+    val apps = s.main.mapNotNull { s.byPkg[it] }.take(Prefs.MAX - 1)
+    val slots: List<TvApp?> = if (apps.size < Prefs.MAX - 1) apps + null else apps
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        slots.chunked(6).forEachIndexed { r, row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                row.forEachIndexed { c, app ->
-                    val fr = if (r == 0 && c == 0) firstTile else null
-                    if (app == null) {
-                        Shortcut(Icons.Rounded.Add, "Ekle", focusRequester = fr) { s.showPicker = true }
-                    } else {
-                        LaunchedEffect(app.pkg) { s.loadArt(app) }
-                        AppTile(app, s.art[app.pkg], focusRequester = fr, locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) {
-                            s.launch(app)
-                        }
-                    }
-                }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+            Shortcut(Icons.Rounded.LiveTv, "Canlı TV", focusRequester = firstTile) { s.openLiveTv() }
+            slots.take(5).forEach { app -> GridSlot(s, app, null) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+            slots.drop(5).take(6).forEach { app -> GridSlot(s, app, null) }
+        }
+    }
+}
+
+@Composable
+private fun GridSlot(s: LauncherState, app: TvApp?, fr: FocusRequester?) {
+    if (app == null) {
+        Shortcut(Icons.Rounded.Add, "Ekle", focusRequester = fr) { s.showPicker = true }
+    } else {
+        LaunchedEffect(app.pkg) { s.loadArt(app) }
+        AppTile(app, s.art[app.pkg], focusRequester = fr, locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) {
+            s.launch(app)
         }
     }
 }
@@ -315,7 +320,6 @@ private fun AppGrid(s: LauncherState, firstTile: FocusRequester) {
 private fun ShortcutRow(s: LauncherState) {
     val others = s.other.mapNotNull { s.byPkg[it] }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
-        item { Shortcut(Icons.Rounded.LiveTv, "Canlı TV") { s.openLiveTv() } }
         items(others, key = { it.pkg }) { app ->
             LaunchedEffect(app.pkg) { s.loadArt(app) }
             AppTile(app, s.art[app.pkg], locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) { s.launch(app) }

@@ -121,7 +121,7 @@ class LauncherState(private val ctx: Context) {
     }
 
     private fun saveMain(v: List<String>) {
-        main = v.distinct().take(Prefs.MAX)
+        main = v.distinct().take(Prefs.MAX - 1)
         prefs.mainApps = main
     }
 
@@ -133,8 +133,9 @@ class LauncherState(private val ctx: Context) {
     fun addTo(row: Row, pkg: String): Boolean {
         val target = if (row == Row.Main) main else other
         if (pkg in target) return true
-        if (target.size >= Prefs.MAX) {
-            toast("En çok ${Prefs.MAX} uygulama seçebilirsin")
+        val cap = if (row == Row.Main) Prefs.MAX - 1 else Prefs.MAX
+        if (target.size >= cap) {
+            toast("En çok $cap uygulama seçebilirsin")
             return false
         }
         removeFromRows(pkg)
