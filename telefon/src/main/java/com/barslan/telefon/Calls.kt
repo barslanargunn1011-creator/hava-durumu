@@ -100,10 +100,7 @@ class CallService : InCallService() {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("incoming", "Gelen aramalar", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
         val pending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)
-        val live = call != null
-    val number = if (live) Calls.number(call) else Calls.lastNumber
-    // Görüşme bittikten sonra kısa süre ekranda kalırken "Gizli numara" değil, boş yazı gösterilir
-    val fallbackTitle = if (!live) "" else if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara"
+        val number = Calls.number(call)
         val n = Notification.Builder(this, "incoming")
             .setSmallIcon(R.drawable.ic_call)
             .setContentTitle(nameFor(this, number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara")
@@ -137,7 +134,10 @@ class InCallActivity : ComponentActivity() {
 @Composable
 private fun CallScreen(call: Call?) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val number = Calls.number(call)
+    val live = call != null
+    val number = if (live) Calls.number(call) else Calls.lastNumber
+    // Görüşme bittikten sonra kısa süre ekranda kalırken "Gizli numara" değil, boş yazı gösterilir
+    val fallbackTitle = if (!live) "" else if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara"
     val name = remember(number) { nameFor(context, number) }
     val photo by produceState<android.graphics.Bitmap?>(null, number) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { photoFor(context, number) }
