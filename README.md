@@ -10,3 +10,5 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 **TV Başlatıcı** (`tv/`): Android TV için sade, reklamsız ana ekran. HyperOS 4 "Soft Light Glass" tarzı; saat/tarih/Wi-Fi hızı, tam adresli hava durumu, bildirimler, profil paneli, 12+12 seçilebilir uygulama, izlemeye devam et, kendi ayarlar ekranı. "İzlemeye devam et" kaydının bir kısmı MIT lisanslı açık kaynak koddan uyarlanmıştır (© Yiğit Can Polat); lisans metni `tv/THIRD_PARTY_LICENSE.txt` dosyasında.
 
 **Kulaklık** (`kulaklik/`): Bluetooth kulaklık bağlanınca iOS tarzı animasyonlu pil penceresi. AirPods/Beats (BLE) ve Huawei FreeBuds (SPP, protokol [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) çalışmasından) için sol/sağ/kutu pili.
+
+**Reklam Engel** (`reklamengel/`): Pi-hole tarzı DNS reklam engelleyici. Root gerekmez; yerel VPN ile yalnızca DNS sorgularını süzer. Panel (istatistik), sorgu kaydı, engel listeleri (StevenBlack, AdGuard, HaGeZi, özel), kara/beyaz liste, üst DNS seçimi.

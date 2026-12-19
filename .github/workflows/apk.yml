@@ -40,7 +40,8 @@ jobs:
           cp takvim/build/outputs/apk/debug/takvim-debug.apk takvim.apk
           cp tv/build/outputs/apk/debug/tv-debug.apk ana-ekran-tv.apk
           cp kulaklik/build/outputs/apk/debug/kulaklik-debug.apk kulaklik.apk
+          cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk reklam-engel.apk
       - if: github.ref == 'refs/heads/main'
-        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk muzik.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk muzik.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
