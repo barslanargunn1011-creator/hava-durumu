@@ -294,8 +294,14 @@ private fun AppGrid(s: LauncherState, firstTile: FocusRequester) {
     val apps = s.main.mapNotNull { s.byPkg[it] }.take(Prefs.MAX - 1)
     val slots: List<TvApp?> = if (apps.size < Prefs.MAX - 1) apps + null else apps
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val liveApp = s.apps.firstOrNull { Apps.isLiveTvApp(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-            Shortcut(Icons.Rounded.LiveTv, "Canlı TV", focusRequester = firstTile) { s.openLiveTv() }
+            if (liveApp != null) {
+                LaunchedEffect(liveApp.pkg) { s.loadArt(liveApp) }
+                AppTile(liveApp, s.art[liveApp.pkg], focusRequester = firstTile, onLongClick = { s.menuFor = liveApp }) { s.openLiveTv() }
+            } else {
+                Shortcut(Icons.Rounded.LiveTv, "Canlı TV", focusRequester = firstTile) { s.openLiveTv() }
+            }
             slots.take(5).forEach { app -> GridSlot(s, app, null) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {

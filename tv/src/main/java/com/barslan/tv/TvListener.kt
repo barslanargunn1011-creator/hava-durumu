@@ -56,7 +56,7 @@ class TvListener : NotificationListenerService() {
     private fun refresh() {
         val list = runCatching { activeNotifications?.toList().orEmpty() }.getOrDefault(emptyList())
         val pm = packageManager
-        _items.value = list.filter { it.packageName != packageName && !it.notification.isGroupSummary() }
+        _items.value = list.filter { it.packageName != packageName && it.packageName != "android" && !it.notification.isGroupSummary() }
             .mapNotNull { sbn ->
                 val e = sbn.notification.extras
                 val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
