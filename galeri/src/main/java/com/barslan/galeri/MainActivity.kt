@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -528,32 +529,43 @@ private fun Grid(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
         contentPadding = PaddingValues(start = if (ViewPrefs.rounded) 4.dp else 0.dp, end = if (ViewPrefs.rounded) 4.dp else 0.dp, bottom = 110.dp),
-        modifier = Modifier.pointerInput(list) {
-            // Uzun basıp sürükleyince parmağın geçtiği tüm fotoğraflar seçilir veya seçimi kaldırılır.
+        modifier = Modifier.pointerInput(list, selecting) {
+            // Parmağın geçtiği tüm fotoğraflar seçilir veya seçimi kaldırılır.
+            // Seçim açıkken düz kaydırmak yeter (Xiaomi galerisi gibi); kapalıyken uzun basıp sürüklemek gerekir.
             var want = true
             val visited = HashSet<Uri>()
             fun mark(m: Media?) {
                 if (m == null || !visited.add(m.uri)) return
                 if ((m.uri in curSelected) != want) curToggle(m)
             }
-            detectDragGesturesAfterLongPress(
-                onDragStart = { p ->
-                    val first = hit(p)
-                    visited.clear()
-                    want = first?.let { it.uri !in curSelected } ?: true
-                    mark(first)
-                },
-                onDrag = { change, _ ->
-                    val y = change.position.y
-                    val h = state.layoutInfo.viewportSize.height
-                    val edge = 140f
-                    if (y < edge) scope.launch { state.scrollBy(-24f) }
-                    else if (y > h - edge) scope.launch { state.scrollBy(24f) }
-                    mark(hit(change.position))
-                },
-                onDragEnd = { visited.clear() },
-                onDragCancel = { visited.clear() }
-            )
+            fun startAt(p: Offset) {
+                val first = hit(p)
+                visited.clear()
+                want = first?.let { it.uri !in curSelected } ?: true
+                mark(first)
+            }
+            fun dragTo(p: Offset) {
+                val h = state.layoutInfo.viewportSize.height
+                val edge = 140f
+                if (p.y < edge) scope.launch { state.scrollBy(-24f) }
+                else if (p.y > h - edge) scope.launch { state.scrollBy(24f) }
+                mark(hit(p))
+            }
+            if (selecting) {
+                detectDragGestures(
+                    onDragStart = { p -> startAt(p) },
+                    onDrag = { change, _ -> change.consume(); dragTo(change.position) },
+                    onDragEnd = { visited.clear() },
+                    onDragCancel = { visited.clear() }
+                )
+            } else {
+                detectDragGesturesAfterLongPress(
+                    onDragStart = { p -> startAt(p) },
+                    onDrag = { change, _ -> dragTo(change.position) },
+                    onDragEnd = { visited.clear() },
+                    onDragCancel = { visited.clear() }
+                )
+            }
         }
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { header() }
