@@ -1,0 +1,220 @@
+package com.barslan.tv
+
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+enum class Screen { Home, Settings, AllApps }
+
+enum class Row { Main, Other }
+
+/** Ana ekranın tüm durumu; MainActivity'de bir kez oluşturulur. */
+class LauncherState(private val ctx: Context) {
+    val prefs = Prefs(ctx)
+    val history = MediaHistory.get(ctx)
+    val watchNext = WatchNext(ctx)
+    val tmdb = TmdbArtwork(ctx)
+
+    var apps by mutableStateOf<List<TvApp>>(emptyList())
+        private set
+    var main by mutableStateOf(prefs.mainApps ?: emptyList())
+        private set
+    var other by mutableStateOf(prefs.otherApps)
+        private set
+    var locked by mutableStateOf(prefs.locked)
+        private set
+    var pin by mutableStateOf(prefs.pin)
+        private set
+    var name by mutableStateOf(prefs.name)
+        private set
+    val art = mutableStateMapOf<String, Art>()
+
+    var screen by mutableStateOf(Screen.Home)
+    var showProfile by mutableStateOf(false)
+    var showNotifications by mutableStateOf(false)
+    var showPicker by mutableStateOf(false)
+    var menuFor by mutableStateOf<TvApp?>(null)
+    /** PIN sorulurken doğru girilince çalışacak iş. */
+    var pinRequest by mutableStateOf<(() -> Unit)?>(null)
+    /** Ana ekrana dönüldüğünde (Home tuşu / Geri) artar; odak başa gelir. */
+    var homeTick by mutableStateOf(0)
+
+    var place by mutableStateOf<Place?>(prefs.manualPlace)
+        private set
+    var weather by mutableStateOf<Weather?>(null)
+        private set
+    var weatherError by mutableStateOf(false)
+        private set
+    var net by mutableStateOf(Device.net(ctx))
+        private set
+    var speedMbps by mutableStateOf<Double?>(null)
+        private set
+    var speedRunning by mutableStateOf(false)
+        private set
+    private var speedAt = 0L
+
+    val byPkg: Map<String, TvApp> get() = apps.associateBy { it.pkg }
+
+    suspend fun reloadApps() {
+        val list = withContext(Dispatchers.IO) { Apps.load(ctx) }
+        apps = list
+        if (prefs.mainApps == null && list.isNotEmpty()) setMain(Apps.defaultFavorites(list))
+    }
+
+    suspend fun loadArt(app: TvApp) {
+        if (art.containsKey(app.pkg)) return
+        art[app.pkg] = withContext(Dispatchers.IO) { Apps.loadArt(ctx, app) }
+    }
+
+    fun refreshNet() {
+        net = Device.net(ctx)
+    }
+
+    /** Wi-Fi'ye odaklanınca çalışır; bir dakika içinde tekrar ölçmez. */
+    suspend fun speedTest(force: Boolean = false) {
+        if (speedRunning || (!force && System.currentTimeMillis() - speedAt < 60_000 && speedMbps != null)) return
+        speedRunning = true
+        speedMbps = Device.speedTest()
+        speedAt = System.currentTimeMillis()
+        speedRunning = false
+    }
+
+    suspend fun refreshWeather(locate: Boolean = false) {
+        val manual = prefs.manualPlace
+        val p = when {
+            manual != null -> manual
+            locate || place == null -> currentPlace(ctx) ?: place
+            else -> place
+        }
+        if (p == null) {
+            weatherError = true
+            return
+        }
+        place = p
+        weather = runCatching { loadWeather(p) }.getOrNull() ?: weather
+        weatherError = weather == null
+    }
+
+    suspend fun setManualPlace(p: Place?) {
+        prefs.manualPlace = p
+        place = p
+        refreshWeather(locate = p == null)
+    }
+
+    fun updateName(v: String) {
+        name = v
+        prefs.name = v
+    }
+
+    // --- Sıralar ---
+
+    fun rowOf(pkg: String): Row? = when (pkg) {
+        in main -> Row.Main
+        in other -> Row.Other
+        else -> null
+    }
+
+    private fun setMain(v: List<String>) {
+        main = v.distinct().take(Prefs.MAX)
+        prefs.mainApps = main
+    }
+
+    private fun setOther(v: List<String>) {
+        other = v.distinct().take(Prefs.MAX)
+        prefs.otherApps = other
+    }
+
+    fun addTo(row: Row, pkg: String): Boolean {
+        val target = if (row == Row.Main) main else other
+        if (pkg in target) return true
+        if (target.size >= Prefs.MAX) {
+            toast("En çok ${Prefs.MAX} uygulama seçebilirsin")
+            return false
+        }
+        removeFromRows(pkg)
+        if (row == Row.Main) setMain(main + pkg) else setOther(other + pkg)
+        return true
+    }
+
+    fun removeFromRows(pkg: String) {
+        if (pkg in main) setMain(main - pkg)
+        if (pkg in other) setOther(other - pkg)
+    }
+
+    fun move(pkg: String, delta: Int) {
+        fun shift(list: List<String>): List<String> {
+            val i = list.indexOf(pkg)
+            val j = i + delta
+            if (i < 0 || j !in list.indices) return list
+            return list.toMutableList().apply { add(j, removeAt(i)) }
+        }
+        if (pkg in main) setMain(shift(main)) else if (pkg in other) setOther(shift(other))
+    }
+
+    // --- Kilit ---
+
+    fun setPin(v: String) {
+        pin = v
+        prefs.pin = v
+        if (v.isEmpty()) {
+            locked = emptySet()
+            prefs.locked = locked
+        }
+    }
+
+    fun toggleLock(pkg: String) {
+        locked = if (pkg in locked) locked - pkg else locked + pkg
+        prefs.locked = locked
+    }
+
+    /** PIN kapalıysa hemen, açıksa PIN doğrulanınca çalıştırır. */
+    fun withPin(action: () -> Unit) {
+        if (pin.isEmpty()) action() else pinRequest = action
+    }
+
+    // --- Açma ---
+
+    fun launch(app: TvApp) {
+        val go = { if (!Apps.launch(ctx, app)) toast("${app.label} açılamadı") }
+        if (app.pkg in locked && pin.isNotEmpty()) pinRequest = go else go()
+    }
+
+    fun launchPkg(pkg: String) {
+        byPkg[pkg]?.let { launch(it) } ?: toast("Uygulama bulunamadı")
+    }
+
+    fun start(intent: Intent, fallback: Intent? = null) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val ok = runCatching { ctx.startActivity(intent) }.isSuccess ||
+            (fallback != null && runCatching { ctx.startActivity(fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess)
+        if (!ok) toast("Bu TV'de bu ekran yok")
+    }
+
+    fun openLiveTv() {
+        val tuner = Device.tuner(ctx)
+        if (tuner != null && runCatching { ctx.startActivity(Device.inputIntent(tuner.id)) }.isSuccess) return
+        val app = apps.firstOrNull { Apps.isLiveTvApp(it) }
+        if (app != null) launch(app) else toast("Canlı TV bulunamadı")
+    }
+
+    fun openContinue(entry: LastPlayed) {
+        val intent = watchNext.intentFor(entry)
+        val go = {
+            if (intent == null || runCatching { ctx.startActivity(intent) }.isFailure) launchPkgDirect(entry.packageName)
+        }
+        if (entry.packageName in locked && pin.isNotEmpty()) pinRequest = go else go()
+    }
+
+    private fun launchPkgDirect(pkg: String) {
+        val app = byPkg[pkg]
+        if (app == null || !Apps.launch(ctx, app)) toast("Uygulama açılamadı")
+    }
+
+    fun toast(text: String) = Toast.makeText(ctx, text, Toast.LENGTH_SHORT).show()
+}

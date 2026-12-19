@@ -1,20 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Başlatıcı simgesi: mavi zeminde ekran -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M24 18h60a6 6 0 0 1 6 6v60a6 6 0 0 1 -6 6h-60a6 6 0 0 1 -6 -6v-60a6 6 0 0 1 6 -6z"
-        android:fillColor="#FF3B82F6" />
-    <path
-        android:pathData="M33 34h42a5 5 0 0 1 5 5v22a5 5 0 0 1 -5 5h-42a5 5 0 0 1 -5 -5v-22a5 5 0 0 1 5 -5z"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="5" />
-    <path
-        android:pathData="M42 76h24"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="5"
-        android:strokeLineCap="round" />
+    <path android:fillColor="#1E2230" android:pathData="M14,14h80v80h-80z" />
+    <path android:fillColor="#4F8CFF" android:pathData="M28,36h52v32h-52z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M46,74h16v4h-16z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M48,45l14,7l-14,7z" />
 </vector>
