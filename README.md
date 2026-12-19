@@ -12,3 +12,5 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 **Kulaklık** (`kulaklik/`): Bluetooth kulaklık bağlanınca iOS tarzı animasyonlu pil penceresi. AirPods/Beats (BLE) ve Huawei FreeBuds (SPP, protokol [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) çalışmasından) için sol/sağ/kutu pili.
 
 **Reklam Engel** (`reklamengel/`): Pi-hole tarzı DNS reklam engelleyici. Root gerekmez; yerel VPN ile yalnızca DNS sorgularını süzer. Panel (istatistik), sorgu kaydı, engel listeleri (StevenBlack, AdGuard, HaGeZi, özel), kara/beyaz liste, üst DNS seçimi.
+
+**Abonelikler** (`abonelik/`): Reklamsız abonelik ve fatura takibi. Aylık/yıllık toplam, bütçe, ay ay ödeme kontrolü (ödendi işaretleme, geciken ödemeler), aile üyeleri, ücretsiz deneme takibi, iptal sayfası bağlantısı, kategori/kişi dağılımı, ödeme hatırlatma bildirimleri ("Ödendi" düğmeli), döviz (USD/EUR/GBP), ana ekran aracı ve JSON yedek. Veriler yalnızca telefonda.
