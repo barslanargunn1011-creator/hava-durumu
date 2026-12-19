@@ -159,9 +159,8 @@ private fun CallScreen(call: Call?) {
     // Kişinin fotoğrafı varsa tam ekran arka plan olur
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1F2A3A), Color(0xFF0B0F16))))) {
         photo?.let {
-            // Arka plan derinlik için bulanık: görüşmede daha çok, çalarken daha az
-            androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize()
-                .blur(if (state == Call.STATE_RINGING) 18.dp else 42.dp), contentScale = ContentScale.Crop)
+            // Fotoğraf bulanıksız, tam ekran
+            androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x99000000), Color(0x33000000), Color(0xCC000000)))))
         }
     Column(
