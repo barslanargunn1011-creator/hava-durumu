@@ -131,6 +131,7 @@ class SmsReceiver : BroadcastReceiver() {
             })
         }
         changes.intValue++
+        if (nameFor(c, address) == null) SpamEngel.blocked(c, address, body, log = true) // engellenenler kaydı için
         if (isSpam(c, address, body)) return // spam mesaj doğrudan Spam klasörüne düşer, bildirim göstermez
         val thread = threadFor(c, address)
         val manager = c.getSystemService(NotificationManager::class.java)
@@ -339,6 +340,7 @@ fun isSpam(c: Context, address: String, body: String = ""): Boolean {
     if (key(address) in okSet(c).map(::key)) return false
     if (nameFor(c, address) != null) return false
     if (systemBlocked(c, address)) return true
+    SpamEngel.blocked(c, address, body)?.let { return it } // Spam Engel kuruluysa karar onun
     if (!autoSpamOn(c)) return false
     return autoCache.getOrPut(key(address) + "|" + body.hashCode()) { looksSpam(address, body) }
 }
