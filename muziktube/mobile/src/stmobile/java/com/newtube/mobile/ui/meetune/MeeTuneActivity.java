@@ -49,6 +49,8 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     private static final int EXPLORE = 1;
     private static final int LIBRARY = 2;
     private static final int SEARCH = 3;
+    /** MÜZİKTUBE: telefondaki şarkılar kendi sekmesinde. */
+    private static final int PHONE = 4;
 
     private static final int SORT_ADDED = 0;
     private static final int SORT_DEFAULT = 1;
@@ -85,7 +87,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         }
     }
 
-    private final Page[] mTabs = {new Page(HOME), new Page(EXPLORE), new Page(LIBRARY), new Page(SEARCH)};
+    private final Page[] mTabs = {new Page(HOME), new Page(EXPLORE), new Page(LIBRARY), new Page(SEARCH), new Page(PHONE)};
     private final Deque<Page> mStack = new ArrayDeque<>();
     private int mTab = HOME;
     private int mGeneration;
@@ -274,6 +276,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
         menu.add(Menu.NONE, EXPLORE, 1, R.string.meetune_explore).setIcon(R.drawable.ic_meetune_explore);
         menu.add(Menu.NONE, LIBRARY, 2, R.string.meetune_library).setIcon(R.drawable.ic_meetune_library);
         menu.add(Menu.NONE, SEARCH, 3, R.string.meetune_search).setIcon(R.drawable.ic_mobile_search);
+        menu.add(Menu.NONE, PHONE, 4, R.string.meetune_local).setIcon(R.drawable.ic_meetune_card_local);
         // MeeTube's own bar: its lens, glow, drag and tab-name setting (Settings > Tabs, MeeTube's).
         mNavBar = new GlassNavBar(this, findViewById(R.id.meetune_nav_glass), mNav,
                 findViewById(R.id.meetune_nav_lens), new GlassNavBar.Listener() {
@@ -389,6 +392,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             com.newtube.mobile.ui.search.SiriGlow.play(this); // MeeTube's Search glow, as its Search opens
         }
         mTab = tab;
+        if (tab == PHONE && !MeeTuneLocal.allowed(this)) { // MÜZİKTUBE: izin gelince sekme yenilenir
+            requestPermissions(new String[]{MeeTuneLocal.permission()}, MeeTuneLocal.REQUEST);
+        }
         show(current(), false);
         if (opening) typeSearch(); // straight to typing: the keyboard and the suggestions come up
     }
@@ -615,6 +621,7 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             case EXPLORE: return R.string.meetune_explore;
             case LIBRARY: return R.string.meetune_library;
             case SEARCH: return R.string.meetune_search;
+            case PHONE: return R.string.meetune_local;
             default: return R.string.meetune_name;
         }
     }
@@ -691,6 +698,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             }
             if (pushed) {
                 return MeeTuneAdapter.rows(MusicApi.browse(this, page.browseId, page.params), true, false);
+            }
+            if (tab == PHONE) { // MÜZİKTUBE: telefondaki şarkılar, A'dan Z'ye
+                return MeeTuneAdapter.rows(MeeTuneLocal.songs(this), true, false);
             }
             if (tab == EXPLORE) { // Discover's card first (#410), then YouTube Music's Explore
                 List<MusicApi.Shelf> explore = new ArrayList<>(MusicApi.browse(this, "FEmusic_explore", null));
@@ -1807,7 +1817,11 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode != MeeTuneLocal.REQUEST || mAskedLocal == null) return;
+        if (requestCode != MeeTuneLocal.REQUEST) return;
+        if (mAskedLocal == null) { // MÜZİKTUBE: Telefon sekmesinin izni
+            if (mStack.isEmpty() && mTab == PHONE) show(current(), true);
+            return;
+        }
         MusicApi.Item card = mAskedLocal;
         open(card, java.util.Collections.emptyList());
         mAskedLocal = null;
@@ -1831,8 +1845,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             Page here = current();
             List<MusicApi.Item> then = new java.util.ArrayList<>();
             String id = here.browseId;
-            if (id != null && (MeeTune.CACHED.equals(id) || MeeTune.DOWNLOADS.equals(id) || MeeTuneLocal.PAGE.equals(id)
-                    || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE")) // albums, playlists (#394)
+            boolean phoneTab = mStack.isEmpty() && mTab == PHONE; // MÜZİKTUBE: sıradaki şarkılar çalmaya devam eder
+            if ((phoneTab || id != null && (MeeTune.CACHED.equals(id) || MeeTune.DOWNLOADS.equals(id) || MeeTuneLocal.PAGE.equals(id)
+                    || MeeTuneLibrary.isPlaylist(id) || id.startsWith("VL") || id.startsWith("MPRE"))) // albums, playlists (#394)
                     && siblings != null) { // the songs after it on the page play on, in the order shown
                 // The tapped row's own list: a playlist's song rows carry no shelf, so scanning rows for
                 // shelves found nothing on an untitled list and the player fell back to radio.
