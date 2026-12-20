@@ -121,9 +121,9 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
     .drawWithCache {
         // Fırçalar önbelleğe alınır; ışık değişince yeniden hesaplanır.
         val tint = Light.tint
-        val fill = Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.30f else 0.14f))
+        val fill = Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.42f else 0.14f))
         val sheen = Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = if (focused) 0.30f else 0.16f), Color.White.copy(alpha = 0.03f)),
+            listOf(Color.White.copy(alpha = if (focused) 0.46f else 0.16f), Color.White.copy(alpha = 0.06f)),
         )
         val glowCenter = Offset(size.width * 0.18f, 0f)
         val glowRadius = size.maxDimension * 0.75f
@@ -138,9 +138,9 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
         }
     }
     .border(
-        if (focused) 2.dp else 1.dp,
+        if (focused) 3.dp else 1.dp,
         Brush.verticalGradient(
-            if (focused) listOf(Color.White, Color.White.copy(alpha = 0.55f))
+            if (focused) listOf(Color.White, Color.White.copy(alpha = 0.85f))
             else listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f)),
         ),
         shape,
@@ -182,7 +182,7 @@ fun TvBox(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(22.dp),
     focusRequester: FocusRequester? = null,
-    focusScale: Float = 1.06f,
+    focusScale: Float = 1.12f,
     glass: Boolean = true,
     onFocusChange: (Boolean) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
