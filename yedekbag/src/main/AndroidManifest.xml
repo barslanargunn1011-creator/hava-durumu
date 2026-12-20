@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Yalnızca aynı imzalı (bizim) uygulamalar erişebilir -->
+    <permission android:name="com.barslan.YEDEK" android:protectionLevel="signature" />
+    <application>
+        <provider android:name="com.barslan.yedekbag.YedekProvider"
+            android:authorities="${applicationId}.yedek"
+            android:exported="true"
+            android:permission="com.barslan.YEDEK" />
+    </application>
+</manifest>

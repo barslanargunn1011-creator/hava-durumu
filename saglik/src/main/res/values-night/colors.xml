@@ -1,0 +1,8 @@
+<resources>
+    <color name="w_ink">#FFFFFFFF</color>
+    <color name="w_muted">#FF8E8E93</color>
+    <color name="w_accent">#FFFF9F0A</color>
+    <color name="w_glow">#26FFFFFF</color>
+    <color name="w_edge">#40FFFFFF</color>
+    <color name="w_chip">#24FFFFFF</color>
+</resources>

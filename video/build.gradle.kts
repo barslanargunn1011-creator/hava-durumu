@@ -34,3 +34,5 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.5.0")
     implementation("androidx.media3:media3-session:1.5.0")
 }
+
+dependencies { implementation(project(":yedekbag")) }

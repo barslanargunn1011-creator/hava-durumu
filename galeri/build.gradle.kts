@@ -33,3 +33,5 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("com.google.mlkit:image-labeling:17.0.9")
 }
+
+dependencies { implementation(project(":yedekbag")) }

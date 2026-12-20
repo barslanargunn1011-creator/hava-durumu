@@ -32,3 +32,5 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
 }
+
+dependencies { implementation(project(":yedekbag")) }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.barslan.YEDEK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <queries>
+        <package android:name="com.barslan.havadurumu" />
+        <package android:name="com.barslan.galeri" />
+        <package android:name="com.barslan.dosyalar" />
+        <package android:name="com.barslan.notlar" />
+        <package android:name="com.barslan.video" />
+        <package android:name="com.barslan.telefon" />
+        <package android:name="com.barslan.kisiler" />
+        <package android:name="com.barslan.mesajlar" />
+        <package android:name="com.barslan.takvim" />
+        <package android:name="com.barslan.anaekran" />
+        <package android:name="com.barslan.kulaklik" />
+        <package android:name="com.barslan.reklamengel" />
+        <package android:name="com.barslan.abonelik" />
+        <package android:name="com.barslan.spamengel" />
+        <package android:name="com.barslan.saat" />
+        <package android:name="com.barslan.piyasa" />
+        <package android:name="com.barslan.hesap" />
+        <package android:name="com.barslan.sistem" />
+        <package android:name="com.barslan.saglik" />
+    </queries>
+    <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".AutoJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+    </application>
+</manifest>

@@ -32,3 +32,5 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.core:core:1.13.1")
 }
+
+dependencies { implementation(project(":yedekbag")) }
