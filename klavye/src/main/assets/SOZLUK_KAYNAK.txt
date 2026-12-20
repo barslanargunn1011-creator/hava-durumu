@@ -1,0 +1,4 @@
+sozluk.txt: Hermit Dave, "FrequencyWords" (OpenSubtitles 2018 Türkçe sıklık listesi),
+https://github.com/hermitdave/FrequencyWords — içerik CC BY-SA 4.0 lisanslıdır.
+Bu dosya, harf dışı girdiler ayıklanıp ilk 110.000 kelimeyle kısaltılarak uyarlanmıştır
+ve aynı CC BY-SA 4.0 lisansıyla dağıtılır.

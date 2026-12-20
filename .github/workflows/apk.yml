@@ -50,6 +50,7 @@ jobs:
           cp sistem/build/outputs/apk/debug/sistem-debug.apk dist/sistem-bilgisi.apk
           cp saglik/build/outputs/apk/debug/saglik-debug.apk dist/saglik.apk
           cp yedek/build/outputs/apk/debug/yedek-debug.apk dist/yedekle.apk
+          cp klavye/build/outputs/apk/debug/klavye-debug.apk dist/klavye.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apps

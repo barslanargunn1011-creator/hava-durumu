@@ -23,6 +23,7 @@
         <package android:name="com.barslan.hesap" />
         <package android:name="com.barslan.sistem" />
         <package android:name="com.barslan.saglik" />
+        <package android:name="com.barslan.klavye" />
     </queries>
     <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">
