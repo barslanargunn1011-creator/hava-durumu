@@ -1,5 +1,8 @@
 package com.barslan.tv
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -8,6 +11,8 @@ import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.util.Log
 import android.webkit.MimeTypeMap
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
@@ -171,12 +176,38 @@ class Inbox private constructor(context: Context) {
         }
     }
 
+    /**
+     * Telefon isteği gelince TV'de ekran açmak için. Android arka plandaki uygulamanın ekran açmasını
+     * engelleyebildiği için (TV'de başka bir uygulama açıkken) bir tam ekran bildirimi de gönderilir.
+     */
     private fun showPrompt() {
+        val target = Intent(appContext, ReceiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        runCatching { appContext.startActivity(target) }
         runCatching {
-            appContext.startActivity(
-                Intent(appContext, ReceiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            val nm = appContext.getSystemService(NotificationManager::class.java) ?: return@runCatching
+            if (Build.VERSION.SDK_INT >= 26) {
+                nm.createNotificationChannel(NotificationChannel(PROMPT_CHANNEL, "Dosya aktarımı", NotificationManager.IMPORTANCE_HIGH))
+            }
+            val pi = PendingIntent.getActivity(
+                appContext, 0, target, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
+            val n = NotificationCompat.Builder(appContext, PROMPT_CHANNEL)
+                .setSmallIcon(android.R.drawable.stat_sys_download)
+                .setContentTitle("Telefondan dosya geliyor")
+                .setContentText("Kabul etmek için aç")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .setFullScreenIntent(pi, true)
+                .build()
+            NotificationManagerCompat.from(appContext).notify(PROMPT_ID, n)
         }
+    }
+
+    /** Kullanıcı isteğe bakınca bildirimi kaldırır. */
+    fun clearPrompt() {
+        runCatching { NotificationManagerCompat.from(appContext).cancel(PROMPT_ID) }
     }
 
     private fun offer(uri: Uri, out: OutputStream) {
@@ -330,6 +361,8 @@ class Inbox private constructor(context: Context) {
 
     companion object {
         const val PORT = 8788
+        private const val PROMPT_CHANNEL = "dosya_aktarim"
+        private const val PROMPT_ID = 441
         const val SERVICE_TYPE = "_tvbaslatici._tcp."
         private const val TAG = "Inbox"
         private const val MAX_SIZE = 8L * 1024 * 1024 * 1024

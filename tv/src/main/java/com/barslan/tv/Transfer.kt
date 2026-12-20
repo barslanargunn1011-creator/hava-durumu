@@ -53,6 +53,7 @@ class ReceiveActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val inbox = Inbox.get(this)
+        inbox.clearPrompt()
         setContent {
             TvTheme {
                 val t by inbox.transfer.collectAsState()

@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                 appsTick++
             }
             LaunchedEffect(Unit) {
-                val wanted = (LOCATION_PERMISSIONS + WatchNext.PERMISSION).filter {
+                val wanted = (LOCATION_PERMISSIONS + WatchNext.PERMISSION + listOfNotNull(if (android.os.Build.VERSION.SDK_INT >= 33) "android.permission.POST_NOTIFICATIONS" else null)).filter {
                     checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
                         (it != WatchNext.PERMISSION || s.watchNext.isOffered())
                 }
