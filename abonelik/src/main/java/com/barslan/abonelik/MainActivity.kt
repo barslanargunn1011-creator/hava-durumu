@@ -45,11 +45,11 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val Ink = Color(0xFF16192B)
-private val Muted = Color(0xFF66708A)
-private val Accent = Color(0xFF5B6CFF)
-private val Danger = Color(0xFFE5484D)
-private val Ok = Color(0xFF1F9D61)
+val Ink = Color(0xFF16192B)
+val Muted = Color(0xFF66708A)
+val Accent = Color(0xFF5B6CFF)
+val Danger = Color(0xFFE5484D)
+val Ok = Color(0xFF1F9D61)
 val PALETTE = listOf(
     Color(0xFF5B6CFF), Color(0xFFE5484D), Color(0xFF1DB954), Color(0xFFFF9F1C),
     Color(0xFF9B5CFF), Color(0xFF00A3BF), Color(0xFFEC4899), Color(0xFF6B7280)
@@ -81,6 +81,8 @@ fun App(openId: Long, consumed: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<Sub?>(null) }
     var detailId by remember { mutableStateOf<Long?>(null) }
+    var exps by remember { mutableStateOf(Store.expenses(c)) }
+    var expEdit by remember { mutableStateOf<Expense?>(null) }
 
     LaunchedEffect(openId) { if (openId != 0L) { detailId = openId; consumed() } }
 
@@ -97,6 +99,15 @@ fun App(openId: Long, consumed: () -> Unit) {
     ) {
         val detail = detailId?.let { id -> subs.firstOrNull { it.id == id } }
         when {
+            expEdit != null -> {
+                val e = expEdit!!
+                val isNew = exps.none { it.id == e.id }
+                ExpenseEditor(e, isNew, st, onCancel = { expEdit = null },
+                    onDelete = { Store.saveExpenses(c, exps.filter { it.id != e.id }); exps = Store.expenses(c); expEdit = null }) { n ->
+                    Store.saveExpenses(c, if (isNew) exps + n else exps.map { if (it.id == n.id) n else it })
+                    exps = Store.expenses(c); expEdit = null
+                }
+            }
             editing != null -> Editor(editing!!, st, onCancel = { editing = null }) { s ->
                 save(if (subs.any { it.id == s.id }) subs.map { if (it.id == s.id) s else it } else subs + s)
                 editing = null
@@ -108,25 +119,27 @@ fun App(openId: Long, consumed: () -> Unit) {
                 onDelete = { save(subs.filter { it.id != detail.id }); detailId = null })
             else -> {
                 when (tab) {
-                    0 -> Summary(subs, st, ops)
+                    0 -> Summary(subs, st, ops, monthSpend(exps, st, YearMonth.now()))
                     1 -> SubList(subs.filter { !it.bill }, st, ops, "Abonelikler")
                     2 -> SubList(subs.filter { it.bill }, st, ops, "Faturalar")
                     3 -> Payments(subs, st, ops)
-                    else -> SettingsScreen(st, ::saveSt) { subs = Store.subs(c); st = Store.settings(c) }
+                    4 -> ExpensesScreen(exps, subs, st) { expEdit = it }
+                    else -> SettingsScreen(st, ::saveSt) { subs = Store.subs(c); st = Store.settings(c); exps = Store.expenses(c) }
                 }
-                if (tab in 0..2) {
+                if (tab in 0..2 || tab == 4) {
                     Box(
                         Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 92.dp)
                             .size(58.dp).shadow(10.dp, CircleShape).clip(CircleShape).background(Accent)
-                            .clickable { editing = newSub(bill = tab == 2, st) },
+                            .clickable { if (tab == 4) expEdit = newExpense(st) else editing = newSub(bill = tab == 2, st) },
                         contentAlignment = Alignment.Center
                     ) { Text("+", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Light) }
                 }
                 PillNav(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
             }
         }
-        BackHandler(enabled = editing != null || detailId != null || tab != 0) {
+        BackHandler(enabled = expEdit != null || editing != null || detailId != null || tab != 0) {
             when {
+                expEdit != null -> expEdit = null
                 editing != null -> editing = null
                 detailId != null -> detailId = null
                 else -> tab = 0
@@ -191,16 +204,16 @@ fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, tra
 
 @Composable
 fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
-    val items = listOf("Özet", "Abonelik", "Fatura", "Ödemeler", "Ayarlar")
+    val items = listOf("Özet", "Abonelik", "Fatura", "Ödemeler", "Harcama", "Ayarlar")
     Row(
-        modifier.navigationBarsPadding().padding(bottom = 14.dp).shadow(16.dp, RoundedCornerShape(50))
+        modifier.navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 14.dp).shadow(16.dp, RoundedCornerShape(50))
             .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.92f)).padding(6.dp)
     ) {
         items.forEachIndexed { i, t ->
             Box(
                 Modifier.clip(RoundedCornerShape(50)).background(if (i == tab) Accent.copy(alpha = 0.14f) else Color.Transparent)
-                    .clickable { onTab(i) }.padding(horizontal = 12.dp, vertical = 10.dp)
-            ) { Text(t, fontSize = 13.sp, color = if (i == tab) Accent else Muted, fontWeight = if (i == tab) FontWeight.SemiBold else FontWeight.Normal) }
+                    .clickable { onTab(i) }.padding(horizontal = 8.dp, vertical = 10.dp)
+            ) { Text(t, fontSize = 12.sp, maxLines = 1, color = if (i == tab) Accent else Muted, fontWeight = if (i == tab) FontWeight.SemiBold else FontWeight.Normal) }
         }
     }
 }
@@ -249,7 +262,7 @@ fun daysText(d: LocalDate, today: LocalDate = LocalDate.now()): String {
 // ---------- Özet ----------
 
 @Composable
-fun Summary(subs: List<Sub>, st: Settings, ops: Ops) {
+fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
     val today = LocalDate.now()
     val active = subs.filter { it.active }
     val monthly = active.sumOf { st.toTry(it.monthly, it.currency) }
@@ -277,6 +290,10 @@ fun Summary(subs: List<Sub>, st: Settings, ops: Ops) {
                     progress = { if (dueThisMonth > 0) (paidThisMonth / dueThisMonth).toFloat().coerceIn(0f, 1f) else 0f },
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = Ok, trackColor = Color(0x1416192B)
                 )
+                if (spent > 0) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("Bu ayki harcamalar: ${money(spent)} · toplam çıkış ${money(dueThisMonth + spent)}", color = Ink, fontSize = 13.sp)
+                }
                 if (st.budget > 0) {
                     Spacer(Modifier.height(12.dp))
                     val r = (monthly / st.budget).toFloat()
@@ -724,6 +741,7 @@ fun DateRow(label: String, value: Long, onClear: (() -> Unit)? = null, onClick: 
 fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit) {
     val c = LocalContext.current
     var budget by remember(st) { mutableStateOf(fmtNum(st.budget)) }
+    var spendBudget by remember(st) { mutableStateOf(fmtNum(st.spendBudget)) }
     var usd by remember(st) { mutableStateOf(fmtNum(st.usd)) }
     var eur by remember(st) { mutableStateOf(fmtNum(st.eur)) }
     var gbp by remember(st) { mutableStateOf(fmtNum(st.gbp)) }
@@ -731,7 +749,7 @@ fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit)
     var importOpen by remember { mutableStateOf(false) }
 
     fun commit() = save(st.copy(
-        budget = parseNum(budget) ?: 0.0, usd = parseNum(usd) ?: st.usd, eur = parseNum(eur) ?: st.eur, gbp = parseNum(gbp) ?: st.gbp
+        budget = parseNum(budget) ?: 0.0, spendBudget = parseNum(spendBudget) ?: 0.0, usd = parseNum(usd) ?: st.usd, eur = parseNum(eur) ?: st.eur, gbp = parseNum(gbp) ?: st.gbp
     ))
 
     LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
@@ -741,6 +759,11 @@ fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit)
                 Label("Aylık bütçe (₺, 0 = kapalı)")
                 Glass {
                     OutlinedTextField(budget, { budget = it }, singleLine = true, label = { Text("Bütçe") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                }
+                Label("Aylık harcama bütçesi (₺, 0 = kapalı)")
+                Glass {
+                    OutlinedTextField(spendBudget, { spendBudget = it }, singleLine = true, label = { Text("Harcama bütçesi") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                 }
                 Label("Döviz kurları (₺) — kendin güncelle")

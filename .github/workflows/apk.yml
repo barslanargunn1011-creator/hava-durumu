@@ -44,6 +44,7 @@ jobs:
           cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk dist/reklam-engel.apk
           cp abonelik/build/outputs/apk/debug/abonelik-debug.apk dist/abonelikler.apk
           cp spamengel/build/outputs/apk/debug/spamengel-debug.apk dist/spam-engel.apk
+          cp saat/build/outputs/apk/debug/saat-debug.apk dist/saat.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apps

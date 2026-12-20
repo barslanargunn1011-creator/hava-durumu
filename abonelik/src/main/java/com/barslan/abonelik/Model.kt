@@ -91,8 +91,30 @@ data class Settings(
     val eur: Double = 49.0,
     val gbp: Double = 56.0,
     val hour: Int = 10,
-    val members: List<String> = listOf("Ben")
+    val members: List<String> = listOf("Ben"),
+    val spendBudget: Double = 0.0
 )
+
+/** Tek seferlik harcama (market, yemek, akaryakıt…). */
+data class Expense(
+    val id: Long,
+    val amount: Double,
+    val currency: String = "TRY",
+    val category: String = "Diğer",
+    val note: String = "",
+    val date: Long = LocalDate.now().toEpochDay(),
+    val owner: String = "Ben"
+) {
+    val day: LocalDate get() = LocalDate.ofEpochDay(date)
+}
+
+val EXPENSE_CATS = listOf("Market", "Yemek", "Kafe", "Ulaşım", "Akaryakıt", "Giyim", "Sağlık", "Ev", "Elektronik", "Eğlence", "Hediye", "Eğitim", "Kişisel bakım", "Evcil hayvan", "Diğer")
+
+fun expenseIcon(cat: String) = when (cat) {
+    "Market" -> "🛒"; "Yemek" -> "🍽️"; "Kafe" -> "☕"; "Ulaşım" -> "🚌"; "Akaryakıt" -> "⛽"; "Giyim" -> "👕"
+    "Sağlık" -> "💊"; "Ev" -> "🏠"; "Elektronik" -> "📱"; "Eğlence" -> "🎬"; "Hediye" -> "🎁"; "Eğitim" -> "📚"
+    "Kişisel bakım" -> "💈"; "Evcil hayvan" -> "🐾"; else -> "💸"
+}
 
 val CATEGORIES = listOf("Video", "Müzik", "Oyun", "Yazılım", "Bulut", "Haber/Kitap", "Spor", "Alışveriş", "Telefon/İnternet", "Fatura", "Eğitim", "Diğer")
 val BILL_TYPES = listOf("Elektrik", "Su", "Doğalgaz", "İnternet", "Cep telefonu", "Ev telefonu", "Aidat", "Kira", "Kredi kartı", "Kredi", "Sigorta")
@@ -143,16 +165,36 @@ object Store {
         Settings(
             o.optDouble("budget", 0.0), o.optDouble("usd", 42.0), o.optDouble("eur", 49.0), o.optDouble("gbp", 56.0),
             o.optInt("hour", 10),
-            o.optJSONArray("members")?.let { m -> (0 until m.length()).map { m.getString(it) } }?.ifEmpty { null } ?: listOf("Ben")
+            o.optJSONArray("members")?.let { m -> (0 until m.length()).map { m.getString(it) } }?.ifEmpty { null } ?: listOf("Ben"),
+            o.optDouble("spendBudget", 0.0)
         )
     }.getOrDefault(Settings())
 
     @Synchronized
     fun saveSettings(c: Context, s: Settings) {
         write(c, "settings.json", JSONObject().put("budget", s.budget).put("usd", s.usd).put("eur", s.eur).put("gbp", s.gbp)
-            .put("hour", s.hour).put("members", JSONArray(s.members)).toString())
+            .put("hour", s.hour).put("members", JSONArray(s.members)).put("spendBudget", s.spendBudget).toString())
         Widget.refresh(c)
     }
+
+    @Synchronized
+    fun expenses(c: Context): List<Expense> = runCatching {
+        val a = JSONArray(f(c, "expenses.json").readText())
+        (0 until a.length()).map { expFromJson(a.getJSONObject(it)) }
+    }.getOrDefault(emptyList())
+
+    @Synchronized
+    fun saveExpenses(c: Context, list: List<Expense>) {
+        write(c, "expenses.json", JSONArray(list.map { expToJson(it) }).toString())
+    }
+
+    private fun expToJson(e: Expense) = JSONObject().put("id", e.id).put("amount", e.amount).put("currency", e.currency)
+        .put("category", e.category).put("note", e.note).put("date", e.date).put("owner", e.owner)
+
+    private fun expFromJson(o: JSONObject) = Expense(
+        o.getLong("id"), o.optDouble("amount", 0.0), o.optString("currency", "TRY"), o.optString("category", "Diğer"),
+        o.optString("note"), o.optLong("date", LocalDate.now().toEpochDay()), o.optString("owner", "Ben")
+    )
 
     fun markPaid(c: Context, id: Long, due: Long, amount: Double? = null) {
         saveSubs(c, subs(c).map { if (it.id == id) it.copy(paid = it.paid + (due to (amount ?: it.amount))) else it })
@@ -165,6 +207,7 @@ object Store {
     /** Tüm veriyi tek JSON metni olarak dışa aktarır (yedek). */
     fun exportAll(c: Context): String = JSONObject()
         .put("subs", JSONArray(subs(c).map { toJson(it) }))
+        .put("expenses", JSONArray(expenses(c).map { expToJson(it) }))
         .put("settings", runCatching { JSONObject(f(c, "settings.json").readText()) }.getOrDefault(JSONObject()))
         .toString(2)
 
@@ -173,6 +216,7 @@ object Store {
         val a = o.getJSONArray("subs")
         val list = (0 until a.length()).map { fromJson(a.getJSONObject(it)) }
         saveSubs(c, list)
+        o.optJSONArray("expenses")?.let { e -> saveExpenses(c, (0 until e.length()).map { expFromJson(e.getJSONObject(it)) }) }
         o.optJSONObject("settings")?.let { write(c, "settings.json", it.toString()) }
         true
     }.getOrDefault(false)
