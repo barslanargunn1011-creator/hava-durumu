@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
 jobs:
+  # Ana uygulamalar (Gradle 8.11.1, JDK 17)
   build:
     runs-on: ubuntu-latest
     steps:
@@ -28,24 +29,75 @@ jobs:
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - run: |
-          cp app/build/outputs/apk/debug/app-debug.apk hava-durumu.apk
-          cp galeri/build/outputs/apk/debug/galeri-debug.apk galeri.apk
-          cp dosya/build/outputs/apk/debug/dosya-debug.apk dosyalar.apk
-          cp notlar/build/outputs/apk/debug/notlar-debug.apk notlar.apk
-          cp video/build/outputs/apk/debug/video-debug.apk video-oynatici.apk
-          cp telefon/build/outputs/apk/debug/telefon-debug.apk telefon.apk
-          cp kisiler/build/outputs/apk/debug/kisiler-debug.apk kisiler.apk
-          cp mesajlar/build/outputs/apk/debug/mesajlar-debug.apk mesajlar.apk
-          cp takvim/build/outputs/apk/debug/takvim-debug.apk takvim.apk
-          cp tv/build/outputs/apk/debug/tv-debug.apk ana-ekran-tv.apk
-          cp kulaklik/build/outputs/apk/debug/kulaklik-debug.apk kulaklik.apk
-          cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk reklam-engel.apk
-          cp abonelik/build/outputs/apk/debug/abonelik-debug.apk abonelikler.apk
-          cp spamengel/build/outputs/apk/debug/spamengel-debug.apk spam-engel.apk
-      # MüzikTube TV (MeeTube TV tabanlı): web uygulaması + Android kabuğu, Gradle 9.8.2
+          mkdir dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/hava-durumu.apk
+          cp galeri/build/outputs/apk/debug/galeri-debug.apk dist/galeri.apk
+          cp dosya/build/outputs/apk/debug/dosya-debug.apk dist/dosyalar.apk
+          cp notlar/build/outputs/apk/debug/notlar-debug.apk dist/notlar.apk
+          cp video/build/outputs/apk/debug/video-debug.apk dist/video-oynatici.apk
+          cp telefon/build/outputs/apk/debug/telefon-debug.apk dist/telefon.apk
+          cp kisiler/build/outputs/apk/debug/kisiler-debug.apk dist/kisiler.apk
+          cp mesajlar/build/outputs/apk/debug/mesajlar-debug.apk dist/mesajlar.apk
+          cp takvim/build/outputs/apk/debug/takvim-debug.apk dist/takvim.apk
+          cp tv/build/outputs/apk/debug/tv-debug.apk dist/ana-ekran-tv.apk
+          cp kulaklik/build/outputs/apk/debug/kulaklik-debug.apk dist/kulaklik.apk
+          cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk dist/reklam-engel.apk
+          cp abonelik/build/outputs/apk/debug/abonelik-debug.apk dist/abonelikler.apk
+          cp spamengel/build/outputs/apk/debug/spamengel-debug.apk dist/spam-engel.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apps
+          path: dist/*.apk
+
+  # MüzikTube (MeeTube tabanlı): kendi Gradle projesi, Gradle 9.6.1 + JDK 21
+  muziktube:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.1"
+      - uses: actions/cache@v4
+        with:
+          path: signing
+          key: debug-keystore-v1
+      - working-directory: muziktube
+        run: |
+          test -f "$GITHUB_WORKSPACE/signing/debug.keystore"
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/signing/debug.keystore"
+            echo "storePassword=android"
+            echo "keyAlias=androiddebugkey"
+            echo "keyPassword=android"
+          } > keystore.properties
+          gradle :mobile:assembleStmobileRelease
+          mkdir -p ../dist
+          cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../dist/muziktube.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muziktube
+          path: dist/*.apk
+
+  # MüzikTube TV (MeeTube TV tabanlı): web uygulaması + Android kabuğu
+  muziktube-tv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: actions/cache@v4
+        with:
+          path: signing
+          key: debug-keystore-v1
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "7.5"
@@ -56,6 +108,7 @@ jobs:
           gradle-version: "9.8.2"
       - working-directory: muziktube-tv
         run: |
+          test -f "$GITHUB_WORKSPACE/signing/debug.keystore"
           {
             echo "storeFile=$GITHUB_WORKSPACE/signing/debug.keystore"
             echo "storePassword=android"
@@ -66,27 +119,23 @@ jobs:
           npm run build
           cd android
           gradle :app:assembleStandardRelease :meetune:assembleAddonRelease
-          cp app/build/outputs/apk/standard/release/app-standard-release.apk ../../muziktube-tv.apk
-          cp meetune/build/outputs/apk/addon/release/meetune-addon-release.apk ../../muziktube-tv-muzik.apk
-      # MüzikTube (MeeTube tabanlı) kendi Gradle projesi: Gradle 9 + JDK 21 ister
-      - uses: actions/setup-java@v4
+          mkdir -p ../../dist
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk ../../dist/muziktube-tv.apk
+          cp meetune/build/outputs/apk/addon/release/meetune-addon-release.apk ../../dist/muziktube-tv-muzik.apk
+      - uses: actions/upload-artifact@v4
         with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+          name: muziktube-tv
+          path: dist/*.apk
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, muziktube, muziktube-tv]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          gradle-version: "9.6.1"
-      - working-directory: muziktube
-        run: |
-          {
-            echo "storeFile=$GITHUB_WORKSPACE/signing/debug.keystore"
-            echo "storePassword=android"
-            echo "keyAlias=androiddebugkey"
-            echo "keyPassword=android"
-          } > keystore.properties
-          gradle :mobile:assembleStmobileRelease
-          cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../muziktube.apk
-      - if: github.ref == 'refs/heads/main'
-        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk abonelikler.apk spam-engel.apk muziktube.apk muziktube-tv.apk muziktube-tv-muzik.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+          path: dist
+          merge-multiple: true
+      - run: gh release create "v${{ github.run_number }}" dist/*.apk --repo "$GITHUB_REPOSITORY" --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
