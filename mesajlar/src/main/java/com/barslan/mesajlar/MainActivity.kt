@@ -146,7 +146,13 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     }
     LaunchedEffect(Unit) { if (PERMS.any { !has(context, it) }) ask.launch(PERMS) }
     LaunchedEffect(target) { if (target != null) { open = target; composing = false } }
-    LaunchedEffect(changes.intValue) { threads = withContext(Dispatchers.IO) { loadThreads(context) } }
+    var spamIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    LaunchedEffect(changes.intValue) {
+        // Spam kontrolü (Spam Engel'e binder çağrısı dahil) arka planda, toplu yapılır; ana iş parçacığı beklemez
+        val loaded = withContext(Dispatchers.IO) { loadThreads(context) }
+        spamIds = withContext(Dispatchers.IO) { loaded.filter { isSpamThread(context, it) }.map { it.id }.toSet() }
+        threads = loaded
+    }
 
     val current = open
     if (current != null) {
@@ -163,9 +169,9 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     fun deleted(t: Thread) = (trash[t.id.toString()] ?: -1) >= t.date
     val visible = threads.filter { !deleted(it) }
     val list = when (screen) {
-        Screen.MAIN -> visible.filter { archive[it.id.toString()] == null && !isSpamThread(context, it) }
+        Screen.MAIN -> visible.filter { archive[it.id.toString()] == null && it.id !in spamIds }
         Screen.ARCHIVE -> visible.filter { archive[it.id.toString()] != null }
-        Screen.SPAM -> visible.filter { isSpamThread(context, it) }
+        Screen.SPAM -> visible.filter { it.id in spamIds }
         Screen.TRASH -> threads.filter { deleted(it) }
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
