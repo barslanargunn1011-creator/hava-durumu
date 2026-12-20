@@ -42,6 +42,32 @@ jobs:
           cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk reklam-engel.apk
           cp abonelik/build/outputs/apk/debug/abonelik-debug.apk abonelikler.apk
           cp spamengel/build/outputs/apk/debug/spamengel-debug.apk spam-engel.apk
+      # MüzikTube TV (MeeTube TV tabanlı): web uygulaması + Android kabuğu, Gradle 9.8.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "7.5"
+      - working-directory: muziktube-tv/legacy
+        run: gradle publish
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.2"
+      - working-directory: muziktube-tv
+        run: |
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/signing/debug.keystore"
+            echo "storePassword=android"
+            echo "keyAlias=androiddebugkey"
+            echo "keyPassword=android"
+          } > keystore.properties
+          npm ci
+          npm run build
+          cd android
+          gradle :app:assembleStandardRelease :meetune:assembleAddonRelease
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk ../../muziktube-tv.apk
+          cp meetune/build/outputs/apk/addon/release/meetune-addon-release.apk ../../muziktube-tv-muzik.apk
       # MüzikTube (MeeTube tabanlı) kendi Gradle projesi: Gradle 9 + JDK 21 ister
       - uses: actions/setup-java@v4
         with:
@@ -61,6 +87,6 @@ jobs:
           gradle :mobile:assembleStmobileRelease
           cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../muziktube.apk
       - if: github.ref == 'refs/heads/main'
-        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk abonelikler.apk spam-engel.apk muziktube.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk abonelikler.apk spam-engel.apk muziktube.apk muziktube-tv.apk muziktube-tv-muzik.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}

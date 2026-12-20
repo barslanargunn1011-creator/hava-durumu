@@ -1,0 +1,14 @@
+{
+    "id": "io.yash.meetube.tv",
+    "version": "2.1.1",
+    "vendor": "meetube",
+    "type": "web",
+    "main": "index.html",
+    "title": "MüzikTube TV",
+    "icon": "icon-1-80.png",
+    "largeIcon": "icon-1-130.png",
+    "iconColor": "#0d0d12",
+    "disableBackHistoryAPI": true,
+    "dialAppName": "youtube",
+    "mediaExtension": { "mse": { "enableAV1": true } }
+}
