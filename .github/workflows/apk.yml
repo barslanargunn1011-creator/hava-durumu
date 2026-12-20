@@ -43,7 +43,23 @@ jobs:
           cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk reklam-engel.apk
           cp abonelik/build/outputs/apk/debug/abonelik-debug.apk abonelikler.apk
           cp spamengel/build/outputs/apk/debug/spamengel-debug.apk spam-engel.apk
+      # MüzikTube (MeeTube tabanlı) kendi Gradle projesi: Gradle 9 + JDK 21 ister
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - working-directory: muziktube
+        run: |
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/signing/debug.keystore"
+            echo "storePassword=android"
+            echo "keyAlias=androiddebugkey"
+            echo "keyPassword=android"
+          } > keystore.properties
+          chmod +x gradlew
+          ./gradlew :mobile:assembleStmobileRelease
+          cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../muziktube.apk
       - if: github.ref == 'refs/heads/main'
-        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk muzik.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk abonelikler.apk spam-engel.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+        run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk muzik.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk abonelikler.apk spam-engel.apk muziktube.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
