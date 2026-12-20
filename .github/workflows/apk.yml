@@ -47,6 +47,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.1"
       - working-directory: muziktube
         run: |
           {
@@ -55,8 +58,7 @@ jobs:
             echo "keyAlias=androiddebugkey"
             echo "keyPassword=android"
           } > keystore.properties
-          chmod +x gradlew
-          ./gradlew :mobile:assembleStmobileRelease
+          gradle :mobile:assembleStmobileRelease
           cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../muziktube.apk
       - if: github.ref == 'refs/heads/main'
         run: gh release create "v${{ github.run_number }}" hava-durumu.apk galeri.apk dosyalar.apk notlar.apk video-oynatici.apk telefon.apk kisiler.apk mesajlar.apk takvim.apk ana-ekran-tv.apk kulaklik.apk reklam-engel.apk abonelikler.apk spam-engel.apk muziktube.apk --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
