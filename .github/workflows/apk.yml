@@ -45,6 +45,9 @@ jobs:
           cp abonelik/build/outputs/apk/debug/abonelik-debug.apk dist/abonelikler.apk
           cp spamengel/build/outputs/apk/debug/spamengel-debug.apk dist/spam-engel.apk
           cp saat/build/outputs/apk/debug/saat-debug.apk dist/saat.apk
+          cp piyasa/build/outputs/apk/debug/piyasa-debug.apk dist/altin-doviz.apk
+          cp hesap/build/outputs/apk/debug/hesap-debug.apk dist/hesap-makinesi.apk
+          cp sistem/build/outputs/apk/debug/sistem-debug.apk dist/sistem-bilgisi.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apps
