@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card" android:padding="12dp" android:orientation="vertical" android:gravity="center">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:id="@+id/ring" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/steps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:textColor="#FFFF2D55"/>
+            <TextView android:id="@+id/cups" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:textStyle="bold" android:textColor="#FF0A84FF"/>
+        </LinearLayout>
+    </FrameLayout>
+    <TextView android:id="@+id/add" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:background="@drawable/w_pill_water" android:gravity="center" android:text="+ su" android:textSize="12sp" android:textStyle="bold" android:textColor="#FFFFFFFF"/>
+</LinearLayout>

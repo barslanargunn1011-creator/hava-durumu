@@ -105,19 +105,8 @@ object Steps {
     /** Yürüyüş için kaba kalori: kilo × km × 0,75 */
     fun kcal(c: Context, steps: Int) = weight(c) * km(c, steps) * 0.75
 
-    fun refreshWidget(c: Context) {
-        val m = AppWidgetManager.getInstance(c)
-        val ids = m.getAppWidgetIds(ComponentName(c, StepsWidget::class.java))
-        if (ids.isEmpty()) return
-        val steps = today(c); val goal = goal(c)
-        val v = RemoteViews(c.packageName, R.layout.w_steps)
-        v.setImageViewBitmap(R.id.ring, ring(steps.toFloat() / goal))
-        v.setTextViewText(R.id.steps, String.format(Locale("tr"), "%,d", steps))
-        v.setTextViewText(R.id.sub, String.format(Locale("tr"), "%.1f km · %d kcal", km(c, steps), kcal(c, steps).toInt()))
-        v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
-        m.updateAppWidget(ids, v)
-    }
+    /** Tüm Sağlık widget'larını yeniler (Widgets.kt). */
+    fun refreshWidget(c: Context) = Widgets.refresh(c)
 
     private fun ring(frac: Float): Bitmap {
         val n = 300; val b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); val cv = Canvas(b)

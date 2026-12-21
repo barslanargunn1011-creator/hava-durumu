@@ -18,9 +18,38 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".StepsWidget" android:label="Adımlar" android:exported="false">
+        <receiver android:name=".StepsWidget" android:label="Adımlar (2×2)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_steps" />
         </receiver>
+        <receiver android:name=".StepsMidWidget" android:label="Adımlar · haftalık (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_steps_mid" />
+        </receiver>
+        <receiver android:name=".StepsWideWidget" android:label="Adımlar · haftalık (4×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_steps_wide" />
+        </receiver>
+        <receiver android:name=".StepsBarWidget" android:label="Adımlar · çubuk (3×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_steps_bar" />
+        </receiver>
+        <receiver android:name=".WaterWidget" android:label="Su (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_water" />
+        </receiver>
+        <receiver android:name=".ComboSmallWidget" android:label="Adım + Su (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_combo_small" />
+        </receiver>
+        <receiver android:name=".ComboMidWidget" android:label="Adım + Su (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_combo_mid" />
+        </receiver>
+        <receiver android:name=".ComboWidget" android:label="Adım + Su (4×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_combo" />
+        </receiver>
+        <receiver android:name=".WaterAddReceiver" android:exported="false" />
     </application>
 </manifest>

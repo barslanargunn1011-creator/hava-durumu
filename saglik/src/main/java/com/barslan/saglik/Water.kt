@@ -18,7 +18,8 @@ object Water {
         m[d] = ((m[d] ?: 0) + delta).coerceIn(0, 40)
         val o = JSONObject(); m.filterKeys { it.isAfter(d.minusDays(120)) }.forEach { (k, v) -> o.put(k.toString(), v) }
         p(c).edit().putString("water", o.toString()).apply()
+        runCatching { Widgets.refresh(c) }
     }
     fun goal(c: Context) = p(c).getInt("waterGoal", 8)
-    fun setGoal(c: Context, v: Int) = p(c).edit().putInt("waterGoal", v.coerceIn(1, 30)).apply()
+    fun setGoal(c: Context, v: Int) { p(c).edit().putInt("waterGoal", v.coerceIn(1, 30)).apply(); runCatching { Widgets.refresh(c) } }
 }
