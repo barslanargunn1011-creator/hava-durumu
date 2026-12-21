@@ -41,6 +41,7 @@
         </service>
         <receiver android:name=".FireReceiver" android:exported="false" />
         <receiver android:name=".TimerReceiver" android:exported="false" />
+        <receiver android:name=".BedtimeReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

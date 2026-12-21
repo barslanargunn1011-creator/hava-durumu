@@ -137,6 +137,48 @@ private fun Screen(dark: Boolean, version: Int) {
                 if (steps >= goal) Text("🎉 Günlük hedefe ulaştın!", color = Pink, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
             }
         }
+        item { Head("Su", muted) }
+        item {
+            var cups by remember { mutableIntStateOf(Water.today(c)) }
+            var wgoal by remember { mutableIntStateOf(Water.goal(c)) }
+            val wdays = remember(cups) { Water.days(c) }
+            val Blue = Color(0xFF0A84FF)
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(card).padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("$cups / $wgoal bardak", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(String.format(TR, "%.2f L · hedef %.1f L", cups * 0.25, wgoal * 0.25), color = muted, fontSize = 13.sp)
+                    }
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(Blue.copy(alpha = 0.15f)).clickable { Water.add(c, -1); cups = Water.today(c) },
+                        contentAlignment = Alignment.Center) { Text("−", color = Blue, fontSize = 24.sp) }
+                    Spacer(Modifier.width(10.dp))
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(Blue).clickable { Water.add(c, 1); cups = Water.today(c) },
+                        contentAlignment = Alignment.Center) { Text("+", color = Color.White, fontSize = 24.sp) }
+                }
+                // Bardak sırası
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(wgoal.coerceAtMost(12)) { i ->
+                        Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(if (i < cups) Blue else Blue.copy(alpha = 0.15f)))
+                    }
+                }
+                val week = (6 downTo 0).map { today.minusDays(it.toLong()) }
+                Row(Modifier.fillMaxWidth().padding(top = 14.dp)) {
+                    week.forEach { d ->
+                        val v = wdays[d] ?: 0
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("$v", color = if (v >= wgoal) Blue else muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(d.dayOfWeek.getDisplayName(JTextStyle.SHORT, TR).take(3), color = if (d == today) Blue else muted, fontSize = 11.sp)
+                        }
+                    }
+                }
+                Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Günlük hedef", color = muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    Text("−", color = Blue, fontSize = 20.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Water.setGoal(c, wgoal - 1); wgoal = Water.goal(c) }.padding(horizontal = 12.dp))
+                    Text("$wgoal", color = ink, fontSize = 15.sp)
+                    Text("+", color = Blue, fontSize = 20.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Water.setGoal(c, wgoal + 1); wgoal = Water.goal(c) }.padding(horizontal = 12.dp))
+                }
+            }
+        }
         item { Head("Son 7 gün", muted) }
         item {
             val week = (6 downTo 0).map { today.minusDays(it.toLong()) }

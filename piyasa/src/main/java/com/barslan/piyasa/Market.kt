@@ -165,7 +165,7 @@ fun draw(context: Context) {
 
 class MarketWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = runCatching { fetchAll() }.fold(
-        { (q, s) -> save(applicationContext, q, s); draw(applicationContext); Result.success() },
+        { (q, s) -> save(applicationContext, q, s); History.record(applicationContext, q); draw(applicationContext); Result.success() },
         { Result.retry() }
     )
 }

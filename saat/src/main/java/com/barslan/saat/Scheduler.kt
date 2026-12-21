@@ -174,6 +174,7 @@ class TimerReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         Scheduler.rescheduleAll(c)
+        Bedtime.schedule(c)
         Scheduler.timerNotification(c)
         refreshWidgets(c)
     }

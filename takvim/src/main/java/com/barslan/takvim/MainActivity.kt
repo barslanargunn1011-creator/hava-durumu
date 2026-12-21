@@ -507,6 +507,10 @@ private fun SettingsScreen() {
     val context = LocalContext.current
     var showMatches by remember { mutableStateOf(Store.showMatches(context)) }
     var showHolidays by remember { mutableStateOf(Store.showHolidays(context)) }
+    var showBdays by remember { mutableStateOf(Birthdays.enabled(context)) }
+    val contactsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        showBdays = ok; Store.setFlag(context, "show_birthdays", ok); Birthdays.reset()
+    }
     var matchNotify by remember { mutableStateOf(Store.matchNotify(context)) }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -516,6 +520,10 @@ private fun SettingsScreen() {
             Thread { runCatching { Alerts.schedule(context.applicationContext) } }.start()
         }
         SettingRow("Resmi tatilleri göster", showHolidays) { showHolidays = it; Store.setFlag(context, "show_holidays", it) }
+        SettingRow("Rehberdeki doğum günlerini göster", showBdays) {
+            if (it && context.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) contactsLauncher.launch(Manifest.permission.READ_CONTACTS)
+            else { showBdays = it; Store.setFlag(context, "show_birthdays", it); Birthdays.reset() }
+        }
         SettingRow("Maç günü bildirimi", matchNotify) {
             matchNotify = it; Store.setFlag(context, "match_notify", it)
             Thread { runCatching { Alerts.schedule(context.applicationContext) } }.start()

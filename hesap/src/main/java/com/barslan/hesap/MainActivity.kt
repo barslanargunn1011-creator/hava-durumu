@@ -145,7 +145,7 @@ fun CalcApp() {
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Pill("☰ Geçmiş") { page = 1 }
                     Spacer(Modifier.width(8.dp))
-                    Pill("⇄ Birim") { page = 2 }
+                    Pill("⇄ Döviz / Birim") { page = 2 }
                     Spacer(Modifier.weight(1f))
                     if (sci) Pill(if (deg) "DEG" else "RAD") { deg = !deg; Hist.setDeg(c, deg) }
                     if (!land) { Spacer(Modifier.width(8.dp)); Pill(if (sciToggle) "Basit" else "Bilimsel") { sciToggle = !sciToggle; Hist.setSci(c, sciToggle) } }
@@ -272,19 +272,25 @@ fun HistoryPage(hist: List<Pair<String, String>>, onPick: (String) -> Unit, onCl
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConverterPage(start: Double?, onBack: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var rates by remember { mutableStateOf(Fx.cached(context)) }
+    LaunchedEffect(Unit) { rates = Fx.refresh(context) }
+    // İlk sekme Döviz: kurlar internetten (son alınanlar saklanır)
+    val groups = listOf("Döviz" to Fx.units(rates)) + UNIT_GROUPS
     var g by remember { mutableIntStateOf(0) }
-    val units = UNIT_GROUPS[g].second
-    var from by remember(g) { mutableIntStateOf(if (g == 0) 3 else 0) }
-    var to by remember(g) { mutableIntStateOf(if (g == 0) 2 else 1.coerceAtMost(units.size - 1)) }
+    val units = groups[g].second
+    var from by remember(g) { mutableIntStateOf(if (g == 0) 1.coerceAtMost(units.size - 1) else if (g == 1) 3 else 0) }
+    var to by remember(g) { mutableIntStateOf(if (g == 0) 0 else if (g == 1) 2 else 1.coerceAtMost(units.size - 1)) }
+    val fromI = from.coerceIn(0, units.size - 1); val toI = to.coerceIn(0, units.size - 1)
     var text by remember { mutableStateOf(start?.let { fmt(it).replace(".", "") } ?: "1") }
     val v = text.replace(".", "").replace(',', '.').toDoubleOrNull()
-    val result = v?.let { units[to].fromBase(units[from].toBase(it)) }
+    val result = v?.let { units[toI].fromBase(units[fromI].toBase(it)) }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp)) {
         Pill("‹ Geri", onBack)
-        Text("Birim çevirici", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
+        Text("Çevirici", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
         FlowRow {
-            UNIT_GROUPS.forEachIndexed { i, (n, _) ->
+            groups.forEachIndexed { i, (n, _) ->
                 Text(n, color = if (i == g) Color.Black else Color.White, fontSize = 14.sp,
                     modifier = Modifier.padding(end = 6.dp, bottom = 6.dp).clip(RoundedCornerShape(50)).background(if (i == g) OpC else Color(0xFF1C1C1E))
                         .clickable { g = i }.padding(horizontal = 12.dp, vertical = 7.dp))
@@ -292,15 +298,18 @@ fun ConverterPage(start: Double?, onBack: () -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0xFF1C1C1E)).padding(16.dp)) {
-            UnitPick(units, from) { from = it }
+            UnitPick(units, fromI) { from = it }
             OutlinedTextField(text, { text = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '-' } }, singleLine = true,
                 textStyle = TextStyle(color = Color.White, fontSize = 30.sp), modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center) {
-                Pill("⇅ Yer değiştir") { val t = from; from = to; to = t }
+                Pill("⇅ Yer değiştir") { val t = fromI; from = toI; to = t }
             }
-            UnitPick(units, to) { to = it }
-            Text(result?.let { fmt(it) + " " + units[to].sym } ?: "—", color = OpC, fontSize = 34.sp, fontWeight = FontWeight.Light, style = tnum)
+            UnitPick(units, toI) { to = it }
+            Text(result?.let { fmt(it) + " " + units[toI].sym } ?: "—", color = OpC, fontSize = 34.sp, fontWeight = FontWeight.Light, style = tnum)
+            if (g == 0) Text(if (units.size <= 1) "Kurlar alınamadı, internet bağlantısını kontrol et." else
+                "Satış kuru · " + java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale("tr")).format(java.util.Date(Fx.stamp(context))),
+                color = Color(0xFF8E8E93), fontSize = 12.sp)
         }
     }
 }

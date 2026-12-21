@@ -219,6 +219,9 @@ object Agenda {
     fun items(c: Context, day: LocalDate): List<DayItem> {
         val out = mutableListOf<DayItem>()
         if (Store.showHolidays(c)) Holidays.on(day).forEach { out += DayItem(it, "Resmi tatil", HOLIDAY_COLOR, true, null, null, holiday = true) }
+        Birthdays.on(c, day).forEach { b ->
+            out += DayItem("${b.name} doğum günü", b.year?.let { "${day.year - it} yaşına giriyor" } ?: "Doğum günü", 0xFFFF2D55, true, null, null)
+        }
         matchOn(c, day)?.let { m ->
             val s = if (m.timeKnown) LocalDateTime.of(day, m.time) else null
             out += DayItem(m.label, listOf(m.competition, m.timeText).filter { it.isNotBlank() }.joinToString(" · "),
@@ -235,7 +238,8 @@ object Agenda {
     }
 
     fun hasAnything(c: Context, day: LocalDate) =
-        (Store.showHolidays(c) && Holidays.on(day).isNotEmpty()) || Store.events(c).any { it.occurrenceOn(day) != null }
+        (Store.showHolidays(c) && Holidays.on(day).isNotEmpty()) || Store.events(c).any { it.occurrenceOn(day) != null } ||
+            Birthdays.on(c, day).isNotEmpty()
 
     /** Bugünden itibaren sıradaki öğeler (bitmemiş). */
     fun upcoming(c: Context, from: LocalDateTime, days: Int = 14, limit: Int = 6): List<Pair<LocalDate, DayItem>> {

@@ -373,6 +373,30 @@ fun AlarmsScreen(alarms: List<Alarm>, onEdit: (Alarm) -> Unit, onAdd: () -> Unit
                 }
             }
         }
+        item {
+            var on by remember { mutableStateOf(Bedtime.on(c)) }
+            var bed by remember { mutableIntStateOf(Bedtime.bed(c)) }
+            var wake by remember { mutableIntStateOf(Bedtime.wake(c)) }
+            fun pick(start: Int, done: (Int) -> Unit) = android.app.TimePickerDialog(c, { _, h, m -> done(h * 60 + m) }, start / 60, start % 60, true).show()
+            fun save() = Bedtime.save(c, on, bed, wake, 15)
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(L.card).padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Uyku zamanı", color = L.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (on) "Yatmadan 15 dk önce hatırlatır · ${Bedtime.sleepText(c)} uyku" else "Kapalı", color = L.muted, fontSize = 13.sp)
+                    }
+                    Switch(on, { on = it; save() })
+                }
+                if (on) Row(Modifier.padding(top = 10.dp)) {
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { pick(bed) { bed = it; save() } }.padding(6.dp)) {
+                        Text("Yatma", color = L.muted, fontSize = 12.sp); Text(Bedtime.hm(bed), color = L.ink, fontSize = 24.sp)
+                    }
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { pick(wake) { wake = it; save() } }.padding(6.dp)) {
+                        Text("Uyanma", color = L.muted, fontSize = 12.sp); Text(Bedtime.hm(wake), color = L.ink, fontSize = 24.sp)
+                    }
+                }
+            }
+        }
         if (alarms.isEmpty()) item {
             Text("Alarm yok. + ile ekle.", color = L.muted, fontSize = 17.sp, modifier = Modifier.padding(18.dp))
         }
