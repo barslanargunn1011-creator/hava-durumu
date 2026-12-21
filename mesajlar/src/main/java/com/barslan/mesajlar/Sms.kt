@@ -160,7 +160,7 @@ class SmsReceiver : BroadcastReceiver() {
                 Intent(c, MarkReadReceiver::class.java).putExtra("thread", thread),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val read = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_done), "Okundu", readIntent)
-                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_MARK_AS_READ).setShowsUserInterface(false).build()
+                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_MARK_AS_READ).build()
             // Konuşma kısayolu: bildirim "sohbet" sayılır, üstten açılan pencerede yanıt düğmeleri çıkar
             val shortcutId = "t$thread"
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) runCatching {
