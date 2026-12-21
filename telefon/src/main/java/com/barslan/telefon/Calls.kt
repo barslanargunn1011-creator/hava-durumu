@@ -335,7 +335,7 @@ fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = 
 private fun Modifier.combinedClickableCompat(onClick: () -> Unit, onLong: () -> Unit) =
     this.combinedClickable(onClick = onClick, onLongClick = onLong)
 
-/** Ülke kodu küçük bir kutuda, numara yanında; ayrıştırılamazsa numara olduğu gibi yazılır. */
+/** "+90 530 030 36 99" biçiminde tek satır; ayrıştırılamazsa numara olduğu gibi yazılır. */
 @Composable
 fun PhoneNumber(raw: String, color: Color, size: androidx.compose.ui.unit.TextUnit, codeBg: Color, modifier: Modifier = Modifier, center: Boolean = false) {
     val parts = remember(raw) { splitNumber(raw) }
@@ -343,27 +343,19 @@ fun PhoneNumber(raw: String, color: Color, size: androidx.compose.ui.unit.TextUn
         if (parts == null) {
             Text(raw, color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
-            Text(parts.first, Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(codeBg)
-                .padding(horizontal = 5.dp), color = color, fontSize = size * 0.78f, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text(parts.second, Modifier.padding(start = 6.dp), color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Ülke kodu da diğer rakamlar gibi, kutusuz
+            Text(parts.first + " " + parts.second, color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** +90 numaraları ülke kodu, alan kodu ve numara kutucukları olarak; diğerleri düz metin. */
+/** +90 numaraları "+90 543 485 70 69" biçiminde düz metin. */
 @Composable
 fun PhoneChips(raw: String, color: Color, box: Color, modifier: Modifier = Modifier) {
     val parts = remember(raw) { trParts(raw) }
     if (parts == null) {
         Text(raw, color = color, fontSize = 17.sp, modifier = modifier)
-    } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        parts.forEachIndexed { i, part ->
-            Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(box)
-                .padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text(part, color = if (i == 0) Color(0xFF3D7BFF) else color, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        }
-    }
+    } else Text(parts.joinToString(" "), color = color, fontSize = 17.sp, maxLines = 1, modifier = modifier)
 }
 
 @Composable
