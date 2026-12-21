@@ -130,8 +130,18 @@ object Store {
     // ---- İndir ve kur ----
     /** APK'yı indirip kurar. [silent]: arka planda (kullanıcı onayı gerekmeyen güncellemeler). */
     fun install(c: Context, app: App, silent: Boolean = false): Boolean {
+        // Aynı uygulama zaten iniyor/kuruluyorsa ikinci kez başlatma
+        synchronized(this) { if (busy.containsKey(app.pkg)) return false; busy[app.pkg] = "Sırada" }
+        return synchronized(QUEUE) { doInstall(c, app, silent) }
+    }
+
+    /** İndirmeler tek tek yapılır; her indirme kendi geçici dosyasına yazar. */
+    private val QUEUE = Any()
+
+    private fun doInstall(c: Context, app: App, silent: Boolean): Boolean {
         busy[app.pkg] = "İndiriliyor"
-        val f = File(c.cacheDir, app.apk)
+        val dir = File(c.cacheDir, "apk").apply { mkdirs() }
+        val f = File.createTempFile(app.apk.removeSuffix(".apk") + "_", ".apk", dir)
         try {
             val con = URL(BASE + app.apk).openConnection() as HttpURLConnection
             con.connectTimeout = 15000; con.readTimeout = 30000; con.instanceFollowRedirects = true
