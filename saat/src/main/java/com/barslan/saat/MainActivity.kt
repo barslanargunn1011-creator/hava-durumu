@@ -362,6 +362,17 @@ fun AlarmsScreen(alarms: List<Alarm>, onEdit: (Alarm) -> Unit, onAdd: () -> Unit
                     color = L.ink, fontSize = 14.sp)
             }
         }
+        if (!ShadeLink.enabled(c) && !c.getSharedPreferences("saat", Context.MODE_PRIVATE).getBoolean("hideLink", false)) item {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(L.card).padding(14.dp)) {
+                Text("Bildirim ekranındaki saati bağla", color = L.ink, fontWeight = FontWeight.SemiBold)
+                Text("Xiaomi'nin bildirim ekranındaki saate dokununca bu uygulama, tarihe dokununca Takvim açılsın. Erişilebilirlik'te \"Saat kısayolu\"nu aç.",
+                    color = L.muted, fontSize = 14.sp)
+                Row(Modifier.padding(top = 6.dp)) {
+                    TextBtn("Aç") { openLinkSettings(c) }
+                    TextBtn("Gizle", color = L.muted) { c.getSharedPreferences("saat", Context.MODE_PRIVATE).edit().putBoolean("hideLink", true).apply(); tick++ }
+                }
+            }
+        }
         if (alarms.isEmpty()) item {
             Text("Alarm yok. + ile ekle.", color = L.muted, fontSize = 17.sp, modifier = Modifier.padding(18.dp))
         }
@@ -564,6 +575,8 @@ fun SettingsDialog(look: Int, setLook: (Int) -> Unit, onDismiss: () -> Unit) {
                     Switch(cresc, { cresc = it; Store.setCrescendo(c, it) })
                 }
                 Spacer(Modifier.height(8.dp))
+                Text(if (ShadeLink.enabled(c)) "Bildirim ekranı saati bağlı ✓" else "Bildirim ekranındaki saati bu uygulamaya bağla", color = L.orange, fontSize = 15.sp,
+                    modifier = Modifier.clickable { openLinkSettings(c) }.padding(vertical = 8.dp))
                 Text("Xiaomi izinleri (otomatik başlatma, kilit ekranında göster, pil)", color = L.orange, fontSize = 15.sp,
                     modifier = Modifier.clickable {
                         runCatching { c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))) }
@@ -699,4 +712,10 @@ fun TimerScreen() {
         }
         Spacer(Modifier.height(30.dp))
     }
+}
+
+/** Erişilebilirlik ayarlarını açar (Saat kısayolu servisi için). */
+fun openLinkSettings(c: Context) {
+    Toast.makeText(c, "\"Yüklü uygulamalar\" > \"Saat kısayolu\"nu aç", Toast.LENGTH_LONG).show()
+    runCatching { c.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

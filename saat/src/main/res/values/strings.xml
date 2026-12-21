@@ -1,0 +1,4 @@
+<resources>
+    <string name="shade_link_name">Saat kısayolu</string>
+    <string name="shade_link_desc">Bildirim ekranındaki saate dokununca Saat uygulamasını, tarihe dokununca Takvim\'i açar. Yalnızca o ekrandaki dokunuşları görür; yazdıklarını okumaz.</string>
+</resources>
