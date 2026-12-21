@@ -41,6 +41,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
@@ -247,12 +248,12 @@ private fun ThreadList(
                     modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
             } else if (screen == Screen.MAIN) {
                 Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable(onClick = onCompose), contentAlignment = Alignment.Center) {
-                    Text("✎", color = ACCENT, fontSize = 20.sp)
+                    ComposeIcon(ACCENT, 21.dp)
                 }
                 Spacer(Modifier.width(8.dp))
                 Box {
                     Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
-                        Text("⋮", color = ACCENT, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        DotsIcon(ACCENT, 22.dp)
                     }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
                         tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
@@ -373,9 +374,12 @@ private fun ThreadList(
                 }
             }
         }
-        if (!selecting && screen == Screen.MAIN) Row(Modifier.align(Alignment.BottomEnd).padding(18.dp).glass(RoundedCornerShape(28.dp), strong = true, elevation = 12.dp)
-            .clickable(onClick = onCompose).padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("✎", color = ACCENT, fontSize = 20.sp); Text("  Yeni mesaj", color = INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        if (!selecting && screen == Screen.MAIN) Row(Modifier.align(Alignment.BottomEnd).padding(18.dp)
+            .shadow(14.dp, RoundedCornerShape(28.dp), ambientColor = ACCENT, spotColor = ACCENT).clip(RoundedCornerShape(28.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ACCENT, ACCENT.copy(alpha = 0.78f))))
+            .clickable(onClick = onCompose).padding(start = 18.dp, end = 22.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            NewChatIcon(Color.White, 22.dp)
+            Text("Yeni mesaj", Modifier.padding(start = 10.dp), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
     trashChoice?.let { t ->
@@ -503,7 +507,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 Text("Sil", color = RED, fontSize = 15.sp, modifier = Modifier.clickable { confirmThread = true }.padding(horizontal = 8.dp))
                 var more by remember { mutableStateOf(false) }
                 Box {
-                    Text("⋮", color = ACCENT, fontSize = 24.sp, modifier = Modifier.clickable { more = true }.padding(horizontal = 10.dp))
+                    Box(Modifier.clip(CircleShape).clickable { more = true }.padding(horizontal = 10.dp, vertical = 8.dp)) { DotsIcon(ACCENT, 22.dp) }
                     DropdownMenu(more, { more = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
                         tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
                         if (address.any(Char::isDigit) && address.none(Char::isLetter)) DropdownMenuItem(text = { Text("✆  Ara") }, onClick = {
@@ -686,4 +690,51 @@ private fun linkify(base: AnnotatedString, color: Color): AnnotatedString {
         found = true
     }
     return if (found) b.toAnnotatedString() else base
+}
+
+
+/** Kare + kalem (yeni mesaj yaz) simgesi. */
+@Composable
+private fun ComposeIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val k = this.size.width / 24f
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(1.9f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        drawPath(androidx.compose.ui.graphics.Path().apply {
+            moveTo(11f * k, 4f * k); lineTo(7f * k, 4f * k)
+            cubicTo(5.3f * k, 4f * k, 4f * k, 5.3f * k, 4f * k, 7f * k); lineTo(4f * k, 17f * k)
+            cubicTo(4f * k, 18.7f * k, 5.3f * k, 20f * k, 7f * k, 20f * k); lineTo(17f * k, 20f * k)
+            cubicTo(18.7f * k, 20f * k, 20f * k, 18.7f * k, 20f * k, 17f * k); lineTo(20f * k, 13f * k)
+        }, color, style = st)
+        drawPath(androidx.compose.ui.graphics.Path().apply {
+            moveTo(17.6f * k, 3.4f * k); cubicTo(18.4f * k, 2.6f * k, 19.6f * k, 2.6f * k, 20.4f * k, 3.4f * k)
+            cubicTo(21.2f * k, 4.2f * k, 21.2f * k, 5.4f * k, 20.4f * k, 6.2f * k)
+            lineTo(12.5f * k, 14.1f * k); lineTo(9f * k, 15f * k); lineTo(9.9f * k, 11.5f * k); close()
+        }, color, style = st)
+    }
+}
+
+/** Yatay üç nokta (daha fazla) simgesi. */
+@Composable
+private fun DotsIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val k = this.size.width / 24f
+        listOf(5f, 12f, 19f).forEach { x -> drawCircle(color, 2.1f * k, androidx.compose.ui.geometry.Offset(x * k, 12f * k)) }
+    }
+}
+
+/** Konuşma balonu + artı (yeni sohbet) simgesi. */
+@Composable
+private fun NewChatIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val k = this.size.width / 24f
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(2f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        drawPath(androidx.compose.ui.graphics.Path().apply {
+            moveTo(12f * k, 3.5f * k); cubicTo(6.8f * k, 3.5f * k, 3f * k, 7.1f * k, 3f * k, 11.5f * k)
+            cubicTo(3f * k, 13.9f * k, 4.1f * k, 16f * k, 6f * k, 17.4f * k); lineTo(5.3f * k, 20.8f * k); lineTo(9.1f * k, 19f * k)
+            cubicTo(10f * k, 19.3f * k, 11f * k, 19.5f * k, 12f * k, 19.5f * k); cubicTo(17.2f * k, 19.5f * k, 21f * k, 15.9f * k, 21f * k, 11.5f * k)
+            cubicTo(21f * k, 7.1f * k, 17.2f * k, 3.5f * k, 12f * k, 3.5f * k); close()
+        }, color, style = st)
+        drawLine(color, androidx.compose.ui.geometry.Offset(12f * k, 8f * k), androidx.compose.ui.geometry.Offset(12f * k, 15f * k), 2f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(color, androidx.compose.ui.geometry.Offset(8.5f * k, 11.5f * k), androidx.compose.ui.geometry.Offset(15.5f * k, 11.5f * k), 2f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+    }
 }
