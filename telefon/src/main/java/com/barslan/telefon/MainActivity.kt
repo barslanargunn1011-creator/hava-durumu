@@ -46,6 +46,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val BG get() = Look.bg
@@ -92,7 +93,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private val PERMS = arrayOf(
-    Manifest.permission.CALL_PHONE, Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS,
+    Manifest.permission.CALL_PHONE, Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG, Manifest.permission.READ_CONTACTS,
     Manifest.permission.READ_PHONE_STATE, Manifest.permission.POST_NOTIFICATIONS
 )
 
@@ -237,6 +238,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     var info by remember { mutableStateOf<CallEntry?>(null) }
     var expanded by remember { mutableStateOf<Long?>(null) }
     var history by remember { mutableStateOf<String?>(null) }
+    var toDelete by remember { mutableStateOf<CallEntry?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     var showBlocked by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     // Arama: ada ya da numaraya göre (numarada yalnızca rakamlar karşılaştırılır)
@@ -353,6 +356,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                                     .putExtra(ContactsContract.Intents.Insert.PHONE, e.number))
                             }
                         })
+                        add(Opt(Glyph.TRASH, "Aramayı sil", RED) { toDelete = e })
                         add(Opt(Glyph.BLOCK, "Engelle veya spam bildir", RED) { info = e })
                     })
                 }
@@ -360,6 +364,32 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
             }
             }
         }
+    }
+    toDelete?.let { e ->
+        val sameNumber = all.filter { e.number.isNotBlank() && it.number.filter(Char::isDigit).takeLast(10) == e.number.filter(Char::isDigit).takeLast(10) }
+        fun remove(ids: List<Long>) {
+            toDelete = null; expanded = null
+            scope.launch {
+                val n = withContext(Dispatchers.IO) { deleteCalls(context, ids) }
+                if (n == 0) android.widget.Toast.makeText(context, "Silinemedi. Telefon uygulamasının varsayılan ve arama kaydı izinli olduğundan emin ol.", android.widget.Toast.LENGTH_LONG).show()
+                onChanged()
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            title = { Text("Arama silinsin mi?") },
+            text = {
+                Column {
+                    Text(e.name.ifBlank { prettyNumber(e.number) } + " · " + java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(e.date)),
+                        color = MUTED, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (sameNumber.size > 1) Text("Tüm geçmişi sil (${sameNumber.size} arama)",
+                        Modifier.fillMaxWidth().padding(top = 14.dp).clip(RoundedCornerShape(12.dp)).clickable { remove(sameNumber.map { it.id }) }.padding(vertical = 10.dp),
+                        color = RED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            confirmButton = { TextButton(onClick = { remove(listOf(e.id)) }) { Text("Sil", color = RED) } },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Vazgeç") } }
+        )
     }
     history?.let { n ->
         val rows = all.filter { it.number.filter(Char::isDigit).takeLast(10) == n.filter(Char::isDigit).takeLast(10) }
@@ -615,7 +645,7 @@ fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp, filled: Boolean 
     }
 }
 
-enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK }
+enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH }
 data class Opt(val glyph: Glyph, val label: String, val color: Color? = null, val action: () -> Unit)
 
 /** Satırın altında açılan seçenek düğmeleri (tam genişlik, ikonlu). */
@@ -672,6 +702,13 @@ private fun OptGlyph(g: Glyph, color: Color) {
             Glyph.BLOCK -> {
                 drawCircle(color, 8f * k, androidx.compose.ui.geometry.Offset(12f * k, 12f * k), style = st)
                 drawLine(color, androidx.compose.ui.geometry.Offset(6.5f * k, 6.5f * k), androidx.compose.ui.geometry.Offset(17.5f * k, 17.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            Glyph.TRASH -> {
+                fun ln(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, androidx.compose.ui.geometry.Offset(x1 * k, y1 * k), androidx.compose.ui.geometry.Offset(x2 * k, y2 * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
+                ln(4f, 6.5f, 20f, 6.5f)
+                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(9f * k, 6.5f * k); lineTo(9.5f * k, 4f * k); lineTo(14.5f * k, 4f * k); lineTo(15f * k, 6.5f * k) }, color, style = st)
+                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(6f * k, 6.5f * k); lineTo(7f * k, 20f * k); lineTo(17f * k, 20f * k); lineTo(18f * k, 6.5f * k) }, color, style = st)
+                ln(10f, 10f, 10f, 16.5f); ln(14f, 10f, 14f, 16.5f)
             }
             else -> {}
         }

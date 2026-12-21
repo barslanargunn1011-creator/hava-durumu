@@ -52,6 +52,16 @@ fun loadCalls(context: Context): List<CallEntry> {
     return runCatching { read(base + extra) }.recoverCatching { read(base) }.getOrDefault(emptyList())
 }
 
+/** Arama kaydından verilen satırları siler; silinen satır sayısını döndürür. */
+fun deleteCalls(context: Context, ids: List<Long>): Int {
+    if (ids.isEmpty() || !has(context, Manifest.permission.WRITE_CALL_LOG)) return 0
+    return runCatching {
+        ids.chunked(200).sumOf { part ->
+            context.contentResolver.delete(CallLog.Calls.CONTENT_URI, "${CallLog.Calls._ID} IN (${part.joinToString(",") { "?" }})", part.map { it.toString() }.toTypedArray())
+        }
+    }.getOrDefault(0)
+}
+
 fun nameFor(context: Context, number: String): String? {
     if (number.isBlank() || !has(context, Manifest.permission.READ_CONTACTS)) return null
     return runCatching {
