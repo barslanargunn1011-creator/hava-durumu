@@ -843,6 +843,32 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
+        <!-- MÜZİKTUBE: "Birlikte aç" listesinde tüm müzik dosyaları için (dosya yöneticisi, indirilenler, mesajlar). -->
+        <activity
+            android:name="com.newtube.mobile.ui.meetune.MeeTuneOpenFile"
+            android:exported="true"
+            android:label="MüzikTube"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/x-flac" />
+                <data android:mimeType="application/x-ogg" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+        </activity>
+
         <!-- MEETUNE: the music screen (Home / Explore / Library / Search). -->
         <activity
             android:name="com.newtube.mobile.ui.meetune.MeeTuneActivity"

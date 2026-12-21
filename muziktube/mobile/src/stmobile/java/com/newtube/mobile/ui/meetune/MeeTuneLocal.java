@@ -37,12 +37,16 @@ final class MeeTuneLocal {
     private MeeTuneLocal() {
     }
 
+    /** A song opened from another app (a file manager's "Open with"): its file is kept as a uri. */
+    static final String URI_PREFIX = "localuri:";
+
     static boolean is(@Nullable String videoId) {
-        return videoId != null && videoId.startsWith(PREFIX);
+        return videoId != null && (videoId.startsWith(PREFIX) || videoId.startsWith(URI_PREFIX));
     }
 
     /** The file of a {@code local:} song. */
     static String uri(String videoId) {
+        if (videoId.startsWith(URI_PREFIX)) return videoId.substring(URI_PREFIX.length());
         return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 Long.parseLong(videoId.substring(PREFIX.length()))).toString();
     }
