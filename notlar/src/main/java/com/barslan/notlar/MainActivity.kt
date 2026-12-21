@@ -293,8 +293,27 @@ private fun Home(
                         .padding(horizontal = 20.dp, vertical = 13.dp),
                     decorationBox = { inner -> if (query.isEmpty()) Text("🔍  Notlarda ara", color = MUTED, fontSize = 16.sp); inner() }
                 )
+                // Etiketler: notta #iş, #alışveriş gibi yazılan kelimeler; dokununca o etiketli notlar süzülür
+                val tagRe = remember { Regex("""#([\p{L}\p{N}_]+)""") }
+                fun tagsOf(n: Note) = tagRe.findAll(n.title + " " + n.body).map { it.groupValues[1].lowercase(java.util.Locale("tr")) }.toSet()
+                val allTags = remember(notes) { notes.filter { !it.trashed }.flatMap { tagsOf(it) }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key } }
+                var tag by remember { mutableStateOf<String?>(null) }
+                if (allTags.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 8.dp)) {
+                    item {
+                        Text("Tümü", Modifier.clip(RoundedCornerShape(18.dp)).background(if (tag == null) INK else Color.Transparent).glass(RoundedCornerShape(18.dp), elevation = 2.dp)
+                            .clickable { tag = null }.padding(horizontal = 14.dp, vertical = 7.dp), color = if (tag == null) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    items(allTags.size) { i ->
+                        val t = allTags[i]
+                        Text("#$t", Modifier.clip(RoundedCornerShape(18.dp)).background(if (tag == t) ACCENT else Color.Transparent).glass(RoundedCornerShape(18.dp), elevation = 2.dp)
+                            .clickable { tag = if (tag == t) null else t }.padding(horizontal = 14.dp, vertical = 7.dp),
+                            color = if (tag == t) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
                 val live = notes.filter { !it.trashed }
                     .filter { query.isBlank() || it.title.contains(query, true) || it.body.contains(query, true) }
+                    .filter { tag == null || tag in tagsOf(it) }
                     .sortedWith(compareByDescending<Note> { it.pinned }.thenByDescending { it.modified })
                 // Liste en üstteyken yukarıdan aşağı çekilince gizli notlar parmak izi ile açılır
                 Box(Modifier.pullDown(atTop = { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 }) { if (selected.isEmpty()) onPull() }) {

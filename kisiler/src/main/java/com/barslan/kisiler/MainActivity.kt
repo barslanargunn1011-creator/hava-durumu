@@ -273,8 +273,11 @@ private fun shareAllContacts(c: Context) {
 @Composable
 private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit) {
     var query by remember { mutableStateOf("") }
-    val shown = people.filter { query.isBlank() || it.name.contains(query, true) }
     val context = LocalContext.current
+    val groups = remember(people) { Groups.load(context) }
+    var group by remember { mutableStateOf<Group?>(null) }
+    val shown = people.filter { query.isBlank() || it.name.contains(query, true) }
+        .filter { p -> group?.let { p.id in it.members } ?: true }
     Box(Modifier.fillMaxSize()) {
     // Cam yüzeylerin arkasında yumuşak ışık lekeleri
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
@@ -305,7 +308,20 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(horizontal = 18.dp, vertical = 13.dp),
             decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Kişilerde ara", color = MUTED); inner() } } }
         )
-        Text("${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
+        if (groups.any { it.members.isNotEmpty() }) androidx.compose.foundation.lazy.LazyRow(Modifier.padding(top = 10.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                Text("Tümü", Modifier.clip(RoundedCornerShape(18.dp)).background(if (group == null) ACCENT else Color.Transparent).glass(RoundedCornerShape(18.dp), elevation = 2.dp)
+                    .clickable { group = null }.padding(horizontal = 14.dp, vertical = 7.dp), color = if (group == null) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+            items(groups.filter { it.members.isNotEmpty() }.size) { i ->
+                val g = groups.filter { it.members.isNotEmpty() }[i]
+                Text("${g.title} · ${g.members.size}", Modifier.clip(RoundedCornerShape(18.dp)).background(if (group?.id == g.id) ACCENT else Color.Transparent)
+                    .glass(RoundedCornerShape(18.dp), elevation = 2.dp).clickable { group = if (group?.id == g.id) null else g }.padding(horizontal = 14.dp, vertical = 7.dp),
+                    color = if (group?.id == g.id) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Text(if (group != null) "${shown.size} kişi · ${group!!.title}" else "${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
         LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 110.dp)) {
             val favs = shown.filter { it.starred }
             if (favs.isNotEmpty() && query.isBlank()) {
@@ -467,6 +483,10 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
             }
             HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE)
             Link(if (star) "Favorilerden çıkar" else "Favorilere ekle") { star = !star; setStar(context, p.id, star); onChanged() }
+            HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE)
+            var groupsOpen by remember { mutableStateOf(false) }
+            Link("Gruplar") { groupsOpen = true }
+            if (groupsOpen) GroupDialog(p.id) { groupsOpen = false; onChanged() }
         }
         Spacer(Modifier.height(10.dp))
         Box12 {
@@ -754,4 +774,39 @@ fun trParts(raw: String): List<String>? {
     }
     val rest = n.drop(3)
     return listOf("+90", n.take(3), "${rest.take(3)} ${rest.drop(3).take(2)} ${rest.drop(5)}".trim())
+}
+
+
+/** Kişinin hangi gruplarda olduğunu seçme; yeni grup da buradan oluşturulur. */
+@Composable
+private fun GroupDialog(contactId: Long, onDone: () -> Unit) {
+    val context = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    val groups = remember(tick) { Groups.load(context) }
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDone,
+        title = { Text("Gruplar") },
+        text = {
+            Column {
+                if (groups.isEmpty()) Text("Henüz grup yok. Aşağıdan oluştur (ör. Aile, İş).", color = MUTED, fontSize = 14.sp)
+                groups.forEach { g ->
+                    val on = contactId in g.members
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Groups.setMember(context, contactId, g.id, !on); tick++ }
+                        .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(on, { Groups.setMember(context, contactId, g.id, it); tick++ })
+                        Text(g.title, fontSize = 16.sp)
+                    }
+                }
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(name, { name = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("Yeni grup adı") })
+                    TextButton(onClick = {
+                        val t = name.trim()
+                        if (t.isNotEmpty()) { Groups.create(context, t)?.let { Groups.setMember(context, contactId, it, true) }; name = ""; tick++ }
+                    }) { Text("Ekle") }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDone) { Text("Bitti") } }
+    )
 }

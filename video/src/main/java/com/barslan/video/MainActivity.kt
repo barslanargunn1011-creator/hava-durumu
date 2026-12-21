@@ -133,7 +133,13 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
 
     val current = playing
     if (current != null) {
-        key(current.uri) { VideoPlayer(current) { if (incoming != null && current == incoming) onExit() else playing = null } }
+        // Listeden açılan video bitince aynı listedeki bir sonraki (daha eski) video oynar
+        val all = clips.orEmpty()
+        val idx = all.indexOfFirst { it.uri == current.uri }
+        val next = if (idx >= 0) all.getOrNull(idx + 1) else null
+        key(current.uri) {
+            VideoPlayer(current, next?.let { n -> { playing = n } }, next?.name) { if (incoming != null && current == incoming) onExit() else playing = null }
+        }
         return
     }
     if (!granted) {
@@ -160,6 +166,11 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
                 Column(Modifier.padding(start = 12.dp, top = 18.dp, bottom = 6.dp)) {
                     Text("Videolar", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Text(if (list == null) "Yükleniyor…" else "${list.size} video", color = MUTED, fontSize = 14.sp)
+                    var auto by remember { mutableStateOf(autoNext(context)) }
+                    Row(Modifier.padding(top = 8.dp).glass(RoundedCornerShape(16.dp)).clickable { auto = !auto; setAutoNext(context, auto) }
+                        .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (auto) "Otomatik sıradaki: Açık" else "Otomatik sıradaki: Kapalı", color = if (auto) Color.White else MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
             if (resume.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {

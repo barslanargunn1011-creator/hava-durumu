@@ -327,6 +327,13 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 }
                 Spacer(Modifier.weight(1f))
                 IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
+                if (tab == 1 && kind == null && dir != root) {
+                    // Bu klasörü favorilere ekle / çıkar
+                    val fav = remember(dir, reload) { Favorites.has(context, dir) }
+                    IconBox({ Favorites.toggle(context, dir); toast(if (fav) "Favorilerden çıkarıldı" else "Favorilere eklendi"); reload++ }) {
+                        Text(if (fav) "★" else "☆", fontSize = 24.sp, color = if (fav) Color(0xFFFFCC00) else Color.White)
+                    }
+                }
                 if (tab == 1 && kind == null) {
                     IconBox({ creating = true }) { Text("+", fontSize = 28.sp, color = Color.White) }
                 }
@@ -432,6 +439,20 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             if (atHome) {
                 item {
                     StorageCard(root, sizes, resumes + reload, context.contentResolver.persistedUriPermissions.count { android.provider.DocumentsContract.isTreeUri(it.uri) })
+                    val favs = remember(reload, resumes) { Favorites.list(context).filter { it.isDirectory } }
+                    if (favs.isNotEmpty()) {
+                        Text("Favoriler", color = MUTED, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 4.dp))
+                        androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(favs.size) { i ->
+                                val f = favs[i]
+                                Row(Modifier.glass(RoundedCornerShape(20.dp), elevation = 4.dp).clickable { go(f) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text("★", color = Color(0xFFFFCC00), fontSize = 16.sp)
+                                    Text(f.name, Modifier.padding(start = 8.dp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
                         Text("Tür", color = MUTED, fontSize = 15.sp, modifier = Modifier.weight(1f))
                         Text(

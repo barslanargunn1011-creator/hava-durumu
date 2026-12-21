@@ -104,6 +104,10 @@ object Pip {
     fun enter(a: Activity?) { runCatching { a?.enterPictureInPictureMode(params()) } }
 }
 
+/** Video bitince sıradakine geç (ayar). */
+fun autoNext(c: Context) = c.getSharedPreferences("ayar", Context.MODE_PRIVATE).getBoolean("autoNext", true)
+fun setAutoNext(c: Context, v: Boolean) = c.getSharedPreferences("ayar", Context.MODE_PRIVATE).edit().putBoolean("autoNext", v).apply()
+
 // Kaldığın yerden devam: her videonun son konumu
 fun positions(c: Context) = c.getSharedPreferences("konum", Context.MODE_PRIVATE)
 private fun savePosition(c: Context, uri: Uri, pos: Long, dur: Long) {
@@ -114,7 +118,7 @@ private fun savePosition(c: Context, uri: Uri, pos: Long, dur: Long) {
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-fun VideoPlayer(item: Clip, onBack: () -> Unit) {
+fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = null, onBack: () -> Unit) {
     val context = LocalContext.current
     val activity = context as? Activity
     val player = remember(item.uri) {
@@ -182,7 +186,11 @@ fun VideoPlayer(item: Clip, onBack: () -> Unit) {
             override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; Pip.playing = isPlaying; Pip.update(activity) }
             override fun onPlaybackStateChanged(state: Int) {
                 if (player.duration > 0) duration = player.duration
-                if (state == Player.STATE_ENDED) controls = true
+                if (state == Player.STATE_ENDED) {
+                    controls = true
+                    // Oynatma listesi: bitince aynı listedeki sıradaki video
+                    if (onNext != null && autoNext(context)) { flash = "Sıradaki: ${nextName.orEmpty()}"; onNext() }
+                }
             }
             override fun onPlayerError(error: PlaybackException) { failed = true }
             override fun onVideoSizeChanged(videoSize: VideoSize) {

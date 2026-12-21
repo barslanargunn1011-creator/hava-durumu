@@ -256,3 +256,15 @@ fun apkIcon(context: Context, f: File): Bitmap? = thumbs.get("apk:" + f.path) ?:
     d.draw(canvas)
     bmp
 }.getOrNull()?.also { thumbs.put("apk:" + f.path, it) }
+
+/** Favori klasörler: ana ekranda kısayol olarak görünür. */
+object Favorites {
+    private fun p(c: android.content.Context) = c.getSharedPreferences("favoriler", android.content.Context.MODE_PRIVATE)
+    fun list(c: android.content.Context): List<File> = p(c).getStringSet("paths", emptySet()).orEmpty().map(::File).filter { it.exists() }.sortedBy { it.name.lowercase() }
+    fun has(c: android.content.Context, f: File) = p(c).getStringSet("paths", emptySet()).orEmpty().contains(f.path)
+    fun toggle(c: android.content.Context, f: File) {
+        val s = p(c).getStringSet("paths", emptySet()).orEmpty().toMutableSet()
+        if (!s.remove(f.path)) s.add(f.path)
+        p(c).edit().putStringSet("paths", s).apply()
+    }
+}
