@@ -158,7 +158,7 @@ private fun App(openTarget: String?, crash: String?) {
             AnimatedVisibility(away, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
                 enter = fadeIn() + scaleIn(spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), initialScale = 0.6f),
                 exit = fadeOut() + scaleOut(targetScale = 0.7f)) {
-                Text("⤺  Bugün", Modifier.glass(RoundedCornerShape(22.dp), elevation = 12.dp, strong = true)
+                Text("Bugün", Modifier.glass(RoundedCornerShape(22.dp), elevation = 12.dp, strong = true)
                     .clickable { month = YearMonth.now(); selected = LocalDate.now() }.padding(horizontal = 20.dp, vertical = 10.dp),
                     color = RED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -166,7 +166,7 @@ private fun App(openTarget: String?, crash: String?) {
                 Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 96.dp).size(56.dp)
                     .shadow(12.dp, CircleShape, spotColor = RED).clip(CircleShape).background(RED).clickable { creating = true },
                 contentAlignment = Alignment.Center
-            ) { Text("+", fontSize = 28.sp, color = Color.White) }
+            ) { LineIcon(Line.PLUS, Color.White, 28.dp) }
             // Yüzen cam alt kapsül
             Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth()
                 .glass(RoundedCornerShape(32.dp), elevation = 14.dp).padding(5.dp)) {
@@ -175,8 +175,8 @@ private fun App(openTarget: String?, crash: String?) {
                     val pill by animateColorAsState(if (on) RED.copy(alpha = 0.16f) else Color.Transparent, label = "hap")
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(pill).clickable { tab = t }.padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(when (t) { Tab.Month -> "▦"; Tab.Week -> "▥"; Tab.Day -> "☰"; Tab.Matches -> "⚽"; Tab.Settings -> "⚙" }, fontSize = 18.sp,
-                            color = if (on) RED else MaterialTheme.colorScheme.onSurface)
+                        LineIcon(when (t) { Tab.Month -> Line.GRID; Tab.Week -> Line.COLUMNS; Tab.Day -> Line.LIST; Tab.Matches -> Line.BALL; Tab.Settings -> Line.GEAR },
+                            if (on) RED else Color(0xFF8E8E93), 22.dp)
                         Text(t.title, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                             color = if (on) RED else Color(0xFF8E8E93))
                     }
@@ -220,15 +220,15 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
     }) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable { onMonth(month.minusMonths(1)) }, contentAlignment = Alignment.Center) {
-                Text("‹", fontSize = 22.sp, color = soft) }
+                LineIcon(Line.BACK, soft, 20.dp) }
             Text("${monthName(month.monthValue)} ${month.year}", modifier = Modifier.weight(1f),
                 fontSize = 21.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center)
             Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onLook), contentAlignment = Alignment.Center) {
-                Text("◐", fontSize = 18.sp, color = soft) }
+                LineIcon(Line.CONTRAST, soft, 20.dp) }
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable { onMonth(month.plusMonths(1)) }, contentAlignment = Alignment.Center) {
-                Text("›", fontSize = 22.sp, color = soft) }
+                LineIcon(Line.NEXT, soft, 20.dp) }
         }
         Text("${dayName(selected.dayOfWeek)}, ${selected.dayOfMonth} ${monthName(selected.monthValue)} ${selected.year}",
             color = muted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
@@ -307,12 +307,12 @@ private fun DayScreen(day: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, on
     val logo = remember { Fixtures.logo(context, 64).asImageBitmap() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { Text("‹", fontSize = 22.sp, color = RED) }
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { LineIcon(Line.BACK, RED, 20.dp) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(dayName(day.dayOfWeek), color = RED, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text("${day.dayOfMonth} ${monthName(day.monthValue)} ${day.year}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
-            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onNext), contentAlignment = Alignment.Center) { Text("›", fontSize = 22.sp, color = RED) }
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onNext), contentAlignment = Alignment.Center) { LineIcon(Line.NEXT, RED, 20.dp) }
         }
         if (items.isEmpty()) {
             Text("Bu gün için etkinlik yok", color = Color(0xFF8E8E93), modifier = Modifier.padding(top = 24.dp))
@@ -350,7 +350,7 @@ private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit
     val muted = Color(0xFF8E8E93)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { Text("‹", fontSize = 22.sp, color = RED) }
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { LineIcon(Line.BACK, RED, 20.dp) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Hafta", color = RED, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(
@@ -358,7 +358,7 @@ private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit
                     fontSize = 17.sp, fontWeight = FontWeight.Bold
                 )
             }
-            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onNext), contentAlignment = Alignment.Center) { Text("›", fontSize = 22.sp, color = RED) }
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onNext), contentAlignment = Alignment.Center) { LineIcon(Line.NEXT, RED, 20.dp) }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 120.dp)) {
             days.forEach { day ->
@@ -601,7 +601,7 @@ private fun DaySheet(day: LocalDate, onDismiss: () -> Unit, onEdit: (Event) -> U
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(Modifier.size(46.dp).clip(CircleShape).background(RED), contentAlignment = Alignment.Center) {
-                        Text("+", color = Color.White, fontSize = 24.sp)
+                        LineIcon(Line.PLUS, Color.White, 24.dp)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("Ekle", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)

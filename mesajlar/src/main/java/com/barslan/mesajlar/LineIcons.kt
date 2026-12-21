@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK, PIN, TIMER
+    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY
 }
 
 @Composable
@@ -131,6 +131,30 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.SEND -> { ln(12f, 19f, 12f, 5f); path { m(6f, 11f); l(12f, 5f); l(18f, 11f) } }
             Line.WARNING -> { path { m(12f, 4f); l(21f, 19.5f); l(3f, 19.5f); close() }; ln(12f, 10f, 12f, 14f); drawCircle(color, 1.2f * k, o(12f, 16.8f)) }
             Line.BACK -> path { m(15f, 4.5f); l(7.5f, 12f); l(15f, 19.5f) }
+            Line.NEXT -> path { m(9f, 4.5f); l(16.5f, 12f); l(9f, 19.5f) }
+            Line.GRID -> { rrect(3.5f, 4.5f, 17f, 16f, 3f); ln(3.5f, 9.5f, 20.5f, 9.5f); ln(3.5f, 15f, 20.5f, 15f); ln(9.2f, 9.5f, 9.2f, 20.5f); ln(14.8f, 9.5f, 14.8f, 20.5f) }
+            Line.COLUMNS -> { rrect(3.5f, 4.5f, 17f, 16f, 3f); ln(3.5f, 9.5f, 20.5f, 9.5f); ln(9.2f, 9.5f, 9.2f, 20.5f); ln(14.8f, 9.5f, 14.8f, 20.5f) }
+            Line.LIST -> { rrect(3.5f, 4.5f, 17f, 16f, 3f); ln(3.5f, 9.5f, 20.5f, 9.5f); ln(7f, 13f, 17f, 13f); ln(7f, 16.5f, 14f, 16.5f) }
+            Line.BALL -> {
+                ring(12f, 12f, 8.5f)
+                path { m(12f, 8.5f); l(15.3f, 10.9f); l(14f, 14.8f); l(10f, 14.8f); l(8.7f, 10.9f); close() }
+                ln(12f, 8.5f, 12f, 3.5f); ln(15.3f, 10.9f, 20.2f, 9.6f); ln(14f, 14.8f, 16.8f, 19f); ln(10f, 14.8f, 7.2f, 19f); ln(8.7f, 10.9f, 3.8f, 9.6f)
+            }
+            Line.GEAR -> {
+                ring(12f, 12f, 3f)
+                path {
+                    for (i in 0 until 16) {
+                        val r = if (i % 2 == 0) 8.8f else 6.8f
+                        val a = Math.toRadians((i * 22.5 - 11.25))
+                        val x = 12f + (r * Math.cos(a)).toFloat(); val y = 12f + (r * Math.sin(a)).toFloat()
+                        if (i == 0) m(x, y) else l(x, y)
+                    }
+                    close()
+                }
+            }
+            Line.GLOBE -> { ring(12f, 12f, 8.5f); ln(3.5f, 12f, 20.5f, 12f); path { m(12f, 3.5f); c(9.3f, 6f, 9.3f, 18f, 12f, 20.5f) }; path { m(12f, 3.5f); c(14.7f, 6f, 14.7f, 18f, 12f, 20.5f) } }
+            Line.STOPWATCH -> { ring(12f, 13.5f, 7.5f); ln(12f, 13.5f, 12f, 9.5f); ln(10f, 3f, 14f, 3f); ln(12f, 3f, 12f, 6f); ln(18.2f, 7.3f, 19.6f, 5.9f) }
+            Line.TODAY -> { path { m(4.5f, 12f); c(4.5f, 7.9f, 7.9f, 4.5f, 12f, 4.5f); c(16.1f, 4.5f, 19.5f, 7.9f, 19.5f, 12f); c(19.5f, 16.1f, 16.1f, 19.5f, 12f, 19.5f) }; path { m(4.5f, 8f); l(4.5f, 12f); l(8.5f, 12f) } }
             Line.PIN -> { path { m(9f, 3.5f); l(15f, 3.5f); l(14f, 9.5f); l(17.5f, 13f); l(6.5f, 13f); l(10f, 9.5f); close() }; ln(12f, 13f, 12f, 20.5f) }
             Line.TIMER -> { ring(12f, 13f, 7.5f); path { m(12f, 9f); l(12f, 13f); l(14.8f, 14.6f) }; ln(10f, 3f, 14f, 3f); ln(18f, 6.5f, 19.5f, 5f) }
         }

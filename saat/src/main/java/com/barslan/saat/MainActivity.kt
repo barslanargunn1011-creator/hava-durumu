@@ -180,14 +180,14 @@ fun App(tab: Int, setTab: (Int) -> Unit, incoming: Alarm?, consumed: () -> Unit,
 
 @Composable
 fun TabBar(tab: Int, onTab: (Int) -> Unit) {
-    val items = listOf("🌐" to "Dünya Saati", "⏰" to "Alarmlar", "⏱" to "Kronometre", "⏲" to "Zamanlayıcı")
+    val items = listOf(Line.GLOBE to "Dünya Saati", Line.ALARM to "Alarmlar", Line.STOPWATCH to "Kronometre", Line.TIMER to "Zamanlayıcı")
     Column(Modifier.fillMaxWidth().background(L.card.copy(alpha = 0.96f))) {
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(L.line))
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 6.dp, bottom = 4.dp)) {
             items.forEachIndexed { i, (icon, t) ->
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { onTab(i) }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(icon, fontSize = 21.sp, color = if (i == tab) L.orange else L.muted)
+                    LineIcon(icon, if (i == tab) L.orange else L.muted, 24.dp)
                     Text(t, fontSize = 11.sp, color = if (i == tab) L.orange else L.muted, fontWeight = if (i == tab) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
@@ -213,6 +213,11 @@ fun TextBtn(t: String, color: Color = L.orange, enabled: Boolean = true, onClick
 }
 
 @Composable
+fun IconBtn(icon: Line, color: Color = L.orange, onClick: () -> Unit) {
+    Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(6.dp)) { LineIcon(icon, color, 24.dp) }
+}
+
+@Composable
 fun Hr() = Box(Modifier.fillMaxWidth().height(0.5.dp).background(L.line))
 
 // ---------- Dünya saati ----------
@@ -228,7 +233,7 @@ fun WorldScreen() {
     val fmt = remember { DateTimeFormatter.ofPattern("HH:mm") }
 
     LazyColumn(Modifier.fillMaxSize()) {
-        item { Title("Dünya Saati", left = { TextBtn(if (edit) "Bitti" else "Düzenle") { edit = !edit } }, right = { TextBtn("+") { adding = true } }) }
+        item { Title("Dünya Saati", left = { TextBtn(if (edit) "Bitti" else "Düzenle") { edit = !edit } }, right = { IconBtn(Line.PLUS) { adding = true } }) }
         item {
             Box(Modifier.fillMaxWidth().padding(vertical = 18.dp), contentAlignment = Alignment.Center) {
                 AnalogFace(now.toLocalTime(), Modifier.size(220.dp))
@@ -346,7 +351,7 @@ fun AlarmsScreen(alarms: List<Alarm>, onEdit: (Alarm) -> Unit, onAdd: () -> Unit
     val needExact = Build.VERSION.SDK_INT in 31..32 && c.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == false
 
     LazyColumn(Modifier.fillMaxSize()) {
-        item { Title("Alarmlar", left = { TextBtn("Ayarlar", onClick = onSettings) }, right = { TextBtn("+", onClick = onAdd) }) }
+        item { Title("Alarmlar", left = { TextBtn("Ayarlar", onClick = onSettings) }, right = { IconBtn(Line.PLUS, onClick = onAdd) }) }
         item {
             Text(next?.let { untilText(it).replaceFirstChar { ch -> ch.uppercase() } } ?: "Açık alarm yok",
                 color = L.muted, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
