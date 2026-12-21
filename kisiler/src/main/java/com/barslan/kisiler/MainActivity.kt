@@ -42,6 +42,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import java.util.Locale
@@ -427,29 +429,25 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
                     LineIcon(Line.BACK, Color.White, 22.dp)
                 }
                 Spacer(Modifier.weight(1f))
+                Box(Modifier.padding(end = 10.dp).size(40.dp).clip(CircleShape).background(Color(0x40FFFFFF))
+                    .clickable { star = !star; setStar(context, p.id, star); onChanged() }, contentAlignment = Alignment.Center) {
+                    Icon(if (star) Glyph.STAR_ON else Glyph.STAR, if (star) Color(0xFFFFCC00) else Color.White, 22.dp)
+                }
                 if (d != null) Text("Düzenle", Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0x40FFFFFF)).clickable { onEdit(d) }
                     .padding(horizontal = 16.dp, vertical = 9.dp), color = Color.White, fontSize = 16.sp)
             }
             Box(Modifier.clickable { photoMenu = true }) { Avatar(p.name, photo, 110) }
             Text(p.name, Modifier.padding(top = 10.dp, start = 16.dp, end = 16.dp), fontSize = 32.sp, color = Color.White, textAlign = TextAlign.Center,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 listOf(
                     Triple(Glyph.CHAT, "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
                     Triple(Glyph.PHONE, d?.phones?.firstOrNull()?.second?.lowercase(Locale("tr")) ?: "ara", first?.let { { go(Intent(if (has(context, android.Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
                     Triple(Glyph.VIDEO, "görüntülü", first?.let { { go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + it.filter(Char::isDigit).let { n -> if (n.startsWith("0")) "9$n" else n }))) } }),
-                    Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
-                    Triple(if (star) Glyph.STAR_ON else Glyph.STAR, "favori", { star = !star; setStar(context, p.id, star); onChanged() })
+                    Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } })
                 ).forEach { (glyph, label, action) ->
-                    // iOS gibi: her eylem kendi renkli dairesinde
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(enabled = action != null) { action?.invoke() }
-                        .padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(48.dp).clip(CircleShape).background(if (action != null) glyphColor(glyph) else Color(0x40FFFFFF)), contentAlignment = Alignment.Center) {
-                            Icon(glyph, if (action != null) Color.White else Color(0x88FFFFFF), 22.dp)
-                        }
-                        Text(label, Modifier.padding(top = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            color = if (action != null) Color.White else Color(0x88FFFFFF), maxLines = 1)
-                    }
+                    // Telefon'daki kişi kartı gibi: buzlu yarı saydam daire, beyaz ikon
+                    FrostedAction(glyph, label, action, Color(0x40FFFFFF))
                 }
             }
         }
@@ -736,15 +734,15 @@ private fun Field(hint: String, value: String, type: KeyboardType = KeyboardType
 /** Kart ve açılır pencerede kullanılan aynı ölçüdeki işlem düğmesi. */
 @Composable
 fun ActionTile(glyph: Glyph, label: String, modifier: Modifier, action: (() -> Unit)?) {
-    Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(CARD).clickable(enabled = action != null) { action?.invoke() }
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(if (action != null) glyphColor(glyph) else MUTED.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
-            Icon(glyph, if (action != null) Color.White else MUTED, 22.dp)
-        }
-        Text(label, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = if (action != null) INK else MUTED, fontWeight = FontWeight.SemiBold)
+    Box(modifier, contentAlignment = Alignment.Center) { FrostedAction(glyph, label, action, Color(0x2EFFFFFF)) }
+}
+
+/** Tek stil eylem düğmesi: büyük buzlu daire içinde beyaz çizgi ikon (yazı yok, erişilebilirlik için açıklama var). */
+@Composable
+fun FrostedAction(glyph: Glyph, label: String, action: (() -> Unit)?, bg: Color) {
+    Box(Modifier.size(64.dp).clip(CircleShape).background(bg).clickable(enabled = action != null) { action?.invoke() }
+        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Icon(glyph, if (action != null) Color.White else Color(0x66FFFFFF), 26.dp)
     }
 }
 
@@ -780,8 +778,8 @@ private fun QuickSheet(p: Person, onDismiss: () -> Unit, onOpenCard: () -> Unit)
             Text(p.name, Modifier.padding(top = 10.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK, textAlign = TextAlign.Center)
             Text(number?.let(::prettyNumber) ?: " ", color = MUTED, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionTile(Glyph.PHONE, "ara", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } })
                 ActionTile(Glyph.CHAT, "mesaj", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } })
+                ActionTile(Glyph.PHONE, "ara", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } })
                 ActionTile(Glyph.MAIL, "e-posta", Modifier.weight(1f), details?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } })
                 ActionTile(Glyph.CARD, "kart", Modifier.weight(1f)) { onDismiss(); onOpenCard() }
             }
