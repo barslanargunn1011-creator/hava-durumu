@@ -47,6 +47,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -470,6 +473,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     var marking by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf(setOf<Long>()) }
     var confirmThread by remember { mutableStateOf(false) }
+    var linksOn by remember(threadId) { mutableStateOf(false) }
     val list = rememberLazyListState()
     BackHandler { if (marking) { marking = false; picked = emptySet() } else onBack() }
     LaunchedEffect(changes.intValue, threadId) {
@@ -478,6 +482,9 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
         msgs = withContext(Dispatchers.IO) { loadMessages(context, threadId) }.filter { hidden[it.id.toString()] == null && it.date > cut }
         markRead(context, threadId)
         if (msgs.isNotEmpty()) list.scrollToItem(msgs.lastIndex)
+        // Spam olmayan sohbetlerde bağlantılar tıklanabilir (kontrol Spam Engel binder'ı içerebilir → arka planda)
+        val lastIn = msgs.lastOrNull { !it.mine }?.body.orEmpty()
+        linksOn = withContext(Dispatchers.IO) { !isSpam(context, address, lastIn) }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -548,8 +555,10 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                                 val code = if (!m.mine) otpOf(m.body) else null
                                 Column(Modifier.widthIn(max = 290.dp).clip(RoundedCornerShape(20.dp))
                                     .background(if (m.failed) RED else if (m.mine) ACCENT else BUBBLE).padding(horizontal = 14.dp, vertical = 8.dp)) {
-                                    Text(if (code != null) highlightCode(m.body, code) else AnnotatedString(m.body),
-                                        color = if (m.mine || m.failed) Color.White else INK, fontSize = 16.sp)
+                                    val white = m.mine || m.failed
+                                    val base = if (code != null) highlightCode(m.body, code) else AnnotatedString(m.body)
+                                    Text(if (linksOn && !marking) linkify(base, if (white) Color.White else ACCENT) else base,
+                                        color = if (white) Color.White else INK, fontSize = 16.sp)
                                 }
                                 // Doğrulama kodu: balonun hemen altında tek dokunuşla kopyala
                                 if (code != null) {
@@ -657,4 +666,24 @@ private fun highlightCode(body: String, code: String): AnnotatedString = buildAn
     append(body.substring(0, i))
     withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = ACCENT, background = ACCENT.copy(alpha = 0.14f))) { append(code) }
     append(body.substring(i + code.length))
+}
+
+// Mesajdaki web adreslerini tıklanabilir bağlantıya çevirir (dokununca tarayıcıda açılır)
+private fun linkify(base: AnnotatedString, color: Color): AnnotatedString {
+    val m = android.util.Patterns.WEB_URL.matcher(base.text)
+    var found = false
+    val b = AnnotatedString.Builder(base)
+    val style = TextLinkStyles(SpanStyle(color = color, textDecoration = TextDecoration.Underline))
+    while (m.find()) {
+        val start = m.start(); var end = m.end()
+        // e-posta adresinin alan adı kısmını bağlantı sayma
+        if (start > 0 && base.text[start - 1] == '@') continue
+        while (end > start && base.text[end - 1] in ".,;:!?)]}'\"") end--
+        val raw = base.text.substring(start, end)
+        if (raw.length < 4 || !raw.contains('.')) continue
+        val url = if (raw.contains("://")) raw else "https://$raw"
+        b.addLink(LinkAnnotation.Url(url, style), start, end)
+        found = true
+    }
+    return if (found) b.toAnnotatedString() else base
 }
