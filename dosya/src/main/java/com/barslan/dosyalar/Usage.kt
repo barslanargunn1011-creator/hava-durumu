@@ -97,9 +97,7 @@ fun FolderUsage(root: File, onBack: () -> Unit) {
                             .padding(horizontal = 16.dp, vertical = 14.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                if (isDir) "📁" else "📄", fontSize = 20.sp
-                            )
+                            LineIcon(if (isDir) Line.FOLDER else Line.FILE, Color.White, 22.dp)
                             Text(
                                 f.name, Modifier.weight(1f).padding(start = 12.dp),
                                 color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,

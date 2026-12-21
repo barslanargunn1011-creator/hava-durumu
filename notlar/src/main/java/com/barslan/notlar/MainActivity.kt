@@ -276,11 +276,11 @@ private fun Home(
                     if (tab == 0) GlassIcon({ grid = !grid; prefs.edit().putBoolean("izgara", grid).apply() }) { if (grid) ListIcon(INK, 20.dp) else GridIcon(INK, 20.dp) }
                     Spacer(Modifier.width(8.dp))
                     Box {
-                        GlassIcon({ menu = true }) { Text("⋮", fontSize = 20.sp, color = INK, fontWeight = FontWeight.Bold) }
+                        GlassIcon({ menu = true }) { LineIcon(Line.DOTS, INK, 20.dp) }
                         DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(22.dp), containerColor = Color.White.copy(alpha = 0.96f),
                             tonalElevation = 0.dp, shadowElevation = 16.dp, border = BorderStroke(0.8.dp, Color(0x14000000))) {
-                            DropdownMenuItem(text = { Text("🗑  Çöp kutusu") }, onClick = { menu = false; openTrash() })
-                            if (tab == 1) DropdownMenuItem(text = { Text("✓  Tamamlananları sil") }, onClick = { menu = false; saveTodos(todos.filter { !it.done }) })
+                            DropdownMenuItem(text = { Text("Çöp kutusu") }, leadingIcon = { LineIcon(Line.TRASH, INK, 20.dp) }, onClick = { menu = false; openTrash() })
+                            if (tab == 1) DropdownMenuItem(text = { Text("Tamamlananları sil") }, leadingIcon = { LineIcon(Line.CHECK, INK, 20.dp) }, onClick = { menu = false; saveTodos(todos.filter { !it.done }) })
                         }
                     }
                 }
@@ -291,7 +291,7 @@ private fun Home(
                     textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).glass(RoundedCornerShape(24.dp), elevation = 3.dp)
                         .padding(horizontal = 20.dp, vertical = 13.dp),
-                    decorationBox = { inner -> if (query.isEmpty()) Text("🔍  Notlarda ara", color = MUTED, fontSize = 16.sp); inner() }
+                    decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Notlarda ara", color = MUTED, fontSize = 16.sp); inner() } } }
                 )
                 // Etiketler: notta #iş, #alışveriş gibi yazılan kelimeler; dokununca o etiketli notlar süzülür
                 val tagRe = remember { Regex("""#([\p{L}\p{N}_]+)""") }
@@ -332,10 +332,10 @@ private fun Home(
             Row(Modifier.align(Alignment.BottomCenter).padding(16.dp).fillMaxWidth().glass(RoundedCornerShape(30.dp), elevation = 14.dp, strong = true)
                 .padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { saveNotes(notes.map { if (it.id in selected) it.copy(pinned = !allPinned) else it }); selected = emptySet() }) {
-                    Text(if (allPinned) "📌 Sabitlemeyi kaldır" else "📌 Sabitle", color = INK, fontSize = 16.sp)
+                    LineIcon(Line.PIN, INK, 18.dp); Text(if (allPinned) "  Sabitlemeyi kaldır" else "  Sabitle", color = INK, fontSize = 16.sp)
                 }
                 TextButton(onClick = { saveNotes(notes.map { if (it.id in selected) it.copy(trashed = true, pinned = false) else it }); selected = emptySet() }) {
-                    Text("🗑 Sil", color = RED, fontSize = 16.sp)
+                    LineIcon(Line.TRASH, RED, 18.dp); Text("  Sil", color = RED, fontSize = 16.sp)
                 }
             }
         } else {
@@ -387,8 +387,8 @@ private fun NotesGrid(list: List<Note>, total: Int, grid: Boolean, selected: Set
                 )
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(dateText(n.modified), color = MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    if (n.images.size > 1) Text("🖼 ${n.images.size}  ", color = MUTED, fontSize = 12.sp)
-                    if (n.pinned) Text("📌", fontSize = 12.sp)
+                    if (n.images.size > 1) { LineIcon(Line.PHOTO, MUTED, 14.dp); Text(" ${n.images.size}  ", color = MUTED, fontSize = 12.sp) }
+                    if (n.pinned) LineIcon(Line.PIN, ACCENT, 14.dp)
                 }
             }
         }
@@ -544,17 +544,17 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
         Column(Modifier.fillMaxSize()) {
             // Üst cam çubuk
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassIcon({ finish() }) { Text("‹", fontSize = 28.sp, color = INK) }
+                GlassIcon({ finish() }) { LineIcon(Line.BACK, INK, 22.dp) }
                 Spacer(Modifier.weight(1f))
-                if (!secret) GlassIcon({ pickReminder() }) { Text("⏰", fontSize = 16.sp) }
+                if (!secret) GlassIcon({ pickReminder() }) { LineIcon(Line.ALARM, INK, 20.dp) }
                 Spacer(Modifier.width(8.dp))
                 GlassIcon({ sheet = "ai" }) { SparkleIcon(ACCENT, 20.dp) }
                 Spacer(Modifier.width(8.dp))
                 GlassIcon({ if (!exportPdf(context, current())) toast(context, "PDF oluşturulamadı.") }) { Text("PDF", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = INK) }
-                if (note.id != 0L) { Spacer(Modifier.width(8.dp)); GlassIcon(onDelete) { Text("🗑", fontSize = 17.sp) } }
+                if (note.id != 0L) { Spacer(Modifier.width(8.dp)); GlassIcon(onDelete) { LineIcon(Line.TRASH, INK, 20.dp) } }
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(42.dp).shadow(8.dp, CircleShape, spotColor = ACCENT).clip(CircleShape).background(ACCENT).clickable { finish() },
-                    contentAlignment = Alignment.Center) { Text("✓", fontSize = 20.sp, color = Color.White, fontWeight = FontWeight.Bold) }
+                    contentAlignment = Alignment.Center) { LineIcon(Line.CHECK, Color.White, 22.dp) }
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp).glass(RoundedCornerShape(28.dp), elevation = 4.dp).verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 16.dp)) {
@@ -566,7 +566,7 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                 )
                 Text("${dateText(note.modified)}  |  ${body.text.length} karakter", Modifier.padding(vertical = 10.dp), color = MUTED, fontSize = 13.sp)
                 if (reminder > 0L) Text(
-                    "⏰ ${dateText(reminder)}  ·  kaldırmak için dokun",
+                    "Hatırlatıcı: ${dateText(reminder)}  ·  kaldırmak için dokun",
                     Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(ACCENT.copy(alpha = 0.12f))
                         .clickable { reminder = 0L }.padding(horizontal = 12.dp, vertical = 6.dp),
                     color = INK, fontSize = 13.sp
@@ -577,7 +577,7 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                             Thumb(name, Modifier.size(120.dp))
                             Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).clip(CircleShape).background(Color(0x99000000))
                                 .clickable { images = images - name; runCatching { File(imageDir(context), name).delete() } }, contentAlignment = Alignment.Center) {
-                                Text("✕", color = Color.White, fontSize = 12.sp)
+                                LineIcon(Line.CLOSE, Color.White, 12.dp)
                             }
                         }
                     }
@@ -604,9 +604,9 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
             if (partial.isNotEmpty()) Text(partial, Modifier.padding(top = 10.dp), color = MUTED, fontSize = 15.sp)
         } else if (afterVoice && body.text.isNotBlank()) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             .glass(RoundedCornerShape(24.dp), elevation = 12.dp, strong = true).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("✦ Özetle", Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false; sheet = "summary" }.padding(horizontal = 14.dp, vertical = 8.dp), color = INK, fontSize = 14.sp)
-            Text("☑ Yapılacaklar", Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false; sheet = "todos" }.padding(horizontal = 14.dp, vertical = 8.dp), color = INK, fontSize = 14.sp)
-            Text("✕", Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false }.padding(horizontal = 12.dp, vertical = 8.dp), color = MUTED, fontSize = 14.sp)
+            Text("Özetle", Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false; sheet = "summary" }.padding(horizontal = 14.dp, vertical = 8.dp), color = INK, fontSize = 14.sp)
+            Text("Yapılacaklar", Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false; sheet = "todos" }.padding(horizontal = 14.dp, vertical = 8.dp), color = INK, fontSize = 14.sp)
+            Box(Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false }.padding(horizontal = 12.dp, vertical = 8.dp)) { LineIcon(Line.CLOSE, MUTED, 16.dp) }
         }
 
         // Yüzen araç kapsülü: biçim, fotoğraf, ses, yapay zekâ
@@ -653,11 +653,11 @@ private fun AiSheet(
     Column(modifier.fillMaxWidth().padding(12.dp).glass(RoundedCornerShape(30.dp), elevation = 24.dp, strong = true)
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}.padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (which != "ai") Text("‹ ", Modifier.clickable { go("ai") }, fontSize = 22.sp, color = INK)
+            if (which != "ai") Box(Modifier.clickable { go("ai") }.padding(end = 6.dp)) { LineIcon(Line.BACK, INK, 20.dp) }
             SparkleIcon(ACCENT, 20.dp)
             Text(when (which) { "summary" -> "  Özet"; "todos" -> "  Yapılacaklar"; "ask" -> "  Nota soru sor"; else -> "  Akıllı araçlar" },
                 Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = INK)
-            Text("✕", Modifier.clip(CircleShape).clickable(onClick = onClose).padding(8.dp), color = MUTED, fontSize = 16.sp)
+            Box(Modifier.clip(CircleShape).clickable(onClick = onClose).padding(8.dp)) { LineIcon(Line.CLOSE, MUTED, 18.dp) }
         }
         Spacer(Modifier.height(12.dp))
         when (which) {

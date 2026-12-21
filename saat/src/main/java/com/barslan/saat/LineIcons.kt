@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY
+    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR
 }
 
 @Composable
@@ -155,6 +155,28 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.GLOBE -> { ring(12f, 12f, 8.5f); ln(3.5f, 12f, 20.5f, 12f); path { m(12f, 3.5f); c(9.3f, 6f, 9.3f, 18f, 12f, 20.5f) }; path { m(12f, 3.5f); c(14.7f, 6f, 14.7f, 18f, 12f, 20.5f) } }
             Line.STOPWATCH -> { ring(12f, 13.5f, 7.5f); ln(12f, 13.5f, 12f, 9.5f); ln(10f, 3f, 14f, 3f); ln(12f, 3f, 12f, 6f); ln(18.2f, 7.3f, 19.6f, 5.9f) }
             Line.TODAY -> { path { m(4.5f, 12f); c(4.5f, 7.9f, 7.9f, 4.5f, 12f, 4.5f); c(16.1f, 4.5f, 19.5f, 7.9f, 19.5f, 12f); c(19.5f, 16.1f, 16.1f, 19.5f, 12f, 19.5f) }; path { m(4.5f, 8f); l(4.5f, 12f); l(8.5f, 12f) } }
+            Line.REFRESH -> { path { m(19.5f, 12f); c(19.5f, 16.1f, 16.1f, 19.5f, 12f, 19.5f); c(7.9f, 19.5f, 4.5f, 16.1f, 4.5f, 12f); c(4.5f, 7.9f, 7.9f, 4.5f, 12f, 4.5f); c(14.6f, 4.5f, 16.9f, 5.8f, 18.2f, 7.8f) }; path { m(18.5f, 3.5f); l(18.5f, 8f); l(14f, 8f) } }
+            Line.LOCATION -> { path { m(12f, 21f); c(12f, 21f, 5f, 14.5f, 5f, 9.5f); c(5f, 5.6f, 8.1f, 3f, 12f, 3f); c(15.9f, 3f, 19f, 5.6f, 19f, 9.5f); c(19f, 14.5f, 12f, 21f, 12f, 21f); close() }; ring(12f, 9.5f, 2.5f) }
+            Line.HEART, Line.HEART_ON -> path(icon == Line.HEART_ON) { m(12f, 20f); c(5f, 15f, 3f, 11.5f, 3f, 8.5f); c(3f, 5.8f, 5.1f, 4f, 7.5f, 4f); c(9.4f, 4f, 11f, 5.1f, 12f, 6.8f); c(13f, 5.1f, 14.6f, 4f, 16.5f, 4f); c(18.9f, 4f, 21f, 5.8f, 21f, 8.5f); c(21f, 11.5f, 19f, 15f, 12f, 20f); close() }
+            Line.PHOTO -> { rrect(3f, 4.5f, 18f, 15f, 3f); ring(8.5f, 9.5f, 1.7f); path { m(3.5f, 17f); l(9f, 12.5f); l(13f, 16f); l(16f, 13.5f); l(20.5f, 17f) } }
+            Line.FOLDER -> path { m(3.5f, 7f); c(3.5f, 5.9f, 4.4f, 5f, 5.5f, 5f); l(9.5f, 5f); l(11.5f, 7f); l(18.5f, 7f); c(19.6f, 7f, 20.5f, 7.9f, 20.5f, 9f); l(20.5f, 17f); c(20.5f, 18.1f, 19.6f, 19f, 18.5f, 19f); l(5.5f, 19f); c(4.4f, 19f, 3.5f, 18.1f, 3.5f, 17f); close() }
+            Line.FILE -> { path { m(13.5f, 3.5f); l(7f, 3.5f); c(5.9f, 3.5f, 5f, 4.4f, 5f, 5.5f); l(5f, 18.5f); c(5f, 19.6f, 5.9f, 20.5f, 7f, 20.5f); l(17f, 20.5f); c(18.1f, 20.5f, 19f, 19.6f, 19f, 18.5f); l(19f, 9f); close() }; path { m(13.5f, 3.5f); l(13.5f, 9f); l(19f, 9f) } }
+            Line.BROOM -> { ln(18.5f, 3.5f, 12f, 11f); path { m(9.5f, 10f); l(14f, 13.5f); l(11.5f, 20.5f); l(4f, 15f); close() }; ln(8f, 17.5f, 10f, 14.5f) }
+            Line.CHART -> { ln(4f, 20f, 20f, 20f); rrect(5.5f, 12f, 3f, 6f, 1f); rrect(10.5f, 7f, 3f, 11f, 1f); rrect(15.5f, 10f, 3f, 8f, 1f) }
+            Line.CLOUD -> path { m(7f, 18.5f); c(4.5f, 18.5f, 3f, 16.8f, 3f, 14.8f); c(3f, 12.9f, 4.4f, 11.4f, 6.2f, 11.2f); c(6.7f, 8.2f, 9.1f, 6f, 12f, 6f); c(14.6f, 6f, 16.8f, 7.7f, 17.5f, 10.1f); c(19.5f, 10.4f, 21f, 12.1f, 21f, 14.2f); c(21f, 16.6f, 19.1f, 18.5f, 16.7f, 18.5f); close() }
+            Line.WIFI -> { path { m(2.5f, 9.5f); c(7.8f, 4.8f, 16.2f, 4.8f, 21.5f, 9.5f) }; path { m(5.8f, 13f); c(9.3f, 10f, 14.7f, 10f, 18.2f, 13f) }; path { m(9f, 16.4f); c(10.7f, 15f, 13.3f, 15f, 15f, 16.4f) }; drawCircle(color, 1.4f * k, o(12f, 19.5f)) }
+            Line.TV -> { rrect(3f, 5f, 18f, 12f, 2.5f); ln(8.5f, 20.5f, 15.5f, 20.5f); ln(12f, 17f, 12f, 20.5f) }
+            Line.PHONE_DEVICE -> { rrect(6.5f, 2.5f, 11f, 19f, 3f); ln(10.5f, 18.5f, 13.5f, 18.5f) }
+            Line.ZIP -> { rrect(5f, 3.5f, 14f, 17f, 2.5f); ln(12f, 3.5f, 12f, 5f); ln(12f, 7f, 12f, 8f); ln(12f, 10f, 12f, 11f); rrect(10.5f, 13f, 3f, 4f, 1f) }
+            Line.DOWNLOAD -> { ln(12f, 4f, 12f, 15f); path { m(7.5f, 10.5f); l(12f, 15f); l(16.5f, 10.5f) }; ln(5f, 19.5f, 19f, 19.5f) }
+            Line.UPLOAD -> { ln(12f, 15f, 12f, 4f); path { m(7.5f, 8.5f); l(12f, 4f); l(16.5f, 8.5f) }; ln(5f, 19.5f, 19f, 19.5f) }
+            Line.SPARKLE -> { path { m(12f, 3f); c(12.6f, 8.2f, 13.8f, 9.4f, 19f, 10f); c(13.8f, 10.6f, 12.6f, 11.8f, 12f, 17f); c(11.4f, 11.8f, 10.2f, 10.6f, 5f, 10f); c(10.2f, 9.4f, 11.4f, 8.2f, 12f, 3f); close() }; ln(18.5f, 16f, 18.5f, 20f); ln(16.5f, 18f, 20.5f, 18f) }
+            Line.INFO -> { ring(12f, 12f, 8.5f); ln(12f, 11f, 12f, 16.5f); drawCircle(color, 1.2f * k, o(12f, 7.8f)) }
+            Line.BANDAGE -> { rrect(2.5f, 8.5f, 19f, 7f, 3.5f); drawCircle(color, 0.9f * k, o(10.8f, 11f)); drawCircle(color, 0.9f * k, o(13.2f, 11f)); drawCircle(color, 0.9f * k, o(10.8f, 13f)); drawCircle(color, 0.9f * k, o(13.2f, 13f)) }
+            Line.LIST_CHECK -> { path { m(3.5f, 6.5f); l(5f, 8f); l(7.5f, 5f) }; path { m(3.5f, 12.5f); l(5f, 14f); l(7.5f, 11f) }; ln(10.5f, 6.5f, 20f, 6.5f); ln(10.5f, 12.5f, 20f, 12.5f); ln(10.5f, 18.5f, 20f, 18.5f); ring(5.3f, 18.5f, 1.4f) }
+            Line.FLASK -> { path { m(9.5f, 3.5f); l(9.5f, 9.5f); l(4.5f, 18.5f); c(4f, 19.5f, 4.7f, 20.5f, 5.8f, 20.5f); l(18.2f, 20.5f); c(19.3f, 20.5f, 20f, 19.5f, 19.5f, 18.5f); l(14.5f, 9.5f); l(14.5f, 3.5f) }; ln(8f, 3.5f, 16f, 3.5f); ln(7f, 15f, 17f, 15f) }
+            Line.PLAY -> path(true) { m(8f, 5f); l(19f, 12f); l(8f, 19f); close() }
+            Line.CALENDAR -> { rrect(3.5f, 5f, 17f, 15.5f, 3f); ln(3.5f, 10f, 20.5f, 10f); ln(8f, 3f, 8f, 7f); ln(16f, 3f, 16f, 7f) }
             Line.PIN -> { path { m(9f, 3.5f); l(15f, 3.5f); l(14f, 9.5f); l(17.5f, 13f); l(6.5f, 13f); l(10f, 9.5f); close() }; ln(12f, 13f, 12f, 20.5f) }
             Line.TIMER -> { ring(12f, 13f, 7.5f); path { m(12f, 9f); l(12f, 13f); l(14.8f, 14.6f) }; ln(10f, 3f, 14f, 3f); ln(18f, 6.5f, 19.5f, 5f) }
         }

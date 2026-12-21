@@ -105,31 +105,31 @@ private fun Setup(current: String?, slideshow: Boolean, onPick: () -> Unit, onSo
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 } else LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     items(albums!!) { (key, name, count) ->
-                        Option("📁", name, "$count fotoğraf", false) { onSource("album:$key") }
+                        Option(Line.FOLDER, name, "$count fotoğraf", false) { onSource("album:$key") }
                     }
                 }
                 TextButton(onClick = { showAlbums = false }) { Text("‹ Geri") }
                 return@Column
             }
-            Option("✨", "Öne çıkanlar", "Otomatik; favorilerinden ya da galeriden seçer", current == null || current == "featured" || current == "random") { onSource("featured") }
-            Option("📷", "Kendi fotoğraflarımı seç", "En fazla 10 fotoğraf; widget sırayla bunları gösterir", current == "picked", onPick)
-            Option("📁", "Bir albümden", "Seçtiğin albümden fotoğraflar", current?.startsWith("album:") == true) { showAlbums = true }
-            Option("♥", "Favorilerden", "Favori fotoğrafların", current == "fav") { onSource("fav") }
-            Option("📅", "Geçmişte bugün", "Önceki yıllarda bu gün çektiklerin", current == "memory") { onSource("memory") }
+            Option(Line.SPARKLE, "Öne çıkanlar", "Otomatik; favorilerinden ya da galeriden seçer", current == null || current == "featured" || current == "random") { onSource("featured") }
+            Option(Line.PHOTO, "Kendi fotoğraflarımı seç", "En fazla 10 fotoğraf; widget sırayla bunları gösterir", current == "picked", onPick)
+            Option(Line.FOLDER, "Bir albümden", "Seçtiğin albümden fotoğraflar", current?.startsWith("album:") == true) { showAlbums = true }
+            Option(Line.HEART, "Favorilerden", "Favori fotoğrafların", current == "fav") { onSource("fav") }
+            Option(Line.CALENDAR, "Geçmişte bugün", "Önceki yıllarda bu gün çektiklerin", current == "memory") { onSource("memory") }
             TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.End)) { Text("Vazgeç") }
         }
     }
 }
 
 @Composable
-private fun Option(icon: String, title: String, subtitle: String, active: Boolean, onClick: () -> Unit) {
+private fun Option(icon: Line, title: String, subtitle: String, active: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(18.dp))
             .background(if (active) Color(0xFF2A3350) else Color(0xFF222229)).clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(icon, fontSize = 24.sp)
+        LineIcon(icon, Color.White, 26.dp)
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = Color(0xFF9C9CA6), fontSize = 13.sp)

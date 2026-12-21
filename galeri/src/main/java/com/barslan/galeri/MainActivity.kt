@@ -260,7 +260,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                 } else {
                     Spacer(Modifier.weight(1f))
                     if (!selecting) IconSlot({ searching = true }) { SearchIcon(Color.White) }
-                    if (!selecting) IconSlot({ viewMenu = true }) { Text("⋯", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                    if (!selecting) IconSlot({ viewMenu = true }) { LineIcon(Line.DOTS, Color.White, 22.dp) }
                 }
             }
             if (searching && !selecting) {
@@ -747,11 +747,10 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                 Column(Modifier.clickable { onOpen(card.key) }.padding(bottom = 10.dp)) {
                     Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF1C1C22))) {
                         card.cover?.let { Thumb(it) }
-                        val badge = when (card.key) { "fav" -> "♥"; "trash" -> "🗑"; "map" -> "📍"; else -> if (card.cover?.video == true) "▶" else "" }
-                        if (badge.isNotEmpty()) Text(
-                            badge, Modifier.align(Alignment.BottomStart).padding(8.dp), color = Color.White, fontSize = 18.sp,
-                            style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 6f))
-                        )
+                        val badge = when (card.key) { "fav" -> Line.HEART_ON; "trash" -> Line.TRASH; "map" -> Line.LOCATION; else -> if (card.cover?.video == true) Line.PLAY else null }
+                        if (badge != null) Box(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(CircleShape).background(Color(0x66000000)).padding(5.dp)) {
+                            LineIcon(badge, Color.White, 16.dp)
+                        }
                     }
                     Text(
                         card.title, Modifier.padding(top = 8.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold,
@@ -770,7 +769,7 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF26262C)), contentAlignment = Alignment.Center) {
-                    Text("🗑", fontSize = 24.sp)
+                    LineIcon(Line.TRASH, Color.White, 26.dp)
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
@@ -882,8 +881,8 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                 ViewerAction(if (item.favorite) "Favoriden çıkar" else "Favori", VIEW_TEXT, { HeartIcon(it, item.favorite) }) {
                     run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
                 }
-                if (!item.video) ViewerAction("Düzenle", VIEW_TEXT, { Text("✦", color = it, fontSize = 24.sp) }) { editing = true }
-                ViewerAction("Bilgi", VIEW_TEXT, { Text("ⓘ", color = it, fontSize = 24.sp) }) { info = true }
+                if (!item.video) ViewerAction("Düzenle", VIEW_TEXT, { LineIcon(Line.SPARKLE, it, 24.dp) }) { editing = true }
+                ViewerAction("Bilgi", VIEW_TEXT, { LineIcon(Line.INFO, it, 24.dp) }) { info = true }
                 ViewerAction("Çöpe at", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }
             }
         }

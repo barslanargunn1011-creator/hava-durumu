@@ -199,8 +199,8 @@ fun CloudScreen(onBack: () -> Unit) {
                         }.padding(6.dp))
                     }
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill("⬇ Buluttan al") { toast(c, "Sol menüden ${app.name}'ı seç"); download.launch(arrayOf("*/*")) }
-                        Pill("⬆ Buluta gönder") { target = app; upload.launch(arrayOf("*/*")) }
+                        Pill("Buluttan al") { toast(c, "Sol menüden ${app.name}'ı seç"); download.launch(arrayOf("*/*")) }
+                        Pill("Buluta gönder") { target = app; upload.launch(arrayOf("*/*")) }
                     }
                 }
             }
@@ -213,7 +213,7 @@ fun CloudScreen(onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(X_CARD)
                     .clickable { browsing = tree to listOf(DocumentsContract.getTreeDocumentId(tree) to treeTitle(c, tree)) }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text("☁", fontSize = 22.sp, color = X_ACCENT)
+                    LineIcon(Line.CLOUD, X_ACCENT, 24.dp)
                     Text(treeTitle(c, tree), Modifier.weight(1f).padding(start = 12.dp), color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("Kaldır", color = Color(0xFFFF6B6B), fontSize = 13.sp, modifier = Modifier.clickable {
                         runCatching { c.contentResolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
@@ -247,9 +247,9 @@ private fun CloudFolder(tree: Uri, path: List<Pair<String, String>>, onOpen: (Pa
                         toast(c, if (ok) "${d.name} İndirilenler › Bulut'a indirildi" else "İndirilemedi")
                     }
                 }.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (d.dir) "📁" else "📄", fontSize = 22.sp)
+                    LineIcon(if (d.dir) Line.FOLDER else Line.FILE, Color.White, 24.dp)
                     Text(d.name, Modifier.weight(1f).padding(start = 14.dp), color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (d.dir) "›" else "⬇ " + Formatter.formatShortFileSize(c, d.size), color = X_MUTED, fontSize = 13.sp)
+                    Text(if (d.dir) "›" else Formatter.formatShortFileSize(c, d.size), color = X_MUTED, fontSize = 13.sp)
                 }
             }
         }
@@ -392,7 +392,7 @@ fun LanScreen(root: File, onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             val s = server
             if (s == null) {
-                Text("📡", fontSize = 48.sp)
+                LineIcon(Line.WIFI, X_ACCENT, 52.dp)
                 Text("iPhone, iPad, Mac, bilgisayar ya da akıllı TV'nin tarayıcısından (Safari, Chrome…) telefonundaki dosyaları aç, indir veya telefona dosya yükle. Kablo ve uygulama gerekmez.",
                     color = X_MUTED, fontSize = 14.sp, modifier = Modifier.padding(vertical = 12.dp))
                 Button(onClick = {
@@ -527,7 +527,7 @@ fun ArchiveScreen(file: File, onBack: () -> Unit, onExtracted: (File) -> Unit) {
         val e = entries
         Header(file.name, if (e != null) "${e.count { !it.dir }} dosya · ${Formatter.formatShortFileSize(c, file.length())} sıkıştırılmış" else "Arşiv", onBack)
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill("📂 Buraya çıkar", enabled = e != null && !busy) {
+            Pill("Buraya çıkar", enabled = e != null && !busy) {
                 busy = true
                 scope.launch {
                     val out = withContext(Dispatchers.IO) { runCatching { extract(file) }.getOrNull() }
@@ -535,14 +535,14 @@ fun ArchiveScreen(file: File, onBack: () -> Unit, onExtracted: (File) -> Unit) {
                     if (out != null) { toast(c, "${out.name} klasörüne çıkarıldı"); onExtracted(out) } else toast(c, "Çıkarılamadı")
                 }
             }
-            Pill("↗ Paylaş") { shareFile(c, file) }
+            Pill("Paylaş") { shareFile(c, file) }
         }
         if (busy || (e == null && error == null)) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { Text(it, Modifier.padding(24.dp), color = Color(0xFFFF6B6B)) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 8.dp)) {
             items(e.orEmpty().filter { !it.dir }) { en ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("📄", fontSize = 20.sp)
+                    LineIcon(Line.FILE, Color.White, 22.dp)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(en.name.substringAfterLast('/'), color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if ('/' in en.name.trimEnd('/')) Text(en.name.substringBeforeLast('/'), color = X_MUTED, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

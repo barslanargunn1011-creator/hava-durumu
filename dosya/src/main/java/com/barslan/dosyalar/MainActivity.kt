@@ -305,7 +305,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 TextButton(onClick = { searching = false; query = "" }) { Text("‹", fontSize = 28.sp, color = Color.White) }
                 TextField(
                     value = query, onValueChange = { query = it },
-                    placeholder = { Text("✦ Ad, içerik ya da \"dün pdf\"…") }, singleLine = true,
+                    placeholder = { Text("Ad, içerik ya da \"dün pdf\"…") }, singleLine = true,
                     modifier = Modifier.weight(1f).glass(RoundedCornerShape(26.dp), elevation = 6.dp),
                     shape = RoundedCornerShape(26.dp),
                     colors = TextFieldDefaults.colors(
@@ -331,7 +331,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     // Bu klasörü favorilere ekle / çıkar
                     val fav = remember(dir, reload) { Favorites.has(context, dir) }
                     IconBox({ Favorites.toggle(context, dir); toast(if (fav) "Favorilerden çıkarıldı" else "Favorilere eklendi"); reload++ }) {
-                        Text(if (fav) "★" else "☆", fontSize = 24.sp, color = if (fav) Color(0xFFFFCC00) else Color.White)
+                        LineIcon(if (fav) Line.STAR_ON else Line.STAR, if (fav) Color(0xFFFFCC00) else Color.White, 24.dp)
                     }
                 }
                 if (tab == 1 && kind == null) {
@@ -422,17 +422,17 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                listOf(Triple("🗑", "Silinenler", "Silinen dosyalar burada bekler") to { tab = 2 },
-                    Triple("🧹", "Temizle", "Türe göre seç, toplu sil, yer aç") to { cleaning = true },
-                    Triple("📊", "Yer analizi", "Klasörlere göre ne kadar yer kaplıyor") to { usage = true }).forEach { (t, action) ->
+                listOf(Triple(Line.TRASH, "Silinenler", "Silinen dosyalar burada bekler") to { tab = 2 },
+                    Triple(Line.BROOM, "Temizle", "Türe göre seç, toplu sil, yer aç") to { cleaning = true },
+                    Triple(Line.CHART, "Yer analizi", "Klasörlere göre ne kadar yer kaplıyor") to { usage = true }).forEach { (t, action) ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).glass(RoundedCornerShape(24.dp), elevation = 6.dp)
                         .clickable(onClick = action).padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(t.first, fontSize = 26.sp)
+                        LineIcon(t.first, Color.White, 28.dp)
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text(t.second, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text(t.third, color = MUTED, fontSize = 13.sp)
                         }
-                        Text("›", color = MUTED, fontSize = 26.sp)
+                        LineIcon(Line.NEXT, MUTED, 20.dp)
                     }
                 }
             }
@@ -447,7 +447,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                                 val f = favs[i]
                                 Row(Modifier.glass(RoundedCornerShape(20.dp), elevation = 4.dp).clickable { go(f) }.padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text("★", color = Color(0xFFFFCC00), fontSize = 16.sp)
+                                    LineIcon(Line.STAR_ON, Color(0xFFFFCC00), 16.dp)
                                     Text(f.name, Modifier.padding(start = 8.dp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
                             }
@@ -487,18 +487,18 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("🧹", fontSize = 26.sp)
+                        LineIcon(Line.BROOM, Color.White, 28.dp)
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text("Temizle", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             Text("Türe göre seç, toplu sil, yer aç", color = MUTED, fontSize = 13.sp)
                         }
-                        Text("›", color = MUTED, fontSize = 26.sp)
+                        LineIcon(Line.NEXT, MUTED, 20.dp)
                     }
                     listOf(
-                        Triple("☁️", "Bulut hesapları", "Drive, Dropbox, OneDrive tek yerde") to { cloud = true },
-                        Triple("📡", "Ağ üzerinden aktar", "Bilgisayar ya da TV ile Wi-Fi'dan paylaş") to { lan = true },
-                        Triple("📺", "TV'deki dosyalar", "TV Başlatıcı'ya gelen dosyaları telefona indir") to { tvBrowse = true },
-                        Triple("📱", "iPhone · iPad · Mac'e gönder", "Apple cihazın Safari'sinden indir ya da sürükle-bırak yükle") to { lan = true }
+                        Triple(Line.CLOUD, "Bulut hesapları", "Drive, Dropbox, OneDrive tek yerde") to { cloud = true },
+                        Triple(Line.WIFI, "Ağ üzerinden aktar", "Bilgisayar ya da TV ile Wi-Fi'dan paylaş") to { lan = true },
+                        Triple(Line.TV, "TV'deki dosyalar", "TV Başlatıcı'ya gelen dosyaları telefona indir") to { tvBrowse = true },
+                        Triple(Line.PHONE_DEVICE, "iPhone · iPad · Mac'e gönder", "Apple cihazın Safari'sinden indir ya da sürükle-bırak yükle") to { lan = true }
                     ).forEach { (t, action) ->
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
@@ -506,12 +506,12 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                                 .padding(horizontal = 18.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(t.first, fontSize = 26.sp)
+                            LineIcon(t.first, Color.White, 28.dp)
                             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                                 Text(t.second, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                 Text(t.third, color = MUTED, fontSize = 13.sp)
                             }
-                            Text("›", color = MUTED, fontSize = 26.sp)
+                            LineIcon(Line.NEXT, MUTED, 20.dp)
                         }
                     }
                 }
@@ -624,18 +624,18 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             val chosen = items.filter { it.file.path in picked }
             Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth().glass(strong = true).horizontalScroll(rememberScrollState())
                 .padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                TextButton(onClick = { picked = emptySet() }) { Text("✕  Vazgeç", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { picked = emptySet() }) { LineIcon(Line.CLOSE, BAR, 18.dp); Text("  Vazgeç", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 if (onPick != null && chosen.isNotEmpty() && chosen.none { it.dir }) TextButton(onClick = { onPick(chosen.map { it.file }) }) {
-                    Text("✓  Seç (${chosen.size})", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    LineIcon(Line.CHECK, BAR, 18.dp); Text("  Seç (${chosen.size})", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
-                    Text("↗  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    LineIcon(Line.SHARE, if (chosen.none { it.dir }) BAR else MUTED, 18.dp); Text("  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 if (chosen.isNotEmpty() && chosen.none { it.dir }) TextButton(onClick = { tvFiles = chosen.map { it.file } }) {
-                    Text("📺  TV'ye gönder", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    LineIcon(Line.TV, BAR, 18.dp); Text("  TV'ye gönder", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 if (tab == 2) TextButton(enabled = !busy, onClick = { restoreOne(chosen.map { it.file }) }) {
-                    Text("↺  Geri yükle", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    LineIcon(Line.UNDO, BAR, 18.dp); Text("  Geri yükle", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 if (tab != 2) TextButton(enabled = !busy, onClick = {
                     busy = true
@@ -647,8 +647,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         toast(if (zip != null) "${zip.name} oluşturuldu" else "Sıkıştırılamadı")
                         reload++
                     }
-                }) { Text("🗜  ZIP", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
-                TextButton(onClick = { deletingMany = true }) { Text("🗑  Sil", color = BAR_RED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                }) { LineIcon(Line.ZIP, BAR, 18.dp); Text("  ZIP", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                TextButton(onClick = { deletingMany = true }) { LineIcon(Line.TRASH, BAR_RED, 18.dp); Text("  Sil", color = BAR_RED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
         } else Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 14.dp).fillMaxWidth()
             .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
@@ -659,7 +659,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 tab = 1; kind = null; searching = false; query = ""
             }
             NavItem("Kategoriler", tab == 3 || tab == 2 || kind != null, Modifier.weight(1f), {
-                Text("▦", fontSize = 20.sp, color = it)
+                LineIcon(Line.GRID, it, 24.dp)
             }) { tab = 3; kind = null; searching = false; query = "" }
         }
     }
@@ -819,12 +819,12 @@ private fun FileRow(
             val date = SimpleDateFormat("dd/MM/yyyy", turkish).format(Date(item.modified))
             val detail = if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size)
             Text("$date  |  $detail", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
-            if (!snippet.isNullOrBlank()) Text("✦ " + snippet, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x22A99BFF))
+            if (!snippet.isNullOrBlank()) Text(snippet, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x22A99BFF))
                 .padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFD9D4FF), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (showFolder) {
                 val parent = item.file.parentFile?.path?.removePrefix(root.path)?.trim('/').orEmpty()
                 Text(
-                    "📁 " + parent.ifEmpty { "Dahili depolama" }, color = MUTED, fontSize = 12.sp,
+                    "Klasör: " + parent.ifEmpty { "Dahili depolama" }, color = MUTED, fontSize = 12.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
@@ -840,7 +840,7 @@ private fun FileRow(
             if (item.dir) {
                 TextButton(onClick = onOpen) { Text("›", fontSize = 28.sp, color = MUTED) }
             } else {
-                TextButton(onClick = { menu = true }) { Text("⋮", fontSize = 24.sp, color = MUTED) }
+                TextButton(onClick = { menu = true }) { LineIcon(Line.DOTS, MUTED, 22.dp) }
             }
             // HyperOS 4 tarzı cam menü: üstte dosya özeti, hızlı işlem daireleri, altta sade liste
             DropdownMenu(
@@ -937,7 +937,7 @@ private fun StorageCard(root: File, sizes: Map<Kind, Long>, tick: Int, clouds: I
                 }
             }
         }
-        Text(if (clouds > 0) "☁️ $clouds bağlı bulut klasörü · doluluk oranını bulut uygulaması gösterir" else "☁️ Bulut hesaplarını aşağıdaki karttan bağlayabilirsin",
+        Text(if (clouds > 0) "$clouds bağlı bulut klasörü · doluluk oranını bulut uygulaması gösterir" else "Bulut hesaplarını aşağıdaki karttan bağlayabilirsin",
             Modifier.padding(top = 10.dp), color = MUTED, fontSize = 12.sp)
     }
 }

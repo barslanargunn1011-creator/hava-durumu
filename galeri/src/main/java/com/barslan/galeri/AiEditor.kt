@@ -236,7 +236,7 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().background(AI_BG)) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { if (tool != Tool.MENU) { tool = Tool.MENU; mask = null; preview = null } else onClose(false) }) { Text("‹", color = Color.White, fontSize = 28.sp) }
-            Text("✦ AI düzenleme", Modifier.weight(1f), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("AI düzenleme", Modifier.weight(1f), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             if (history.isNotEmpty()) TextButton(onClick = { image = history.removeAt(history.lastIndex); changed = history.isNotEmpty() }) { Text("↶ Geri al", color = AI_MUTED) }
             if (changed) TextButton(enabled = !busy, onClick = {
                 val img = image ?: return@TextButton
@@ -285,13 +285,13 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
             when (tool) {
                 Tool.MENU -> {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ToolCard("🩹", "Sil", "İstemediğin yeri boya, silinsin", Modifier.weight(1f)) { tool = Tool.ERASE }
-                        ToolCard("✨", "Düzelt", "Işık ve renk otomatik", Modifier.weight(1f)) { tool = Tool.FIX }
+                        ToolCard(Line.BANDAGE, "Sil", "İstemediğin yeri boya, silinsin", Modifier.weight(1f)) { tool = Tool.ERASE }
+                        ToolCard(Line.SPARKLE, "Düzelt", "Işık ve renk otomatik", Modifier.weight(1f)) { tool = Tool.FIX }
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(AI_GLOW).clickable { tool = Tool.SEND }.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text("✦", color = Color.White, fontSize = 24.sp)
+                        LineIcon(Line.SPARKLE, Color.White, 26.dp)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text("Gemini · ChatGPT · Claude", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             Text("Fotoğrafı istediğin komutla yapay zekâya gönder", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
@@ -395,9 +395,9 @@ private fun sendTo(c: Context, a: Assistant, uri: Uri, prompt: String) {
 }
 
 @Composable
-private fun ToolCard(icon: String, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
+private fun ToolCard(icon: Line, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(20.dp)).background(AI_CARD).clickable(onClick = onClick).padding(14.dp)) {
-        Text(icon, fontSize = 24.sp)
+        LineIcon(icon, Color.White, 26.dp)
         Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         Text(sub, color = AI_MUTED, fontSize = 12.sp)
     }

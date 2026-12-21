@@ -219,7 +219,10 @@ fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
 }
 
 @Composable
-fun Dot(s: Sub, size: Int = 40) {
+fun Dot(s: Sub, size: Int = 40) = BrandLogo(s.name, size.dp) { Letter(s, size) }
+
+@Composable
+private fun Letter(s: Sub, size: Int) {
     Box(Modifier.size(size.dp).clip(RoundedCornerShape((size / 3).dp)).background(PALETTE[s.color % PALETTE.size]), contentAlignment = Alignment.Center) {
         Text(s.name.take(1).uppercase(Locale("tr")).ifEmpty { "?" }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 2.4).sp)
     }
@@ -666,9 +669,33 @@ fun Editor(orig: Sub, st: Settings, onCancel: () -> Unit, onSave: (Sub) -> Unit)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)) {
             if (isNew) {
                 Label(if (s.bill) "Fatura türü" else "Hızlı seç")
-                Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    if (s.bill) BILL_TYPES.forEach { t -> Chip(t, s.name == t) { s = s.copy(name = t) } }
-                    else PRESETS.forEach { (n, cat) -> Chip(n, s.name == n) { s = s.copy(name = n, category = cat) } }
+                if (s.bill) Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    BILL_TYPES.forEach { t -> Chip(t, s.name == t) { s = s.copy(name = t) } }
+                } else {
+                    // Logolu kartlar: iki sıra, yana kaydırılır
+                    androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
+                        androidx.compose.foundation.lazy.grid.GridCells.Fixed(2), Modifier.fillMaxWidth().height(232.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(PRESETS.size) { i ->
+                            val (n, cat) = PRESETS[i]
+                            val on = s.name == n
+                            Column(Modifier.width(96.dp).fillMaxHeight().clip(RoundedCornerShape(22.dp))
+                                .background(if (on) Accent.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.85f))
+                                .border(if (on) 2.dp else 1.dp, if (on) Accent else Color(0x1416192B), RoundedCornerShape(22.dp))
+                                .clickable { s = s.copy(name = n, category = cat) }.padding(8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                BrandLogo(n, 44.dp) {
+                                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(PALETTE[i % PALETTE.size]), contentAlignment = Alignment.Center) {
+                                        Text(n.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    }
+                                }
+                                Text(n, Modifier.padding(top = 6.dp), color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                                    lineHeight = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                 }
             }
             Glass {

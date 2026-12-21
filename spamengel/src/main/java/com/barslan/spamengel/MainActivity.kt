@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Tab(val label: String, val icon: String) { DURUM("Durum", "🛡"), KURALLAR("Kurallar", "📋"), TEST("Test", "🧪"), ENGEL("Engellenenler", "🚫") }
+private enum class Tab(val label: String, val icon: Line) { DURUM("Durum", Line.SHIELD), KURALLAR("Kurallar", Line.LIST_CHECK), TEST("Test", Line.FLASK), ENGEL("Engellenenler", Line.BLOCK) }
 
 @Composable
 private fun App() {
@@ -77,7 +77,7 @@ private fun App() {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { tab = t },
-                        icon = { Text(t.icon, fontSize = 20.sp) }, label = { Text(t.label, fontSize = 11.sp) })
+                        icon = { LineIcon(t.icon, LocalContentColor.current, 24.dp) }, label = { Text(t.label, fontSize = 11.sp) })
                 }
             }
         }
@@ -177,7 +177,7 @@ private fun StatusScreen() {
         Box(Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
             .background(if (attack) Red else if (active) Green else Color(0xFF8A8F9C)).padding(20.dp)) {
             Column {
-                Text(if (attack) "⚠️ Saldırı modu açık" else if (active) "Koruma açık" else "Koruma kapalı",
+                Text(if (attack) "Saldırı modu açık" else if (active) "Koruma açık" else "Koruma kapalı",
                     color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(
                     when {

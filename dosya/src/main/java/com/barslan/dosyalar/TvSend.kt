@@ -118,7 +118,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { send(tv) }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("📺", fontSize = 28.sp)
+                        LineIcon(Line.TV, Color.White, 28.dp)
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text(tv.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                             Text(tv.host, color = T_MUTED, fontSize = 12.sp)
@@ -336,7 +336,7 @@ fun TvFilesScreen(onBack: () -> Unit) {
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(enabled = tv == null) { connect(t) }.padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("📺", fontSize = 28.sp)
+                        LineIcon(Line.TV, Color.White, 28.dp)
                         Column(Modifier.weight(1f).padding(start = 14.dp)) {
                             Text(t.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                             Text(t.host, color = T_MUTED, fontSize = 12.sp)
@@ -365,7 +365,7 @@ fun TvFilesScreen(onBack: () -> Unit) {
                         Text(f.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(progress[f.name] ?: Formatter.formatShortFileSize(c, f.size), color = T_MUTED, fontSize = 12.sp)
                     }
-                    if (progress[f.name] == null) Text("İndir ↓", color = T_ACCENT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    if (progress[f.name] == null) Text("İndir", color = T_ACCENT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

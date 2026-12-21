@@ -85,7 +85,7 @@ private fun Screen() {
                 )
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = { tick++ }) { Text("↻", color = Color.White, fontSize = 22.sp) }
+            TextButton(onClick = { tick++ }) { LineIcon(Line.REFRESH, Color.White, 22.dp) }
         }
         Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
             Text("", Modifier.weight(1f))

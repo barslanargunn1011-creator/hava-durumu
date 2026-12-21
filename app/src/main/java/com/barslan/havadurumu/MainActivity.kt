@@ -247,12 +247,14 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
     ) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("🔍  Konum seç", Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 16.dp, vertical = 10.dp),
-                    color = Color.White, fontSize = 14.sp)
+                Row(Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LineIcon(Line.SEARCH, Color.White, 16.dp); Text("Konum seç", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp)
+                }
                 Row {
-                    Text("Radar", Modifier.padding(end = 8.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onRadar).padding(horizontal = 16.dp, vertical = 10.dp),
-                        color = Color.White, fontSize = 14.sp)
-                    Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { Text("↻", fontSize = 20.sp, color = Color.White) }
+                    Row(Modifier.padding(end = 8.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onRadar).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LineIcon(Line.CLOUD, Color.White, 16.dp); Text("Radar", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp)
+                    }
+                    Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { LineIcon(Line.REFRESH, Color.White, 20.dp) }
                 }
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -393,10 +395,13 @@ private fun Picker(onSelect: (Place) -> Unit, onLocate: () -> Unit) {
             textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 17.sp),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
             modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(26.dp)).padding(horizontal = 20.dp, vertical = 15.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍  İl, ilçe veya köy ara", color = Color.White.copy(alpha = 0.7f), fontSize = 17.sp); inner() }
+            decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, Color.White.copy(alpha = 0.7f), 18.dp)
+                Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("İl, ilçe veya köy ara", color = Color.White.copy(alpha = 0.7f), fontSize = 17.sp); inner() } } }
         )
-        Text("📍  Konumumu kullan", Modifier.padding(vertical = 12.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onLocate)
-            .padding(horizontal = 16.dp, vertical = 10.dp), color = Color.White, fontSize = 15.sp)
+        Row(Modifier.padding(vertical = 12.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onLocate)
+            .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            LineIcon(Line.LOCATION, Color.White, 18.dp); Text("Konumumu kullan", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 15.sp)
+        }
         if (message.isNotEmpty()) Text(message)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(results) {
