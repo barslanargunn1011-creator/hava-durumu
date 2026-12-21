@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Uygulamanın kendi çizgi ikonları: hepsi aynı kalınlık ve ölçüde. */
-enum class Glyph { PHONE, CHAT, MAIL, STAR, STAR_ON, CARD, BLOCK }
+enum class Glyph { PHONE, CHAT, MAIL, STAR, STAR_ON, CARD, BLOCK, VIDEO }
 
 private fun DrawScope.p(points: Path.() -> Unit) = Path().apply(points)
 
@@ -23,5 +23,5 @@ private fun DrawScope.p(points: Path.() -> Unit) = Path().apply(points)
 @Composable
 fun Icon(glyph: Glyph, color: Color, size: Dp = 26.dp) = LineIcon(when (glyph) {
     Glyph.PHONE -> Line.PHONE; Glyph.CHAT -> Line.CHAT; Glyph.MAIL -> Line.MAIL; Glyph.STAR -> Line.STAR
-    Glyph.STAR_ON -> Line.STAR_ON; Glyph.CARD -> Line.PERSON; Glyph.BLOCK -> Line.BLOCK
+    Glyph.STAR_ON -> Line.STAR_ON; Glyph.CARD -> Line.PERSON; Glyph.BLOCK -> Line.BLOCK; Glyph.VIDEO -> Line.VIDEO
 }, color, size)

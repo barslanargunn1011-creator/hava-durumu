@@ -407,8 +407,17 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
     }
     @Composable fun Box12(content: @Composable ColumnScope.() -> Unit) =
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp)).background(CARD), content = content)
-    @Composable fun Link(text: String, color: Color = ACCENT, onClick: () -> Unit) =
-        Text(text, Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp), color = color, fontSize = 17.sp)
+    @Composable fun Link(text: String, color: Color = ACCENT, onClick: () -> Unit) {
+        val icon = when {
+            text.startsWith("Mesaj") -> Line.CHAT; text.startsWith("Kişiyi paylaş") -> Line.SHARE
+            text.startsWith("Favorilerden") -> Line.STAR_ON; text.startsWith("Favorilere") -> Line.STAR
+            text == "Gruplar" -> Line.PERSON_ADD; text.contains("engel") -> Line.BLOCK; text.contains("sil") -> Line.TRASH; else -> null
+        }
+        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) LineIcon(icon, color, 22.dp, Modifier.padding(end = 14.dp))
+            Text(text, color = color, fontSize = 17.sp)
+        }
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         // iOS kişi kartı başlığı: gri zemin, fotoğraf, isim ve beş eylem kutusu
         Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF9AA3AD), Color(0xFF7C858F)))).padding(bottom = 14.dp),
@@ -428,7 +437,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
                 listOf(
                     Triple(Glyph.CHAT, "mesaj", first?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } }),
                     Triple(Glyph.PHONE, d?.phones?.firstOrNull()?.second?.lowercase(Locale("tr")) ?: "ara", first?.let { { go(Intent(if (has(context, android.Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } }),
-                    Triple(Glyph.CARD, "görüntülü", first?.let { { go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + it.filter(Char::isDigit).let { n -> if (n.startsWith("0")) "9$n" else n }))) } }),
+                    Triple(Glyph.VIDEO, "görüntülü", first?.let { { go(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + it.filter(Char::isDigit).let { n -> if (n.startsWith("0")) "9$n" else n }))) } }),
                     Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
                     Triple(if (star) Glyph.STAR_ON else Glyph.STAR, "favori", { star = !star; setStar(context, p.id, star); onChanged() })
                 ).forEach { (glyph, label, action) ->

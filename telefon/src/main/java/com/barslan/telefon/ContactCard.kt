@@ -168,12 +168,12 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
             // Dört yuvarlak eylem düğmesi: mesaj, ara, görüntülü, e-posta
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 val mail = info.emails.firstOrNull()
-                CircleAction(true, { Bubble(Color.White, 24.dp) }) { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$main"))) } }
-                CircleAction(true, { PhoneGlyph(Color.White, 24.dp, filled = true) }) { call(context, main) }
-                CircleAction(true, { Camera(Color.White, 26.dp) }) {
+                CircleAction(true, { LineIcon(Line.CHAT, Color.White, 24.dp) }) { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$main"))) } }
+                CircleAction(true, { LineIcon(Line.PHONE, Color.White, 24.dp) }) { call(context, main) }
+                CircleAction(true, { LineIcon(Line.VIDEO, Color.White, 26.dp) }) {
                     if (!videoCall(context, main) && hasWa) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${waNumber(main)}"))) }
                 }
-                CircleAction(mail != null, { Mail(if (mail != null) Color.White else Color(0x77FFFFFF), 24.dp) }) {
+                CircleAction(mail != null, { LineIcon(Line.MAIL, if (mail != null) Color.White else Color(0x77FFFFFF), 24.dp) }) {
                     mail?.let { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }
                 }
             }
@@ -193,7 +193,7 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
                 HorizontalDivider(Modifier.padding(start = 16.dp), color = cardLine)
                 Row(Modifier.fillMaxWidth().clickable { showHistory = true }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Arama geçmişi", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp)
-                    Text("›", color = Look.muted, fontSize = 22.sp)
+                    LineIcon(Line.NEXT, Look.muted, 18.dp)
                 }
             }
 
@@ -239,7 +239,7 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
                             Text("WhatsApp", color = Look.ink, fontSize = 17.sp)
                             Text("Sohbet · sesli ve görüntülü arama", color = Look.muted, fontSize = 13.sp)
                         }
-                        Text("›", color = Look.muted, fontSize = 22.sp)
+                        LineIcon(Line.NEXT, Look.muted, 18.dp)
                     }
                 }
             }

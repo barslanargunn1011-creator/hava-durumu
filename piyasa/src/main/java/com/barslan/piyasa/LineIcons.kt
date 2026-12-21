@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR
+    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO
 }
 
 @Composable
@@ -177,6 +177,7 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.FLASK -> { path { m(9.5f, 3.5f); l(9.5f, 9.5f); l(4.5f, 18.5f); c(4f, 19.5f, 4.7f, 20.5f, 5.8f, 20.5f); l(18.2f, 20.5f); c(19.3f, 20.5f, 20f, 19.5f, 19.5f, 18.5f); l(14.5f, 9.5f); l(14.5f, 3.5f) }; ln(8f, 3.5f, 16f, 3.5f); ln(7f, 15f, 17f, 15f) }
             Line.PLAY -> path(true) { m(8f, 5f); l(19f, 12f); l(8f, 19f); close() }
             Line.CALENDAR -> { rrect(3.5f, 5f, 17f, 15.5f, 3f); ln(3.5f, 10f, 20.5f, 10f); ln(8f, 3f, 8f, 7f); ln(16f, 3f, 16f, 7f) }
+            Line.VIDEO -> { rrect(2.5f, 6.5f, 13.5f, 11f, 2.5f); path { m(16f, 10.5f); l(21.5f, 7.5f); l(21.5f, 16.5f); l(16f, 13.5f) } }
             Line.PIN -> { path { m(9f, 3.5f); l(15f, 3.5f); l(14f, 9.5f); l(17.5f, 13f); l(6.5f, 13f); l(10f, 9.5f); close() }; ln(12f, 13f, 12f, 20.5f) }
             Line.TIMER -> { ring(12f, 13f, 7.5f); path { m(12f, 9f); l(12f, 13f); l(14.8f, 14.6f) }; ln(10f, 3f, 14f, 3f); ln(18f, 6.5f, 19.5f, 5f) }
         }
