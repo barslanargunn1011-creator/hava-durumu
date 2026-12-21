@@ -24,12 +24,40 @@
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".BatteryWidget" android:label="Piller" android:exported="false">
+        <receiver android:name=".BatteryWidget" android:label="Piller 2×2" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.barslan.kulaklik.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery" />
+        </receiver>
+        <receiver android:name=".BatteryWidget1x1" android:label="Piller 1×1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_1x1" />
+        </receiver>
+        <receiver android:name=".BatteryWidget2x1" android:label="Piller 2×1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_2x1" />
+        </receiver>
+        <receiver android:name=".BatteryWidget2x3" android:label="Piller 2×3" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_2x3" />
+        </receiver>
+        <receiver android:name=".BatteryWidget3x2" android:label="Piller 3×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_3x2" />
+        </receiver>
+        <receiver android:name=".BatteryWidget4x1" android:label="Piller 4×1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_4x1" />
+        </receiver>
+        <receiver android:name=".BatteryWidget4x2" android:label="Piller 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_4x2" />
+        </receiver>
+        <receiver android:name=".BatteryWidget4x4" android:label="Piller 4×4" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_battery_4x4" />
         </receiver>
         <receiver android:name=".DisconnectReceiver" android:exported="true">
             <intent-filter>

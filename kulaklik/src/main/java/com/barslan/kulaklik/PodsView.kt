@@ -36,6 +36,10 @@ class PodsView(context: Context) : View(context) {
     /** Widget için: animasyonsuz, son kare (kapat düğmesi yok, yazı boyu sabit). */
     var widget = false
     var subtitle = "Bağlandı"
+    /** Widget düzeni: 0 tam kart, 1 tek sıra (başlık + halkalar), 2 mini (tek büyük halka) */
+    var mode = 0
+    /** Widget kartının yüksekliği (dp); içerik dikeyde ortalanır */
+    var cardHdp = 330f
 
     private var hasPods = false
     private var left = UNKNOWN
@@ -96,9 +100,10 @@ class PodsView(context: Context) : View(context) {
         val t = if (widget) 3f else (now - start) / 1000f
         val w = width.toFloat()
         val h = height.toFloat()
-        val cardH = 330 * d
+        val cardH = (if (widget) cardHdp else 330f) * d
         val m = 10 * d
         val top0 = h - 14 * d - cardH
+        val c0 = top0 + (cardH - (if (mode == 0) 330f else 150f) * d) / 2
 
         var off = (1f - backOut(prog(t, 0f, 0.5f), 1.1f)) * (cardH + 40 * d)
         if (!touching && closing == 0L && dragY != 0f) { dragY *= 0.7f; if (abs(dragY) < 0.5f) dragY = 0f }
@@ -137,9 +142,9 @@ class PodsView(context: Context) : View(context) {
         text.typeface = bold; text.textSize = 20 * sp; text.color = white
         val tw = card.width() - (if (widget) 36 else 110) * d
         if (widget) while (text.textSize > 14 * d && text.measureText(name) > tw) text.textSize -= 0.5f * d
-        cv.drawText(fit(name, tw), cx, top0 + 46 * d, text)
+        if (mode != 2) cv.drawText(fit(name, tw), cx, c0 + (if (mode == 1) 36 else 46) * d, text)
         text.typeface = regular; text.textSize = 13 * sp; text.color = 0x99FFFFFF.toInt()
-        cv.drawText(subtitle, cx, top0 + 68 * d, text)
+        if (mode != 2) cv.drawText(subtitle, cx, c0 + (if (mode == 1) 56 else 68) * d, text)
 
         // Kapat düğmesi
         if (!widget) {
@@ -156,8 +161,8 @@ class PodsView(context: Context) : View(context) {
 
         // Sahne
         val s = 66 * d
-        val sy = top0 + 142 * d
-        if (kind == 1) headStage(cv, cx, sy, s, t) else budsStage(cv, cx, sy, s, t)
+        val sy = c0 + 142 * d
+        if (mode == 0) if (kind == 1) headStage(cv, cx, sy, s, t) else budsStage(cv, cx, sy, s, t)
 
         // Pil halkaları
         val appear = easeOut(prog(t, 1.0f, 1.4f))
@@ -168,8 +173,22 @@ class PodsView(context: Context) : View(context) {
                 val tg = targets[i].coerceAtLeast(0).toFloat()
                 disp[i] = if (widget) tg else disp[i] + (tg - disp[i]) * 0.1f
             }
-            val ry = top0 + 262 * d + (1f - appear) * 12 * d
-            if (pods) {
+            val ry = c0 + (if (mode == 1) 92 else 262) * d + (1f - appear) * 12 * d
+            if (mode == 2) {
+                // Mini: tek büyük halka — kulaklıkların en düşüğü (yoksa kutu / tek değer)
+                val buds = listOf(left to chL, right to chR).filter { it.first >= 0 }
+                val (lv, ch) = when {
+                    pods && buds.isNotEmpty() -> buds.minBy { it.first }
+                    pods && caseLvl >= 0 -> caseLvl to chCase
+                    else -> single to false
+                }
+                text.typeface = regular; text.textSize = 12 * sp
+                val lbl = fit(name, card.width() / 2 - 10 * d)
+                val my = c0 + 62 * d
+                cv.save(); cv.scale(2f, 2f, cx, my)
+                ring(cv, cx, my, lv, lv.coerceAtLeast(0).toFloat(), ch, lbl, appear, t)
+                cv.restore()
+            } else if (pods) {
                 if (left != ABSENT) ring(cv, cx - 0.98f * s, ry, left, disp[0], chL, "Sol", appear, t)
                 if (right != ABSENT) ring(cv, cx + 0.98f * s, ry, right, disp[1], chR, "Sağ", appear, t)
                 if (caseLvl != ABSENT) ring(cv, cx, ry, caseLvl, disp[2], chCase, "Kutu", appear, t)
