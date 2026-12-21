@@ -159,6 +159,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     var query by remember { mutableStateOf("") }
     var adding by remember { mutableStateOf(false) }
     var kind by remember { mutableIntStateOf(0) }
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { Places.version++ }
     val scope = rememberCoroutineScope()
     var handled by remember { mutableStateOf(incoming == null) }
 
@@ -313,9 +314,11 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
         val filtered = (if (searching && query.isNotBlank()) shown.filter { aiMatch(it, query) } else shown).filter { KINDS[kind].second(it) }
         Box(Modifier.fillMaxSize()) {
             when {
+                key == "map" -> PlacesMap(media, onBack = { album = null }) { album = "places" }
                 key != null -> {
-                    BackHandler(enabled = !selecting && !searching) { if (videoMode) onExit() else album = null }
-                    Grid(filtered, selected, { Header(albumTitle(key, media), { if (videoMode) onExit() else album = null }, "${shown.size} öge") },
+                    val back = { if (videoMode) onExit() else album = if (key == "places") "map" else null }
+                    BackHandler(enabled = !selecting && !searching) { back() }
+                    Grid(filtered, selected, { Header(albumTitle(key, media), { back() }, "${shown.size} öge") },
                         ::toggle, ::toggleDay, if (key == "trash") "Çöp kutusu boş." else "Burada bir şey yok.") { open = shown.indexOf(it) }
                 }
                 else -> HorizontalPager(state = tabPager, modifier = Modifier.fillMaxSize(), userScrollEnabled = !selecting) { page ->
@@ -324,7 +327,12 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                         if (selected.isEmpty()) { if (Vault.unlocked) album = "vault" else Vault.request?.invoke() }
                     }) {
                         open = live.indexOf(it)
-                    } else Albums(media, { Header("Albümler", null) }) { album = it }
+                    } else Albums(media, { Header("Albümler", null) }) {
+                        if (it == "map" && android.os.Build.VERSION.SDK_INT >= 29 &&
+                            context.checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                            askLocation.launch(android.Manifest.permission.ACCESS_MEDIA_LOCATION)
+                        album = it
+                    }
                 }
             }
         }
@@ -460,6 +468,7 @@ private fun listFor(key: String, media: List<Media>): List<Media> {
         "shots" -> live.filter { isScreenshot(it) }
         "vault" -> media.filter { !it.trashed && Vault.hides(it) }
         "trash" -> media.filter { it.trashed }
+        "places" -> live.filter { it.id in Places.selection }
         else -> {
             val id = key.removePrefix("b:").toLongOrNull()
             live.filter { it.albumId == id }
@@ -478,6 +487,8 @@ private fun albumTitle(key: String, media: List<Media>) = when (key) {
     "shots" -> "Ekran görüntüleri"
     "trash" -> "Çöp kutusu"
     "vault" -> "Gizli"
+    "places" -> Places.selectionTitle
+    "map" -> "Yerler"
     else -> media.firstOrNull { "b:${it.albumId}" == key }?.album ?: ""
 }
 
@@ -696,12 +707,14 @@ private data class AlbumCard(val key: String, val title: String, val items: List
 
 @Composable
 private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (String) -> Unit) {
-    val sections = remember(media, Vault.ids.size) {
+    val context = LocalContext.current
+    val sections = remember(media, Vault.ids.size, Places.version) {
         val live = media.filter { !it.trashed && !Vault.hides(it) }
-        val main = listOf("all", "fav", "camera", "video", "shots").mapNotNull { key ->
-            val items = listFor(key, media)
-            if (items.isEmpty() && key !in setOf("all", "fav")) null
-            else AlbumCard(key, albumTitle(key, media), items, items.firstOrNull())
+        val main = listOf("all", "fav", "map", "camera", "video", "shots").mapNotNull { key ->
+            // Yerler: konumlu fotoğraflar (henüz taranmadıysa kapak son fotoğraf)
+            val items = if (key == "map") Places.located(context, media).map { it.first } else listFor(key, media)
+            if (items.isEmpty() && key !in setOf("all", "fav", "map")) null
+            else AlbumCard(key, albumTitle(key, media), items, items.firstOrNull() ?: if (key == "map") live.firstOrNull { !it.video } else null)
         }
         val buckets = live.groupBy { it.albumId }.values
             .filter { list -> list.first().folder != "DCIM/Camera" && !isScreenshot(list.first()) }
@@ -734,7 +747,7 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
                 Column(Modifier.clickable { onOpen(card.key) }.padding(bottom = 10.dp)) {
                     Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(Color(0xFF1C1C22))) {
                         card.cover?.let { Thumb(it) }
-                        val badge = when (card.key) { "fav" -> "♥"; "trash" -> "🗑"; else -> if (card.cover?.video == true) "▶" else "" }
+                        val badge = when (card.key) { "fav" -> "♥"; "trash" -> "🗑"; "map" -> "📍"; else -> if (card.cover?.video == true) "▶" else "" }
                         if (badge.isNotEmpty()) Text(
                             badge, Modifier.align(Alignment.BottomStart).padding(8.dp), color = Color.White, fontSize = 18.sp,
                             style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 6f))
