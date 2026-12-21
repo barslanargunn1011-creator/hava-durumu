@@ -1,0 +1,1 @@
+Dosya yöneticisinden tüm müzik dosyaları 'Şununla aç' ile MüzikTube'da açılabiliyor.

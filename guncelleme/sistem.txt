@@ -1,0 +1,1 @@
+Pil, RAM ve depolama widget'ı.

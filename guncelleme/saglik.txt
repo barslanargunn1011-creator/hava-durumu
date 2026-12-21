@@ -1,0 +1,1 @@
+Yeni widget'lar: haftalık adım, adım çubuğu, su ve adım + su birlikte; widget'tan su eklenebiliyor.

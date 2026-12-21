@@ -65,11 +65,19 @@ jobs:
                   "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek", "klavye.apk": "klavye",
                   "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv"}
           def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+          def note(d):
+              # Uygulamanın kendi güncelleme notu (guncelleme/<klasör>.txt'nin ilk satırı); yoksa son commit.
+              # Notlar uygulama klasörünün dışında: not yazmak sürüm numarasını artırmasın.
+              p = os.path.join("guncelleme", d + ".txt")
+              if os.path.exists(p):
+                  for line in open(p, encoding="utf-8"):
+                      if line.strip(): return line.strip()
+              return git("log", "-1", "--format=%s", "--", d)
           out = {}
           for apk, d in apks.items():
               n = int(git("rev-list", "--count", "HEAD", "--", d) or 0)
               out[apk] = {"version": 1000 + n, "versionName": f"1.{n}",
-                          "change": git("log", "-1", "--format=%s", "--", d),
+                          "change": note(d),
                           "date": git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y %H:%M", "--", d),
                           "size": os.path.getsize(f"dist/{apk}") if os.path.exists(f"dist/{apk}") else 0}
           json.dump(out, open("dist/apps.json", "w"), ensure_ascii=False, indent=1)
