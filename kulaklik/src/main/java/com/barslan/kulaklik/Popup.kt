@@ -110,27 +110,31 @@ private class Session(val c: Context, val wm: WindowManager, val v: PodsView, va
 
     /** Android'in bildirdiği tek pil değerini izler (çoğu kulaklık bunu bağlandıktan birkaç saniye sonra gönderir). */
     fun watch(d: BluetoothDevice) {
-        Bt.battery(d).let { if (it >= 0) v.single = it }
+        val nm = Store.get(c, d.address)?.name ?: Bt.name(d) ?: "Kulaklık"
+        Last.connected(c, nm); devName = nm
+        Bt.battery(d).let { if (it >= 0) { v.single = it; Last.single(c, nm, it) } }
         val r = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, i: Intent) {
                 val dev = IntentCompat.getParcelableExtra(i, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
                 if (dev?.address != d.address) return
                 val l = i.getIntExtra(Bt.EXTRA_BATTERY, -1)
-                if (l >= 0) v.single = l
+                if (l >= 0) { v.single = l; Last.single(c, nm, l) }
             }
         }
         try {
             ContextCompat.registerReceiver(c, r, IntentFilter(Bt.ACTION_BATTERY), ContextCompat.RECEIVER_EXPORTED)
             receiver = r
         } catch (_: Exception) {}
-        for (k in 1..12) later(k * 600L) { val l = Bt.battery(d); if (l >= 0) v.single = l }
+        for (k in 1..12) later(k * 600L) { val l = Bt.battery(d); if (l >= 0) { v.single = l; Last.single(c, nm, l) } }
     }
 
+    var devName = "Kulaklık"
     fun applePods() {
-        apple = ApplePods(c) { p -> main.post { if (!closed) v.setPods(p) } }.also { it.start() }
+        apple = ApplePods(c) { p -> main.post { Last.pods(c, devName, p); if (!closed) v.setPods(p) } }.also { it.start() }
     }
 
     fun huawei(d: BluetoothDevice) {
-        hw = HuaweiBuds(d, onPods = { p -> main.post { if (!closed) v.setPods(p) } }).also { it.start() }
+        devName = Store.get(c, d.address)?.name ?: Bt.name(d) ?: devName
+        hw = HuaweiBuds(d, onPods = { p -> main.post { Last.pods(c, devName, p); if (!closed) v.setPods(p) } }).also { it.start() }
     }
 }

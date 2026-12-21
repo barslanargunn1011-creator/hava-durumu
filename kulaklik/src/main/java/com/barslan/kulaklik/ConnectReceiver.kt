@@ -19,6 +19,8 @@ class ConnectReceiver : BroadcastReceiver() {
             if (!Store.showAll(c) || !Bt.isAudio(d)) return
         } else if (!saved.enabled) return
 
+        Last.connected(c, saved?.name?.takeIf { it.isNotBlank() } ?: Bt.name(d) ?: "Kulaklık")
+        Bt.battery(d).let { if (it >= 0) Last.single(c, saved?.name ?: Bt.name(d) ?: "Kulaklık", it) }
         val pending = goAsync()
         val ended = AtomicBoolean(false)
         val end = { if (ended.compareAndSet(false, true)) pending.finish() }
