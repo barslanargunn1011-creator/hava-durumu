@@ -441,10 +441,14 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
                     Triple(Glyph.MAIL, "e-posta", d?.emails?.firstOrNull()?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$it"))) } }),
                     Triple(if (star) Glyph.STAR_ON else Glyph.STAR, "favori", { star = !star; setStar(context, p.id, star); onChanged() })
                 ).forEach { (glyph, label, action) ->
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0x40FFFFFF)).clickable(enabled = action != null) { action?.invoke() }
-                        .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(glyph, if (action != null) Color.White else Color(0x88FFFFFF), 22.dp)
-                        Text(label, Modifier.padding(top = 4.dp), fontSize = 11.sp, color = if (action != null) Color.White else Color(0x88FFFFFF), maxLines = 1)
+                    // iOS gibi: her eylem kendi renkli dairesinde
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(enabled = action != null) { action?.invoke() }
+                        .padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(48.dp).clip(CircleShape).background(if (action != null) glyphColor(glyph) else Color(0x40FFFFFF)), contentAlignment = Alignment.Center) {
+                            Icon(glyph, if (action != null) Color.White else Color(0x88FFFFFF), 22.dp)
+                        }
+                        Text(label, Modifier.padding(top = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            color = if (action != null) Color.White else Color(0x88FFFFFF), maxLines = 1)
                     }
                 }
             }
@@ -732,15 +736,29 @@ private fun Field(hint: String, value: String, type: KeyboardType = KeyboardType
 /** Kart ve açılır pencerede kullanılan aynı ölçüdeki işlem düğmesi. */
 @Composable
 fun ActionTile(glyph: Glyph, label: String, modifier: Modifier, action: (() -> Unit)?) {
-    val color = if (action != null) ACCENT else MUTED
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).background(CARD).clickable(enabled = action != null) { action?.invoke() }
+        modifier.clip(RoundedCornerShape(18.dp)).background(CARD).clickable(enabled = action != null) { action?.invoke() }
             .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(glyph, color, 24.dp)
-        Text(label, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = color, fontWeight = FontWeight.Medium)
+        Box(Modifier.size(44.dp).clip(CircleShape).background(if (action != null) glyphColor(glyph) else MUTED.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
+            Icon(glyph, if (action != null) Color.White else MUTED, 22.dp)
+        }
+        Text(label, Modifier.padding(top = 6.dp), fontSize = 12.sp, color = if (action != null) INK else MUTED, fontWeight = FontWeight.SemiBold)
     }
+}
+
+/** Eylem renkleri (iOS gibi). */
+fun glyphColor(g: Glyph) = when (g) {
+    Glyph.PHONE -> Color(0xFF34C759); Glyph.CHAT -> Color(0xFF0A84FF); Glyph.VIDEO -> Color(0xFF8E5CF6)
+    Glyph.MAIL -> Color(0xFFFF9F0A); Glyph.STAR, Glyph.STAR_ON -> Color(0xFFFFCC00); Glyph.CARD -> Color(0xFF5E5CE6); Glyph.BLOCK -> Color(0xFFFF453A)
+}
+
+/** "+905061751200" / "05061751200" -> "+90 506 175 12 00". */
+fun prettyNumber(raw: String): String {
+    val d = raw.filter(Char::isDigit)
+    val n = when { d.length == 12 && d.startsWith("90") -> d.drop(2); d.length == 11 && d.startsWith("0") -> d.drop(1); d.length == 10 && d.startsWith("5") -> d; else -> return raw }
+    return "+90 ${n.take(3)} ${n.substring(3, 6)} ${n.substring(6, 8)} ${n.substring(8)}"
 }
 
 /** Listede kişiye dokununca alttan açılan hızlı işlem penceresi. */
@@ -760,7 +778,7 @@ private fun QuickSheet(p: Person, onDismiss: () -> Unit, onOpenCard: () -> Unit)
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Avatar(p.name, photo, 72)
             Text(p.name, Modifier.padding(top = 10.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = INK, textAlign = TextAlign.Center)
-            Text(number ?: " ", color = MUTED, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
+            Text(number?.let(::prettyNumber) ?: " ", color = MUTED, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp, bottom = 16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ActionTile(Glyph.PHONE, "ara", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$it"))) } })
                 ActionTile(Glyph.CHAT, "mesaj", Modifier.weight(1f), number?.let { { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$it"))) } })
