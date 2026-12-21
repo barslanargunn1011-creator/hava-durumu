@@ -33,6 +33,9 @@ class PodsView(context: Context) : View(context) {
     var onClose: (() -> Unit)? = null
     var touching = false
         private set
+    /** Widget için: animasyonsuz, son kare (kapat düğmesi yok, yazı boyu sabit). */
+    var widget = false
+    var subtitle = "Bağlandı"
 
     private var hasPods = false
     private var left = UNKNOWN
@@ -52,7 +55,7 @@ class PodsView(context: Context) : View(context) {
     }
 
     private val d = resources.displayMetrics.density
-    private val sp = d * resources.configuration.fontScale
+    private val sp get() = if (widget) d else d * resources.configuration.fontScale
     private var start = 0L
     private var closing = 0L
     private var closedSent = false
@@ -90,7 +93,7 @@ class PodsView(context: Context) : View(context) {
     override fun onDraw(cv: Canvas) {
         val now = SystemClock.uptimeMillis()
         if (start == 0L) start = now
-        val t = (now - start) / 1000f
+        val t = if (widget) 3f else (now - start) / 1000f
         val w = width.toFloat()
         val h = height.toFloat()
         val cardH = 330 * d
@@ -117,7 +120,7 @@ class PodsView(context: Context) : View(context) {
         val r = 34 * d
         fill.shader = null
         fill.color = 0xF21B1B22.toInt()
-        fill.setShadowLayer(18 * d, 0f, 6 * d, 0x66000000)
+        if (!widget) fill.setShadowLayer(18 * d, 0f, 6 * d, 0x66000000)
         cv.drawRoundRect(card, r, r, fill)
         fill.clearShadowLayer()
         fill.shader = LinearGradient(0f, card.top, 0f, card.bottom, 0x24FFFFFF, 0x05FFFFFF, Shader.TileMode.CLAMP)
@@ -132,11 +135,14 @@ class PodsView(context: Context) : View(context) {
         // Başlık
         val cx = w / 2
         text.typeface = bold; text.textSize = 20 * sp; text.color = white
-        cv.drawText(fit(name, card.width() - 110 * d), cx, top0 + 46 * d, text)
+        val tw = card.width() - (if (widget) 36 else 110) * d
+        if (widget) while (text.textSize > 14 * d && text.measureText(name) > tw) text.textSize -= 0.5f * d
+        cv.drawText(fit(name, tw), cx, top0 + 46 * d, text)
         text.typeface = regular; text.textSize = 13 * sp; text.color = 0x99FFFFFF.toInt()
-        cv.drawText("Bağlandı", cx, top0 + 68 * d, text)
+        cv.drawText(subtitle, cx, top0 + 68 * d, text)
 
         // Kapat düğmesi
+        if (!widget) {
         val bx = card.right - 32 * d
         val by = top0 + 32 * d
         closeBtn.set(bx - 24 * d, by - 24 * d + off, bx + 24 * d, by + 24 * d + off)
@@ -146,6 +152,7 @@ class PodsView(context: Context) : View(context) {
         val k = 4.5f * d
         cv.drawLine(bx - k, by - k, bx + k, by + k, stroke)
         cv.drawLine(bx - k, by + k, bx + k, by - k, stroke)
+        }
 
         // Sahne
         val s = 66 * d
@@ -159,7 +166,7 @@ class PodsView(context: Context) : View(context) {
             val targets = intArrayOf(left, right, caseLvl, single)
             for (i in 0..3) {
                 val tg = targets[i].coerceAtLeast(0).toFloat()
-                disp[i] += (tg - disp[i]) * 0.1f
+                disp[i] = if (widget) tg else disp[i] + (tg - disp[i]) * 0.1f
             }
             val ry = top0 + 262 * d + (1f - appear) * 12 * d
             if (pods) {
@@ -173,7 +180,7 @@ class PodsView(context: Context) : View(context) {
         }
 
         cv.restore()
-        if (isAttachedToWindow) postInvalidateOnAnimation()
+        if (isAttachedToWindow && !widget) postInvalidateOnAnimation()
     }
 
     private fun fit(s: String, max: Float): String {
@@ -190,7 +197,7 @@ class PodsView(context: Context) : View(context) {
         val out = backOut(prog(t, 0.65f, 1.3f), 1.4f)
         val keep = hasPods && caseLvl >= 0
         val target = if (t < 1.15f || keep) 1f else 0f
-        caseVis += (target - caseVis) * 0.12f
+        caseVis = if (widget) target else caseVis + (target - caseVis) * 0.12f
         val shrink = easeOut(prog(t, 1.0f, 1.5f))
         val cs = s * lerp(1f, 0.78f, shrink)
         val ccy = lerp(sy + 0.3f * s, sy + 0.42f * s, shrink)
@@ -347,7 +354,7 @@ class PodsView(context: Context) : View(context) {
             stroke.color = white; stroke.alpha = (130 * a).toInt()
             cv.drawArc(box, (t * 300f) % 360f, 70f, false, stroke)
             text.color = white; text.alpha = (150 * a).toInt()
-            cv.drawText("…", x, y + 4.5f * d, text)
+            cv.drawText(if (widget) "—" else "…", x, y + 4.5f * d, text)
         }
         text.typeface = regular; text.textSize = 12 * sp
         text.color = white; text.alpha = (150 * a).toInt()
