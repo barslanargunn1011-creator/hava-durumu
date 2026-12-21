@@ -1,0 +1,267 @@
+package com.barslan.magaza
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
+import android.app.job.JobService
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONObject
+
+/** Burak Store'daki bir uygulama. */
+data class App(
+    val pkg: String, val apk: String, val name: String, val about: String, val color: Long, val category: String
+)
+
+/** Uygulamalarımız (TV uygulamaları telefonda kurulmadığı için yok). */
+val CATALOG = listOf(
+    App("com.barslan.havadurumu", "hava-durumu.apk", "Hava Durumu", "Reklamsız hava durumu, widget'lar, uyarılar ve yağış radarı", 0xFF2F7BF6, "Araçlar"),
+    App("com.barslan.galeri", "galeri.apk", "Galeri", "Fotoğraf ve videolar, albümler, Yerler haritası, AI düzenleme", 0xFFFF9F0A, "Medya"),
+    App("com.barslan.dosyalar", "dosyalar.apk", "Dosya Yöneticisi", "Dosyalar, temizlik, bulut, TV'ye gönderme, zip/rar", 0xFF34C759, "Araçlar"),
+    App("com.barslan.notlar", "notlar.apk", "Notlar", "Notlar ve yapılacaklar, #etiketler, hatırlatıcılar", 0xFFFFCC00, "Verimlilik"),
+    App("com.barslan.video", "video-oynatici.apk", "Video Oynatıcı", "Kaldığın yerden devam, otomatik sıradaki video", 0xFFFF453A, "Medya"),
+    App("com.barslan.muziktube", "muziktube.apk", "MüzikTube", "Reklamsız YouTube ve müzik, telefondaki şarkılar", 0xFFFF2D55, "Medya"),
+    App("com.barslan.telefon", "telefon.apk", "Telefon", "Aramalar, favoriler, engelleme, widget", 0xFF34C759, "İletişim"),
+    App("com.barslan.kisiler", "kisiler.apk", "Kişiler", "Rehber, gruplar, favoriler", 0xFF8E8E93, "İletişim"),
+    App("com.barslan.mesajlar", "mesajlar.apk", "Mesajlar", "SMS ve MMS, spam filtresi, zamanlanmış mesaj", 0xFF2F7BF6, "İletişim"),
+    App("com.barslan.takvim", "takvim.apk", "Takvim", "Takvim, maçlar, resmi tatiller, doğum günleri", 0xFFFF3B30, "Verimlilik"),
+    App("com.barslan.saat", "saat.apk", "Saat", "Alarmlar, dünya saati, kronometre, uyku zamanı", 0xFFFF9F0A, "Araçlar"),
+    App("com.barslan.hesap", "hesap-makinesi.apk", "Hesap Makinesi", "Hesap makinesi, birim ve döviz çevirici", 0xFF636366, "Araçlar"),
+    App("com.barslan.piyasa", "altin-doviz.apk", "Altın ve Döviz", "Canlı kurlar, grafik ve fiyat alarmı", 0xFFD4A017, "Finans"),
+    App("com.barslan.abonelik", "abonelikler.apk", "Ödemeler", "Abonelik ve fatura takibi, hatırlatma", 0xFF5E5CE6, "Finans"),
+    App("com.barslan.saglik", "saglik.apk", "Sağlık", "Adım sayar ve su takibi, widget'lar", 0xFFFF2D55, "Sağlık"),
+    App("com.barslan.kulaklik", "kulaklik.apk", "Kulaklık", "Bağlanınca kulaklık ve pil penceresi", 0xFF0A84FF, "Araçlar"),
+    App("com.barslan.reklamengel", "reklam-engel.apk", "Reklam Engel", "Tüm uygulamalarda reklam engelleme", 0xFF30D158, "Güvenlik"),
+    App("com.barslan.spamengel", "spam-engel.apk", "Spam Engel", "Spam SMS filtreleri", 0xFFFF453A, "Güvenlik"),
+    App("com.barslan.sistem", "sistem-bilgisi.apk", "Sistem Bilgisi", "Pil, RAM, depolama ve cihaz bilgisi", 0xFF8E5CF6, "Araçlar"),
+    App("com.barslan.yedek", "yedekle.apk", "Yedekle", "Uygulama verilerini yedekle ve geri yükle", 0xFF64D2FF, "Araçlar"),
+    App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı klavye, kaydırarak yazma", 0xFF2F7BF6, "Araçlar"),
+    App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),
+)
+
+/** apps.json'daki bilgi: sürüm numarası (her değişiklikte artar), son değişiklik ve boyut. */
+data class Remote(val version: Long, val versionName: String, val change: String, val date: String, val size: Long)
+
+enum class State { NOT_INSTALLED, UPDATE, CURRENT }
+
+object Store {
+    const val REPO = "barslanargunn1011-creator/hava-durumu"
+    private const val BASE = "https://github.com/$REPO/releases/latest/download/"
+
+    /** Uygulama ekranının durumu (Compose izler). */
+    val remote = mutableStateMapOf<String, Remote>()
+    val busy = mutableStateMapOf<String, String>()   // pkg -> "İndiriliyor %40" / "Kuruluyor"
+    val loading = mutableStateOf(false)
+    val error = mutableStateOf<String?>(null)
+    val tick = mutableStateOf(0)
+
+    private fun prefs(c: Context) = c.getSharedPreferences("store", Context.MODE_PRIVATE)
+    fun autoUpdate(c: Context) = prefs(c).getBoolean("auto", true)
+    fun setAutoUpdate(c: Context, on: Boolean) { prefs(c).edit().putBoolean("auto", on).apply(); schedule(c) }
+    fun wifiOnly(c: Context) = prefs(c).getBoolean("wifi", false)
+    fun setWifiOnly(c: Context, on: Boolean) { prefs(c).edit().putBoolean("wifi", on).apply(); schedule(c) }
+    fun lastCheck(c: Context) = prefs(c).getLong("checked", 0)
+
+    // ---- Kurulu sürüm ----
+    fun installed(c: Context, pkg: String): Long? = runCatching {
+        val i = c.packageManager.getPackageInfo(pkg, 0)
+        if (Build.VERSION.SDK_INT >= 28) i.longVersionCode else @Suppress("DEPRECATION") i.versionCode.toLong()
+    }.getOrNull()
+
+    /** MüzikTube kendi sürüm numarasını kullanır: onun için Burak Store'un son kurduğu sürüm saklanır. */
+    private fun storedVersion(c: Context, pkg: String) = prefs(c).getLong("v_$pkg", -1)
+    private fun ownVersioning(pkg: String) = pkg == "com.barslan.muziktube"
+
+    fun state(c: Context, app: App): State {
+        val have = installed(c, app.pkg) ?: return State.NOT_INSTALLED
+        val r = remote[app.pkg] ?: return State.CURRENT
+        val mine = if (ownVersioning(app.pkg)) storedVersion(c, app.pkg) else have
+        return if (mine < r.version) State.UPDATE else State.CURRENT
+    }
+
+    fun updates(c: Context) = CATALOG.filter { state(c, it) == State.UPDATE }
+
+    // ---- Katalog ----
+    fun fetch(c: Context): Boolean {
+        val txt = get(BASE + "apps.json") ?: return false
+        val o = JSONObject(txt)
+        val map = HashMap<String, Remote>()
+        CATALOG.forEach { app ->
+            o.optJSONObject(app.apk)?.let { j ->
+                map[app.pkg] = Remote(j.optLong("version"), j.optString("versionName"), j.optString("change"), j.optString("date"), j.optLong("size"))
+            }
+        }
+        remote.clear(); remote.putAll(map)
+        prefs(c).edit().putLong("checked", System.currentTimeMillis()).putString("cache", txt).apply()
+        return true
+    }
+
+    /** İnternet yokken son alınan katalog. */
+    fun loadCached(c: Context) {
+        val txt = prefs(c).getString("cache", null) ?: return
+        runCatching {
+            val o = JSONObject(txt)
+            CATALOG.forEach { app -> o.optJSONObject(app.apk)?.let { j ->
+                remote[app.pkg] = Remote(j.optLong("version"), j.optString("versionName"), j.optString("change"), j.optString("date"), j.optLong("size"))
+            } }
+        }
+    }
+
+    private fun get(url: String): String? = runCatching {
+        val con = URL(url).openConnection() as HttpURLConnection
+        con.connectTimeout = 15000; con.readTimeout = 20000; con.instanceFollowRedirects = true
+        try { if (con.responseCode == 200) con.inputStream.bufferedReader().use { it.readText() } else null } finally { con.disconnect() }
+    }.getOrNull()
+
+    // ---- İndir ve kur ----
+    /** APK'yı indirip kurar. [silent]: arka planda (kullanıcı onayı gerekmeyen güncellemeler). */
+    fun install(c: Context, app: App, silent: Boolean = false): Boolean {
+        busy[app.pkg] = "İndiriliyor"
+        val f = File(c.cacheDir, app.apk)
+        try {
+            val con = URL(BASE + app.apk).openConnection() as HttpURLConnection
+            con.connectTimeout = 15000; con.readTimeout = 30000; con.instanceFollowRedirects = true
+            try {
+                if (con.responseCode != 200) throw Exception("HTTP ${con.responseCode}")
+                val total = con.contentLengthLong
+                con.inputStream.use { inp -> f.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024); var done = 0L; var n: Int; var last = -1
+                    while (inp.read(buf).also { n = it } > 0) {
+                        out.write(buf, 0, n); done += n
+                        if (total > 0) { val p = (done * 100 / total).toInt(); if (p != last) { last = p; busy[app.pkg] = "İndiriliyor %$p" } }
+                    }
+                } }
+            } finally { con.disconnect() }
+            busy[app.pkg] = "Kuruluyor"
+            val pi = c.packageManager.packageInstaller
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                setAppPackageName(app.pkg)
+                // Android 12+: Burak Store'un kurduğu uygulamalar sonraki güncellemelerde onay istemeden güncellenir
+                if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                if (Build.VERSION.SDK_INT >= 34) setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
+            }
+            val id = pi.createSession(params)
+            pi.openSession(id).use { s ->
+                f.inputStream().use { inp -> s.openWrite("app.apk", 0, f.length()).use { out -> inp.copyTo(out); s.fsync(out) } }
+                val intent = Intent(c, InstallReceiver::class.java).putExtra("pkg", app.pkg).putExtra("silent", silent)
+                    .putExtra("version", remote[app.pkg]?.version ?: 0L)
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                s.commit(PendingIntent.getBroadcast(c, id, intent, flags).intentSender)
+            }
+            return true
+        } catch (e: Exception) {
+            busy.remove(app.pkg)
+            error.value = "${app.name}: ${e.message ?: "indirilemedi"}"
+            return false
+        } finally {
+            // Dosya kurulum oturumuna yazıldı; yer kaplamasın
+            f.delete()
+        }
+    }
+
+    fun finished(c: Context, pkg: String, version: Long, ok: Boolean) {
+        busy.remove(pkg)
+        if (ok && version > 0) prefs(c).edit().putLong("v_$pkg", version).apply()
+        tick.value++
+    }
+
+    fun uninstall(c: Context, pkg: String) {
+        runCatching { c.startActivity(Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
+    fun open(c: Context, pkg: String) {
+        c.packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { c.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    }
+
+    // ---- Her gün otomatik kontrol ----
+    fun schedule(c: Context) {
+        val js = c.getSystemService(JobScheduler::class.java)
+        if (!autoUpdate(c)) { js.cancel(1); return }
+        js.schedule(JobInfo.Builder(1, ComponentName(c, UpdateJob::class.java))
+            .setPeriodic(24 * 3600_000L, 3 * 3600_000L)
+            .setRequiredNetworkType(if (wifiOnly(c)) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY)
+            .setPersisted(true)
+            .build())
+    }
+
+    fun notify(c: Context, title: String, text: String) {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("updates", "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT))
+        val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).putExtra("tab", 1), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        runCatching {
+            nm.notify(7, Notification.Builder(c, "updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle(title).setContentText(text).setContentIntent(open).setAutoCancel(true).build())
+        }
+    }
+
+    fun hasPermission(c: Context) = Build.VERSION.SDK_INT < 26 || c.packageManager.canRequestPackageInstalls()
+}
+
+/** Kurulum sonucu: onay gerekiyorsa onay ekranını açar (arka plandaysa bildirim). */
+class InstallReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        val pkg = i.getStringExtra("pkg").orEmpty()
+        val silent = i.getBooleanExtra("silent", false)
+        when (i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION")
+                val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                if (silent) {
+                    // Arka planda onay ekranı açılamaz: bildirimle sor
+                    val name = CATALOG.firstOrNull { it.pkg == pkg }?.name ?: pkg
+                    val nm = c.getSystemService(NotificationManager::class.java)
+                    nm.createNotificationChannel(NotificationChannel("updates", "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT))
+                    val pi = PendingIntent.getActivity(c, pkg.hashCode(), confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+                    runCatching {
+                        nm.notify(pkg.hashCode(), Notification.Builder(c, "updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
+                            .setContentTitle("$name güncellemesi hazır").setContentText("Kurmak için dokun").setContentIntent(pi).setAutoCancel(true).build())
+                    }
+                    Store.finished(c, pkg, 0, false)
+                } else runCatching { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            PackageInstaller.STATUS_SUCCESS -> Store.finished(c, pkg, i.getLongExtra("version", 0), true)
+            else -> {
+                Store.finished(c, pkg, 0, false)
+                val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                if (!silent) Store.error.value = "Kurulamadı" + (msg?.let { ": $it" } ?: "")
+            }
+        }
+    }
+}
+
+/** Günlük kontrol: güncellemeleri indirip kurar (Android 12+ Burak Store'un kurduklarında onaysız). */
+class UpdateJob : JobService() {
+    override fun onStartJob(params: JobParameters): Boolean {
+        Thread {
+            try {
+                if (Store.fetch(this)) {
+                    val ups = Store.updates(this)
+                    if (ups.isNotEmpty()) {
+                        if (Store.hasPermission(this)) ups.forEach { Store.install(this, it, silent = true) }
+                        Store.notify(this, "${ups.size} uygulama güncelleniyor", ups.joinToString(", ") { it.name })
+                    }
+                }
+            } finally { jobFinished(params, false) }
+        }.start()
+        return true
+    }
+    override fun onStopJob(params: JobParameters) = true
+}
+
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) = Store.schedule(c)
+}

@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # sürüm numaraları commit sayısından hesaplanır (Burak Store)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -51,10 +53,33 @@ jobs:
           cp saglik/build/outputs/apk/debug/saglik-debug.apk dist/saglik.apk
           cp yedek/build/outputs/apk/debug/yedek-debug.apk dist/yedekle.apk
           cp klavye/build/outputs/apk/debug/klavye-debug.apk dist/klavye.apk
+          cp magaza/build/outputs/apk/debug/magaza-debug.apk dist/burak-store.apk
+      # Burak Store'un okuduğu liste: her APK'nın sürümü (klasöre dokunan commit sayısı + 1000), son değişiklik, boyut
+      - run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          apks = {"hava-durumu.apk": "app", "galeri.apk": "galeri", "dosyalar.apk": "dosya", "notlar.apk": "notlar",
+                  "video-oynatici.apk": "video", "telefon.apk": "telefon", "kisiler.apk": "kisiler", "mesajlar.apk": "mesajlar",
+                  "takvim.apk": "takvim", "kulaklik.apk": "kulaklik", "reklam-engel.apk": "reklamengel", "abonelikler.apk": "abonelik",
+                  "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
+                  "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek", "klavye.apk": "klavye",
+                  "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv"}
+          def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+          out = {}
+          for apk, d in apks.items():
+              n = int(git("rev-list", "--count", "HEAD", "--", d) or 0)
+              out[apk] = {"version": 1000 + n, "versionName": f"1.{n}",
+                          "change": git("log", "-1", "--format=%s", "--", d),
+                          "date": git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y %H:%M", "--", d),
+                          "size": os.path.getsize(f"dist/{apk}") if os.path.exists(f"dist/{apk}") else 0}
+          json.dump(out, open("dist/apps.json", "w"), ensure_ascii=False, indent=1)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: apps
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/apps.json
 
   # MüzikTube (MeeTube tabanlı): kendi Gradle projesi, Gradle 9.6.1 + JDK 21
   muziktube:
@@ -143,6 +168,6 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: gh release create "v${{ github.run_number }}" dist/*.apk --repo "$GITHUB_REPOSITORY" --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
+      - run: gh release create "v${{ github.run_number }}" dist/*.apk dist/apps.json --repo "$GITHUB_REPOSITORY" --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
