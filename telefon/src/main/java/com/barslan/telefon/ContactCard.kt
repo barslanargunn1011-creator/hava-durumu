@@ -162,8 +162,8 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             BigAvatar(contact, 168.dp)
-            Text(contact.name, Modifier.fillMaxWidth().padding(top = 26.dp, start = 4.dp), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold,
-                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(contact.name, Modifier.fillMaxWidth().padding(top = 26.dp, start = 8.dp, end = 8.dp), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
 
             // Dört yuvarlak eylem düğmesi: mesaj, ara, görüntülü, e-posta
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
