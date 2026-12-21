@@ -162,7 +162,11 @@ object Store {
                 setAppPackageName(app.pkg)
                 // Android 12+: Burak Store'un kurduğu uygulamalar sonraki güncellemelerde onay istemeden güncellenir
                 if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-                if (Build.VERSION.SDK_INT >= 34) setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
+                if (Build.VERSION.SDK_INT >= 34) {
+                    setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
+                    // Burak Store bu uygulamanın güncelleme sahibi olsun: sonraki güncellemeler onaysız
+                    setRequestUpdateOwnership(true)
+                }
             }
             val id = pi.createSession(params)
             pi.openSession(id).use { s ->
@@ -170,7 +174,12 @@ object Store {
                 val intent = Intent(c, InstallReceiver::class.java).putExtra("pkg", app.pkg).putExtra("silent", silent)
                     .putExtra("version", remote[app.pkg]?.version ?: 0L)
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                val done = java.util.concurrent.CountDownLatch(1)
+                WAITING[app.pkg] = done
                 s.commit(PendingIntent.getBroadcast(c, id, intent, flags).intentSender)
+                // Sonuç gelene kadar (onay penceresi dahil) sıradakine geçme: aynı anda iki onay penceresi ilkini iptal eder
+                done.await(if (silent) 2L else 10L, java.util.concurrent.TimeUnit.MINUTES)
+                WAITING.remove(app.pkg)
             }
             return true
         } catch (e: Exception) {
@@ -183,7 +192,10 @@ object Store {
         }
     }
 
+    private val WAITING = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
+
     fun finished(c: Context, pkg: String, version: Long, ok: Boolean) {
+        WAITING[pkg]?.countDown()
         busy.remove(pkg)
         if (ok && version > 0) prefs(c).edit().putLong("v_$pkg", version).apply()
         tick.value++
@@ -241,7 +253,10 @@ class InstallReceiver : BroadcastReceiver() {
                             .setContentTitle("$name güncellemesi hazır").setContentText("Kurmak için dokun").setContentIntent(pi).setAutoCancel(true).build())
                     }
                     Store.finished(c, pkg, 0, false)
-                } else runCatching { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                } else {
+                    Store.busy[pkg] = "Onay bekleniyor"
+                    runCatching { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }
             }
             PackageInstaller.STATUS_SUCCESS -> Store.finished(c, pkg, i.getLongExtra("version", 0), true)
             else -> {
