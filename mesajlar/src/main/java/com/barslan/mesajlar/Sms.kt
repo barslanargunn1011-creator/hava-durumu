@@ -152,12 +152,25 @@ class SmsReceiver : BroadcastReceiver() {
             val replyIntent = PendingIntent.getBroadcast(c, thread.toInt() + 11,
                 Intent(c, ReplyReceiver::class.java).putExtra("address", address).putExtra("id", thread.toInt()),
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val reply = Notification.Action.Builder(null, "Yanıtla", replyIntent)
-                .addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel("Mesaj yaz").build()).build()
+            // Simgeli ve anlamı belirtilmiş eylemler: HyperOS üstten açılan (heads-up) bildirimde de düğmeleri gösterir
+            val reply = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_reply), "Yanıtla", replyIntent)
+                .addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel("Mesaj yaz").build())
+                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY).setAllowGeneratedReplies(true).build()
             val readIntent = PendingIntent.getBroadcast(c, thread.toInt() + 13,
                 Intent(c, MarkReadReceiver::class.java).putExtra("thread", thread),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val read = Notification.Action.Builder(null, "Okundu", readIntent).build()
+            val read = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_done), "Okundu", readIntent)
+                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_MARK_AS_READ).setShowsUserInterface(false).build()
+            // Konuşma kısayolu: bildirim "sohbet" sayılır, üstten açılan pencerede yanıt düğmeleri çıkar
+            val shortcutId = "t$thread"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) runCatching {
+                c.getSystemService(android.content.pm.ShortcutManager::class.java).pushDynamicShortcut(
+                    android.content.pm.ShortcutInfo.Builder(c, shortcutId).setShortLabel(name).setLongLived(true)
+                        .setPerson(sender).setIcon(senderIcon(c, address, name))
+                        .setIntent(Intent(c, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra("thread", thread).putExtra("address", address)
+                            .setData(Uri.parse("mesajlar://t/$thread")))
+                        .build())
+            }
             manager.notify(thread.toInt(), Notification.Builder(c, "sms")
                 .setSmallIcon(R.drawable.ic_msg)
                 .setColor(avatarColor(name).toArgb())
@@ -166,6 +179,8 @@ class SmsReceiver : BroadcastReceiver() {
                 .setContentText(body)
                 .setStyle(style)
                 .setShowWhen(true)
+                .setShortcutId(shortcutId)
+                .setOnlyAlertOnce(false)
                 .apply {
                     addAction(reply)
                     addAction(read)
