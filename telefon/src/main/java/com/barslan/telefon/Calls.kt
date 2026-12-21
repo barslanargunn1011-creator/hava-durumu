@@ -88,6 +88,8 @@ class CallService : InCallService() {
         Calls.list.remove(call)
         Calls.state = Calls.current?.state ?: Call.STATE_DISCONNECTED
         if (Calls.list.isEmpty()) getSystemService(NotificationManager::class.java).cancel(1)
+        // Arama kaydı biraz geç yazılır; widget'ı kısa bir süre sonra yenile
+        android.os.Handler(mainLooper).postDelayed({ Thread { runCatching { refreshPhoneWidgets(applicationContext) } }.start() }, 2500)
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState) {

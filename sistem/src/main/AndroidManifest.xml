@@ -9,5 +9,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver android:name=".SysWidget" android:label="Sistem (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/syswidget" />
+        </receiver>
+        <receiver android:name=".SysWidgetWide" android:label="Sistem (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/syswidgetwide" />
+        </receiver>
+        <receiver android:name=".SysWidgetTall" android:label="Sistem (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/syswidgettall" />
+        </receiver>
+        <receiver android:name=".SysWidgetBig" android:label="Sistem (4×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/syswidgetbig" />
+        </receiver>
     </application>
 </manifest>

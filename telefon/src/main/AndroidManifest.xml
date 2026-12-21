@@ -42,5 +42,21 @@
             <intent-filter><action android:name="android.telecom.InCallService" /></intent-filter>
         </service>
         <receiver android:name=".RemindReceiver" android:exported="false" />
+        <receiver android:name=".PhoneWidget" android:label="Favoriler ve son aramalar (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/phonewidget" />
+        </receiver>
+        <receiver android:name=".PhoneWidgetWide" android:label="Favoriler ve son aramalar (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/phonewidgetwide" />
+        </receiver>
+        <receiver android:name=".PhoneWidgetTall" android:label="Favoriler ve son aramalar (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/phonewidgettall" />
+        </receiver>
+        <receiver android:name=".PhoneWidgetBig" android:label="Favoriler ve son aramalar (4×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/phonewidgetbig" />
+        </receiver>
     </application>
 </manifest>

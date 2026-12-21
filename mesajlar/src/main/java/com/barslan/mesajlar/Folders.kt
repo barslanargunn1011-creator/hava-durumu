@@ -33,6 +33,10 @@ object Folders {
     fun trashedThreads(c: Context) = map(c, "trash_threads")
     fun archived(c: Context) = map(c, "archive")
     fun trashedMessages(c: Context) = map(c, "trash_msgs")
+    // Sabitlenen sohbetler: listenin en üstünde durur
+    fun pinned(c: Context) = map(c, "pinned")
+    fun pin(c: Context, ids: Collection<Long>, on: Boolean) =
+        save(c, "pinned", pinned(c).apply { ids.forEach { if (on) put(it.toString(), System.currentTimeMillis()) else remove(it.toString()) } })
 
     fun trashThreads(c: Context, ids: Collection<Long>) {
         val now = System.currentTimeMillis()

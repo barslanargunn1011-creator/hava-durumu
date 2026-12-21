@@ -73,6 +73,7 @@ fun markRead(c: Context, threadId: Long) {
             "${Telephony.Sms.THREAD_ID}=? AND ${Telephony.Sms.READ}=0", arrayOf(threadId.toString()))
     }
     c.getSystemService(NotificationManager::class.java).cancel(threadId.toInt())
+    runCatching { refreshSmsWidgets(c) }
 }
 
 fun threadFor(c: Context, address: String): Long = runCatching { Telephony.Threads.getOrCreateThreadId(c, address) }.getOrDefault(0L)
@@ -131,6 +132,7 @@ class SmsReceiver : BroadcastReceiver() {
             })
         }
         changes.intValue++
+        runCatching { refreshSmsWidgets(c) }
         if (nameFor(c, address) == null) SpamEngel.blocked(c, address, body, log = true) // engellenenler kaydı için
         if (isSpam(c, address, body)) return // spam mesaj doğrudan Spam klasörüne düşer, bildirim göstermez
         val thread = threadFor(c, address)

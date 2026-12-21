@@ -90,6 +90,7 @@ class MainActivity : ComponentActivity() {
         val address = i.getStringExtra("address")
             ?: i.data?.takeIf { it.scheme in setOf("sms", "smsto", "mms", "mmsto") }?.schemeSpecificPart?.substringBefore('?')
         draft = i.getStringExtra("sms_body") ?: i.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        if (i.getBooleanExtra("compose", false)) composeRequest.intValue++
         if (address != null) target = (if (thread > 0) thread else threadFor(this, address)) to address
     }
 
@@ -114,12 +115,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Widget'taki "+" düğmesi: yeni mesaj ekranını açar. */
+val composeRequest = androidx.compose.runtime.mutableIntStateOf(0)
+
 private val PERMS = arrayOf(
     Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS,
     Manifest.permission.READ_CONTACTS, Manifest.permission.POST_NOTIFICATIONS
 )
 
-private fun shortTime(millis: Long): String {
+fun shortTime(millis: Long): String {
     val zone = ZoneId.systemDefault()
     val t = Instant.ofEpochMilli(millis).atZone(zone)
     val today = LocalDate.now(zone)
@@ -150,12 +154,14 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     }
     LaunchedEffect(Unit) { if (PERMS.any { !has(context, it) }) ask.launch(PERMS) }
     LaunchedEffect(target) { if (target != null) { open = target; composing = false } }
+    LaunchedEffect(composeRequest.intValue) { if (composeRequest.intValue > 0) { open = null; composing = true } }
     var spamIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     LaunchedEffect(changes.intValue) {
         // Spam kontrolü (Spam Engel'e binder çağrısı dahil) arka planda, toplu yapılır; ana iş parçacığı beklemez
         val loaded = withContext(Dispatchers.IO) { loadThreads(context) }
         spamIds = withContext(Dispatchers.IO) { loaded.filter { isSpamThread(context, it) }.map { it.id }.toSet() }
         threads = loaded
+        withContext(Dispatchers.IO) { runCatching { refreshSmsWidgets(context) } }
     }
 
     val current = open
@@ -173,7 +179,8 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     fun deleted(t: Thread) = (trash[t.id.toString()] ?: -1) >= t.date
     val visible = threads.filter { !deleted(it) }
     val list = when (screen) {
-        Screen.MAIN -> visible.filter { archive[it.id.toString()] == null && it.id !in spamIds }
+        Screen.MAIN -> remember(changes.intValue) { Folders.pinned(context) }.let { pins ->
+            visible.filter { archive[it.id.toString()] == null && it.id !in spamIds }.sortedByDescending { pins[it.id.toString()] ?: 0L } }
         Screen.ARCHIVE -> visible.filter { archive[it.id.toString()] != null }
         Screen.SPAM -> visible.filter { it.id in spamIds }
         Screen.TRASH -> threads.filter { deleted(it) }
@@ -369,6 +376,9 @@ private fun ThreadList(
                         "Sil" to { Folders.trashThreads(context, ids) },
                         "Arşivle" to { Folders.archive(context, ids, true) },
                         "Okundu" to { ids.forEach { markRead(context, it) }; changes.intValue++ },
+                        (if (ids.all { Folders.pinned(context).containsKey(it.toString()) }) "Sabiti kaldır" else "Sabitle") to {
+                            Folders.pin(context, ids, !ids.all { Folders.pinned(context).containsKey(it.toString()) })
+                        },
                         (if (screen == Screen.SPAM) "Spam değil" else "Spam") to {
                             shown.filter { it.id in ids }.forEach { setJunk(context, it.address, screen != Screen.SPAM) }
                         }
@@ -377,11 +387,11 @@ private fun ThreadList(
                 actions.forEach { (label, action) ->
                     val c = if (label.contains("Sil") || label.contains("sil")) RED else ACCENT
                     val ic = when (label) { "Geri yükle", "Arşivden çıkar" -> Line.UNDO; "Kalıcı sil", "Sil" -> Line.TRASH; "Arşivle" -> Line.ARCHIVE
-                        "Okundu", "Spam değil" -> Line.CHECK; else -> Line.SHIELD }
+                        "Okundu", "Spam değil" -> Line.CHECK; "Sabitle", "Sabiti kaldır" -> Line.PIN; else -> Line.SHIELD }
                     Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { action(); selected = emptySet() }.padding(horizontal = 10.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         LineIcon(ic, c, 22.dp)
-                        Text(label, Modifier.padding(top = 4.dp), color = c, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(label, Modifier.padding(top = 4.dp), color = c, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
             }
@@ -463,6 +473,8 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Row {
                     Text(name, Modifier.weight(1f), color = INK, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val ctx = LocalContext.current
+                    if (remember(changes.intValue) { Folders.pinned(ctx).containsKey(t.id.toString()) }) LineIcon(Line.PIN, ACCENT, 15.dp, Modifier.padding(end = 4.dp))
                     Text(shortTime(t.date) + " ›", color = MUTED, fontSize = 13.sp)
                 }
                 Text(sub ?: t.snippet, color = if (sub != null) RED else MUTED, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -599,6 +611,18 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 }
             }
         }
+        val planned = remember(changes.intValue) { Schedule.forAddress(context, address) }
+        planned.forEach { p ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp).glass(RoundedCornerShape(18.dp), elevation = 2.dp)
+                .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.TIMER, ACCENT, 18.dp)
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text("Zamanlandı · " + java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(p.at)), color = ACCENT, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(p.body, color = INK, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Text("İptal", Modifier.clip(RoundedCornerShape(12.dp)).clickable { Schedule.cancel(context, p.id) }.padding(8.dp), color = RED, fontSize = 14.sp)
+            }
+        }
         if (marking) {
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("${picked.size} mesaj seçildi", color = MUTED)
@@ -613,11 +637,19 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 modifier = Modifier.weight(1f).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(horizontal = 16.dp, vertical = 11.dp),
                 decorationBox = { inner -> if (text.isEmpty()) Text("Kısa Mesaj", color = MUTED); inner() }
             )
+            var plan by remember { mutableStateOf(false) }
+            if (text.isNotBlank()) Box(Modifier.padding(start = 6.dp).size(36.dp).clip(CircleShape).clickable { plan = true }, contentAlignment = Alignment.Center) {
+                LineIcon(Line.TIMER, ACCENT, 22.dp)
+            }
             Box(
                 Modifier.padding(start = 8.dp).size(36.dp).clip(CircleShape).background(if (text.isNotBlank()) ACCENT else LINE)
                     .clickable(enabled = text.isNotBlank()) { runCatching { send(context, address, text.trim()) }; text = "" },
                 contentAlignment = Alignment.Center
             ) { LineIcon(Line.SEND, Color.White, 20.dp) }
+            if (plan) ScheduleDialog(onDismiss = { plan = false }) { at ->
+                plan = false; Schedule.add(context, address, text.trim(), at); text = ""
+                toast(context, "Mesaj " + java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(at)) + " için zamanlandı")
+            }
         }
     }
     if (confirmThread) AlertDialog(
@@ -707,3 +739,40 @@ private fun linkify(base: AnnotatedString, color: Color): AnnotatedString {
     return if (found) b.toAnnotatedString() else base
 }
 
+
+
+/** "Zamanla" seçenekleri: hızlı süreler ya da tarih + saat seçimi. */
+@Composable
+private fun ScheduleDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
+    val context = LocalContext.current
+    fun at(h: Int, m: Int, plusDays: Int) = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_YEAR, plusDays); set(java.util.Calendar.HOUR_OF_DAY, h); set(java.util.Calendar.MINUTE, m); set(java.util.Calendar.SECOND, 0)
+    }.timeInMillis
+    val now = System.currentTimeMillis()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Ne zaman gönderilsin?") },
+        text = {
+            Column {
+                listOf(
+                    "30 dakika sonra" to now + 30 * 60_000L,
+                    "1 saat sonra" to now + 60 * 60_000L,
+                    "Bu akşam 20:00" to at(20, 0, 0).let { if (it < now) at(20, 0, 1) else it },
+                    "Yarın sabah 09:00" to at(9, 0, 1)
+                ).forEach { (label, t) ->
+                    Text(label, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(t) }.padding(vertical = 12.dp), fontSize = 16.sp, color = INK)
+                }
+                Text("Tarih ve saat seç…", Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
+                    val cal = java.util.Calendar.getInstance()
+                    android.app.DatePickerDialog(context, { _, y, mo, d ->
+                        android.app.TimePickerDialog(context, { _, h, mi ->
+                            val t = java.util.Calendar.getInstance().apply { set(y, mo, d, h, mi, 0) }.timeInMillis
+                            if (t > System.currentTimeMillis()) onPick(t) else toast(context, "Geçmiş bir zaman seçildi")
+                        }, cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE), true).show()
+                    }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+                }.padding(vertical = 12.dp), fontSize = 16.sp, color = ACCENT, fontWeight = FontWeight.SemiBold)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
+    )
+}

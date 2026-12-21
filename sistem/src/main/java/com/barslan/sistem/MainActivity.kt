@@ -48,6 +48,7 @@ import kotlin.math.abs
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        runCatching { refreshSysWidgets(this) }
         enableEdgeToEdge()
         setContent {
             val dark = isSystemInDarkTheme()

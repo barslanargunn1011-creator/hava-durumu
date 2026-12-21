@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK
+    LOCK, SEND, WARNING, BACK, PIN, TIMER
 }
 
 @Composable
@@ -131,6 +131,8 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.SEND -> { ln(12f, 19f, 12f, 5f); path { m(6f, 11f); l(12f, 5f); l(18f, 11f) } }
             Line.WARNING -> { path { m(12f, 4f); l(21f, 19.5f); l(3f, 19.5f); close() }; ln(12f, 10f, 12f, 14f); drawCircle(color, 1.2f * k, o(12f, 16.8f)) }
             Line.BACK -> path { m(15f, 4.5f); l(7.5f, 12f); l(15f, 19.5f) }
+            Line.PIN -> { path { m(9f, 3.5f); l(15f, 3.5f); l(14f, 9.5f); l(17.5f, 13f); l(6.5f, 13f); l(10f, 9.5f); close() }; ln(12f, 13f, 12f, 20.5f) }
+            Line.TIMER -> { ring(12f, 13f, 7.5f); path { m(12f, 9f); l(12f, 13f); l(14.8f, 14.6f) }; ln(10f, 3f, 14f, 3f); ln(18f, 6.5f, 19.5f, 5f) }
         }
     }
 }

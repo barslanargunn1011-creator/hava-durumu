@@ -116,6 +116,7 @@ private fun Phone(dialNumber: String?) {
     LaunchedEffect(reload, tab) {
         contacts = withContext(Dispatchers.IO) { loadContacts(context) }
         calls = withContext(Dispatchers.IO) { loadCalls(context) }
+        withContext(Dispatchers.IO) { runCatching { refreshPhoneWidgets(context) } }
     }
 
     card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
@@ -239,6 +240,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     var expanded by remember { mutableStateOf<Long?>(null) }
     var history by remember { mutableStateOf<String?>(null) }
     var toDelete by remember { mutableStateOf<CallEntry?>(null) }
+    var selecting by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<Set<Long>>(emptySet()) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var showBlocked by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -278,6 +281,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
             Row(Modifier.clickable { look = true }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 LineIcon(Line.CONTRAST, GREEN, 18.dp); Text("Görünüm", Modifier.padding(start = 6.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
             }
+            Text(if (selecting) "Bitti" else "Seç", Modifier.padding(start = 14.dp).clickable { selecting = !selecting; picked = emptySet(); expanded = null }.padding(vertical = 8.dp),
+                color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             if (look) LookDialog { look = false }
         }
         Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
@@ -285,6 +290,23 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
             "Spam Kalkanı ya da engel listen tarafından durdurulan aramalar.", Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 13.sp
         )
         if (list.isEmpty()) Text("Arama yok.", Modifier.padding(20.dp), color = MUTED)
+        if (selecting) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            val allIds = list.map { it.id }.toSet()
+            Text(if (picked.size == allIds.size && allIds.isNotEmpty()) "Hiçbiri" else "Tümünü seç", Modifier.weight(1f)
+                .clickable { picked = if (picked.size == allIds.size) emptySet() else allIds }.padding(vertical = 8.dp), color = GREEN, fontSize = 15.sp)
+            Row(Modifier.clip(RoundedCornerShape(18.dp)).background(if (picked.isEmpty()) Look.field else RED)
+                .clickable(enabled = picked.isNotEmpty()) {
+                    val ids = picked.toList(); picked = emptySet(); selecting = false
+                    scope.launch {
+                        val n = withContext(Dispatchers.IO) { deleteCalls(context, ids) }
+                        if (n == 0) android.widget.Toast.makeText(context, "Silinemedi. Telefon varsayılan uygulama olmalı.", android.widget.Toast.LENGTH_LONG).show()
+                        onChanged()
+                    }
+                }.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.TRASH, if (picked.isEmpty()) MUTED else Color.White, 18.dp)
+                Text("Sil (${picked.size})", Modifier.padding(start = 6.dp), color = if (picked.isEmpty()) MUTED else Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
         LazyColumn {
             var lastDay = ""
             list.map { it.copy(name = realName(it.name)) }.forEach { e0 ->
@@ -329,7 +351,13 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                         if (toSms) { Text("Mesaj  ", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold); OptGlyph(Glyph.CHAT, Color.White) }
                     }
                 }) {
-                Row(Modifier.fillMaxWidth().background(BG).heightIn(min = 72.dp).clickable { expanded = if (expanded == e.id) null else e.id }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().background(BG).heightIn(min = 72.dp).clickable {
+                    if (selecting) picked = if (e.id in picked) picked - e.id else picked + e.id
+                    else expanded = if (expanded == e.id) null else e.id
+                }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (selecting) Box(Modifier.padding(end = 10.dp).size(24.dp).clip(CircleShape)
+                        .background(if (e.id in picked) GREEN else Color.Transparent).border(1.5.dp, if (e.id in picked) GREEN else MUTED, CircleShape),
+                        contentAlignment = Alignment.Center) { if (e.id in picked) LineIcon(Line.CHECK, Color.White, 16.dp) }
                     Avatar(e.name.ifBlank { e.number }, 48, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         if (e.name.isBlank() && splitNumber(e.number) != null)

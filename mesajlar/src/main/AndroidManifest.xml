@@ -12,6 +12,8 @@
     <queries>
         <provider android:authorities="com.barslan.spamengel.filter" />
     </queries>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application android:label="Mesajlar" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -46,6 +48,9 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".SentReceiver" android:exported="false" />
+        <receiver android:name=".ScheduledSendReceiver" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
         <receiver android:name=".CopyCodeReceiver" android:exported="false" />
         <receiver android:name=".ReplyReceiver" android:exported="false" />
         <receiver android:name=".MarkReadReceiver" android:exported="false" />
@@ -59,5 +64,21 @@
                 <data android:scheme="mmsto" />
             </intent-filter>
         </service>
+        <receiver android:name=".SmsWidget" android:label="Mesajlar (2×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/smswidget" />
+        </receiver>
+        <receiver android:name=".SmsWidgetWide" android:label="Mesajlar (3×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/smswidgetwide" />
+        </receiver>
+        <receiver android:name=".SmsWidgetTall" android:label="Mesajlar (2×3)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/smswidgettall" />
+        </receiver>
+        <receiver android:name=".SmsWidgetBig" android:label="Mesajlar (4×2)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/smswidgetbig" />
+        </receiver>
     </application>
 </manifest>
