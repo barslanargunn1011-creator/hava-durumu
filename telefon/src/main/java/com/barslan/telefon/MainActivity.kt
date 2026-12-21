@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -298,16 +299,21 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
-                // Sağa kaydır: ara · sola kaydır: mesaj (satır yerine geri döner)
+                // Sağa kaydır: ara · sola kaydır: mesaj (satır yerine geri döner).
+                // Yalnızca satır neredeyse sonuna kadar çekilince çalışır; hafif dokunma / hızlı fiske aramaz.
+                var rowW by remember { mutableIntStateOf(0) }
+                val holder = remember { arrayOfNulls<SwipeToDismissBoxState>(1) }
                 val swipe = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
-                    when (v) {
+                    val dx = runCatching { holder[0]!!.requireOffset() }.getOrDefault(0f)
+                    if (rowW > 0 && kotlin.math.abs(dx) >= rowW * 0.8f) when (v) {
                         SwipeToDismissBoxValue.StartToEnd -> call(context, e.number)
                         SwipeToDismissBoxValue.EndToStart -> runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
                         else -> {}
                     }
                     false
-                }, positionalThreshold = { it * 0.35f })
-                SwipeToDismissBox(swipe, backgroundContent = {
+                }, positionalThreshold = { it * 0.8f })
+                holder[0] = swipe
+                SwipeToDismissBox(swipe, modifier = Modifier.onSizeChanged { rowW = it.width }, backgroundContent = {
                     val toCall = swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd
                     val toSms = swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart
                     Row(Modifier.fillMaxSize().background(if (toCall) GREEN else if (toSms) IOS_BLUE else Color.Transparent).padding(horizontal = 24.dp),
