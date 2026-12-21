@@ -27,6 +27,8 @@ class ShadeLink : AccessibilityService() {
             else -> null
         } ?: return
         if (id.contains("notification") || id.contains("weather") || id.contains("timer_") && text.isEmpty()) return
+        if (kind == "date" && (Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "")
+                .contains("com.barslan.takvim/", ignoreCase = true)) return
         val i = if (kind == "date") packageManager.getLaunchIntentForPackage("com.barslan.takvim") ?: return
         else Intent(this, MainActivity::class.java).putExtra("tab", 1)
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

@@ -524,6 +524,17 @@ private fun SettingsScreen() {
                 notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
+        var linked by remember { mutableStateOf(ShadeLink.enabled(context)) }
+        val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+        DisposableEffect(owner) {
+            val o = androidx.lifecycle.LifecycleEventObserver { _, ev -> if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME) linked = ShadeLink.enabled(context) }
+            owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+        }
+        Column(Modifier.fillMaxWidth().clickable { ShadeLink.openSettings(context) }) {
+            Text(if (linked) "Bildirim ekranındaki tarih bağlı ✓" else "Bildirim ekranındaki tarihi bu Takvim'e bağla", fontWeight = FontWeight.SemiBold)
+            Text("Xiaomi'nin bildirim ekranında tarihe dokununca bu Takvim açılır. Erişilebilirlik'te \"Takvim kısayolu\"nu aç.",
+                fontSize = 13.sp, color = Color(0xFF8E8E93))
+        }
         Text("Maç verileri: TFF (Süper Lig), UEFA (Avrupa/Şampiyonlar/Konferans), FIFA (kupalar). Logo: UEFA/FIFA.",
             fontSize = 12.sp, color = Color(0xFF8E8E93))
     }

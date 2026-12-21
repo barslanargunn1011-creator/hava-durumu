@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shade_link_name">Takvim kısayolu</string>
+    <string name="shade_link_desc">Bildirim ekranındaki tarihe dokununca Xiaomi Takvim yerine bu Takvim açılır. Yalnızca o dokunuşu algılar, ekrandaki başka hiçbir şeyi okumaz.</string>
+</resources>
