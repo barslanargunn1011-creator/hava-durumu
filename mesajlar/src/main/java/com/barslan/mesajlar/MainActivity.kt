@@ -248,28 +248,31 @@ private fun ThreadList(
                     modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
             } else if (screen == Screen.MAIN) {
                 Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable(onClick = onCompose), contentAlignment = Alignment.Center) {
-                    ComposeIcon(ACCENT, 21.dp)
+                    LineIcon(Line.COMPOSE, ACCENT, 21.dp)
                 }
                 Spacer(Modifier.width(8.dp))
                 Box {
                     Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
-                        DotsIcon(ACCENT, 22.dp)
+                        LineIcon(Line.DOTS, ACCENT, 22.dp)
                     }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
                         tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
                         listOf(
-                            "🗄  Arşivlenenler" to { onMenu(Screen.ARCHIVE) },
-                            "🗑  Silinenler" to { onMenu(Screen.TRASH) },
-                            "🛡  Spam ve engellenenler" to { onMenu(Screen.SPAM) },
-                            "✓  Tümünü okundu olarak işaretle" to { markAllRead(context); toast(context, "Tümü okundu") },
-                            (if (autoSpamOn(context)) "🛡  Otomatik spam filtresi: Açık" else "🛡  Otomatik spam filtresi: Kapalı") to {
+                            "Arşivlenenler" to { onMenu(Screen.ARCHIVE) },
+                            "Silinenler" to { onMenu(Screen.TRASH) },
+                            "Spam ve engellenenler" to { onMenu(Screen.SPAM) },
+                            "Tümünü okundu olarak işaretle" to { markAllRead(context); toast(context, "Tümü okundu") },
+                            (if (autoSpamOn(context)) "Otomatik spam filtresi: Açık" else "Otomatik spam filtresi: Kapalı") to {
                                 val on = !autoSpamOn(context); setAutoSpam(context, on)
                                 toast(context, if (on) "Spam mesajlar otomatik ayrılacak" else "Otomatik spam filtresi kapatıldı")
                             },
-                            "◐  Görünüm" to { look = true }
+                            "Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
-                            DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() })
+                            val ic = when { label == "Arşivlenenler" -> Line.ARCHIVE; label == "Silinenler" -> Line.TRASH; label.startsWith("Tümünü") -> Line.CHECK
+                                label == "Görünüm" -> Line.CONTRAST; else -> Line.SHIELD }
+                            DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() },
+                                leadingIcon = { LineIcon(ic, ACCENT, 22.dp) })
                         }
                     }
                 }
@@ -282,7 +285,7 @@ private fun ThreadList(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp)
                 .padding(horizontal = 18.dp, vertical = 13.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Mesajlarda ara", color = MUTED); inner() }
+            decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Mesajlarda ara", color = MUTED); inner() } } }
         )
         if (screen == Screen.MAIN && !selecting) {
             // Kişisel ve bildirim mesajları hap sekmelerle ayrılır
@@ -338,7 +341,10 @@ private fun ThreadList(
                             val right = dir == SwipeToDismissBoxValue.StartToEnd
                             Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(26.dp)).background(if (right) RED else ACCENT)
                                 .padding(horizontal = 24.dp), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
-                                Text(if (right) "🗑 Sil" else "🗄 Arşivle", color = Color.White, fontWeight = FontWeight.Bold)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    LineIcon(if (right) Line.TRASH else Line.ARCHIVE, Color.White, 22.dp)
+                                    Text(if (right) "Sil" else "Arşivle", Modifier.padding(start = 8.dp), color = Color.White, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }) { row() }
@@ -352,25 +358,31 @@ private fun ThreadList(
                 val ids = selected.toList()
                 val actions = when (screen) {
                     Screen.TRASH -> listOf(
-                        "↩ Geri yükle" to { ids.forEach { Folders.restoreThread(context, it) } },
-                        "✕ Kalıcı sil" to { permanentDelete(context, ids) }
+                        "Geri yükle" to { ids.forEach { Folders.restoreThread(context, it) } },
+                        "Kalıcı sil" to { permanentDelete(context, ids) }
                     )
                     Screen.ARCHIVE -> listOf(
-                        "↩ Arşivden çıkar" to { Folders.archive(context, ids, false) },
-                        "🗑 Sil" to { Folders.trashThreads(context, ids) }
+                        "Arşivden çıkar" to { Folders.archive(context, ids, false) },
+                        "Sil" to { Folders.trashThreads(context, ids) }
                     )
                     else -> listOf(
-                        "🗑 Sil" to { Folders.trashThreads(context, ids) },
-                        "🗄 Arşivle" to { Folders.archive(context, ids, true) },
-                        "✓ Okundu" to { ids.forEach { markRead(context, it) }; changes.intValue++ },
-                        (if (screen == Screen.SPAM) "✓ Spam değil" else "🛡 Spam") to {
+                        "Sil" to { Folders.trashThreads(context, ids) },
+                        "Arşivle" to { Folders.archive(context, ids, true) },
+                        "Okundu" to { ids.forEach { markRead(context, it) }; changes.intValue++ },
+                        (if (screen == Screen.SPAM) "Spam değil" else "Spam") to {
                             shown.filter { it.id in ids }.forEach { setJunk(context, it.address, screen != Screen.SPAM) }
                         }
                     )
                 }
                 actions.forEach { (label, action) ->
-                    Text(label, color = if (label.contains("Sil") || label.contains("sil")) RED else ACCENT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable { action(); selected = emptySet() }.padding(12.dp))
+                    val c = if (label.contains("Sil") || label.contains("sil")) RED else ACCENT
+                    val ic = when (label) { "Geri yükle", "Arşivden çıkar" -> Line.UNDO; "Kalıcı sil", "Sil" -> Line.TRASH; "Arşivle" -> Line.ARCHIVE
+                        "Okundu", "Spam değil" -> Line.CHECK; else -> Line.SHIELD }
+                    Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { action(); selected = emptySet() }.padding(horizontal = 10.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        LineIcon(ic, c, 22.dp)
+                        Text(label, Modifier.padding(top = 4.dp), color = c, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
                 }
             }
         }
@@ -378,7 +390,7 @@ private fun ThreadList(
             .shadow(14.dp, RoundedCornerShape(28.dp), ambientColor = ACCENT, spotColor = ACCENT).clip(RoundedCornerShape(28.dp))
             .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(ACCENT, ACCENT.copy(alpha = 0.78f))))
             .clickable(onClick = onCompose).padding(start = 18.dp, end = 22.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            NewChatIcon(Color.White, 22.dp)
+            LineIcon(Line.CHAT_PLUS, Color.White, 22.dp)
             Text("Yeni mesaj", Modifier.padding(start = 10.dp), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
@@ -459,7 +471,8 @@ private fun ThreadRow(t: Thread, name: String, selecting: Boolean, on: Boolean, 
                     val context = LocalContext.current
                     Row(Modifier.padding(top = 8.dp).clip(RoundedCornerShape(18.dp)).background(ACCENT.copy(alpha = 0.14f)).border(1.dp, ACCENT.copy(alpha = 0.3f), RoundedCornerShape(18.dp)).clickable { copyCode(context, code) }
                         .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🔐 $code", color = INK, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        LineIcon(Line.LOCK, ACCENT, 16.dp)
+                        Text(" $code", color = INK, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("  Kopyala", color = ACCENT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -507,17 +520,17 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 Text("Sil", color = RED, fontSize = 15.sp, modifier = Modifier.clickable { confirmThread = true }.padding(horizontal = 8.dp))
                 var more by remember { mutableStateOf(false) }
                 Box {
-                    Box(Modifier.clip(CircleShape).clickable { more = true }.padding(horizontal = 10.dp, vertical = 8.dp)) { DotsIcon(ACCENT, 22.dp) }
+                    Box(Modifier.clip(CircleShape).clickable { more = true }.padding(horizontal = 10.dp, vertical = 8.dp)) { LineIcon(Line.DOTS, ACCENT, 22.dp) }
                     DropdownMenu(more, { more = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
                         tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
-                        if (address.any(Char::isDigit) && address.none(Char::isLetter)) DropdownMenuItem(text = { Text("✆  Ara") }, onClick = {
+                        if (address.any(Char::isDigit) && address.none(Char::isLetter)) DropdownMenuItem(text = { Text("Ara") }, leadingIcon = { LineIcon(Line.PHONE, ACCENT, 22.dp) }, onClick = {
                             more = false; runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$address"))) }
                         })
                         val junk = isSpam(context, address, msgs.lastOrNull { !it.mine }?.body.orEmpty())
-                        DropdownMenuItem(text = { Text(if (junk) "✓  Spam değil" else "🛡  Spam olarak işaretle ve engelle") }, onClick = {
+                        DropdownMenuItem(text = { Text(if (junk) "Spam değil" else "Spam olarak işaretle ve engelle") }, leadingIcon = { LineIcon(if (junk) Line.CHECK else Line.SHIELD, ACCENT, 22.dp) }, onClick = {
                             more = false; setJunk(context, address, !junk); toast(context, if (junk) "Spam'den çıkarıldı" else "Spam'e taşındı ve engellendi")
                         })
-                        DropdownMenuItem(text = { Text("🗄  Arşivle") }, onClick = { more = false; Folders.archive(context, listOf(threadId), true); onBack() })
+                        DropdownMenuItem(text = { Text("Arşivle") }, leadingIcon = { LineIcon(Line.ARCHIVE, ACCENT, 22.dp) }, onClick = { more = false; Folders.archive(context, listOf(threadId), true); onBack() })
                     }
                 }
             }
@@ -571,8 +584,10 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                                     Row(Modifier.padding(top = 6.dp).graphicsLayer { scaleX = show.value; scaleY = show.value; alpha = show.value.coerceIn(0f, 1f); transformOrigin = TransformOrigin(0f, 0f) }
                                         .glass(RoundedCornerShape(22.dp), elevation = 6.dp).clickable { copyCode(context, code) }
                                         .padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("⧉ Kopyala", Modifier.clip(RoundedCornerShape(16.dp)).background(ACCENT).padding(horizontal = 12.dp, vertical = 6.dp),
-                                            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                        Row(Modifier.clip(RoundedCornerShape(16.dp)).background(ACCENT).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            LineIcon(Line.COPY, Color.White, 16.dp)
+                                            Text("Kopyala", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                        }
                                         Text("  " + code.chunked(if (code.length > 4) 3 else 2).joinToString(" "), color = INK, fontSize = 18.sp,
                                             fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                                     }
@@ -602,7 +617,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 Modifier.padding(start = 8.dp).size(36.dp).clip(CircleShape).background(if (text.isNotBlank()) ACCENT else LINE)
                     .clickable(enabled = text.isNotBlank()) { runCatching { send(context, address, text.trim()) }; text = "" },
                 contentAlignment = Alignment.Center
-            ) { Text("↑", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+            ) { LineIcon(Line.SEND, Color.White, 20.dp) }
         }
     }
     if (confirmThread) AlertDialog(
@@ -692,49 +707,3 @@ private fun linkify(base: AnnotatedString, color: Color): AnnotatedString {
     return if (found) b.toAnnotatedString() else base
 }
 
-
-/** Kare + kalem (yeni mesaj yaz) simgesi. */
-@Composable
-private fun ComposeIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
-    androidx.compose.foundation.Canvas(Modifier.size(size)) {
-        val k = this.size.width / 24f
-        val st = androidx.compose.ui.graphics.drawscope.Stroke(1.9f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
-        drawPath(androidx.compose.ui.graphics.Path().apply {
-            moveTo(11f * k, 4f * k); lineTo(7f * k, 4f * k)
-            cubicTo(5.3f * k, 4f * k, 4f * k, 5.3f * k, 4f * k, 7f * k); lineTo(4f * k, 17f * k)
-            cubicTo(4f * k, 18.7f * k, 5.3f * k, 20f * k, 7f * k, 20f * k); lineTo(17f * k, 20f * k)
-            cubicTo(18.7f * k, 20f * k, 20f * k, 18.7f * k, 20f * k, 17f * k); lineTo(20f * k, 13f * k)
-        }, color, style = st)
-        drawPath(androidx.compose.ui.graphics.Path().apply {
-            moveTo(17.6f * k, 3.4f * k); cubicTo(18.4f * k, 2.6f * k, 19.6f * k, 2.6f * k, 20.4f * k, 3.4f * k)
-            cubicTo(21.2f * k, 4.2f * k, 21.2f * k, 5.4f * k, 20.4f * k, 6.2f * k)
-            lineTo(12.5f * k, 14.1f * k); lineTo(9f * k, 15f * k); lineTo(9.9f * k, 11.5f * k); close()
-        }, color, style = st)
-    }
-}
-
-/** Yatay üç nokta (daha fazla) simgesi. */
-@Composable
-private fun DotsIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
-    androidx.compose.foundation.Canvas(Modifier.size(size)) {
-        val k = this.size.width / 24f
-        listOf(5f, 12f, 19f).forEach { x -> drawCircle(color, 2.1f * k, androidx.compose.ui.geometry.Offset(x * k, 12f * k)) }
-    }
-}
-
-/** Konuşma balonu + artı (yeni sohbet) simgesi. */
-@Composable
-private fun NewChatIcon(color: Color, size: androidx.compose.ui.unit.Dp) {
-    androidx.compose.foundation.Canvas(Modifier.size(size)) {
-        val k = this.size.width / 24f
-        val st = androidx.compose.ui.graphics.drawscope.Stroke(2f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
-        drawPath(androidx.compose.ui.graphics.Path().apply {
-            moveTo(12f * k, 3.5f * k); cubicTo(6.8f * k, 3.5f * k, 3f * k, 7.1f * k, 3f * k, 11.5f * k)
-            cubicTo(3f * k, 13.9f * k, 4.1f * k, 16f * k, 6f * k, 17.4f * k); lineTo(5.3f * k, 20.8f * k); lineTo(9.1f * k, 19f * k)
-            cubicTo(10f * k, 19.3f * k, 11f * k, 19.5f * k, 12f * k, 19.5f * k); cubicTo(17.2f * k, 19.5f * k, 21f * k, 15.9f * k, 21f * k, 11.5f * k)
-            cubicTo(21f * k, 7.1f * k, 17.2f * k, 3.5f * k, 12f * k, 3.5f * k); close()
-        }, color, style = st)
-        drawLine(color, androidx.compose.ui.geometry.Offset(12f * k, 8f * k), androidx.compose.ui.geometry.Offset(12f * k, 15f * k), 2f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-        drawLine(color, androidx.compose.ui.geometry.Offset(8.5f * k, 11.5f * k), androidx.compose.ui.geometry.Offset(15.5f * k, 11.5f * k), 2f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-    }
-}

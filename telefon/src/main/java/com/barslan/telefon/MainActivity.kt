@@ -144,10 +144,10 @@ private fun Phone(dialNumber: String?) {
         // Havada süzülen cam kapsül sekme çubuğu
         Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth()
             .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
-            listOf("★" to "Favoriler", "🕘" to "Son aramalar", "👤" to "Kişiler", "⌗" to "Tuş takımı").forEachIndexed { i, (icon, title) ->
+            listOf(Line.STAR to "Favoriler", Line.CLOCK to "Son aramalar", Line.PERSON to "Kişiler", Line.KEYPAD to "Tuş takımı").forEachIndexed { i, (icon, title) ->
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (tab == i) GREEN.copy(alpha = 0.18f) else Color.Transparent)
                     .clickable { tab = i }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(icon, fontSize = 22.sp, color = if (tab == i) GREEN else MUTED)
+                    LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) GREEN else MUTED, 24.dp)
                     Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
@@ -197,7 +197,7 @@ private fun Favorites(list: List<Contact>, onOpen: (Contact) -> Unit) {
     val context = LocalContext.current
     Column {
         Title("Favoriler")
-        if (list.isEmpty()) Text("Bir kişinin kartında ☆'ye dokununca burada görünür.", Modifier.padding(20.dp), color = MUTED)
+        if (list.isEmpty()) Text("Bir kişinin kartında yıldıza dokununca burada görünür.", Modifier.padding(20.dp), color = MUTED)
         // iOS gibi dört sütunlu kutucuklar: dokun ara, basılı tut kişi kartı
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -258,7 +258,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(GREEN),
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
+            decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Ara", color = MUTED); inner() } } }
         )
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
             listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
@@ -271,9 +271,13 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("⛔ Engellenenler", Modifier.weight(1f).clickable { showBlocked = true }.padding(vertical = 8.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
+            Row(Modifier.weight(1f).clickable { showBlocked = true }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.BLOCK, GREEN, 18.dp); Text("Engellenenler", Modifier.padding(start = 6.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
+            }
             var look by remember { mutableStateOf(false) }
-            Text("◐ Görünüm", Modifier.clickable { look = true }.padding(vertical = 8.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
+            Row(Modifier.clickable { look = true }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.CONTRAST, GREEN, 18.dp); Text("Görünüm", Modifier.padding(start = 6.dp), color = GREEN, fontSize = 15.sp, maxLines = 1)
+            }
             if (look) LookDialog { look = false }
         }
         Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
@@ -299,7 +303,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     CallLog.Calls.OUTGOING_TYPE -> "↗ Giden"
                     CallLog.Calls.INCOMING_TYPE -> "↙ Gelen"
                     CallLog.Calls.REJECTED_TYPE -> "Reddedildi"
-                    CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"
+                    CallLog.Calls.BLOCKED_TYPE -> "Engellendi"
                     else -> "Cevapsız"
                 } + if (e.screenedBy.isNotBlank()) " · ${e.screenedBy}" else ""
                 // Sağa kaydır: ara · sola kaydır: mesaj (satır yerine geri döner).
@@ -330,7 +334,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         if (e.name.isBlank() && splitNumber(e.number) != null)
                             PhoneNumber(e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
-                        else Text((if (spam) "⚠ " else "") + e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
+                        else Text(e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -402,7 +406,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                             Text(when (r.type) {
                                 CallLog.Calls.OUTGOING_TYPE -> "↗ Giden"; CallLog.Calls.INCOMING_TYPE -> "↙ Gelen"
-                                CallLog.Calls.BLOCKED_TYPE -> "⛔ Engellendi"; else -> "Cevapsız"
+                                CallLog.Calls.BLOCKED_TYPE -> "Engellendi"; else -> "Cevapsız"
                             }, Modifier.weight(1f), maxLines = 1)
                             Text(java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(r.date)) +
                                 if (r.duration > 0) " · %d:%02d".format(r.duration / 60, r.duration % 60) else "", color = MUTED, maxLines = 1)
@@ -427,29 +431,33 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                 Column {
                     if (isSpam(e)) Text("Bu arama spam olarak durduruldu" + if (e.screenedBy.isNotBlank()) " (${e.screenedBy})." else ".", color = RED, fontSize = 14.sp)
                     listOf(
-                        "✆  Ara" to { call(context, e.number) },
-                        "＋  Kişilere ekle" to {
+                        "Ara" to { call(context, e.number) },
+                        "Kişilere ekle" to {
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
                                     .putExtra(ContactsContract.Intents.Insert.PHONE, e.number))
                             }; Unit
                         },
-                        (if (blocked) "✓  Engeli kaldır" else "⛔  Numarayı engelle") to {
+                        (if (blocked) "Engeli kaldır" else "Numarayı engelle") to {
                             val ok = if (blocked) unblock(context, e.number) else block(context, e.number)
                             android.widget.Toast.makeText(context,
                                 if (ok) (if (blocked) "Engel kaldırıldı" else "Numara engellendi") else "Önce Telefon'u varsayılan arama uygulaması yap",
                                 android.widget.Toast.LENGTH_SHORT).show()
                             onChanged()
                         },
-                        "⚠  Spam olarak bildir" to {
+                        "Spam olarak bildir" to {
                             block(context, e.number)
                             if (!openScreeningApp(context, all)) android.widget.Toast.makeText(context,
                                 "Numara engellendi. Spam Kalkanı'nda da bildirmek için o uygulamayı aç.", android.widget.Toast.LENGTH_LONG).show()
                             onChanged()
                         }
                     ).forEach { (label, action) ->
-                        Text(label, Modifier.fillMaxWidth().clickable { info = null; action() }.padding(vertical = 12.dp), fontSize = 16.sp,
-                            color = if (label.contains("engelle") || label.contains("Spam")) RED else INK)
+                        val red = label.contains("engelle") || label.contains("Spam")
+                        val ic = when (label) { "Ara" -> Line.PHONE; "Kişilere ekle" -> Line.PERSON_ADD; "Engeli kaldır" -> Line.CHECK; "Numarayı engelle" -> Line.BLOCK; else -> Line.WARNING }
+                        Row(Modifier.fillMaxWidth().clickable { info = null; action() }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            LineIcon(ic, if (red) RED else INK, 22.dp)
+                            Text(label, Modifier.padding(start = 14.dp), fontSize = 16.sp, color = if (red) RED else INK)
+                        }
                     }
                 }
             },
@@ -495,7 +503,7 @@ private fun ContactsTab(list: List<Contact>, onOpen: (Contact) -> Unit) {
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(GREEN),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Ara", color = MUTED); inner() }
+            decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Ara", color = MUTED); inner() } } }
         )
         var open by remember { mutableStateOf<Long?>(null) }
         LazyColumn(Modifier.padding(top = 8.dp)) {
@@ -565,7 +573,7 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                 Spacer(Modifier.width(80.dp))
                 Box(Modifier.padding(horizontal = 26.dp)) { RoundButton("", GREEN, "✆") { if (number.isNotBlank()) call(context, number) } }
                 Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
-                    Text("⌫", fontSize = 26.sp, color = MUTED, modifier = Modifier.clickable { onChange(number.dropLast(1)) }.padding(12.dp))
+                    Box(Modifier.clip(CircleShape).clickable { onChange(number.dropLast(1)) }.padding(12.dp)) { LineIcon(Line.BACKSPACE, MUTED, 28.dp) }
                 }
             }
         }
@@ -622,7 +630,7 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                 }
             }
             Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
-                if (number.isNotEmpty()) Text("⌫", fontSize = 26.sp, color = MUTED, modifier = Modifier.clickable { onChange(number.dropLast(1)) }.padding(12.dp))
+                if (number.isNotEmpty()) Box(Modifier.clip(CircleShape).clickable { onChange(number.dropLast(1)) }.padding(12.dp)) { LineIcon(Line.BACKSPACE, MUTED, 28.dp) }
             }
         }
     }
@@ -675,45 +683,10 @@ private fun ContactOptions(number: String) {
 }
 
 @Composable
-private fun OptGlyph(g: Glyph, color: Color) {
-    if (g == Glyph.PHONE) { PhoneGlyph(color, 22.dp); return }
-    androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
-        val k = size.width / 24f
-        val st = androidx.compose.ui.graphics.drawscope.Stroke(1.8f * k, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
-        when (g) {
-            Glyph.CHAT -> drawPath(androidx.compose.ui.graphics.Path().apply {
-                moveTo(12f * k, 4f * k); cubicTo(6.9f * k, 4f * k, 3f * k, 7.4f * k, 3f * k, 11.5f * k)
-                cubicTo(3f * k, 13.8f * k, 4.2f * k, 15.8f * k, 6.2f * k, 17.2f * k); lineTo(5.6f * k, 20.5f * k); lineTo(9.2f * k, 18.6f * k)
-                cubicTo(10.1f * k, 18.9f * k, 11f * k, 19f * k, 12f * k, 19f * k); cubicTo(17.1f * k, 19f * k, 21f * k, 15.6f * k, 21f * k, 11.5f * k)
-                cubicTo(21f * k, 7.4f * k, 17.1f * k, 4f * k, 12f * k, 4f * k); close()
-            }, color, style = st)
-            Glyph.HISTORY -> {
-                drawArc(color, 200f, 300f, false, androidx.compose.ui.geometry.Offset(4f * k, 4f * k), androidx.compose.ui.geometry.Size(16f * k, 16f * k), style = st)
-                drawLine(color, androidx.compose.ui.geometry.Offset(12f * k, 8f * k), androidx.compose.ui.geometry.Offset(12f * k, 12f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(color, androidx.compose.ui.geometry.Offset(12f * k, 12f * k), androidx.compose.ui.geometry.Offset(15f * k, 14f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(color, androidx.compose.ui.geometry.Offset(3.5f * k, 6.5f * k), androidx.compose.ui.geometry.Offset(5f * k, 9.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-            Glyph.ADD -> {
-                drawCircle(color, 3.4f * k, androidx.compose.ui.geometry.Offset(10f * k, 8.5f * k), style = st)
-                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(3.5f * k, 19.5f * k); cubicTo(4f * k, 15.5f * k, 7f * k, 14f * k, 10f * k, 14f * k); cubicTo(11.5f * k, 14f * k, 12.8f * k, 14.3f * k, 13.8f * k, 15f * k) }, color, style = st)
-                drawLine(color, androidx.compose.ui.geometry.Offset(18f * k, 13f * k), androidx.compose.ui.geometry.Offset(18f * k, 20f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-                drawLine(color, androidx.compose.ui.geometry.Offset(14.5f * k, 16.5f * k), androidx.compose.ui.geometry.Offset(21.5f * k, 16.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-            Glyph.BLOCK -> {
-                drawCircle(color, 8f * k, androidx.compose.ui.geometry.Offset(12f * k, 12f * k), style = st)
-                drawLine(color, androidx.compose.ui.geometry.Offset(6.5f * k, 6.5f * k), androidx.compose.ui.geometry.Offset(17.5f * k, 17.5f * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-            Glyph.TRASH -> {
-                fun ln(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, androidx.compose.ui.geometry.Offset(x1 * k, y1 * k), androidx.compose.ui.geometry.Offset(x2 * k, y2 * k), 1.8f * k, androidx.compose.ui.graphics.StrokeCap.Round)
-                ln(4f, 6.5f, 20f, 6.5f)
-                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(9f * k, 6.5f * k); lineTo(9.5f * k, 4f * k); lineTo(14.5f * k, 4f * k); lineTo(15f * k, 6.5f * k) }, color, style = st)
-                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(6f * k, 6.5f * k); lineTo(7f * k, 20f * k); lineTo(17f * k, 20f * k); lineTo(18f * k, 6.5f * k) }, color, style = st)
-                ln(10f, 10f, 10f, 16.5f); ln(14f, 10f, 14f, 16.5f)
-            }
-            else -> {}
-        }
-    }
-}
+private fun OptGlyph(g: Glyph, color: Color) = LineIcon(when (g) {
+    Glyph.PHONE -> Line.PHONE; Glyph.CHAT -> Line.CHAT; Glyph.HISTORY -> Line.CLOCK; Glyph.ADD -> Line.PERSON_ADD
+    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH
+}, color, 22.dp)
 
 /** Numarası kayıtlı olmayanlar için sade kişi simgesi. */
 @Composable

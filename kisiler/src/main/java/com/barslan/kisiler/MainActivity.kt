@@ -290,26 +290,26 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
             Text("Kişiler", Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
             var look by remember { mutableStateOf(false) }
             Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { look = true }, contentAlignment = Alignment.Center) {
-                Text("◐", fontSize = 20.sp, color = ACCENT)
+                LineIcon(Line.CONTRAST, ACCENT, 21.dp)
             }
             if (look) LookDialog { look = false }
             Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { shareAllContacts(context) }, contentAlignment = Alignment.Center) {
-                Text("📤", fontSize = 18.sp)
+                LineIcon(Line.SHARE, ACCENT, 21.dp)
             }
             Box(Modifier.size(42.dp).glass(CircleShape, elevation = 6.dp).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
-                Text("+", fontSize = 26.sp, color = ACCENT, fontWeight = FontWeight.Medium)
+                LineIcon(Line.PLUS, ACCENT, 21.dp)
             }
         }
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(horizontal = 18.dp, vertical = 13.dp),
-            decorationBox = { inner -> if (query.isEmpty()) Text("🔍 Kişilerde ara", color = MUTED); inner() }
+            decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Kişilerde ara", color = MUTED); inner() } } }
         )
         Text("${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
         LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 110.dp)) {
             val favs = shown.filter { it.starred }
             if (favs.isNotEmpty() && query.isBlank()) {
-                item { Text("★ Favoriler", Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
+                item { Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.STAR, MUTED, 16.dp); Text("Favoriler", Modifier.padding(start = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) } }
                 favs.forEach { p -> item(key = "f${p.id}") { PersonRow(p, onOpen) } }
             }
             var last = ""
@@ -325,12 +325,16 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
     }
     // Altta havada süzülen kaydırmalı sekme: Son aramalar / Kişiler
     Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).width(260.dp).glass(RoundedCornerShape(30.dp), elevation = 14.dp).padding(5.dp)) {
-        Text("🕘 Son aramalar", Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).clickable {
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).clickable {
             runCatching { context.startActivity(context.packageManager.getLaunchIntentForPackage("com.barslan.telefon")
                 ?: Intent(Intent.ACTION_DIAL)) }
-        }.padding(vertical = 11.dp), color = MUTED, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 1)
-        Text("👤 Kişiler", Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(ACCENT.copy(alpha = 0.18f)).padding(vertical = 11.dp),
-            color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1)
+        }.padding(vertical = 11.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            LineIcon(Line.CLOCK, MUTED, 18.dp); Text("Son aramalar", Modifier.padding(start = 6.dp), color = MUTED, fontSize = 14.sp, maxLines = 1)
+        }
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(ACCENT.copy(alpha = 0.18f)).padding(vertical = 11.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            LineIcon(Line.PERSON, ACCENT, 18.dp); Text("Kişiler", Modifier.padding(start = 6.dp), color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
     }
     }
 }
@@ -395,7 +399,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
             horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x40FFFFFF)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                    Text("‹", color = Color.White, fontSize = 26.sp)
+                    LineIcon(Line.BACK, Color.White, 22.dp)
                 }
                 Spacer(Modifier.weight(1f))
                 if (d != null) Text("Düzenle", Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0x40FFFFFF)).clickable { onEdit(d) }

@@ -148,13 +148,13 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
         // Üst çubuk: yuvarlak geri, favori ve Düzenle
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                Text("‹", color = Color.White, fontSize = 28.sp)
+                LineIcon(Line.BACK, Color.White, 22.dp)
             }
             Spacer(Modifier.weight(1f))
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0x33FFFFFF)).clickable {
                 if (has(context, Manifest.permission.WRITE_CONTACTS)) { if (setStarred(context, contact.id, !starred)) starred = !starred }
                 else askWrite.launch(Manifest.permission.WRITE_CONTACTS)
-            }, contentAlignment = Alignment.Center) { Text(if (starred) "★" else "☆", color = if (starred) Color(0xFFFFCC00) else Color.White, fontSize = 22.sp) }
+            }, contentAlignment = Alignment.Center) { LineIcon(if (starred) Line.STAR_ON else Line.STAR, if (starred) Color(0xFFFFCC00) else Color.White, 22.dp) }
             Spacer(Modifier.width(8.dp))
             Text("Düzenle", Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).clickable {
                 runCatching { context.startActivity(Intent(Intent.ACTION_EDIT, android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contact.id))) }
@@ -368,7 +368,7 @@ private fun CallHistoryScreen(name: String, unused: List<CallEntry>, all: List<C
     Column(Modifier.fillMaxSize().background(Look.bg)) {
         Box(Modifier.fillMaxWidth().padding(14.dp)) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Look.card).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
-                Text("✕", color = Look.ink, fontSize = 18.sp)
+                LineIcon(Line.CLOSE, Look.ink, 20.dp)
             }
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(name, color = Look.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -1,0 +1,136 @@
+package com.barslan.mesajlar
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * Telefon, Kişiler ve Mesajlar'ın ortak ikon seti (HyperOS 4 tarzı):
+ * hepsi 24'lük ızgarada, aynı kalınlıkta, yuvarlak uçlu çizgilerle çizilir.
+ * Üç uygulamada da bu dosyanın aynısı bulunur; değiştirirken üçünü birlikte güncelle.
+ */
+enum class Line {
+    SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
+    COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
+    LOCK, SEND, WARNING, BACK
+}
+
+@Composable
+fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val k = this.size.width / 24f
+        val w = 2f * k
+        val st = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        fun o(x: Float, y: Float) = Offset(x * k, y * k)
+        fun ln(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, o(x1, y1), o(x2, y2), w, StrokeCap.Round)
+        fun path(fill: Boolean = false, b: Path.() -> Unit) {
+            val p = Path().apply(b)
+            if (fill) drawPath(p, color) else drawPath(p, color, style = st)
+        }
+        fun Path.m(x: Float, y: Float) = moveTo(x * k, y * k)
+        fun Path.l(x: Float, y: Float) = lineTo(x * k, y * k)
+        fun Path.c(a: Float, b: Float, c: Float, d: Float, e: Float, f: Float) = cubicTo(a * k, b * k, c * k, d * k, e * k, f * k)
+        fun ring(x: Float, y: Float, r: Float) = drawCircle(color, r * k, o(x, y), style = st)
+        fun rrect(x: Float, y: Float, ww: Float, hh: Float, r: Float) =
+            drawRoundRect(color, o(x, y), Size(ww * k, hh * k), CornerRadius(r * k), style = st)
+        fun bubble(p: Path) = p.apply {
+            m(12f, 4f); c(6.9f, 4f, 3f, 7.4f, 3f, 11.5f); c(3f, 13.8f, 4.2f, 15.8f, 6.2f, 17.2f); l(5.6f, 20.5f); l(9.2f, 18.6f)
+            c(10.1f, 18.9f, 11f, 19f, 12f, 19f); c(17.1f, 19f, 21f, 15.6f, 21f, 11.5f); c(21f, 7.4f, 17.1f, 4f, 12f, 4f); close()
+        }
+        fun person(cx: Float) {
+            ring(cx, 8f, 3.8f)
+            path { m(cx - 7.2f, 20f); c(cx - 6.7f, 16f, cx - 3.8f, 14.2f, cx, 14.2f); c(cx + 3.8f, 14.2f, cx + 6.7f, 16f, cx + 7.2f, 20f) }
+        }
+        fun star(fill: Boolean) = path(fill) {
+            for (i in 0 until 10) {
+                val r = if (i % 2 == 0) 9f else 4.1f
+                val a = Math.toRadians((-90 + i * 36).toDouble())
+                val x = 12f + (r * Math.cos(a)).toFloat(); val y = 12.8f + (r * Math.sin(a)).toFloat()
+                if (i == 0) m(x, y) else l(x, y)
+            }
+            close()
+        }
+        when (icon) {
+            Line.SEARCH -> { ring(10.5f, 10.5f, 6.5f); ln(15.3f, 15.3f, 20f, 20f) }
+            Line.PHONE -> path {
+                m(6.6f, 10.8f); c(8f, 13.6f, 10.4f, 15.9f, 13.2f, 17.4f); l(15.4f, 15.2f); c(15.7f, 14.9f, 16.1f, 14.8f, 16.4f, 15f)
+                c(17.5f, 15.4f, 18.7f, 15.6f, 20f, 15.6f); l(20f, 20f); c(11f, 20f, 4f, 13f, 4f, 4f); l(8.4f, 4f)
+                c(8.4f, 5.3f, 8.6f, 6.5f, 9f, 7.6f); c(9.1f, 7.9f, 9f, 8.3f, 8.8f, 8.6f); close()
+            }
+            Line.CHAT -> path { bubble(this) }
+            Line.CHAT_PLUS -> { path { bubble(this) }; ln(12f, 8f, 12f, 15f); ln(8.5f, 11.5f, 15.5f, 11.5f) }
+            Line.MAIL -> { rrect(3f, 5.5f, 18f, 13f, 2.5f); path { m(4f, 7f); l(12f, 12.6f); l(20f, 7f) } }
+            Line.PERSON -> person(12f)
+            Line.PERSON_ADD -> {
+                ring(9.5f, 8f, 3.6f)
+                path { m(3f, 20f); c(3.5f, 16.2f, 6.2f, 14.3f, 9.5f, 14.3f); c(11.2f, 14.3f, 12.7f, 14.8f, 13.8f, 15.7f) }
+                ln(18.5f, 12.5f, 18.5f, 20.5f); ln(14.5f, 16.5f, 22.5f, 16.5f)
+            }
+            Line.PLUS -> { ln(12f, 5f, 12f, 19f); ln(5f, 12f, 19f, 12f) }
+            Line.STAR -> star(false)
+            Line.STAR_ON -> star(true)
+            Line.CLOCK -> { ring(12f, 12f, 8.5f); path { m(12f, 7.5f); l(12f, 12f); l(15f, 14f) } }
+            Line.KEYPAD -> for (r in 0..3) for (cc in 0..2) if (r < 3 || cc == 1) drawCircle(color, 1.55f * k, o(6f + cc * 6f, 3.5f + r * 5.7f))
+            Line.CONTRAST -> {
+                ring(12f, 12f, 8.5f)
+                path(fill = true) { m(12f, 3.5f); c(16.7f, 3.5f, 20.5f, 7.3f, 20.5f, 12f); c(20.5f, 16.7f, 16.7f, 20.5f, 12f, 20.5f); close() }
+            }
+            Line.SHARE -> {
+                path { m(8f, 10f); l(6f, 10f); c(5f, 10f, 4.5f, 10.5f, 4.5f, 11.5f); l(4.5f, 19f); c(4.5f, 20f, 5f, 20.5f, 6f, 20.5f)
+                    l(18f, 20.5f); c(19f, 20.5f, 19.5f, 20f, 19.5f, 19f); l(19.5f, 11.5f); c(19.5f, 10.5f, 19f, 10f, 18f, 10f); l(16f, 10f) }
+                ln(12f, 3.5f, 12f, 14.5f); path { m(8.5f, 7f); l(12f, 3.5f); l(15.5f, 7f) }
+            }
+            Line.COMPOSE -> {
+                path { m(11f, 4f); l(7f, 4f); c(5.3f, 4f, 4f, 5.3f, 4f, 7f); l(4f, 17f); c(4f, 18.7f, 5.3f, 20f, 7f, 20f); l(17f, 20f)
+                    c(18.7f, 20f, 20f, 18.7f, 20f, 17f); l(20f, 13f) }
+                path { m(17.6f, 3.4f); c(18.4f, 2.6f, 19.6f, 2.6f, 20.4f, 3.4f); c(21.2f, 4.2f, 21.2f, 5.4f, 20.4f, 6.2f)
+                    l(12.5f, 14.1f); l(9f, 15f); l(9.9f, 11.5f); close() }
+            }
+            Line.DOTS -> listOf(5f, 12f, 19f).forEach { x -> drawCircle(color, 2f * k, o(x, 12f)) }
+            Line.MUTE -> {
+                rrect(9f, 3f, 6f, 11f, 3f)
+                path { m(5.5f, 11f); c(5.5f, 14.8f, 8.4f, 17.5f, 12f, 17.5f); c(15.6f, 17.5f, 18.5f, 14.8f, 18.5f, 11f) }
+                ln(12f, 17.5f, 12f, 21f); ln(9f, 21f, 15f, 21f); ln(4f, 3.5f, 20f, 20.5f)
+            }
+            Line.SPEAKER -> {
+                path { m(3.5f, 9f); l(7f, 9f); l(11.5f, 5f); l(11.5f, 19f); l(7f, 15f); l(3.5f, 15f); close() }
+                path { m(15f, 9f); c(16.4f, 10.4f, 16.4f, 13.6f, 15f, 15f) }
+                path { m(17.8f, 6.2f); c(21f, 9.4f, 21f, 14.6f, 17.8f, 17.8f) }
+            }
+            Line.HOLD -> { rrect(6.5f, 5f, 3.5f, 14f, 1.2f); rrect(14f, 5f, 3.5f, 14f, 1.2f) }
+            Line.BLOCK -> { ring(12f, 12f, 8.5f); ln(6f, 6f, 18f, 18f) }
+            Line.TRASH -> {
+                ln(4f, 6.5f, 20f, 6.5f)
+                path { m(9f, 6.5f); l(9.5f, 4f); l(14.5f, 4f); l(15f, 6.5f) }
+                path { m(6f, 6.5f); l(7f, 20f); l(17f, 20f); l(18f, 6.5f) }
+                ln(10f, 10f, 10f, 16.5f); ln(14f, 10f, 14f, 16.5f)
+            }
+            Line.ARCHIVE -> { rrect(3.5f, 4f, 17f, 4.5f, 1.2f); path { m(5f, 8.5f); l(5f, 18f); c(5f, 19.1f, 5.9f, 20f, 7f, 20f); l(17f, 20f); c(18.1f, 20f, 19f, 19.1f, 19f, 18f); l(19f, 8.5f) }; ln(10f, 12.5f, 14f, 12.5f) }
+            Line.SHIELD -> path { m(12f, 3.5f); l(19f, 6f); l(19f, 11.5f); c(19f, 15.8f, 16f, 19.2f, 12f, 20.5f); c(8f, 19.2f, 5f, 15.8f, 5f, 11.5f); l(5f, 6f); close() }
+            Line.CHECK -> path { m(5f, 12.5f); l(9.8f, 17.2f); l(19f, 7f) }
+            Line.CLOSE -> { ln(6f, 6f, 18f, 18f); ln(18f, 6f, 6f, 18f) }
+            Line.BACKSPACE -> {
+                path { m(9f, 5f); l(19f, 5f); c(20.1f, 5f, 21f, 5.9f, 21f, 7f); l(21f, 17f); c(21f, 18.1f, 20.1f, 19f, 19f, 19f); l(9f, 19f); l(2.5f, 12f); close() }
+                ln(11.5f, 9.5f, 16.5f, 14.5f); ln(16.5f, 9.5f, 11.5f, 14.5f)
+            }
+            Line.ALARM -> { ring(12f, 13f, 7.5f); path { m(12f, 9f); l(12f, 13f); l(14.5f, 14.8f) }; ln(4f, 5.5f, 6.5f, 3.5f); ln(20f, 5.5f, 17.5f, 3.5f) }
+            Line.UNDO -> { path { m(8f, 5f); l(4f, 9f); l(8f, 13f) }; path { m(4f, 9f); l(14.5f, 9f); c(17.5f, 9f, 20f, 11.5f, 20f, 14.5f); c(20f, 17.5f, 17.5f, 20f, 14.5f, 20f); l(10f, 20f) } }
+            Line.COPY -> { rrect(8.5f, 8.5f, 12f, 12f, 2.2f); path { m(15.5f, 8.5f); l(15.5f, 5.5f); c(15.5f, 4.4f, 14.6f, 3.5f, 13.5f, 3.5f); l(5.5f, 3.5f); c(4.4f, 3.5f, 3.5f, 4.4f, 3.5f, 5.5f); l(3.5f, 13.5f); c(3.5f, 14.6f, 4.4f, 15.5f, 5.5f, 15.5f); l(8.5f, 15.5f) } }
+            Line.LOCK -> { rrect(5f, 10.5f, 14f, 10f, 2.2f); path { m(8f, 10.5f); l(8f, 8f); c(8f, 5.8f, 9.8f, 4f, 12f, 4f); c(14.2f, 4f, 16f, 5.8f, 16f, 8f); l(16f, 10.5f) }; ln(12f, 14.5f, 12f, 16.5f) }
+            Line.SEND -> { ln(12f, 19f, 12f, 5f); path { m(6f, 11f); l(12f, 5f); l(18f, 11f) } }
+            Line.WARNING -> { path { m(12f, 4f); l(21f, 19.5f); l(3f, 19.5f); close() }; ln(12f, 10f, 12f, 14f); drawCircle(color, 1.2f * k, o(12f, 16.8f)) }
+            Line.BACK -> path { m(15f, 4.5f); l(7.5f, 12f); l(15f, 19.5f) }
+        }
+    }
+}
