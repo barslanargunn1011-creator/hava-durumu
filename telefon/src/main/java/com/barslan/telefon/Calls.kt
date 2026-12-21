@@ -224,19 +224,19 @@ private fun CallScreen(call: Call?) {
             } else {
                 val holding = state == Call.STATE_HOLDING
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Toggle("Sessiz", "🔇", Calls.muted) { Calls.service?.setMuted(!Calls.muted) }
-                    Toggle("Tuşlar", "⌗", false) { keypad = true }
-                    Toggle("Hoparlör", "🔊", Calls.speaker) {
+                    Toggle("Sessiz", CallIcon.MUTE, Calls.muted) { Calls.service?.setMuted(!Calls.muted) }
+                    Toggle("Tuşlar", CallIcon.KEYPAD, false) { keypad = true }
+                    Toggle("Hoparlör", CallIcon.SPEAKER, Calls.speaker) {
                         Calls.service?.setAudioRoute(if (Calls.speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER)
                     }
                 }
                 Spacer(Modifier.height(22.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Toggle("Beklet", "⏸", holding) { if (holding) call?.unhold() else call?.hold() }
-                    Toggle("Kişiler", "👤", false) {
+                    Toggle("Beklet", CallIcon.HOLD, holding) { if (holding) call?.unhold() else call?.hold() }
+                    Toggle("Kişiler", CallIcon.CONTACTS, false) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
-                    Toggle("Ekle", "+", false) {
+                    Toggle("Ekle", CallIcon.ADD, false) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI).putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, number).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
                 }
@@ -253,7 +253,7 @@ private fun CallScreen(call: Call?) {
 }
 
 @Composable
-private fun Toggle(label: String, icon: String, on: Boolean, onClick: () -> Unit) {
+private fun Toggle(label: String, icon: CallIcon, on: Boolean, onClick: () -> Unit) {
     // Açılıp kapanırken renk ve boyut yumuşakça değişir
     val bg by androidx.compose.animation.animateColorAsState(if (on) Color.White else Color(0x30FFFFFF), label = "bg")
     val scale by androidx.compose.animation.core.animateFloatAsState(if (on) 1.06f else 1f,
@@ -265,7 +265,7 @@ private fun Toggle(label: String, icon: String, on: Boolean, onClick: () -> Unit
                 .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.05f))), CircleShape)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
-        ) { Text(icon, fontSize = 28.sp, color = if (on) Color.Black else Color.White) }
+        ) { CallIconView(icon, if (on) Color.Black else Color.White, 30.dp) }
         Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
     }
 }
@@ -408,5 +408,49 @@ class RemindReceiver : android.content.BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify(number.hashCode(), Notification.Builder(context, "hatirlat").setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle("$name kişisini geri ara").setContentText("Gelen aramayı sonra hatırlatmamı istedin").setContentIntent(dial).setAutoCancel(true).build())
+    }
+}
+
+
+enum class CallIcon { MUTE, KEYPAD, SPEAKER, HOLD, CONTACTS, ADD }
+
+/** Arama ekranı düğmeleri: HyperOS 4 tarzı tek tip, yuvarlak uçlu çizgi simgeler. */
+@Composable
+private fun CallIconView(icon: CallIcon, color: Color, size: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(size)) {
+        val k = this.size.width / 24f
+        val w = 2.1f * k // HyperOS 4: biraz kalın, yuvarlak uçlu çizgiler
+        val st = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        fun o(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x * k, y * k)
+        fun ln(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, o(x1, y1), o(x2, y2), w, androidx.compose.ui.graphics.StrokeCap.Round)
+        fun path(b: androidx.compose.ui.graphics.Path.() -> Unit) = drawPath(androidx.compose.ui.graphics.Path().apply(b), color, style = st)
+        when (icon) {
+            CallIcon.MUTE -> { // üstü çizili mikrofon
+                drawRoundRect(color, o(9f, 3f), androidx.compose.ui.geometry.Size(6f * k, 11f * k), androidx.compose.ui.geometry.CornerRadius(3f * k), style = st)
+                path { moveTo(5.5f * k, 11f * k); cubicTo(5.5f * k, 14.8f * k, 8.4f * k, 17.5f * k, 12f * k, 17.5f * k); cubicTo(15.6f * k, 17.5f * k, 18.5f * k, 14.8f * k, 18.5f * k, 11f * k) }
+                ln(12f, 17.5f, 12f, 21f); ln(9f, 21f, 15f, 21f)
+                ln(4f, 3.5f, 20f, 20.5f)
+            }
+            CallIcon.KEYPAD -> for (r in 0..3) for (c in 0..2) if (r < 3 || c == 1)
+                drawCircle(color, 1.55f * k, o(6f + c * 6f, 3.5f + r * 5.7f))
+            CallIcon.SPEAKER -> {
+                path { moveTo(3.5f * k, 9f * k); lineTo(7f * k, 9f * k); lineTo(11.5f * k, 5f * k); lineTo(11.5f * k, 19f * k); lineTo(7f * k, 15f * k); lineTo(3.5f * k, 15f * k); close() }
+                path { moveTo(15f * k, 9f * k); cubicTo(16.4f * k, 10.4f * k, 16.4f * k, 13.6f * k, 15f * k, 15f * k) }
+                path { moveTo(17.8f * k, 6.2f * k); cubicTo(21f * k, 9.4f * k, 21f * k, 14.6f * k, 17.8f * k, 17.8f * k) }
+            }
+            CallIcon.HOLD -> {
+                drawRoundRect(color, o(6.5f, 5f), androidx.compose.ui.geometry.Size(3.5f * k, 14f * k), androidx.compose.ui.geometry.CornerRadius(1.2f * k), style = st)
+                drawRoundRect(color, o(14f, 5f), androidx.compose.ui.geometry.Size(3.5f * k, 14f * k), androidx.compose.ui.geometry.CornerRadius(1.2f * k), style = st)
+            }
+            CallIcon.CONTACTS -> {
+                drawCircle(color, 4f * k, o(12f, 8f), style = st)
+                path { moveTo(4.5f * k, 20.5f * k); cubicTo(5f * k, 16.5f * k, 8f * k, 14.5f * k, 12f * k, 14.5f * k); cubicTo(16f * k, 14.5f * k, 19f * k, 16.5f * k, 19.5f * k, 20.5f * k) }
+            }
+            CallIcon.ADD -> {
+                drawCircle(color, 3.6f * k, o(9.5f, 8f), style = st)
+                path { moveTo(3f * k, 20f * k); cubicTo(3.5f * k, 16.2f * k, 6.2f * k, 14.3f * k, 9.5f * k, 14.3f * k); cubicTo(11.2f * k, 14.3f * k, 12.7f * k, 14.8f * k, 13.8f * k, 15.7f * k) }
+                ln(18.5f, 12.5f, 18.5f, 20.5f); ln(14.5f, 16.5f, 22.5f, 16.5f)
+            }
+        }
     }
 }
