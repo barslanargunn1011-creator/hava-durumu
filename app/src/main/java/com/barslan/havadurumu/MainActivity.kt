@@ -117,6 +117,7 @@ fun App() {
     var weather by remember { mutableStateOf<Weather?>(null) }
     var error by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    var radar by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
     var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
 
@@ -215,11 +216,14 @@ fun App() {
     }
     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
         CompositionLocalProvider(LocalContentColor provides Color.White) {
-            if (picking) {
+            if (radar) {
+                BackHandler { radar = false }
+                Radar(place) { radar = false }
+            } else if (picking) {
                 BackHandler { picking = false }
                 Picker(::select, ::useLocation)
             } else {
-                Forecast(place, weather, error, notice, alerts, { picking = true }, { reload++ })
+                Forecast(place, weather, error, notice, alerts, { picking = true }, { reload++ }, { radar = true })
             }
         }
     }
@@ -235,7 +239,7 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
 }
 
 @Composable
-private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit) {
+private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -245,7 +249,11 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("🔍  Konum seç", Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 16.dp, vertical = 10.dp),
                     color = Color.White, fontSize = 14.sp)
-                Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { Text("↻", fontSize = 20.sp, color = Color.White) }
+                Row {
+                    Text("Radar", Modifier.padding(end = 8.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onRadar).padding(horizontal = 16.dp, vertical = 10.dp),
+                        color = Color.White, fontSize = 14.sp)
+                    Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { Text("↻", fontSize = 20.sp, color = Color.White) }
+                }
             }
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(place.name, fontSize = 30.sp, textAlign = TextAlign.Center)
@@ -408,3 +416,28 @@ private fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = RoundedCo
     .background(Color.White.copy(alpha = 0.13f))
     .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.0f))))
     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.06f))), shape)
+
+
+/** Yağış radarı: Windy'nin gömülü haritası (yağmur katmanı), seçili konum merkezde. */
+@Composable
+private fun Radar(place: Place, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("‹ Geri", Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onBack).padding(horizontal = 16.dp, vertical = 10.dp), color = Color.White, fontSize = 14.sp)
+            Text("Yağış radarı · ${place.name}", Modifier.padding(start = 12.dp), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+        val url = "https://embed.windy.com/embed2.html?lat=${place.lat}&lon=${place.lon}&detailLat=${place.lat}&detailLon=${place.lon}" +
+            "&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { ctx ->
+                android.webkit.WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    webViewClient = android.webkit.WebViewClient()
+                    loadUrl(url)
+                }
+            },
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp).clip(RoundedCornerShape(22.dp))
+        )
+    }
+}

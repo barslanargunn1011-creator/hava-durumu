@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 
 data class Thread(val id: Long, val address: String, val snippet: String, val date: Long, val unread: Boolean, val lastIn: String = "")
-data class Msg(val id: Long, val body: String, val date: Long, val mine: Boolean, val failed: Boolean)
+data class Msg(val id: Long, val body: String, val date: Long, val mine: Boolean, val failed: Boolean, val image: Uri? = null)
 
 /** Yeni mesaj geldiğinde ekranların yenilenmesi için sayaç. */
 val changes = mutableIntStateOf(0)
@@ -49,7 +49,21 @@ fun loadThreads(c: Context): List<Thread> {
             if (id !in seen) seen[id] = Thread(id, cur.getString(1).orEmpty(), cur.getString(2).orEmpty(), cur.getLong(3), false)
         }
     }
-    return seen.values.map { it.copy(unread = it.id in unread, lastIn = lastIn[it.id].orEmpty()) }
+    val sms = seen.values.map { it.copy(unread = it.id in unread, lastIn = lastIn[it.id].orEmpty()) }
+    // MMS'ler: yalnızca MMS olan sohbetler de listelensin, daha yeni MMS varsa önizleme o olsun
+    val mms = Mms.latest(c)
+    if (mms.isEmpty()) return sms
+    val byId = sms.associateBy { it.id }.toMutableMap()
+    mms.forEach { (tid, v) ->
+        val (date, text, isUnread) = v
+        val old = byId[tid]
+        byId[tid] = when {
+            old == null -> Thread(tid, Mms.address(c, tid).orEmpty(), text, date, isUnread)
+            date > old.date -> old.copy(snippet = text, date = date, unread = old.unread || isUnread)
+            else -> old.copy(unread = old.unread || isUnread)
+        }
+    }
+    return byId.values.filter { it.address.isNotBlank() }.sortedByDescending { it.date }
 }
 
 fun loadMessages(c: Context, threadId: Long): List<Msg> {
@@ -72,6 +86,7 @@ fun markRead(c: Context, threadId: Long) {
         c.contentResolver.update(Telephony.Sms.CONTENT_URI, ContentValues().apply { put(Telephony.Sms.READ, 1) },
             "${Telephony.Sms.THREAD_ID}=? AND ${Telephony.Sms.READ}=0", arrayOf(threadId.toString()))
     }
+    Mms.markRead(c, threadId)
     c.getSystemService(NotificationManager::class.java).cancel(threadId.toInt())
     runCatching { refreshSmsWidgets(c) }
 }
@@ -135,67 +150,72 @@ class SmsReceiver : BroadcastReceiver() {
         runCatching { refreshSmsWidgets(c) }
         if (nameFor(c, address) == null) SpamEngel.blocked(c, address, body, log = true) // engellenenler kaydı için
         if (isSpam(c, address, body)) return // spam mesaj doğrudan Spam klasörüne düşer, bildirim göstermez
-        val thread = threadFor(c, address)
-        val manager = c.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel("sms", "Mesajlar", NotificationManager.IMPORTANCE_HIGH))
-        val open = PendingIntent.getActivity(c, thread.toInt(),
-            Intent(c, MainActivity::class.java).putExtra("thread", thread).putExtra("address", address)
-                .setData(Uri.parse("mesajlar://t/$thread")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        notifyIncoming(c, address, body)
+    }
+}
+
+/** Gelen mesaj bildirimi (SMS ve MMS ortak). */
+fun notifyIncoming(c: Context, address: String, body: String) {
+    val thread = threadFor(c, address)
+    val manager = c.getSystemService(NotificationManager::class.java)
+    manager.createNotificationChannel(NotificationChannel("sms", "Mesajlar", NotificationManager.IMPORTANCE_HIGH))
+    val open = PendingIntent.getActivity(c, thread.toInt(),
+        Intent(c, MainActivity::class.java).putExtra("thread", thread).putExtra("address", address)
+            .setData(Uri.parse("mesajlar://t/$thread")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    if (has(c, Manifest.permission.POST_NOTIFICATIONS)) {
+        val name = nameFor(c, address) ?: address
+        val sender = Person.Builder().setName(name).setKey(address).setImportant(true)
+            .setIcon(senderIcon(c, address, name)).build()
+        // Sohbet tarzı bildirim: gönderen avatarı, konuşma başlığı ve mesaj saati
+        val style = Notification.MessagingStyle(Person.Builder().setName("Ben").build())
+            .setConversationTitle(name).setGroupConversation(false)
+        style.addMessage(Notification.MessagingStyle.Message(body, System.currentTimeMillis(), sender))
+        // Bildirimden doğrudan yanıt (satır içi yazı) ve okundu işaretleme
+        val replyIntent = PendingIntent.getBroadcast(c, thread.toInt() + 11,
+            Intent(c, ReplyReceiver::class.java).putExtra("address", address).putExtra("id", thread.toInt()),
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        // Simgeli ve anlamı belirtilmiş eylemler: HyperOS üstten açılan (heads-up) bildirimde de düğmeleri gösterir
+        val reply = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_reply), "Yanıtla", replyIntent)
+            .addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel("Mesaj yaz").build())
+            .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY).setAllowGeneratedReplies(true).build()
+        val readIntent = PendingIntent.getBroadcast(c, thread.toInt() + 13,
+            Intent(c, MarkReadReceiver::class.java).putExtra("thread", thread),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        if (has(c, Manifest.permission.POST_NOTIFICATIONS)) {
-            val name = nameFor(c, address) ?: address
-            val sender = Person.Builder().setName(name).setKey(address).setImportant(true)
-                .setIcon(senderIcon(c, address, name)).build()
-            // Sohbet tarzı bildirim: gönderen avatarı, konuşma başlığı ve mesaj saati
-            val style = Notification.MessagingStyle(Person.Builder().setName("Ben").build())
-                .setConversationTitle(name).setGroupConversation(false)
-            style.addMessage(Notification.MessagingStyle.Message(body, System.currentTimeMillis(), sender))
-            // Bildirimden doğrudan yanıt (satır içi yazı) ve okundu işaretleme
-            val replyIntent = PendingIntent.getBroadcast(c, thread.toInt() + 11,
-                Intent(c, ReplyReceiver::class.java).putExtra("address", address).putExtra("id", thread.toInt()),
-                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            // Simgeli ve anlamı belirtilmiş eylemler: HyperOS üstten açılan (heads-up) bildirimde de düğmeleri gösterir
-            val reply = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_reply), "Yanıtla", replyIntent)
-                .addRemoteInput(RemoteInput.Builder(REPLY_KEY).setLabel("Mesaj yaz").build())
-                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY).setAllowGeneratedReplies(true).build()
-            val readIntent = PendingIntent.getBroadcast(c, thread.toInt() + 13,
-                Intent(c, MarkReadReceiver::class.java).putExtra("thread", thread),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val read = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_done), "Okundu", readIntent)
-                .setSemanticAction(Notification.Action.SEMANTIC_ACTION_MARK_AS_READ).build()
-            // Konuşma kısayolu: bildirim "sohbet" sayılır, üstten açılan pencerede yanıt düğmeleri çıkar
-            val shortcutId = "t$thread"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) runCatching {
-                c.getSystemService(android.content.pm.ShortcutManager::class.java).pushDynamicShortcut(
-                    android.content.pm.ShortcutInfo.Builder(c, shortcutId).setShortLabel(name).setLongLived(true)
-                        .setPerson(sender).setIcon(senderIcon(c, address, name))
-                        .setIntent(Intent(c, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra("thread", thread).putExtra("address", address)
-                            .setData(Uri.parse("mesajlar://t/$thread")))
-                        .build())
-            }
-            manager.notify(thread.toInt(), Notification.Builder(c, "sms")
-                .setSmallIcon(R.drawable.ic_msg)
-                .setColor(avatarColor(name).toArgb())
-                .setCategory(Notification.CATEGORY_MESSAGE)
-                .setContentTitle(name)
-                .setContentText(body)
-                .setStyle(style)
-                .setShowWhen(true)
-                .setShortcutId(shortcutId)
-                .setOnlyAlertOnce(false)
-                .apply {
-                    addAction(reply)
-                    addAction(read)
-                    // Doğrulama kodu varsa tek dokunuşla kopyalama düğmesi
-                    otpOf(body)?.let { code ->
-                        val copy = PendingIntent.getBroadcast(c, thread.toInt() + 7, Intent(c, CopyCodeReceiver::class.java).putExtra("code", code).putExtra("id", thread.toInt()),
-                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                        addAction(Notification.Action.Builder(null, "Kodu kopyala: $code", copy).build())
-                        setSubText("Doğrulama kodu")
-                    }
-                }
-                .setContentIntent(open).setAutoCancel(true).build())
+        val read = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_done), "Okundu", readIntent)
+            .setSemanticAction(Notification.Action.SEMANTIC_ACTION_MARK_AS_READ).build()
+        // Konuşma kısayolu: bildirim "sohbet" sayılır, üstten açılan pencerede yanıt düğmeleri çıkar
+        val shortcutId = "t$thread"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) runCatching {
+            c.getSystemService(android.content.pm.ShortcutManager::class.java).pushDynamicShortcut(
+                android.content.pm.ShortcutInfo.Builder(c, shortcutId).setShortLabel(name).setLongLived(true)
+                    .setPerson(sender).setIcon(senderIcon(c, address, name))
+                    .setIntent(Intent(c, MainActivity::class.java).setAction(Intent.ACTION_VIEW).putExtra("thread", thread).putExtra("address", address)
+                        .setData(Uri.parse("mesajlar://t/$thread")))
+                    .build())
         }
+        manager.notify(thread.toInt(), Notification.Builder(c, "sms")
+            .setSmallIcon(R.drawable.ic_msg)
+            .setColor(avatarColor(name).toArgb())
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setContentTitle(name)
+            .setContentText(body)
+            .setStyle(style)
+            .setShowWhen(true)
+            .setShortcutId(shortcutId)
+            .setOnlyAlertOnce(false)
+            .apply {
+                addAction(reply)
+                addAction(read)
+                // Doğrulama kodu varsa tek dokunuşla kopyalama düğmesi
+                otpOf(body)?.let { code ->
+                    val copy = PendingIntent.getBroadcast(c, thread.toInt() + 7, Intent(c, CopyCodeReceiver::class.java).putExtra("code", code).putExtra("id", thread.toInt()),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                    addAction(Notification.Action.Builder(null, "Kodu kopyala: $code", copy).build())
+                    setSubText("Doğrulama kodu")
+                }
+            }
+            .setContentIntent(open).setAutoCancel(true).build())
     }
 }
 
@@ -224,9 +244,12 @@ class MarkReadReceiver : BroadcastReceiver() {
     }
 }
 
-/** MMS bu sürümde desteklenmiyor; varsayılan uygulama olabilmek için alıcı tanımlı. */
+/** Gelen MMS bildirimi: mesaj operatörden indirilir (Mms.kt). */
 class MmsReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, intent: Intent) {}
+    override fun onReceive(c: Context, intent: Intent) {
+        val data = intent.getByteArrayExtra("data") ?: return
+        Mms.download(c, data)
+    }
 }
 
 /** Gelen aramayı mesajla yanıtla (sistem bu servisi ister). */

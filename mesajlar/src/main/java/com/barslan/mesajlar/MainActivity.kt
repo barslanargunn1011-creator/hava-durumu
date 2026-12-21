@@ -508,7 +508,8 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     LaunchedEffect(changes.intValue, threadId) {
         val hidden = Folders.trashedMessages(context)
         val cut = Folders.trashedThreads(context)[threadId.toString()] ?: -1
-        msgs = withContext(Dispatchers.IO) { loadMessages(context, threadId) }.filter { hidden[it.id.toString()] == null && it.date > cut }
+        msgs = withContext(Dispatchers.IO) { (loadMessages(context, threadId) + Mms.messages(context, threadId)).sortedBy { it.date } }
+            .filter { hidden[it.id.toString()] == null && it.date > cut }
         markRead(context, threadId)
         if (msgs.isNotEmpty()) list.scrollToItem(msgs.lastIndex)
         // Spam olmayan sohbetlerde bağlantılar tıklanabilir (kontrol Spam Engel binder'ı içerebilir → arka planda)
@@ -585,8 +586,9 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                                 Column(Modifier.widthIn(max = 290.dp).clip(RoundedCornerShape(20.dp))
                                     .background(if (m.failed) RED else if (m.mine) ACCENT else BUBBLE).padding(horizontal = 14.dp, vertical = 8.dp)) {
                                     val white = m.mine || m.failed
+                                    m.image?.let { MmsImage(it) }
                                     val base = if (code != null) highlightCode(m.body, code) else AnnotatedString(m.body)
-                                    Text(if (linksOn && !marking) linkify(base, if (white) Color.White else ACCENT) else base,
+                                    if (m.body.isNotEmpty() || m.image == null) Text(if (linksOn && !marking) linkify(base, if (white) Color.White else ACCENT) else base,
                                         color = if (white) Color.White else INK, fontSize = 16.sp)
                                 }
                                 // Doğrulama kodu: balonun hemen altında tek dokunuşla kopyala
@@ -632,6 +634,24 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 ) { Text("Sil") }
             }
         } else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Fotoğraf ekle (MMS): seçilen fotoğraf yazılan metinle birlikte gönderilir
+            var sendingMms by remember { mutableStateOf(false) }
+            val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null && !sendingMms) {
+                    sendingMms = true
+                    val t = text.trim(); text = ""
+                    Thread {
+                        val ok = Mms.send(context.applicationContext, address, t, uri)
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            sendingMms = false
+                            toast(context, if (ok) "Fotoğraf gönderiliyor…" else "Fotoğraf gönderilemedi")
+                        }
+                    }.start()
+                }
+            }
+            Box(Modifier.padding(end = 6.dp).size(36.dp).clip(CircleShape).clickable(enabled = !sendingMms) {
+                pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }, contentAlignment = Alignment.Center) { if (sendingMms) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else LineIcon(Line.PLUS, ACCENT, 24.dp) }
             BasicTextField(
                 text, { text = it }, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT), maxLines = 5,
                 modifier = Modifier.weight(1f).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(horizontal = 16.dp, vertical = 11.dp),
@@ -775,4 +795,25 @@ private fun ScheduleDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
     )
+}
+
+
+/** MMS fotoğrafı (sohbet balonunda). */
+@Composable
+private fun MmsImage(uri: android.net.Uri) {
+    val context = LocalContext.current
+    val bmp by produceState<android.graphics.Bitmap?>(null, uri) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+            }.getOrNull()
+        }
+    }
+    bmp?.let {
+        androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.padding(vertical = 4.dp).widthIn(max = 260.dp).heightIn(max = 320.dp)
+            .clip(RoundedCornerShape(14.dp)).clickable {
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+            }, contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+    }
 }

@@ -14,6 +14,8 @@
     </queries>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <application android:label="Mesajlar" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -48,6 +50,12 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".SentReceiver" android:exported="false" />
+        <receiver android:name=".MmsSentReceiver" android:exported="false" />
+        <receiver android:name=".MmsDownloadedReceiver" android:exported="false" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="com.barslan.mesajlar.mms"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/mms_paths" />
+        </provider>
         <receiver android:name=".ScheduledSendReceiver" android:exported="true">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

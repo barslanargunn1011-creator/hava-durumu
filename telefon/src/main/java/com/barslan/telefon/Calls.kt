@@ -233,14 +233,30 @@ private fun CallScreen(call: Call?) {
                     }
                 }
                 Spacer(Modifier.height(22.dp))
+                val other = Calls.list.firstOrNull { it != call && it.state != Call.STATE_DISCONNECTED }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Toggle("Beklet", Line.HOLD, holding) { if (holding) call?.unhold() else call?.hold() }
+                    if (other != null && call != null) {
+                        // İki görüşme varken: konferans (birleştir) ve aralarında geçiş
+                        Toggle("Birleştir", Line.PLUS, false) {
+                            call.conference(other)
+                            if (call.details.can(Call.Details.CAPABILITY_MERGE_CONFERENCE)) call.mergeConference()
+                        }
+                        Toggle("Değiştir", Line.UNDO, false) { call.hold(); other.unhold() }
+                    } else Toggle("Beklet", Line.HOLD, holding) { if (holding) call?.unhold() else call?.hold() }
                     Toggle("Kişiler", Line.PERSON, false) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
-                    Toggle("Ekle", Line.PERSON_ADD, false) {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI).putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, number).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    if (other == null) Toggle("Arama ekle", Line.PERSON_ADD, false) {
+                        // Telefon'un tuş takımı açılır; yeni arama başlayınca ilki beklemeye alınır, sonra Birleştir çıkar
+                        runCatching { context.startActivity(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_DIAL)
+                            .setData(android.net.Uri.parse("tel:")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
+                }
+                if (other != null) {
+                    val oname = remember(other) { Calls.number(other) }
+                    Text("Diğer görüşme: ${oname.ifBlank { "Gizli numara" }} · " + if (other.state == Call.STATE_HOLDING) "beklemede" else "açık",
+                        Modifier.padding(top = 14.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color(0x30FFFFFF))
+                            .padding(horizontal = 14.dp, vertical = 8.dp), color = Color.White, fontSize = 14.sp)
                 }
             }
             Spacer(Modifier.height(28.dp))

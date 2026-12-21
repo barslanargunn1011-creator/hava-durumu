@@ -102,6 +102,7 @@ private fun Phone(dialNumber: String?) {
     val context = LocalContext.current
     var tab by remember { mutableIntStateOf(if (dialNumber != null) 3 else 1) }
     var number by remember(dialNumber) { mutableStateOf(dialNumber.orEmpty()) }
+    LaunchedEffect(dialNumber) { if (dialNumber != null) tab = 3 }
     var contacts by remember { mutableStateOf<List<Contact>>(emptyList()) }
     var calls by remember { mutableStateOf<List<CallEntry>>(emptyList()) }
     var reload by remember { mutableIntStateOf(0) }
