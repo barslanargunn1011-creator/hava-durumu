@@ -124,16 +124,16 @@ class PodsView(context: Context) : View(context) {
         val card = RectF(m, top0, w - m, top0 + cardH)
         val r = 34 * d
         fill.shader = null
-        fill.color = 0xF21B1B22.toInt()
+        fill.color = 0xFA161618.toInt()
         if (!widget) fill.setShadowLayer(18 * d, 0f, 6 * d, 0x66000000)
         cv.drawRoundRect(card, r, r, fill)
         fill.clearShadowLayer()
-        fill.shader = LinearGradient(0f, card.top, 0f, card.bottom, 0x24FFFFFF, 0x05FFFFFF, Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(0f, card.top, 0f, card.bottom, 0x10FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
         cv.drawRoundRect(card, r, r, fill)
         fill.shader = null
         stroke.color = white
         stroke.strokeWidth = 1 * d
-        stroke.shader = LinearGradient(0f, card.top, 0f, card.bottom, 0x55FFFFFF, 0x0FFFFFFF, Shader.TileMode.CLAMP)
+        stroke.shader = LinearGradient(0f, card.top, 0f, card.bottom, 0x2EFFFFFF, 0x0AFFFFFF, Shader.TileMode.CLAMP)
         cv.drawRoundRect(card, r, r, stroke)
         stroke.shader = null
 
@@ -143,8 +143,6 @@ class PodsView(context: Context) : View(context) {
         val tw = card.width() - (if (widget) 36 else 110) * d
         if (widget) while (text.textSize > 14 * d && text.measureText(name) > tw) text.textSize -= 0.5f * d
         if (mode != 2) cv.drawText(fit(name, tw), cx, c0 + (if (mode == 1) 36 else 46) * d, text)
-        text.typeface = regular; text.textSize = 13 * sp; text.color = 0x99FFFFFF.toInt()
-        if (mode != 2) cv.drawText(subtitle, cx, c0 + (if (mode == 1) 56 else 68) * d, text)
 
         // Kapat düğmesi
         if (!widget) {
@@ -164,7 +162,7 @@ class PodsView(context: Context) : View(context) {
         val sy = c0 + 142 * d
         if (mode == 0) if (kind == 1) headStage(cv, cx, sy, s, t) else budsStage(cv, cx, sy, s, t)
 
-        // Pil halkaları
+        // Pil satırı (Huawei AI Life gibi): "Bağlı" solda, sağda L / R / kutu yüzdeleri
         val appear = easeOut(prog(t, 1.0f, 1.4f))
         if (appear > 0f) {
             val pods = hasPods && kind != 1
@@ -173,29 +171,16 @@ class PodsView(context: Context) : View(context) {
                 val tg = targets[i].coerceAtLeast(0).toFloat()
                 disp[i] = if (widget) tg else disp[i] + (tg - disp[i]) * 0.1f
             }
-            val ry = c0 + (if (mode == 1) 92 else 262) * d + (1f - appear) * 12 * d
-            if (mode == 2) {
-                // Mini: tek büyük halka — kulaklıkların en düşüğü (yoksa kutu / tek değer)
-                val buds = listOf(left to chL, right to chR).filter { it.first >= 0 }
-                val (lv, ch) = when {
-                    pods && buds.isNotEmpty() -> buds.minBy { it.first }
-                    pods && caseLvl >= 0 -> caseLvl to chCase
-                    else -> single to false
-                }
-                text.typeface = regular; text.textSize = 12 * sp
-                val lbl = fit(name, card.width() / 2 - 10 * d)
-                val my = c0 + 62 * d
-                cv.save(); cv.scale(2f, 2f, cx, my)
-                ring(cv, cx, my, lv, lv.coerceAtLeast(0).toFloat(), ch, lbl, appear, t)
-                cv.restore()
-            } else if (pods) {
-                if (left != ABSENT) ring(cv, cx - 0.98f * s, ry, left, disp[0], chL, "Sol", appear, t)
-                if (right != ABSENT) ring(cv, cx + 0.98f * s, ry, right, disp[1], chR, "Sağ", appear, t)
-                if (caseLvl != ABSENT) ring(cv, cx, ry, caseLvl, disp[2], chCase, "Kutu", appear, t)
-                if (left == ABSENT && right == ABSENT && caseLvl == ABSENT) ring(cv, cx, ry, single, disp[3], false, "Pil", appear, t)
-            } else {
-                ring(cv, cx, ry, single, disp[3], false, "Pil", appear, t)
+            val cols = ArrayList<Col>()
+            if (pods) {
+                if (left != ABSENT) cols.add(Col(left, disp[0], chL, "L"))
+                if (right != ABSENT) cols.add(Col(right, disp[1], chR, "R"))
+                if (caseLvl != ABSENT) cols.add(Col(caseLvl, disp[2], chCase, "C"))
             }
+            if (cols.isEmpty()) cols.add(Col(single, disp[3], false, ""))
+            val lift = (1f - appear) * 12 * d
+            if (mode == 2) mini(cv, card, c0 + lift, cols, appear)
+            else batteryRow(cv, card, c0 + (if (mode == 1) 62 else 238) * d + lift, cols, appear)
         }
 
         cv.restore()
@@ -212,29 +197,28 @@ class PodsView(context: Context) : View(context) {
     // ---------- Kulak içi: kutu + iki kulaklık ----------
 
     private fun budsStage(cv: Canvas, cx: Float, sy: Float, s: Float, t: Float) {
+        // Son poz (FreeBuds tanıtım görseli gibi): sağ kulaklık açık kutuda dik, sol kulaklık kutunun solunda
         val open = easeOut(prog(t, 0.35f, 0.75f))
-        val out = backOut(prog(t, 0.65f, 1.3f), 1.4f)
-        val keep = hasPods && caseLvl >= 0
-        val target = if (t < 1.15f || keep) 1f else 0f
-        caseVis = if (widget) target else caseVis + (target - caseVis) * 0.12f
-        val shrink = easeOut(prog(t, 1.0f, 1.5f))
-        val cs = s * lerp(1f, 0.78f, shrink)
-        val ccy = lerp(sy + 0.3f * s, sy + 0.42f * s, shrink)
+        val rise = easeOut(prog(t, 0.55f, 1.0f))
+        val out = backOut(prog(t, 0.65f, 1.3f), 1.3f)
         val bob = sin(t * 2.2f) * 2.5f * d * prog(t, 1.3f, 1.8f)
         val aL = if (hasPods && left == ABSENT) 70 else 255
         val aR = if (hasPods && right == ABSENT) 70 else 255
-        val caseA = (255 * caseVis).toInt()
-
-        val lx = lerp(cx - 0.17f * s, cx - 0.98f * s, out)
-        val rx = lerp(cx + 0.17f * s, cx + 0.98f * s, out)
-        val by = lerp(ccy - 0.02f * s, sy - 0.2f * s, out) + bob
-        val bs = lerp(0.45f, 1f, out) * s
-        val rot = lerp(0f, 12f, out)
-
-        caseBack(cv, cx, ccy, cs, open, caseA)
-        drawBud(cv, lx, by, bs, true, -rot, aL)
-        drawBud(cv, rx, by, bs, false, rot, aR)
-        caseFront(cv, cx, ccy, cs, open, caseA)
+        val cs = 1.05f * s
+        val caseX = cx + 0.4f * s
+        val ccy = sy + 0.42f * s
+        val caseTop = ccy - 0.45f * cs
+        val bs = 0.9f * s
+        val rx = caseX - 0.14f * s
+        val ry = lerp(caseTop + 0.35f * s, caseTop - 0.22f * s, rise) + bob * 0.5f
+        val lx = lerp(caseX + 0.14f * s, caseX - 1.15f * s, out)
+        val ly = lerp(caseTop + 0.35f * s, ccy - 0.15f * s, out) + bob
+        val lr = lerp(0f, -8f, out)
+        caseBack(cv, caseX, ccy, cs, open, 255)
+        drawBud(cv, rx, ry, bs, false, -5f, aR)
+        if (out < 0.5f) drawBud(cv, lx, ly, bs, true, lr, aL)
+        caseFront(cv, caseX, ccy, cs, open, 255)
+        if (out >= 0.5f) drawBud(cv, lx, ly, bs, true, lr, aL)
     }
 
     private fun drawBud(cv: Canvas, x: Float, y: Float, s: Float, mirror: Boolean, rot: Float, a: Int) {
@@ -243,19 +227,19 @@ class PodsView(context: Context) : View(context) {
         cv.rotate(rot)
         if (mirror) cv.scale(-1f, 1f)
         // sap
-        fill.shader = LinearGradient(0.06f * s, 0f, 0.26f * s, 0f, white, shade, Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(0.06f * s, 0f, 0.26f * s, 0f, 0xFFF2F3F5.toInt(), 0xFF8C929A.toInt(), Shader.TileMode.CLAMP)
         fill.alpha = a
         cv.drawRoundRect(RectF(0.06f * s, -0.02f * s, 0.26f * s, 0.92f * s), 0.1f * s, 0.1f * s, fill)
         fill.shader = null
-        fill.color = 0xFFB9BEC7.toInt(); fill.alpha = a
+        fill.color = 0xFF6E737B.toInt(); fill.alpha = a
         cv.drawRoundRect(RectF(0.075f * s, 0.8f * s, 0.245f * s, 0.9f * s), 0.08f * s, 0.08f * s, fill)
         // kafa
-        fill.shader = RadialGradient(-0.08f * s, -0.12f * s, 0.45f * s, white, 0xFFD9DCE2.toInt(), Shader.TileMode.CLAMP)
+        fill.shader = RadialGradient(-0.08f * s, -0.14f * s, 0.45f * s, 0xFF5A5D63.toInt(), 0xFF17181B.toInt(), Shader.TileMode.CLAMP)
         fill.alpha = a
         cv.drawOval(RectF(-0.3f * s, -0.26f * s, 0.3f * s, 0.2f * s), fill)
         fill.shader = null
         // hoparlör ızgarası
-        fill.color = 0xFF3A3D44.toInt(); fill.alpha = a
+        fill.color = 0xFF050506.toInt(); fill.alpha = a
         cv.drawOval(RectF(-0.27f * s, -0.12f * s, -0.12f * s, 0.04f * s), fill)
         cv.restore()
     }
@@ -268,7 +252,7 @@ class PodsView(context: Context) : View(context) {
         val ang = open * 115f
         if (open > 0.02f) {
             fill.shader = null
-            fill.color = 0xFF2B2D33.toInt()
+            fill.color = 0xFF08080A.toInt()
             fill.alpha = (a * min(1f, open * 3f)).toInt()
             cv.drawRoundRect(RectF(l + 0.07f * w, bodyTop - 0.06f * h, r - 0.07f * w, bodyTop + 0.08f * h), 0.06f * h, 0.06f * h, fill)
         }
@@ -285,16 +269,18 @@ class PodsView(context: Context) : View(context) {
         val body = Path().apply {
             addRoundRect(RectF(l, bodyTop, r, top + h), floatArrayOf(6 * d, 6 * d, 6 * d, 6 * d, rr, rr, rr, rr), Path.Direction.CW)
         }
-        fill.shader = LinearGradient(l, 0f, r, 0f, intArrayOf(light, white, shade), floatArrayOf(0f, 0.35f, 1f), Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(l, 0f, r, 0f, intArrayOf(0xFF34363B.toInt(), 0xFF222327.toInt(), 0xFF111214.toInt()), floatArrayOf(0f, 0.4f, 1f), Shader.TileMode.CLAMP)
         fill.alpha = a
         cv.drawPath(body, fill)
+        stroke.shader = null; stroke.strokeWidth = 1 * d; stroke.color = 0x30FFFFFF; stroke.alpha = (0x30 * a / 255)
+        cv.drawPath(body, stroke)
         fill.shader = null
         fill.color = if (open > 0.3f) 0xFF34C759.toInt() else 0xFFB0B4BB.toInt()
         fill.alpha = a
         cv.drawCircle(cx, bodyTop + 0.3f * h, 0.022f * s, fill)
         if (ang <= 90f) lid(cv, l, r, bodyTop, lidH * cos(Math.toRadians(ang.toDouble())).toFloat(), false, h, a)
         stroke.shader = null
-        stroke.color = 0xFFC4C8CF.toInt(); stroke.alpha = a; stroke.strokeWidth = 1 * d
+        stroke.color = 0x55FFFFFF; stroke.alpha = (0x55 * a / 255); stroke.strokeWidth = 1 * d
         cv.drawLine(l + 0.04f * w, bodyTop, r - 0.04f * w, bodyTop, stroke)
     }
 
@@ -304,8 +290,8 @@ class PodsView(context: Context) : View(context) {
         val p = Path().apply {
             addRoundRect(RectF(l, bodyTop - lh, r, bodyTop), floatArrayOf(rad, rad, rad, rad, 0f, 0f, 0f, 0f), Path.Direction.CW)
         }
-        fill.shader = if (inner) LinearGradient(0f, bodyTop - lh, 0f, bodyTop, 0xFFC9CDD4.toInt(), 0xFFE9EBEF.toInt(), Shader.TileMode.CLAMP)
-        else LinearGradient(l, 0f, r, 0f, intArrayOf(light, white, shade), floatArrayOf(0f, 0.35f, 1f), Shader.TileMode.CLAMP)
+        fill.shader = if (inner) LinearGradient(0f, bodyTop - lh, 0f, bodyTop, 0xFF8F949B.toInt(), 0xFFD8DBDF.toInt(), Shader.TileMode.CLAMP)
+        else LinearGradient(l, 0f, r, 0f, intArrayOf(0xFFAEB3B9.toInt(), 0xFFEEF0F2.toInt(), 0xFF7E848C.toInt()), floatArrayOf(0f, 0.4f, 1f), Shader.TileMode.CLAMP)
         fill.alpha = a
         cv.drawPath(p, fill)
         fill.shader = null
@@ -349,6 +335,93 @@ class PodsView(context: Context) : View(context) {
     }
 
     // ---------- Pil halkası ----------
+
+    private class Col(val level: Int, val v: Float, val charging: Boolean, val badge: String)
+
+    private fun alphaOf(c: Int, a: Float) = (c and 0xFFFFFF) or (((c ushr 24) * a).toInt() shl 24)
+
+    private fun batteryRow(cv: Canvas, card: RectF, top: Float, cols: List<Col>, a: Float) {
+        val p = RectF(card.left + 12 * d, top, card.right - 12 * d, top + 76 * d)
+        fill.shader = null; fill.color = alphaOf(0xFF26272B.toInt(), a)
+        cv.drawRoundRect(p, 22 * d, 22 * d, fill)
+        val n = cols.size
+        val colW = min(80 * d, (p.width() - 96 * d) / n)
+        val x0 = p.right - 10 * d - colW * n
+        // Sol: Bağlı / Bağlı değil
+        text.textAlign = Paint.Align.LEFT; text.typeface = bold; text.textSize = 20 * sp
+        text.color = alphaOf(white, a)
+        val sw = x0 - p.left - 26 * d
+        while (text.textSize > 12 * d && text.measureText(subtitle) > sw) text.textSize -= 0.5f * d
+        cv.drawText(fit(subtitle, sw), p.left + 20 * d, p.centerY() + text.textSize * 0.36f, text)
+        cols.forEachIndexed { i, c ->
+            val x = x0 + colW * i + colW / 2
+            if (i > 0) {
+                stroke.shader = null; stroke.strokeWidth = 1 * d; stroke.color = alphaOf(0x40FFFFFF, a)
+                cv.drawLine(x0 + colW * i, p.top + 24 * d, x0 + colW * i, p.top + 50 * d, stroke)
+            }
+            val num = if (c.level >= 0) c.v.roundToInt().toString() else "—"
+            val pc = if (c.level >= 0) "%" else ""
+            text.typeface = bold; text.textSize = 21 * sp
+            val small = 0.62f
+            fun widthNow() = text.measureText(num) + if (pc.isEmpty()) 0f else 3 * d + text.measureText(pc) * small
+            while (text.textSize > 11 * d && widthNow() > colW - 8 * d) text.textSize -= 0.5f * d
+            val big = text.textSize
+            val total = widthNow()
+            val bl = p.top + 36 * d
+            val col = if (c.charging) 0xFF34C759.toInt() else if (c.level in 0..15) 0xFFFF453A.toInt() else white
+            text.color = alphaOf(col, a)
+            var sx = x - total / 2
+            cv.drawText(num, sx, bl, text)
+            if (pc.isNotEmpty()) {
+                sx += text.measureText(num) + 3 * d
+                text.textSize = big * small; cv.drawText(pc, sx, bl - big * 0.3f, text)
+            }
+            // Rozet: L / R / kutu
+            val by = p.top + 56 * d
+            fill.color = alphaOf(0xFFBFC2C7.toInt(), a)
+            cv.drawCircle(x, by, 9 * d, fill)
+            fill.color = alphaOf(0xFF26272B.toInt(), a)
+            when (c.badge) {
+                "C" -> cv.drawRect(x - 7 * d, by - 1.2f * d, x + 7 * d, by + 1.2f * d, fill)
+                "" -> cv.drawCircle(x, by, 2.5f * d, fill)
+                else -> {
+                    text.textAlign = Paint.Align.CENTER; text.typeface = bold; text.textSize = 11 * d
+                    text.color = alphaOf(0xFF26272B.toInt(), a)
+                    cv.drawText(c.badge, x, by + 4 * d, text)
+                    text.textAlign = Paint.Align.LEFT
+                }
+            }
+            if (c.charging) {
+                text.textAlign = Paint.Align.CENTER; text.typeface = bold; text.textSize = 11 * d
+                text.color = alphaOf(0xFF34C759.toInt(), a)
+                cv.drawText("⚡", x + 16 * d, by + 4 * d, text)
+                text.textAlign = Paint.Align.LEFT
+            }
+        }
+        text.textAlign = Paint.Align.CENTER
+    }
+
+    /** 1×1: isim, en düşük kulaklık yüzdesi büyük, altında Bağlı / Bağlı değil */
+    private fun mini(cv: Canvas, card: RectF, c0: Float, cols: List<Col>, a: Float) {
+        val buds = cols.filter { it.badge != "C" && it.level >= 0 }
+        val c = buds.minByOrNull { it.level } ?: cols.firstOrNull { it.level >= 0 } ?: cols[0]
+        val cx = card.centerX()
+        text.textAlign = Paint.Align.CENTER
+        text.typeface = bold; text.textSize = 14 * d; text.color = alphaOf(0xB3FFFFFF.toInt(), a)
+        cv.drawText(fit(name, card.width() - 24 * d), cx, c0 + 34 * d, text)
+        val num = if (c.level >= 0) c.v.roundToInt().toString() else "—"
+        text.textSize = 46 * d
+        text.color = alphaOf(if (c.charging) 0xFF34C759.toInt() else if (c.level in 0..15) 0xFFFF453A.toInt() else white, a)
+        val nw = text.measureText(num)
+        val pw = if (c.level >= 0) text.measureText("%") * 0.5f + 3 * d else 0f
+        text.textAlign = Paint.Align.LEFT
+        val sx = cx - (nw + pw) / 2
+        cv.drawText(num, sx, c0 + 96 * d, text)
+        if (c.level >= 0) { text.textSize = 23 * d; cv.drawText("%", sx + nw + 3 * d, c0 + 82 * d, text) }
+        text.textAlign = Paint.Align.CENTER
+        text.typeface = regular; text.textSize = 13 * d; text.color = alphaOf(0x99FFFFFF.toInt(), a)
+        cv.drawText(fit(subtitle, card.width() - 24 * d), cx, c0 + 124 * d, text)
+    }
 
     private fun ring(cv: Canvas, x: Float, y: Float, level: Int, v: Float, charging: Boolean, label: String, a: Float, t: Float) {
         val rr = 21 * d
