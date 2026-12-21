@@ -37,12 +37,40 @@ object Brand {
         "storytel" to "storytel.com", "duolingo" to "duolingo.com", "trendyol" to "trendyol.com", "hepsiburada" to "hepsiburada.com",
         "getir" to "getir.com", "yemeksepeti" to "yemeksepeti.com", "blutv" to "blutv.com", "mubi" to "mubi.com", "apple tv" to "tv.apple.com",
         "turkcell" to "turkcell.com.tr", "vodafone" to "vodafone.com.tr", "türk telekom" to "turktelekom.com.tr", "superonline" to "superonline.net",
-        "turknet" to "turk.net", "dropbox" to "dropbox.com", "canva" to "canva.com", "adobe" to "adobe.com", "github" to "github.com", "twitch" to "twitch.tv"
+        "turknet" to "turk.net", "türk telekom" to "turktelekom.com.tr", "superonline" to "superonline.net", "vodafone" to "vodafone.com.tr",
+        "turkcell" to "turkcell.com.tr", "kablonet" to "turksatkablo.com.tr", "türksat" to "turksatkablo.com.tr", "millenicom" to "millenicom.com.tr",
+        "d-smart" to "dsmart.com.tr", "pttcell" to "pttcell.com.tr", "bimcell" to "bimcell.com.tr", "teknosacell" to "teknosacell.com",
+        "enerjisa" to "enerjisa.com.tr", "ck boğaziçi" to "ckbogazici.com.tr", "ck akdeniz" to "ckakdeniz.com.tr", "ck çamlıbel" to "ckcamlibel.com.tr",
+        "uludağ" to "uludagelektrik.com.tr", "limak uludağ" to "uludagelektrik.com.tr", "aydem" to "aydemenerji.com.tr", "gediz" to "gdzelektrik.com.tr",
+        "meram" to "meramedas.com.tr", "dicle" to "dicleedas.com.tr", "vangölü" to "vedas.com.tr", "fırat" to "firatedas.com.tr",
+        "sakarya elektrik" to "sedas.com", "osmangazi" to "oedas.com.tr", "trakya elektrik" to "tredas.com.tr", "yeşilırmak" to "yedas.com",
+        "çoruh" to "coruhedas.com.tr", "kayseri elektrik" to "kcetas.com.tr", "akedaş" to "akedas.com.tr", "aras" to "arasedas.com", "göksu" to "goksuelektrik.com.tr",
+        "iski" to "iski.istanbul", "aski adana" to "aski.gov.tr", "aski" to "aski.gov.tr", "izsu" to "izsu.gov.tr",
+        "buski" to "buski.gov.tr", "asat" to "asat.gov.tr", "eski" to "eski.gov.tr", "koski" to "koski.gov.tr", "maski" to "maski.gov.tr",
+        "meski" to "meski.gov.tr", "saski" to "saski.gov.tr", "kaski" to "kaski.gov.tr", "gaski" to "gaski.gov.tr", "diski" to "diski.gov.tr",
+        "tiski" to "tiski.gov.tr", "isu" to "isu.gov.tr", "deski" to "deski.gov.tr", "hatsu" to "hatsu.gov.tr", "muski" to "muski.gov.tr",
+        "teski" to "teski.gov.tr", "suski" to "suski.gov.tr",
+        "igdaş" to "igdas.istanbul", "başkentgaz" to "baskentgaz.com.tr", "izmirgaz" to "izmirgaz.com.tr", "bursagaz" to "bursagaz.com",
+        "enerya" to "enerya.com.tr", "aksa doğalgaz" to "aksadogalgaz.com.tr", "kayserigaz" to "kayserigaz.com.tr", "esgaz" to "esgaz.com.tr",
+        "gazdaş" to "gazdas.com.tr", "palen" to "palen.com.tr", "agdaş" to "agdas.com.tr", "sürmeli" to "surmeli.com.tr", "kargaz" to "kargaz.com.tr",
+        "trakya gaz" to "trakyagaz.com", "torosgaz" to "torosgaz.com.tr", "akmercan" to "akmercan.com.tr", "naturelgaz" to "naturelgaz.com",
+        "ziraat" to "ziraatbank.com.tr", "iş bankası" to "isbank.com.tr", "garanti" to "garantibbva.com.tr", "akbank" to "akbank.com",
+        "yapı kredi" to "yapikredi.com.tr", "halkbank" to "halkbank.com.tr", "vakıfbank" to "vakifbank.com.tr", "qnb" to "qnb.com.tr",
+        "denizbank" to "denizbank.com", "enpara" to "enpara.com", "teb" to "teb.com.tr", "ing" to "ing.com.tr", "kuveyt türk" to "kuveytturk.com.tr",
+        "albaraka" to "albaraka.com.tr", "şekerbank" to "sekerbank.com.tr", "fibabanka" to "fibabanka.com.tr", "papara" to "papara.com",
+        "allianz" to "allianz.com.tr", "axa" to "axasigorta.com.tr", "anadolu sigorta" to "anadolusigorta.com.tr", "sompo" to "somposigorta.com.tr",
+        "hdi" to "hdisigorta.com.tr", "mapfre" to "mapfre.com.tr", "türkiye sigorta" to "turkiyesigorta.com.tr", "aksigorta" to "aksigorta.com.tr",
+        "ray sigorta" to "raysigorta.com.tr", "quick sigorta" to "quicksigorta.com", "neova" to "neova.com.tr", "groupama" to "groupama.com.tr",
+        "zurich" to "zurichsigorta.com.tr", "doğa sigorta" to "dogasigorta.com", "bupa" to "bupaacibadem.com.tr",
+        "dropbox" to "dropbox.com", "canva" to "canva.com", "adobe" to "adobe.com", "github" to "github.com", "twitch" to "twitch.tv"
     )
 
     fun domain(name: String): String? {
         val n = name.lowercase(Locale("tr"))
-        return DOMAINS.entries.firstOrNull { n.startsWith(it.key) }?.value ?: DOMAINS.entries.firstOrNull { n.contains(it.key) }?.value
+        val words = n.split(' ', '·', '(', ')', '-', '/').filter { it.isNotBlank() }
+        // Önce baştan eşleşen, sonra herhangi bir yerde geçen en uzun ad (kısa adlar yalnızca tam kelime olarak)
+        DOMAINS.entries.filter { n.startsWith(it.key) }.maxByOrNull { it.key.length }?.let { return it.value }
+        return DOMAINS.entries.filter { e -> if (e.key.length <= 4) e.key in words else n.contains(e.key) }.maxByOrNull { it.key.length }?.value
     }
 
     private val mem = HashMap<String, Bitmap?>()

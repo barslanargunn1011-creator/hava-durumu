@@ -118,6 +118,27 @@ fun expenseIcon(cat: String) = when (cat) {
 
 val CATEGORIES = listOf("Video", "Müzik", "Oyun", "Yazılım", "Bulut", "Haber/Kitap", "Spor", "Alışveriş", "Telefon/İnternet", "Fatura", "Eğitim", "Diğer")
 val BILL_TYPES = listOf("Elektrik", "Su", "Doğalgaz", "İnternet", "Cep telefonu", "Ev telefonu", "Aidat", "Kira", "Kredi kartı", "Kredi", "Sigorta")
+
+/** Fatura türüne göre Türkiye'deki şirketler (Hızlı seç'te logolarıyla gösterilir). */
+val BILL_COMPANIES: Map<String, List<String>> = mapOf(
+    "Elektrik" to listOf("Enerjisa Başkent", "Enerjisa İstanbul Anadolu (AYEDAŞ)", "Enerjisa Toroslar", "CK Boğaziçi", "CK Akdeniz", "CK Çamlıbel",
+        "Uludağ Elektrik", "Aydem Elektrik", "Gediz Elektrik", "Meram Elektrik", "Dicle Elektrik", "Vangölü Elektrik", "Fırat Elektrik",
+        "Sakarya Elektrik (SEDAŞ)", "Osmangazi Elektrik (OEDAŞ)", "Trakya Elektrik", "Yeşilırmak Elektrik", "Çoruh Elektrik", "Kayseri Elektrik",
+        "Akedaş", "Aras Elektrik", "Göksu Elektrik", "Limak Uludağ"),
+    "Su" to listOf("İSKİ", "ASKİ", "İZSU", "BUSKİ", "ASAT", "ESKİ", "KOSKİ", "MASKİ", "MESKİ", "SASKİ", "KASKİ", "GASKİ", "DİSKİ", "TİSKİ",
+        "İSU (Kocaeli)", "ASKİ Adana", "DESKİ", "HATSU", "MUSKİ", "TESKİ", "SUSKİ", "Belediye Su İşleri"),
+    "Doğalgaz" to listOf("İGDAŞ", "Başkentgaz", "İzmirgaz", "Bursagaz", "Enerya", "Aksa Doğalgaz", "Kayserigaz", "Esgaz (Eskişehir)",
+        "Gazdaş", "Palen", "Agdaş", "Sürmeli", "Kargaz", "Trakya Gaz", "Torosgaz", "Akmercan", "Naturelgaz"),
+    "İnternet" to listOf("Türk Telekom (TTNET)", "Turkcell Superonline", "TurkNet", "Vodafone Net", "Türksat Kablonet", "Millenicom", "D-Smart Net", "Kablonet"),
+    "Cep telefonu" to listOf("Turkcell", "Vodafone", "Türk Telekom", "Pttcell", "Bimcell", "Teknosacell"),
+    "Ev telefonu" to listOf("Türk Telekom", "Turkcell Superonline", "Vodafone", "TurkNet"),
+    "Kredi kartı" to listOf("Ziraat Bankası", "İş Bankası", "Garanti BBVA", "Akbank", "Yapı Kredi", "Halkbank", "VakıfBank", "QNB", "DenizBank",
+        "Enpara", "TEB", "ING", "Kuveyt Türk", "Albaraka", "Şekerbank", "Fibabanka", "Papara"),
+    "Kredi" to listOf("Ziraat Bankası", "İş Bankası", "Garanti BBVA", "Akbank", "Yapı Kredi", "Halkbank", "VakıfBank", "QNB", "DenizBank",
+        "Enpara", "TEB", "ING", "Kuveyt Türk", "Albaraka", "Şekerbank"),
+    "Sigorta" to listOf("Allianz", "Axa Sigorta", "Anadolu Sigorta", "Sompo Sigorta", "HDI Sigorta", "Mapfre", "Türkiye Sigorta", "Aksigorta",
+        "Ray Sigorta", "Quick Sigorta", "Neova", "Groupama", "Zurich", "Doğa Sigorta", "Bupa Acıbadem")
+)
 val CURRENCIES = listOf("TRY", "USD", "EUR", "GBP")
 
 /** Hızlı ekleme için hazır hizmetler (yalnızca ad ve kategori; tutarı kullanıcı girer). */

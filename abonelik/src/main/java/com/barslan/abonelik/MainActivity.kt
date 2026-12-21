@@ -670,8 +670,39 @@ fun Editor(orig: Sub, st: Settings, onCancel: () -> Unit, onSave: (Sub) -> Unit)
             if (isNew) {
                 Label(if (s.bill) "Fatura türü" else "Hızlı seç")
                 if (s.bill) Row(Modifier.horizontalScroll(rememberScrollState())) {
-                    BILL_TYPES.forEach { t -> Chip(t, s.name == t) { s = s.copy(name = t) } }
-                } else {
+                    BILL_TYPES.forEach { t -> Chip(t, s.name == t || s.name.startsWith("$t · ")) { s = s.copy(name = t) } }
+                }
+                // Seçilen türün şirketleri (logolu): Elektrik → Enerjisa, CK…; İnternet → Türk Telekom, Superonline, TurkNet…
+                val billType = if (s.bill) BILL_TYPES.firstOrNull { s.name == it || s.name.startsWith("$it · ") } else null
+                val companies = billType?.let { BILL_COMPANIES[it] }.orEmpty()
+                if (companies.isNotEmpty()) {
+                    Label("Şirket")
+                    androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
+                        androidx.compose.foundation.lazy.grid.GridCells.Fixed(2), Modifier.fillMaxWidth().height(232.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(companies.size) { i ->
+                            val n = companies[i]
+                            val full = "$billType · $n"
+                            val on = s.name == full
+                            Column(Modifier.width(104.dp).fillMaxHeight().clip(RoundedCornerShape(22.dp))
+                                .background(if (on) Accent.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.85f))
+                                .border(if (on) 2.dp else 1.dp, if (on) Accent else Color(0x1416192B), RoundedCornerShape(22.dp))
+                                .clickable { s = s.copy(name = full) }.padding(8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                BrandLogo(n, 44.dp) {
+                                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(PALETTE[i % PALETTE.size]), contentAlignment = Alignment.Center) {
+                                        Text(n.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                    }
+                                }
+                                Text(n, Modifier.padding(top = 6.dp), color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                                    lineHeight = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
+                if (!s.bill) {
                     // Logolu kartlar: iki sıra, yana kaydırılır
                     androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
                         androidx.compose.foundation.lazy.grid.GridCells.Fixed(2), Modifier.fillMaxWidth().height(232.dp),
