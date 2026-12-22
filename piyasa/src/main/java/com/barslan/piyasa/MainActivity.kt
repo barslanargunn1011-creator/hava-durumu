@@ -1,5 +1,11 @@
 package com.barslan.piyasa
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.MonetizationOn
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -68,58 +74,73 @@ private fun Screen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Altın ve Döviz", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text(
-            (if (at > 0) "Son güncelleme " + SimpleDateFormat("HH:mm:ss", Locale("tr", "TR")).format(Date(at)) else "Yükleniyor…") +
-                " · her 30 sn yenilenir" + if (failed) " · bağlantı hatası" else "",
-            color = if (failed) Color(0xFFFF6B6B) else MUTED, fontSize = 13.sp
-        )
-        Row(Modifier.padding(vertical = 14.dp)) {
-            listOf("Altın" to GOLDC, "Döviz" to BLUE, "Cüzdan" to Color(0xFF7CE38B)).forEachIndexed { i, (t, c) ->
-                Text(
-                    t, Modifier.padding(end = 10.dp).clip(RoundedCornerShape(20.dp))
-                        .background(if (tab == i) c.copy(alpha = 0.2f) else CARD).clickable { tab = i }
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
-                    color = if (tab == i) c else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold
-                )
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        // Başlık
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).shadow(10.dp, RoundedCornerShape(15.dp)).clip(RoundedCornerShape(15.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFFFE08A), Color(0xFFE0A526)))), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.MonetizationOn, null, tint = Color(0xFF14110A), modifier = Modifier.size(26.dp))
             }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = { tick++ }) { LineIcon(Line.REFRESH, Color.White, 22.dp) }
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text("Altın ve Döviz", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(if (failed) Color(0xFFFF6B6B) else Color(0xFF34D07F)))
+                    Text(
+                        (if (at > 0) "Canlı · " + SimpleDateFormat("HH:mm:ss", Locale("tr", "TR")).format(Date(at)) else "Yükleniyor…") +
+                            if (failed) " · bağlantı hatası" else "",
+                        Modifier.padding(start = 6.dp), color = if (failed) Color(0xFFFF6B6B) else MUTED, fontSize = 12.sp
+                    )
+                }
+            }
+            Box(Modifier.size(44.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(CARD).clickable { tick++ }, contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Refresh, "Yenile", tint = Color.White, modifier = Modifier.size(22.dp))
+            }
         }
-        if (tab != 2) Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+        // Öne çıkan kalem (Altın: Gram Altın, Döviz: Dolar)
+        if (tab != 2) {
+            val f = if (tab == 0) GOLD.first() else FX.first()
+            val fq = quotes[f.name]
+            GoldHero(Modifier.padding(top = 14.dp)) {
+                Text(f.name + " · satış", color = Color(0xFF14110A).copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(fq?.let { money(it.sell, it.usd) } ?: "—", color = Color(0xFF14110A), fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                Text(fq?.let { changeText(it.change) } ?: "—", color = Color(0xFF14110A), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        TabBar(tab) { tab = it }
+        if (tab != 2) Row(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
             Text("", Modifier.weight(1f))
-            Text("Alış", Modifier.width(96.dp), color = MUTED, fontSize = 12.sp)
-            Text("Satış", Modifier.width(96.dp), color = MUTED, fontSize = 12.sp)
+            Text("Alış", Modifier.width(92.dp), color = MUTED, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            Text("Satış", Modifier.width(96.dp).padding(start = 8.dp), color = MUTED, fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
         if (tab == 2) WalletPanel(quotes) else LazyColumn {
             items(if (tab == 0) GOLD else FX) { item ->
                 val q = quotes[item.name]
-                Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
+                Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).shadow(4.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(CARD)
                     .clickable { open = if (open == item.name) null else item.name }.padding(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(item.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(q?.let { changeText(it.change) } ?: "—", color = Color(changeColor(q?.change ?: 0.0)), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text(q?.let { money(it.buy, it.usd) } ?: "—", Modifier.width(96.dp), color = Color(0xFFCFD6DD), fontSize = 14.sp)
-                    Text(q?.let { money(it.sell, it.usd) } ?: "—", Modifier.width(96.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                }
-                val myAlarms = remember(alarmTick) { History.alarms(context).filter { it.name == item.name } }
-                if (open == item.name) {
-                    PriceChart(item.name, item.usd)
-                    myAlarms.forEach { a ->
-                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Alarm · ${if (a.above) "Üstüne çıkınca" else "Altına inince"}: ${money(a.price, item.usd)}", Modifier.weight(1f), color = Color.White, fontSize = 13.sp)
-                            Text("Sil", Modifier.clickable { History.removeAlarm(context, a.id); alarmTick++ }.padding(6.dp), color = Color(0xFFFF6B6B), fontSize = 13.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ItemTile(item.name)
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(item.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(q?.let { changeText(it.change) } ?: "—", color = Color(changeColor(q?.change ?: 0.0)), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
+                        Text(q?.let { money(it.buy, it.usd) } ?: "—", Modifier.width(92.dp), color = Color(0xFFCFD6DD), fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        Text(q?.let { money(it.sell, it.usd) } ?: "—", Modifier.width(96.dp).padding(start = 8.dp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
-                    Text("+ Fiyat alarmı kur", Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(GOLDC.copy(alpha = 0.18f))
-                        .clickable {
-                            if (android.os.Build.VERSION.SDK_INT >= 33) notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                            alarmFor = item.name
-                        }.padding(horizontal = 12.dp, vertical = 8.dp), color = GOLDC, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                } else if (myAlarms.isNotEmpty()) Text("${myAlarms.size} alarm kurulu", color = GOLDC, fontSize = 12.sp)
+                    val myAlarms = remember(alarmTick) { History.alarms(context).filter { it.name == item.name } }
+                    if (open == item.name) {
+                        PriceChart(item.name, item.usd)
+                        myAlarms.forEach { a ->
+                            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("Alarm · ${if (a.above) "Üstüne çıkınca" else "Altına inince"}: ${money(a.price, item.usd)}", Modifier.weight(1f), color = Color.White, fontSize = 13.sp)
+                                Text("Sil", Modifier.clickable { History.removeAlarm(context, a.id); alarmTick++ }.padding(6.dp), color = Color(0xFFFF6B6B), fontSize = 13.sp)
+                            }
+                        }
+                        Text("+ Fiyat alarmı kur", Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).background(GOLDC.copy(alpha = 0.18f))
+                            .clickable {
+                                if (android.os.Build.VERSION.SDK_INT >= 33) notifPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                alarmFor = item.name
+                            }.padding(horizontal = 12.dp, vertical = 8.dp), color = GOLDC, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    } else if (myAlarms.isNotEmpty()) Text("${myAlarms.size} alarm kurulu", color = GOLDC, fontSize = 12.sp)
                 }
             }
             item {

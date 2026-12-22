@@ -1,1 +1,1 @@
-Cüzdan: altın ve döviz miktarlarını kaydet, güncel alış kuruyla toplam değerini gör.
+Altın ve Döviz yeni görünüm: ikonlu kartlar, altın özet kartı, sekme çubuğu; cüzdan da aynı görünümde.

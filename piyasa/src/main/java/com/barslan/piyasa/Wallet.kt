@@ -88,24 +88,22 @@ fun WalletPanel(quotes: Map<String, Quote>) {
 
     LazyColumn {
         item {
-            Column(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(20.dp)).background(W_CARD).padding(16.dp)
-            ) {
-                Text("Toplam değer", color = W_MUTED, fontSize = 13.sp)
+            GoldHero(Modifier.padding(vertical = 4.dp)) {
+                Text("Toplam değer", color = Color(0xFF14110A).copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Text(
                     if (total > 0) "₺" + fmtNum(total, false) else "—",
-                    color = W_GOLD, fontSize = 30.sp, fontWeight = FontWeight.Bold
+                    color = Color(0xFF14110A), fontSize = 34.sp, fontWeight = FontWeight.Bold
                 )
                 val other = listOfNotNull(
                     if (usdRate > 0) "$" + fmtNum(total / usdRate, false) else null,
                     if (eurRate > 0) "€" + fmtNum(total / eurRate, false) else null
                 )
                 if (other.isNotEmpty() && total > 0) {
-                    Text("≈ " + other.joinToString("  ·  "), color = W_MUTED, fontSize = 14.sp)
+                    Text("≈ " + other.joinToString("  ·  "), color = Color(0xFF14110A).copy(alpha = 0.8f), fontSize = 14.sp)
                 }
                 Text(
                     "Alış fiyatıyla hesaplanır, yani bozdurursan alacağın tutar. Yatırım tavsiyesi değildir.",
-                    color = W_MUTED, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)
+                    color = Color(0xFF14110A).copy(alpha = 0.7f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)
                 )
             }
         }
@@ -124,7 +122,8 @@ fun WalletPanel(quotes: Map<String, Quote>) {
                     .clickable { editing = h }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(Modifier.weight(1f)) {
+                ItemTile(h.name)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(h.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(
                         fmtNum(h.qty) + " " + unitOf(h.name) + (q?.let { "  ·  birim " + money(it.buy, false) } ?: ""),
