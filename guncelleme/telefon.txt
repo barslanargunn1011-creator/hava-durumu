@@ -1,1 +1,2 @@
-+90 artık kutusuz; kişi kartında yeni ikonlar, son aramalarda toplu silme ve widget.
+Google Telefon görünümü: alt çubuk ve yeni başlıklar, Kişiler sekmesi kaldırıldı. Ayarlar (Görünüm, Engellenenler, Seç) aynı.
+

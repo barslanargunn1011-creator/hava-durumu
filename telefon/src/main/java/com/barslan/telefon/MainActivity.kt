@@ -54,7 +54,7 @@ private val INK get() = Look.ink
 private val MUTED get() = Look.muted
 private val CARD get() = Look.card
 private val GREEN = Color(0xFF2FBF71)
-private val IOS_BLUE = Color(0xFF0A84FF)
+private val IOS_BLUE = Color(0xFF0B57D0)
 private val RED = Color(0xFFE5484D)
 private val LINE get() = Look.line
 private val turkish = Locale("tr", "TR")
@@ -100,9 +100,9 @@ private val PERMS = arrayOf(
 @Composable
 private fun Phone(dialNumber: String?) {
     val context = LocalContext.current
-    var tab by remember { mutableIntStateOf(if (dialNumber != null) 3 else 1) }
+    var tab by remember { mutableIntStateOf(if (dialNumber != null) 2 else 1) }
     var number by remember(dialNumber) { mutableStateOf(dialNumber.orEmpty()) }
-    LaunchedEffect(dialNumber) { if (dialNumber != null) tab = 3 }
+    LaunchedEffect(dialNumber) { if (dialNumber != null) tab = 2 }
     var contacts by remember { mutableStateOf<List<Contact>>(emptyList()) }
     var calls by remember { mutableStateOf<List<CallEntry>>(emptyList()) }
     var reload by remember { mutableIntStateOf(0) }
@@ -121,8 +121,7 @@ private fun Phone(dialNumber: String?) {
     }
 
     card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
-    Box(Modifier.fillMaxSize()) {
-    Aurora()
+    Box(Modifier.fillMaxSize().background(Look.surface)) {
     Column(Modifier.fillMaxSize()) {
         if (!isDefault) {
             Row(
@@ -134,24 +133,24 @@ private fun Phone(dialNumber: String?) {
                 Text("Ayarla ›", color = GREEN, fontWeight = FontWeight.Bold)
             }
         }
-        Box(Modifier.weight(1f).padding(bottom = 84.dp)) {
+        Box(Modifier.weight(1f).padding(bottom = 76.dp)) {
             when (tab) {
                 0 -> Favorites(contacts.filter { it.starred }) { card = it }
                 1 -> Recents(calls) { reload++ }
-                2 -> ContactsTab(contacts) { card = it }
                 else -> Dialer(number, { number = it }, contacts)
             }
         }
     }
-        // Havada süzülen cam kapsül sekme çubuğu
-        Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth()
-            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
-            listOf(Line.STAR to "Favoriler", Line.CLOCK to "Son aramalar", Line.PERSON to "Kişiler", Line.KEYPAD to "Tuş takımı").forEachIndexed { i, (icon, title) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (tab == i) GREEN.copy(alpha = 0.18f) else Color.Transparent)
-                    .clickable { tab = i }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) GREEN else MUTED, 24.dp)
-                    Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
-                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        // Google Telefon gibi alt çubuk: aktif sekmenin arkasında yumuşak yeşil kapsül, altında etiket
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Look.surface).padding(top = 6.dp, bottom = 10.dp)) {
+            listOf(Line.STAR to "Favoriler", Line.CLOCK to "Son aramalar", Line.KEYPAD to "Tuş takımı").forEachIndexed { i, (icon, title) ->
+                Column(Modifier.weight(1f).clickable { tab = i }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.width(64.dp).height(32.dp).clip(RoundedCornerShape(16.dp))
+                        .background(if (tab == i) GREEN.copy(alpha = 0.22f) else Color.Transparent), contentAlignment = Alignment.Center) {
+                        LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) INK else MUTED, 22.dp)
+                    }
+                    Text(title, Modifier.padding(top = 4.dp), fontSize = 12.sp, color = if (tab == i) INK else MUTED,
+                        fontWeight = if (tab == i) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -160,7 +159,7 @@ private fun Phone(dialNumber: String?) {
 
 @Composable
 private fun Title(text: String) =
-    Text(text, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
+    Text(text, Modifier.padding(start = 16.dp, top = 14.dp, bottom = 8.dp), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = INK)
 
 /** Kişi fotoğrafı > firma logosu > baş harfler. */
 @Composable
@@ -517,45 +516,6 @@ private fun BlockedList(onBack: () -> Unit) {
                     })
                 }
                 HorizontalDivider(Modifier.padding(start = 20.dp), color = LINE)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ContactsTab(list: List<Contact>, onOpen: (Contact) -> Unit) {
-    val context = LocalContext.current
-    var query by remember { mutableStateOf("") }
-    val shown = list.filter { query.isBlank() || it.name.contains(query, true) || it.number.filter(Char::isDigit).contains(query.filter(Char::isDigit).ifEmpty { "\u0000" }) }
-    Column {
-        Title("Kişiler")
-        BasicTextField(
-            query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(GREEN),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
-            decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Ara", color = MUTED); inner() } } }
-        )
-        var open by remember { mutableStateOf<Long?>(null) }
-        LazyColumn(Modifier.padding(top = 8.dp)) {
-            var last = ""
-            shown.forEach { c ->
-                val letter = c.name.firstOrNull()?.uppercase() ?: "#"
-                if (letter != last) {
-                    last = letter
-                    item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().background(BG).padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontWeight = FontWeight.Bold) }
-                }
-                item(key = c.id) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { onOpen(c) }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(c.name, 48, c.id)
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(c.name, color = INK, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            PhoneNumber(c.number, MUTED, 13.sp, Look.field)
-                        }
-                        Box(Modifier.size(44.dp).clip(CircleShape).clickable { call(context, c.number) }, contentAlignment = Alignment.Center) { PhoneGlyph(INK, 22.dp) }
-                    }
-                    if (open == c.id) ContactOptions(c.number)
-                    HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
-                }
             }
         }
     }
