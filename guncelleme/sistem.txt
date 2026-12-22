@@ -1,1 +1,1 @@
-Pil, RAM ve depolama widget'ı.
+Yeni görünüm: üstte uygulama simgesi, üç halkalı özet kartı, bölümler ikonlu kartlarda.
