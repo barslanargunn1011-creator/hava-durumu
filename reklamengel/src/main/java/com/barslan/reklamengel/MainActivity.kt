@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -247,7 +248,9 @@ private fun Dashboard(ui: Ui, toggle: () -> Unit) {
     Screen("Reklam Engel") {
         item {
             Row(
-                Modifier.fillMaxWidth().glass(strong = true).clickable { toggle() }.padding(20.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                    .background(Brush.linearGradient(if (ui.running) listOf(Color(0xFF16A34A), Color(0xFF0EA5E9)) else listOf(Color(0xFF3A3D4A), Color(0xFF1B1D25))))
+                    .clickable { toggle() }.padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(

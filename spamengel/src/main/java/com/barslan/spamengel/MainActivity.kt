@@ -30,6 +30,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -104,10 +105,15 @@ private fun Header(title: String, sub: String? = null) {
 }
 
 @Composable
-private fun Section(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    if (title != null) Text(title.uppercase(Locale("tr")), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .55f), modifier = Modifier.padding(start = 32.dp, top = 16.dp, bottom = 6.dp))
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface), content = content)
+private fun Section(title: String? = null, icon: Line? = null, tint: Color = Blue, content: @Composable ColumnScope.() -> Unit) {
+    if (title != null) Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Box(Modifier.size(28.dp).clip(RoundedCornerShape(9.dp)).background(tint), contentAlignment = Alignment.Center) { LineIcon(icon, Color.White, 16.dp) }
+            Spacer(Modifier.width(10.dp))
+        }
+        Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .85f))
+    }
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface), content = content)
 }
 
 @Composable
@@ -175,7 +181,7 @@ private fun StatusScreen() {
 
         // Büyük durum kartı
         Box(Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(if (attack) Red else if (active) Green else Color(0xFF8A8F9C)).padding(20.dp)) {
+            .background(Brush.linearGradient(if (attack) listOf(Red, Orange) else if (active) listOf(Green, Color(0xFF0EA5E9)) else listOf(Color(0xFF6B7080), Color(0xFF3A3D4A)))).padding(20.dp)) {
             Column {
                 Text(if (attack) "Saldırı modu açık" else if (active) "Koruma açık" else "Koruma kapalı",
                     color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -191,7 +197,7 @@ private fun StatusScreen() {
             }
         }
 
-        Section("Filtreler") {
+        Section("Filtreler", Line.SHIELD, Blue) {
             SwitchRow("Filtreleme", "Tüm filtreleri aç/kapat", enabled) { Store.setEnabled(c, it) }
             Sep()
             SwitchRow("Akıllı Filtre", "Mesajları Normal, Spam, İşlem ve Promosyon olarak ayırır (Türkçe/İngilizce)", Store.smart(c)) { Store.setSmart(c, it) }
@@ -206,7 +212,7 @@ private fun StatusScreen() {
             }
         }
 
-        Section("Saldırı Altındayım") {
+        Section("Saldırı Altındayım", Line.WARNING, Red) {
             NavRow(if (attack) "Saldırı modunu kapat" else "Saldırı modunu aç",
                 if (attack) "Şu an açık" else "SMS saldırısı dalgasında rehber ve İzinli liste dışındaki her şeyi engeller; doğrulama kodları geçer.",
                 trailing = if (attack) "✕" else "›", color = Red) {
@@ -214,12 +220,12 @@ private fun StatusScreen() {
             }
         }
 
-        Section("Zaman çizelgesi") {
+        Section("Zaman çizelgesi", Line.CLOCK, Purple) {
             SwitchRow("Yalnızca belirli saatlerde filtrele", if (Store.scheduleOn(c)) "${hm(Store.scheduleStart(c))} – ${hm(Store.scheduleEnd(c))}" else "Kapalı: filtre her zaman çalışır", Store.scheduleOn(c)) { Store.setScheduleOn(c, it) }
             if (Store.scheduleOn(c)) { Sep(); NavRow("Saatleri ve günleri düzenle", null) { scheduleDialog = true } }
         }
 
-        Section("Kurulum") {
+        Section("Kurulum", Line.GEAR, Color(0xFF6B7080)) {
             NavRow("Bildirim erişimi", if (listener) "Açık — Xiaomi/Google/Samsung Mesajlar'daki spam bildirimleri anında kaldırılır" else "Kapalı — başka SMS uygulamasıyla çalışmak için açın",
                 trailing = if (listener) "✓" else "›", color = if (listener) Green else Color.Unspecified) {
                 c.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -311,7 +317,7 @@ private fun BackupSection() {
             toast(c, "${Store.import(c, text)} yeni kural eklendi")
         }.onFailure { toast(c, "Dosya okunamadı") }
     }
-    Section("Yedek") {
+    Section("Yedek", Line.ARCHIVE, Green) {
         NavRow("Kuralları dışa aktar", "Başka telefona taşımak için JSON dosyası") { save.launch("spam-engel-kurallar.json") }
         Sep()
         NavRow("Kuralları içe aktar", "Var olan kurallar korunur, yeniler eklenir") { open.launch(arrayOf("application/json", "text/plain", "*/*")) }

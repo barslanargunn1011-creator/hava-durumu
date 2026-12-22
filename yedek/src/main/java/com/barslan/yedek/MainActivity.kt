@@ -29,6 +29,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -183,6 +184,7 @@ private fun Screen(dark: Boolean) {
     var period by remember { mutableIntStateOf(Backup.period(c)) }
     var folder by remember { mutableStateOf(Backup.folder(c)) }
     var askRestore by remember { mutableStateOf<Uri?>(null) }
+    val folderName = folder?.lastPathSegment?.substringAfterLast(':')?.ifBlank { "Seçildi" } ?: "Henüz seçilmedi"
 
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u ->
         if (u == null) return@rememberLauncherForActivityResult
@@ -203,62 +205,76 @@ private fun Screen(dark: Boolean) {
     }
 
     LazyColumn(Modifier.fillMaxSize().background(bg), contentPadding = PaddingValues(bottom = 40.dp)) {
+        item { Hero(picked.size, apps.size, period, Backup.last(c)) }
         item {
-            Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text("Yedekle", color = ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                Text("Uygulamalarının tüm verileri tek dosyada", color = muted, fontSize = 15.sp)
+            Section(card) {
+                ActionRow("↑", Green, "Şimdi yedekle", "Seçili uygulamaları tek dosyaya kaydet", busy == null && picked.isNotEmpty(), ink, muted) { create.launch(Backup.fileName()) }
+                Hairline(muted)
+                ActionRow("↓", Blue, "Yedekten geri yükle", "Daha önce aldığın bir yedek dosyasını seç", busy == null, ink, muted) {
+                    open.launch(arrayOf("application/zip", "application/octet-stream"))
+                }
             }
         }
-        item {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Big("Şimdi yedekle", Green, enabled = busy == null && picked.isNotEmpty()) { create.launch(Backup.fileName()) }
-                Spacer(Modifier.height(10.dp))
-                Big("Yedekten geri yükle", Color(0xFF0A84FF), enabled = busy == null) { open.launch(arrayOf("application/zip", "application/octet-stream")) }
-                busy?.let { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp)); Text(it, color = ink)
-                } }
+        busy?.let { msg ->
+            item {
+                Row(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(msg, color = ink)
+                }
             }
         }
         item { Head("Otomatik yedek", muted) }
         item {
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(card)) {
-                Row(Modifier.fillMaxWidth().clickable { tree.launch(null) }.padding(16.dp)) {
-                    Text("Klasör", color = ink, modifier = Modifier.weight(1f))
-                    Text(folder?.lastPathSegment?.substringAfterLast(':')?.ifBlank { "Seçildi" } ?: "Seç ›", color = muted, maxLines = 1)
-                }
-                Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(muted.copy(alpha = 0.3f)))
-                Row(Modifier.fillMaxWidth().padding(12.dp)) {
-                    listOf(0 to "Kapalı", 1 to "Her gün", 7 to "Her hafta").forEach { (d, t) ->
-                        Text(t, color = if (period == d) Color.Black else ink, fontSize = 14.sp,
-                            modifier = Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(if (period == d) Green else muted.copy(alpha = 0.15f))
-                                .clickable(enabled = folder != null || d == 0) { period = d; Backup.setPeriod(c, d) }.padding(horizontal = 14.dp, vertical = 8.dp))
+            Section(card) {
+                ActionRow("▤", Purple, "Klasör", folderName, true, ink, muted) { tree.launch(null) }
+                Hairline(muted)
+                Column(Modifier.padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(muted.copy(alpha = 0.15f)).padding(3.dp)) {
+                        listOf(0 to "Kapalı", 1 to "Her gün", 7 to "Her hafta").forEach { (d, label) ->
+                            val sel = period == d
+                            Box(
+                                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (sel) card else Color.Transparent)
+                                    .clickable(enabled = folder != null || d == 0) { period = d; Backup.setPeriod(c, d) }
+                                    .padding(vertical = 9.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(label, color = if (sel) ink else muted, fontSize = 14.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                            }
+                        }
                     }
+                    Spacer(Modifier.height(10.dp))
+                    Text((Backup.last(c)?.let { "Son otomatik yedek: $it · " } ?: "") + "En yeni 5 yedek saklanır. Klasörü Google Drive ya da USB yapabilirsin.",
+                        color = muted, fontSize = 12.sp)
                 }
-                Text((Backup.last(c)?.let { "Son otomatik yedek: $it · " } ?: "") + "En yeni 5 yedek saklanır. Klasörü Google Drive ya da USB yapabilirsin.",
-                    color = muted, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp))
             }
         }
         item { Head("Uygulamalar", muted) }
         item {
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(card)) {
+            Section(card) {
                 if (apps.isEmpty()) Text("Kurulu uygulama bulunamadı.", color = muted, modifier = Modifier.padding(16.dp))
                 apps.forEachIndexed { i, (p, name) ->
                     val ok = supported[p] == true
-                    Row(Modifier.fillMaxWidth().clickable(enabled = ok) { picked = if (p in picked) picked - p else picked + p }.padding(horizontal = 12.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(p in picked, { picked = if (it) picked + p else picked - p }, enabled = ok)
+                    Row(
+                        Modifier.fillMaxWidth().clickable(enabled = ok) { picked = if (p in picked) picked - p else picked + p }
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Tile(name.take(1), Tints[i % Tints.size], ok)
+                        Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(name, color = if (ok) ink else muted)
+                            Text(name, color = if (ok) ink else muted, fontSize = 16.sp)
                             if (!ok) Text("Güncel sürümü kurunca yedeklenebilir", color = muted, fontSize = 12.sp)
                         }
+                        Checkbox(p in picked, { picked = if (it) picked + p else picked - p }, enabled = ok)
                     }
-                    if (i < apps.size - 1) Box(Modifier.padding(start = 56.dp).fillMaxWidth().height(0.5.dp).background(muted.copy(alpha = 0.3f)))
+                    if (i < apps.size - 1) Hairline(muted)
                 }
             }
         }
         item {
             Text("Yedek; notları, abonelikleri, alarmları, ayarları ve uygulamaların kendi kayıtlarını içerir. Fotoğraf, video ve müzik dosyaların zaten telefonda durduğu için yedeğe girmez.",
-                color = muted, fontSize = 12.sp, modifier = Modifier.padding(20.dp))
+                color = muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
         }
     }
 
@@ -282,13 +298,69 @@ private fun Screen(dark: Boolean) {
     }
 }
 
+private val Blue = Color(0xFF0A84FF)
+private val Teal = Color(0xFF64D2FF)
+private val Purple = Color(0xFFBF5AF2)
+private val Tints = listOf(Color(0xFF30D158), Color(0xFF0A84FF), Color(0xFFFF9F0A), Color(0xFFBF5AF2), Color(0xFFFF375F), Color(0xFF64D2FF))
+
 @Composable
-private fun Big(t: String, color: Color, enabled: Boolean, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = if (enabled) 1f else 0.4f))
-        .clickable(enabled = enabled, onClick = onClick).padding(18.dp), contentAlignment = Alignment.Center) {
-        Text(t, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+private fun Hero(picked: Int, total: Int, period: Int, last: String?) {
+    Box(
+        Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(Green, Teal, Blue)))
+            .padding(20.dp)
+    ) {
+        Column {
+            Text("Yedekle", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text("Uygulamalarının verileri tek dosyada, güvende", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
+            Spacer(Modifier.height(18.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                HeroStat("Seçili", "$picked / $total", Modifier.weight(1f))
+                HeroStat("Otomatik", when (period) { 1 -> "Her gün"; 7 -> "Her hafta"; else -> "Kapalı" }, Modifier.weight(1f))
+            }
+            if (last != null) {
+                Spacer(Modifier.height(12.dp))
+                Text("Son otomatik yedek: $last", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+            }
+        }
     }
 }
+
+@Composable
+private fun HeroStat(k: String, v: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.2f)).padding(12.dp)) {
+        Text(k, color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+        Text(v, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun Section(card: Color, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(card), content = content)
+}
+
+@Composable
+private fun Tile(glyph: String, color: Color, enabled: Boolean = true) {
+    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = if (enabled) 1f else 0.35f)), contentAlignment = Alignment.Center) {
+        Text(glyph, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun ActionRow(glyph: String, color: Color, title: String, sub: String, enabled: Boolean, ink: Color, muted: Color, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Tile(glyph, color, enabled)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = if (enabled) ink else muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(sub, color = muted, fontSize = 13.sp)
+        }
+        Text("›", color = muted, fontSize = 22.sp)
+    }
+}
+
+@Composable
+private fun Hairline(muted: Color) = Box(Modifier.padding(start = 70.dp).fillMaxWidth().height(0.5.dp).background(muted.copy(alpha = 0.3f)))
 
 @Composable
 private fun Head(t: String, muted: Color) =
