@@ -59,7 +59,7 @@ class ReceiveActivity : ComponentActivity() {
                 val t by inbox.transfer.collectAsState()
                 val b by inbox.browse.collectAsState()
                 LaunchedEffect(t, b) {
-                    if (t == null && b == null) finish()
+                    if ((t == null || t?.quiet == true) && b == null) finish()
                 }
                 Box(Modifier.fillMaxSize().padding(40.dp), contentAlignment = Alignment.BottomEnd) {
                     Column(
@@ -107,8 +107,15 @@ private fun Buttons(vararg buttons: Pair<String, () -> Unit>) {
 
 @Composable
 private fun BrowsePrompt(inbox: Inbox, req: Inbox.BrowseRequest) {
-    Header("${req.from}", "TV'deki gelen dosyaları görmek ve indirmek istiyor (30 dakika).")
-    Buttons("İzin ver" to { inbox.answerBrowse(req.id, true) }, "Reddet" to { inbox.answerBrowse(req.id, false) })
+    Header("${req.from}", if (req.apps) "TV'deki uygulamaları görmek ve açmak istiyor." else "TV'deki gelen dosyaları görmek ve indirmek istiyor (30 dakika).")
+    if (req.apps) {
+        Text("Bu telefon artık sormadan dosya gönderip uygulama açabilir. İzni Ayarlar › Dosya aktarımı'ndan kaldırabilirsin.", fontSize = 14.sp, color = Dim, modifier = Modifier.padding(bottom = 16.dp))
+        Buttons("Her zaman izin ver" to { inbox.answerBrowse(req.id, true, true) }, "Reddet" to { inbox.answerBrowse(req.id, false) })
+    } else Buttons(*listOfNotNull(
+        "İzin ver" to { inbox.answerBrowse(req.id, true) },
+        if (req.canTrust) "Her zaman" to { inbox.answerBrowse(req.id, true, true) } else null,
+        "Reddet" to { inbox.answerBrowse(req.id, false) },
+    ).toTypedArray())
 }
 
 @Composable
@@ -117,18 +124,24 @@ private fun TransferPrompt(inbox: Inbox, t: Inbox.Transfer, onClose: () -> Unit)
     val size = Formatter.formatShortFileSize(ctx, t.size)
     when (val p = t.phase) {
         Inbox.Phase.Asking -> {
-            Header("${t.from} dosya gönderiyor", "${t.name} · $size")
-            Buttons("Kabul et" to { inbox.accept(t.id) }, "Reddet" to { inbox.reject(t.id) })
+            if (t.count > 1) Header("${t.from} ${t.count} dosya gönderiyor", "${t.name} ve ${t.count - 1} dosya daha · ${Formatter.formatShortFileSize(ctx, t.total)}")
+            else Header("${t.from} dosya gönderiyor", "${t.name} · $size")
+            Buttons(*listOfNotNull(
+                "Kabul et" to { inbox.accept(t.id) },
+                if (t.canTrust) "Her zaman" to { inbox.accept(t.id, always = true) } else null,
+                "Reddet" to { inbox.reject(t.id) },
+            ).toTypedArray())
+            if (t.canTrust) Text("\"Her zaman\" dersen bu telefon bir daha sormadan gönderir.", fontSize = 13.sp, color = Faint, modifier = Modifier.padding(top = 12.dp))
         }
         is Inbox.Phase.Receiving -> {
-            Header("Alınıyor…", t.name)
+            Header(if (t.count > 1) "Alınıyor… ${t.index} / ${t.count}" else "Alınıyor…", t.name)
             Bar(if (t.size > 0) p.received.toFloat() / t.size else 0f, Accent, Modifier.fillMaxWidth())
             Text("${Formatter.formatShortFileSize(ctx, p.received)} / $size", fontSize = 14.sp, color = Dim, modifier = Modifier.padding(top = 8.dp))
         }
         is Inbox.Phase.Done -> {
-            Header("Dosya alındı", "${t.name} · Gelen dosyalar'a kaydedildi")
+            Header(if (t.index > 1) "${t.index} dosya alındı" else "Dosya alındı", "${t.name} · Gelen dosyalar'a kaydedildi")
             Buttons(
-                "Aç" to { inbox.open(p.file); inbox.dismiss(t.id); onClose() },
+                "Aç" to { openHere(ctx, inbox, p.file); inbox.dismiss(t.id); onClose() },
                 "Kapat" to { inbox.dismiss(t.id); onClose() },
             )
         }
@@ -141,6 +154,15 @@ private fun TransferPrompt(inbox: Inbox, t: Inbox.Transfer, onClose: () -> Unit)
             Buttons("Kapat" to { inbox.dismiss(t.id); onClose() })
         }
     }
+}
+
+/** Fotoğraf ve videoyu kendi ekranımızda (yanındakilerle birlikte), diğerlerini uygun uygulamada açar. */
+private fun openHere(ctx: android.content.Context, inbox: Inbox, f: File, all: List<File> = listOf(f)): Boolean {
+    if (!Inbox.isMedia(f.name)) return inbox.open(f)
+    val list = all.filter { Inbox.isMedia(it.name) }
+    Show.browse(list, list.indexOf(f).coerceAtLeast(0))
+    ctx.startActivity(android.content.Intent(ctx, ViewerActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    return true
 }
 
 fun fileIcon(name: String): ImageVector {
@@ -165,9 +187,9 @@ fun FilesScreen(s: LauncherState) {
     var menu by remember { mutableStateOf<File?>(null) }
     val first = rememberAutoFocus()
     Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 32.dp)) {
-        Text("Dosya aktarımı", fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        Text("Gelen dosyalar", fontSize = 34.sp, fontWeight = FontWeight.Bold)
         Text(
-            "Telefonda Dosya Yöneticisi › dosyaları seç › TV'ye gönder. TV'deki dosyaları telefona almak için Dosya Yöneticisi › TV'deki dosyalar." +
+            "Telefonda Dosya Yöneticisi › Gönder ve al. Fotoğraf ve videolar burada açılır; ◀ ▶ gez, OK gösteriyi başlatır." +
                 (s.net.ip?.let { "  TV adresi: $it:${inbox.port}" } ?: ""),
             fontSize = 15.sp, color = Dim, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
         )
@@ -182,7 +204,7 @@ fun FilesScreen(s: LauncherState) {
                     Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), focusScale = 1.02f,
                     focusRequester = if (f == files.first()) first else null,
                     onLongClick = { menu = f },
-                    onClick = { if (!inbox.open(f)) s.toast("Bu dosyayı açacak uygulama yok") },
+                    onClick = { if (!openHere(ctx, inbox, f, files)) s.toast("Bu dosyayı açacak uygulama yok") },
                 ) { _ ->
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(fileIcon(f.name), null, tint = Color.White, modifier = Modifier.size(30.dp))
@@ -206,7 +228,7 @@ fun FilesScreen(s: LauncherState) {
                     Text(f.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(12.dp))
                     Buttons(
-                        "Aç" to { inbox.open(f); menu = null },
+                        "Aç" to { openHere(ctx, inbox, f, files); menu = null },
                         "Sil" to { inbox.delete(f); menu = null },
                     )
                 }

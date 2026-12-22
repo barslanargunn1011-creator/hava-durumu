@@ -1,1 +1,1 @@
-Ana ekran araçları (3 boy) ve bildirim paneli düğmesi eklendi.
+Uygulamalar sayfası TV'de kurulu bütün uygulamaları simgeleriyle getirir (TV'de BuGök gerekir).

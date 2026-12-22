@@ -1,1 +1,1 @@
-Bütün aktarımlar tek yerde: Gönder ve al (telefon, iPhone, bilgisayar, TV).
+TV'ye göndermede tek onay: toplu gönderim bir kez sorulur, "Her zaman" dersen hiç sorulmaz. Fotoğraf ve video TV'de hemen açılır.

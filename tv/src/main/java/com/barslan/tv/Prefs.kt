@@ -1,6 +1,10 @@
 package com.barslan.tv
 
 import android.content.Context
+import java.security.MessageDigest
+import java.security.SecureRandom
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Ana ekranın kalıcı ayarları (yalnızca bu TV'de). */
 class Prefs(ctx: Context) {
@@ -44,7 +48,52 @@ class Prefs(ctx: Context) {
             e.apply()
         }
 
+    // --- Güvenilen telefonlar: anahtarın kendisi değil özeti saklanır ---
+
+    data class Trusted(val name: String, val hash: String, val since: Long)
+
+    var trusted: List<Trusted>
+        get() = runCatching {
+            val a = JSONArray(p.getString("trusted", "[]"))
+            (0 until a.length()).map { a.getJSONObject(it) }.map { Trusted(it.getString("n"), it.getString("h"), it.optLong("t")) }
+        }.getOrDefault(emptyList())
+        private set(v) {
+            val a = JSONArray()
+            v.forEach { a.put(JSONObject().put("n", it.name).put("h", it.hash).put("t", it.since)) }
+            p.edit().putString("trusted", a.toString()).apply()
+        }
+
+    fun trusts(token: String) = token.length >= 32 && hash(token).let { h -> trusted.any { it.hash == h } }
+
+    fun trust(name: String): String = synchronized(LOCK) {
+        val token = ByteArray(32).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+        trusted = (trusted + Trusted(name, hash(token), System.currentTimeMillis())).takeLast(20)
+        token
+    }
+
+    fun untrust(t: Trusted) = synchronized(LOCK) { trusted = trusted.filter { it.hash != t.hash } }
+
+    private fun hash(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    /** Gelen fotoğraf ve video hemen ekranda açılsın mı. */
+    var autoShow: Boolean
+        get() = p.getBoolean("auto_show", true)
+        set(v) = p.edit().putBoolean("auto_show", v).apply()
+
+    /** Güncellemeler kendiliğinden inip kurulsun mu. */
+    var autoUpdate: Boolean
+        get() = p.getBoolean("auto_update", true)
+        set(v) = p.edit().putBoolean("auto_update", v).apply()
+
+    fun installedVersion(apk: String) = p.getLong("ver_$apk", 0)
+    fun setInstalledVersion(apk: String, v: Long) = p.edit().putLong("ver_$apk", v).apply()
+
+    var toldVersion: Long
+        get() = p.getLong("told", 0)
+        set(v) = p.edit().putLong("told", v).apply()
+
     companion object {
+        private val LOCK = Any()
         const val MAX = 12
         val DEFAULT_PLACE = Place("Karakaya Mahallesi, Keçiören, Ankara", 40.0005, 32.8590)
     }

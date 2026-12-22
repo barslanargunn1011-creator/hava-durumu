@@ -176,7 +176,47 @@ object Remote : RemoteListener {
     fun key(code: Int) = act { key(code) }
     fun hold(code: Int, down: Boolean) = act { key(code, if (down) RemoteLink.START_LONG else RemoteLink.END_LONG) }
     fun text(t: String) = act { text(t) }
-    fun launch(pkg: String) = act { open("market://launch?id=$pkg") }
+    /** BuGök'ten gelen uygulamada önce TV'ye doğrudan söyler (Play Store dışı uygulamalar da açılır), olmazsa kumanda bağlantısı. */
+    fun launch(pkg: String): Boolean {
+        val tv = current ?: return false
+        val token = Bugok.token(ctx, tv)
+        val link = conn
+        if (token == null || installed.none { it.pkg == pkg }) return act { open("market://launch?id=$pkg") }
+        work.execute {
+            if (!Bugok.launch(tv, token, pkg)) runCatching { link?.open("market://launch?id=$pkg") }
+        }
+        return true
+    }
+
+    /** TV'de gerçekten kurulu uygulamalar (BuGök'ten); boşsa hazır liste gösterilir. */
+    val installed = mutableStateListOf<TvApp>()
+    val icons = androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.graphics.ImageBitmap>()
+    var fetching by mutableStateOf(false); private set
+    private var installedFrom = ""
+
+    /** [ask]: izin yoksa TV ekranında sorulur. [done] hata yazısı ya da null alır. */
+    fun fetchApps(ask: Boolean, done: (String?) -> Unit = {}) {
+        val tv = current ?: return
+        if (installedFrom != tv.name) { installed.clear(); installedFrom = tv.name }
+        if (fetching || (!ask && Bugok.token(ctx, tv) == null)) return
+        fetching = true
+        work.execute {
+            val r = runCatching {
+                val list = Bugok.token(ctx, tv)?.let { Bugok.apps(ctx, tv, it) }
+                    ?: if (ask) Bugok.apps(ctx, tv, Bugok.ask(ctx, tv)) else null
+                list ?: throw java.io.IOException("TV'de izin kaldırılmış")
+            }
+            main.post {
+                fetching = false
+                if (current?.name == tv.name) r.onSuccess { l -> installed.clear(); installed += l }
+                done(r.exceptionOrNull()?.let { it.message ?: "TV'ye ulaşılamadı" })
+            }
+            val token = Bugok.token(ctx, tv)
+            if (token != null) r.getOrNull()?.forEach { a ->
+                if (icons[a.pkg] == null) Bugok.icon(tv, token, a.pkg)?.let { b -> main.post { icons[a.pkg] = b } }
+            }
+        }
+    }
 
     val DEFAULT_APPS = listOf(
         TvApp("com.google.android.youtube.tv", "YouTube", 0xFFFF3B30), TvApp("com.netflix.ninja", "Netflix", 0xFFB20710),

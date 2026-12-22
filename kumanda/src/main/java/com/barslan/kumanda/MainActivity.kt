@@ -259,20 +259,30 @@ private fun Apps() {
     val p = LocalPal.current; val c = LocalContext.current
     var naming by remember { mutableStateOf<String?>(null) }
     val open = Remote.openApp
+    LaunchedEffect(Remote.current?.host) { Remote.fetchApps(ask = false) }
+    val real = Remote.installed.isNotEmpty()
+    val shown = if (real) Remote.installed else Remote.apps
     LazyVerticalGrid(GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(Remote.apps, key = { it.pkg }) { a ->
-            Column(Modifier.glass(p).combinedClickable(onLongClick = { Remote.removeApp(a) }) {
+        items(shown, key = { it.pkg }) { a ->
+            Column(Modifier.glass(p).combinedClickable(onLongClick = { if (!real) Remote.removeApp(a) }) {
                 if (!Remote.launch(a.pkg)) Toast.makeText(c, "TV'ye bağlı değil", Toast.LENGTH_SHORT).show()
             }.padding(vertical = 14.dp, horizontal = 6.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(a.color)), contentAlignment = Alignment.Center) { Text(a.name.take(1), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+                val icon = Remote.icons[a.pkg]
+                if (icon != null) androidx.compose.foundation.Image(icon, null, Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)))
+                else Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(a.color)), contentAlignment = Alignment.Center) { Text(a.name.take(1), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
                 Text(a.name, Modifier.padding(top = 8.dp), color = p.ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(3) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (open.isNotEmpty() && Remote.apps.none { it.pkg == open })
+                Btn(if (Remote.fetching) "TV'den yanıt bekleniyor…" else if (real) "Listeyi yenile" else "TV'deki uygulamaları getir", Modifier.fillMaxWidth(), filled = !real, enabled = !Remote.fetching && Remote.current != null) {
+                    Remote.fetchApps(ask = true) { e -> if (e != null) Toast.makeText(c, e, Toast.LENGTH_LONG).show() }
+                }
+                if (real) Hint("TV'de kurulu uygulamalar. Yenisini kurunca kendiliğinden gelir.")
+                else Hint("TV'de BuGök kuruluysa bütün uygulamaların simgeleriyle buraya gelir. İlk seferde TV ekranında izin sorulur.")
+                if (!real && open.isNotEmpty() && Remote.apps.none { it.pkg == open })
                     Btn("TV'de açık olanı ekle: $open", Modifier.fillMaxWidth(), Line.PLUS, filled = false) { naming = open }
-                Hint("Başka bir uygulama eklemek için onu TV'de aç, burada ekleme düğmesi çıkar. Eklediğini silmek için üstüne basılı tut. Uygulama TV'de kurulu olmalı.")
+                if (!real) Hint("Başka bir uygulama eklemek için onu TV'de aç, burada ekleme düğmesi çıkar. Eklediğini silmek için üstüne basılı tut. Uygulama TV'de kurulu olmalı.")
             }
         }
     }

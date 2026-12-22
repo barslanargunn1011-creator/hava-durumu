@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
         }
         state = LauncherState(this)
         Inbox.get(this).start()
+        Updater.get(this).schedule()
         ContextCompat.registerReceiver(
             this, packageReceiver,
             IntentFilter().apply {
@@ -106,6 +107,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        visible = false
+        super.onStop()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        visible = true
+    }
+
+    companion object {
+        /** Ana ekran şu an görünüyor mu (görünmüyorsa Android ekran açmayı kısıtlar). */
+        @Volatile var visible = false
     }
 
     override fun onResume() {
