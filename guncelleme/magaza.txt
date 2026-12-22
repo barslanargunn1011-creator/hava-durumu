@@ -1,1 +1,1 @@
-Xiaomi'de "Permission denied" kurulum hatası düzeltildi.
+"Onay bekleniyor"da takılma düzeltildi, kurulum ekranı her zaman açılır.

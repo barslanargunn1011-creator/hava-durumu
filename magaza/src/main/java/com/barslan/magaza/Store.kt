@@ -214,8 +214,30 @@ object Store {
 
     fun openSystemInstaller(c: Context, pkg: String, version: Long): Boolean {
         val i = systemInstaller(c, pkg) ?: return false
-        external[pkg] = version; busy[pkg] = "Onay bekleniyor"
-        return runCatching { c.startActivity(i) }.onFailure { external.remove(pkg) }.isSuccess
+        external[pkg] = version; busy[pkg] = WAIT
+        // Oturumla kurulum hâlâ bekliyorsa kapat; onun "iptal edildi" sonucu dikkate alınmaz
+        confirming.remove(pkg)?.let { abandoned += it; runCatching { c.packageManager.packageInstaller.abandonSession(it) } }
+        return runCatching { launch(c, i) }.onFailure { external.remove(pkg) }.isSuccess
+    }
+
+    const val WAIT = "Onay bekleniyor"
+    /** Önde duran mağaza ekranı; Xiaomi arka plandan pencere açtırmadığı için pencereler buradan açılır. */
+    @Volatile var screen: android.app.Activity? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val confirming = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val abandoned = java.util.concurrent.CopyOnWriteArraySet<Int>()
+    fun isAbandoned(id: Int) = abandoned.remove(id)
+
+    private fun launch(c: Context, i: Intent) {
+        val a = screen
+        if (a != null) a.startActivity(Intent(i).apply { flags = flags and Intent.FLAG_ACTIVITY_NEW_TASK.inv() }) else c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    /** Android'in onay penceresi; 3 saniyede açılmazsa telefonun kendi yükleyicisi açılır. */
+    fun confirm(c: Context, pkg: String, version: Long, session: Int, i: Intent) {
+        busy[pkg] = WAIT; confirming[pkg] = session
+        runCatching { launch(c, i) }
+        main.postDelayed({ if (screen != null && confirming[pkg] == session) openSystemInstaller(c, pkg, version) }, 3000)
     }
 
     /** Mağazaya dönülünce: yükleyicideki kurulum bitmiş ya da vazgeçilmiştir; sıradakine geç. */
@@ -228,6 +250,7 @@ object Store {
     }
 
     fun finished(c: Context, pkg: String, version: Long, ok: Boolean) {
+        confirming.remove(pkg)
         if (ok) ready(c, pkg).delete()
         WAITING[pkg]?.countDown()
         busy.remove(pkg)
@@ -288,12 +311,12 @@ class InstallReceiver : BroadcastReceiver() {
                     }
                     Store.finished(c, pkg, 0, false)
                 } else {
-                    Store.busy[pkg] = "Onay bekleniyor"
-                    runCatching { c.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    Store.confirm(c.applicationContext, pkg, i.getLongExtra("version", 0), i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1), confirm)
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> Store.finished(c, pkg, i.getLongExtra("version", 0), true)
             else -> {
+                if (Store.isAbandoned(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))) return
                 val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 val denied = msg?.contains("Permission denied", true) == true
                 if (denied && !silent && Store.openSystemInstaller(c, pkg, i.getLongExtra("version", 0))) return

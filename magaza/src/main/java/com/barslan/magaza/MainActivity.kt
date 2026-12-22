@@ -56,8 +56,11 @@ class MainActivity : ComponentActivity() {
         startTab.intValue = intent.getIntExtra("tab", startTab.intValue)
     }
 
+    override fun onPause() { super.onPause(); Store.screen = null }
+
     override fun onResume() {
         super.onResume()
+        Store.screen = this
         Store.resumed(this)
         Store.tick.value++ // kurulum/kaldırma sonrası durumlar yenilensin
     }
@@ -288,10 +291,14 @@ private fun ActionButton(p: Pal, app: App, wide: Boolean = false) {
     val state = remember(t, Store.remote[app.pkg], busy) { Store.state(c, app) }
     val m = if (wide) Modifier.fillMaxWidth() else Modifier
     if (busy != null) {
-        Row(m.clip(RoundedCornerShape(18.dp)).background(p.accent.copy(alpha = 0.14f)).padding(horizontal = 12.dp, vertical = 8.dp),
+        // Onay penceresi kaybolduysa dokununca kurulum ekranı yeniden açılır
+        val waiting = busy == Store.WAIT
+        Row(m.clip(RoundedCornerShape(18.dp)).background(p.accent.copy(alpha = if (waiting) 1f else 0.14f)).clickable(enabled = waiting) {
+            Store.openSystemInstaller(c.applicationContext, app.pkg, Store.remote[app.pkg]?.version ?: 0L)
+        }.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-            Text(busy.removePrefix("İndiriliyor ").takeIf { it.startsWith("%") } ?: busy, Modifier.padding(start = 6.dp), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            if (!waiting) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+            Text(if (waiting) "Kur" else busy.removePrefix("İndiriliyor ").takeIf { it.startsWith("%") } ?: busy, Modifier.padding(horizontal = 6.dp), color = if (waiting) Color.White else p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
         return
     }
