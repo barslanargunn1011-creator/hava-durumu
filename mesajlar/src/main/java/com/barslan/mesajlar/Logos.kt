@@ -106,9 +106,9 @@ fun domainFor(name: String): String? {
 }
 
 private val cache = HashMap<String, Bitmap?>()
-/** Logosu bulunamayan alan adları: bir saat sonra otomatik yeniden denenir (kalıcı "yok" kaydı tutulmaz). */
+/** Logosu bulunamayan alan adları: bir dakika sonra otomatik yeniden denenir (kalıcı "yok" kaydı tutulmaz). */
 private val misses = HashMap<String, Long>()
-private const val RETRY_MS = 3_600_000L
+private const val RETRY_MS = 60_000L
 
 private fun download(url: String, file: File): Boolean = runCatching {
     val c = URL(url).openConnection() as HttpURLConnection
@@ -159,7 +159,7 @@ private fun guessDomain(context: Context, name: String): String? {
     val prefs = context.getSharedPreferences("logo_guess", Context.MODE_PRIVATE)
     val known = prefs.getString(key, null)
     if (!known.isNullOrEmpty()) return known
-    // Daha önce bulunamadıysa bir saat beklenir, sonra otomatik yeniden denenir
+    // Daha önce bulunamadıysa bir dakika beklenir, sonra otomatik yeniden denenir
     if (known != null && System.currentTimeMillis() - prefs.getLong("$key#miss", 0L) < RETRY_MS) return null
     val found = listOf("$key.com.tr", "$key.com", "$key.gov.tr", "$key.net", "$key.org", "$key.co", "$key.io").firstOrNull { domain ->
         runCatching {

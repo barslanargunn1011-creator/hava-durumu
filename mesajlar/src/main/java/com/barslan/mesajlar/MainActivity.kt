@@ -67,6 +67,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 private val ACCENT = Color(0xFF2F7BF6)
@@ -708,9 +709,14 @@ private fun NewMessage(onCancel: () -> Unit, onPick: (String) -> Unit) {
 private fun Avatar(number: String, name: String, size: Int, hint: String? = null) {
     val context = LocalContext.current
     val photo by produceState<Bitmap?>(null, number, hint) {
-        value = withContext(Dispatchers.IO) { photoFor(context, number) }
-            ?: if (withContext(Dispatchers.IO) { nameFor(context, number) } != null) null // kayıtlı kişiye logo konmaz
-            else brandLogo(context, number, hint)
+        // Logo bulunamazsa bir dakika sonra kendiliğinden yeniden denenir; ekrandan çıkınca durur
+        while (true) {
+            value = withContext(Dispatchers.IO) { photoFor(context, number) }
+                ?: if (withContext(Dispatchers.IO) { nameFor(context, number) } != null) null // kayıtlı kişiye logo konmaz
+                else brandLogo(context, number, hint)
+            if (value != null || withContext(Dispatchers.IO) { nameFor(context, number) } != null) break
+            delay(60_000L)
+        }
     }
     val logo = photo != null && nameFor(context, number) == null && photoFor(context, number) == null
     Box(

@@ -1,1 +1,1 @@
-Logosu olmayan gönderenler artık her açılışta otomatik yeniden denenir; menü ve başlık ikonları güncellendi.
+Logosu olmayan gönderenler ekranda kalırken bir dakika içinde kendiliğinden yeniden denenir; menü ve başlık ikonları güncellendi.
