@@ -123,6 +123,22 @@ private fun Key(d: String, code: Int, label: String, modifier: Modifier = Modifi
 }
 
 @Composable
+private fun ColorKey(color: Color, code: Int, label: String, modifier: Modifier = Modifier) {
+    val press = rememberPress(); val p = LocalPal.current
+    Box(modifier.height(44.dp).glass(p, RoundedCornerShape(22.dp)).clickable { press(code) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(18.dp).background(color, CircleShape))
+    }
+}
+
+@Composable
+private fun TextKey(text: String, code: Int, label: String, modifier: Modifier = Modifier) {
+    val press = rememberPress(); val p = LocalPal.current
+    Box(modifier.height(44.dp).glass(p, RoundedCornerShape(22.dp)).clickable { press(code) }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+@Composable
 private fun App() {
     var tab by remember { mutableIntStateOf(0) }
     var tvs by remember { mutableStateOf(Remote.current == null) }
@@ -190,6 +206,14 @@ private fun Pad() {
             Key(MINUS, 25, "Sesi azalt", Modifier.weight(1f)); Key(MUTE, 164, "Sessiz", Modifier.weight(1f), tint = if (Remote.muted) p.red else Color.White); Key(PLUS, 24, "Sesi artır", Modifier.weight(1f))
         }
         Remote.volume?.let { (v, m) -> LinearProgressIndicator({ v.toFloat() / m }, Modifier.fillMaxWidth().height(4.dp), trackColor = p.press) }
+        // Renk tuşları (TV'lerde kırmızı/yeşil/sarı/mavi) ve sık kullanılan ek tuşlar
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ColorKey(Color(0xFFFF453A), 183, "Kırmızı tuş", Modifier.weight(1f)); ColorKey(Color(0xFF30D158), 184, "Yeşil tuş", Modifier.weight(1f))
+            ColorKey(Color(0xFFFFD60A), 185, "Sarı tuş", Modifier.weight(1f)); ColorKey(Color(0xFF0A84FF), 186, "Mavi tuş", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextKey("Bilgi", 165, "Bilgi", Modifier.weight(1f)); TextKey("Altyazı", 175, "Altyazı", Modifier.weight(1f)); TextKey("Önceki kanal", 229, "Önceki kanal", Modifier.weight(1f))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Key(REW, 89, "Geri sar", Modifier.weight(1f)); Key(PLAY, 85, "Oynat / duraklat", Modifier.weight(1f)); Key(FFW, 90, "İleri sar", Modifier.weight(1f))
         }
