@@ -482,7 +482,7 @@ class Inbox private constructor(context: Context) {
 
     private fun respond(out: OutputStream, status: Int, data: ByteArray, type: String, extra: String = "") {
         val reason = when (status) { 200 -> "OK"; 400 -> "Bad Request"; 403 -> "Forbidden"; 404 -> "Not Found"; 409 -> "Conflict"; 423 -> "Locked"; else -> "Error" }
-        out.write("HTTP/1.1 $status $reason\r\nContent-Type: $type\r\n$extraContent-Length: ${data.size}\r\nConnection: close\r\n\r\n".toByteArray())
+        out.write("HTTP/1.1 $status $reason\r\nContent-Type: $type\r\n${extra}Content-Length: ${data.size}\r\nConnection: close\r\n\r\n".toByteArray())
         out.write(data)
         out.flush()
     }
