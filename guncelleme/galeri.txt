@@ -1,1 +1,1 @@
-Albümler'de iOS gibi Yerler haritası; ikonlar yenilendi.
+Uzun basınca fotoğraf tek başına seçilir; seçim hemen geri alınmaz.

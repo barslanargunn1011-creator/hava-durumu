@@ -677,9 +677,11 @@ private fun Grid(
                 val on = m.uri in selected
                 Box(
                     // Uzun basmayı öğe değil, üstteki sürükleme hareketi yakalar; öğe basışı tüketmez.
-                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(if (ViewPrefs.rounded) 8.dp else 0.dp)).clickable {
+                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(if (ViewPrefs.rounded) 8.dp else 0.dp)).combinedClickable(onClick = {
                         if (selecting) onToggle(m) else onOpen(m)
-                    }
+                    }, onLongClick = {
+                        // Uzun basınca seçimi yukarıdaki hareket yapar; burada ek bir dokunuş sayılmaz (seçim geri alınmasın)
+                    })
                 ) {
                     Thumb(m)
                     if (m.video) {
