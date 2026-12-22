@@ -106,7 +106,7 @@ object Light {
  * Yumuşak ışık camı: ortama duyarlı yarı saydam dolgu, üstten vuran ışık kenarı, iç parlama ve
  * odakta derinleşen gölge.
  */
-fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = false): Modifier = this
+fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = false, darkFrame: Boolean = false): Modifier = this
     // Gölge yalnızca odakta: TV'nin zayıf GPU'sunda her kutuda gölge çizmek kaydırmayı yavaşlatıyor.
     .then(
         if (focused) Modifier.shadow(
@@ -138,9 +138,10 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
         }
     }
     .border(
-        if (focused) 3.dp else 1.dp,
+        if (focused && darkFrame) 5.dp else if (focused) 3.dp else 1.dp,
         Brush.verticalGradient(
-            if (focused) listOf(Color.White, Color.White.copy(alpha = 0.85f))
+            if (focused && darkFrame) listOf(Color.Black, Color.Black)
+            else if (focused) listOf(Color.White, Color.White.copy(alpha = 0.85f))
             else listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f)),
         ),
         shape,
@@ -184,6 +185,7 @@ fun TvBox(
     focusRequester: FocusRequester? = null,
     focusScale: Float = 1.12f,
     glass: Boolean = true,
+    darkFrame: Boolean = false,
     onFocusChange: (Boolean) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -244,7 +246,7 @@ fun TvBox(
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { click() }, onLongPress = { longClick?.invoke() })
             }
-            .then(if (glass) Modifier.glass(shape, focused) else Modifier.clip(shape))
+            .then(if (glass) Modifier.glass(shape, focused, darkFrame) else Modifier.clip(shape))
             // Odakta camın üstünden geçen ışık yansıması
             .drawWithContent {
                 drawContent()
@@ -290,9 +292,12 @@ val TILE_W = 128.dp
 @Composable
 fun TileLabel(text: String, focused: Boolean) {
     Text(
-        text, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-        color = if (focused) Color.White else Faint, fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Normal,
-        modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+        text, fontSize = if (focused) 13.sp else 12.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+        color = if (focused) Color.White else Faint, fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
+        // Odakta karo büyüdüğü için yazı biraz daha aşağıda durur; siyah zemin her duvar kâğıdında okutur.
+        modifier = Modifier.padding(top = 8.dp)
+            .background(if (focused) Color(0xD9000000) else Color.Transparent, RoundedCornerShape(9.dp))
+            .padding(horizontal = 8.dp),
     )
 }
 
@@ -314,6 +319,7 @@ fun AppTile(
         TvBox(
             Modifier.size(width, height),
             shape = RoundedCornerShape(16.dp),
+            darkFrame = art?.lightEdge == true,
             focusRequester = focusRequester,
             onFocusChange = {
                 focused = it

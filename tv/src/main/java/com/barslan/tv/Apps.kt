@@ -23,7 +23,11 @@ data class TvApp(
 )
 
 /** [tint]: uygulamanın baskın rengi; odakta cam ve ortam ışığı bu renge döner. */
-class Art(val banner: ImageBitmap?, val icon: ImageBitmap?, val tint: androidx.compose.ui.graphics.Color?)
+class Art(
+    val banner: ImageBitmap?, val icon: ImageBitmap?, val tint: androidx.compose.ui.graphics.Color?,
+    /** Banner'ın kenarları açık renk mi: beyaz odak çerçevesi görünmez, siyah çizilir. */
+    val lightEdge: Boolean = false,
+)
 
 object Apps {
     private val trLocale = Locale("tr")
@@ -62,8 +66,25 @@ object Apps {
         val icon = runCatching { pm.getActivityIcon(app.component) }.getOrNull()
         val b = banner?.let { bitmap(it, 320, 180) }
         val i = icon?.let { bitmap(it, 144, 144) }
-        return Art(b, i, null)
+        return Art(b, i, null, b?.let { lightEdge(it) } ?: false)
     }
+
+    /** Görselin kenar pikselleri çoğunlukla açık renkli mi? */
+    private fun lightEdge(img: ImageBitmap): Boolean = runCatching {
+        val src = img.asAndroidBitmap().let {
+            if (it.config == android.graphics.Bitmap.Config.HARDWARE) it.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else it
+        }
+        val small = android.graphics.Bitmap.createScaledBitmap(src, 16, 9, true)
+        var light = 0; var n = 0
+        for (x in 0 until 16) for (y in 0 until 9) {
+            if (x != 0 && x != 15 && y != 0 && y != 8) continue
+            n++
+            val c = small.getPixel(x, y)
+            val lum = 0.299f * android.graphics.Color.red(c) + 0.587f * android.graphics.Color.green(c) + 0.114f * android.graphics.Color.blue(c)
+            if (android.graphics.Color.alpha(c) > 128 && lum > 170f) light++
+        }
+        light * 2 >= n
+    }.getOrDefault(false)
 
     private fun bitmap(d: Drawable, fallbackW: Int, fallbackH: Int): ImageBitmap? = runCatching {
         val w = d.intrinsicWidth.takeIf { it > 0 } ?: fallbackW
