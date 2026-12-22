@@ -130,6 +130,7 @@ class Inbox private constructor(context: Context) {
         if (_transfer.value?.id != id) return
         alwaysAccepted = always
         accepted = yes
+        clearPrompt()
         decision?.countDown()
     }
 
@@ -137,6 +138,7 @@ class Inbox private constructor(context: Context) {
         if (_browse.value?.id != id) return
         alwaysAccepted = always
         browseAccepted = yes
+        clearPrompt()
         browseDecision?.countDown()
     }
 
@@ -215,7 +217,9 @@ class Inbox private constructor(context: Context) {
 
     private fun show(screen: Class<*>, title: String, text: String) {
         val target = Intent(appContext, screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        runCatching { appContext.startActivity(target) }
+        // Bildirim yalnızca Android ekranı açtırmayacaksa gerekir.
+        val allowed = canShowAnywhere() || MainActivity.visible
+        if (runCatching { appContext.startActivity(target) }.isSuccess && allowed) return
         runCatching {
             val nm = appContext.getSystemService(NotificationManager::class.java) ?: return@runCatching
             if (Build.VERSION.SDK_INT >= 26) {

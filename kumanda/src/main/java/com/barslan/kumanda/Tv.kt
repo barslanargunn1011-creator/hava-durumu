@@ -58,6 +58,7 @@ object Remote : RemoteListener {
             val a = JSONArray(prefs().getString("apps", "[]"))
             for (i in 0 until a.length()) a.getJSONObject(i).let { apps += TvApp(it.getString("p"), it.getString("n")) }
         }
+        loadKeys()
         val last = prefs().getString("last", null)
         current = saved.firstOrNull { it.host == last } ?: saved.firstOrNull()
     }
@@ -181,11 +182,27 @@ object Remote : RemoteListener {
         val tv = current ?: return false
         val token = Bugok.token(ctx, tv)
         val link = conn
-        if (token == null || installed.none { it.pkg == pkg }) return act { open("market://launch?id=$pkg") }
+        if (token == null) return act { open("market://launch?id=$pkg") }
         work.execute {
             if (!Bugok.launch(tv, token, pkg)) runCatching { link?.open("market://launch?id=$pkg") }
         }
         return true
+    }
+
+    /** Kumandanın ana sayfasındaki uygulama tuşları (en çok 8). */
+    val keys = mutableStateListOf<TvApp>()
+    fun setKey(i: Int, a: TvApp?) {
+        if (a == null) { if (i in keys.indices) keys.removeAt(i) }
+        else { val old = keys.indexOfFirst { it.pkg == a.pkg }
+            if (i in keys.indices) { if (old >= 0 && old != i) keys[old] = keys[i]; keys[i] = a } else if (old < 0 && keys.size < 8) keys += a }
+        val j = JSONArray(); keys.forEach { j.put(JSONObject().put("p", it.pkg).put("n", it.name)) }
+        prefs().edit().putString("keys", j.toString()).apply()
+    }
+    private fun loadKeys() {
+        val s = prefs().getString("keys", null)
+        if (s == null) keys += DEFAULT_APPS.take(4)
+        else runCatching { val a = JSONArray(s); for (i in 0 until a.length()) a.getJSONObject(i).let { o -> keys += DEFAULT_APPS.firstOrNull { it.pkg == o.getString("p") } ?: TvApp(o.getString("p"), o.getString("n")) } }
+        work.execute { keys.toList().forEach { k -> Bugok.saved(ctx, k.pkg)?.let { b -> main.post { icons[k.pkg] = b } } } }
     }
 
     /** TV'de gerçekten kurulu uygulamalar (BuGök'ten); boşsa hazır liste gösterilir. */
@@ -213,7 +230,7 @@ object Remote : RemoteListener {
             }
             val token = Bugok.token(ctx, tv)
             if (token != null) r.getOrNull()?.forEach { a ->
-                if (icons[a.pkg] == null) Bugok.icon(tv, token, a.pkg)?.let { b -> main.post { icons[a.pkg] = b } }
+                if (icons[a.pkg] == null) Bugok.icon(ctx, tv, token, a.pkg)?.let { b -> main.post { icons[a.pkg] = b } }
             }
         }
     }

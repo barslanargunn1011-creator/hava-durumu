@@ -1,1 +1,1 @@
-Uygulamalar sayfası TV'de kurulu bütün uygulamaları simgeleriyle getirir (TV'de BuGök gerekir).
+Ana sayfaya uygulama tuşları: TV'deki bütün uygulamalardan seç, dokununca açılsın. Basılı tutunca değişir (TV'de BuGök gerekir).

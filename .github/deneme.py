@@ -12,7 +12,7 @@ def arka(f):
     r=[]; t=threading.Thread(target=lambda:r.append(f())); t.start(); return r,t
 def on(): return adb('dumpsys activity activities | grep -m1 topResumedActivity').strip()
 def hazir():
-    global S
+    adb('settings put secure immersive_mode_confirmations confirmed')
     adb('appops set com.barslan.anaekran SYSTEM_ALERT_WINDOW allow'); adb('appops set com.barslan.anaekran REQUEST_INSTALL_PACKAGES allow')
     adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity'); time.sleep(12); shot('ana'); sh('adb forward tcp:9000 tcp:8788'); print('ping',son(curl(U+'/ping')))
     for i,c in enumerate(('orange','teal','purple')): sh(f"convert -size 4000x3000 gradient:{c}-white -gravity center -pointsize 400 -annotate 0 'FOTO {i+1}' /tmp/f{i+1}.jpg")
@@ -35,11 +35,11 @@ def guven():
     print('liste',adb('ls -l /sdcard/Android/data/com.barslan.anaekran/files/Gelen'))
 def kumanda():
     sh('''printf '<?xml version="1.0" encoding="utf-8"?><map><string name="tvs">[{&quot;n&quot;:&quot;Salon TV&quot;,&quot;h&quot;:&quot;127.0.0.1&quot;}]</string><string name="last">127.0.0.1</string></map>' > /tmp/k.xml; adb push /tmp/k.xml /data/local/tmp/k.xml; adb shell chmod 644 /data/local/tmp/k.xml; adb shell "run-as com.barslan.kumanda sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/k.xml shared_prefs/kumanda.xml'"''')
-    adb('am start -n com.barslan.kumanda/.MainActivity'); time.sleep(6); shot('kumanda'); tap('Uygulama',3); shot('kumanda-uyg'); 
+    adb('am start -n com.barslan.kumanda/.MainActivity'); time.sleep(6); shot('kumanda'); tap('Uygulamalar',3); shot('kumanda-uyg'); 
     for _ in range(4):
         if find('uygulamaları getir'): break
         adb('input swipe 500 1800 500 900 300'); time.sleep(1.5)
-    tap('uygulamaları getir',5); print(on()); shot('kumanda-izin'); tap('Her zaman izin ver',6); adb('am start -n com.barslan.kumanda/.MainActivity'); time.sleep(5); adb('input swipe 500 800 500 1900 300'); time.sleep(1); shot('kumanda-liste'); tap('^Settings"' if False else 'Settings"',5); print('kumandadan',on())
+    tap('uygulamaları getir',5); print(on()); shot('kumanda-izin'); tap('Her zaman izin ver',6); adb('am start -n com.barslan.kumanda/.MainActivity'); time.sleep(5); adb('input swipe 500 800 500 1900 300'); time.sleep(1); shot('kumanda-liste'); tap('^Settings"' if False else 'Settings"',5); print('kumandadan',on()); adb('am start -n com.barslan.kumanda/.MainActivity'); time.sleep(4); tap('Kumanda"',3); shot('tuslar'); tap('Ekle"',3,i=0); shot('tus-sec'); tap('Clock"',3) or tap('Camera"',3); shot('tus-eklendi'); m=find('Clock"') or find('Camera"'); print('tus',m); tapb(m[0]); time.sleep(5); print('tustan',on())
 def dosya():
     for i in (1,2): sh(f'adb push /tmp/f{i}.jpg /sdcard/tv{i}.jpg')
     adb('appops set com.barslan.dosyalar MANAGE_EXTERNAL_STORAGE allow'); adb('am start -n com.barslan.dosyalar/.MainActivity --es open lan'); time.sleep(8); shot('gonderal'); adb('am start -n com.barslan.dosyalar/.MainActivity --es open home'); time.sleep(4)
@@ -47,7 +47,7 @@ def dosya():
     for _ in range(6):
         if find('tv2.jpg"'): break
         adb('input swipe 500 1800 500 700 300'); time.sleep(1.5)
-    m=find('tv1.jpg"'); m2=find('tv2.jpg"')
+    adb('input swipe 500 1700 500 500 300'); time.sleep(2); m=find('tv1.jpg"'); m2=find('tv2.jpg"')
     if m: b=m[0]; adb(f'input swipe 400 {(b[1]+b[3])//2} 400 {(b[1]+b[3])//2} 900'); time.sleep(1); tapb(m2[0]) if m2 else None; time.sleep(1)
     shot('dosya-secim'); tap('Gönder',3); shot('dosya-nereye'); tap("TV'ye",9,i=0); shot('dosya-tv'); tap('BuGök \\(',6,i=0); print(on()); shot('dosya-soru'); tap('Her zaman"',10); shot('dosya-sonuc'); print(on()); adb('input keyevent 4'); time.sleep(2); shot('dosya-bitti')
     print('liste',adb('ls /sdcard/Android/data/com.barslan.anaekran/files/Gelen'))

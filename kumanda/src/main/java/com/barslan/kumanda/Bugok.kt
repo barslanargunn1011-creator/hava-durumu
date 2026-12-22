@@ -20,7 +20,7 @@ object Bugok {
     private fun open(tv: Tv, path: String, token: String? = null, post: Boolean = false, wait: Int = 15_000): HttpURLConnection {
         val host = if (tv.host.contains(':')) "[${tv.host}]" else tv.host
         return (URL("http://$host:$PORT$path").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 4000; readTimeout = wait
+            connectTimeout = 2500; readTimeout = wait
             if (token != null) setRequestProperty("X-Guven", token)
             if (post) { requestMethod = "POST"; doOutput = true; setFixedLengthStreamingMode(0); outputStream.close() }
         }
@@ -53,9 +53,12 @@ object Bugok {
         } finally { h.disconnect() }
     }
 
-    fun icon(tv: Tv, token: String, pkg: String): ImageBitmap? = runCatching {
+    fun file(c: Context, pkg: String) = java.io.File(java.io.File(c.filesDir, "simge").apply { mkdirs() }, pkg.replace('/', '_') + ".png")
+    fun saved(c: Context, pkg: String): ImageBitmap? = runCatching { BitmapFactory.decodeFile(file(c, pkg).path)?.asImageBitmap() }.getOrNull()
+
+    fun icon(c: Context, tv: Tv, token: String, pkg: String): ImageBitmap? = runCatching {
         val h = open(tv, "/icon?pkg=${enc(pkg)}", token)
-        try { if (h.responseCode == 200) h.inputStream.use { BitmapFactory.decodeStream(it) }?.asImageBitmap() else null } finally { h.disconnect() }
+        try { if (h.responseCode == 200) h.inputStream.use { it.readBytes() }.let { b -> BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap()?.also { file(c, pkg).writeBytes(b) } } else null } finally { h.disconnect() }
     }.getOrNull()
 
     /** 423 (ebeveyn kilidi) de "tamam" sayılır: kilit kumandayla aşılmasın. */
