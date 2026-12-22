@@ -1,1 +1,1 @@
-Seçili uygulamanın adı kalın yazılıyor, altında ortadan açılan bir çizgi çıkıyor; odak çerçevesi eski haline döndü.
+Ana ekrana Ekran yansıtma kısayolu eklendi: Chromecast ve kablosuz ekran ayarlarını açar. Seçili uygulamanın adı kalın yazılıyor, altında ortadan açılan bir çizgi çıkıyor; odak çerçevesi eski haline döndü.
