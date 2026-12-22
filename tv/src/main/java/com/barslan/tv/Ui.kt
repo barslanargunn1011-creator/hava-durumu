@@ -291,13 +291,27 @@ val TILE_W = 128.dp
 
 @Composable
 fun TileLabel(text: String, focused: Boolean) {
+    // Odakta yazının altında ortadan iki yana açılan çizgi: bir kez oynar, yalnızca çizim aşamasında okunur (TV'yi yormaz).
+    val line = animateFloatAsState(if (focused) 1f else 0f, tween(if (focused) 280 else 120), label = "line")
     Text(
-        text, fontSize = if (focused) 13.sp else 12.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+        text, fontSize = if (focused) 14.sp else 12.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         color = if (focused) Color.White else Faint, fontWeight = if (focused) FontWeight.Bold else FontWeight.Normal,
-        // Odakta karo büyüdüğü için yazı biraz daha aşağıda durur; siyah zemin her duvar kâğıdında okutur.
-        modifier = Modifier.padding(top = 8.dp)
-            .background(if (focused) Color(0xD9000000) else Color.Transparent, RoundedCornerShape(9.dp))
-            .padding(horizontal = 8.dp),
+        style = LocalTextStyle.current.copy(
+            shadow = if (focused) androidx.compose.ui.graphics.Shadow(Color(0xB3000000), Offset(0f, 2f), 8f) else null,
+        ),
+        // Karo odakta büyüdüğü için yazı biraz aşağıda durur
+        modifier = Modifier.padding(top = 8.dp).drawWithContent {
+            drawContent()
+            val p = line.value
+            if (p > 0f) {
+                val half = size.width * 0.5f * p
+                val y = size.height + 2.dp.toPx()
+                drawLine(
+                    Color.White, Offset(size.width / 2 - half, y), Offset(size.width / 2 + half, y),
+                    strokeWidth = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                )
+            }
+        },
     )
 }
 
