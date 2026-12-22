@@ -342,7 +342,7 @@ private fun ShortcutRow(s: LauncherState) {
         item { Shortcut(Icons.Rounded.Add, "Uygulama seç") { s.showPicker = true } }
         item { Shortcut(Icons.Rounded.Apps, "Tüm uygulamalar") { s.screen = Screen.AllApps } }
         item { Shortcut(Icons.Rounded.SwapHoriz, "Dosya aktarımı") { s.screen = Screen.Files } }
-        item { Shortcut(Icons.Rounded.Cast, "Ekran yansıtma") { s.start(android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS), android.content.Intent(android.provider.Settings.ACTION_WIFI_DISPLAY_SETTINGS)) } }
+        item { Shortcut(Icons.Rounded.Cast, "Ekran yansıtma") { s.start(android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS), android.content.Intent("android.settings.WIFI_DISPLAY_SETTINGS")) } }
         item { Shortcut(Icons.Rounded.Settings, "Ayarlar") { s.screen = Screen.Settings } }
     }
 }
