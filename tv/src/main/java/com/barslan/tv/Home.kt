@@ -2,6 +2,7 @@ package com.barslan.tv
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -225,8 +226,15 @@ fun greeting(d: Date): String = when (Calendar.getInstance().apply { time = d }.
 
 @Composable
 fun Avatar(size: androidx.compose.ui.unit.Dp) {
-    Box(Modifier.size(size).background(Color(0x40FFFFFF), CircleShape), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(size * 0.6f))
+    // BuGök logosu (uygulama simgesi); yüklenemezse eski kişi simgesi.
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val logo = remember { ctx.getDrawable(R.drawable.ic_launcher)?.toBitmap(192, 192)?.asImageBitmap() }
+    Box(Modifier.size(size).clip(CircleShape).background(Color(0x40FFFFFF), CircleShape), contentAlignment = Alignment.Center) {
+        if (logo != null) {
+            Image(logo, null, Modifier.size(size))
+        } else {
+            Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(size * 0.6f))
+        }
     }
 }
 
