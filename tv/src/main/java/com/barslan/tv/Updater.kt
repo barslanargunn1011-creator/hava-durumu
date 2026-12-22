@@ -228,8 +228,3 @@ class UpdateJob : JobService() {
 class InstallReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) = Updater.get(c).result(i)
 }
-
-/** Güncellenince telefon bağlantısı yeniden açılır. */
-class UpdatedReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) { Inbox.get(c).start() }
-}

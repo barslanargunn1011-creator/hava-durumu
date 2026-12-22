@@ -212,7 +212,7 @@ private fun AppKeys() {
     val p = LocalPal.current; val c = LocalContext.current; val v = LocalView.current
     var pick by remember { mutableStateOf<Int?>(null) }
     val n = Remote.keys.size
-    val cells = if (n < 8) n + 1 else n
+    val cells = if (n % 4 != 0 || n == 0) n + 1 else n
     for (row in 0 until (cells + 3) / 4) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         for (i in row * 4 until row * 4 + 4) {
             val a = Remote.keys.getOrNull(i)
@@ -220,18 +220,19 @@ private fun AppKeys() {
                 a != null -> Column(Modifier.weight(1f).glass(p, RoundedCornerShape(24.dp)).combinedClickable(onLongClickLabel = "Değiştir", onLongClick = { pick = i }) {
                     v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     if (!Remote.launch(a.pkg)) Toast.makeText(c, "TV'ye bağlı değil", Toast.LENGTH_SHORT).show()
-                }.padding(vertical = 10.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AppIcon(a, 38.dp)
-                    Text(a.name, Modifier.padding(top = 5.dp), color = p.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }.padding(vertical = 7.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    AppIcon(a, 34.dp)
+                    Text(a.name, Modifier.padding(top = 3.dp), color = p.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                i == n -> Column(Modifier.weight(1f).glass(p, RoundedCornerShape(24.dp)).clickable { pick = i }.padding(vertical = 10.dp, horizontal = 4.dp).semantics { contentDescription = "Uygulama tuşu ekle" }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) { Glyph(PLUS, Color.White) }
-                    Text("Ekle", Modifier.padding(top = 5.dp), color = p.muted, fontSize = 11.sp, maxLines = 1)
+                i == n && n < 8 -> Column(Modifier.weight(1f).glass(p, RoundedCornerShape(24.dp)).clickable { pick = i }.padding(vertical = 7.dp, horizontal = 4.dp).semantics { contentDescription = "Uygulama tuşu ekle" }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Glyph(PLUS, Color.White) }
+                    Text("Ekle", Modifier.padding(top = 3.dp), color = p.muted, fontSize = 11.sp, maxLines = 1)
                 }
                 else -> Spacer(Modifier.weight(1f))
             }
         }
     }
+    if (n == 4) Text("+ Uygulama tuşu ekle", Modifier.clip(RoundedCornerShape(16.dp)).clickable { pick = n }.padding(horizontal = 16.dp, vertical = 6.dp), color = p.muted, fontSize = 13.sp)
     pick?.let { i ->
         val real = Remote.installed.isNotEmpty()
         AlertDialog(onDismissRequest = { pick = null }, title = { Text(if (i < n) "Bu tuş hangi uygulamayı açsın?" else "Uygulama tuşu ekle") },

@@ -200,7 +200,7 @@ object Remote : RemoteListener {
     }
     private fun loadKeys() {
         val s = prefs().getString("keys", null)
-        if (s == null) keys += DEFAULT_APPS.take(4)
+        if (s == null) keys += DEFAULT_APPS.take(3)
         else runCatching { val a = JSONArray(s); for (i in 0 until a.length()) a.getJSONObject(i).let { o -> keys += DEFAULT_APPS.firstOrNull { it.pkg == o.getString("p") } ?: TvApp(o.getString("p"), o.getString("n")) } }
         work.execute { keys.toList().forEach { k -> Bugok.saved(ctx, k.pkg)?.let { b -> main.post { icons[k.pkg] = b } } } }
     }

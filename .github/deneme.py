@@ -16,7 +16,7 @@ def hazir():
     adb('appops set com.barslan.anaekran SYSTEM_ALERT_WINDOW allow'); adb('appops set com.barslan.anaekran REQUEST_INSTALL_PACKAGES allow')
     adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity'); time.sleep(12); shot('ana'); sh('adb forward tcp:9000 tcp:8788'); print('ping',son(curl(U+'/ping')))
     for i,c in enumerate(('orange','teal','purple')): sh(f"convert -size 4000x3000 gradient:{c}-white -gravity center -pointsize 400 -annotate 0 'FOTO {i+1}' /tmp/f{i+1}.jpg")
-    adb('screenrecord --time-limit 5 /sdcard/v.mp4'); sh('adb pull /sdcard/v.mp4 /tmp/v.mp4'); open('/tmp/n.txt','w').write('merhaba '*5000)
+    print(sh('(which ffmpeg || sudo apt-get install -yq ffmpeg) >/dev/null; ffmpeg -v error -y -f lavfi -i testsrc2=s=1280x720:r=25:d=14 -c:v libx264 -profile:v baseline -pix_fmt yuv420p /tmp/v.mp4 2>&1; ls -l /tmp/v.mp4',200)); open('/tmp/n.txt','w').write('merhaba '*5000)
 def onay():
     adb('am start -a android.settings.SETTINGS'); time.sleep(6); print('ustte',on())
     k=os.path.getsize('/tmp/f1.jpg'); s=[os.path.getsize(f'/tmp/f{i}.jpg') for i in (1,2,3)]; X=f'&toplu=abc&adet=3&toplam={sum(s)}'
@@ -24,16 +24,17 @@ def onay():
     print(up(son(r[0]),'/tmp/f1.jpg')); time.sleep(3); print(on()); shot('foto1')
     for i in (2,3): q=offer(f'foto{i}.jpg',s[i-1],X); print('sormadan',q.splitlines()[0],up(son(q),f'/tmp/f{i}.jpg'))
     time.sleep(1); shot('foto-uclu'); time.sleep(7); shot('foto-gosteri'); adb('input keyevent 23'); adb('input keyevent 22'); time.sleep(2); shot('foto-sag'); adb('input keyevent 4'); time.sleep(3); print('kapandi',on()); shot('sonra')
-    r,t=arka(lambda:offer('foto4.jpg',s[0],X)); time.sleep(4); print('4. dosya soruldu mu',bool(find('Reddet'))); tap('Reddet',2); t.join(); print(r[0].splitlines()[0]); tap('Kapat',2)
+    r,t=arka(lambda:offer('foto4.jpg',s[0],X)); time.sleep(4); print('4. dosya soruldu mu',bool(find('Kabul et')),on()); adb('input keyevent 4'); time.sleep(1); print('geri tusu',on()); t.join(); print(r[0].splitlines()[0]); tap('Kapat',2)
 def guven():
     global T
     r,t=arka(lambda:offer('not.txt',40000)); time.sleep(5); shot('soru-tek'); tap('Her zaman"',2); t.join(); m=re.search('X-Guven: (\\w+)',r[0]); T=m.group(1) if m else ''; print('anahtar',len(T)); print(up(son(r[0]),'/tmp/n.txt')); time.sleep(2); shot('alindi'); tap('Kapat',2)
     H=f"-H 'X-Guven: {T}'"; q=offer('not2.txt',40000,hdr=H); print('guvenli',q.splitlines()[0],up(son(q),'/tmp/n.txt')); time.sleep(1); shot('sessiz'); print(on())
-    v=os.path.getsize('/tmp/v.mp4'); q=offer('video.mp4',v,hdr=H); print('video',v,up(son(q),'/tmp/v.mp4')); time.sleep(2); shot('video'); print(on()); time.sleep(6); print('bitince',on())
+    v=os.path.getsize('/tmp/v.mp4'); q=offer('video.mp4',v,hdr=H); print('video',v,up(son(q),'/tmp/v.mp4')); time.sleep(2); shot('video'); print(on()); time.sleep(16); print('bitince',on())
     print('apps',son(curl(f"{H} {U}/apps"))[:300]); print('anahtarsiz',curl(U+'/apps').splitlines()[:1],'yanlis',curl(f"-H 'X-Guven: {'0'*64}' {U}/apps").splitlines()[:1])
     print('simge',sh(f"curl -s {H} '{U}/icon?pkg=com.android.settings' | file -")); print('ac',son(curl(f"-X POST -H 'Content-Length: 0' {H} '{U}/launch?pkg=com.android.settings'"))); time.sleep(3); print(on())
     print('liste',adb('ls -l /sdcard/Android/data/com.barslan.anaekran/files/Gelen'))
 def kumanda():
+    time.sleep(25); print('servis',adb('dumpsys activity services com.barslan.anaekran | grep -c isForeground=true'))
     sh('''printf '<?xml version="1.0" encoding="utf-8"?><map><string name="tvs">[{&quot;n&quot;:&quot;Salon TV&quot;,&quot;h&quot;:&quot;127.0.0.1&quot;}]</string><string name="last">127.0.0.1</string></map>' > /tmp/k.xml; adb push /tmp/k.xml /data/local/tmp/k.xml; adb shell chmod 644 /data/local/tmp/k.xml; adb shell "run-as com.barslan.kumanda sh -c 'mkdir -p shared_prefs; cp /data/local/tmp/k.xml shared_prefs/kumanda.xml'"''')
     adb('am start -n com.barslan.kumanda/.MainActivity'); time.sleep(6); shot('kumanda'); tap('Uygulamalar',3); shot('kumanda-uyg'); 
     for _ in range(4):
@@ -49,7 +50,7 @@ def dosya():
         adb('input swipe 500 1800 500 700 300'); time.sleep(1.5)
     adb('input swipe 500 1700 500 500 300'); time.sleep(2); m=find('tv1.jpg"'); m2=find('tv2.jpg"')
     if m: b=m[0]; adb(f'input swipe 400 {(b[1]+b[3])//2} 400 {(b[1]+b[3])//2} 900'); time.sleep(1); tapb(m2[0]) if m2 else None; time.sleep(1)
-    shot('dosya-secim'); tap('Gönder',3); shot('dosya-nereye'); tap("TV'ye",9,i=0); shot('dosya-tv'); tap('BuGök \\(',6,i=0); print(on()); shot('dosya-soru'); tap('Her zaman"',10); shot('dosya-sonuc'); print(on()); adb('input keyevent 4'); time.sleep(2); shot('dosya-bitti')
+    print('sec',m,m2,[x for x in re.findall('text="([^"]+)"',ui())][:14]); shot('dosya-secim'); tap('Gönder',3); shot('dosya-nereye'); tap("TV'ye",9,i=0); shot('dosya-tv'); tap('BuGök \\(',6,i=0); print(on()); shot('dosya-soru'); tap('Her zaman"',10); shot('dosya-sonuc'); print(on()); adb('input keyevent 4'); time.sleep(2); shot('dosya-bitti')
     print('liste',adb('ls /sdcard/Android/data/com.barslan.anaekran/files/Gelen'))
 def ayar():
     adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity'); time.sleep(4); print('ayar',tap('Ayarlar',4)); shot('ayarlar')

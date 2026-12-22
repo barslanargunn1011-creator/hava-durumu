@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        ListeningService.start(this)
         visible = true
     }
 

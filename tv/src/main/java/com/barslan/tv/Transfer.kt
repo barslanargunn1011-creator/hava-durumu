@@ -61,6 +61,12 @@ class ReceiveActivity : ComponentActivity() {
                 LaunchedEffect(t, b) {
                     if ((t == null || t?.quiet == true) && b == null) finish()
                 }
+                // Geri tuşu "Reddet" demektir; telefon boşuna beklemesin.
+                androidx.activity.compose.BackHandler {
+                    inbox.browse.value?.let { inbox.answerBrowse(it.id, false) }
+                    inbox.transfer.value?.let { inbox.dismiss(it.id) }
+                    finish()
+                }
                 Box(Modifier.fillMaxSize().padding(40.dp), contentAlignment = Alignment.BottomEnd) {
                     Column(
                         Modifier.width(560.dp).glass(RoundedCornerShape(32.dp)).background(Color(0xE62C3048)).padding(26.dp),
@@ -109,7 +115,7 @@ private fun Buttons(vararg buttons: Pair<String, () -> Unit>) {
 private fun BrowsePrompt(inbox: Inbox, req: Inbox.BrowseRequest) {
     Header("${req.from}", if (req.apps) "TV'deki uygulamaları görmek ve açmak istiyor." else "TV'deki gelen dosyaları görmek ve indirmek istiyor (30 dakika).")
     if (req.apps) {
-        Text("Bu telefon artık sormadan dosya gönderip uygulama açabilir. İzni Ayarlar › Dosya aktarımı'ndan kaldırabilirsin.", fontSize = 14.sp, color = Dim, modifier = Modifier.padding(bottom = 16.dp))
+        Text("Bu telefon artık sormadan dosya gönderip gelen dosyalara bakabilir ve uygulama açabilir. İzni Ayarlar › Dosya aktarımı'ndan kaldırabilirsin.", fontSize = 14.sp, color = Dim, modifier = Modifier.padding(bottom = 16.dp))
         Buttons("Her zaman izin ver" to { inbox.answerBrowse(req.id, true, true) }, "Reddet" to { inbox.answerBrowse(req.id, false) })
     } else Buttons(*listOfNotNull(
         "İzin ver" to { inbox.answerBrowse(req.id, true) },
