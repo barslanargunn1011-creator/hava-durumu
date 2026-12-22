@@ -1,2 +1,1 @@
-Google Telefon görünümü: alt çubuk ve yeni başlıklar, Kişiler sekmesi kaldırıldı. Ayarlar (Görünüm, Engellenenler, Seç) aynı.
-
+Kişiler sekmesi kaldırıldı; diğer her şey aynı.

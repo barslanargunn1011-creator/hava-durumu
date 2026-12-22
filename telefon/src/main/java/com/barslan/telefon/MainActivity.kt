@@ -54,7 +54,7 @@ private val INK get() = Look.ink
 private val MUTED get() = Look.muted
 private val CARD get() = Look.card
 private val GREEN = Color(0xFF2FBF71)
-private val IOS_BLUE = Color(0xFF0B57D0)
+private val IOS_BLUE = Color(0xFF0A84FF)
 private val RED = Color(0xFFE5484D)
 private val LINE get() = Look.line
 private val turkish = Locale("tr", "TR")
@@ -121,7 +121,8 @@ private fun Phone(dialNumber: String?) {
     }
 
     card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
-    Box(Modifier.fillMaxSize().background(Look.surface)) {
+    Box(Modifier.fillMaxSize()) {
+    Aurora()
     Column(Modifier.fillMaxSize()) {
         if (!isDefault) {
             Row(
@@ -133,7 +134,7 @@ private fun Phone(dialNumber: String?) {
                 Text("Ayarla ›", color = GREEN, fontWeight = FontWeight.Bold)
             }
         }
-        Box(Modifier.weight(1f).padding(bottom = 76.dp)) {
+        Box(Modifier.weight(1f).padding(bottom = 84.dp)) {
             when (tab) {
                 0 -> Favorites(contacts.filter { it.starred }) { card = it }
                 1 -> Recents(calls) { reload++ }
@@ -141,16 +142,15 @@ private fun Phone(dialNumber: String?) {
             }
         }
     }
-        // Google Telefon gibi alt çubuk: aktif sekmenin arkasında yumuşak yeşil kapsül, altında etiket
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Look.surface).padding(top = 6.dp, bottom = 10.dp)) {
+        // Havada süzülen cam kapsül sekme çubuğu
+        Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth()
+            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
             listOf(Line.STAR to "Favoriler", Line.CLOCK to "Son aramalar", Line.KEYPAD to "Tuş takımı").forEachIndexed { i, (icon, title) ->
-                Column(Modifier.weight(1f).clickable { tab = i }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.width(64.dp).height(32.dp).clip(RoundedCornerShape(16.dp))
-                        .background(if (tab == i) GREEN.copy(alpha = 0.22f) else Color.Transparent), contentAlignment = Alignment.Center) {
-                        LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) INK else MUTED, 22.dp)
-                    }
-                    Text(title, Modifier.padding(top = 4.dp), fontSize = 12.sp, color = if (tab == i) INK else MUTED,
-                        fontWeight = if (tab == i) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (tab == i) GREEN.copy(alpha = 0.18f) else Color.Transparent)
+                    .clickable { tab = i }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) GREEN else MUTED, 24.dp)
+                    Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -159,7 +159,7 @@ private fun Phone(dialNumber: String?) {
 
 @Composable
 private fun Title(text: String) =
-    Text(text, Modifier.padding(start = 16.dp, top = 14.dp, bottom = 8.dp), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = INK)
+    Text(text, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
 
 /** Kişi fotoğrafı > firma logosu > baş harfler. */
 @Composable
