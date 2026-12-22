@@ -11,6 +11,14 @@ def son(r): return r.strip().splitlines()[-1] if r.strip() else ''
 def arka(f):
     r=[]; t=threading.Thread(target=lambda:r.append(f())); t.start(); return r,t
 def on(): return adb('dumpsys activity activities | grep -m1 topResumedActivity').strip()
+def hiz():
+    A='com.barslan.anaekran'; sh('curl -sL -o /tmp/eski.apk https://github.com/barslanargunn1011-creator/hava-durumu/releases/latest/download/ana-ekran-tv.apk')
+    for ad,f in (('eski','/tmp/eski.apk'),('yeni','apk/tv-debug.apk')):
+        adb('pm uninstall '+A); print(ad,sh('adb install -g '+f).strip()[-8:]); r=[]
+        for i in range(6):
+            adb('am force-stop '+A); time.sleep(3); o=adb(f'am start -W -n {A}/com.barslan.tv.MainActivity'); m=re.search('TotalTime: (\\d+)',o); r.append(int(m.group(1)) if m else o); time.sleep(6)
+        print(ad,'acilis ms',r)
+    adb('pm uninstall '+A); print(sh('adb install -g apk/tv-debug.apk').strip()[-8:])
 def hazir():
     adb('settings put secure immersive_mode_confirmations confirmed')
     adb('appops set com.barslan.anaekran SYSTEM_ALERT_WINDOW allow'); adb('appops set com.barslan.anaekran REQUEST_INSTALL_PACKAGES allow')
@@ -63,11 +71,11 @@ def panel():
         adb('input keyevent 20'); time.sleep(1.5)
 def ayar():
     print('panel',panel()); time.sleep(5); shot('ayar-guncelle'); print(ver())
-    print(adb('cmd jobscheduler run -f com.barslan.anaekran 8788')); time.sleep(45); print('indi',adb('run-as com.barslan.anaekran ls -l cache/guncel')); print('ekran acikken',ver())
+    print(adb('cmd jobscheduler run -f com.barslan.anaekran 8788')); time.sleep(45); print('indi',adb('su 0 ls -l /data/data/com.barslan.anaekran/cache/guncel')); print('ekran acikken',ver())
     adb('input keyevent 3'); time.sleep(2); adb('input keyevent 223'); time.sleep(40); print('ekran kapaninca',ver()); adb('input keyevent 224'); adb('wm dismiss-keyguard'); time.sleep(4); shot('sessiz-guncel'); print(sh('adb logcat -d -s Updater')[-1200:])
     print(sh('adb uninstall com.barslan.anaekran').strip(),sh('adb install -g apk/tv-debug.apk').strip()[-8:]); adb('appops set com.barslan.anaekran REQUEST_INSTALL_PACKAGES allow'); print('panel',panel(),ver()); time.sleep(4)
     adb('input keyevent 22'); time.sleep(1.5); shot('panelde'); adb('input keyevent 23'); time.sleep(3); shot('indiriyor'); time.sleep(35); shot('elle'); print(on(),ver()); 
     if find('(Update|UPDATE)"'): tap('(Update|UPDATE)"',15); print('onaydan sonra',ver(),on()); shot('elle2')
     print(sh('adb logcat -d -s Updater')[-1200:])
-for f in (hazir,dosya,ayar): step(f)
+for f in (hiz,hazir,onay,guven,kumanda,dosya,ayar): step(f)
 bitir()

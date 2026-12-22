@@ -17,8 +17,8 @@ jobs:
         with: { path: signing, key: debug-keystore-v1 }
       # Yalnızca denemede: ekran görüntüsü alınabilsin
       - run: "true"
-      - run: gradle :dosya:assembleDebug :tv:assembleDebug :kumanda:assembleDebug :yedek:assembleDebug
-      - run: mkdir -p apk && cp */build/outputs/apk/debug/*.apk apk/
+      - run: gradle :dosya:assembleDebug :tv:assembleRelease :kumanda:assembleDebug :yedek:assembleDebug
+      - run: mkdir -p apk && cp */build/outputs/apk/debug/*.apk apk/ && cp tv/build/outputs/apk/release/tv-release.apk apk/tv-debug.apk && ls -l apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: apk }
   dene:

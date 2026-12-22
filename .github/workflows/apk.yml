@@ -27,7 +27,7 @@ jobs:
       - run: |
           mkdir -p signing
           test -f signing/debug.keystore || keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
-      - run: gradle assembleDebug
+      - run: gradle assembleDebug :tv:assembleRelease
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - run: |
@@ -41,7 +41,7 @@ jobs:
           cp kisiler/build/outputs/apk/debug/kisiler-debug.apk dist/kisiler.apk
           cp mesajlar/build/outputs/apk/debug/mesajlar-debug.apk dist/mesajlar.apk
           cp takvim/build/outputs/apk/debug/takvim-debug.apk dist/takvim.apk
-          cp tv/build/outputs/apk/debug/tv-debug.apk dist/ana-ekran-tv.apk
+          cp tv/build/outputs/apk/release/tv-release.apk dist/ana-ekran-tv.apk
           cp kulaklik/build/outputs/apk/debug/kulaklik-debug.apk dist/kulaklik.apk
           cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk dist/reklam-engel.apk
           cp abonelik/build/outputs/apk/debug/abonelik-debug.apk dist/abonelikler.apk

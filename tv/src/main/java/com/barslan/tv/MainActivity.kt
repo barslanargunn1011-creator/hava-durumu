@@ -43,7 +43,8 @@ class MainActivity : ComponentActivity() {
         }
         state = LauncherState(this)
         Inbox.get(this).start()
-        Updater.get(this).schedule()
+        // Ana ekran önce çizilsin; dinleme ve güncelleme işleri biraz sonra başlar.
+        window.decorView.postDelayed({ ListeningService.start(this); Updater.get(this).schedule() }, 4000)
         if (savedInstanceState == null) Intro.maybeShow(this)
         ContextCompat.registerReceiver(
             this, packageReceiver,
@@ -92,7 +93,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-                if (Intro.showing) IntroScreen(s.name)
+                if (Intro.showing) IntroScreen()
                 if (s.showProfile) ProfilePanel(s)
                 if (s.showNotifications) NotificationsPanel(s)
                 if (s.showPicker) AppPicker(s)
@@ -126,7 +127,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        ListeningService.start(this)
         visible = true
     }
 
