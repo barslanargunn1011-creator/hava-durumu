@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -169,6 +171,31 @@ fun Glass(modifier: Modifier = Modifier, pad: Int = 16, content: @Composable Col
 }
 
 @Composable
+fun Hero(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth().shadow(14.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(Accent, Color(0xFF8B5CF6), Color(0xFFEC4899))))
+            .padding(20.dp),
+        content = content
+    )
+}
+
+@Composable
+fun HeroBtn(text: String, onClick: () -> Unit) {
+    Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun HeroStat(k: String, v: String, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(k, color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+        Text(v, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
+    }
+}
+
+@Composable
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.padding(end = 8.dp, bottom = 8.dp).clip(RoundedCornerShape(50))
@@ -205,15 +232,22 @@ fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, tra
 @Composable
 fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
     val items = listOf("Özet", "Abonelik", "Fatura", "Ödemeler", "Harcama", "Ayarlar")
+    val grad = Brush.horizontalGradient(listOf(Accent, Color(0xFF8B5CF6)))
     Row(
         modifier.navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 14.dp).shadow(16.dp, RoundedCornerShape(50))
-            .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.92f)).padding(6.dp)
+            .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.95f)).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         items.forEachIndexed { i, t ->
-            Box(
-                Modifier.clip(RoundedCornerShape(50)).background(if (i == tab) Accent.copy(alpha = 0.14f) else Color.Transparent)
-                    .clickable { onTab(i) }.padding(horizontal = 8.dp, vertical = 10.dp)
-            ) { Text(t, fontSize = 12.sp, maxLines = 1, color = if (i == tab) Accent else Muted, fontWeight = if (i == tab) FontWeight.SemiBold else FontWeight.Normal) }
+            val sel = i == tab
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).then(if (sel) Modifier.background(grad) else Modifier)
+                    .clickable { onTab(i) }.padding(horizontal = if (sel) 12.dp else 10.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(NAV_ICONS[i], t, Modifier.size(20.dp), tint = if (sel) Color.White else Muted)
+                if (sel) Text(t, Modifier.padding(start = 6.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
         }
     }
 }
@@ -223,9 +257,7 @@ fun Dot(s: Sub, size: Int = 40) = BrandLogo(s.name, size.dp) { Letter(s, size) }
 
 @Composable
 private fun Letter(s: Sub, size: Int) {
-    Box(Modifier.size(size.dp).clip(RoundedCornerShape((size / 3).dp)).background(PALETTE[s.color % PALETTE.size]), contentAlignment = Alignment.Center) {
-        Text(s.name.take(1).uppercase(Locale("tr")).ifEmpty { "?" }, color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size / 2.4).sp)
-    }
+    IconTile(subIcon(s), PALETTE[s.color % PALETTE.size], size)
 }
 
 @Composable
@@ -282,32 +314,36 @@ fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
     LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
         item { Header("Abonelikler", today.format(trFmt)) }
         item {
-            Glass(Modifier.padding(horizontal = 16.dp), pad = 20) {
-                Text("Aylık toplam gider", color = Muted, fontSize = 13.sp)
-                Text(money(monthly), color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                Text("Yıllık ${money(monthly * 12)} · Abonelikler ${money(monthSubs)} · Faturalar ${money(monthly - monthSubs)}", color = Muted, fontSize = 12.sp)
-                Spacer(Modifier.height(14.dp))
-                Text("${ym.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("tr")).replaceFirstChar { it.uppercase() }}: ${money(paidThisMonth)} ödendi / ${money(dueThisMonth)}", color = Ink, fontSize = 13.sp)
+            Hero(Modifier.padding(horizontal = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Payments, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Aylık toplam gider", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+                }
+                Text(money(monthly), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+                Text("Yıllık ${money(monthly * 12)} · Abonelikler ${money(monthSubs)} · Faturalar ${money(monthly - monthSubs)}", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                Spacer(Modifier.height(16.dp))
+                Text("${ym.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("tr")).replaceFirstChar { it.uppercase() }}: ${money(paidThisMonth)} ödendi / ${money(dueThisMonth)}", color = Color.White, fontSize = 13.sp)
                 Spacer(Modifier.height(6.dp))
                 LinearProgressIndicator(
                     progress = { if (dueThisMonth > 0) (paidThisMonth / dueThisMonth).toFloat().coerceIn(0f, 1f) else 0f },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = Ok, trackColor = Color(0x1416192B)
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = Color.White, trackColor = Color.White.copy(alpha = 0.3f)
                 )
                 if (spent > 0) {
                     Spacer(Modifier.height(10.dp))
-                    Text("Bu ayki harcamalar: ${money(spent)} · toplam çıkış ${money(dueThisMonth + spent)}", color = Ink, fontSize = 13.sp)
+                    Text("Bu ayki harcamalar: ${money(spent)} · toplam çıkış ${money(dueThisMonth + spent)}", color = Color.White, fontSize = 13.sp)
                 }
                 if (st.budget > 0) {
                     Spacer(Modifier.height(12.dp))
                     val r = (monthly / st.budget).toFloat()
                     Text(
                         if (r > 1f) "Bütçe aşıldı: ${money(monthly - st.budget)} fazla" else "Bütçe: ${money(st.budget)} · kalan ${money(st.budget - monthly)}",
-                        color = if (r > 1f) Danger else Ink, fontSize = 13.sp
+                        color = if (r > 1f) Color(0xFFFFD6D6) else Color.White, fontSize = 13.sp
                     )
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { r.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                        color = if (r > 1f) Danger else if (r > 0.85f) Color(0xFFFF9F1C) else Accent, trackColor = Color(0x1416192B)
+                        color = if (r > 1f) Color(0xFFFFD6D6) else Color(0xFFFFE08A), trackColor = Color.White.copy(alpha = 0.3f)
                     )
                 }
             }
@@ -590,18 +626,25 @@ fun Payments(subs: List<Sub>, st: Settings, ops: Ops) {
     LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
         item { Header("Ödemeler", "Ay ay ödeme kontrolü") }
         item {
-            Glass(Modifier.padding(horizontal = 16.dp), pad = 16) {
+            Hero(Modifier.padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SmallBtn("‹") { ym = ym.minusMonths(1) }
-                    Text(title, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
+                    HeroBtn("‹") { ym = ym.minusMonths(1) }
+                    Text(title, Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    SmallBtn("›") { ym = ym.plusMonths(1) }
+                    HeroBtn("›") { ym = ym.plusMonths(1) }
                 }
+                Spacer(Modifier.height(14.dp))
+                Text(if (total - paid > 0) "Kalan ${money(total - paid)}" else "Bu ay hepsi ödendi", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                LinearProgressIndicator(
+                    progress = { if (total > 0) (paid / total).toFloat().coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = Color.White, trackColor = Color.White.copy(alpha = 0.3f)
+                )
                 Spacer(Modifier.height(12.dp))
                 Row {
-                    Stat("Toplam", money(total), Ink, Modifier.weight(1f))
-                    Stat("Ödendi", money(paid), Ok, Modifier.weight(1f))
-                    Stat("Kalan", money(total - paid), if (total - paid > 0) Danger else Muted, Modifier.weight(1f))
+                    HeroStat("Toplam", money(total), Modifier.weight(1f))
+                    HeroStat("Ödendi", money(paid), Modifier.weight(1f))
+                    HeroStat("Kalan", money(total - paid), Modifier.weight(1f))
                 }
             }
         }
