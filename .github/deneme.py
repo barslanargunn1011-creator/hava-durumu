@@ -14,7 +14,9 @@ def on(): return adb('dumpsys activity activities | grep -m1 topResumedActivity'
 def hazir():
     adb('settings put secure immersive_mode_confirmations confirmed')
     adb('appops set com.barslan.anaekran SYSTEM_ALERT_WINDOW allow'); adb('appops set com.barslan.anaekran REQUEST_INSTALL_PACKAGES allow')
-    adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity'); time.sleep(12); shot('ana'); sh('adb forward tcp:9000 tcp:8788'); print('ping',son(curl(U+'/ping')))
+    adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity')
+    for i in range(9): sh(f"adb exec-out screencap -p > ekran/a00-intro{i}.png")
+    time.sleep(8); shot('ana'); sh('adb forward tcp:9000 tcp:8788'); print('ping',son(curl(U+'/ping')))
     for i,c in enumerate(('orange','teal','purple')): sh(f"convert -size 4000x3000 gradient:{c}-white -gravity center -pointsize 400 -annotate 0 'FOTO {i+1}' /tmp/f{i+1}.jpg")
     print(sh('(which ffmpeg || sudo apt-get install -yq ffmpeg) >/dev/null; ffmpeg -v error -y -f lavfi -i testsrc2=s=1280x720:r=25:d=14 -c:v libx264 -profile:v baseline -pix_fmt yuv420p /tmp/v.mp4 2>&1; ls -l /tmp/v.mp4',200)); open('/tmp/n.txt','w').write('merhaba '*5000)
 def onay():

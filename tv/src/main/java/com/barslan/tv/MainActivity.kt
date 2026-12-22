@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         state = LauncherState(this)
         Inbox.get(this).start()
         Updater.get(this).schedule()
+        if (savedInstanceState == null) Intro.maybeShow(this)
         ContextCompat.registerReceiver(
             this, packageReceiver,
             IntentFilter().apply {
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                if (Intro.showing) IntroScreen(s.name)
                 if (s.showProfile) ProfilePanel(s)
                 if (s.showNotifications) NotificationsPanel(s)
                 if (s.showPicker) AppPicker(s)
@@ -108,6 +110,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /** Açılış animasyonu sürerken herhangi bir tuş onu geçer. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (Intro.showing) { Intro.showing = false; skipped = event.keyCode; return true }
+        if (skipped == event.keyCode && event.action == android.view.KeyEvent.ACTION_UP) { skipped = 0; return true }
+        return super.dispatchKeyEvent(event)
+    }
+    private var skipped = 0
 
     override fun onStop() {
         visible = false
