@@ -91,6 +91,7 @@ fun FileViewer(file: File, onBack: () -> Unit) {
                 file.name, Modifier.weight(1f), color = Color.White, fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+            TextButton(onClick = { shareFile(c, file) }) { Text("Paylaş", color = V_ACCENT, fontSize = 13.sp) }
             TextButton(onClick = { openFile(c, file) }) { Text("Dışarıda aç", color = V_ACCENT, fontSize = 13.sp) }
         }
         when (val l = loaded) {

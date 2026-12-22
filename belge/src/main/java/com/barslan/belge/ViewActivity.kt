@@ -130,6 +130,17 @@ private fun withExt(name: String, mime: String?): String {
 }
 
 /** "Dışarıda aç": bu dosyayı açabilen başka bir uygulamaya verir. */
+/** Dosyayı başka uygulamalara göndermek için sistem paylaşım sayfasını açar. */
+fun shareFile(context: Context, f: File) {
+    runCatching {
+        val uri = FileProvider.getUriForFile(context, "com.barslan.belge.files", f)
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
+        val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(Intent.createChooser(send, "Paylaş"))
+    }.onFailure { Toast.makeText(context, "Dosya paylaşılamadı.", Toast.LENGTH_SHORT).show() }
+}
+
 fun openFile(context: Context, f: File) {
     runCatching {
         val uri = FileProvider.getUriForFile(context, "com.barslan.belge.files", f)
