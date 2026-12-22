@@ -162,6 +162,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var items by remember { mutableStateOf<List<Item>>(emptyList()) }
     var tvFiles by remember { mutableStateOf<List<File>?>(null) }
     var tvBrowse by remember { mutableStateOf(false) }
+    // Gönder ve al ekranı: null kapalı, boş liste genel, dolu liste seçilen dosyalar
+    var transfer by remember { mutableStateOf<List<File>?>(null) }
     // Yeniden açılışta (resumes) yeniden kontrol edilir; ZArchiver silinmişse menü ve açılış otomatik değişir.
     val zInstalled = remember(resumes) { zarchiverPackage(context) != null }
     var loading by remember { mutableStateOf(true) }
@@ -214,7 +216,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             }
             "home" -> { cleaning = false; tab = 1; kind = null; dir = root }
             "cloud" -> { cleaning = false; lan = false; cloud = true }
-            "lan" -> { cleaning = false; cloud = false; lan = true }
+            "lan" -> { cleaning = false; cloud = false; transfer = emptyList() }
         }
         if (request != null) onHandled()
     }
@@ -231,6 +233,10 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     tvFiles?.let { list -> TvSendScreen(list) { tvFiles = null; picked = emptySet() }; return }
     if (tvBrowse) { TvFilesScreen { tvBrowse = false; reload++ }; return }
     if (lan) { LanScreen(lanDir ?: if (tab == 1 && kind == null) dir else root) { lan = false; lanDir = null; reload++ }; return }
+    transfer?.let { list ->
+        TransferScreen(list, onTvSend = { tvFiles = list; transfer = null }, onTvFiles = { tvBrowse = true }, onLan = { lan = true }) { transfer = null; picked = emptySet(); reload++ }
+        return
+    }
     archive?.let { a ->
         ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
         return
@@ -496,9 +502,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     }
                     listOf(
                         Triple(Line.CLOUD, "Bulut hesapları", "Drive, Dropbox, OneDrive tek yerde") to { cloud = true },
-                        Triple(Line.WIFI, "Ağ üzerinden aktar", "Bilgisayar ya da TV ile Wi-Fi'dan paylaş") to { lan = true },
-                        Triple(Line.TV, "TV'deki dosyalar", "TV Başlatıcı'ya gelen dosyaları telefona indir") to { tvBrowse = true },
-                        Triple(Line.PHONE_DEVICE, "iPhone · iPad · Mac'e gönder", "Apple cihazın Safari'sinden indir ya da sürükle-bırak yükle") to { lan = true }
+                        Triple(Line.SHARE, "Gönder ve al", "Telefon, iPhone, bilgisayar ve TV ile kablosuz aktarım") to { transfer = emptyList() }
                     ).forEach { (t, action) ->
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
@@ -562,7 +566,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                             } else openFile(context, entry.file)
                         },
                         onShare = { shareFile(context, entry.file) },
-                        onTv = if (!entry.file.isDirectory) ({ tvFiles = listOf(entry.file) }) else null,
+                        onTv = if (!entry.file.isDirectory) ({ transfer = listOf(entry.file) }) else null,
                         onCopy = { clipboard = entry.file to false; toast("Hedef klasöre gidip Yapıştır'a bas.") },
                         onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
                         onRename = { renaming = entry.file },
@@ -631,8 +635,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 TextButton(enabled = chosen.none { it.dir }, onClick = { shareFiles(context, chosen.map { it.file }) }) {
                     LineIcon(Line.SHARE, if (chosen.none { it.dir }) BAR else MUTED, 18.dp); Text("  Paylaş", color = if (chosen.none { it.dir }) BAR else MUTED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
-                if (chosen.isNotEmpty() && chosen.none { it.dir }) TextButton(onClick = { tvFiles = chosen.map { it.file } }) {
-                    LineIcon(Line.TV, BAR, 18.dp); Text("  TV'ye gönder", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                if (chosen.isNotEmpty() && chosen.none { it.dir }) TextButton(onClick = { transfer = chosen.map { it.file } }) {
+                    LineIcon(Line.SEND, BAR, 18.dp); Text("  Gönder", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 if (tab == 2) TextButton(enabled = !busy, onClick = { restoreOne(chosen.map { it.file }) }) {
                     LineIcon(Line.UNDO, BAR, 18.dp); Text("  Geri yükle", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -864,9 +868,9 @@ private fun FileRow(
                     QuickAction("Sil", { TrashIcon(it, 22.dp) }, Color(0xFFFF8A80)) { act(onDelete) }
                 }
                 HorizontalDivider(Modifier.padding(horizontal = 18.dp, vertical = 8.dp), color = Color(0x1FFFFFFF))
-                onTv?.let { t -> MenuLine("TV'ye gönder", { TvIcon(it, 20.dp) }) { act(t) } }
+                onTv?.let { t -> MenuLine("Gönder: telefon, iPhone, TV", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(t) } }
                 onZArchiver?.let { z -> MenuLine("ZArchiver ile aç", { ArchiveIcon(it, 20.dp) }) { act(z) } }
-                onApple?.let { a -> MenuLine("iPhone · iPad · Mac'e gönder", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
+                onApple?.takeIf { item.dir }?.let { a -> MenuLine("Klasörü bilgisayarda aç", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
                 MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
                 MenuLine("Seç", { CheckCircleIcon(it, 20.dp) }) { act(onToggle) }
                 MenuLine("Tümünü seç", { CheckCircleIcon(it, 20.dp) }) { act(onSelectAll) }

@@ -199,8 +199,8 @@ interface RemoteListener {
     fun volume(level: Int, max: Int, muted: Boolean)
 }
 
-class RemoteLink(id: Identity, host: String, private val l: RemoteListener, port: Int = 6466) {
-    private val s = id.connect(host, port)
+class RemoteLink(id: Identity, host: String, private val l: RemoteListener, port: Int = 6466, timeout: Int = 6000) {
+    private val s = id.connect(host, port, timeout)
     val fingerprint = fingerprint(peerCert(s))
     private var ime = 0
     private var field = 0

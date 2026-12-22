@@ -14,6 +14,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -294,7 +296,7 @@ private fun ActionButton(p: Pal, app: App, wide: Boolean = false) {
         // Onay penceresi kaybolduysa dokununca kurulum ekranı yeniden açılır
         val waiting = busy == Store.WAIT
         Row(m.clip(RoundedCornerShape(18.dp)).background(p.accent.copy(alpha = if (waiting) 1f else 0.14f)).clickable(enabled = waiting) {
-            Store.openSystemInstaller(c.applicationContext, app.pkg, Store.remote[app.pkg]?.version ?: 0L)
+            Store.openSystemInstaller(c.applicationContext, app.pkg, Store.targetVersion(app.pkg))
         }.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (!waiting) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
@@ -342,7 +344,7 @@ private fun DetailSheet(p: Pal, app: App, onClose: () -> Unit) {
     val c = LocalContext.current
     val r = Store.remote[app.pkg]
     ModalBottomSheet(onDismissRequest = onClose, containerColor = p.card) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 30.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(app, 84)
                 Column(Modifier.padding(start = 16.dp)) {
@@ -356,6 +358,7 @@ private fun DetailSheet(p: Pal, app: App, onClose: () -> Unit) {
                 Info(p, "Reklam", "Yok", Modifier.weight(1f))
             }
             ActionButton(p, app, wide = true)
+            if (!r?.shots.isNullOrEmpty()) Shots(r!!.shots)
             Text("Hakkında", Modifier.padding(top = 20.dp), color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(app.about, Modifier.padding(top = 4.dp), color = p.muted, fontSize = 14.sp)
             r?.change?.takeIf { it.isNotBlank() }?.let {
@@ -374,4 +377,22 @@ private fun Info(p: Pal, label: String, value: String, m: Modifier) {
         Text(value, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, color = p.muted, fontSize = 12.sp)
     }
+}
+
+/** Ekran görüntüleri; dokununca büyür. */
+@Composable
+private fun Shots(urls: List<String>) {
+    var big by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LazyRow(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(urls) { u ->
+            val c = LocalContext.current
+            val img by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, u) { value = withContext(Dispatchers.IO) { Store.image(c, u)?.asImageBitmap() } }
+            Box(Modifier.height(300.dp).width(135.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x22808080)).clickable(enabled = img != null) { big = img }) {
+                img?.let { Image(it, "Ekran görüntüsü", Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop) }
+            }
+        }
+    }
+    big?.let { b -> androidx.compose.ui.window.Dialog({ big = null }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().clickable { big = null }.padding(24.dp), contentAlignment = Alignment.Center) { Image(b, "Ekran görüntüsü", Modifier.fillMaxSize()) }
+    } }
 }

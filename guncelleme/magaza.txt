@@ -1,1 +1,1 @@
-"Onay bekleniyor"da takılma düzeltildi, kurulum ekranı her zaman açılır.
+Uygulama sayfalarına ekran görüntüleri eklendi.

@@ -55,7 +55,6 @@ jobs:
           cp klavye/build/outputs/apk/debug/klavye-debug.apk dist/klavye.apk
           cp kumanda/build/outputs/apk/debug/kumanda-debug.apk dist/tv-kumandasi.apk
           cp duvar/build/outputs/apk/debug/duvar-debug.apk dist/duvar-kagidi.apk
-          cp paylas/build/outputs/apk/debug/paylas-debug.apk dist/paylas.apk
           cp magaza/build/outputs/apk/debug/magaza-debug.apk dist/burak-store.apk
       # Burak Store'un okuduğu liste: her APK'nın sürümü (klasöre dokunan commit sayısı + 1000), son değişiklik, boyut
       - run: |
@@ -66,7 +65,7 @@ jobs:
                   "takvim.apk": "takvim", "kulaklik.apk": "kulaklik", "reklam-engel.apk": "reklamengel", "abonelikler.apk": "abonelik",
                   "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
                   "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek", "klavye.apk": "klavye",
-                  "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "paylas.apk": "paylas",
+                  "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar",
                   "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv"}
           def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
           def note(d):
@@ -83,6 +82,8 @@ jobs:
               out[apk] = {"version": 1000 + n, "versionName": f"1.{n}",
                           "change": note(d),
                           "date": git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y %H:%M", "--", d),
+                          "shots": [f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/main/ekranlar/{f}?v={n}"
+                                    for f in sorted(os.listdir("ekranlar") if os.path.isdir("ekranlar") else []) if f.rsplit("-", 1)[0] == d],
                           "size": os.path.getsize(f"dist/{apk}") if os.path.exists(f"dist/{apk}") else 0}
           json.dump(out, open("dist/apps.json", "w"), ensure_ascii=False, indent=1)
           PY

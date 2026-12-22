@@ -173,6 +173,15 @@ private fun Onizleme(k: Kagit, fav: Boolean, onFav: () -> Unit, onBack: () -> Un
             Toast.makeText(c, r.fold({ "Duvar kâğıdı değişti" }, { it.message ?: "Ayarlanamadı" }), Toast.LENGTH_SHORT).show()
         }
     }
+    fun ata(gece: Boolean) {
+        val bmp = b ?: return
+        is_ = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { GunGece.ata(c, gece, bmp, x) } }
+            is_ = false
+            Toast.makeText(c, if (r.isFailure) "Kaydedilemedi" else (if (gece) "Gece" else "Gündüz") + " için ayarlandı" + if (GunGece.acik(c)) "" else ". Otomatik sekmesinden aç", Toast.LENGTH_LONG).show()
+        }
+    }
     Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(k.id) { detectHorizontalDragGestures { ch, dx -> ch.consume(); x = (x - dx / size.width * 0.8f).coerceIn(0f, 1f) } }) {
         (b ?: on)?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), alignment = BiasAlignment(x * 2 - 1, 0f), contentScale = ContentScale.Crop) }
         Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x80000000), Color.Transparent))).statusBarsPadding().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -185,6 +194,9 @@ private fun Onizleme(k: Kagit, fav: Boolean, onFav: () -> Unit, onBack: () -> Un
             else if (b == null || is_) CircularProgressIndicator(Modifier.size(30.dp), color = Color.White, strokeWidth = 2.dp)
             else {
                 if (b!!.width.toFloat() / b!!.height > 0.6f) Text("Konumu ayarlamak için kaydır", color = Color(0xE6FFFFFF), fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Btn("Gündüze ata", Modifier.weight(1f), filled = false) { ata(false) }; Btn("Geceye ata", Modifier.weight(1f), filled = false) { ata(true) }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Btn("Ana ekran", Modifier.weight(1f), filled = false) { koy(1) }; Btn("Kilit", Modifier.weight(0.75f), filled = false) { koy(2) }; Btn("İkisi", Modifier.weight(0.75f)) { koy(3) }
                 }
@@ -202,6 +214,7 @@ private fun Otomatik() {
     var yer by remember { mutableIntStateOf(pr.getInt("yer", 3)) }
     var wifi by remember { mutableStateOf(pr.getBoolean("wifi", true)) }
     var is_ by remember { mutableStateOf(false) }
+    var gg by remember { mutableStateOf(GunGece.acik(c)) }
     var son by remember { mutableLongStateOf(pr.getLong("sonZaman", 0)) }
     fun kaydet() { pr.edit().putInt("saat", saat).putString("kaynak", kaynak).putInt("yer", yer).putBoolean("wifi", wifi).apply(); Depo.planla(c) }
     @OptIn(ExperimentalLayoutApi::class)
@@ -212,7 +225,9 @@ private fun Otomatik() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 130.dp)) {
         Title("Otomatik", Modifier.padding(start = 4.dp, bottom = 4.dp))
         Hint("Duvar kâğıdı sen uğraşmadan kendiliğinden değişir.", Modifier.padding(start = 4.dp))
-        Grup("Ne sıklıkla", listOf(0 to "Kapalı", 6 to "6 saatte bir", 12 to "12 saatte bir", 24 to "Her gün"), saat) { saat = it }
+        Label("Gündüz ve gece")
+        GunGeceKart(gg) { gg = it; if (it) saat = 0 }
+        Grup("Ne sıklıkla", listOf(0 to "Kapalı", 6 to "6 saatte bir", 12 to "12 saatte bir", 24 to "Her gün"), saat) { saat = it; if (it > 0 && gg) { gg = false; GunGece.ayarla(c, false) } }
         Grup("Kaynak", listOf("ciz" to "Çizim", "fav" to "Favoriler") + Depo.KONULAR.map { it to it }, kaynak) { kaynak = it }
         Grup("Nereye", listOf(1 to "Ana ekran", 2 to "Kilit ekranı", 3 to "İkisi"), yer) { yer = it }
         if (kaynak in Depo.KONULAR) Row(Modifier.padding(top = 14.dp).fillMaxWidth().glass(p).padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -228,5 +243,34 @@ private fun Otomatik() {
             }
         }
         if (son > 0) Hint("Son değişim: " + SimpleDateFormat("d MMMM HH:mm", Locale("tr")).format(Date(son)), Modifier.padding(start = 6.dp, top = 10.dp))
+    }
+}
+
+@Composable
+private fun GunGeceKart(acik: Boolean, onAc: (Boolean) -> Unit) {
+    val c = LocalContext.current; val p = LocalPal.current; val scope = rememberCoroutineScope(); var t by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("İki ayrı duvar kâğıdı", Modifier.weight(1f), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Switch(acik, { on ->
+                if (on && !GunGece.hazir(c)) Toast.makeText(c, "Önce bir duvar kâğıdı açıp \"Gündüze ata\", bir başkasında \"Geceye ata\" de", Toast.LENGTH_LONG).show()
+                else { GunGece.ayarla(c, on); onAc(on); if (on) scope.launch { withContext(Dispatchers.IO) { runCatching { GunGece.uygula(c) } } } }
+            })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            listOf(false, true).forEach { g ->
+                val f = GunGece.dosya(c, g); val m = remember(t) { GunGece.saat(c, g) }
+                val b by produceState<Bitmap?>(null, f.lastModified()) { value = withContext(Dispatchers.IO) { android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 }) } }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.width(96.dp).aspectRatio(0.5f).clip(RoundedCornerShape(16.dp)).background(p.press), contentAlignment = Alignment.Center) {
+                        val r = b; if (r != null) Image(r.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Text("Seçilmedi", color = p.muted, fontSize = 12.sp)
+                    }
+                    Text(if (g) "Gece" else "Gündüz", Modifier.padding(top = 8.dp), color = p.ink, fontWeight = FontWeight.SemiBold)
+                    Text("%02d:%02d".format(m / 60, m % 60), Modifier.clip(RoundedCornerShape(12.dp)).clickable {
+                        android.app.TimePickerDialog(c, { _, h, d -> GunGece.saatAyarla(c, g, h * 60 + d); t++; scope.launch { withContext(Dispatchers.IO) { runCatching { GunGece.uygula(c) } } } }, m / 60, m % 60, true).show()
+                    }.padding(horizontal = 12.dp, vertical = 6.dp), color = p.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
     }
 }

@@ -31,7 +31,7 @@ data class App(
 val CATALOG = listOf(
     App("com.barslan.havadurumu", "hava-durumu.apk", "Hava Durumu", "Reklamsız hava durumu, widget'lar, uyarılar ve yağış radarı", 0xFF2F7BF6, "Araçlar"),
     App("com.barslan.galeri", "galeri.apk", "Galeri", "Fotoğraf ve videolar, albümler, Yerler haritası, AI düzenleme", 0xFFFF9F0A, "Medya"),
-    App("com.barslan.dosyalar", "dosyalar.apk", "Dosya Yöneticisi", "Dosyalar, temizlik, bulut, TV'ye gönderme, zip/rar", 0xFF34C759, "Araçlar"),
+    App("com.barslan.dosyalar", "dosyalar.apk", "Dosya Yöneticisi", "Dosyalar, temizlik, bulut, telefona ve TV'ye gönderme, zip/rar", 0xFF34C759, "Araçlar"),
     App("com.barslan.notlar", "notlar.apk", "Notlar", "Notlar ve yapılacaklar, #etiketler, hatırlatıcılar", 0xFFFFCC00, "Verimlilik"),
     App("com.barslan.video", "video-oynatici.apk", "Video Oynatıcı", "Kaldığın yerden devam, otomatik sıradaki video", 0xFFFF453A, "Medya"),
     App("com.barslan.muziktube", "muziktube.apk", "MüzikTube", "Reklamsız YouTube ve müzik, telefondaki şarkılar", 0xFFFF2D55, "Medya"),
@@ -52,12 +52,11 @@ val CATALOG = listOf(
     App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı klavye, kaydırarak yazma", 0xFF2F7BF6, "Araçlar"),
     App("com.barslan.kumanda", "tv-kumandasi.apk", "TV Kumandası", "Android TV ve Google TV'yi telefondan yönet, TV'ye yazı yaz", 0xFF2563EB, "Araçlar"),
     App("com.barslan.duvar", "duvar-kagidi.apk", "Duvar Kâğıdı", "Çizimler ve fotoğraflar, kendiliğinden değişen duvar kâğıdı", 0xFF7C5CFF, "Medya"),
-    App("com.barslan.paylas", "paylas.apk", "Paylaş", "Yakındaki telefona, iPhone'a ve bilgisayara dosya gönder", 0xFF14A08C, "Araçlar"),
     App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),
 )
 
 /** apps.json'daki bilgi: sürüm numarası (her değişiklikte artar), son değişiklik ve boyut. */
-data class Remote(val version: Long, val versionName: String, val change: String, val date: String, val size: Long)
+data class Remote(val version: Long, val versionName: String, val change: String, val date: String, val size: Long, val shots: List<String> = emptyList())
 
 enum class State { NOT_INSTALLED, UPDATE, CURRENT }
 
@@ -105,7 +104,7 @@ object Store {
         val map = HashMap<String, Remote>()
         CATALOG.forEach { app ->
             o.optJSONObject(app.apk)?.let { j ->
-                map[app.pkg] = Remote(j.optLong("version"), j.optString("versionName"), j.optString("change"), j.optString("date"), j.optLong("size"))
+                map[app.pkg] = Remote(j.optLong("version"), j.optString("versionName"), j.optString("change"), j.optString("date"), j.optLong("size"), j.optJSONArray("shots")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty())
             }
         }
         remote.clear(); remote.putAll(map)
@@ -113,13 +112,23 @@ object Store {
         return true
     }
 
+    /** Ekran görüntüsü; bir kez indirilir. */
+    fun image(c: Context, url: String): android.graphics.Bitmap? = runCatching {
+        val dir = File(c.cacheDir, "ekran").apply { mkdirs() }; val f = File(dir, url.substringAfterLast('/').replace('?', '_'))
+        if (!f.exists()) {
+            val con = URL(url).openConnection() as HttpURLConnection; con.connectTimeout = 15000; con.readTimeout = 20000
+            try { val b = con.inputStream.use { it.readBytes() }; val t = File.createTempFile("resim", null, dir); t.writeBytes(b); t.renameTo(f) } finally { con.disconnect() }
+        }
+        android.graphics.BitmapFactory.decodeFile(f.path)
+    }.getOrNull()
+
     /** İnternet yokken son alınan katalog. */
     fun loadCached(c: Context) {
         val txt = prefs(c).getString("cache", null) ?: return
         runCatching {
             val o = JSONObject(txt)
             CATALOG.forEach { app -> o.optJSONObject(app.apk)?.let { j ->
-                remote[app.pkg] = Remote(j.optLong("version"), j.optString("versionName"), j.optString("change"), j.optString("date"), j.optLong("size"))
+                remote[app.pkg] = Remote(j.optLong("version"), j.optString("versionName"), j.optString("change"), j.optString("date"), j.optLong("size"), j.optJSONArray("shots")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty())
             } }
         }
     }
@@ -138,10 +147,16 @@ object Store {
         return synchronized(QUEUE) { doInstall(c, app, silent) }
     }
 
+    /** Kurulmakta olan sürüm. */
+    private val target = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    fun targetVersion(pkg: String) = target[pkg] ?: remote[pkg]?.version ?: 0L
+
     /** İndirmeler tek tek yapılır; her indirme kendi geçici dosyasına yazar. */
     private val QUEUE = Any()
 
     private fun doInstall(c: Context, app: App, silent: Boolean): Boolean {
+        val version = remote[app.pkg]?.version ?: 0L
+        target[app.pkg] = version
         busy[app.pkg] = "İndiriliyor"
         val dir = File(c.cacheDir, "apk").apply { mkdirs() }
         val f = File.createTempFile(app.apk.removeSuffix(".apk") + "_", ".apk", dir)
@@ -177,7 +192,7 @@ object Store {
             pi.openSession(id).use { s ->
                 f.inputStream().use { inp -> s.openWrite("app.apk", 0, f.length()).use { out -> inp.copyTo(out); s.fsync(out) } }
                 val intent = Intent(c, InstallReceiver::class.java).putExtra("pkg", app.pkg).putExtra("silent", silent)
-                    .putExtra("version", remote[app.pkg]?.version ?: 0L)
+                    .putExtra("version", version)
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
                 val done = java.util.concurrent.CountDownLatch(1)
                 WAITING[app.pkg] = done

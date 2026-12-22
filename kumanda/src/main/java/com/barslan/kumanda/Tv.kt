@@ -137,6 +137,37 @@ object Remote : RemoteListener {
     override fun app(pkg: String) { val m = session; post(m) { openApp = pkg } }
     override fun volume(level: Int, max: Int, muted: Boolean) { val m = session; post(m) { volume = if (max > 0) level to max else null; this.muted = muted } }
 
+    // ---- Araç tuşları: uygulama kapalıyken kısa süreli kendi bağlantısı ----
+    private val quickLock = Any()
+    @Volatile private var quickLink: RemoteLink? = null
+    @Volatile private var quickUse = 0L
+
+    /** Tuşu gönderir; [done] hata iletisiyle (ya da null) çağrılır. Bağlantı 20 sn boşta kalınca kapanır. */
+    fun quick(code: Int, done: (String?) -> Unit) {
+        val tv = current ?: return done("Önce uygulamadan TV'ni seç")
+        work.execute {
+            val r = runCatching {
+                synchronized(quickLock) {
+                    val live = conn ?: quickLink
+                    if (live != null && runCatching { live.key(code) }.isSuccess) { quickUse = System.currentTimeMillis(); return@runCatching }
+                    val ok = java.util.concurrent.CountDownLatch(1)
+                    val l = RemoteLink(id(), tv.host, object : RemoteListener {
+                        override fun ready(on: Boolean) { ok.countDown() }
+                        override fun app(pkg: String) {}
+                        override fun volume(level: Int, max: Int, muted: Boolean) {}
+                    }, timeout = 4000)
+                    if (tv.fp.isNotEmpty() && tv.fp != l.fingerprint) { l.close(); throw java.io.IOException("kimlik") }
+                    quickLink = l; quickUse = System.currentTimeMillis()
+                    work.execute { try { l.listen() } catch (_: Exception) { } finally { l.close(); if (quickLink === l) quickLink = null } }
+                    work.execute { while (quickLink === l) { Thread.sleep(3000); if (System.currentTimeMillis() - quickUse > 20_000) { l.close(); break } } }
+                    if (!ok.await(4, TimeUnit.SECONDS)) { l.close(); throw java.io.IOException("yanıt yok") }
+                    l.key(code)
+                }
+            }
+            done(if (r.isSuccess) null else "TV'ye ulaşılamadı")
+        }
+    }
+
     private fun act(b: RemoteLink.() -> Unit): Boolean {
         val c = conn ?: return false
         sender.execute { runCatching { c.b() }.onFailure { c.close() } }

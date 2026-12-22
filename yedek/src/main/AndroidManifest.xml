@@ -26,7 +26,6 @@
         <package android:name="com.barslan.klavye" />
         <package android:name="com.barslan.kumanda" />
         <package android:name="com.barslan.duvar" />
-        <package android:name="com.barslan.paylas" />
     </queries>
     <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">

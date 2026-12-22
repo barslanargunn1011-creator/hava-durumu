@@ -1,1 +1,1 @@
-İlk sürüm: yön tuşları, dokunmatik alan, klavye, uygulama açma.
+Ana ekran araçları (3 boy) ve bildirim paneli düğmesi eklendi.

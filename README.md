@@ -21,4 +21,4 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Duvar Kâğıdı** (`duvar/`): Telefonda çizilen duvar kâğıtları, Wikimedia Commons seçkin fotoğrafları, favoriler ve kendiliğinden değişim.
 
-**Paylaş** (`paylas/`): Aynı Wi-Fi'daki telefonlar arasında dosya, fotoğraf ve uygulama gönderme (alıcı onaylı). QR kodla iPhone ve bilgisayar tarayıcısından gönderip alma; ortak ağ yoksa geçici erişim noktası.
+**Telefona gönder** (`dosya/` içinde): Aynı Wi-Fi'daki telefonlar arasında dosya, fotoğraf ve uygulama gönderme (alıcı onaylı). QR kodla iPhone ve bilgisayar tarayıcısından gönderip alma; ortak ağ yoksa geçici erişim noktası.

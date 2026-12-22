@@ -387,7 +387,7 @@ fun LanScreen(root: File, onBack: () -> Unit) {
     val ip = remember(server) { localIp() }
     DisposableEffect(Unit) { onDispose { server?.stop(); view.keepScreenOn = false } }
     Column(Modifier.fillMaxSize()) {
-        Header("Ağ üzerinden aktar", "Bilgisayar ya da TV ile aynı Wi-Fi'da ol. Aktarım açıkken ekran kapanmaz.", onBack)
+        Header("iPhone, iPad veya bilgisayar", "Bilgisayar ya da TV ile aynı Wi-Fi'da ol. Aktarım açıkken ekran kapanmaz.", onBack)
         Column(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(22.dp)).background(X_CARD).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             val s = server
@@ -409,7 +409,7 @@ fun LanScreen(root: File, onBack: () -> Unit) {
                 OutlinedButton(onClick = { s.stop(); server = null; view.keepScreenOn = false }, Modifier.padding(top = 16.dp)) { Text("Durdur") }
             }
         }
-        Text("İpucu: TV'de tarayıcı yoksa telefondan \"Paylaş\" ile TV'ye gönderebilirsin; bu ekran tarayıcısı olan her cihazla çalışır.",
+        Text("Bu ekran tarayıcısı olan her cihazla çalışır.",
             Modifier.padding(horizontal = 24.dp), color = X_MUTED, fontSize = 12.sp)
     }
 }
