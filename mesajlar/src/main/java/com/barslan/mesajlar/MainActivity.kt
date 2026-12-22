@@ -245,7 +245,13 @@ private fun ThreadList(
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             when {
                 selecting -> Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { selected = emptySet() }.padding(10.dp))
-                onBack != null -> Text("‹ Mesajlar", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(10.dp))
+                onBack != null -> Row(Modifier.clickable(onClick = onBack).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(38.dp).glass(CircleShape, elevation = 4.dp), contentAlignment = Alignment.Center) {
+                        LineIcon(Line.BACK, ACCENT, 20.dp)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text("Mesajlar", color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                }
                 // Ana ekranda büyük başlık simgelerle aynı satırda: liste ekranın en üstünden başlar
                 screen == Screen.MAIN -> Text(title, Modifier.padding(start = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
