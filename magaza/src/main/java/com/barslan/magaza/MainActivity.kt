@@ -248,7 +248,7 @@ private fun SettingsPage(p: Pal) {
     var wifi by remember { mutableStateOf(Store.wifiOnly(c)) }
     Column(Modifier.padding(16.dp)) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.card)) {
-            SwitchRow(p, "Otomatik güncelle", "Her gün kontrol eder, yeni sürümleri kendi kurar", auto) { auto = it; Store.setAutoUpdate(c, it) }
+            SwitchRow(p, "Otomatik güncelle", "Altı saatte bir kontrol eder, yeni sürümleri kendi kurar", auto) { auto = it; Store.setAutoUpdate(c, it) }
             HorizontalDivider(Modifier.padding(start = 16.dp), color = p.line)
             SwitchRow(p, "Yalnızca Wi-Fi'de", "Mobil veri harcamasın", wifi) { wifi = it; Store.setWifiOnly(c, it) }
         }
