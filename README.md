@@ -22,3 +22,5 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 **Duvar Kâğıdı** (`duvar/`): Telefonda çizilen duvar kâğıtları, Wikimedia Commons seçkin fotoğrafları, favoriler ve kendiliğinden değişim.
 
 **Telefona gönder** (`dosya/` içinde): Aynı Wi-Fi'daki telefonlar arasında dosya, fotoğraf ve uygulama gönderme (alıcı onaylı). QR kodla iPhone ve bilgisayar tarayıcısından gönderip alma; ortak ağ yoksa geçici erişim noktası.
+
+**Şifreler** (`sifre/`): Google Şifre Yöneticisi yerine çevrimdışı şifre kasası. İnternet izni yoktur. AES-256-GCM, ana şifre (PBKDF2-HMAC-SHA256, 600.000 tur) ve parmak izi; Google/Chrome/Firefox/Bitwarden CSV içe aktarma, Android otomatik doldurma ve kaydetme, şifre üretici, tekrar/zayıflık kontrolü, şifreli yedek.

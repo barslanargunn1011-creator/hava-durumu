@@ -55,6 +55,7 @@ jobs:
           cp klavye/build/outputs/apk/debug/klavye-debug.apk dist/klavye.apk
           cp kumanda/build/outputs/apk/debug/kumanda-debug.apk dist/tv-kumandasi.apk
           cp duvar/build/outputs/apk/debug/duvar-debug.apk dist/duvar-kagidi.apk
+          cp sifre/build/outputs/apk/debug/sifre-debug.apk dist/sifreler.apk
           cp magaza/build/outputs/apk/debug/magaza-debug.apk dist/burak-store.apk
       # Burak Store'un okuduğu liste: her APK'nın sürümü (klasöre dokunan commit sayısı + 1000), son değişiklik, boyut
       - run: |
@@ -65,7 +66,7 @@ jobs:
                   "takvim.apk": "takvim", "kulaklik.apk": "kulaklik", "reklam-engel.apk": "reklamengel", "abonelikler.apk": "abonelik",
                   "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
                   "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek", "klavye.apk": "klavye",
-                  "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar",
+                  "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "sifreler.apk": "sifre",
                   "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv"}
           def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
           def note(d):

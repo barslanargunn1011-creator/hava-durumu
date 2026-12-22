@@ -1,0 +1,1 @@
+İlk sürüm: Google şifrelerini içeri alma, sitelerde ve uygulamalarda kendiliğinden doldurma.

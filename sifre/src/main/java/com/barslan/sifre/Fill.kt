@@ -1,0 +1,130 @@
+package com.barslan.sifre
+
+import android.app.PendingIntent
+import android.app.assist.AssistStructure
+import android.app.assist.AssistStructure.ViewNode
+import android.content.Context
+import android.content.Intent
+import android.os.CancellationSignal
+import android.service.autofill.AutofillService
+import android.service.autofill.Dataset
+import android.service.autofill.FillCallback
+import android.service.autofill.FillRequest
+import android.service.autofill.FillResponse
+import android.service.autofill.SaveCallback
+import android.service.autofill.SaveInfo
+import android.service.autofill.SaveRequest
+import android.text.InputType
+import android.view.View
+import android.view.autofill.AutofillId
+import android.view.autofill.AutofillValue
+import android.widget.RemoteViews
+import android.widget.Toast
+
+/** Ekrandaki giriş formu. */
+class Form(val pkg: String, val host: String, val https: Boolean, val user: AutofillId?, val pass: AutofillId?, val userText: String, val passText: String) {
+    /** Site adına yalnızca tarayıcılarda güvenilir; başka uygulama kendini istediği site gibi gösterebilir. */
+    val browser get() = pkg in BROWSERS
+    val site get() = if (browser) host else ""
+    val ids get() = listOfNotNull(user, pass).toTypedArray()
+    val label get() = if (site.isNotEmpty()) site else Kasa.appName(pkg)
+
+    fun matches(l: List<Entry>): List<Entry> {
+        if (site.isNotEmpty()) return l.filter { Site.same(it.host, site) && (https || it.url.startsWith("http://")) }.sortedByDescending { it.host == site }
+        if (browser) return emptyList()
+        val id = Kasa.appId(pkg) ?: return emptyList()
+        return l.filter { id in it.apps }
+    }
+
+    companion object {
+        val BROWSERS = setOf("com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary", "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix", "org.mozilla.focus", "org.mozilla.klar",
+            "com.sec.android.app.sbrowser", "com.sec.android.app.sbrowser.beta", "com.microsoft.emmx", "com.brave.browser", "com.opera.browser", "com.opera.mini.native", "com.opera.gx", "com.vivaldi.browser",
+            "com.duckduckgo.mobile.android", "com.mi.globalbrowser", "com.android.browser", "com.yandex.browser", "com.kiwibrowser.browser", "com.ecosia.android", "app.vanadium.browser", "org.cromite.cromite")
+
+        private class F(val n: ViewNode, val host: String, val https: Boolean, val kind: Int) // 0 metin, 1 kullanıcı adı, 2 şifre
+
+        fun of(s: AssistStructure): Form? {
+            val pkg = s.activityComponent.packageName; val l = ArrayList<F>()
+            fun walk(n: ViewNode, h: String, sec: Boolean) {
+                if (n.visibility != View.VISIBLE) return
+                val d = n.webDomain?.lowercase(); val host = if (d.isNullOrEmpty()) h else Site.host(d); val https = if (d.isNullOrEmpty()) sec else n.webScheme != "http"
+                if (n.autofillId != null && n.autofillType == View.AUTOFILL_TYPE_TEXT) kind(n)?.let { l += F(n, host, https, it) }
+                for (i in 0 until n.childCount) walk(n.getChildAt(i), host, https)
+            }
+            for (i in 0 until s.windowNodeCount) walk(s.getWindowNodeAt(i).rootViewNode, "", true)
+            val p = l.firstOrNull { it.kind == 2 && it.n.isFocused } ?: l.firstOrNull { it.kind == 2 }
+            // Firefox alanları sayfadaki sırayla vermeyebilir: önce öncekilere, yoksa sonrakilere de bak
+            val u = if (p != null) { val i = l.indexOf(p); val b = l.subList(0, i).filter { it.host == p.host }; val a = l.drop(i + 1).filter { it.host == p.host }
+                b.lastOrNull { it.kind == 1 } ?: a.firstOrNull { it.kind == 1 } ?: b.lastOrNull { it.kind == 0 } ?: a.firstOrNull { it.kind == 0 } }
+            else l.firstOrNull { it.kind == 1 && it.n.isFocused } ?: l.firstOrNull { it.kind == 1 }
+            val r = p ?: u ?: return null
+            fun t(f: F?) = f?.n?.autofillValue?.takeIf { it.isText }?.textValue?.toString() ?: f?.n?.text?.toString().orEmpty()
+            return Form(pkg, r.host, r.https, u?.n?.autofillId, p?.n?.autofillId, t(u), t(p))
+        }
+
+        private val NO = Regex("otp|one-time|sms|captcha|cvv|cvc|card|kart|iban|search|arama|coupon|kupon")
+        private val USER = Regex("user|e-?mail|e-?posta|login|kullan|kimlik|tckn|trid|phone|telefon|account|hesap|musteri|member|uye")
+        private fun kind(n: ViewNode): Int? {
+            val a = n.htmlInfo?.attributes?.associate { it.first.lowercase() to it.second.orEmpty().lowercase() }.orEmpty()
+            val hints = n.autofillHints.orEmpty().joinToString(" ").lowercase(); val auto = a["autocomplete"].orEmpty(); val type = a["type"].orEmpty()
+            val names = listOf(n.idEntry, n.hint, a["name"], a["id"], a["placeholder"], a["aria-label"]).joinToString(" ") { it.orEmpty().lowercase() }
+            if (type in setOf("search", "hidden", "submit", "button", "checkbox", "radio", "date", "file")) return null
+            if (NO.containsMatchIn("$hints $auto $names")) return null
+            val v = n.inputType and InputType.TYPE_MASK_VARIATION; val c = n.inputType and InputType.TYPE_MASK_CLASS
+            val pass = type == "password" || "password" in hints || (c == InputType.TYPE_CLASS_TEXT && v in setOf(InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) || (c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+            if (pass) return 2
+            if (type == "email" || Regex("username|email|phone").containsMatchIn("$hints $auto") || USER.containsMatchIn(names) || v == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS || v == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS) return 1
+            return if (n.htmlInfo == null || type in setOf("", "text", "tel", "number")) 0 else null
+        }
+    }
+}
+
+object Builder {
+    private fun view(c: Context, t: String, s: String) = RemoteViews(c.packageName, R.layout.fill_item).apply { setTextViewText(R.id.title, t); setTextViewText(R.id.sub, s) }
+    private var req = 100
+    private fun ask(c: Context, mode: String) = PendingIntent.getActivity(c, ++req, Intent(c, FillActivity::class.java).putExtra("mode", mode), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT).intentSender
+
+    @Suppress("DEPRECATION")
+    fun data(c: Context, f: Form, e: Entry): Dataset = Dataset.Builder(view(c, e.user.ifEmpty { e.title }, e.title)).apply {
+        f.user?.let { setValue(it, AutofillValue.forText(e.user)) }; f.pass?.let { setValue(it, AutofillValue.forText(e.pass)) }
+    }.build()
+
+    @Suppress("DEPRECATION")
+    fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Şifreler kilitli", "Doldurmak için aç")).apply { info(f)?.let { setSaveInfo(it) } }.build()
+
+    @Suppress("DEPRECATION")
+    fun response(c: Context, f: Form, l: List<Entry>): FillResponse = FillResponse.Builder().apply {
+        f.matches(l).take(8).forEach { addDataset(data(c, f, it)) }
+        addDataset(Dataset.Builder(view(c, "Şifrelerde ara", f.label)).apply { f.ids.forEach { setValue(it, null) }; setAuthentication(ask(c, "sec")) }.build())
+        info(f)?.let { setSaveInfo(it) }
+    }.build()
+
+    private fun info(f: Form): SaveInfo? {
+        val p = f.pass ?: return null
+        // Firefox kaydetmeyi kendisi de sorar; iki pencere çakışınca doldurma, Firefox yeniden açılana kadar duruyor
+        if (f.pkg.startsWith("org.mozilla.")) return null
+        return SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_USERNAME or SaveInfo.SAVE_DATA_TYPE_PASSWORD, arrayOf(p)).apply { f.user?.let { setOptionalIds(arrayOf(it)) } }.setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE).build()
+    }
+}
+
+class FillService : AutofillService() {
+    override fun onFillRequest(r: FillRequest, cancel: CancellationSignal, cb: FillCallback) {
+        Kasa.init(this)
+        val f = runCatching { Form.of(r.fillContexts.last().structure) }.getOrNull()
+        if (f == null || f.pkg == packageName || !Kasa.exists()) return cb.onSuccess(null)
+        cb.onSuccess(runCatching { if (Kasa.check()) Builder.response(this, f, Kasa.entries) else Builder.locked(this, f) }.getOrNull())
+    }
+
+    override fun onSaveRequest(r: SaveRequest, cb: SaveCallback) {
+        Kasa.init(this)
+        // İki adımlı girişte kullanıcı adı önceki ekranda kalır
+        val all = r.fillContexts.mapNotNull { runCatching { Form.of(it.structure) }.getOrNull() }
+        val f = all.lastOrNull { it.passText.isNotEmpty() } ?: return cb.onSuccess()
+        val user = f.userText.ifEmpty { all.lastOrNull { it.pkg == f.pkg && it.host == f.host && it.userText.isNotEmpty() }?.userText.orEmpty() }
+        val n = Entry(Kasa.newId(), f.label.removePrefix("www."), user, f.passText, if (f.site.isNotEmpty()) (if (f.https) "https://" else "http://") + f.site else "", apps = if (f.browser) emptyList() else listOfNotNull(Kasa.appId(f.pkg)), time = System.currentTimeMillis())
+        // Android onayı sordu. Giriş ekranı çoğu zaman hemen kapandığı için kendi ekranımıza güvenmeden burada kaydedilir.
+        runCatching { if (Kasa.check()) Kasa.keep(n) else Kasa.wait(n) }
+            .onSuccess { Toast.makeText(this, if (Kasa.open) "Şifreler'e kaydedildi" else "Şifreler'i ilk açışında eklenecek", Toast.LENGTH_LONG).show(); cb.onSuccess() }
+            .onFailure { cb.onFailure("Şifre kaydedilemedi") }
+    }
+}
