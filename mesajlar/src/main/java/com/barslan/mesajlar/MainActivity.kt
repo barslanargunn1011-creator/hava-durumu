@@ -526,8 +526,10 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     }
     Column(Modifier.fillMaxSize().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (marking) "Vazgeç" else "‹", color = ACCENT, fontSize = if (marking) 17.sp else 34.sp,
-                modifier = Modifier.clickable { if (marking) { marking = false; picked = emptySet() } else onBack() }.padding(horizontal = 12.dp))
+            if (marking) Text("Vazgeç", color = ACCENT, fontSize = 17.sp,
+                modifier = Modifier.clickable { marking = false; picked = emptySet() }.padding(horizontal = 12.dp))
+            else Box(Modifier.padding(horizontal = 8.dp).size(38.dp).glass(CircleShape, elevation = 4.dp).clickable { onBack() },
+                contentAlignment = Alignment.Center) { LineIcon(Line.BACK, ACCENT, 20.dp) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Avatar(address, name ?: address, 40)
                 Text(name ?: address, color = INK, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
