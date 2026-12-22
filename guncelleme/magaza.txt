@@ -1,1 +1,1 @@
-TV Kumandası, Duvar Kâğıdı ve Paylaş mağazaya eklendi.
+Xiaomi'de "Permission denied" kurulum hatası düzeltildi.

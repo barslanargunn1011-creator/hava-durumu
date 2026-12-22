@@ -160,6 +160,8 @@ object Store {
                 } }
             } finally { con.disconnect() }
             busy[app.pkg] = "Kuruluyor"
+            // Kurulum engellenirse telefonun yükleyicisi bu kopyayı açar; kurulunca silinir
+            f.copyTo(ready(c, app.pkg), overwrite = true)
             val pi = c.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(app.pkg)
@@ -197,7 +199,36 @@ object Store {
 
     private val WAITING = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.CountDownLatch>()
 
+    private fun ready(c: Context, pkg: String) = File(File(c.cacheDir, "apk"), "hazir_$pkg.apk")
+
+    /** Telefonun kendi yükleyicisinde açılmış, sonucu beklenen kurulumlar: pkg -> sürüm. */
+    private val external = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Xiaomi/HyperOS bazen mağazaların kurulumunu "Permission denied" diyerek keser; o zaman telefonun kendi yükleyicisi kullanılır. */
+    fun systemInstaller(c: Context, pkg: String): Intent? {
+        val f = ready(c, pkg).takeIf { it.exists() } ?: return null
+        val uri = androidx.core.content.FileProvider.getUriForFile(c, "com.barslan.magaza.files", f)
+        return Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    fun openSystemInstaller(c: Context, pkg: String, version: Long): Boolean {
+        val i = systemInstaller(c, pkg) ?: return false
+        external[pkg] = version; busy[pkg] = "Onay bekleniyor"
+        return runCatching { c.startActivity(i) }.onFailure { external.remove(pkg) }.isSuccess
+    }
+
+    /** Mağazaya dönülünce: yükleyicideki kurulum bitmiş ya da vazgeçilmiştir; sıradakine geç. */
+    fun resumed(c: Context) {
+        external.keys.toList().forEach { pkg ->
+            val version = external.remove(pkg) ?: return@forEach
+            val updated = runCatching { c.packageManager.getPackageInfo(pkg, 0).lastUpdateTime }.getOrDefault(0L)
+            finished(c, pkg, version, updated >= ready(c, pkg).lastModified() && updated > 0)
+        }
+    }
+
     fun finished(c: Context, pkg: String, version: Long, ok: Boolean) {
+        if (ok) ready(c, pkg).delete()
         WAITING[pkg]?.countDown()
         busy.remove(pkg)
         if (ok && version > 0) prefs(c).edit().putLong("v_$pkg", version).apply()
@@ -263,8 +294,11 @@ class InstallReceiver : BroadcastReceiver() {
             }
             PackageInstaller.STATUS_SUCCESS -> Store.finished(c, pkg, i.getLongExtra("version", 0), true)
             else -> {
-                Store.finished(c, pkg, 0, false)
                 val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                val denied = msg?.contains("Permission denied", true) == true
+                if (denied && !silent && Store.openSystemInstaller(c, pkg, i.getLongExtra("version", 0))) return
+                Store.finished(c, pkg, 0, false)
+                if (denied && silent) Store.notify(c, "${CATALOG.firstOrNull { it.pkg == pkg }?.name ?: pkg} güncellemesi hazır", "Burak Store'u açıp Güncelle'ye dokun")
                 if (!silent) Store.error.value = "Kurulamadı" + (msg?.let { ": $it" } ?: "")
             }
         }

@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        Store.resumed(this)
         Store.tick.value++ // kurulum/kaldırma sonrası durumlar yenilensin
     }
 }
