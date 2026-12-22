@@ -122,8 +122,8 @@ fun App(openId: Long, consumed: () -> Unit) {
             else -> {
                 when (tab) {
                     0 -> Summary(subs, st, ops, monthSpend(exps, st, YearMonth.now()))
-                    1 -> SubList(subs.filter { !it.bill }, st, ops, "Abonelikler")
-                    2 -> SubList(subs.filter { it.bill }, st, ops, "Faturalar")
+                    1 -> SubList(subs.filter { !it.bill }, st, ops, "Abonelikler", onAdd = { editing = newSub(bill = false, st) })
+                    2 -> BillScreen(subs.filter { it.bill }, st, ops) { editing = newSub(bill = true, st) }
                     3 -> Payments(subs, st, ops)
                     4 -> ExpensesScreen(exps, subs, st) { expEdit = it }
                     else -> SettingsScreen(st, ::saveSt) { subs = Store.subs(c); st = Store.settings(c); exps = Store.expenses(c) }
@@ -427,7 +427,7 @@ fun Breakdown(map: Map<String, Double>, total: Double) {
 // ---------- Liste ----------
 
 @Composable
-fun SubList(list: List<Sub>, st: Settings, ops: Ops, title: String) {
+fun SubList(list: List<Sub>, st: Settings, ops: Ops, title: String, onAdd: () -> Unit = {}) {
     var owner by remember { mutableStateOf("Hepsi") }
     var sort by remember { mutableStateOf("Tarih") }
     val today = LocalDate.now()
@@ -451,11 +451,8 @@ fun SubList(list: List<Sub>, st: Settings, ops: Ops, title: String) {
             }
         }
         item {
-            Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
-                if (active.isEmpty()) Text(
-                    if (title == "Faturalar") "Henüz fatura yok. + ile elektrik, su, doğalgaz, internet… ekle." else "Henüz abonelik yok. + ile ekle.",
-                    color = Muted, modifier = Modifier.padding(8.dp)
-                )
+            if (active.isEmpty()) EmptyState(NAV_ICONS[1], Accent, "Henüz abonelik yok", "Netflix, Spotify, iCloud… tek dokunuşla ekle.", "Abonelik ekle", onAdd)
+            if (active.isNotEmpty()) Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
                 active.forEach { s ->
                     val n = s.nextDue(today)
                     val late = s.overdue(today).isNotEmpty()
@@ -613,68 +610,6 @@ fun parseNum(s: String): Double? = s.trim().replace(" ", "").let {
 // ---------- Ödemeler (aylık kontrol) ----------
 
 @Composable
-fun Payments(subs: List<Sub>, st: Settings, ops: Ops) {
-    var ym by remember { mutableStateOf(YearMonth.now()) }
-    val today = LocalDate.now()
-    val rows = subs.filter { it.active || it.paid.isNotEmpty() }
-        .flatMap { s -> s.dues(ym.atDay(1), ym.atEndOfMonth()).map { s to it } }
-        .sortedBy { it.second }
-    val total = rows.sumOf { (s, d) -> st.toTry(s.paid[d.toEpochDay()] ?: s.amount, s.currency) }
-    val paid = rows.filter { it.first.isPaid(it.second) }.sumOf { (s, d) -> st.toTry(s.paid[d.toEpochDay()] ?: s.amount, s.currency) }
-    val title = ym.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("tr")).replaceFirstChar { it.uppercase() } + " " + ym.year
-
-    LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
-        item { Header("Ödemeler", "Ay ay ödeme kontrolü") }
-        item {
-            Hero(Modifier.padding(horizontal = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    HeroBtn("‹") { ym = ym.minusMonths(1) }
-                    Text(title, Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    HeroBtn("›") { ym = ym.plusMonths(1) }
-                }
-                Spacer(Modifier.height(14.dp))
-                Text(if (total - paid > 0) "Kalan ${money(total - paid)}" else "Bu ay hepsi ödendi", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(10.dp))
-                LinearProgressIndicator(
-                    progress = { if (total > 0) (paid / total).toFloat().coerceIn(0f, 1f) else 0f },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = Color.White, trackColor = Color.White.copy(alpha = 0.3f)
-                )
-                Spacer(Modifier.height(12.dp))
-                Row {
-                    HeroStat("Toplam", money(total), Modifier.weight(1f))
-                    HeroStat("Ödendi", money(paid), Modifier.weight(1f))
-                    HeroStat("Kalan", money(total - paid), Modifier.weight(1f))
-                }
-            }
-        }
-        item {
-            Glass(Modifier.padding(16.dp), pad = 12) {
-                if (rows.isEmpty()) Text("Bu ay ödeme yok.", color = Muted, modifier = Modifier.padding(8.dp))
-                rows.forEach { (s, d) ->
-                    val isPaid = s.isPaid(d)
-                    Row(Modifier.fillMaxWidth().clickable { ops.open(s) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.size(26.dp).clip(CircleShape).background(if (isPaid) Ok else Color.Transparent)
-                                .border(2.dp, if (isPaid) Ok else if (d.isBefore(today)) Danger else Color(0x4016192B), CircleShape)
-                                .clickable { if (isPaid) ops.unpaid(s, d) else ops.paid(s, d, null) },
-                            contentAlignment = Alignment.Center
-                        ) { if (isPaid) Text("✓", color = Color.White, fontSize = 14.sp) }
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(s.name, color = Ink, fontWeight = FontWeight.SemiBold)
-                            Text("${d.format(trShort)} · ${s.owner}" + if (!isPaid && d.isBefore(today)) " · gecikti" else "",
-                                color = if (!isPaid && d.isBefore(today)) Danger else Muted, fontSize = 12.sp)
-                        }
-                        Text(money(s.paid[d.toEpochDay()] ?: s.amount, s.currency), color = if (isPaid) Ok else Ink, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun Stat(k: String, v: String, color: Color, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(k, color = Muted, fontSize = 12.sp)
@@ -786,7 +721,7 @@ fun Editor(orig: Sub, st: Settings, onCancel: () -> Unit, onSave: (Sub) -> Unit)
                     OutlinedTextField(every, { every = it.filter(Char::isDigit).take(3) }, label = { Text("Her") }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.width(90.dp))
                     Spacer(Modifier.width(10.dp))
-                    FlowRow(Modifier.padding(top = 8.dp)) { Cycle.values().forEach { cy -> Chip(cy.label, s.cycle == cy) { s = s.copy(cycle = cy) } } }
+                    Box(Modifier.weight(1f).padding(top = 8.dp)) { CycleSegments(s.cycle) { s = s.copy(cycle = it) } }
                 }
                 Spacer(Modifier.height(6.dp))
                 DateRow("İlk / son ödeme günü", s.start) { pickDate(s.start) { v -> s = s.copy(start = v) } }
@@ -838,112 +773,3 @@ fun DateRow(label: String, value: Long, onClear: (() -> Unit)? = null, onClick: 
 
 // ---------- Ayarlar ----------
 
-@Composable
-fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit) {
-    val c = LocalContext.current
-    var budget by remember(st) { mutableStateOf(fmtNum(st.budget)) }
-    var spendBudget by remember(st) { mutableStateOf(fmtNum(st.spendBudget)) }
-    var usd by remember(st) { mutableStateOf(fmtNum(st.usd)) }
-    var eur by remember(st) { mutableStateOf(fmtNum(st.eur)) }
-    var gbp by remember(st) { mutableStateOf(fmtNum(st.gbp)) }
-    var member by remember { mutableStateOf("") }
-    var importOpen by remember { mutableStateOf(false) }
-
-    fun commit() = save(st.copy(
-        budget = parseNum(budget) ?: 0.0, spendBudget = parseNum(spendBudget) ?: 0.0, usd = parseNum(usd) ?: st.usd, eur = parseNum(eur) ?: st.eur, gbp = parseNum(gbp) ?: st.gbp
-    ))
-
-    LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
-        item { Header("Ayarlar") }
-        item {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Label("Aylık bütçe (₺, 0 = kapalı)")
-                Glass {
-                    OutlinedTextField(budget, { budget = it }, singleLine = true, label = { Text("Bütçe") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-                }
-                Label("Aylık harcama bütçesi (₺, 0 = kapalı)")
-                Glass {
-                    OutlinedTextField(spendBudget, { spendBudget = it }, singleLine = true, label = { Text("Harcama bütçesi") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-                }
-                Label("Döviz kurları (₺) — kendin güncelle")
-                Glass {
-                    Row {
-                        OutlinedTextField(usd, { usd = it }, singleLine = true, label = { Text("USD") }, modifier = Modifier.weight(1f),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedTextField(eur, { eur = it }, singleLine = true, label = { Text("EUR") }, modifier = Modifier.weight(1f),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedTextField(gbp, { gbp = it }, singleLine = true, label = { Text("GBP") }, modifier = Modifier.weight(1f),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                Wide("Kaydet", Accent) { commit(); Toast.makeText(c, "Kaydedildi", Toast.LENGTH_SHORT).show() }
-
-                Label("Hatırlatma saati")
-                Chips(listOf(8, 9, 10, 12, 14, 18, 20).map { "%02d:00".format(it) }, "%02d:00".format(st.hour)) {
-                    save(st.copy(hour = it.take(2).toInt()))
-                }
-
-                Label("Aile üyeleri")
-                Glass {
-                    st.members.forEach { m ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(m, color = Ink, modifier = Modifier.weight(1f))
-                            if (st.members.size > 1) SmallBtn("Kaldır", Danger) { save(st.copy(members = st.members - m)) }
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(member, { member = it }, singleLine = true, label = { Text("Yeni kişi (Annem, Eşim…)") }, modifier = Modifier.weight(1f))
-                        Spacer(Modifier.width(8.dp))
-                        SmallBtn("Ekle") {
-                            val n = member.trim()
-                            if (n.isNotEmpty() && n !in st.members) save(st.copy(members = st.members + n))
-                            member = ""
-                        }
-                    }
-                }
-
-                Label("Yedek")
-                Wide("Yedeği paylaş (JSON)", Accent) {
-                    val text = Store.exportAll(c)
-                    c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Abonelikler yedeği").putExtra(Intent.EXTRA_TEXT, text), "Yedeği gönder"))
-                }
-                Wide("Yedeği panoya kopyala", Accent) {
-                    c.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("yedek", Store.exportAll(c)))
-                    Toast.makeText(c, "Kopyalandı", Toast.LENGTH_SHORT).show()
-                }
-                Wide("Yedekten geri yükle", Color(0xFFFF9F1C)) { importOpen = true }
-                Wide("Bildirimi şimdi dene", Muted) { Reminders.check(c) }
-                Text("Veriler yalnızca telefonda saklanır. İnternet, hesap ve reklam yok.", color = Muted, fontSize = 12.sp,
-                    modifier = Modifier.padding(8.dp))
-            }
-        }
-    }
-    if (importOpen) {
-        var text by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { importOpen = false },
-            title = { Text("Yedekten geri yükle") },
-            text = {
-                Column {
-                    Text("Yedek metnini yapıştır. Mevcut kayıtların yerine geçer.", fontSize = 13.sp, color = Muted)
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(text, { text = it }, modifier = Modifier.fillMaxWidth().height(160.dp))
-                }
-            },
-            confirmButton = {
-                TextButton({
-                    val ok = Store.importAll(c, text)
-                    Toast.makeText(c, if (ok) "Geri yüklendi" else "Yedek okunamadı", Toast.LENGTH_SHORT).show()
-                    if (ok) { importOpen = false; reloaded() }
-                }) { Text("Geri yükle") }
-            },
-            dismissButton = { TextButton({ importOpen = false }) { Text("Vazgeç") } }
-        )
-    }
-}

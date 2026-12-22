@@ -1,1 +1,1 @@
-Yeni görünüm: alt menüde ikonlar, abonelik ve harcamalarda renkli ikon kutuları, Özet ve Ödemeler'de gradyan özet kartı.
+Faturalar, ödemeler, harcamalar ve ayarlar yeniden tasarlandı: gradyan özet kartları, durum etiketleri, kategori kartları ve daha net ayarlar.
