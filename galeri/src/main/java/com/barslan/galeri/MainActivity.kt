@@ -836,6 +836,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     val pager = rememberPagerState(initialPage = start) { list.size }
     var info by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
+    var moreMenu by remember { mutableStateOf(false) }
     val item = list[pager.currentPage.coerceIn(0, list.lastIndex)]
     if (editing) { AiEditor(item) { saved -> editing = false; if (saved) onDeleted() }; return }
 
@@ -884,8 +885,31 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                     run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
                 }
                 if (!item.video) ViewerAction("Düzenle", VIEW_TEXT, { LineIcon(Line.SPARKLE, it, 24.dp) }) { editing = true }
-                ViewerAction("Bilgi", VIEW_TEXT, { LineIcon(Line.INFO, it, 24.dp) }) { info = true }
-                ViewerAction("Çöpe at", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }
+                // Sağdaki açılır menü: duvar kağıdı, bilgi ve çöp
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    ViewerButton(Modifier.fillMaxWidth(), "Daha", VIEW_TEXT, { LineIcon(Line.DOTS, it, 22.dp) }) { moreMenu = true }
+                    DropdownMenu(
+                        expanded = moreMenu,
+                        onDismissRequest = { moreMenu = false },
+                        containerColor = Color(0xFF1C1C1E),
+                    ) {
+                        if (!item.video) DropdownMenuItem(
+                            text = { Text("Duvar kağıdı olarak ayarla", color = VIEW_TEXT) },
+                            leadingIcon = { PictureIcon(VIEW_TEXT) },
+                            onClick = { moreMenu = false; setWallpaper(context, item.uri) },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Bilgi", color = VIEW_TEXT) },
+                            leadingIcon = { LineIcon(Line.INFO, VIEW_TEXT, 24.dp) },
+                            onClick = { moreMenu = false; info = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Çöpe at", color = VIEW_RED) },
+                            leadingIcon = { TrashIcon(VIEW_RED) },
+                            onClick = { moreMenu = false; run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -948,9 +972,13 @@ private val VIEW_RED = Color(0xFFFF7B72)
 
 /** Fotoğraf altındaki büyük işlem kutusu: ikon ve yazı birlikte, eşit genişlikte. */
 @Composable
-private fun RowScope.ViewerAction(label: String, color: Color, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
+private fun RowScope.ViewerAction(label: String, color: Color, icon: @Composable (Color) -> Unit, onClick: () -> Unit) =
+    ViewerButton(Modifier.weight(1f), label, color, icon, onClick)
+
+@Composable
+private fun ViewerButton(modifier: Modifier, label: String, color: Color, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
     Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+        modifier.clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -958,4 +986,13 @@ private fun RowScope.ViewerAction(label: String, color: Color, icon: @Composable
         Spacer(Modifier.height(6.dp))
         Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
+}
+
+/** Fotoğrafı sistemin kırpma ve “Duvar kağıdı olarak ayarla” ekranında açar. */
+private fun setWallpaper(context: Context, uri: Uri) {
+    runCatching {
+        val intent = android.app.WallpaperManager.getInstance(context).getCropAndSetWallpaperIntent(uri)
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        context.startActivity(intent)
+    }.onFailure { Toast.makeText(context, "Duvar kağıdı ayarlanamadı", Toast.LENGTH_SHORT).show() }
 }

@@ -1,1 +1,1 @@
-Uzun basınca fotoğraf tek başına seçilir; seçim hemen geri alınmaz.
+Fotoğraf açıkken sağdaki “Daha” menüsüne “Duvar kağıdı olarak ayarla” eklendi.
