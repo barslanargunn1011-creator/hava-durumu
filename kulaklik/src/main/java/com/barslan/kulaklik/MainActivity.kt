@@ -57,6 +57,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Headset
+import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 
 class MainActivity : ComponentActivity() {
     private var tick by mutableIntStateOf(0)
@@ -123,40 +136,51 @@ fun App(tick: Int) {
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0D0D12))) {
         Aurora()
+        val connected = saved.count { s -> bonded.any { it.address == s.address && it.connected } }
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = WindowInsets.systemBars.asPaddingValues(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // Üst bilgi: başlık ve kısa özet
             item {
-                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
-                    Text("Kulaklık", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                    Text("Bağlanınca açılan pil penceresi", color = Sub, fontSize = 14.sp)
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(52.dp).clip(RoundedCornerShape(18.dp))
+                            .background(Brush.linearGradient(listOf(Color(0xFF3D7BF0), Color(0xFF8E5CF6)))),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(Icons.Rounded.Headphones, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
+                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                        Text("Kulaklık", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text("${saved.size} kayıtlı · $connected bağlı", color = Sub, fontSize = 14.sp)
+                    }
                 }
             }
 
-            if (!hasBt || !overlay || (needScan && !hasScan)) item {
+            // Kurulum: eksik olan adımlar tek kartta
+            if (!hasBt || !overlay || (needScan && !hasScan) || isXiaomi()) item {
                 GlassCard {
-                    Text("İzinler", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Shield, null, tint = Accent, modifier = Modifier.size(20.dp))
+                        Text("Kurulum", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                    }
                     if (!hasBt) PermRow("Bluetooth", "Eşleşmiş kulaklıkları görmek ve bağlanınca anlamak için.") { askBt() }
                     if (!overlay) PermRow("Diğer uygulamaların üzerinde göster", "Pencerenin her ekranda açılabilmesi için.") {
                         tryStart(c, Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName)))
                     }
                     if (hasBt && needScan && !hasScan) PermRow("Yakındaki cihazlar", "AirPods'un sol/sağ pilini okumak için.") { askBt() }
-                }
-            }
-
-            if (isXiaomi()) item {
-                GlassCard {
-                    Text("Xiaomi / HyperOS", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Pencerenin arka planda açılabilmesi için: izinlerde “Arka planda çalışırken açılır pencereleri göster”i, ayrıca Otomatik başlatmayı aç.", color = Sub, fontSize = 13.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill("Açılır pencere", Accent) { miuiPerms(c) }
-                        Pill("Otomatik başlat", Accent) { miuiAutostart(c) }
+                    if (isXiaomi()) {
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+                        Text("Xiaomi'de pencere arka planda açılsın diye:", color = Sub, fontSize = 13.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Pill("Açılır pencere", Accent) { miuiPerms(c) }
+                            Pill("Otomatik başlat", Accent) { miuiAutostart(c) }
+                        }
                     }
                 }
             }
 
+            // Kayıtlı kulaklıklar
             item { Section("Kayıtlı kulaklıklar") }
             if (saved.isEmpty()) item {
                 GlassCard { Text("Henüz kayıt yok. Aşağıdaki listeden kulaklığını kaydet.", color = Sub, fontSize = 14.sp) }
@@ -165,9 +189,14 @@ fun App(tick: Int) {
                 val con = bonded.firstOrNull { it.address == s.address }?.connected == true
                 GlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Box(
+                            Modifier.size(46.dp).clip(RoundedCornerShape(15.dp))
+                                .background(if (con) Color(0x2634C759) else Color.White.copy(alpha = 0.08f)),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(styleIcon(s.style), null, tint = if (con) Color(0xFF34C759) else Color.White, modifier = Modifier.size(24.dp)) }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(s.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (con) "Bağlı" else s.address, color = if (con) Color(0xFF34C759) else Sub, fontSize = 12.sp)
+                            Text(if (con) "Bağlı" else "Bağlı değil", color = if (con) Color(0xFF34C759) else Sub, fontSize = 12.sp)
                         }
                         Switch(checked = s.enabled, onCheckedChange = { e -> Store.put(c, s.copy(enabled = e)); saved = Store.all(c) })
                     }
@@ -176,18 +205,19 @@ fun App(tick: Int) {
                             Chip(label, s.style == i) { Store.put(c, s.copy(style = i)); saved = Store.all(c) }
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Pill("Önizle", Accent) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        IconAction(Icons.Rounded.Visibility, "Önizle") {
                             if (!Popup.preview(c, s.name, s.style))
                                 Toast.makeText(c, "Önce “Diğer uygulamaların üzerinde göster” iznini ver.", Toast.LENGTH_LONG).show()
                         }
-                        if (s.style == 3) Pill("Huawei testi") { runTest(s.address) }
-                        Pill("Kaldır") { Store.remove(c, s.address); saved = Store.all(c) }
+                        if (s.style == 3) IconAction(Icons.Rounded.Science, "Huawei testi") { runTest(s.address) }
+                        IconAction(Icons.Rounded.Delete, "Kaldır", Color(0xFFFF6B6B)) { Store.remove(c, s.address); saved = Store.all(c) }
                     }
                 }
             }
 
-            item { Section("Bluetooth'ta eşleşmiş cihazlar") }
+            // Eşleşmiş ama kaydedilmemiş cihazlar: tek kartta liste
+            item { Section("Eşleşmiş cihazlar") }
             val rest = bonded.filter { b -> saved.none { it.address == b.address } }
             if (!hasBt) item {
                 GlassCard {
@@ -202,18 +232,23 @@ fun App(tick: Int) {
                     )
                 }
             }
-            items(rest, key = { "b" + it.address }) { b ->
+            if (rest.isNotEmpty()) item {
                 GlassCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
-                            Text(b.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text((if (b.audio) "Kulaklık / ses cihazı" else "Diğer cihaz") + (if (b.connected) " · Bağlı" else ""), color = Sub, fontSize = 12.sp)
+                    rest.forEachIndexed { idx, b ->
+                        if (idx > 0) HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Bluetooth, null, tint = Accent, modifier = Modifier.size(20.dp))
+                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                Text(b.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text((if (b.audio) "Kulaklık / ses" else "Diğer cihaz") + (if (b.connected) " · Bağlı" else ""), color = Sub, fontSize = 12.sp)
+                            }
+                            Pill("Kaydet", Accent) { Store.put(c, Saved(b.address, b.name, b.style, true)); saved = Store.all(c) }
                         }
-                        Pill("Kaydet", Accent) { Store.put(c, Saved(b.address, b.name, b.style, true)); saved = Store.all(c) }
                     }
                 }
             }
 
+            // Ayarlar
             item { Section("Ayarlar") }
             item {
                 GlassCard {
@@ -224,6 +259,7 @@ fun App(tick: Int) {
                         }
                         Switch(checked = showAll, onCheckedChange = { showAll = it; Store.setShowAll(c, it) })
                     }
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
                     Text("Pencere kaç saniye açık kalsın", color = Color.White, fontSize = 15.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(5, 8, 12, 20).forEach { n -> Chip("$n sn", seconds == n) { seconds = n; Store.setSeconds(c, n) } }
@@ -301,4 +337,24 @@ private fun miuiPerms(c: Context) {
 private fun miuiAutostart(c: Context) {
     val i = Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
     if (!tryStart(c, i)) appDetails(c)
+}
+
+/** Kulaklık türüne göre ikon. */
+fun styleIcon(style: Int): ImageVector = when (style) {
+    0 -> Icons.Rounded.Headset
+    1 -> Icons.Rounded.Headphones
+    2 -> Icons.Rounded.Bluetooth
+    else -> Icons.Rounded.Devices
+}
+
+/** İkon + altında kısa yazı; tek dokunuşla eylem. */
+@Composable
+fun IconAction(icon: ImageVector, label: String, tint: Color = Color.White, onClick: () -> Unit) {
+    Column(
+        Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp))
+        Text(label, color = tint, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+    }
 }
