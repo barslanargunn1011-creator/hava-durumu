@@ -26,8 +26,6 @@
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
     <queries>
-        <package android:name="io.yash.meetube.tv" />
-        <package android:name="io.yash.meetube.tv.meetune" />
         <package android:name="com.google.android.apps.mediashell" />
         <package android:name="com.ionitech.airscreen" />
         <package android:name="com.android.tv" />
