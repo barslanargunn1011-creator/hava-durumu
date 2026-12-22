@@ -282,12 +282,12 @@ object Store {
         c.packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { c.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
 
-    // ---- Her gün otomatik kontrol ----
+    // ---- Altı saatte bir otomatik kontrol ----
     fun schedule(c: Context) {
         val js = c.getSystemService(JobScheduler::class.java)
         if (!autoUpdate(c)) { js.cancel(1); return }
         js.schedule(JobInfo.Builder(1, ComponentName(c, UpdateJob::class.java))
-            .setPeriodic(24 * 3600_000L, 3 * 3600_000L)
+            .setPeriodic(6 * 3600_000L, 1 * 3600_000L)
             .setRequiredNetworkType(if (wifiOnly(c)) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY)
             .setPersisted(true)
             .build())
@@ -344,7 +344,7 @@ class InstallReceiver : BroadcastReceiver() {
     }
 }
 
-/** Günlük kontrol: güncellemeleri indirip kurar (Android 12+ Burak Store'un kurduklarında onaysız). */
+/** Periyodik kontrol: güncellemeleri indirip kurar (Android 12+ Burak Store'un kurduklarında onaysız). */
 class UpdateJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         Thread {

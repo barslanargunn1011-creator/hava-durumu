@@ -1,1 +1,1 @@
-Uygulama sayfalarına ekran görüntüleri eklendi.
+Otomatik güncelleme artık altı saatte bir kontrol ediyor; yeni sürümler Store'un kendi kurabildiği yerlerde onaysız kurulur.
