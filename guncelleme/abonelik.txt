@@ -1,1 +1,1 @@
-Faturalarda türü seçince elektrik, su, doğalgaz, internet, GSM, banka ve sigorta şirketleri logolarıyla çıkıyor.
+Yeni görünüm: alt menüde ikonlar, abonelik ve harcamalarda renkli ikon kutuları, Özet ve Ödemeler'de gradyan özet kartı.

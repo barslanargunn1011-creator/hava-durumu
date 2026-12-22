@@ -145,7 +145,7 @@ fun ExpensesScreen(list: List<Expense>, subs: List<Sub>, st: Settings, onEdit: (
 private fun ExpenseRow(e: Expense, st: Settings, multi: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Accent.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
-            Text(expenseIcon(e.category), fontSize = 20.sp)
+            IconTile(expenseVector(e.category), PALETTE[EXPENSE_CATS.indexOf(e.category).coerceAtLeast(0) % PALETTE.size], 40)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
