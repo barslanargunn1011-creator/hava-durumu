@@ -66,8 +66,7 @@ jobs:
                   "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
                   "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek",
                   "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "sifreler.apk": "sifre",
-                  "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv",
-                  "muziktube-tv.apk": "muziktube-tv", "muziktube-tv-muzik.apk": "muziktube-tv"}
+                  "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv"}
           def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
           def note(d):
               # Uygulamanın kendi güncelleme notu (guncelleme/<klasör>.txt'nin ilk satırı); yoksa son commit.
@@ -130,6 +129,7 @@ jobs:
 
   # MüzikTube TV (MeeTube TV tabanlı): web uygulaması + Android kabuğu
   muziktube-tv:
+    if: false  # MüzikTube TV derlemesi şimdilik kapalı; kodu değişmedi
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -175,7 +175,7 @@ jobs:
 
   release:
     if: github.ref == 'refs/heads/main'
-    needs: [build, muziktube, muziktube-tv]
+    needs: [build, muziktube]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
