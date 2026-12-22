@@ -1,1 +1,1 @@
-Uygulama sayfalarına ekran görüntüleri eklendi.
+Yeni görünüm: üstte özet kartı, kategori filtreleri, uygulamalar kart halinde, alt menüde gradyan seçim.
