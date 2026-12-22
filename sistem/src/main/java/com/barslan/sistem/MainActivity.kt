@@ -13,18 +13,22 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
-import android.util.DisplayMetrics
 import android.view.Display
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,9 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -121,17 +127,31 @@ private fun Screen(dark: Boolean) {
     val stat = remember(tick / 15) { StatFs(Environment.getDataDirectory().path) }
     val total = stat.totalBytes; val free = stat.availableBytes
 
-    LazyColumn(Modifier.fillMaxSize().background(p.bg), contentPadding = PaddingValues(bottom = 40.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize().background(p.bg),
+        contentPadding = PaddingValues(bottom = 40.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // Üst bilgi: uygulama simgesi, başlık ve cihaz adı
         item {
-            Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text("Sistem Bilgisi", color = p.ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", color = p.muted, fontSize = 15.sp)
+            Row(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(52.dp).clip(RoundedCornerShape(18.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF3D7BF0), Color(0xFF8E5CF6)))),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.Memory, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text("Sistem Bilgisi", color = p.ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", color = p.muted, fontSize = 14.sp)
+                }
             }
         }
-        // Halkalar
+        // Özet: üç halka tek kartta
         item {
-            Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.card).padding(vertical = 18.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly) {
+            Row(
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.card).padding(vertical = 18.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
                 val bc = when { b.level <= 15 -> Color(0xFFFF453A); b.level <= 30 -> Color(0xFFFF9F0A); else -> Color(0xFF30D158) }
                 Ring("Pil", b.level / 100f, "%${b.level}", bc, p)
                 Ring("Depolama", (total - free).toFloat() / total, "%${((total - free) * 100 / total)}", Color(0xFF0A84FF), p)
@@ -139,9 +159,8 @@ private fun Screen(dark: Boolean) {
                     "%${if (ram.totalMem > 0) (ram.totalMem - ram.availMem) * 100 / ram.totalMem else 0}", Color(0xFFBF5AF2), p)
             }
         }
-        item { Head("Pil", p) }
         item {
-            Card(p) {
+            Section("Pil", Icons.Rounded.BatteryChargingFull, Color(0xFF30D158), p) {
                 val charging = b.status == BatteryManager.BATTERY_STATUS_CHARGING
                 Row2("Durum", when (b.status) {
                     BatteryManager.BATTERY_STATUS_CHARGING -> "Şarj oluyor" + when (b.plugged) {
@@ -168,21 +187,19 @@ private fun Screen(dark: Boolean) {
                 Row2("Teknoloji", b.tech, p, last = true)
             }
         }
-        item { Head("Depolama ve bellek", p) }
         item {
-            Card(p) {
+            Section("Depolama ve bellek", Icons.Rounded.Storage, Color(0xFF0A84FF), p) {
                 Row2("Depolama", "${gb(total - free)} / ${gb(total)}", p)
                 Row2("Boş alan", gb(free), p)
                 Row2("RAM", "${gb(ram.totalMem - ram.availMem)} / ${gb(ram.totalMem)}", p)
                 Row2("Boş RAM", gb(ram.availMem) + if (ram.lowMemory) " · düşük!" else "", p, last = true)
             }
         }
-        item { Head("Cihaz", p) }
         item {
             val dm = c.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
             val met = c.resources.displayMetrics
             val hz = dm?.refreshRate?.let { Math.round(it) }
-            Card(p) {
+            Section("Cihaz", Icons.Rounded.PhoneAndroid, Color(0xFFBF5AF2), p) {
                 Row2("Model", "${Build.MODEL} (${Build.DEVICE})", p)
                 Row2("Marka", Build.BRAND.replaceFirstChar { it.uppercase() }, p)
                 Row2("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", p)
@@ -194,11 +211,10 @@ private fun Screen(dark: Boolean) {
                 Row2("Açık kalma süresi", uptime(), p, last = true)
             }
         }
-        item { Head("Ağ", p) }
         item {
             val cm = c.getSystemService(ConnectivityManager::class.java)
             val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
-            Card(p) {
+            Section("Ağ", Icons.Rounded.Wifi, Color(0xFF64D2FF), p) {
                 Row2("Bağlantı", when {
                     caps == null -> "Yok"
                     caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
@@ -216,7 +232,7 @@ private fun Screen(dark: Boolean) {
         }
         item {
             Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir.",
-                color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(20.dp))
+                color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         }
     }
 }
@@ -238,13 +254,24 @@ private fun Ring(label: String, frac: Float, value: String, color: Color, p: Pal
     }
 }
 
+/** Bölüm kartı: ikonlu başlık, altında satırlar. */
 @Composable
-private fun Head(t: String, p: Pal) =
-    Text(t.uppercase(Locale("tr")), color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(start = 32.dp, top = 22.dp, bottom = 6.dp))
-
-@Composable
-private fun Card(p: Pal, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.card), content = content)
+private fun Section(title: String, icon: ImageVector, tint: Color, p: Pal, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.card)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(30.dp).clip(RoundedCornerShape(10.dp))
+                    .background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.6f)))),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+            Text(title, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
+        }
+        content()
+    }
+}
 
 @Composable
 private fun Row2(k: String, v: String, p: Pal, last: Boolean = false, warn: Boolean = false) {
@@ -254,6 +281,3 @@ private fun Row2(k: String, v: String, p: Pal, last: Boolean = false, warn: Bool
     }
     if (!last) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(p.line))
 }
-
-@Suppress("unused")
-private fun unusedMetrics() = DisplayMetrics()
