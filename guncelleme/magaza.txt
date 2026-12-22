@@ -1,1 +1,1 @@
-Otomatik güncelleme artık altı saatte bir kontrol ediyor; yeni sürümler Store'un kendi kurabildiği yerlerde onaysız kurulur.
+Yeni görünüm: üstte özet kartı, kategori filtreleri, uygulamalar kart halinde. Otomatik güncelleme artık altı saatte bir kontrol ediyor.
