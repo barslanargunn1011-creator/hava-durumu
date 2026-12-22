@@ -181,6 +181,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var cloud by remember { mutableStateOf(false) }
     var lan by remember { mutableStateOf(false) }
     var archive by remember { mutableStateOf<File?>(null) }
+    var viewing by remember { mutableStateOf<File?>(null) }
+    val openInApp: (File) -> Unit = { viewing = it }
     var lanDir by remember { mutableStateOf<File?>(null) }
     var snippets by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var sizes by remember { mutableStateOf<Map<Kind, Long>>(emptyMap()) }
@@ -237,6 +239,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         TransferScreen(list, onTvSend = { tvFiles = list; transfer = null }, onTvFiles = { tvBrowse = true }, onLan = { lan = true }) { transfer = null; picked = emptySet(); reload++ }
         return
     }
+    viewing?.let { f -> FileViewer(f) { viewing = null }; return }
     archive?.let { a ->
         ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
         return
@@ -563,7 +566,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                             else if (isArchive(entry.file)) {
                                 // ZArchiver kuruluysa arşivi orada açar; silinmişse uygulama içi arşiv ekranı kullanılır.
                                 if (!openWithZArchiver(context, entry.file)) archive = entry.file
-                            } else openFile(context, entry.file)
+                            } else if (viewerKind(entry.file) != null) openInApp(entry.file)
+                            else openFile(context, entry.file)
                         },
                         onShare = { shareFile(context, entry.file) },
                         onTv = if (!entry.file.isDirectory) ({ transfer = listOf(entry.file) }) else null,
