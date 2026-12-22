@@ -344,7 +344,7 @@ private fun ShortcutRow(s: LauncherState) {
         item { Shortcut(Icons.Rounded.Apps, "Tüm uygulamalar") { s.screen = Screen.AllApps } }
         item { Shortcut(Icons.Rounded.SwapHoriz, "Dosya aktarımı") { s.screen = Screen.Files } }
         item { Shortcut(Icons.Rounded.Cast, "Ekran yansıtma") { s.start(android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS), android.content.Intent("android.settings.WIFI_DISPLAY_SETTINGS")) } }
-        item { Shortcut(Icons.Rounded.SystemUpdate, "Güncelleme") { s.launchPkg("com.barslan.magaza") } }
+        item { Shortcut(Icons.Rounded.SystemUpdate, "Güncelleme") { SettingsMemory.open = SettingsItem.Update; s.screen = Screen.Settings } }
         item { Shortcut(Icons.Rounded.Settings, "Ayarlar") { s.screen = Screen.Settings } }
     }
 }
