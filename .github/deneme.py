@@ -49,19 +49,23 @@ def dosya():
         if find('tv2.jpg"'): break
         adb('input swipe 500 1800 500 700 300'); time.sleep(1.5)
     adb('input swipe 500 1700 500 500 300'); time.sleep(2); m=find('tv1.jpg"'); m2=find('tv2.jpg"')
-    if m: b=m[0]; adb(f'input swipe 400 {(b[1]+b[3])//2} 400 {(b[1]+b[3])//2} 900'); time.sleep(1); tapb(m2[0]) if m2 else None; time.sleep(1)
+    if m: b=m[0]; adb(f'input swipe 400 {(b[1]+b[3])//2} 400 {(b[1]+b[3])//2} 900'); time.sleep(2); m2=find('tv2.jpg"'); tapb(m2[0]) if m2 else None; time.sleep(2)
     print('sec',m,m2,[x for x in re.findall('text="([^"]+)"',ui())][:14]); shot('dosya-secim'); tap('Gönder',3); shot('dosya-nereye'); tap("TV'ye",9,i=0); shot('dosya-tv'); tap('BuGök \\(',6,i=0); print(on()); shot('dosya-soru'); tap('Her zaman"',10); shot('dosya-sonuc'); print(on()); adb('input keyevent 4'); time.sleep(2); shot('dosya-bitti')
     print('liste',adb('ls /sdcard/Android/data/com.barslan.anaekran/files/Gelen'))
+def ver(): return adb('dumpsys package com.barslan.anaekran | grep -m1 versionCode').split()[:1]
+def panel():
+    adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity'); time.sleep(5); tap('Ayarlar"',5,i=0)
+    for _ in range(12):
+        if find('Kendiliğinden güncelle'): return True
+        if find('Güvenilen telefonlar'): shot('ayar-aktarim')
+        adb('input keyevent 20'); time.sleep(1.5)
 def ayar():
-    adb('am start -n com.barslan.anaekran/com.barslan.tv.MainActivity'); time.sleep(4); print('ayar',tap('Ayarlar',4)); shot('ayarlar')
-    for _ in range(7): adb('input keyevent 20'); time.sleep(.3)
-    time.sleep(2); shot('ayar7'); 
-    if not find('Güvenilen telefonlar'): adb('input keyevent 19'); time.sleep(2); shot('ayar6')
-    x=ui(); print('panel',bool(find('Güvenilen',x)))
-    for _ in range(6):
-        if find('Kendiliğinden güncelle'): break
-        adb('input keyevent 20'); time.sleep(2)
-    time.sleep(5); shot('guncelle'); print(adb('dumpsys package com.barslan.anaekran | grep versionCode')); adb('input keyevent 22'); time.sleep(1); adb('input keyevent 23'); time.sleep(4); shot('guncelleniyor'); time.sleep(40); shot('guncellendi'); print(on(),adb('dumpsys package com.barslan.anaekran | grep versionCode'))
-    print(sh('adb logcat -d -s Updater Inbox')[-1500:])
-for f in (hazir,onay,guven,kumanda,dosya,ayar): step(f)
+    print('panel',panel()); time.sleep(5); shot('ayar-guncelle'); print(ver())
+    print(adb('cmd jobscheduler run -f com.barslan.anaekran 8788')); time.sleep(45); print('indi',adb('run-as com.barslan.anaekran ls -l cache/guncel')); print('ekran acikken',ver())
+    adb('input keyevent 3'); time.sleep(2); adb('input keyevent 223'); time.sleep(40); print('ekran kapaninca',ver()); adb('input keyevent 224'); adb('wm dismiss-keyguard'); time.sleep(4); shot('sessiz-guncel'); print(sh('adb logcat -d -s Updater')[-1200:])
+    print(sh('adb uninstall com.barslan.anaekran').strip(),sh('adb install -g apk/tv-debug.apk').strip()[-8:]); adb('appops set com.barslan.anaekran REQUEST_INSTALL_PACKAGES allow'); print('panel',panel(),ver()); time.sleep(4)
+    adb('input keyevent 22'); time.sleep(1.5); shot('panelde'); adb('input keyevent 23'); time.sleep(3); shot('indiriyor'); time.sleep(35); shot('elle'); print(on(),ver()); 
+    if find('(Update|UPDATE)"'): tap('(Update|UPDATE)"',15); print('onaydan sonra',ver(),on()); shot('elle2')
+    print(sh('adb logcat -d -s Updater')[-1200:])
+for f in (hazir,dosya,ayar): step(f)
 bitir()
