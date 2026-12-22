@@ -1,1 +1,1 @@
-Ana ekran araçları (3 boy) ve bildirim paneli düğmesi eklendi.
+Ana sayfaya uygulama tuşları: TV'deki bütün uygulamalardan seç, dokununca açılsın. Basılı tutunca değişir (TV'de BuGök gerekir).

@@ -2,4 +2,5 @@
 <paths>
     <external-files-path name="gelen" path="Gelen/" />
     <files-path name="gelen_ic" path="Gelen/" />
+    <cache-path name="guncel" path="guncel/" />
 </paths>

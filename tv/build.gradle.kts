@@ -19,6 +19,17 @@ android {
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
+    // TV'nin zayıf işlemcisi için: geliştirici sürümü Compose'da belirgin yavaş, dağıtılan APK bu.
+    // İmza aynı kaldığı için eski sürümün üstüne kurulur.
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+    lint { checkReleaseBuilds = false }
     buildFeatures {
         compose = true
         buildConfig = true

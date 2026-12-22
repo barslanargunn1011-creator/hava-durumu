@@ -37,12 +37,14 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsInputHdmi
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +77,7 @@ enum class SettingsItem(val title: String, val icon: ImageVector) {
     Transfer("Dosya aktarımı (telefon)", Icons.Rounded.SwapHoriz),
     Storage("Cihaz / Depolama ve RAM", Icons.Rounded.Memory),
     Bluetooth("Bluetooth ve Kumanda", Icons.Rounded.Bluetooth),
+    Update("Güncelleme", Icons.Rounded.SystemUpdate),
     About("Hakkında", Icons.Rounded.Info),
     System("TV ayarları", Icons.Rounded.Tv),
 }
@@ -251,14 +254,8 @@ private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, p
             }
             Action("Depolama ayarları") { open(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
         }
-        SettingsItem.Transfer -> {
-            val inbox = remember { Inbox.get(ctx) }
-            Info("Telefondaki Dosya Yöneticisi ile aynı Wi-Fi üzerinden dosya gönder ve al. Her istek TV ekranında onayına sunulur.")
-            InfoLine("TV adresi", s.net.ip?.let { "$it:${inbox.port}" } ?: "bağlantı yok")
-            InfoLine("Gelen dosyalar", "${inbox.files().size} dosya")
-            Spacer(Modifier.height(12.dp))
-            Action("Gelen dosyaları aç", first) { s.screen = Screen.Files }
-        }
+        SettingsItem.Transfer -> TransferSettings(s, first)
+        SettingsItem.Update -> UpdateSettings(s, first)
         SettingsItem.Bluetooth -> {
             Info("Kumanda, kulaklık ve hoparlör eşleştir.")
             Action("Bluetooth ayarları", first) { open(Settings.ACTION_BLUETOOTH_SETTINGS) }
@@ -266,7 +263,7 @@ private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, p
         SettingsItem.About -> {
             InfoLine("Cihaz", Device.model)
             InfoLine("Sistem", Device.android)
-            InfoLine("TV Başlatıcı", BuildConfig.VERSION_NAME)
+            InfoLine("BuGök", BuildConfig.VERSION_NAME)
             InfoLine("Hava verisi", "Open-Meteo (CC BY 4.0)")
             Spacer(Modifier.height(12.dp))
             Action("Cihaz bilgisi", first) { open(Settings.ACTION_DEVICE_INFO_SETTINGS) }
@@ -385,6 +382,74 @@ private fun ParentalSettings(s: LauncherState, first: FocusRequester) {
             s.changePin(it)
             settingPin = false
             s.toast("PIN kaydedildi")
+        }
+    }
+}
+
+@Composable
+private fun TransferSettings(s: LauncherState, first: FocusRequester) {
+    val ctx = LocalContext.current
+    val inbox = remember { Inbox.get(ctx) }
+    var anywhere by remember { mutableStateOf(inbox.canShowAnywhere()) }
+    var trusted by remember { mutableStateOf(s.prefs.trusted) }
+    var autoShow by remember { mutableStateOf(s.prefs.autoShow) }
+    LaunchedEffect(Unit) { while (true) { delay(1500); anywhere = inbox.canShowAnywhere(); trusted = s.prefs.trusted } }
+    LazyColumn(contentPadding = PaddingValues(4.dp)) {
+        item { InfoLine("TV adresi", s.net.ip?.let { "$it:${inbox.port}" } ?: "bağlantı yok") }
+        item { Action("Gelen dosyaları aç (${inbox.files().size})", first) { s.screen = Screen.Files } }
+        item {
+            Action("Gelen fotoğraf ve videoyu hemen aç: " + if (autoShow) "Açık" else "Kapalı") { autoShow = !autoShow; s.prefs.autoShow = autoShow }
+        }
+        item {
+            if (anywhere) InfoLine("Onay ekranı", "her uygulamanın üstünde çıkar")
+            else Column {
+                Action("Onay ekranı her uygulamada çıksın") {
+                    val uri = android.net.Uri.parse("package:${ctx.packageName}")
+                    s.start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, uri), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                }
+                Info("Açılan ekranda BuGök'e izin ver. Bu izin yokken istekler yalnızca ana ekrandayken görünür. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
+            }
+        }
+        item {
+            Text("Güvenilen telefonlar", fontSize = 15.sp, color = Faint, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+            if (trusted.isEmpty()) Info("Henüz yok. Telefon bir şey gönderince \"Her zaman\" dersen burada görünür ve bir daha sorulmaz.")
+        }
+        items(trusted, key = { it.hash }) { t ->
+            Action("${t.name} · kaldırmak için OK") { s.prefs.untrust(t); trusted = s.prefs.trusted; s.toast("${t.name} kaldırıldı") }
+        }
+    }
+}
+
+@Composable
+private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
+    val ctx = LocalContext.current
+    val up = remember { Updater.get(ctx) }
+    val list by up.items.collectAsState()
+    val status by up.status.collectAsState()
+    var auto by remember { mutableStateOf(s.prefs.autoUpdate) }
+    LaunchedEffect(Unit) { up.check() }
+    LazyColumn(contentPadding = PaddingValues(4.dp)) {
+        item {
+            val n = list.count { it.installed && it.newer }
+            Info(status.ifEmpty { if (list.isEmpty()) "Denetleniyor…" else if (n == 0) "Her şey güncel." else "$n güncelleme var." })
+        }
+        item {
+            val pending = list.filter { it.installed && it.newer }
+            Action(if (pending.isEmpty()) "Yeniden denetle" else "Hepsini güncelle", first) { if (pending.isEmpty()) up.check() else up.install(pending) }
+        }
+        items(list, key = { it.apk }) { a ->
+            Action("${a.name}: " + when { !a.installed -> "kurulu değil · kur"; a.newer -> "güncelle"; else -> "güncel" }) { if (!a.installed || a.newer) up.install(listOf(a)) else s.toast("${a.name} güncel") }
+            if (a.newer && a.change.isNotEmpty()) Info(a.change)
+        }
+        item { Action("Kendiliğinden güncelle: " + if (auto) "Açık" else "Kapalı") { auto = !auto; s.prefs.autoUpdate = auto } }
+        item {
+            if (!ctx.packageManager.canRequestPackageInstalls()) {
+                Action("Kurma izni ver") { s.start(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:${ctx.packageName}")), Intent(Settings.ACTION_SETTINGS)) }
+                Info("Güncelleme kurabilmek için bir kez gerekli.")
+            } else Info(
+                if (android.os.Build.VERSION.SDK_INT >= 31) "Açıkken yeni sürüm iner, TV ekranı kapanınca kendiliğinden kurulur."
+                else "Açıkken yeni sürüm kendiliğinden iner. Bu TV'nin Android'i kurarken bir kez onay ister."
+            )
         }
     }
 }

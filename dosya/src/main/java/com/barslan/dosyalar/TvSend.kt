@@ -39,7 +39,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 // =====================================================================
-// TV'ye gönder: aynı Wi-Fi'daki TV Başlatıcı'yı bulur, dosyaları gönderir (APK ise TV kurulumu açar).
+// TV'ye gönder: aynı Wi-Fi'daki BuGök'ü bulur, dosyaları gönderir (APK ise TV kurulumu açar).
 // TV her gönderimde ekranda onay sorar. TV'deki dosyalar: TV'den izin alıp gelen dosyaları indirir.
 // =====================================================================
 
@@ -79,14 +79,19 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
         jobs = files.map { Sending(it) }
         view.keepScreenOn = true
         scope.launch {
+            // Hepsi tek gönderim sayılır: TV bir kez sorar.
+            val batch = Batch(java.util.UUID.randomUUID().toString(), files.size, files.sumOf { it.length() })
+            var refused: String? = null
             files.forEachIndexed { i, f ->
                 fun update(s: Sending) { jobs = jobs?.toMutableList()?.also { it[i] = s } }
-                update(Sending(f, status = "TV'de onay bekleniyor… (kumandayla Kabul et'e bas)"))
+                refused?.let { update(Sending(f, 0, it, done = true, failed = true)); return@forEachIndexed }
+                update(Sending(f, status = if (i > 0 || TvTrust.get(c, tv) != null) "Gönderiliyor…" else "TV'de onay bekleniyor… (kumandayla Kabul et'e bas)"))
                 val result = withContext(Dispatchers.IO) {
                     runCatching {
-                        sendFile(tv, f) { sent -> scope.launch(Dispatchers.Main) { update(Sending(f, sent, "Gönderiliyor")) } }
+                        sendFile(c, tv, f, batch) { sent -> scope.launch(Dispatchers.Main) { update(Sending(f, sent, "Gönderiliyor")) } }
                     }
                 }
+                (result.exceptionOrNull() as? Refused)?.let { refused = it.message }
                 update(
                     result.fold(
                         { Sending(f, f.length(), if (isApk(f)) "Gönderildi, TV'de kurulum açılıyor" else "Gönderildi, TV'de Gelen dosyalar'a kaydedildi", done = true) },
@@ -110,7 +115,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
 
         val running = jobs
         if (running == null) {
-            Text("Telefon ve TV aynı Wi-Fi'da olmalı, TV'de TV Başlatıcı kurulu olmalı.",
+            Text("Telefon ve TV aynı Wi-Fi'da olmalı, TV'de BuGök (eski adı TV Başlatıcı) kurulu olmalı.",
                 Modifier.padding(horizontal = 24.dp, vertical = 8.dp), fontSize = 13.sp, color = T_MUTED)
             Column(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(22.dp)).background(T_CARD).padding(8.dp)) {
                 tvs.forEach { tv ->
@@ -130,7 +135,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (searching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = T_ACCENT)
                         Text(
-                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de TV Başlatıcı'yı bir kez aç, sonra tekrar dene.",
+                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de BuGök'ü bir kez aç, sonra tekrar dene.",
                             Modifier.padding(start = 12.dp), color = T_MUTED, fontSize = 14.sp
                         )
                     }
@@ -174,7 +179,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
     }
 }
 
-/** TV Başlatıcı'ları ağda arar; bulduğu her TV için [onFound] ana iş parçacığında çağrılır. Durdurmak için dönen fonksiyonu çağır. */
+/** BuGök kurulu TV'leri ağda arar; bulduğu her TV için [onFound] ana iş parçacığında çağrılır. Durdurmak için dönen fonksiyonu çağır. */
 private fun discoverTvs(context: Context, onFound: (Tv) -> Unit): () -> Unit {
     val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     val main = Handler(Looper.getMainLooper())
@@ -214,21 +219,40 @@ private fun discoverTvs(context: Context, onFound: (Tv) -> Unit): () -> Unit {
     return { stopped = true; runCatching { nsd.stopServiceDiscovery(listener) } }
 }
 
+/** Birlikte gönderilen dosyalar. */
+private class Batch(val id: String, val count: Int, val total: Long)
+
+/** TV'de "Reddet" denmesi: kalan dosyalar için yeniden sorulmaz. */
+private class Refused(m: String) : IOException(m)
+
+/** TV'de "Her zaman" denince verilen anahtar; adresle değil başlıkla gönderilir, TV adına göre saklanır. */
+private object TvTrust {
+    private fun prefs(c: Context) = c.getSharedPreferences("tv_guven", Context.MODE_PRIVATE)
+    fun get(c: Context, tv: Tv): String? = prefs(c).getString(tv.name, null)
+    /** İstekten önce anahtarı ekler. */
+    fun ask(c: Context, tv: Tv, h: HttpURLConnection) { get(c, tv)?.let { h.setRequestProperty("X-Guven", it) } }
+    /** Yanıttan sonra TV yeni anahtar verdiyse saklar. */
+    fun keep(c: Context, tv: Tv, h: HttpURLConnection) { h.getHeaderField("X-Guven")?.let { prefs(c).edit().putString(tv.name, it).apply() } }
+    fun forget(c: Context, tv: Tv) { prefs(c).edit().remove(tv.name).apply() }
+}
+
 /** Önce TV'ye teklif gönderir (TV ekranda onay sorar), kabul edilirse dosyayı yükler. */
-private fun sendFile(tv: Tv, file: File, onProgress: (Long) -> Unit) {
+private fun sendFile(context: Context, tv: Tv, file: File, batch: Batch, onProgress: (Long) -> Unit) {
     val base = "http://${if (tv.host.contains(':')) "[${tv.host}]" else tv.host}:${tv.port}"
     val enc = { s: String -> URLEncoder.encode(s, "UTF-8") }
     val from = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
 
-    val offer = (URL("$base/offer?name=${enc(file.name)}&size=${file.length()}&from=${enc(from)}").openConnection() as HttpURLConnection).apply {
+    val offer = (URL("$base/offer?name=${enc(file.name)}&size=${file.length()}&from=${enc(from)}&guven=1" +
+        if (batch.count > 1) "&toplu=${batch.id}&adet=${batch.count}&toplam=${batch.total}" else "").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"; connectTimeout = 8000; readTimeout = 100_000; doOutput = true
+        TvTrust.ask(context, tv, this)
         setFixedLengthStreamingMode(0)
     }
     val id = try {
         offer.outputStream.close()
         when (offer.responseCode) {
-            200 -> offer.inputStream.bufferedReader().readText().trim()
-            403 -> throw IOException("TV'de reddedildi ya da yanıt verilmedi")
+            200 -> { TvTrust.keep(context, tv, offer); offer.inputStream.bufferedReader().readText().trim() }
+            403 -> { TvTrust.forget(context, tv); throw Refused("TV'de reddedildi ya da yanıt verilmedi") }
             409 -> throw IOException("TV şu an başka bir gönderimle meşgul")
             else -> throw IOException("TV yanıt vermedi (${offer.responseCode})")
         }
@@ -291,7 +315,7 @@ fun TvFilesScreen(onBack: () -> Unit) {
         tv = target
         status = "TV'de onay bekleniyor… (kumandayla İzin ver'e bas)"
         scope.launch {
-            val r = withContext(Dispatchers.IO) { runCatching { requestBrowse(target) } }
+            val r = withContext(Dispatchers.IO) { runCatching { requestBrowse(c, target) } }
             r.onSuccess { t ->
                 token = t
                 status = ""
@@ -348,7 +372,7 @@ fun TvFilesScreen(onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (searching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = T_ACCENT)
                         Text(
-                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de TV Başlatıcı açık olmalı.",
+                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de BuGök açık olmalı.",
                             Modifier.padding(start = 12.dp), color = T_MUTED, fontSize = 14.sp
                         )
                     }
@@ -374,19 +398,20 @@ fun TvFilesScreen(onBack: () -> Unit) {
 
 private fun baseUrl(tv: Tv) = "http://${if (tv.host.contains(':')) "[${tv.host}]" else tv.host}:${tv.port}"
 
-private fun requestBrowse(tv: Tv): String {
+private fun requestBrowse(context: Context, tv: Tv): String {
     val from = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
-    val c = (URL("${baseUrl(tv)}/browse?from=${URLEncoder.encode(from, "UTF-8")}").openConnection() as HttpURLConnection).apply {
+    val c = (URL("${baseUrl(tv)}/browse?from=${URLEncoder.encode(from, "UTF-8")}&guven=1").openConnection() as HttpURLConnection).apply {
         requestMethod = "POST"; connectTimeout = 8000; readTimeout = 100_000; doOutput = true
+        TvTrust.ask(context, tv, this)
         setFixedLengthStreamingMode(0)
     }
     try {
         c.outputStream.close()
         return when (c.responseCode) {
-            200 -> c.inputStream.bufferedReader().readText().trim()
-            403 -> throw IOException("TV'de izin verilmedi")
+            200 -> { TvTrust.keep(context, tv, c); c.inputStream.bufferedReader().readText().trim() }
+            403 -> { TvTrust.forget(context, tv); throw IOException("TV'de izin verilmedi") }
             409 -> throw IOException("TV şu an başka bir istekle meşgul")
-            404 -> throw IOException("TV Başlatıcı'yı güncelle (bu özellik yeni sürümde)")
+            404 -> throw IOException("TV'deki BuGök'ü güncelle (bu özellik yeni sürümde)")
             else -> throw IOException("TV yanıt vermedi (${c.responseCode})")
         }
     } catch (e: java.net.ConnectException) {
