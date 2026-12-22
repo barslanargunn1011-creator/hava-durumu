@@ -76,7 +76,7 @@ private fun Screen() {
             color = if (failed) Color(0xFFFF6B6B) else MUTED, fontSize = 13.sp
         )
         Row(Modifier.padding(vertical = 14.dp)) {
-            listOf("Altın" to GOLDC, "Döviz" to BLUE).forEachIndexed { i, (t, c) ->
+            listOf("Altın" to GOLDC, "Döviz" to BLUE, "Cüzdan" to Color(0xFF7CE38B)).forEachIndexed { i, (t, c) ->
                 Text(
                     t, Modifier.padding(end = 10.dp).clip(RoundedCornerShape(20.dp))
                         .background(if (tab == i) c.copy(alpha = 0.2f) else CARD).clickable { tab = i }
@@ -87,12 +87,12 @@ private fun Screen() {
             Spacer(Modifier.weight(1f))
             TextButton(onClick = { tick++ }) { LineIcon(Line.REFRESH, Color.White, 22.dp) }
         }
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+        if (tab != 2) Row(Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
             Text("", Modifier.weight(1f))
             Text("Alış", Modifier.width(96.dp), color = MUTED, fontSize = 12.sp)
             Text("Satış", Modifier.width(96.dp), color = MUTED, fontSize = 12.sp)
         }
-        LazyColumn {
+        if (tab == 2) WalletPanel(quotes) else LazyColumn {
             items(if (tab == 0) GOLD else FX) { item ->
                 val q = quotes[item.name]
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp)).background(CARD)
