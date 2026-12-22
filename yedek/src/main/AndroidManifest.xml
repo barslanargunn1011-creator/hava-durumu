@@ -23,7 +23,7 @@
         <package android:name="com.barslan.hesap" />
         <package android:name="com.barslan.sistem" />
         <package android:name="com.barslan.saglik" />
-        <package android:name="com.barslan.klavye" />
+        
         <package android:name="com.barslan.kumanda" />
         <package android:name="com.barslan.duvar" />
         <package android:name="com.barslan.sifre" />

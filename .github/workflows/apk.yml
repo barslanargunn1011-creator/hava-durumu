@@ -52,7 +52,6 @@ jobs:
           cp sistem/build/outputs/apk/debug/sistem-debug.apk dist/sistem-bilgisi.apk
           cp saglik/build/outputs/apk/debug/saglik-debug.apk dist/saglik.apk
           cp yedek/build/outputs/apk/debug/yedek-debug.apk dist/yedekle.apk
-          cp klavye/build/outputs/apk/debug/klavye-debug.apk dist/klavye.apk
           cp kumanda/build/outputs/apk/debug/kumanda-debug.apk dist/tv-kumandasi.apk
           cp duvar/build/outputs/apk/debug/duvar-debug.apk dist/duvar-kagidi.apk
           cp sifre/build/outputs/apk/debug/sifre-debug.apk dist/sifreler.apk
@@ -65,7 +64,7 @@ jobs:
                   "video-oynatici.apk": "video", "telefon.apk": "telefon", "kisiler.apk": "kisiler", "mesajlar.apk": "mesajlar",
                   "takvim.apk": "takvim", "kulaklik.apk": "kulaklik", "reklam-engel.apk": "reklamengel", "abonelikler.apk": "abonelik",
                   "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
-                  "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek", "klavye.apk": "klavye",
+                  "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek",
                   "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "sifreler.apk": "sifre",
                   "burak-store.apk": "magaza", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv"}
           def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
