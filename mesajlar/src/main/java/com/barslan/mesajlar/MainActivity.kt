@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LogoWork.schedule(this); LogoWork.now(this)
         enableEdgeToEdge()
         read(intent)
         Folders.purge(applicationContext)

@@ -1,1 +1,1 @@
-Logosu olmayan gönderenler ekranda kalırken bir dakika içinde kendiliğinden yeniden denenir; menü ve başlık ikonları güncellendi.
+Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.

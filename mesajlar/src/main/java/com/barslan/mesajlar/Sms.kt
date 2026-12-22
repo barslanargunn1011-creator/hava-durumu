@@ -147,6 +147,7 @@ class SmsReceiver : BroadcastReceiver() {
             })
         }
         changes.intValue++
+        runCatching { LogoWork.now(c) }
         runCatching { refreshSmsWidgets(c) }
         if (nameFor(c, address) == null) SpamEngel.blocked(c, address, body, log = true) // engellenenler kaydı için
         if (isSpam(c, address, body)) return // spam mesaj doğrudan Spam klasörüne düşer, bildirim göstermez
