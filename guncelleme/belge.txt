@@ -1,0 +1,1 @@
+Yeni uygulama: PDF, Word, Excel, PowerPoint ve metin dosyalarını açar; diğer uygulamaların 'şununla aç' listesinde çıkar.
