@@ -1,1 +1,1 @@
-TV'ye göndermede tek onay: toplu gönderim bir kez sorulur, "Her zaman" dersen hiç sorulmaz. Fotoğraf ve video TV'de hemen açılır.
+Gönder ve al ekranına TV'ye gönder seçeneği eklendi; dosyaları seçip Gönder'den TV'ye yollanır.
