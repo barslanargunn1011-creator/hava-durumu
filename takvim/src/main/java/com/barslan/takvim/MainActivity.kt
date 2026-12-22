@@ -103,6 +103,7 @@ private fun App(openTarget: String?, crash: String?) {
     var crashShown by remember { mutableStateOf(crash) }
     var sheetDay by remember { mutableStateOf<LocalDate?>(null) }
     var look by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
     val version = Changes.version
 
     LaunchedEffect(openTarget) {
@@ -142,7 +143,7 @@ private fun App(openTarget: String?, crash: String?) {
                 ) { t ->
                     key(version) {
                         when (t) {
-                            Tab.Month -> MonthScreen(month, selected, onMonth = { month = it }, onPick = { selected = it; sheetDay = it }, onLook = { look = true })
+                            Tab.Month -> MonthScreen(month, selected, onMonth = { month = it }, onPick = { selected = it; sheetDay = it }, onLook = { look = true }, onSearch = { searching = true })
                             Tab.Week -> WeekScreen(selected, onPrev = { selected = selected.minusWeeks(1) }, onNext = { selected = selected.plusWeeks(1) },
                                 onPick = { selected = it; sheetDay = it }, onEdit = { editing = it })
                             Tab.Day -> DayScreen(selected, onPrev = { selected = selected.minusDays(1) }, onNext = { selected = selected.plusDays(1) },
@@ -192,6 +193,7 @@ private fun App(openTarget: String?, crash: String?) {
             onAdd = { selected = d; creating = true; sheetDay = null })
     }
     if (look) LookDialog { look = false }
+    if (searching) SearchDialog(onDismiss = { searching = false }, onEdit = { editing = it; searching = false })
 
     if (creating || editing != null) {
         EventDialog(
@@ -203,7 +205,7 @@ private fun App(openTarget: String?, crash: String?) {
 }
 
 @Composable
-private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMonth) -> Unit, onPick: (LocalDate) -> Unit, onLook: () -> Unit) {
+private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMonth) -> Unit, onPick: (LocalDate) -> Unit, onLook: () -> Unit, onSearch: () -> Unit) {
     val context = LocalContext.current
     val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
     val today = LocalDate.now()
@@ -223,7 +225,10 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
                 LineIcon(Line.BACK, soft, 20.dp) }
             Text("${monthName(month.monthValue)} ${month.year}", modifier = Modifier.weight(1f),
                 fontSize = 21.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center)
+                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onSearch), contentAlignment = Alignment.Center) {
+                Text("Ara", color = soft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+            Spacer(Modifier.width(6.dp))
             Box(Modifier.size(40.dp).glass(CircleShape, elevation = 3.dp).clickable(onClick = onLook), contentAlignment = Alignment.Center) {
                 LineIcon(Line.CONTRAST, soft, 20.dp) }
             Spacer(Modifier.width(8.dp))
@@ -385,6 +390,43 @@ private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit
                         Column(Modifier.padding(start = 12.dp)) {
                             Text(item.title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                             if (item.subtitle.isNotBlank()) Text(item.subtitle, color = muted, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Etkinlik arama: başlık ya da konumda geçen etkinlikleri listeler, dokununca düzenlenir. */
+@Composable
+private fun SearchDialog(onDismiss: () -> Unit, onEdit: (Event) -> Unit) {
+    val context = LocalContext.current
+    var query by remember { mutableStateOf("") }
+    val all = remember { Store.events(context).sortedBy { it.start } }
+    val hits = remember(query) {
+        val q = query.trim()
+        if (q.isEmpty()) emptyList() else all.filter { it.title.contains(q, ignoreCase = true) || it.location.contains(q, ignoreCase = true) }
+    }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(28.dp), strong = true).padding(16.dp)) {
+            OutlinedTextField(
+                value = query, onValueChange = { query = it }, singleLine = true,
+                placeholder = { Text("Başlık veya konum") }, modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(10.dp))
+            when {
+                query.isBlank() -> Text("Aramak için yaz.", color = Color(0xFF8E8E93), fontSize = 13.sp)
+                hits.isEmpty() -> Text("Eşleşen etkinlik yok.", color = Color(0xFF8E8E93), fontSize = 13.sp)
+                else -> LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    items(hits) { e ->
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { onEdit(e) }.padding(vertical = 10.dp, horizontal = 8.dp)) {
+                            Text(e.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            val d = e.startDate
+                            Text(
+                                "${d.dayOfMonth} ${monthName(d.monthValue)} ${d.year}" + if (e.location.isNotBlank()) " · ${e.location}" else "",
+                                color = Color(0xFF8E8E93), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }

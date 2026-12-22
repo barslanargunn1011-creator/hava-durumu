@@ -150,7 +150,16 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
         return
     }
     val list = clips
-    val groups = remember(list) { list.orEmpty().groupBy { dayTitle(it.date) } }
+    // Sıralama: 0 = tarih (güne göre gruplu), 1 = ad, 2 = süre
+    var sortMode by remember { mutableStateOf(0) }
+    val groups = remember(list, sortMode) {
+        val l = list.orEmpty()
+        when (sortMode) {
+            1 -> listOf("" to l.sortedBy { it.name.lowercase() })
+            2 -> listOf("" to l.sortedByDescending { it.duration })
+            else -> l.groupBy { dayTitle(it.date) }.toList()
+        }
+    }
     // Kaldığın yerden: konumu kaydedilmiş videolar (oynatıcıdan dönünce yenilenir)
     val saved = remember(list, current) { positions(context).all.mapNotNull { (k, v) -> (v as? Long)?.let { k to it } }.toMap() }
     val resume = remember(list, saved) { list.orEmpty().filter { saved.containsKey(it.uri.toString()) }.take(12) }
@@ -170,6 +179,14 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
                     Row(Modifier.padding(top = 8.dp).glass(RoundedCornerShape(16.dp)).clickable { auto = !auto; setAutoNext(context, auto) }
                         .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (auto) "Otomatik sıradaki: Açık" else "Otomatik sıradaki: Kapalı", color = if (auto) Color.White else MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(Modifier.padding(start = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Tarih", "Ad", "Süre").forEachIndexed { i, t ->
+                        Text(t, Modifier.glass(RoundedCornerShape(16.dp)).clickable { sortMode = i }.padding(horizontal = 12.dp, vertical = 7.dp),
+                            color = if (sortMode == i) Color.White else MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -195,7 +212,7 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
                 }
             }
             groups.forEach { (day, items) ->
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                if (day.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(day, Modifier.padding(start = 12.dp, top = 18.dp, bottom = 4.dp), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
                 items(items, key = { it.uri.toString() }) { clip ->
