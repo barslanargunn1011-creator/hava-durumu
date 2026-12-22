@@ -106,6 +106,9 @@ fun domainFor(name: String): String? {
 }
 
 private val cache = HashMap<String, Bitmap?>()
+/** Logosu bulunamayan alan adları: bir saat sonra otomatik yeniden denenir (kalıcı "yok" kaydı tutulmaz). */
+private val misses = HashMap<String, Long>()
+private const val RETRY_MS = 3_600_000L
 
 private fun download(url: String, file: File): Boolean = runCatching {
     val c = URL(url).openConnection() as HttpURLConnection
@@ -123,6 +126,7 @@ suspend fun brandLogo(context: Context, name: String, text: String? = null): Bit
     val domain = domainFor(name) ?: domainFor(trimmed) ?: guessDomain(context, name)
         ?: text?.let { domainFromText(it) } ?: return@withContext null
     if (cache.containsKey(domain)) return@withContext cache[domain]
+    if (System.currentTimeMillis() - (misses[domain] ?: 0L) < RETRY_MS) return@withContext null
     val dir = File(context.cacheDir, "logos").apply { mkdirs() }
     val file = File(dir, "$domain.img")
     val fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < 3 * 86_400_000L
@@ -140,7 +144,7 @@ suspend fun brandLogo(context: Context, name: String, text: String? = null): Bit
             }
         }
     }
-    cache[domain] = bmp
+    if (bmp != null) { cache[domain] = bmp; misses.remove(domain) } else misses[domain] = System.currentTimeMillis()
     bmp
 }
 
@@ -153,7 +157,10 @@ private fun guessDomain(context: Context, name: String): String? {
     if (key.length !in 3..24 || key.none { it.isLetter() }) return null
     if (normalize(name).trim().split(Regex("\\s+")).size > 3) return null // kişi adına benzeyen uzun adlar tahmin edilmez
     val prefs = context.getSharedPreferences("logo_guess", Context.MODE_PRIVATE)
-    prefs.getString(key, null)?.let { return it.ifEmpty { null } }
+    val known = prefs.getString(key, null)
+    if (!known.isNullOrEmpty()) return known
+    // Daha önce bulunamadıysa bir saat beklenir, sonra otomatik yeniden denenir
+    if (known != null && System.currentTimeMillis() - prefs.getLong("$key#miss", 0L) < RETRY_MS) return null
     val found = listOf("$key.com.tr", "$key.com", "$key.gov.tr", "$key.net", "$key.org", "$key.co", "$key.io").firstOrNull { domain ->
         runCatching {
             val c = URL("https://icons.duckduckgo.com/ip3/$domain.ico").openConnection() as HttpURLConnection
@@ -162,7 +169,9 @@ private fun guessDomain(context: Context, name: String): String? {
             c.disconnect(); ok
         }.getOrDefault(false)
     }
-    prefs.edit().putString(key, found.orEmpty()).apply()
+    val now = System.currentTimeMillis()
+    if (found != null) prefs.edit().putString(key, found).remove("$key#miss").apply()
+    else prefs.edit().putString(key, "").putLong("$key#miss", now).apply()
     return found
 }
 

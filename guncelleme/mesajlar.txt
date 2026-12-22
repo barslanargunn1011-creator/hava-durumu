@@ -1,1 +1,1 @@
-Fotoğraflı mesaj (MMS), zamanlanmış mesaj, sohbet sabitleme ve widget.
+Logosu olmayan gönderenler artık her açılışta otomatik yeniden denenir; menü ve başlık ikonları güncellendi.

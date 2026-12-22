@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO
+    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO,
+    HDR_COMPOSE, HDR_MORE, M_ARCHIVE, M_TRASH, M_REPORT, M_SHIELD_CHECK, M_DONE_ALL, M_CONTRAST
 }
 
 @Composable
@@ -119,6 +120,18 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.ARCHIVE -> { rrect(3.5f, 4f, 17f, 4.5f, 1.2f); path { m(5f, 8.5f); l(5f, 18f); c(5f, 19.1f, 5.9f, 20f, 7f, 20f); l(17f, 20f); c(18.1f, 20f, 19f, 19.1f, 19f, 18f); l(19f, 8.5f) }; ln(10f, 12.5f, 14f, 12.5f) }
             Line.SHIELD -> path { m(12f, 3.5f); l(19f, 6f); l(19f, 11.5f); c(19f, 15.8f, 16f, 19.2f, 12f, 20.5f); c(8f, 19.2f, 5f, 15.8f, 5f, 11.5f); l(5f, 6f); close() }
             Line.CHECK -> path { m(5f, 12.5f); l(9.8f, 17.2f); l(19f, 7f) }
+            // Güncel (yuvarlak uçlu, 2 birim kalınlıkta) başlık ve menü ikonları
+            Line.HDR_COMPOSE -> {
+                path { m(12f, 4.5f); l(7.5f, 4.5f); c(5.6f, 4.5f, 4.5f, 5.6f, 4.5f, 7.5f); l(4.5f, 16.5f); c(4.5f, 18.4f, 5.6f, 19.5f, 7.5f, 19.5f); l(16.5f, 19.5f); c(18.4f, 19.5f, 19.5f, 18.4f, 19.5f, 16.5f); l(19.5f, 12f) }
+                ln(9.5f, 14.5f, 17.8f, 6.2f); ln(14.8f, 4.6f, 19.4f, 9.2f); ln(9.5f, 14.5f, 8.8f, 15.2f)
+            }
+            Line.HDR_MORE -> listOf(5f, 12f, 19f).forEach { x -> drawCircle(color, 2.2f * k, o(x, 12f)) }
+            Line.M_ARCHIVE -> { rrect(3f, 4f, 18f, 4.5f, 1.5f); path { m(5f, 8.5f); l(5f, 17.5f); c(5f, 18.9f, 6.1f, 20f, 7.5f, 20f); l(16.5f, 20f); c(17.9f, 20f, 19f, 18.9f, 19f, 17.5f); l(19f, 8.5f) }; ln(12f, 11f, 12f, 16f); path { m(9.5f, 13.5f); l(12f, 16f); l(14.5f, 13.5f) } }
+            Line.M_TRASH -> { ln(4f, 6.5f, 20f, 6.5f); path { m(9f, 6.5f); l(9f, 4.5f); l(15f, 4.5f); l(15f, 6.5f) }; path { m(6f, 6.5f); l(7f, 18.5f); c(7.1f, 19.3f, 7.7f, 20f, 8.6f, 20f); l(15.4f, 20f); c(16.3f, 20f, 16.9f, 19.3f, 17f, 18.5f); l(18f, 6.5f) }; ln(10f, 10.5f, 10f, 16.5f); ln(14f, 10.5f, 14f, 16.5f) }
+            Line.M_REPORT -> { path { m(12f, 3.5f); l(19f, 6f); l(19f, 11.5f); c(19f, 15.8f, 16f, 19.2f, 12f, 20.5f); c(8f, 19.2f, 5f, 15.8f, 5f, 11.5f); l(5f, 6f); close() }; ln(12f, 8.5f, 12f, 12.8f); drawCircle(color, 1.2f * k, o(12f, 15.5f)) }
+            Line.M_SHIELD_CHECK -> { path { m(12f, 3.5f); l(19f, 6f); l(19f, 11.5f); c(19f, 15.8f, 16f, 19.2f, 12f, 20.5f); c(8f, 19.2f, 5f, 15.8f, 5f, 11.5f); l(5f, 6f); close() }; path { m(9f, 11.8f); l(11f, 13.8f); l(15f, 9.8f) } }
+            Line.M_DONE_ALL -> { path { m(2f, 13f); l(6f, 17f); l(13.5f, 9.5f) }; path { m(11f, 16f); l(12f, 17f); l(22f, 7f) } }
+            Line.M_CONTRAST -> { drawArc(color, -90f, 180f, true, o(3.5f, 3.5f), Size(17f * k, 17f * k)); ring(12f, 12f, 8.5f) }
             Line.CLOSE -> { ln(6f, 6f, 18f, 18f); ln(18f, 6f, 6f, 18f) }
             Line.BACKSPACE -> {
                 path { m(9f, 5f); l(19f, 5f); c(20.1f, 5f, 21f, 5.9f, 21f, 7f); l(21f, 17f); c(21f, 18.1f, 20.1f, 19f, 19f, 19f); l(9f, 19f); l(2.5f, 12f); close() }

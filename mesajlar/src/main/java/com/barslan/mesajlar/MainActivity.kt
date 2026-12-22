@@ -255,12 +255,12 @@ private fun ThreadList(
                     modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
             } else if (screen == Screen.MAIN) {
                 Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable(onClick = onCompose), contentAlignment = Alignment.Center) {
-                    LineIcon(Line.COMPOSE, ACCENT, 21.dp)
+                    LineIcon(Line.HDR_COMPOSE, ACCENT, 22.dp)
                 }
                 Spacer(Modifier.width(8.dp))
                 Box {
                     Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
-                        LineIcon(Line.DOTS, ACCENT, 22.dp)
+                        LineIcon(Line.HDR_MORE, ACCENT, 22.dp)
                     }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
                         tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
@@ -276,8 +276,8 @@ private fun ThreadList(
                             "Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
-                            val ic = when { label == "Arşivlenenler" -> Line.ARCHIVE; label == "Silinenler" -> Line.TRASH; label.startsWith("Tümünü") -> Line.CHECK
-                                label == "Görünüm" -> Line.CONTRAST; else -> Line.SHIELD }
+                            val ic = when { label == "Arşivlenenler" -> Line.M_ARCHIVE; label == "Silinenler" -> Line.M_TRASH; label.startsWith("Tümünü") -> Line.M_DONE_ALL
+                                label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
                             DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() },
                                 leadingIcon = { LineIcon(ic, ACCENT, 22.dp) })
                         }
