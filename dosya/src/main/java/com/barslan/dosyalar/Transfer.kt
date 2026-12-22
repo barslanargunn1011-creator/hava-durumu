@@ -36,7 +36,7 @@ fun TransferScreen(files: List<File>, onTvSend: () -> Unit, onTvFiles: () -> Uni
     ) else listOf(
         Triple(Line.PHONE_DEVICE, "Telefon", "Yakındaki telefona gönder ya da ondan al") to { sendToPhone(c, emptyList()) },
         Triple(Line.GLOBE, "iPhone, iPad veya bilgisayar", "Tarayıcıdan telefonundaki dosyaları aç, indir, yükle") to onLan,
-        Triple(Line.TV, "TV'ye gönder", "Önce dosyaları seç, sonra Gönder'e dokun") to onBack,
+        Triple(Line.TV, "Dosyalardan TV'ye gönder", "Dosyaları seç, sonra Gönder'e dokun") to onBack,
         Triple(Line.TV, "TV'den al", "TV'ye gelen dosyaları telefona indir") to onTvFiles,
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
