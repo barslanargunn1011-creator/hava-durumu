@@ -16,7 +16,7 @@
         <package android:name="com.barslan.spamengel" /><package android:name="com.barslan.saat" /><package android:name="com.barslan.piyasa" />
         <package android:name="com.barslan.hesap" /><package android:name="com.barslan.sistem" /><package android:name="com.barslan.saglik" />
         <package android:name="com.barslan.yedek" /><package android:name="com.barslan.klavye" /><package android:name="com.barslan.muziktube" />
-        <package android:name="com.barslan.magaza" />
+        <package android:name="com.barslan.magaza" /><package android:name="com.barslan.kumanda" /><package android:name="com.barslan.duvar" /><package android:name="com.barslan.paylas" />
     </queries>
     <application android:label="Burak Store" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">

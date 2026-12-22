@@ -50,6 +50,9 @@ val CATALOG = listOf(
     App("com.barslan.sistem", "sistem-bilgisi.apk", "Sistem Bilgisi", "Pil, RAM, depolama ve cihaz bilgisi", 0xFF8E5CF6, "Araçlar"),
     App("com.barslan.yedek", "yedekle.apk", "Yedekle", "Uygulama verilerini yedekle ve geri yükle", 0xFF64D2FF, "Araçlar"),
     App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı klavye, kaydırarak yazma", 0xFF2F7BF6, "Araçlar"),
+    App("com.barslan.kumanda", "tv-kumandasi.apk", "TV Kumandası", "Android TV ve Google TV'yi telefondan yönet, TV'ye yazı yaz", 0xFF2563EB, "Araçlar"),
+    App("com.barslan.duvar", "duvar-kagidi.apk", "Duvar Kâğıdı", "Çizimler ve fotoğraflar, kendiliğinden değişen duvar kâğıdı", 0xFF7C5CFF, "Medya"),
+    App("com.barslan.paylas", "paylas.apk", "Paylaş", "Yakındaki telefona, iPhone'a ve bilgisayara dosya gönder", 0xFF14A08C, "Araçlar"),
     App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),
 )
 

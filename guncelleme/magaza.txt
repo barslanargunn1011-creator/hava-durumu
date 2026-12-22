@@ -1,1 +1,1 @@
-Güncellemeler sırayla kuruluyor; aynı anda iki onay penceresi yüzünden çıkan kurulum hatası düzeltildi.
+TV Kumandası, Duvar Kâğıdı ve Paylaş mağazaya eklendi.

@@ -16,3 +16,9 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 **Abonelikler** (`abonelik/`): Reklamsız abonelik ve fatura takibi. Aylık/yıllık toplam, bütçe, ay ay ödeme kontrolü (ödendi işaretleme, geciken ödemeler), aile üyeleri, ücretsiz deneme takibi, iptal sayfası bağlantısı, kategori/kişi dağılımı, ödeme hatırlatma bildirimleri ("Ödendi" düğmeli), döviz (USD/EUR/GBP), ana ekran aracı ve JSON yedek. Veriler yalnızca telefonda.
 
 **Spam Engel** (`spamengel/`): Junkman benzeri reklamsız spam SMS engelleyici, tamamen cihaz içinde çalışır. Akıllı Filtre (Normal / Spam / İşlem / Promosyon), Proaktif Filtre (bahis, casino, sahte kargo/e-Devlet), İzinli / Engelli / İşlem / Promosyon kural listeleri (gönderen veya içerik, regex), zaman çizelgesi, "Saldırı Altındayım" modu, yapılandırma testi, engellenenler kaydı ve JSON yedek. Mesajlar varsayılan SMS uygulamasıysa spam doğrudan Spam klasörüne düşer; başka SMS uygulamasında (Xiaomi/Google/Samsung) bildirim erişimiyle spam bildirimleri kaldırılır.
+
+**TV Kumandası** (`kumanda/`): Android TV / Google TV kumandası. TV'ye uygulama kurmak gerekmez; TV'lerde hazır gelen Android TV Remote v2 servisini kullanır (protokol [androidtvremote2](https://github.com/tronikos/androidtvremote2) çalışmasından). Yön halkası, dokunmatik alan, klavye, rakamlar, uygulama açma, telefonun ses tuşlarıyla TV sesi.
+
+**Duvar Kâğıdı** (`duvar/`): Telefonda çizilen duvar kâğıtları, Wikimedia Commons seçkin fotoğrafları, favoriler ve kendiliğinden değişim.
+
+**Paylaş** (`paylas/`): Aynı Wi-Fi'daki telefonlar arasında dosya, fotoğraf ve uygulama gönderme (alıcı onaylı). QR kodla iPhone ve bilgisayar tarayıcısından gönderip alma; ortak ağ yoksa geçici erişim noktası.
