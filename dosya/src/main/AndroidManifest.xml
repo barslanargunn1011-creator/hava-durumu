@@ -50,6 +50,16 @@
         </activity>
         <service android:name="com.barslan.paylas.HubService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <receiver android:name="com.barslan.paylas.AnswerReceiver" android:exported="false" />
+        <!-- Brave, Google Şifreler gibi uygulamaların "Kaydet / Dışa aktar" isteklerine cevap verir. -->
+        <activity android:name=".SaveActivity" android:exported="true" android:label="Dosya Yöneticisi'ne kaydet"
+            android:excludeFromRecents="true" android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_DOCUMENT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.OPENABLE" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
         <!-- Diğer uygulamalardaki "Dosya seç" isteklerine Dosya Yöneticisi ile cevap verir. -->
         <activity android:name=".PickActivity" android:exported="true" android:label="Dosya Yöneticisi"
             android:excludeFromRecents="true" android:taskAffinity="">

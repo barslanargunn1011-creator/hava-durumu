@@ -1,1 +1,1 @@
-Gönder ve al ekranına TV'ye gönder seçeneği eklendi; dosyaları seçip Gönder'den TV'ye yollanır.
+CSV, Word, Excel, PowerPoint, PDF ve metin dosyaları uygulama içinde açılıyor; Brave ve Google şifre dışa aktarma artık kaydedebiliyor.
