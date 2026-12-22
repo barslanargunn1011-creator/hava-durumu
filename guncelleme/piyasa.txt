@@ -1,1 +1,1 @@
-Fiyat grafiği (gün/hafta/ay) ve fiyat alarmı.
+Cüzdan: altın ve döviz miktarlarını kaydet, güncel alış kuruyla toplam değerini gör.
