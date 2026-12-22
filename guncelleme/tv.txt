@@ -1,1 +1,1 @@
-Beyaz karoların (Canlı TV, YouTube, Netflix) üstüne gelince çerçeve siyah oluyor; seçili uygulamanın adı daha belirgin.
+Seçili uygulamanın adı kalın yazılıyor, altında ortadan açılan bir çizgi çıkıyor; odak çerçevesi eski haline döndü.
