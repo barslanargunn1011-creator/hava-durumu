@@ -198,8 +198,9 @@ object Store {
                 val done = java.util.concurrent.CountDownLatch(1)
                 WAITING[app.pkg] = done
                 s.commit(PendingIntent.getBroadcast(c, id, intent, flags).intentSender)
-                // Sonuç gelene kadar (onay penceresi dahil) sıradakine geçme: aynı anda iki onay penceresi ilkini iptal eder
-                done.await(if (silent) 2L else 10L, java.util.concurrent.TimeUnit.MINUTES)
+                // Elle başlatılan kurulumda onay penceresi bitene kadar sıradakine geçme (iki pencere birbirini iptal eder).
+                // Arka plan güncellemesi beklemez: onay bildirimle sorulur, sıradaki indirme hemen başlar.
+                if (!silent) done.await(10L, java.util.concurrent.TimeUnit.MINUTES)
                 WAITING.remove(app.pkg)
             }
             return true
@@ -321,9 +322,13 @@ class InstallReceiver : BroadcastReceiver() {
                     val nm = c.getSystemService(NotificationManager::class.java)
                     nm.createNotificationChannel(NotificationChannel("updates", "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT))
                     val pi = PendingIntent.getActivity(c, pkg.hashCode(), confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+                    val kur = Notification.Action.Builder(
+                        android.graphics.drawable.Icon.createWithResource(c, android.R.drawable.stat_sys_download_done), "Kur", pi
+                    ).build()
                     runCatching {
                         nm.notify(pkg.hashCode(), Notification.Builder(c, "updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
-                            .setContentTitle("$name güncellemesi hazır").setContentText("Kurmak için dokun").setContentIntent(pi).setAutoCancel(true).build())
+                            .setContentTitle("$name güncellemesi hazır").setContentText("Kurmak için Kur'a dokun")
+                            .setContentIntent(pi).addAction(kur).setAutoCancel(true).build())
                     }
                     Store.finished(c, pkg, 0, false)
                 } else {
@@ -353,7 +358,7 @@ class UpdateJob : JobService() {
                     val ups = Store.updates(this)
                     if (ups.isNotEmpty()) {
                         if (Store.hasPermission(this)) ups.forEach { Store.install(this, it, silent = true) }
-                        Store.notify(this, "${ups.size} uygulama güncelleniyor", ups.joinToString(", ") { it.name })
+                        Store.notify(this, "${ups.size} güncelleme hazırlanıyor", ups.joinToString(", ") { it.name })
                     }
                 }
             } finally { jobFinished(params, false) }

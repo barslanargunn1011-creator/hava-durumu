@@ -1,1 +1,1 @@
-Yeni görünüm: üstte özet kartı, kategori filtreleri, uygulamalar kart halinde. Otomatik güncelleme artık altı saatte bir kontrol ediyor.
+Güncelleme hazır olunca hemen sorar: bildirimdeki Kur'a dokununca kurulur. Kurulum sırasında başka işinize devam edebilirsiniz.
