@@ -1,1 +1,1 @@
-Belge görüntüleyicinin simgesi yenilendi: belgede göz simgesi.
+Belge görüntüleyici: metinde arama (PDF dahil), yakınlaştırma, sayfaya git, yorumlar, özet, yazdırma, kaydetme ve Google'da düzenleme.

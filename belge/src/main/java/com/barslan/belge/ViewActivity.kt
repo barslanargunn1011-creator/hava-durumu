@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -42,6 +43,8 @@ class ViewActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // PDF metni çıkarmak (arama, özet) için PDFBox'ın yazı tiplerini bir kez yükler.
+        PDFBoxResourceLoader.init(applicationContext)
         val start = intent?.data
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = BELGE_ACCENT, surface = BELGE_CARD)) {
@@ -130,7 +133,7 @@ private fun withExt(name: String, mime: String?): String {
 }
 
 /** Uzantıya göre tür; uzantı yoksa ya da yanlışsa PDF başlığına bakar. */
-private fun mimeOf(f: File): String =
+internal fun mimeOf(f: File): String =
     MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase())
         ?: if (sniffKind(f) == "pdf") "application/pdf" else "*/*"
 
