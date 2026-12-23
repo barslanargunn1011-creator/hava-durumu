@@ -1,1 +1,2 @@
+Yüklü uygulamalar artık doğru görünür (Telefon Yansıtma ve TV Tarayıcı dahil). Ana ekran yenilendi: istatistikler, öne çıkanlar, kategori kutuları.
 Güncelleme hazır olunca hemen sorar: bildirimdeki Kur'a dokununca kurulur. Kurulum sırasında başka işinize devam edebilirsiniz.
