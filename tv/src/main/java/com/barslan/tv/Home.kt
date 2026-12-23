@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.LocationOn
@@ -362,6 +363,7 @@ private fun ShortcutFor(s: LauncherState, key: String) {
             // Ayarları açmadan doğrudan denetler ve bekleyen güncellemeleri kurar.
             Updater.get(ctx).updateNow { msg -> s.toast(msg) }
         }
+        "closeall" -> Shortcut(Icons.Rounded.Close, label, onLongClick = menu) { s.closeBackgroundApps() }
         "settings" -> Shortcut(Icons.Rounded.Settings, label, onLongClick = menu) { s.screen = Screen.Settings }
     }
 }

@@ -248,9 +248,13 @@ private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, p
             Bar(st.first / 100f, Accent, Modifier.padding(vertical = 8.dp).fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             Action("RAM'i boşalt", first) {
-                Device.freeRam(ctx, s.apps.map { it.pkg })
+                s.closeBackgroundApps()
                 ram = Device.ram(ctx)
-                s.toast("Arka plandaki uygulamalar kapatıldı")
+            }
+            var autoClose by remember { mutableStateOf(s.prefs.autoClose) }
+            Action(if (autoClose) "Otomatik kapatma: açık (10 dk arka planda kalınca)" else "Otomatik kapatma: kapalı") {
+                s.prefs.autoClose = !autoClose
+                autoClose = !autoClose
             }
             Action("Depolama ayarları") { open(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
         }

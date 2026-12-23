@@ -1,1 +1,1 @@
-TV Ana Ekran: tüm uygulamalar ekranında uygulamaları Gizle/Göster (gizlenenler ana ekrandan da çıkar); Güncelle kısayolu TV Tarayıcı'yı da günceller; menüler hemen kapanmıyor.
+TV Ana Ekran: Hepsini kapat kısayolu; arka planda 10 dakika kalan uygulamalar otomatik kapanır (medya oynatanlar ve izlemeye devam et etkilenmez).

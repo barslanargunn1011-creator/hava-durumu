@@ -69,6 +69,13 @@ class MainActivity : ComponentActivity() {
                 if (wanted.isNotEmpty()) runCatching { permissions.launch(wanted.toTypedArray()) }
             }
             LaunchedEffect(appsTick) { s.reloadApps() }
+            LaunchedEffect(Unit) {
+                // Arka plan uygulamaları: dakikada bir bakılır; 10 dakika arka planda kalanlar kapanır (medya hariç).
+                while (true) {
+                    delay(60_000L)
+                    s.autoCloseTick()
+                }
+            }
             LaunchedEffect(appsTick) {
                 // Konum izni gelince yeniden bul; sonra 30 dakikada bir yenile
                 s.refreshWeather(locate = true)
@@ -132,6 +139,7 @@ class MainActivity : ComponentActivity() {
         if (::state.isInitialized) {
             state.watchNext.onAccessChanged()
             state.refreshNet()
+            state.launcherShown()
         }
     }
 

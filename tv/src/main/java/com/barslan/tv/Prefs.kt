@@ -29,6 +29,11 @@ class Prefs(ctx: Context) {
         get() = p.getString("scOrder", "")!!.split('\n').filter { it.isNotEmpty() }
         set(v) = p.edit().putString("scOrder", v.joinToString("\n")).apply()
 
+    /** Arka planda 10 dakika kalan uygulamalar otomatik kapatılsın mı (medya oynatanlar hariç). */
+    var autoClose: Boolean
+        get() = p.getBoolean("autoClose", true)
+        set(v) = p.edit().putBoolean("autoClose", v).apply()
+
     /** Ebeveyn kontrolü PIN'i; boşsa kilit kapalı. */
     var pin: String
         get() = p.getString("pin", "") ?: ""

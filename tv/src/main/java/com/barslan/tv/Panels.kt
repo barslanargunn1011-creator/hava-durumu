@@ -148,9 +148,8 @@ fun ProfilePanel(s: LauncherState) {
         ) { s.toast(if (cast) "Telefondan yayın simgesine dokunup bu TV'yi seç" else "Chromecast desteği bulunamadı") }
         Spacer(Modifier.height(6.dp))
         TvBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), focusScale = 1.02f, onClick = {
-            Device.freeRam(ctx, s.apps.map { it.pkg })
+            s.closeBackgroundApps()
             ram = Device.ram(ctx)
-            s.toast("Arka plandaki uygulamalar kapatıldı")
         }) { _ ->
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {

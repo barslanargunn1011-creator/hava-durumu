@@ -21,6 +21,7 @@ val SHORTCUT_LABELS = linkedMapOf(
     "files" to "Dosya aktarımı",
     "cast" to "Ekran yansıtma",
     "update" to "Güncelleme",
+    "closeall" to "Hepsini kapat",
     "settings" to "Ayarlar",
 )
 
@@ -76,6 +77,10 @@ class LauncherState(private val ctx: Context) {
     var speedRunning by mutableStateOf(false)
         private set
     private var speedAt = 0L
+
+    /** Launcher'dan açılan uygulamalar: arka plana geçtiği an (öndeyse 0). Otomatik kapatma bunu kullanır. */
+    private val backgroundSince = HashMap<String, Long>()
+    private val AUTO_CLOSE_MS = 10 * 60_000L
 
     val byPkg: Map<String, TvApp> get() = apps.associateBy { it.pkg }
 
@@ -233,10 +238,41 @@ class LauncherState(private val ctx: Context) {
         if (pin.isEmpty()) action() else pinRequest = action
     }
 
+    // --- Arka plan kapatma ---
+
+    /** Launcher öne gelince, daha önce açılmış uygulamalar artık arka planda: sayaç bu andan başlar. */
+    fun launcherShown() {
+        val now = System.currentTimeMillis()
+        backgroundSince.keys.toList().forEach { pkg -> if (backgroundSince[pkg] == 0L) backgroundSince[pkg] = now }
+    }
+
+    /** "Hepsini kapat" ve "Boşalt": arka plandaki uygulamaları kapatır, medya oynatanları bırakır. */
+    fun closeBackgroundApps() {
+        val r = Device.freeRam(ctx, apps.map { it.pkg })
+        r.closed.forEach { backgroundSince.remove(it) }
+        toast(
+            when {
+                r.unknown -> "Medyayı korumak için bildirim erişimi verilmeli; hiçbir uygulama kapatılmadı"
+                r.kept.isEmpty() -> "Arka plandaki uygulamalar kapatıldı"
+                else -> "Arka plandaki uygulamalar kapatıldı; medya oynatan ${r.kept.size} uygulama açık kaldı"
+            }
+        )
+    }
+
+    /** Otomatik kapatma: arka planda [AUTO_CLOSE_MS] kalan uygulamaları kapatır; medya oynatanlar açık kalır. */
+    fun autoCloseTick() {
+        if (!prefs.autoClose || backgroundSince.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val due = backgroundSince.filter { (_, t) -> t > 0 && now - t >= AUTO_CLOSE_MS }.keys.toList()
+        if (due.isEmpty()) return
+        val r = Device.freeRam(ctx, due)
+        r.closed.forEach { backgroundSince.remove(it) }
+    }
+
     // --- Açma ---
 
     fun launch(app: TvApp) {
-        val go = { if (!Apps.launch(ctx, app)) toast("${app.label} açılamadı") }
+        val go: () -> Unit = { if (Apps.launch(ctx, app)) backgroundSince.put(app.pkg, 0L) else toast("${app.label} açılamadı") }
         if (app.pkg in locked && pin.isNotEmpty()) pinRequest = go else go()
     }
 

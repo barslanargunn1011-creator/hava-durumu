@@ -1,8 +1,10 @@
 package com.barslan.tv
 
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.media.session.MediaSessionManager
 import android.media.tv.TvContract
 import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
@@ -90,11 +92,26 @@ object Device {
         return ((used * 100 / mi.totalMem.coerceAtLeast(1)).toInt()) to mi.totalMem
     }
 
-    /** Arka plandaki uygulamaları kapatır (ana ekran açık kalır). */
-    fun freeRam(ctx: Context, packages: List<String>) {
+    /** Medya oturumu olan (oynayan ya da duraklatılmış) uygulamalar; bildirim erişimi yoksa null. */
+    fun mediaPackages(ctx: Context): Set<String>? = runCatching {
+        val msm = ctx.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+        msm.getActiveSessions(ComponentName(ctx, TvListener::class.java)).map { it.packageName }.toSet()
+    }.getOrNull()
+
+    /**
+     * Arka plandaki uygulamaları kapatır (ana ekran açık kalır). Medyası açık olan uygulamalara dokunmaz,
+     * böylece izleme yarıda kesilmez. Bildirim erişimi yoksa medya kontrol edilemez; o zaman hiçbir şey kapatılmaz.
+     */
+    fun freeRam(ctx: Context, packages: List<String>): FreeResult {
+        val media = mediaPackages(ctx) ?: return FreeResult(kept = emptyList(), unknown = true)
         val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        packages.filter { it != ctx.packageName }.forEach { runCatching { am.killBackgroundProcesses(it) } }
+        val (keep, close) = packages.filter { it != ctx.packageName }.partition { it in media }
+        close.forEach { runCatching { am.killBackgroundProcesses(it) } }
+        return FreeResult(kept = keep, unknown = false, closed = close)
     }
+
+    /** freeRam sonucu: [closed] kapatılmaya çalışılanlar, [kept] medya nedeniyle açık bırakılanlar. */
+    class FreeResult(val kept: List<String>, val unknown: Boolean, val closed: List<String> = emptyList())
 
     /** Dahili depolama: kullanılan yüzde, toplam bayt. */
     fun storage(): Pair<Int, Long> {
