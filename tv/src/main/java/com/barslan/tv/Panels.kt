@@ -259,6 +259,11 @@ fun AppMenu(s: LauncherState, app: TvApp) {
         if (s.pin.isNotEmpty()) {
             add((if (app.pkg in s.locked) "Kilidi aç" else "PIN ile kilitle") to { s.withPin { s.toggleLock(app.pkg) }; close() })
         }
+        // Gizleme yalnızca tüm uygulamalar ekranında: gizlenen uygulama oradan ve ana ekrandan çıkar.
+        if (s.screen == Screen.AllApps) {
+            if (app.pkg in s.hidden) add("Göster" to { s.unhide(app.pkg); close() })
+            else add("Gizle" to { s.hide(app.pkg); close() })
+        }
         add("Uygulama bilgisi" to { Apps.openInfo(ctx, app.pkg); close() })
         add("Kaldır (sil)" to { s.withPin { Apps.uninstall(ctx, app.pkg) }; close() })
     }
@@ -312,7 +317,7 @@ fun ShortcutMenu(s: LauncherState, key: String) {
 fun AppPicker(s: LauncherState) {
     var tab by remember { mutableStateOf(Row.Main) }
     val first = rememberAutoFocus()
-    val list = s.apps.filterNot { Apps.isLiveTvApp(it) }
+    val list = s.apps.filterNot { Apps.isLiveTvApp(it) || it.pkg in s.hidden }
     Dialog(onDismissRequest = { s.showPicker = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         TvTheme {
             Column(Modifier.width(620.dp).heightIn(max = 600.dp).glass(RoundedCornerShape(32.dp)).background(Color(0xCC2C3048)).padding(22.dp)) {
@@ -367,19 +372,28 @@ fun AppPicker(s: LauncherState) {
 @Composable
 fun AllAppsScreen(s: LauncherState) {
     val first = rememberAutoFocus()
+    val visible = s.apps.filter { s.showHidden || it.pkg !in s.hidden }
     Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 30.dp)) {
-        Text("Tüm uygulamalar (${s.apps.size})", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text("OK: aç · Basılı tut: ana ekrana ekle, taşı, kaldır", fontSize = 14.sp, color = Faint, modifier = Modifier.padding(bottom = 16.dp))
+        Text("Tüm uygulamalar (${visible.size})", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text("OK: aç · Basılı tut: ana ekrana ekle, taşı, kaldır, gizle", fontSize = 14.sp, color = Faint, modifier = Modifier.padding(bottom = 12.dp))
+        if (s.hidden.isNotEmpty()) {
+            TvBox(Modifier.padding(bottom = 14.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.03f, onClick = { s.showHidden = !s.showHidden }) { _ ->
+                Text(
+                    if (s.showHidden) "Gizlenenleri gizle" else "Gizlenenleri göster (${s.hidden.size})",
+                    fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                )
+            }
+        }
         LazyVerticalGrid(
             GridCells.Fixed(6),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(8.dp),
         ) {
-            items(s.apps, key = { it.pkg }) { app ->
+            items(visible, key = { it.pkg }) { app ->
                 LaunchedEffect(app.pkg) { s.loadArt(app) }
                 AppTile(
-                    app, s.art[app.pkg], 136.dp, focusRequester = if (app == s.apps.firstOrNull()) first else null,
+                    app, s.art[app.pkg], 136.dp, focusRequester = if (app == visible.firstOrNull()) first else null,
                     locked = app.pkg in s.locked, onLongClick = { s.menuFor = app },
                 ) { s.launch(app) }
             }

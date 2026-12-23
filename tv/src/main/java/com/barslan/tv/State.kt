@@ -39,6 +39,10 @@ class LauncherState(private val ctx: Context) {
         private set
     var locked by mutableStateOf(prefs.locked)
         private set
+    var hidden by mutableStateOf(prefs.hidden)
+        private set
+    /** Tüm uygulamalar ekranında gizlenmiş uygulamalar da görünsün mü. */
+    var showHidden by mutableStateOf(false)
     var pin by mutableStateOf(prefs.pin)
         private set
     var name by mutableStateOf(prefs.name)
@@ -208,6 +212,20 @@ class LauncherState(private val ctx: Context) {
     fun toggleLock(pkg: String) {
         locked = if (pkg in locked) locked - pkg else locked + pkg
         prefs.locked = locked
+    }
+
+    // --- Gizleme ---
+
+    /** Gizlenen uygulama ana ekran sıralarından da çıkar; tüm uygulamalar ekranında görünmez olur. */
+    fun hide(pkg: String) {
+        hidden = hidden + pkg
+        prefs.hidden = hidden
+        removeFromRows(pkg)
+    }
+
+    fun unhide(pkg: String) {
+        hidden = hidden - pkg
+        prefs.hidden = hidden
     }
 
     /** PIN kapalıysa hemen, açıksa PIN doğrulanınca çalıştırır. */

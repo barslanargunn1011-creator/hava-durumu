@@ -1,1 +1,1 @@
-TV Ana Ekran: Güncelle kısayolu TV Ana Ekran ile TV Tarayıcı'yı birlikte günceller; uzun basınca açılan menüler hemen kapanmıyor, gelen dosya ipucu 8 sn görünür.
+TV Ana Ekran: tüm uygulamalar ekranında uygulamaları Gizle/Göster (gizlenenler ana ekrandan da çıkar); Güncelle kısayolu TV Tarayıcı'yı da günceller; menüler hemen kapanmıyor.

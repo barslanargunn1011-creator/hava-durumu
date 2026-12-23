@@ -38,6 +38,11 @@ class Prefs(ctx: Context) {
         get() = p.getStringSet("locked", emptySet())!!.toSet()
         set(v) = p.edit().putStringSet("locked", v).apply()
 
+    /** Kullanıcının ana ekranda ve tüm uygulamalarda görmek istemediği uygulamalar. */
+    var hidden: Set<String>
+        get() = p.getStringSet("hidden", emptySet())!!.toSet()
+        set(v) = p.edit().putStringSet("hidden", v).apply()
+
     /** Elle seçilen konum; null ise cihaz konumu kullanılır. Hiç seçilmemişse Keçiören Karakaya. */
     var manualPlace: Place?
         get() {
