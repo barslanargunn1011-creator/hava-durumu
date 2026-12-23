@@ -1,3 +1,4 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package com.barslan.kisiler
 
 import android.Manifest
@@ -29,6 +30,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
@@ -461,7 +463,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
         }
         d?.phones?.forEach { (num, type) ->
             Box12 {
-                Column(Modifier.fillMaxWidth().clickable { go(Intent(if (has(context, android.Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+                Column(Modifier.fillMaxWidth().combinedClickable(onClick = { go(Intent(if (has(context, android.Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))) }, onLongClick = { copyToClip(context, num) }).padding(horizontal = 16.dp, vertical = 11.dp)) {
                     Text(type.lowercase(Locale("tr")), fontSize = 14.sp, color = INK)
                     Text(trParts(num)?.joinToString(" ") ?: num, fontSize = 17.sp, color = ACCENT)
                 }
@@ -469,7 +471,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
         }
         d?.emails?.forEach { e ->
             Box12 {
-                Column(Modifier.fillMaxWidth().clickable { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$e"))) }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+                Column(Modifier.fillMaxWidth().combinedClickable(onClick = { go(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$e"))) }, onLongClick = { copyToClip(context, e) }).padding(horizontal = 16.dp, vertical = 11.dp)) {
                     Text("e-posta", fontSize = 14.sp, color = INK)
                     Text(e, fontSize = 17.sp, color = ACCENT)
                 }
@@ -591,6 +593,7 @@ private fun Editor(existing: Details?, phone0: String, people: List<Person>, onD
         }
         Column(Modifier.padding(16.dp).clip(RoundedCornerShape(14.dp)).background(CARD)) {
             Field("Telefon", phone, KeyboardType.Phone) { phone = it }
+            PasteNumber(phone) { phone = it }
             HorizontalDivider(Modifier.padding(start = 14.dp), color = LINE)
             Field("E-posta", email, KeyboardType.Email) { email = it }
         }
@@ -834,4 +837,23 @@ private fun GroupDialog(contactId: Long, onDone: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDone) { Text("Bitti") } }
     )
+}
+
+/** Metni panoya kopyalar ve kısa bir bildirim gösterir. */
+private fun copyToClip(c: Context, text: String) {
+    val cm = c.getSystemService(android.content.ClipboardManager::class.java) ?: return
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("Kişi", text))
+    android.widget.Toast.makeText(c, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
+}
+
+/** Panodaki metin telefon numarasına benziyorsa, dokununca alana yapıştıran çip. */
+@Composable
+private fun PasteNumber(current: String, onPick: (String) -> Unit) {
+    val context = LocalContext.current
+    val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+    val text = cm?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+    if (!Regex("^\\+?[0-9 ()\\-.]{3,25}$").matches(text) || text.count { it.isDigit() } !in 3..15) return
+    val clean = text.filter { it.isDigit() || it == '+' }
+    if (clean == current.filter { it.isDigit() || it == '+' }) return
+    Text("Yapıştır: $text", color = ACCENT, fontSize = 15.sp, modifier = Modifier.clickable { onPick(clean) }.padding(top = 4.dp))
 }
