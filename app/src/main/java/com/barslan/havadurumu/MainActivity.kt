@@ -2,6 +2,7 @@ package com.barslan.havadurumu
 
 import android.Manifest
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -119,6 +120,7 @@ fun App() {
     var reload by remember { mutableIntStateOf(0) }
     var radar by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
     var alerts by remember { mutableStateOf<List<Alert>>(emptyList()) }
 
     var follow by remember { mutableStateOf(prefs.getBoolean("follow", !prefs.contains("name"))) }
@@ -140,7 +142,7 @@ fun App() {
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (follow && !hasLocationPermission(context)) notice = "Konum izni verilmedi."
+        if (follow && !hasLocationPermission(context)) notice = "Konum izni verilmedi. \"Konum seç\" ile şehir arayabilirsin."
         reload++
     }
 
@@ -222,8 +224,11 @@ fun App() {
             } else if (picking) {
                 BackHandler { picking = false }
                 Picker(::select, ::useLocation)
+            } else if (settingsOpen) {
+                BackHandler { settingsOpen = false }
+                AlertSettings(prefs) { settingsOpen = false }
             } else {
-                Forecast(place, weather, error, notice, alerts, { picking = true }, { reload++ }, { radar = true })
+                Forecast(place, weather, error, notice, alerts, { picking = true }, { reload++ }, { radar = true }, { settingsOpen = true })
             }
         }
     }
@@ -239,7 +244,7 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
 }
 
 @Composable
-private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit) {
+private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit, onSettings: () -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -328,6 +333,13 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
                 Pair2("RÜZGAR", "${w.wind.roundToInt()} km/sa", "UV İNDEKSİ", "${w.uv.roundToInt()}")
                 Pair2("BASINÇ", "${w.pressure.roundToInt()} hPa", "YAĞIŞ OLASILIĞI", "%${w.days[0].rain}")
                 Pair2("HAVA KALİTESİ", w.aqi?.let { "$it · ${aqiLabel(it)}" } ?: "Veri yok", "ŞU AN YAĞIŞ", "%${w.hours.firstOrNull()?.rain ?: 0}")
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth().glass().clickable(onClick = onSettings).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.GEAR, Color.White, 18.dp)
+                Text("Bildirim ayarları", Modifier.weight(1f).padding(start = 10.dp), fontSize = 16.sp)
+                Text("›", fontSize = 20.sp, color = Color.White.copy(alpha = 0.7f))
             }
         }
         item { Text("Veri: Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp) }
@@ -422,6 +434,74 @@ private fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = RoundedCo
     .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.0f))))
     .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.06f))), shape)
 
+
+/** Bildirim ayarları: uyarı ve anlık durum bildirimleri ile uyarı saat aralığı. Değerler hemen kaydedilir. */
+@Composable
+private fun AlertSettings(prefs: SharedPreferences, onBack: () -> Unit) {
+    var alertsOn by remember { mutableStateOf(prefs.getBoolean("alerts_on", true)) }
+    var statusOn by remember { mutableStateOf(prefs.getBoolean("status_on", true)) }
+    var from by remember { mutableIntStateOf(prefs.getInt("alert_from", 0)) }
+    var to by remember { mutableIntStateOf(prefs.getInt("alert_to", 24)) }
+
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("‹ Geri", Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onBack).padding(horizontal = 16.dp, vertical = 10.dp), fontSize = 14.sp)
+            Text("Bildirim ayarları", Modifier.padding(start = 12.dp), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Card("UYARILAR") {
+            SwitchRow("Yağış, fırtına, don gibi hava uyarıları", alertsOn) {
+                alertsOn = it
+                prefs.edit().putBoolean("alerts_on", it).apply()
+            }
+        }
+        Card("ANLIK DURUM") {
+            SwitchRow("Bildirim çubuğunda güncel hava", statusOn) {
+                statusOn = it
+                prefs.edit().putBoolean("status_on", it).apply()
+            }
+        }
+        Card("UYARI SAAT ARALIĞI") {
+            HourRow("Başlangıç", from, 24) {
+                from = it
+                prefs.edit().putInt("alert_from", it).apply()
+            }
+            HourRow("Bitiş", to, 25) {
+                to = it
+                prefs.edit().putInt("alert_to", it).apply()
+            }
+            Spacer(Modifier.height(4.dp))
+            val text = if (from == to || (from == 0 && to == 24)) {
+                "Uyarılar gün boyu gelir."
+            } else {
+                "Uyarılar ${"%02d:00".format(from)} ile ${"%02d:00".format(to)} arasında gelir."
+            }
+            Text(text, fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f))
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, Modifier.weight(1f), fontSize = 15.sp)
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Saat seçici. [count] değer sayısı: başlangıç 0–23 (24), bitiş 0–24 (25). Uçlarda döner. */
+@Composable
+private fun HourRow(label: String, value: Int, count: Int, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), fontSize = 16.sp)
+        Box(Modifier.size(40.dp).glass(CircleShape).clickable { onChange((value - 1 + count) % count) }, contentAlignment = Alignment.Center) {
+            Text("−", fontSize = 20.sp)
+        }
+        Text("%02d:00".format(value), Modifier.width(76.dp), textAlign = TextAlign.Center, fontSize = 18.sp)
+        Box(Modifier.size(40.dp).glass(CircleShape).clickable { onChange((value + 1) % count) }, contentAlignment = Alignment.Center) {
+            Text("+", fontSize = 20.sp)
+        }
+    }
+}
 
 /** Yağış radarı: Windy'nin gömülü haritası (yağmur katmanı), seçili konum merkezde. */
 @Composable

@@ -8,6 +8,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.work.Constraints
@@ -17,6 +18,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 import org.json.JSONObject
@@ -85,6 +87,20 @@ suspend fun fetchReport(p: Place): Report {
     return Report(summary, alerts)
 }
 
+/**
+ * Uyarı saat aralığı (alert_from, alert_to). From < to ise o aralık, from > to ise gece yarısını geçen
+ * aralık (ör. 22–07), eşitse gün boyu. Varsayılan 0–24: gün boyu.
+ */
+fun inAlertWindow(settings: SharedPreferences, hour: Int): Boolean {
+    val from = settings.getInt("alert_from", 0)
+    val to = settings.getInt("alert_to", 24)
+    return when {
+        from == to -> true
+        from < to -> hour in from until to
+        else -> hour >= from || hour < to
+    }
+}
+
 @SuppressLint("MissingPermission")
 fun notifyReport(context: Context, place: Place, report: Report) {
     if (Build.VERSION.SDK_INT >= 33 &&
@@ -110,10 +126,16 @@ fun notifyReport(context: Context, place: Place, report: Report) {
         .setAutoCancel(channel == "alerts")
         .build()
 
+    val settings = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+
     // Uyarılar anlık durum bildiriminde de en başta görünsün
     val warning = report.alerts.joinToString(" · ") { it.title.removeSuffix(" uyarısı") }
     val status = if (warning.isEmpty()) report.summary else "$warning\n${report.summary}"
-    manager.notify("status", 0, build("status", place.name, status))
+    if (settings.getBoolean("status_on", true)) manager.notify("status", 0, build("status", place.name, status))
+    else manager.cancel("status", 0)
+
+    // Uyarı bildirimleri kapalıysa ya da saat aralığının dışındaysa uyarı gönderilmez
+    if (!settings.getBoolean("alerts_on", true) || !inAlertWindow(settings, LocalTime.now().hour)) return
 
     // Aynı uyarı aynı yer için 6 saatte bir tekrarlanır
     val prefs = context.getSharedPreferences("alerts", Context.MODE_PRIVATE)

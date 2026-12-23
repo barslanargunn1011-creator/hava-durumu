@@ -1,1 +1,1 @@
-Yağış radarı ve yeni ikonlar.
+Bildirim ayarları: uyarıları ve anlık durumu açıp kapatma, uyarı saat aralığı.
