@@ -11,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,7 +39,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -51,12 +56,17 @@ import java.net.URLEncoder
 
 private const val START = "https://www.google.com"
 
+// Hızlı erişim siteleri: ad, adres ve simge.
+private enum class SiteIcon { GOOGLE, WEATHER, YOUTUBE, BJK, KARTAL }
+
+private class Site(val name: String, val url: String, val icon: SiteIcon)
+
 private val SITES = listOf(
-    "Google" to "https://www.google.com",
-    "Wikipedia" to "https://tr.wikipedia.org",
-    "Hava durumu" to "https://www.mgm.gov.tr",
-    "Haberler" to "https://www.trthaber.com",
-    "YouTube" to "https://www.youtube.com"
+    Site("Google", "https://www.google.com", SiteIcon.GOOGLE),
+    Site("Hava durumu", "https://www.mgm.gov.tr", SiteIcon.WEATHER),
+    Site("YouTube", "https://www.youtube.com", SiteIcon.YOUTUBE),
+    Site("BJK", "https://www.bjk.com.tr", SiteIcon.BJK),
+    Site("Kartal Yuvası", "https://www.kartalyuvasi.com.tr", SiteIcon.KARTAL)
 )
 
 // Renkler: koyu lacivert zemin, cam yüzeyler, mavi-turkuaz vurgu.
@@ -156,7 +166,7 @@ private fun Browser() {
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SITES.forEach { (name, url) -> SiteChip(name) { go(url) } }
+            SITES.forEach { site -> SiteChip(site) { go(site.url) } }
         }
 
         // Sayfa yüklenirken ince ilerleme çubuğu.
@@ -251,9 +261,9 @@ private fun PillButton(text: String, onClick: () -> Unit) {
     }
 }
 
-// Site kısayolu: sitenin rengine benzer nokta + ad. Odakta mavi dolar.
+// Site kısayolu: marka simgesi + ad. Odakta mavi dolar.
 @Composable
-private fun SiteChip(name: String, onClick: () -> Unit) {
+private fun SiteChip(site: Site, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         if (focused) 1.06f else 1f, spring(dampingRatio = 0.7f, stiffness = 400f), label = "siteScale"
@@ -268,15 +278,44 @@ private fun SiteChip(name: String, onClick: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(12.dp).clip(CircleShape).background(siteColor(name)))
-        Spacer(Modifier.width(10.dp))
-        Text(name, color = Color.White, fontSize = 16.sp)
+        SiteLogo(site.icon)
+        Spacer(Modifier.width(12.dp))
+        Text(site.name, color = Color.White, fontSize = 16.sp)
     }
 }
 
-private fun siteColor(name: String): Color {
-    val palette = listOf(
-        Color(0xFFF59E0B), Color(0xFF10B981), Color(0xFFEF4444), Color(0xFF8B5CF6), Color(0xFFEC4899)
-    )
-    return palette[Math.floorMod(name.hashCode(), palette.size)]
+// Marka simgesi: logo dosyası gerektirmeden çizilen sade rozet.
+@Composable
+private fun SiteLogo(icon: SiteIcon) {
+    val bg = when (icon) {
+        SiteIcon.GOOGLE, SiteIcon.KARTAL -> Color.White
+        SiteIcon.WEATHER -> Color(0xFF0EA5E9)
+        SiteIcon.BJK -> Color.Black
+        SiteIcon.YOUTUBE -> Color.Transparent
+    }
+    Box(Modifier.size(34.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+        when (icon) {
+            SiteIcon.GOOGLE -> Text("G", color = Color(0xFF4285F4), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            SiteIcon.KARTAL -> Text("KY", color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            SiteIcon.BJK -> Text("BJK", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            SiteIcon.WEATHER -> Canvas(Modifier.size(24.dp)) {
+                drawCircle(Color(0xFFFACC15), radius = size.minDimension * 0.28f)
+            }
+            SiteIcon.YOUTUBE -> Canvas(Modifier.size(34.dp)) {
+                drawRoundRect(
+                    color = Color(0xFFFF0000),
+                    topLeft = Offset(0f, size.height * 0.2f),
+                    size = Size(size.width, size.height * 0.6f),
+                    cornerRadius = CornerRadius(size.height * 0.15f)
+                )
+                val play = Path().apply {
+                    moveTo(size.width * 0.4f, size.height * 0.36f)
+                    lineTo(size.width * 0.4f, size.height * 0.64f)
+                    lineTo(size.width * 0.64f, size.height * 0.5f)
+                    close()
+                }
+                drawPath(play, Color.White)
+            }
+        }
+    }
 }
