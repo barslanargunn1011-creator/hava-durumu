@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.compose.ui.graphics.Color
 import androidx.core.content.FileProvider
 import java.io.File
+import org.json.JSONArray
+import org.json.JSONObject
 
 enum class Kind(val title: String, val color: Color, val exts: Set<String>) {
     DOC("Belgeler", Color(0xFFFFB86B), setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "odt", "csv")),
@@ -90,6 +92,7 @@ fun openFile(context: Context, f: File) {
             Intent(Intent.ACTION_VIEW).setDataAndType(uriFor(context, f), mime(f))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         )
+        noteOpened(context, f)
     }.onFailure { Toast.makeText(context, "Bu dosyayı açacak uygulama yok.", Toast.LENGTH_SHORT).show() }
 }
 
@@ -108,8 +111,36 @@ fun openWithZArchiver(context: Context, f: File): Boolean {
                 .setPackage(pkg)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         )
+        noteOpened(context, f)
         true
     }.getOrDefault(false)
+}
+
+private const val OPENED_PREFS = "son_acilanlar"
+private const val OPENED_MAX = 40
+
+/** Bir dosya açılınca kaydeder: en yeni en başta, en çok 40 kayıt. */
+fun noteOpened(context: Context, f: File) {
+    val prefs = context.getSharedPreferences(OPENED_PREFS, Context.MODE_PRIVATE)
+    val old = runCatching { JSONArray(prefs.getString("list", "[]")) }.getOrDefault(JSONArray())
+    val out = JSONArray().put(JSONObject().put("p", f.path).put("t", System.currentTimeMillis()))
+    for (i in 0 until old.length()) {
+        if (out.length() >= OPENED_MAX) break
+        val o = old.getJSONObject(i)
+        if (o.getString("p") != f.path) out.put(o)
+    }
+    prefs.edit().putString("list", out.toString()).apply()
+}
+
+/** Son açılan dosyalar (yol, açılma zamanı), en yeni en başta. Silinmiş dosyalar atlanır. */
+fun openedFiles(context: Context): List<Pair<File, Long>> {
+    val raw = context.getSharedPreferences(OPENED_PREFS, Context.MODE_PRIVATE).getString("list", "[]")
+    val arr = runCatching { JSONArray(raw) }.getOrDefault(JSONArray())
+    return (0 until arr.length()).mapNotNull { i ->
+        val o = arr.getJSONObject(i)
+        val file = File(o.getString("p"))
+        if (file.exists()) file to o.getLong("t") else null
+    }
 }
 
 fun shareFile(context: Context, f: File) {

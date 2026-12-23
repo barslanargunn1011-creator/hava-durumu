@@ -182,7 +182,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var lan by remember { mutableStateOf(false) }
     var archive by remember { mutableStateOf<File?>(null) }
     var viewing by remember { mutableStateOf<File?>(null) }
-    val openInApp: (File) -> Unit = { viewing = it }
+    val openInApp: (File) -> Unit = { noteOpened(context, it); viewing = it }
     var lanDir by remember { mutableStateOf<File?>(null) }
     var snippets by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var sizes by remember { mutableStateOf<Map<Kind, Long>>(emptyMap()) }
@@ -250,7 +250,10 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         if (searching && query.isNotBlank()) delay(300)
         val k = kind
         val d = dir
-        items = withContext(Dispatchers.IO) { runCatching {
+        items = withContext(Dispatchers.IO) {
+            // Son açılanlar: dosyanın açılma zamanı, sıralama ve gün başlıkları için kullanılır
+            val openedAt = if (tab == 0) openedFiles(context).associate { it.first.path to it.second } else emptyMap<String, Long>()
+            runCatching {
             describe(
                 when {
                     searching && query.isNotBlank() -> smartSearch(root, query.trim()).also { hits ->
@@ -258,16 +261,17 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     searching -> emptyList()
                     tab == 3 -> emptyList()
                     k != null -> findByType(root, k.exts)
-                    tab == 0 -> recent(root)
+                    tab == 0 -> openedAt.keys.map { File(it) }
                     tab == 2 -> trashItems(root)
                     else -> d.listFiles().orEmpty()
                         .filter { !it.name.startsWith(".") && !(d == root && it.name == TRASH_NAME) }
                         .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
                 }
             ).distinctBy { it.file.path }
-                // Son kullanılanlarda gün başlıkları tekrarlanmasın diye listeyi okunan tarihe göre yeniden sırala
-                .let { list -> if (tab == 0 && k == null && !searching) list.sortedByDescending { it.modified } else list }
-        }.getOrDefault(emptyList()) }
+                .let { list -> if (tab == 0 && k == null && !searching)
+                    list.map { it.copy(modified = openedAt[it.file.path] ?: it.modified) }.sortedByDescending { it.modified } else list }
+            }.getOrDefault(emptyList())
+        }
         loading = false
     }
 
@@ -386,7 +390,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         } else if (!searching) {
             val title = when {
                 kind != null -> kind!!.title
-                tab == 0 -> "Son kullanılanlar"
+                tab == 0 -> "Son açılanlar"
                 tab == 2 -> "Silinenler"
                 tab == 3 -> "Kategoriler"
                 dir == root -> "Depolama"
@@ -525,7 +529,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             }
             if (!loading && items.isEmpty()) item {
                 Text(
-                    if (searching && query.isBlank()) "Aramak için bir ad yaz." else "Burada bir şey yok.",
+                    if (searching && query.isBlank()) "Aramak için bir ad yaz." else if (tab == 0) "Henüz açtığın bir dosya yok." else "Burada bir şey yok.",
                     Modifier.padding(24.dp), color = MUTED
                 )
             }
