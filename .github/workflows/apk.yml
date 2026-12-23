@@ -150,6 +150,19 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # MüzikTube ayrı işte derlenir; ana işteki apps.json'da boyutu 0 kalıyordu. Boyutları gerçek APK'lardan yazıyoruz.
+      - name: Boyutları gerçek APK'lardan yaz
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = "dist/apps.json"
+          d = json.load(open(p, encoding="utf-8"))
+          for apk, info in d.items():
+              f = f"dist/{apk}"
+              if os.path.exists(f):
+                  info["size"] = os.path.getsize(f)
+          json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
       - run: gh release create "v${{ github.run_number }}" dist/*.apk dist/apps.json --repo "$GITHUB_REPOSITORY" --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
         env:
           GH_TOKEN: ${{ github.token }}
