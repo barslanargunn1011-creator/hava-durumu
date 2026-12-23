@@ -1,1 +1,1 @@
-Ana ekrana favori kişi widget'ı eklendi; kişiye dokununca numara çevrilir. Yinelenen kişiler bulunup birleştirilebilir; kişiler seçilip yıldızlanabilir, paylaşılabilir ya da silinebilir.
+Kişiler: en çok aranan kişiler "Sık kullanılanlar" bölümünde görünür; tüm kişiler .vcf dosyası olarak dışa aktarılabilir. Ana ekranda favori kişi widget'ı eklendi.

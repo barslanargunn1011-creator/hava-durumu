@@ -72,7 +72,7 @@ private val ACCENT = Color(0xFF3D7BFF)
 private val LINE get() = Look.line
 private val RED = Color(0xFFE5484D)
 
-data class Person(val id: Long, val name: String, val starred: Boolean)
+data class Person(val id: Long, val name: String, val starred: Boolean, val times: Int = 0)
 data class Details(val person: Person, val phones: List<Pair<String, String>>, val emails: List<String>)
 
 private fun has(c: Context, p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
@@ -82,9 +82,9 @@ private fun loadPeople(c: Context): List<Person> {
     val list = mutableListOf<Person>()
     c.contentResolver.query(
         ContactsContract.Contacts.CONTENT_URI,
-        arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY, ContactsContract.Contacts.STARRED),
+        arrayOf(ContactsContract.Contacts._ID, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY, ContactsContract.Contacts.STARRED, ContactsContract.Contacts.TIMES_CONTACTED),
         null, null, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY + " COLLATE LOCALIZED ASC"
-    )?.use { while (it.moveToNext()) list.add(Person(it.getLong(0), it.getString(1).orEmpty(), it.getInt(2) == 1)) }
+    )?.use { while (it.moveToNext()) list.add(Person(it.getLong(0), it.getString(1).orEmpty(), it.getInt(2) == 1, it.getInt(3))) }
     return list.filter { it.name.isNotBlank() }
 }
 
@@ -278,6 +278,20 @@ private fun shareAllContacts(c: Context) {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
+/** Tüm kişileri seçilen bir .vcf dosyasına yazar. */
+private fun exportContacts(c: Context, dest: Uri) {
+    val keys = mutableListOf<String>()
+    c.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.LOOKUP_KEY), null, null, null)?.use {
+        while (it.moveToNext()) it.getString(0)?.let(keys::add)
+    }
+    if (keys.isEmpty()) { android.widget.Toast.makeText(c, "Dışa aktarılacak kişi yok", android.widget.Toast.LENGTH_SHORT).show(); return }
+    val src = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_MULTI_VCARD_URI, keys.joinToString(":"))
+    val ok = runCatching {
+        c.contentResolver.openInputStream(src)?.use { ins -> c.contentResolver.openOutputStream(dest)?.use { ins.copyTo(it) } }
+    }.isSuccess
+    android.widget.Toast.makeText(c, if (ok) "${keys.size} kişi dışa aktarıldı" else "Dışa aktarılamadı", android.widget.Toast.LENGTH_SHORT).show()
+}
+
 @Composable
 private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit, onDuplicates: () -> Unit, onChanged: () -> Unit) {
     var query by remember { mutableStateOf("") }
@@ -286,6 +300,7 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
     BackHandler(enabled = sel.isNotEmpty()) { sel = emptySet() }
     val context = LocalContext.current
     val groups = remember(people) { Groups.load(context) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-vcard")) { uri -> uri?.let { exportContacts(context, it) } }
     var group by remember { mutableStateOf<Group?>(null) }
     val shown = people.filter { query.isBlank() || it.name.contains(query, true) }
         .filter { p -> group?.let { p.id in it.members } ?: true }
@@ -340,8 +355,25 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
                     color = if (group?.id == g.id) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-        Text(if (group != null) "${shown.size} kişi · ${group!!.title}" else "${people.size} kişi", Modifier.padding(start = 20.dp, top = 8.dp), color = MUTED, fontSize = 13.sp)
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (group != null) "${shown.size} kişi · ${group!!.title}" else "${people.size} kişi", Modifier.weight(1f), color = MUTED, fontSize = 13.sp)
+            Text("Dışa aktar (.vcf)", Modifier.clip(RoundedCornerShape(18.dp)).clickable { exportLauncher.launch("kisiler.vcf") }.padding(horizontal = 10.dp, vertical = 6.dp),
+                color = ACCENT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
         LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 110.dp)) {
+            val frequent = shown.filter { it.times > 0 }.sortedByDescending { it.times }.take(6)
+            if (frequent.isNotEmpty() && query.isBlank() && group == null) {
+                item { Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.PERSON, MUTED, 16.dp); Text("Sık kullanılanlar", Modifier.padding(start = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) } }
+                item {
+                    androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(frequent.size) { i ->
+                            val p = frequent[i]
+                            Text(p.name, Modifier.clip(RoundedCornerShape(18.dp)).glass(RoundedCornerShape(18.dp), elevation = 2.dp)
+                                .clickable { onOpen(p) }.padding(horizontal = 14.dp, vertical = 7.dp), color = INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
             val favs = shown.filter { it.starred }
             if (favs.isNotEmpty() && query.isBlank()) {
                 item { Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.STAR, MUTED, 16.dp); Text("Favoriler", Modifier.padding(start = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) } }
