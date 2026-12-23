@@ -392,14 +392,14 @@ private fun ThreadList(
                         onLong = { selected = selected + t.id })
                 }
                 if (screen == Screen.MAIN && !selecting) {
-                    // Sağa kaydır: sorarak sil. Sola kaydır: arşive at.
+                    // Sağa kaydır: sorarak sil. Sola kaydır: arşive at. Telefon gibi satırın %80'i kaydırılmadan işlem yapılmaz.
                     val state = rememberSwipeToDismissBoxState(confirmValueChange = {
                         when (it) {
                             SwipeToDismissBoxValue.StartToEnd -> { askDelete = t; false }
                             SwipeToDismissBoxValue.EndToStart -> { Folders.archive(context, listOf(t.id), true); toast(context, "Arşive eklendi"); true }
                             else -> false
                         }
-                    })
+                    }, positionalThreshold = { it * 0.8f })
                     SwipeToDismissBox(state, backgroundContent = {
                         val dir = state.dismissDirection
                         if (dir != SwipeToDismissBoxValue.Settled) {
