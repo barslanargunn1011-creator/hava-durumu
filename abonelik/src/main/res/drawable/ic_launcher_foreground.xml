@@ -1,9 +1,5 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- kart -->
-    <path android:fillColor="#FFFFFF" android:pathData="M32,38h44a6,6 0 0 1 6,6v24a6,6 0 0 1 -6,6h-44a6,6 0 0 1 -6,-6v-24a6,6 0 0 1 6,-6z" />
-    <path android:fillColor="#7B5CFF" android:pathData="M26,46h56v6h-56z" />
-    <!-- tik -->
-    <path android:fillColor="#00000000" android:strokeColor="#4F8BFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M36,62l5,5l10,-10" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F2FFFFFF" android:pathData="M46,28h16a16,16 0,0 1,16,16v20a16,16 0,0 1,-16,16h-16a16,16 0,0 1,-16,-16v-20a16,16 0,0 1,16,-16z"/>
+    <path android:fillColor="#FF5553CF" android:pathData="M45,54a9,9 0,1 0,18,0a9,9 0,1 0,-18,0z"/>
+    <path android:fillColor="#FF5E5CE6" android:pathData="M57,66a7,7 0,1 0,14,0a7,7 0,1 0,-14,0z"/>
 </vector>
