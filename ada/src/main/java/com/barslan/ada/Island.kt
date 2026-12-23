@@ -1,6 +1,7 @@
 package com.barslan.ada
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Typeface
@@ -10,16 +11,28 @@ import android.provider.Settings
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 
-/** Adada gösterilecek tek bir öğe. [call] arama mı, [pkg] kaynak uygulamanın paketi. */
-data class Show(val pkg: String, val title: String, val text: String, val call: Boolean = false)
+/**
+ * Adada gösterilecek tek bir öğe.
+ * [call]: arama. [progress]: 0..1 ilerleme, belirsizse -1, ilerleme yoksa null. [more]: gruplanmış ek bildirim sayısı.
+ */
+data class Show(
+    val pkg: String,
+    val title: String,
+    val text: String,
+    val call: Boolean = false,
+    val progress: Float? = null,
+    val more: Int = 0,
+)
 
 /** Ada'nın ayarları: açık/kapalı ve hangi olayların gösterileceği. */
 object AdaPrefs {
@@ -32,18 +45,22 @@ object AdaPrefs {
 }
 
 /**
- * Xiaomi Super Island tarzında hap: kamera çentiğinin ortasında, tam yuvarlak, yuvarlak uygulama ikonlu,
- * iki satırlı. Aramalar yeşil. Yalnızca gösterir; ekrandaki dokunuşları engellemez.
+ * Xiaomi Super Island tarzında hap: kamera çentiğinin ortasında, tam yuvarlak, yarı saydam cam görünümlü.
+ * Yuvarlak uygulama ikonu, iki satır metin, ilerleme çubuğu ve "+N" grup rozeti.
+ * Aramalar yeşil. Yalnızca gösterir; ekrandaki dokunuşları engellemez.
  * Çentik bilgisi yoksa üst ortada durur.
  */
 class IslandOverlay(private val c: Context) {
     private val wm = c.getSystemService(WindowManager::class.java)!!
-    private val bg = GradientDrawable().apply { setColor(BLACK) }
+    private val glassBg = GradientDrawable().apply { setColor(GLASS); setStroke(dp(1), GLASS_EDGE) }
+    private val callBg = GradientDrawable().apply { setColor(GREEN) }
     private val pill = LinearLayout(c)
     private val icon = ImageView(c)
     private val texts = LinearLayout(c)
     private val title = TextView(c)
     private val sub = TextView(c)
+    private val bar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal)
+    private val badge = TextView(c)
     private var lastKey = ""
     private var hiding = false
     private val params = WindowManager.LayoutParams(
@@ -61,7 +78,7 @@ class IslandOverlay(private val c: Context) {
         pill.orientation = LinearLayout.HORIZONTAL
         pill.gravity = Gravity.CENTER_VERTICAL
         pill.setPadding(dp(5), 0, dp(14), 0)
-        pill.background = bg
+        pill.background = glassBg
         // Açılış ve kapanış animasyonu ortadan büyüsün/küçülsün
         pill.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
             v.pivotX = v.width / 2f
@@ -87,22 +104,48 @@ class IslandOverlay(private val c: Context) {
         sub.maxLines = 1
         sub.ellipsize = TextUtils.TruncateAt.END
         sub.maxWidth = dp(200)
+        bar.layoutParams = LinearLayout.LayoutParams(dp(120), dp(3)).apply { topMargin = dp(3) }
+        bar.max = 1000
+        bar.progressTintList = ColorStateList.valueOf(WHITE)
+        bar.progressBackgroundTintList = ColorStateList.valueOf(0x33FFFFFF)
+        bar.visibility = View.GONE
         texts.addView(title)
         texts.addView(sub)
+        texts.addView(bar)
         pill.addView(texts, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        badge.setTextColor(BLACK)
+        badge.textSize = 10f
+        badge.typeface = Typeface.DEFAULT_BOLD
+        badge.setPadding(dp(6), dp(2), dp(6), dp(2))
+        badge.background = GradientDrawable().apply { setColor(WHITE); cornerRadius = dp(10).toFloat() }
+        badge.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { leftMargin = dp(8) }
+        badge.visibility = View.GONE
+        pill.addView(badge)
     }
 
     fun show(item: Show) {
         if (!Settings.canDrawOverlays(c)) return
-        val key = item.pkg + "|" + item.title + "|" + item.text + "|" + item.call
+        val key = item.pkg + "|" + item.title + "|" + item.text + "|" + item.call + "|" + item.more + "|" + item.progress
         val changed = key != lastKey
         lastKey = key
 
         icon.setImageDrawable(runCatching { c.packageManager.getApplicationIcon(item.pkg) }.getOrNull())
         title.text = item.title
         sub.text = item.text
-        sub.visibility = if (item.text.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
-        bg.setColor(if (item.call) GREEN else BLACK)
+        sub.visibility = if (item.text.isBlank()) View.GONE else View.VISIBLE
+        val p = item.progress
+        if (p == null) {
+            bar.visibility = View.GONE
+        } else {
+            bar.visibility = View.VISIBLE
+            bar.isIndeterminate = p < 0f
+            if (p >= 0f) bar.progress = (p * 1000).toInt().coerceIn(0, 1000)
+        }
+        badge.text = "+${item.more}"
+        badge.visibility = if (item.more > 0) View.VISIBLE else View.GONE
+        pill.background = if (item.call) callBg else glassBg
         place()
 
         if (pill.parent != null) {
@@ -153,7 +196,8 @@ class IslandOverlay(private val c: Context) {
         }
         val h = maxOf(cut?.height() ?: 0, dp(36))
         pill.minimumHeight = h
-        bg.cornerRadius = h / 2f
+        glassBg.cornerRadius = h / 2f
+        callBg.cornerRadius = h / 2f
         if (cut != null) {
             params.x = cut.centerX() - screenW / 2
             params.y = cut.centerY() - h / 2
@@ -170,5 +214,7 @@ class IslandOverlay(private val c: Context) {
         const val BLACK = 0xFF000000.toInt()
         const val WHITE = 0xFFFFFFFF.toInt()
         const val GREEN = 0xFF34C759.toInt()
+        const val GLASS = 0xE6121417.toInt()
+        const val GLASS_EDGE = 0x33FFFFFF
     }
 }

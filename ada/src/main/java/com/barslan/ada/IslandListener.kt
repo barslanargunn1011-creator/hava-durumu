@@ -13,7 +13,8 @@ import android.service.notification.StatusBarNotification
 
 /**
  * Tüm bildirimleri ve oynayan medyayı dinler, sonucu çentikteki hapta gösterir.
- * Öncelik: arama (bitene kadar) > bildirim (4,5 sn) > oynayan müzik/video.
+ * Öncelik: arama (bitene kadar) > bildirim (4,5 sn) > sürmekte olan işlem (ilerleme çubuklu) > oynayan müzik/video.
+ * Kısa sürede gelen bildirimler "+N" ile gruplanır.
  */
 class IslandListener : NotificationListenerService() {
 
@@ -22,11 +23,14 @@ class IslandListener : NotificationListenerService() {
     private var msm: MediaSessionManager? = null
     private val sessions = mutableListOf<Pair<MediaController, MediaController.Callback>>()
     private val calls = LinkedHashMap<String, Show>()
+    private val ongoing = LinkedHashMap<String, Show>()
     private var transient: Show? = null
+    private var transientN = 0
     private var media: Show? = null
 
     private val expire = Runnable {
         transient = null
+        transientN = 0
         render()
     }
 
@@ -48,7 +52,9 @@ class IslandListener : NotificationListenerService() {
         runCatching { msm?.removeOnActiveSessionsChangedListener(sessionsListener) }
         handler.removeCallbacks(expire)
         calls.clear()
+        ongoing.clear()
         transient = null
+        transientN = 0
         bindSessions(emptyList())
     }
 
@@ -74,18 +80,49 @@ class IslandListener : NotificationListenerService() {
             }
             return
         }
+
+        // İlerlemeli bildirim (indirme, yükleme): hapta ilerleme çubuğu olarak kalır, her güncellemede bildirim patlamaz.
+        val max = ex.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
+        val cur = ex.getInt(Notification.EXTRA_PROGRESS, 0)
+        val indet = ex.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
+        if (max > 0 || indet) {
+            val frac: Float = if (indet) -1f else (cur.toFloat() / max).coerceIn(0f, 1f)
+            if (frac >= 1f) {
+                ongoing.remove(sbn.key)
+            } else if (AdaPrefs.notifications(this)) {
+                ongoing[sbn.key] = Show(
+                    sbn.packageName,
+                    title.ifBlank { appName(sbn.packageName) },
+                    text,
+                    progress = frac
+                )
+            }
+            render()
+            return
+        }
+        // Bitti ya da ilerleme bilgisi kalktı: işlem adasından çıkar, normal bildirim olarak devam eder.
+        ongoing.remove(sbn.key)
+
         // Müzik bildirimlerini medya oturumu zaten gösteriyor; burada tekrar etmesin.
         if (n.category == Notification.CATEGORY_TRANSPORT) return
         if (!AdaPrefs.notifications(this)) return
 
-        transient = Show(sbn.packageName, title.ifBlank { appName(sbn.packageName) }, text)
+        // Kısa sürede gelenler gruplanır: "+N" ile gösterilir.
+        transientN = if (transient != null) transientN + 1 else 1
+        transient = Show(
+            sbn.packageName,
+            title.ifBlank { appName(sbn.packageName) },
+            text,
+            more = transientN - 1
+        )
         handler.removeCallbacks(expire)
         handler.postDelayed(expire, 4500L)
         render()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
-        if (calls.remove(sbn.key) != null) render()
+        val removed = calls.remove(sbn.key) != null || ongoing.remove(sbn.key) != null
+        if (removed) render()
     }
 
     private fun bindSessions(list: List<MediaController>) {
@@ -122,7 +159,7 @@ class IslandListener : NotificationListenerService() {
             island.hide()
             return
         }
-        val top = calls.values.firstOrNull() ?: transient ?: media
+        val top = calls.values.firstOrNull() ?: transient ?: ongoing.values.lastOrNull() ?: media
         if (top == null) island.hide() else island.show(top)
     }
 
