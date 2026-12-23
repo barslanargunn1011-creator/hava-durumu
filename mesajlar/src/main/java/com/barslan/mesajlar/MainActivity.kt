@@ -141,6 +141,12 @@ private enum class Screen { MAIN, ARCHIVE, TRASH, SPAM }
 
 private fun toast(c: android.content.Context, s: String) = Toast.makeText(c, s, Toast.LENGTH_SHORT).show()
 
+/** Seçilen mesajların metnini panoya koyar. */
+private fun copyText(c: android.content.Context, text: String) {
+    c.getSystemService(android.content.ClipboardManager::class.java)
+        .setPrimaryClip(android.content.ClipData.newPlainText("Mesaj", text))
+}
+
 @Composable
 private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit) {
     val context = LocalContext.current
@@ -638,10 +644,26 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
         if (marking) {
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("${picked.size} mesaj seçildi", color = MUTED)
-                Button(
-                    enabled = picked.isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = RED),
-                    onClick = { Folders.trashMessages(context, picked); toast(context, "${picked.size} mesaj Silinenler'e taşındı"); picked = emptySet(); marking = false }
-                ) { Text("Sil") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        enabled = picked.isNotEmpty(),
+                        onClick = {
+                            // Seçilen mesajların metni, ekrandaki sıraya göre (resimli MMS'lerde metin olmayabilir)
+                            val text = msgs.filter { it.id in picked }.joinToString("\n") { it.body }.trim()
+                            if (text.isEmpty()) toast(context, "Seçilen mesajlarda kopyalanacak metin yok")
+                            else {
+                                copyText(context, text)
+                                toast(context, "${picked.size} mesaj kopyalandı")
+                                picked = emptySet(); marking = false
+                            }
+                        }
+                    ) { Text("Kopyala") }
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        enabled = picked.isNotEmpty(), colors = ButtonDefaults.buttonColors(containerColor = RED),
+                        onClick = { Folders.trashMessages(context, picked); toast(context, "${picked.size} mesaj Silinenler'e taşındı"); picked = emptySet(); marking = false }
+                    ) { Text("Sil") }
+                }
             }
         } else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // Fotoğraf ekle (MMS): seçilen fotoğraf yazılan metinle birlikte gönderilir
