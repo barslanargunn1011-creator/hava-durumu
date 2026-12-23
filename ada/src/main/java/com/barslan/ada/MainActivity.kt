@@ -1,0 +1,106 @@
+package com.barslan.ada
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme { AdaScreen() }
+        }
+    }
+}
+
+private fun notificationAccess(c: Context): Boolean =
+    Settings.Secure.getString(c.contentResolver, "enabled_notification_listeners")?.contains(c.packageName) == true
+
+@Composable
+private fun AdaScreen() {
+    val c = LocalContext.current
+    val prefs = remember { AdaPrefs.prefs(c) }
+    var overlay by remember { mutableStateOf(Settings.canDrawOverlays(c)) }
+    var access by remember { mutableStateOf(notificationAccess(c)) }
+    var on by remember { mutableStateOf(AdaPrefs.on(c)) }
+    var notif by remember { mutableStateOf(AdaPrefs.notifications(c)) }
+    var music by remember { mutableStateOf(AdaPrefs.music(c)) }
+    var calls by remember { mutableStateOf(AdaPrefs.calls(c)) }
+
+    // İzin ekranından dönünce durum yeniden okunur.
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                overlay = Settings.canDrawOverlays(c)
+                access = notificationAccess(c)
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+
+    fun save(key: String, value: Boolean) {
+        prefs.edit().putBoolean(key, value).apply()
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0B0F17))
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("Ada", color = Color.White, fontSize = 32.sp)
+        Text("Kamera çentiğinde bildirim, müzik ve aramaları gösterir.", color = Color(0xFF9CA3AF), fontSize = 15.sp)
+        Spacer(Modifier.height(8.dp))
+        Toggle("Ada açık", on) { on = it; save("on", it) }
+        Toggle("Bildirimler", notif) { notif = it; save("notif", it) }
+        Toggle("Müzik ve videolar", music) { music = it; save("music", it) }
+        Toggle("Aramalar", calls) { calls = it; save("calls", it) }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = {
+            c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${c.packageName}")))
+        }) {
+            Text(if (overlay) "Üstte gösterme izni: verildi" else "Üstte gösterme izni ver")
+        }
+        Button(onClick = {
+            c.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }) {
+            Text(if (access) "Bildirim erişimi: verildi" else "Bildirim erişimi ver")
+        }
+    }
+}
+
+@Composable
+private fun Toggle(text: String, value: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f))
+        Switch(checked = value, onCheckedChange = onChange)
+    }
+}
