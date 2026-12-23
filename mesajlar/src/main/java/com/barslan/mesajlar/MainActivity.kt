@@ -517,8 +517,11 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     var picked by remember { mutableStateOf(setOf<Long>()) }
     var confirmThread by remember { mutableStateOf(false) }
     var linksOn by remember(threadId) { mutableStateOf(false) }
+    var searching by remember(threadId) { mutableStateOf(false) }
+    var q by remember(threadId) { mutableStateOf("") }
+    val visible = remember(msgs, q) { if (q.isBlank()) msgs else msgs.filter { it.body.contains(q, true) } }
     val list = rememberLazyListState()
-    BackHandler { if (marking) { marking = false; picked = emptySet() } else onBack() }
+    BackHandler { if (searching) { searching = false; q = "" } else if (marking) { marking = false; picked = emptySet() } else onBack() }
     LaunchedEffect(changes.intValue, threadId) {
         val hidden = Folders.trashedMessages(context)
         val cut = Folders.trashedThreads(context)[threadId.toString()] ?: -1
@@ -545,6 +548,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 Text(if (all) "Hiçbiri" else "Tümü", color = ACCENT, fontSize = 16.sp,
                     modifier = Modifier.clickable { picked = if (all) emptySet() else msgs.map { it.id }.toSet() }.padding(horizontal = 12.dp))
             } else {
+                Box(Modifier.clip(CircleShape).clickable { searching = true }.padding(horizontal = 8.dp, vertical = 8.dp)) { LineIcon(Line.SEARCH, ACCENT, 20.dp) }
                 Text("İşaretle", color = ACCENT, fontSize = 15.sp, modifier = Modifier.clickable { marking = true }.padding(horizontal = 8.dp))
                 Text("Sil", color = RED, fontSize = 15.sp, modifier = Modifier.clickable { confirmThread = true }.padding(horizontal = 8.dp))
                 var more by remember { mutableStateOf(false) }
@@ -564,10 +568,20 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 }
             }
         }
+        if (searching) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(LINE.copy(alpha = 0.5f)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    if (q.isEmpty()) Text("Bu sohbette ara", color = MUTED, fontSize = 16.sp)
+                    BasicTextField(q, { q = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT))
+                }
+                Text("Kapat", color = ACCENT, fontSize = 15.sp, modifier = Modifier.clickable { searching = false; q = "" }.padding(horizontal = 10.dp))
+            }
+            if (q.isNotBlank()) Text("${visible.size} sonuç", color = MUTED, fontSize = 12.sp, modifier = Modifier.padding(start = 16.dp, bottom = 4.dp))
+        }
         HorizontalDivider(color = LINE)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 10.dp), state = list) {
             var lastDay = ""
-            msgs.forEach { m ->
+            visible.forEach { m ->
                 val day = Instant.ofEpochMilli(m.date).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMMM EEEE HH:mm", turkish))
                 val key = day.substringBeforeLast(' ')
                 if (key != lastDay) {

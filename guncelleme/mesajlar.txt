@@ -1,1 +1,2 @@
+Konuşma içinde arama eklendi: sohbetteki mesajları ara, eşleşenleri hemen gör.
 Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.
