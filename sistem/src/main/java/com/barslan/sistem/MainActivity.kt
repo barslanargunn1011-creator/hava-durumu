@@ -6,36 +6,52 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import android.hardware.display.DisplayManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
+import android.provider.Settings as AndroidSettings
 import android.view.Display
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -56,7 +72,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 import kotlin.math.abs
@@ -83,11 +102,15 @@ private class Pal(dark: Boolean) {
 }
 
 private val tnum = TextStyle(fontFeatureSettings = "tnum")
+private val ACCENT = Color(0xFF0A84FF)
+private val TABS = listOf("Genel", "Donanım", "Sistem", "Pil ve depolama", "Ağ", "Sensörler", "Uygulamalar", "Erişim", "Hız testi", "Rapor")
 
 data class Batt(
     val level: Int, val status: Int, val plugged: Int, val health: Int, val tempC: Float, val voltageMv: Int,
     val tech: String, val currentMa: Int?, val chargeMah: Int?, val designMah: Int?, val cycles: Int?
 )
+
+data class AppRow(val name: String, val version: String, val perms: Int)
 
 fun readBattery(c: Context): Batt {
     val i = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -146,17 +169,167 @@ private fun copyValue(c: Context, label: String, value: String) {
     Toast.makeText(c, "$label kopyalandı", Toast.LENGTH_SHORT).show()
 }
 
+// ---- Erişim: pasif kontroller (cihaza komut gönderilmez) ----
+
+private val SU_PATHS = listOf(
+    "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su",
+    "/data/local/xbin/su", "/data/local/bin/su", "/system/sd/xbin/su", "/data/local/su"
+)
+
+private fun suFiles(): List<String> = SU_PATHS.filter { File(it).exists() }
+
+private fun packageInstalled(c: Context, pkg: String): Boolean =
+    runCatching { c.packageManager.getPackageInfo(pkg, 0) }.isSuccess
+
+private fun globalOn(c: Context, key: String): Boolean =
+    runCatching { AndroidSettings.Global.getInt(c.contentResolver, key, 0) == 1 }.getOrDefault(false)
+
+// ---- Sensörler, ağ arayüzleri, uygulamalar ----
+
+private fun sensorRows(c: Context): List<Pair<String, String>> {
+    val sm = c.getSystemService(SensorManager::class.java) ?: return emptyList()
+    return sm.getSensorList(Sensor.TYPE_ALL)
+        .distinctBy { it.name }
+        .sortedBy { it.stringType }
+        .map { it.name to "${it.vendor} · ${it.stringType.substringAfterLast('.')}" }
+}
+
+private fun ifaceRows(): List<Pair<String, String>> = runCatching {
+    java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())
+        .filter { it.isUp }
+        .flatMap { ni -> java.util.Collections.list(ni.inetAddresses).map { ni.name to (it.hostAddress ?: "—") } }
+}.getOrDefault(emptyList())
+
+/** IP adresini rapora yazarken kısaltır: 192.168.1.23 → 192.168.1.x */
+private fun maskIp(ip: String) = when {
+    ip.contains(':') -> ip.substringBefore(':') + ":••••"
+    ip.count { it == '.' } == 3 -> ip.substringBeforeLast('.') + ".x"
+    else -> ip
+}
+
+private fun loadUserApps(c: Context): List<AppRow> {
+    val pm = c.packageManager
+    return runCatching {
+        pm.getInstalledPackages(PackageManager.GET_PERMISSIONS).mapNotNull { pi ->
+            val ai = pi.applicationInfo ?: return@mapNotNull null
+            if ((ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0) return@mapNotNull null
+            AppRow(ai.loadLabel(pm).toString(), pi.versionName ?: "—", pi.requestedPermissions?.size ?: 0)
+        }.sortedBy { it.name.lowercase(Locale("tr")) }.take(150)
+    }.getOrDefault(emptyList())
+}
+
+// ---- Hız testi (yalnızca kullanıcı başlattığında; yaklaşık 12 MB) ----
+
+private suspend fun measureDown(): Double? = withContext(Dispatchers.IO) {
+    runCatching {
+        val conn = java.net.URL("https://speed.cloudflare.com/__down?bytes=8000000").openConnection() as java.net.HttpURLConnection
+        conn.connectTimeout = 8000; conn.readTimeout = 15000
+        val start = System.nanoTime()
+        var total = 0L
+        conn.inputStream.use { ins ->
+            val buf = ByteArray(65536)
+            while (true) { val n = ins.read(buf); if (n < 0) break; total += n }
+        }
+        total * 8.0 / ((System.nanoTime() - start) / 1e9) / 1e6
+    }.getOrNull()
+}
+
+private suspend fun measureUp(): Double? = withContext(Dispatchers.IO) {
+    runCatching {
+        val conn = java.net.URL("https://speed.cloudflare.com/__up").openConnection() as java.net.HttpURLConnection
+        conn.requestMethod = "POST"; conn.doOutput = true
+        conn.connectTimeout = 8000; conn.readTimeout = 20000
+        val data = ByteArray(4_000_000)
+        conn.setFixedLengthStreamingMode(data.size)
+        val start = System.nanoTime()
+        conn.outputStream.use { it.write(data) }
+        conn.responseCode
+        data.size * 8.0 / ((System.nanoTime() - start) / 1e9) / 1e6
+    }.getOrNull()
+}
+
+// ---- PDF raporu ----
+
+private fun buildReport(
+    c: Context, b: Batt, ram: ActivityManager.MemoryInfo, total: Long, free: Long,
+    su: List<String>, shizuku: Boolean, ifaces: List<Pair<String, String>>, sensorCount: Int
+): List<String> {
+    val now = java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", Locale("tr")).format(java.util.Date())
+    return listOf(
+        "Sistem Bilgisi raporu",
+        "Oluşturulma: $now",
+        "",
+        "CİHAZ",
+        "Marka ve model: ${Build.MANUFACTURER} ${Build.MODEL}",
+        "Cihaz kodu: ${Build.DEVICE}",
+        "Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+        "Güvenlik yaması: ${Build.VERSION.SECURITY_PATCH}",
+        "Yapı: ${Build.DISPLAY}",
+        "Açık kalma süresi: ${uptime()}",
+        "",
+        "PİL",
+        "Seviye: %${b.level}",
+        "Sağlık: ${b.health}",
+        "Sıcaklık: ${String.format(Locale("tr"), "%.1f", b.tempC)} °C",
+        "Voltaj: ${b.voltageMv} mV",
+        "Teknoloji: ${b.tech}",
+        "Tahmini tam kapasite: ${b.designMah?.let { "$it mAh" } ?: "bilinmiyor"}",
+        "Şarj döngüsü: ${b.cycles?.toString() ?: "bilinmiyor"}",
+        "",
+        "BELLEK VE DEPOLAMA",
+        "Toplam RAM: ${gb(ram.totalMem)}",
+        "Boş RAM: ${gb(ram.availMem)}",
+        "Depolama: ${gb(total - free)} / ${gb(total)}",
+        "",
+        "ERİŞİM",
+        "Root (su dosyaları): ${if (su.isEmpty()) "bulunamadı" else "bulundu"}",
+        "Shizuku: ${if (shizuku) "kurulu" else "kurulu değil"}",
+        "",
+        "AĞ ARAYÜZLERİ",
+    ) + ifaces.map { "${it.first}: ${maskIp(it.second)}" } + listOf(
+        "",
+        "SENSÖRLER: $sensorCount"
+    )
+}
+
+private fun savePdf(c: Context, uri: Uri, lines: List<String>) {
+    val doc = PdfDocument()
+    val body = Paint().apply { textSize = 12f; isAntiAlias = true }
+    val head = Paint(body).apply { textSize = 16f; isFakeBoldText = true }
+    val wrapped = lines.flatMap { if (it.isEmpty()) listOf("") else it.chunked(95) }
+    wrapped.chunked(46).forEachIndexed { idx, page ->
+        val pg = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, idx + 1).create())
+        var y = 56f
+        page.forEach { line ->
+            val isHead = line.isNotEmpty() && line.all { ch -> ch.isUpperCase() || !ch.isLetter() }
+            pg.canvas.drawText(line, 40f, y, if (isHead) head else body)
+            y += 17f
+        }
+        doc.finishPage(pg)
+    }
+    val ok = runCatching { c.contentResolver.openOutputStream(uri)?.use { doc.writeTo(it) } }.isSuccess
+    doc.close()
+    Toast.makeText(c, if (ok) "Rapor kaydedildi" else "Rapor kaydedilemedi", Toast.LENGTH_SHORT).show()
+}
+
 @Composable
 private fun Screen(dark: Boolean) {
     val c = LocalContext.current
     val p = remember(dark) { Pal(dark) }
+    val scope = rememberCoroutineScope()
     var b by remember { mutableStateOf(readBattery(c)) }
     var ram by remember { mutableStateOf(ActivityManager.MemoryInfo()) }
     var tick by remember { mutableIntStateOf(0) }
     var now by remember { mutableStateOf("") }
+    var tab by remember { mutableIntStateOf(0) }
     val closed = remember { mutableStateListOf<String>() }
     fun isOpen(key: String) = key !in closed
     fun toggle(key: String) { if (key in closed) closed.remove(key) else closed.add(key) }
+
+    var apps by remember { mutableStateOf<List<AppRow>?>(null) }
+    var dl by remember { mutableStateOf<Double?>(null) }
+    var ul by remember { mutableStateOf<Double?>(null) }
+    var testing by remember { mutableStateOf(false) }
 
     LaunchedEffect(b.level) { logBatteryHealth(c, b) }
     val log = remember(tick / 60) { batteryLog(c) }
@@ -169,6 +342,8 @@ private fun Screen(dark: Boolean) {
             delay(2000)
         }
     }
+    LaunchedEffect(tab) { if (tab == 6 && apps == null) apps = withContext(Dispatchers.IO) { loadUserApps(c) } }
+
     val stat = remember(tick / 15) { StatFs(Environment.getDataDirectory().path) }
     val total = stat.totalBytes; val free = stat.availableBytes
     val ramUsed = ram.totalMem - ram.availMem
@@ -177,6 +352,17 @@ private fun Screen(dark: Boolean) {
     val hz = c.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.let { Math.round(it) }
     val cm = c.getSystemService(ConnectivityManager::class.java)
     val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+
+    val suFound = remember(tab) { suFiles() }
+    val shizukuOk = remember(tab) { packageInstalled(c, "moe.shizuku.privileged.api") }
+    val devOn = remember(tab) { globalOn(c, AndroidSettings.Global.DEVELOPMENT_SETTINGS_ENABLED) }
+    val adbOn = remember(tab) { globalOn(c, AndroidSettings.Global.ADB_ENABLED) }
+    val ifaces = remember(tab) { ifaceRows() }
+    val sensors = remember { sensorRows(c) }
+
+    val reportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        uri?.let { savePdf(c, it, buildReport(c, b, ram, total, free, suFound, shizukuOk, ifaces, sensors.size)) }
+    }
 
     val durum = when (b.status) {
         BatteryManager.BATTERY_STATUS_CHARGING -> "Şarj oluyor" + when (b.plugged) {
@@ -192,6 +378,14 @@ private fun Screen(dark: Boolean) {
         BatteryManager.BATTERY_HEALTH_COLD -> "Soğuk"; else -> "Bilinmiyor"
     }
     val sarjda = b.status == BatteryManager.BATTERY_STATUS_CHARGING
+    val agBaslik = when {
+        caps == null -> "Bağlantı yok"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobil veri"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+        else -> "Diğer"
+    }
 
     LazyColumn(
         Modifier.fillMaxSize().background(p.bg),
@@ -202,96 +396,200 @@ private fun Screen(dark: Boolean) {
             Text("Sistem Bilgisi", color = p.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp))
         }
-        item { Hero(p) }
-        item { LiveCard(b, ram, total, free, now, p) }
         item {
-            Panel("İşletim sistemi", "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}",
-                Icons.Rounded.Settings, Color(0xFF0A84FF), p, isOpen("os"), { toggle("os") }) {
-                InfoRow("Android sürümü", Build.VERSION.RELEASE, p)
-                InfoRow("API seviyesi", "${Build.VERSION.SDK_INT}", p)
-                InfoRow("Güvenlik yaması", Build.VERSION.SECURITY_PATCH, p)
-                InfoRow("Yapı kimliği", Build.ID, p)
-                InfoRow("Yapı görüntüsü", Build.DISPLAY, p)
-                InfoRow("Yapı türü ve etiketler", "${Build.TYPE} / ${Build.TAGS}", p)
-                InfoRow("Yapı parmak izi", Build.FINGERPRINT, p)
-                InfoRow("Çalışma zamanı", "ART ${System.getProperty("java.vm.version") ?: "—"}", p, last = true)
-            }
-        }
-        item {
-            Panel("Cihaz", "${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
-                Icons.Rounded.PhoneAndroid, Color(0xFFBF5AF2), p, isOpen("cihaz"), { toggle("cihaz") }) {
-                InfoRow("Marka", Build.BRAND.replaceFirstChar { it.uppercase() }, p)
-                InfoRow("Model", Build.MODEL, p)
-                InfoRow("Cihaz kodu", Build.DEVICE, p)
-                InfoRow("Ürün adı", Build.PRODUCT, p)
-                InfoRow("Donanım", Build.HARDWARE, p)
-                InfoRow("Açık kalma süresi", uptime(), p, last = true)
-            }
-        }
-        item {
-            Panel("İşlemci ve ekran", "${Runtime.getRuntime().availableProcessors()} çekirdek · ${met.widthPixels}×${met.heightPixels}",
-                Icons.Rounded.Memory, Color(0xFFFF9F0A), p, isOpen("islemci"), { toggle("islemci") }) {
-                InfoRow("İşlemci", if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else Build.HARDWARE, p)
-                InfoRow("Çekirdek sayısı", "${Runtime.getRuntime().availableProcessors()}", p)
-                InfoRow("Mimari", Build.SUPPORTED_ABIS.firstOrNull() ?: "—", p)
-                InfoRow("Ekran çözünürlüğü", "${met.widthPixels}×${met.heightPixels}", p)
-                InfoRow("Yoğunluk", "${met.densityDpi} dpi", p)
-                InfoRow("Yenileme hızı", hz?.let { "$it Hz" } ?: "—", p, last = true)
-            }
-        }
-        item {
-            Panel("Bellek ve depolama", "${gb(ramUsed)} / ${gb(ram.totalMem)} bellek · ${gb(total - free)} / ${gb(total)} depolama",
-                Icons.Rounded.Storage, Color(0xFF0A84FF), p, isOpen("bellek"), { toggle("bellek") }) {
-                InfoRow("Toplam RAM", gb(ram.totalMem), p)
-                InfoRow("Kullanılan RAM", gb(ramUsed), p)
-                InfoRow("Boş RAM", gb(ram.availMem) + if (ram.lowMemory) " · düşük" else "", p, warn = ram.lowMemory)
-                InfoRow("Düşük bellek eşiği", mb(ram.threshold), p)
-                InfoRow("Toplam depolama", gb(total), p)
-                InfoRow("Kullanılan depolama", gb(total - free), p)
-                InfoRow("Boş depolama", gb(free), p, last = true)
-            }
-        }
-        item {
-            Panel("Pil", "%${b.level} · $durum", Icons.Rounded.BatteryChargingFull, Color(0xFF30D158), p, isOpen("pil"), { toggle("pil") }) {
-                InfoRow("Durum", durum, p)
-                b.currentMa?.let { ma ->
-                    val w = abs(ma) * b.voltageMv / 1_000_000f
-                    InfoRow(if (sarjda) "Şarj hızı" else "Tüketim", "${abs(ma)} mA · ${String.format(Locale("tr"), "%.1f", w)} W", p)
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(TABS.size) { i ->
+                    val sel = tab == i
+                    Text(TABS[i],
+                        Modifier.clip(RoundedCornerShape(18.dp)).background(if (sel) ACCENT else p.card)
+                            .clickable { tab = i }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        color = if (sel) Color.White else p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
-                InfoRow("Sağlık", saglik, p)
-                InfoRow("Sıcaklık", "${String.format(Locale("tr"), "%.1f", b.tempC)} °C", p, warn = b.tempC >= 42f)
-                InfoRow("Voltaj", "${String.format(Locale("tr"), "%.2f", b.voltageMv / 1000f)} V", p)
-                b.chargeMah?.let { InfoRow("Kalan kapasite", "$it mAh", p) }
-                b.designMah?.let { InfoRow("Tahmini tam kapasite", "$it mAh", p) }
-                b.cycles?.let { InfoRow("Şarj döngüsü", "$it", p) }
-                InfoRow("Teknoloji", b.tech, p, last = true)
-                BatteryTrend(log, p)
             }
         }
-        item {
-            Panel("Ağ", when {
-                caps == null -> "Bağlantı yok"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobil veri"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-                else -> "Diğer"
-            }, Icons.Rounded.Wifi, Color(0xFF64D2FF), p, isOpen("ag"), { toggle("ag") }) {
-                InfoRow("Bağlantı", when {
-                    caps == null -> "Yok"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobil veri"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
-                    else -> "Diğer"
-                }, p)
-                caps?.let {
-                    InfoRow("İndirme kapasitesi", "${it.linkDownstreamBandwidthKbps / 1000} Mbps", p)
-                    InfoRow("Yükleme kapasitesi", "${it.linkUpstreamBandwidthKbps / 1000} Mbps", p)
+
+        when (tab) {
+            0 -> {
+                item { Hero(p) }
+                item { LiveCard(b, ram, total, free, now, p) }
+                item {
+                    Panel("Erişim", "Root ve Shizuku durumu", Icons.Rounded.Security, Color(0xFFFF453A), p, isOpen("g_erisim"), { toggle("g_erisim") }) {
+                        InfoRow("Root (su dosyaları)", if (suFound.isEmpty()) "Bulunamadı" else "Bulundu", p)
+                        InfoRow("Shizuku", if (shizukuOk) "Kurulu" else "Kurulu değil", p, last = true)
+                    }
                 }
-                InfoRow("Ölçülü bağlantı", if (cm?.isActiveNetworkMetered == true) "Evet" else "Hayır", p, last = true)
+            }
+            1 -> {
+                item {
+                    Panel("İşlemci ve ekran", "${Runtime.getRuntime().availableProcessors()} çekirdek · ${met.widthPixels}×${met.heightPixels}",
+                        Icons.Rounded.Memory, Color(0xFFFF9F0A), p, isOpen("islemci"), { toggle("islemci") }) {
+                        InfoRow("İşlemci", if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else Build.HARDWARE, p)
+                        InfoRow("Çekirdek sayısı", "${Runtime.getRuntime().availableProcessors()}", p)
+                        InfoRow("Mimari", Build.SUPPORTED_ABIS.firstOrNull() ?: "—", p)
+                        InfoRow("Ekran çözünürlüğü", "${met.widthPixels}×${met.heightPixels}", p)
+                        InfoRow("Yoğunluk", "${met.densityDpi} dpi", p)
+                        InfoRow("Yenileme hızı", hz?.let { "$it Hz" } ?: "—", p, last = true)
+                    }
+                }
+                item {
+                    Panel("Bellek", "${gb(ramUsed)} / ${gb(ram.totalMem)} kullanımda",
+                        Icons.Rounded.Storage, Color(0xFF0A84FF), p, isOpen("bellek"), { toggle("bellek") }) {
+                        InfoRow("Toplam RAM", gb(ram.totalMem), p)
+                        InfoRow("Kullanılan RAM", gb(ramUsed), p)
+                        InfoRow("Boş RAM", gb(ram.availMem), p, warn = ram.lowMemory)
+                        InfoRow("Düşük bellek eşiği", mb(ram.threshold), p)
+                        InfoRow("Düşük bellek durumu", if (ram.lowMemory) "Evet" else "Hayır", p, last = true)
+                    }
+                }
+            }
+            2 -> {
+                item {
+                    Panel("İşletim sistemi", "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}",
+                        Icons.Rounded.Settings, Color(0xFF0A84FF), p, isOpen("os"), { toggle("os") }) {
+                        InfoRow("Android sürümü", Build.VERSION.RELEASE, p)
+                        InfoRow("API seviyesi", "${Build.VERSION.SDK_INT}", p)
+                        InfoRow("Güvenlik yaması", Build.VERSION.SECURITY_PATCH, p)
+                        InfoRow("Yapı kimliği", Build.ID, p)
+                        InfoRow("Yapı görüntüsü", Build.DISPLAY, p)
+                        InfoRow("Yapı türü ve etiketler", "${Build.TYPE} / ${Build.TAGS}", p)
+                        InfoRow("Yapı parmak izi", Build.FINGERPRINT, p)
+                        InfoRow("Çalışma zamanı", "ART ${System.getProperty("java.vm.version") ?: "—"}", p, last = true)
+                    }
+                }
+                item {
+                    Panel("Cihaz", "${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
+                        Icons.Rounded.PhoneAndroid, Color(0xFFBF5AF2), p, isOpen("cihaz"), { toggle("cihaz") }) {
+                        InfoRow("Marka", Build.BRAND.replaceFirstChar { it.uppercase() }, p)
+                        InfoRow("Model", Build.MODEL, p)
+                        InfoRow("Cihaz kodu", Build.DEVICE, p)
+                        InfoRow("Ürün adı", Build.PRODUCT, p)
+                        InfoRow("Donanım", Build.HARDWARE, p)
+                        InfoRow("Açık kalma süresi", uptime(), p, last = true)
+                    }
+                }
+            }
+            3 -> {
+                item {
+                    Panel("Pil", "%${b.level} · $durum", Icons.Rounded.BatteryChargingFull, Color(0xFF30D158), p, isOpen("pil"), { toggle("pil") }) {
+                        InfoRow("Durum", durum, p)
+                        b.currentMa?.let { ma ->
+                            val w = abs(ma) * b.voltageMv / 1_000_000f
+                            InfoRow(if (sarjda) "Şarj hızı" else "Tüketim", "${abs(ma)} mA · ${String.format(Locale("tr"), "%.1f", w)} W", p)
+                        }
+                        InfoRow("Sağlık", saglik, p)
+                        InfoRow("Sıcaklık", "${String.format(Locale("tr"), "%.1f", b.tempC)} °C", p, warn = b.tempC >= 42f)
+                        InfoRow("Voltaj", "${String.format(Locale("tr"), "%.2f", b.voltageMv / 1000f)} V", p)
+                        b.chargeMah?.let { InfoRow("Kalan kapasite", "$it mAh", p) }
+                        b.designMah?.let { InfoRow("Tahmini tam kapasite", "$it mAh", p) }
+                        b.cycles?.let { InfoRow("Şarj döngüsü", "$it", p) }
+                        InfoRow("Teknoloji", b.tech, p, last = true)
+                        BatteryTrend(log, p)
+                    }
+                }
+                item {
+                    Panel("Depolama", "${gb(total - free)} / ${gb(total)}", Icons.Rounded.Storage, Color(0xFF0A84FF), p, isOpen("depo"), { toggle("depo") }) {
+                        InfoRow("Toplam depolama", gb(total), p)
+                        InfoRow("Kullanılan depolama", gb(total - free), p)
+                        InfoRow("Boş depolama", gb(free), p, last = true)
+                    }
+                }
+            }
+            4 -> {
+                item {
+                    Panel("Ağ", agBaslik, Icons.Rounded.Wifi, Color(0xFF64D2FF), p, isOpen("ag"), { toggle("ag") }) {
+                        InfoRow("Bağlantı", agBaslik, p)
+                        if (Build.VERSION.SDK_INT >= 29) caps?.let {
+                            InfoRow("İndirme kapasitesi", "${it.linkDownstreamBandwidthKbps / 1000} Mbps", p)
+                            InfoRow("Yükleme kapasitesi", "${it.linkUpstreamBandwidthKbps / 1000} Mbps", p)
+                        }
+                        InfoRow("Ölçülü bağlantı", if (cm?.isActiveNetworkMetered == true) "Evet" else "Hayır", p, last = true)
+                    }
+                }
+                item {
+                    Panel("Ağ arayüzleri", "${ifaces.size} adres", Icons.Rounded.Wifi, Color(0xFF64D2FF), p, isOpen("arayuz"), { toggle("arayuz") }) {
+                        if (ifaces.isEmpty()) InfoRow("Arayüz", "Bulunamadı", p, last = true)
+                        ifaces.forEachIndexed { i, (name, ip) -> InfoRow(name, ip, p, last = i == ifaces.lastIndex) }
+                    }
+                }
+            }
+            5 -> {
+                item {
+                    Panel("Sensörler", "${sensors.size} sensör", Icons.Rounded.Tune, Color(0xFFFF9F0A), p, isOpen("sensor"), { toggle("sensor") }) {
+                        if (sensors.isEmpty()) InfoRow("Sensör", "Bulunamadı", p, last = true)
+                        sensors.forEachIndexed { i, (name, detail) -> InfoRow(name, detail, p, last = i == sensors.lastIndex) }
+                    }
+                }
+            }
+            6 -> {
+                item {
+                    val list = apps
+                    Panel("Kullanıcı uygulamaları", if (list == null) "Yükleniyor…" else "${list.size} uygulama (en fazla 150)",
+                        Icons.Rounded.Apps, Color(0xFF5E5CE6), p, isOpen("apps"), { toggle("apps") }) {
+                        if (list == null) InfoRow("Durum", "Yükleniyor…", p, last = true)
+                        list?.forEachIndexed { i, app ->
+                            InfoRow(app.name, "${app.version} · ${app.perms} izin", p, last = i == list.lastIndex)
+                        }
+                    }
+                }
+            }
+            7 -> {
+                item {
+                    Panel("Root ve Shizuku", "Pasif kontrol", Icons.Rounded.Security, Color(0xFFFF453A), p, isOpen("root"), { toggle("root") }) {
+                        InfoRow("Root (su dosyaları)", if (suFound.isEmpty()) "Bulunamadı" else suFound.first(), p)
+                        InfoRow("Shizuku", if (shizukuOk) "Kurulu" else "Kurulu değil", p, last = true)
+                    }
+                }
+                item {
+                    Panel("Geliştirici seçenekleri", "Ayarlar durumu", Icons.Rounded.Tune, Color(0xFF8E8E93), p, isOpen("dev"), { toggle("dev") }) {
+                        InfoRow("Geliştirici seçenekleri", if (devOn) "Açık" else "Kapalı", p)
+                        InfoRow("USB hata ayıklama (ADB)", if (adbOn) "Açık" else "Kapalı", p, last = true)
+                    }
+                }
+            }
+            8 -> {
+                item {
+                    Panel("Hız testi", "İndirme ve yükleme", Icons.Rounded.Speed, ACCENT, p, isOpen("hiz"), { toggle("hiz") }) {
+                        Text("Test yalnızca sen başlattığında çalışır, yaklaşık 12 MB veri kullanır ve Cloudflare hız testi sunucularına bağlanır.",
+                            color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                        Box(
+                            Modifier.padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp))
+                                .background(if (testing) p.track else ACCENT)
+                                .clickable(enabled = !testing) {
+                                    scope.launch {
+                                        testing = true; dl = null; ul = null
+                                        dl = measureDown()
+                                        ul = measureUp()
+                                        testing = false
+                                    }
+                                }
+                                .padding(horizontal = 20.dp, vertical = 12.dp)
+                        ) {
+                            Text(if (testing) "Test sürüyor…" else "Testi başlat", color = if (testing) p.muted else Color.White,
+                                fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        InfoRow("İndirme", dl?.let { String.format(Locale("tr"), "%.1f Mbps", it) } ?: "—", p)
+                        InfoRow("Yükleme", ul?.let { String.format(Locale("tr"), "%.1f Mbps", it) } ?: "—", p, last = true)
+                    }
+                }
+            }
+            9 -> {
+                item {
+                    Panel("PDF raporu", "Cihaz, pil, bellek, depolama, ağ ve erişim", Icons.Rounded.Description, Color(0xFFFF453A), p, isOpen("rapor"), { toggle("rapor") }) {
+                        Text("Raporda IP adresleri kısaltılır (örnek: 192.168.1.x). Rapor cihazda oluşturulur, hiçbir yere gönderilmez.",
+                            color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                        Box(
+                            Modifier.padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp))
+                                .background(ACCENT).clickable { reportLauncher.launch("sistem-raporu.pdf") }
+                                .padding(horizontal = 20.dp, vertical = 12.dp)
+                        ) {
+                            Text("PDF olarak kaydet", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
             }
         }
+
         item {
             Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir. Değerlerin yanındaki simgeye dokunarak kopyalayabilirsin.",
                 color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
