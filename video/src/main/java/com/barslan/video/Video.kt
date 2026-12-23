@@ -22,6 +22,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +69,8 @@ import kotlinx.coroutines.delay
 private val SOFT = Color(0xFFB9BCC8)
 private val TNUM = TextStyle(fontFeatureSettings = "tnum")
 private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+/** Uyku zamanlayıcısı seçenekleri: etiket ve dakika (-1 = video bitince, 0 = kapalı). */
+private val SLEEP_OPTIONS = listOf("Kapalı" to 0, "15 dakika" to 15, "30 dakika" to 30, "45 dakika" to 45, "60 dakika" to 60, "Video bitince" to -1)
 
 /** Medya öğesi; srt verilirse SubRip altyazı olarak eklenir (Türkçe etiketli, varsayılan). */
 @UnstableApi
@@ -123,6 +127,8 @@ object VideoHolder {
 // Kaldığın yerden devam: her videonun son konumu
 fun positions(c: Context) = c.getSharedPreferences("konum", Context.MODE_PRIVATE)
 private fun savePosition(c: Context, uri: Uri, pos: Long, dur: Long) {
+    // Canlı yayın ya da süresi bilinmeyen akışta konum kaydedilmez
+    if (dur <= 0L) return
     val e = positions(c).edit()
     if (pos < 5_000 || (dur > 0 && pos > dur - 5_000)) e.remove(uri.toString()) else e.putLong(uri.toString(), pos)
     e.apply()
@@ -155,6 +161,24 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
     var touch by remember { mutableIntStateOf(0) }
     var dragging by remember { mutableStateOf(false) }
     var landscape by remember { mutableStateOf(false) }
+
+    // Uyku zamanlayıcısı: süre dolunca duraklatır; "video bitince" seçeneğinde ise son karede durur
+    var sleepUntil by remember { mutableLongStateOf(0L) }
+    var sleepAtEnd by remember { mutableStateOf(false) }
+    // Ekolayzır: oynatıcının ses oturumuna bağlanır, cihaz desteklemezse null kalır
+    val eqFx = remember(player) {
+        runCatching { android.media.audiofx.Equalizer(0, player.audioSessionId).apply { setEnabled(true) } }.getOrNull()
+    }
+    DisposableEffect(eqFx) { onDispose { runCatching { eqFx?.release() } } }
+    LaunchedEffect(sleepUntil) {
+        if (sleepUntil > 0L) {
+            while (System.currentTimeMillis() < sleepUntil) delay(1000)
+            sleepUntil = 0L
+            player.pause()
+            flash = "Uyku zamanlayıcısı durdurdu"
+            touch++
+        }
+    }
 
     // Harici altyazı (SubRip .srt). Seçilince medya, konumu koruyarak yeniden hazırlanır.
     var subtitle by remember(item.uri) { mutableStateOf<Uri?>(null) }
@@ -193,6 +217,18 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
         flash = if (delta > 0) "+${delta / 1000} sn" else "−${-delta / 1000} sn"; touch++
     }
 
+    fun applySleep(minutes: Int) {
+        sleepAtEnd = minutes < 0
+        sleepUntil = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
+        flash = when {
+            minutes < 0 -> "Video bitince duracak"
+            minutes > 0 -> "$minutes dk sonra duraklatılacak"
+            else -> "Uyku zamanlayıcısı kapandı"
+        }
+        panel = null
+        touch++
+    }
+
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -207,6 +243,12 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
                 if (state == Player.STATE_ENDED) {
                     controls = true
                     // Oynatma listesi: bitince aynı listedeki sıradaki video
+                    if (sleepAtEnd) {
+                        sleepAtEnd = false
+                        flash = "Uyku zamanlayıcısı: video bitti"
+                        touch++
+                        return
+                    }
                     if (onNext != null && autoNext(context)) { flash = "Sıradaki: ${nextName.orEmpty()}"; onNext() }
                 }
             }
@@ -325,7 +367,7 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
                     }
 
                     // Sağ kenar: tek elle ulaşılan sade hızlı ayarlar
-                    Column(Modifier.align(Alignment.CenterEnd).glass(RoundedCornerShape(30.dp)).padding(horizontal = 4.dp, vertical = 6.dp),
+                    Column(Modifier.align(Alignment.CenterEnd).verticalScroll(rememberScrollState()).glass(RoundedCornerShape(30.dp)).padding(horizontal = 4.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Side({ locked = true; controls = false; panel = null; flash = "Ekran kilitlendi" }) { LockIcon(it, 22.dp, open = true) }
                         Side({ resize = (resize + 1) % 3; flash = listOf("Sığdır", "Doldur", "Uzat")[resize]; touch++ }) { AspectIcon(it, 22.dp) }
@@ -346,10 +388,30 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
                             touch++
                         }, subtitle != null) { Text("CC", color = it, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Side({ Pip.enter(activity) }) { PipIcon(it, 22.dp) }
+                        Side({ panel = if (panel == "daha") null else "daha"; touch++ }, panel == "daha" || sleepUntil > 0L || sleepAtEnd) {
+                            Text("•••", color = it, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                     when (panel) {
                         "ses" -> Level(volume, ::setVolume, Modifier.align(Alignment.CenterEnd).padding(end = 62.dp)) { VolumeIcon(Color.White, 20.dp, volume == 0f) }
                         "isik" -> Level(bright, ::setBright, Modifier.align(Alignment.CenterEnd).padding(end = 62.dp)) { SunIcon(Color.White, 20.dp) }
+                        "daha" -> Column(Modifier.align(Alignment.CenterEnd).padding(end = 62.dp).glass(RoundedCornerShape(26.dp)).padding(8.dp)) {
+                            MenuItem("Ekolayzır") { panel = "eq"; touch++ }
+                            MenuItem("Uyku zamanlayıcısı") { panel = "uyku"; touch++ }
+                        }
+                        "eq" -> EqPanel(eqFx, Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
+                        "uyku" -> Column(Modifier.align(Alignment.CenterEnd).padding(end = 62.dp).glass(RoundedCornerShape(26.dp)).padding(8.dp)) {
+                            val left = ((sleepUntil - System.currentTimeMillis()) / 60_000L).coerceAtLeast(0L)
+                            Text(
+                                when {
+                                    sleepUntil > 0L -> "Açık: yaklaşık $left dk kaldı"
+                                    sleepAtEnd -> "Video bitince duracak"
+                                    else -> "Uyku zamanlayıcısı"
+                                },
+                                Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            SLEEP_OPTIONS.forEach { (label, minutes) -> MenuItem(label) { applySleep(minutes) } }
+                        }
                     }
 
                     // Orta: geri sar · oynat/duraklat · ileri sar
@@ -382,6 +444,15 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
             }
         }
     }
+}
+
+@Composable
+private fun MenuItem(label: String, onClick: () -> Unit) {
+    Text(
+        label,
+        Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 9.dp),
+        color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+    )
 }
 
 @Composable

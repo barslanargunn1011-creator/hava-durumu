@@ -1,1 +1,1 @@
-Video Oynatıcı: uygulamadan çıkınca ses çalmaya devam eder; bildirimden oynat/duraklat/ileri/geri (ayarlardan kapatılabilir).
+Video Oynatıcı: ekolayzır, uyku zamanlayıcısı, çalma listeleri (çoklu seçim) ve bağlantıdan m3u/canlı yayın oynatma.
