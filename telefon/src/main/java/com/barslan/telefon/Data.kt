@@ -143,6 +143,18 @@ fun openScreeningApp(c: Context, calls: List<CallEntry>): Boolean {
 
 fun isSpam(e: CallEntry) = e.type == CallLog.Calls.BLOCKED_TYPE || e.screenedBy.isNotBlank()
 
+private const val NOTE_PREFS = "gorusme_notlari"
+
+/** Görüşmeye yazılmış not (yoksa boş). Anahtar: çağrı günlüğü kimliği; not yalnızca bu cihazda tutulur. */
+fun callNote(context: Context, id: Long): String =
+    context.getSharedPreferences(NOTE_PREFS, Context.MODE_PRIVATE).getString(id.toString(), "").orEmpty()
+
+fun saveCallNote(context: Context, id: Long, text: String) {
+    val p = context.getSharedPreferences(NOTE_PREFS, Context.MODE_PRIVATE).edit()
+    if (text.isBlank()) p.remove(id.toString()) else p.putString(id.toString(), text.trim())
+    p.apply()
+}
+
 /** Numarayı ülke kodu ve numara olarak ayırır: "05434857069" -> ("+90", "543 485 70 69"). */
 fun splitNumber(raw: String): Pair<String, String>? {
     if (raw.isBlank() || raw.any { it.isLetter() }) return null

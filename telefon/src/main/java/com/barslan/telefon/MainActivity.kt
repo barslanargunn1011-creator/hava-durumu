@@ -242,6 +242,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
     var expanded by remember { mutableStateOf<Long?>(null) }
     var history by remember { mutableStateOf<String?>(null) }
     var toDelete by remember { mutableStateOf<CallEntry?>(null) }
+    var noteFor by remember { mutableStateOf<CallEntry?>(null) }
+    var noteTick by remember { mutableIntStateOf(0) }
     var selecting by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<Set<Long>>(emptySet()) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -378,6 +380,8 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                 }
                 if (expanded == e.id) {
                     val saved = e.name.isNotBlank()
+                    val note = remember(e.id, noteTick) { callNote(context, e.id) }
+                    if (note.isNotBlank()) Text("Not: $note", Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp), color = INK, fontSize = 14.sp)
                     Options(buildList {
                         add(Opt(Glyph.PHONE, "Ara") { call(context, e.number) })
                         add(Opt(Glyph.COPY, "Numarayı kopyala") { copyNumber(context, e.number) })
@@ -385,6 +389,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                             runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
                         })
                         add(Opt(Glyph.HISTORY, "Geçmiş") { history = e.number })
+                        add(Opt(Glyph.NOTE, if (note.isBlank()) "Not ekle" else "Notu düzenle") { noteFor = e })
                         if (!saved) add(Opt(Glyph.ADD, "Kişilere ekle") {
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
@@ -398,6 +403,13 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                 HorizontalDivider(Modifier.padding(start = 76.dp), color = LINE)
             }
             }
+        }
+    }
+    noteFor?.let { e ->
+        CallNoteDialog(e, onDismiss = { noteFor = null }) { text ->
+            saveCallNote(context, e.id, text)
+            noteFor = null
+            noteTick += 1
         }
     }
     toDelete?.let { e ->
@@ -648,7 +660,27 @@ fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp, filled: Boolean 
     }
 }
 
-enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH, COPY }
+enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH, COPY, NOTE }
+
+/** Görüşme notu düzenleme penceresi (not yalnızca bu cihazda tutulur). */
+@Composable
+private fun CallNoteDialog(e: CallEntry, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(callNote(context, e.id)) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Görüşme notu") },
+        text = {
+            TextField(
+                value = text, onValueChange = { text = it }, minLines = 3,
+                placeholder = { Text("Bu görüşmeyle ilgili not…") }
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(text) }) { Text("Kaydet") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
+    )
+}
+
 data class Opt(val glyph: Glyph, val label: String, val color: Color? = null, val action: () -> Unit)
 
 /** Satırın altında açılan seçenek düğmeleri (tam genişlik, ikonlu). */
@@ -681,7 +713,7 @@ private fun ContactOptions(number: String) {
 @Composable
 private fun OptGlyph(g: Glyph, color: Color) = LineIcon(when (g) {
     Glyph.PHONE -> Line.PHONE; Glyph.CHAT -> Line.CHAT; Glyph.HISTORY -> Line.CLOCK; Glyph.ADD -> Line.PERSON_ADD
-    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH; Glyph.COPY -> Line.COPY
+    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH; Glyph.COPY -> Line.COPY; Glyph.NOTE -> Line.FILE
 }, color, 22.dp)
 
 /** Numarası kayıtlı olmayanlar için sade kişi simgesi. */
