@@ -1,1 +1,1 @@
-TV için basit internet tarayıcı: kumandayla gezilir, hızlı siteler ve adres çubuğu.
+TV Tarayıcı: yeni, daha modern görünüm; cam gezinme düğmeleri, yuvarlak adres kutusu, sayfa yüklenirken ilerleme çubuğu.
