@@ -59,7 +59,7 @@ private val Green = Color(0xFF30D158)
 
 val APPS = listOf(
     "com.barslan.havadurumu" to "Hava Durumu", "com.barslan.notlar" to "Notlar", "com.barslan.takvim" to "Takvim",
-    "com.barslan.abonelik" to "Abonelikler", "com.barslan.saat" to "Saat", "com.barslan.saglik" to "Sağlık",
+    "com.barslan.abonelik" to "Abonelikler", "com.barslan.saglik" to "Sağlık",
     "com.barslan.telefon" to "Telefon", "com.barslan.kisiler" to "Kişiler", "com.barslan.mesajlar" to "Mesajlar",
     "com.barslan.galeri" to "Galeri", "com.barslan.dosyalar" to "Dosya Yöneticisi", "com.barslan.video" to "Video Oynatıcı",
     "com.barslan.kulaklik" to "Kulaklık", "com.barslan.reklamengel" to "Reklam Engel", "com.barslan.spamengel" to "Spam Engel",

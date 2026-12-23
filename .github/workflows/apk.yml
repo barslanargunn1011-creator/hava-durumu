@@ -57,7 +57,6 @@ jobs:
           cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk dist/reklam-engel.apk
           cp abonelik/build/outputs/apk/debug/abonelik-debug.apk dist/abonelikler.apk
           cp spamengel/build/outputs/apk/debug/spamengel-debug.apk dist/spam-engel.apk
-          cp saat/build/outputs/apk/debug/saat-debug.apk dist/saat.apk
           cp piyasa/build/outputs/apk/debug/piyasa-debug.apk dist/altin-doviz.apk
           cp hesap/build/outputs/apk/debug/hesap-debug.apk dist/hesap-makinesi.apk
           cp sistem/build/outputs/apk/debug/sistem-debug.apk dist/sistem-bilgisi.apk
@@ -77,7 +76,7 @@ jobs:
           apks = {"hava-durumu.apk": "app", "galeri.apk": "galeri", "dosyalar.apk": "dosya", "notlar.apk": "notlar",
                   "video-oynatici.apk": "video", "telefon.apk": "telefon", "kisiler.apk": "kisiler", "mesajlar.apk": "mesajlar",
                   "takvim.apk": "takvim", "kulaklik.apk": "kulaklik", "reklam-engel.apk": "reklamengel", "abonelikler.apk": "abonelik",
-                  "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
+                  "spam-engel.apk": "spamengel", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
                   "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek",
                   "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "sifreler.apk": "sifre",
                   "burak-store.apk": "magaza", "belge.apk": "belge", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv", "telefon-yansitma.apk": "yansitma", "tv-tarayici.apk": "tvtarayici"}

@@ -1,7 +1,0 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card" android:padding="14dp" android:orientation="vertical">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⏰  ALARM" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/w_accent"/>
-    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
-    <TextView android:id="@+id/whenTxt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/w_muted" android:maxLines="1"/>
-    <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="40sp" android:textColor="@color/w_ink" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:maxLines="1"/>
-    <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/w_muted" android:maxLines="1" android:ellipsize="end"/>
-</LinearLayout>

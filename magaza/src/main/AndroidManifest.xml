@@ -13,7 +13,7 @@
         <package android:name="com.barslan.notlar" /><package android:name="com.barslan.video" /><package android:name="com.barslan.telefon" />
         <package android:name="com.barslan.kisiler" /><package android:name="com.barslan.mesajlar" /><package android:name="com.barslan.takvim" />
         <package android:name="com.barslan.kulaklik" /><package android:name="com.barslan.reklamengel" /><package android:name="com.barslan.abonelik" />
-        <package android:name="com.barslan.spamengel" /><package android:name="com.barslan.saat" /><package android:name="com.barslan.piyasa" />
+        <package android:name="com.barslan.spamengel" /><package android:name="com.barslan.piyasa" />
         <package android:name="com.barslan.hesap" /><package android:name="com.barslan.sistem" /><package android:name="com.barslan.saglik" />
         <package android:name="com.barslan.yedek" /><package android:name="com.barslan.muziktube" />
         <package android:name="com.barslan.magaza" /><package android:name="com.barslan.belge" /><package android:name="com.barslan.kumanda" /><package android:name="com.barslan.duvar" /><package android:name="com.barslan.sifre" />
