@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.ui.unit.sp
@@ -952,7 +953,16 @@ private fun Zoomable(item: Media) {
                 do {
                     val event = awaitPointerEvent()
                     // Tek parmak kaydırma, yakınlaştırılmamışken sayfa değiştirir
-                    if (event.changes.size > 1) angle += event.calculateRotation()
+                    if (event.changes.size > 1) {
+                        // İki parmağın birleştiren çizginin açısındaki değişim (derece)
+                        val a = event.changes[0]; val b = event.changes[1]
+                        val simdi = atan2(b.position.y - a.position.y, b.position.x - a.position.x)
+                        val once = atan2(b.previousPosition.y - a.previousPosition.y, b.previousPosition.x - a.previousPosition.x)
+                        var fark = Math.toDegrees((simdi - once).toDouble()).toFloat()
+                        if (fark > 180f) fark -= 360f
+                        if (fark < -180f) fark += 360f
+                        angle += fark
+                    }
                     if (event.changes.size > 1 || scale > 1f) {
                         scale = (scale * event.calculateZoom()).coerceIn(1f, 6f)
                         offset = if (scale == 1f) Offset.Zero else offset + event.calculatePan()
