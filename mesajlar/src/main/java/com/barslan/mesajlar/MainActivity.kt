@@ -575,6 +575,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     var q by remember(threadId) { mutableStateOf("") }
     var menuFor by remember(threadId) { mutableStateOf<Long?>(null) }
     var pickId by remember(threadId) { mutableStateOf<Long?>(null) }
+    var remindId by remember(threadId) { mutableStateOf<Long?>(null) }
     val visible = remember(msgs, q) { if (q.isBlank()) msgs else msgs.filter { it.body.contains(q, true) } }
     val list = rememberLazyListState()
     BackHandler { if (searching) { searching = false; q = "" } else if (marking) { marking = false; picked = emptySet() } else onBack() }
@@ -660,6 +661,24 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                         confirmButton = { TextButton(onClick = { copyText(context, m.body); toast(context, "Mesaj kopyalandı"); pickId = null }) { Text("Tümünü kopyala") } },
                         dismissButton = { TextButton(onClick = { pickId = null }) { Text("Kapat") } }
                     )
+                    if (remindId == m.id) AlertDialog(
+                        onDismissRequest = { remindId = null },
+                        title = { Text("Ne zaman hatırlatılsın?") },
+                        text = {
+                            Column {
+                                TextButton(onClick = {
+                                    Remind.add(context, m.body, address, System.currentTimeMillis() + 60 * 60 * 1000L)
+                                    remindId = null; toast(context, "1 saat sonra hatırlatılacak")
+                                }) { Text("1 saat sonra") }
+                                TextButton(onClick = {
+                                    Remind.add(context, m.body, address, Remind.tomorrowAt(9))
+                                    remindId = null; toast(context, "Yarın sabah 09:00'da hatırlatılacak")
+                                }) { Text("Yarın sabah 09:00") }
+                            }
+                        },
+                        confirmButton = {},
+                        dismissButton = { TextButton(onClick = { remindId = null }) { Text("Vazgeç") } }
+                    )
                     DropdownMenu(expanded = menuFor == m.id, onDismissRequest = { menuFor = null }) {
                         DropdownMenuItem(text = { Text("Kopyala") }, onClick = {
                             menuFor = null
@@ -667,6 +686,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                             else { copyText(context, m.body); toast(context, "Mesaj kopyalandı") }
                         })
                         if (m.body.isNotBlank()) DropdownMenuItem(text = { Text("Metni seç") }, onClick = { menuFor = null; pickId = m.id })
+                        if (m.body.isNotBlank()) DropdownMenuItem(text = { Text("Hatırlat") }, leadingIcon = { LineIcon(Line.TIMER, ACCENT, 22.dp) }, onClick = { menuFor = null; remindId = m.id })
                         if (m.body.isNotBlank()) DropdownMenuItem(text = { Text("İlet") }, leadingIcon = { LineIcon(Line.SHARE, ACCENT, 22.dp) }, onClick = {
                             menuFor = null
                             runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.body), "Mesajı ilet").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
