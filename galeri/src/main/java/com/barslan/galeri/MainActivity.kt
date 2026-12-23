@@ -69,6 +69,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.onSizeChanged
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.time.Instant
@@ -937,13 +942,17 @@ private fun Zoomable(item: Media) {
     }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    // İki parmakla döndürme: yalnızca ekranda çevirir, dosyayı değiştirmez; fotoğraf değişince sıfırlanır
+    var angle by remember(item.uri) { mutableFloatStateOf(0f) }
+    var box by remember { mutableStateOf(IntSize.Zero) }
     Box(
-        Modifier.fillMaxSize().pointerInput(Unit) {
+        Modifier.fillMaxSize().onSizeChanged { box = it }.pointerInput(Unit) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)
                 do {
                     val event = awaitPointerEvent()
                     // Tek parmak kaydırma, yakınlaştırılmamışken sayfa değiştirir
+                    if (event.changes.size > 1) angle += event.calculateRotation()
                     if (event.changes.size > 1 || scale > 1f) {
                         scale = (scale * event.calculateZoom()).coerceIn(1f, 6f)
                         offset = if (scale == 1f) Offset.Zero else offset + event.calculatePan()
@@ -953,16 +962,31 @@ private fun Zoomable(item: Media) {
             }
         }
     ) {
-        image?.let {
+        image?.let { img ->
+            // Döndürülmüş fotoğraf ekrana sığsın diye küçültülür
+            val fit = fitForRotation(img.width, img.height, box, angle)
             Image(
-                it.asImageBitmap(), item.name,
+                img.asImageBitmap(), item.name,
                 Modifier.fillMaxSize().graphicsLayer(
-                    scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y
+                    scaleX = scale * fit, scaleY = scale * fit, rotationZ = angle,
+                    translationX = offset.x, translationY = offset.y
                 ),
                 contentScale = ContentScale.Fit
             )
         }
     }
+}
+
+/** Fotoğrafı [angle] derece döndürünce kutuya sığması için ölçek (en fazla 1). */
+private fun fitForRotation(iw: Int, ih: Int, box: IntSize, angle: Float): Float {
+    if (box.width == 0 || box.height == 0 || iw == 0 || ih == 0) return 1f
+    val bw = box.width.toFloat(); val bh = box.height.toFloat()
+    val ia = iw.toFloat() / ih; val ba = bw / bh
+    val w = if (ia > ba) bw else bh * ia
+    val h = if (ia > ba) bw / ia else bh
+    val r = Math.toRadians(angle.toDouble())
+    val c = abs(cos(r)).toFloat(); val s = abs(sin(r)).toFloat()
+    return minOf(1f, bw / (w * c + h * s), bh / (w * s + h * c))
 }
 
 /** Fotoğraf görüntüleyicisinin alt yazıları: okunur, göz yormayan tonlar. */

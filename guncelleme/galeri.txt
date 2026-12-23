@@ -1,1 +1,1 @@
-Fotoğraf açıkken sağdaki “Daha” menüsüne “Duvar kağıdı olarak ayarla” eklendi.
+Galeri: fotoğrafı iki parmakla döndürme (yalnızca ekranda, dosya değişmez).
