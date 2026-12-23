@@ -378,6 +378,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     val saved = e.name.isNotBlank()
                     Options(buildList {
                         add(Opt(Glyph.PHONE, "Ara") { call(context, e.number) })
+                        add(Opt(Glyph.COPY, "Numarayı kopyala") { copyNumber(context, e.number) })
                         add(Opt(Glyph.CHAT, "Mesaj gönder") {
                             runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
                         })
@@ -645,7 +646,7 @@ fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp, filled: Boolean 
     }
 }
 
-enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH }
+enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH, COPY }
 data class Opt(val glyph: Glyph, val label: String, val color: Color? = null, val action: () -> Unit)
 
 /** Satırın altında açılan seçenek düğmeleri (tam genişlik, ikonlu). */
@@ -670,6 +671,7 @@ private fun ContactOptions(number: String) {
     val context = LocalContext.current
     Options(listOf(
         Opt(Glyph.PHONE, "Ara") { call(context, number) },
+        Opt(Glyph.COPY, "Numarayı kopyala") { copyNumber(context, number) },
         Opt(Glyph.CHAT, "Mesaj gönder") { runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))) } }
     ))
 }
@@ -677,7 +679,7 @@ private fun ContactOptions(number: String) {
 @Composable
 private fun OptGlyph(g: Glyph, color: Color) = LineIcon(when (g) {
     Glyph.PHONE -> Line.PHONE; Glyph.CHAT -> Line.CHAT; Glyph.HISTORY -> Line.CLOCK; Glyph.ADD -> Line.PERSON_ADD
-    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH
+    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH; Glyph.COPY -> Line.COPY
 }, color, 22.dp)
 
 /** Numarası kayıtlı olmayanlar için sade kişi simgesi. */

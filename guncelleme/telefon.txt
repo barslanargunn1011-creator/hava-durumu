@@ -1,1 +1,1 @@
-Numara kopyalama: çağrı kaydına, kişiye ya da tuş takımındaki numaraya uzun bas. Panodaki numarayı tuş takımına yapıştırma çipi eklendi.
+Kısa numaralar (444 25 25 gibi) +90 eklenmeden gösterilir; aramalarda Numarayı kopyala seçeneği eklendi.

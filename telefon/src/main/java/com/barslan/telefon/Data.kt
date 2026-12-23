@@ -146,6 +146,7 @@ fun isSpam(e: CallEntry) = e.type == CallLog.Calls.BLOCKED_TYPE || e.screenedBy.
 /** Numarayı ülke kodu ve numara olarak ayırır: "05434857069" -> ("+90", "543 485 70 69"). */
 fun splitNumber(raw: String): Pair<String, String>? {
     if (raw.isBlank() || raw.any { it.isLetter() }) return null
+    if (shortCode(raw) != null) return null
     val e164 = normalizeNumber(raw) ?: return null
     val pretty = android.telephony.PhoneNumberUtils.formatNumber(e164, "TR") ?: return null
     val code = pretty.substringBefore(' ')
@@ -173,7 +174,21 @@ fun normalizeNumber(raw: String): String? {
 }
 
 /** Düz metin gereken yerler için: "+90 543 485 70 69". */
-fun prettyNumber(raw: String): String = splitNumber(raw)?.let { "${it.first} ${it.second}" } ?: raw
+fun prettyNumber(raw: String): String = shortCode(raw) ?: splitNumber(raw)?.let { "${it.first} ${it.second}" } ?: raw
+
+/**
+ * Banka ve kampanya gibi kısa numaralar (ülke kodu olmayan 6–8 hane, ör. 444 25 25): +90 eklenmeden gruplanır.
+ * Kısa numara değilse null.
+ */
+fun shortCode(raw: String): String? {
+    if (raw.isBlank() || raw.any { it.isLetter() }) return null
+    var d = raw.filter { it.isDigit() }
+    val intl = raw.trim().startsWith("+") || d.startsWith("00")
+    if (d.startsWith("00")) d = d.drop(2)
+    if (intl && d.startsWith("90")) d = d.drop(2)
+    if (d.length !in 6..8 || d.startsWith("0")) return null
+    return if (d.length == 7) "${d.take(3)} ${d.substring(3, 5)} ${d.substring(5)}" else d.chunked(3).joinToString(" ")
+}
 
 /** Eşleştirme için ulusal kısım: "+90 506 175 12 00", "0506…", "90506…" -> "5061751200". */
 fun nationalDigits(raw: String): String {
