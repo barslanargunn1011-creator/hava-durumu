@@ -41,7 +41,7 @@ val CATALOG = listOf(
     App("com.barslan.takvim", "takvim.apk", "Takvim", "Takvim, maçlar, resmi tatiller, doğum günleri", 0xFFFF3B30, "Verimlilik"),
     App("com.barslan.saat", "saat.apk", "Saat", "Alarmlar, dünya saati, kronometre, uyku zamanı", 0xFFFF9F0A, "Araçlar"),
     App("com.barslan.anaekran", "ana-ekran-tv.apk", "BuGök Ana Ekran", "TV ana ekranı: uygulama kısayolları, Ekran yansıtma", 0xFF3D7BF0, "TV"),
-    App("com.barslan.yansitma", "telefon-yansitma.apk", "Telefon Yansıtma", "Telefonu TV'ye yansıt, Chromecast'e bağlan", 0xFF0EA5E9, "TV"),
+    App("com.barslan.yansitma", "telefon-yansitma.apk", "Telefon Yansıtma", "Telefonu TV'ye yansıt, Chromecast'e bağlan", 0xFF0EA5E9, "Araçlar"),
     App("com.barslan.hesap", "hesap-makinesi.apk", "Hesap Makinesi", "Hesap makinesi, birim ve döviz çevirici", 0xFF636366, "Araçlar"),
     App("com.barslan.piyasa", "altin-doviz.apk", "Altın ve Döviz", "Canlı kurlar, grafik ve fiyat alarmı", 0xFFD4A017, "Finans"),
     App("com.barslan.abonelik", "abonelikler.apk", "Ödemeler", "Abonelik ve fatura takibi, hatırlatma", 0xFF5E5CE6, "Finans"),
