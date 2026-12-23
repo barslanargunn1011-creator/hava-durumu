@@ -1,1 +1,1 @@
-Yeni görünüm: üstte uygulama simgesi, üç halkalı özet kartı, bölümler ikonlu kartlarda.
+Sistem Bilgisi: pil bölümünde tahmini tam kapasitenin zamanla değişimi grafik olarak gösterilir (pil %50 üstündeyken günde bir kayıt).

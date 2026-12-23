@@ -38,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -101,6 +102,26 @@ fun readBattery(c: Context): Batt {
 
 private fun readInt(path: String): Int? = runCatching { File(path).readText().trim().toInt() }.getOrNull()?.takeIf { it > 0 }
 
+private const val BATT_LOG = "battlog"
+
+/** Günde bir nokta: tahmini tam kapasite (mAh). Yalnızca pil %50 üstündeyken kaydedilir; en fazla 120 gün tutulur. */
+fun logBatteryHealth(c: Context, b: Batt) {
+    val full = b.designMah ?: return
+    if (b.level < 50) return
+    val day = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
+    val prefs = c.getSharedPreferences(BATT_LOG, Context.MODE_PRIVATE)
+    val list = prefs.getString("log", "").orEmpty().split(';').filter { it.isNotBlank() }.toMutableList()
+    val entry = "$day,$full"
+    if (list.lastOrNull()?.startsWith("$day,") == true) list[list.lastIndex] = entry else list.add(entry)
+    if (list.size > 120) list.subList(0, list.size - 120).clear()
+    prefs.edit().putString("log", list.joinToString(";")).apply()
+}
+
+/** Kaydedilmiş (gün, tahmini tam kapasite mAh) çiftleri. */
+fun batteryLog(c: Context): List<Pair<String, Int>> =
+    c.getSharedPreferences(BATT_LOG, Context.MODE_PRIVATE).getString("log", "").orEmpty()
+        .split(';').mapNotNull { e -> val parts = e.split(','); parts.getOrNull(1)?.toIntOrNull()?.let { parts[0] to it } }
+
 fun gb(b: Long) = String.format(Locale("tr"), "%.1f GB", b / 1_000_000_000.0)
 
 fun uptime(): String {
@@ -116,6 +137,8 @@ private fun Screen(dark: Boolean) {
     var b by remember { mutableStateOf(readBattery(c)) }
     var ram by remember { mutableStateOf(ActivityManager.MemoryInfo()) }
     var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(b.level) { logBatteryHealth(c, b) }
+    val log = remember(tick / 60) { batteryLog(c) }
     LaunchedEffect(Unit) {
         while (true) {
             b = readBattery(c)
@@ -184,7 +207,8 @@ private fun Screen(dark: Boolean) {
                 b.chargeMah?.let { Row2("Kalan kapasite", "$it mAh", p) }
                 b.designMah?.let { Row2("Tahmini tam kapasite", "$it mAh", p) }
                 b.cycles?.let { Row2("Şarj döngüsü", "$it", p) }
-                Row2("Teknoloji", b.tech, p, last = true)
+                Row2("Teknoloji", b.tech, p)
+                BatteryTrend(log, p)
             }
         }
         item {
@@ -233,6 +257,41 @@ private fun Screen(dark: Boolean) {
         item {
             Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir.",
                 color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+        }
+    }
+}
+
+/** Pil sağlığı eğrisi: tahmini tam kapasitenin zaman içindeki değişimi (ilk kayda göre yüzde). */
+@Composable
+private fun BatteryTrend(log: List<Pair<String, Int>>, p: Pal) {
+    if (log.size < 2) {
+        Text("Pil sağlığı grafiği, pil %50 üstündeyken her gün kaydedilir. Birkaç gün sonra burada eğilim görünür.",
+            color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+        return
+    }
+    val vals = log.map { it.second.toFloat() }
+    val lo = vals.minOrNull() ?: 0f
+    val hi = vals.maxOrNull() ?: 0f
+    val span = (hi - lo).coerceAtLeast(1f)
+    val pct = log.last().second * 100 / log.first().second
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Tahmini kapasite, başlangıca göre", Modifier.weight(1f), color = p.muted, fontSize = 13.sp)
+            Text("%$pct", color = p.ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        }
+        Canvas(Modifier.fillMaxWidth().height(90.dp).padding(top = 8.dp)) {
+            val stepX = size.width / (vals.size - 1)
+            val path = Path()
+            vals.forEachIndexed { i, v ->
+                val x = i * stepX
+                val y = size.height - (v - lo) / span * size.height
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path, Color(0xFF30D158), style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+        }
+        Row {
+            Text(log.first().first, Modifier.weight(1f), color = p.muted, fontSize = 12.sp)
+            Text(log.last().first, color = p.muted, fontSize = 12.sp)
         }
     }
 }
