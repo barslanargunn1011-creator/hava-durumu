@@ -411,7 +411,36 @@ private fun SettingsScreen() {
     val crashFile = remember { File(ctx.filesDir, "crash.txt") }
     var crash by remember { mutableStateOf(if (crashFile.exists()) crashFile.readText() else "") }
     val pm = ctx.getSystemService(PowerManager::class.java)!!
+    var today by remember { mutableStateOf(Stats.blockedToday(ctx)) }
+    var allTime by remember { mutableStateOf(Stats.blockedAll(ctx)) }
+    var daily by remember { mutableStateOf(ReklamDaily.enabled(ctx)) }
+    var confirmReset by remember { mutableStateOf(false) }
+    if (confirmReset) AlertDialog(
+        onDismissRequest = { confirmReset = false },
+        title = { Text("Sayaçlar sıfırlansın mı?") },
+        text = { Text("Bugün ve toplam engellenen reklam sayıları sıfırlanır. Koruma ve listeler etkilenmez.") },
+        confirmButton = {
+            TextButton(onClick = {
+                Stats.reset()
+                today = 0; allTime = 0L; confirmReset = false
+                Toast.makeText(ctx, "Sayaçlar sıfırlandı", Toast.LENGTH_SHORT).show()
+            }) { Text("Sıfırla", color = Red) }
+        },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Vazgeç") } }
+    )
     Screen("Ayarlar") {
+        item {
+            Panel("Sayaçlar ve bildirim") {
+                Text("Bugün $today · toplam ${fmt(allTime)} reklam engellendi.", color = Color.White, fontSize = 14.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassButton(if (daily) "Günlük özeti kapat" else "Günlük özeti aç") {
+                        daily = !daily
+                        ReklamDaily.setEnabled(ctx, daily)
+                    }
+                    GlassButton("Sayaçları sıfırla") { confirmReset = true }
+                }
+            }
+        }
         item {
             Panel("Arka planda kapanmasın") {
                 val free = pm.isIgnoringBatteryOptimizations(ctx.packageName)

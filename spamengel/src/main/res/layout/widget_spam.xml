@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="12dp"
+    android:background="#FF1E2230">
+
+    <TextView
+        android:id="@+id/wLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Bugün engellenen"
+        android:textColor="#FF9AA0B4"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/wToday"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0"
+        android:textColor="#FFFFFFFF"
+        android:textSize="30sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/wTotal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="toplam 0"
+        android:textColor="#FF9AA0B4"
+        android:textSize="12sp" />
+</LinearLayout>

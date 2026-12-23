@@ -117,6 +117,7 @@ object Store {
         p(c).edit().putString("log", a.toString()).putString("statDay", today).putInt("statToday", count)
             .putInt("statTotal", p(c).getInt("statTotal", 0) + 1).apply()
         changes.intValue++
+        SpamWidget.refresh(c)
     }
     fun clearLog(c: Context) { p(c).edit().putString("log", "[]").apply(); changes.intValue++ }
     fun removeLog(c: Context, e: LogEntry) {
@@ -126,6 +127,16 @@ object Store {
     }
     fun statToday(c: Context) = if (p(c).getString("statDay", "") == java.time.LocalDate.now().toString()) p(c).getInt("statToday", 0) else 0
     fun statTotal(c: Context) = p(c).getInt("statTotal", 0)
+    fun resetStats(c: Context) {
+        p(c).edit().putInt("statToday", 0).putInt("statTotal", 0).putString("statDay", "").apply()
+        changes.intValue++
+        SpamWidget.refresh(c)
+    }
+    fun dailyOn(c: Context) = p(c).getBoolean("daily", true)
+    fun setDailyOn(c: Context, v: Boolean) {
+        set(c, "daily", v)
+        if (v) SpamDaily.ensure(c) else SpamDaily.cancel(c)
+    }
 
     // ---- Yedek (iCloud eşitleme yerine JSON dosyası) ----
     fun export(c: Context): String = JSONObject()

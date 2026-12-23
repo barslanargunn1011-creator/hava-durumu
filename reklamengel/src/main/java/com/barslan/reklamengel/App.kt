@@ -15,6 +15,8 @@ import java.util.Locale
 class ReklamApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        Stats.init(this)
+        ReklamDaily.ensure(this)
         val prev = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try {
@@ -32,5 +34,6 @@ class BootReceiver : BroadcastReceiver() {
         try {
             if (Store.want(c) && VpnService.prepare(c) == null) DnsVpn.start(c)
         } catch (_: Exception) {}
+        ReklamDaily.ensure(c)
     }
 }

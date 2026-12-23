@@ -58,6 +58,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        SpamDaily.ensure(this)
         setContent {
             val dark = isSystemInDarkTheme()
             val scheme = if (dark) darkColorScheme(primary = Orange, secondary = Red, background = Color(0xFF0E0F13), surface = Color(0xFF17181D), surfaceVariant = Color(0xFF22232A))
@@ -174,6 +175,7 @@ private fun StatusScreen() {
     val attack = Store.attackActive(c)
     var attackDialog by remember { mutableStateOf(false) }
     var scheduleDialog by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
     val active = enabled && (listener || mesajlar)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -241,6 +243,10 @@ private fun StatusScreen() {
             Sep()
             NavRow("Rehber izni", if (contactsOk) "Verildi" else "Kayıtlı kişileri tanımak için gerekli", trailing = if (contactsOk) "✓" else "›",
                 color = if (contactsOk) Green else Color.Unspecified) { if (!contactsOk) contactsPerm.launch(Manifest.permission.READ_CONTACTS) }
+            Sep()
+            SwitchRow("Günlük özet bildirimi", "Her akşam 21:00'de o günkü engellenen mesaj sayısını bildirir", Store.dailyOn(c)) { Store.setDailyOn(c, it) }
+            Sep()
+            NavRow("Sayaçları sıfırla", "Bugün ve toplam engelleme sayılarını sıfırlar (widget dahil)", trailing = "›", color = Red) { confirmReset = true }
         }
 
         BackupSection()
@@ -249,6 +255,13 @@ private fun StatusScreen() {
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .5f), modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
     }
 
+    if (confirmReset) AlertDialog(
+        onDismissRequest = { confirmReset = false },
+        title = { Text("Sayaçlar sıfırlansın mı?") },
+        text = { Text("Bugün ve toplam engelleme sayıları sıfırlanır. Kurallar ve kayıtlar etkilenmez.") },
+        confirmButton = { TextButton(onClick = { Store.resetStats(c); confirmReset = false; toast(c, "Sayaçlar sıfırlandı") }) { Text("Sıfırla", color = Red) } },
+        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Vazgeç") } }
+    )
     if (attackDialog) AlertDialog(
         onDismissRequest = { attackDialog = false },
         title = { Text("Saldırı Altındayım") },
