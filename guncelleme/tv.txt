@@ -1,1 +1,1 @@
-BuGök: ana ekrandaki kısayollar (Uygulama seç, Tüm uygulamalar, Dosya aktarımı, Ekran yansıtma, Güncelleme, Ayarlar) uzun basınca sola/sağa taşınabilir.
+TV Ana Ekran: tüm uygulamalarda uzun basınca ana ekrana ekleme seçenekleri kaldırıldı; menü hemen kapanmıyor.

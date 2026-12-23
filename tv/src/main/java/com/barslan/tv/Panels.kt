@@ -244,13 +244,19 @@ fun AppMenu(s: LauncherState, app: TvApp) {
     val ctx = LocalContext.current
     val row = s.rowOf(app.pkg)
     val close = { s.menuFor = null }
+    // Uzun basışın bırakma olayı menü açılır açılmaz ilk öğeyi tıklatmasın diye kısa bir süre beklenir.
+    var armed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(600); armed = true }
     val options = buildList<Pair<String, () -> Unit>> {
         if (row != null) {
             add("Sola taşı" to { s.move(app.pkg, -1) })
             add("Sağa taşı" to { s.move(app.pkg, 1) })
         }
-        if (row != Row.Main) add("Uygulamalar sırasına ekle" to { s.addTo(Row.Main, app.pkg); close() })
-        if (row != Row.Other) add("Diğer uygulamalara ekle" to { s.addTo(Row.Other, app.pkg); close() })
+        // Tüm uygulamalar ekranında ana ekrana ekleme seçenekleri gösterilmez.
+        if (s.screen != Screen.AllApps) {
+            if (row != Row.Main) add("Uygulamalar sırasına ekle" to { s.addTo(Row.Main, app.pkg); close() })
+            if (row != Row.Other) add("Diğer uygulamalara ekle" to { s.addTo(Row.Other, app.pkg); close() })
+        }
         if (row != null) add("Ana ekrandan kaldır" to { s.removeFromRows(app.pkg); close() })
         if (s.pin.isNotEmpty()) {
             add((if (app.pkg in s.locked) "Kilidi aç" else "PIN ile kilitle") to { s.withPin { s.toggleLock(app.pkg) }; close() })
@@ -266,7 +272,7 @@ fun AppMenu(s: LauncherState, app: TvApp) {
                 options.forEachIndexed { i, (label, action) ->
                     TvBox(
                         Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.02f,
-                        focusRequester = if (i == 0) first else null, onClick = action,
+                        focusRequester = if (i == 0) first else null, onClick = { if (armed) action() },
                     ) { _ -> Text(label, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)) }
                 }
             }
