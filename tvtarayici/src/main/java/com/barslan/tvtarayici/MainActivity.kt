@@ -2,6 +2,7 @@ package com.barslan.tvtarayici
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -11,7 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,11 +40,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -52,21 +51,23 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
 import java.net.URLEncoder
 
 private const val START = "https://www.google.com"
 
-// Hızlı erişim siteleri: ad, adres ve simge.
-private enum class SiteIcon { GOOGLE, WEATHER, YOUTUBE, BJK, KARTAL }
-
-private class Site(val name: String, val url: String, val icon: SiteIcon)
+// Hızlı erişim siteleri: ad, adres ve alan adı (logo alan adından alınır).
+private class Site(val name: String, val url: String, val domain: String)
 
 private val SITES = listOf(
-    Site("Google", "https://www.google.com", SiteIcon.GOOGLE),
-    Site("Hava durumu", "https://www.mgm.gov.tr", SiteIcon.WEATHER),
-    Site("YouTube", "https://www.youtube.com", SiteIcon.YOUTUBE),
-    Site("BJK", "https://www.bjk.com.tr", SiteIcon.BJK),
-    Site("Kartal Yuvası", "https://www.kartalyuvasi.com.tr", SiteIcon.KARTAL)
+    Site("Google", "https://www.google.com", "google.com"),
+    Site("Hava durumu", "https://www.mgm.gov.tr", "mgm.gov.tr"),
+    Site("YouTube", "https://www.youtube.com", "youtube.com"),
+    Site("BJK", "https://www.bjk.com.tr", "bjk.com.tr"),
+    Site("Kartal Yuvası", "https://www.kartalyuvasi.com.tr", "kartalyuvasi.com.tr")
 )
 
 // Renkler: koyu lacivert zemin, cam yüzeyler, mavi-turkuaz vurgu.
@@ -278,44 +279,37 @@ private fun SiteChip(site: Site, onClick: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SiteLogo(site.icon)
+        SiteLogo(site.domain, site.name)
         Spacer(Modifier.width(12.dp))
         Text(site.name, color = Color.White, fontSize = 16.sp)
     }
 }
 
-// Marka simgesi: logo dosyası gerektirmeden çizilen sade rozet.
+// Sitenin kendi logosu: ikon, sitenin alan adından (favicon servisi) indirilir.
+// İnternet yoksa ya da ikon gelmezse sitenin adının baş harfi gösterilir.
 @Composable
-private fun SiteLogo(icon: SiteIcon) {
-    val bg = when (icon) {
-        SiteIcon.GOOGLE, SiteIcon.KARTAL -> Color.White
-        SiteIcon.WEATHER -> Color(0xFF0EA5E9)
-        SiteIcon.BJK -> Color.Black
-        SiteIcon.YOUTUBE -> Color.Transparent
-    }
-    Box(Modifier.size(34.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
-        when (icon) {
-            SiteIcon.GOOGLE -> Text("G", color = Color(0xFF4285F4), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            SiteIcon.KARTAL -> Text("KY", color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            SiteIcon.BJK -> Text("BJK", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            SiteIcon.WEATHER -> Canvas(Modifier.size(24.dp)) {
-                drawCircle(Color(0xFFFACC15), radius = size.minDimension * 0.28f)
-            }
-            SiteIcon.YOUTUBE -> Canvas(Modifier.size(34.dp)) {
-                drawRoundRect(
-                    color = Color(0xFFFF0000),
-                    topLeft = Offset(0f, size.height * 0.2f),
-                    size = Size(size.width, size.height * 0.6f),
-                    cornerRadius = CornerRadius(size.height * 0.15f)
-                )
-                val play = Path().apply {
-                    moveTo(size.width * 0.4f, size.height * 0.36f)
-                    lineTo(size.width * 0.4f, size.height * 0.64f)
-                    lineTo(size.width * 0.64f, size.height * 0.5f)
-                    close()
+private fun SiteLogo(domain: String, name: String) {
+    val logo by produceState<ImageBitmap?>(initialValue = null, domain) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = URL("https://www.google.com/s2/favicons?domain=$domain&sz=128")
+                    .openConnection() as HttpURLConnection
+                try {
+                    conn.connectTimeout = 5000
+                    conn.readTimeout = 5000
+                    conn.inputStream.use { BitmapFactory.decodeStream(it) }
+                } finally {
+                    conn.disconnect()
                 }
-                drawPath(play, Color.White)
-            }
+            }.getOrNull()?.asImageBitmap()
+        }
+    }
+    Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+        val img = logo
+        if (img != null) {
+            Image(bitmap = img, contentDescription = name, modifier = Modifier.size(26.dp))
+        } else {
+            Text(name.take(1), color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
