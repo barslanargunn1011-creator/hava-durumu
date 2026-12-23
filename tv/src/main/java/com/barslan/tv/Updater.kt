@@ -77,8 +77,8 @@ class Updater private constructor(context: Context) {
             val j = o.optJSONObject(a.apk) ?: return@mapNotNull null
             val code = installedCode(a.pkg)
             val version = j.getLong("version")
-            // MüzikTube TV kendi sürüm numarasını kullanır; kurduğumuz sürüm ayrıca hatırlanır.
-            val have = if (a.pkg == ctx.packageName) code else prefs.installedVersion(a.apk)
+            // Sürüm kodu CI'da 1000 + commit sayısı olarak yazılır; kurulu sürümü doğrudan okuruz (kayıtlı sürüm yanlış kalabiliyordu).
+            val have = code
             a.copy(version = version, size = j.optLong("size"), change = j.optString("change"), installed = code >= 0, newer = code >= 0 && version > have)
         }
         true
