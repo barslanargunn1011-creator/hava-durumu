@@ -1,1 +1,1 @@
-Ana sayfaya uygulama tuşları: TV'deki bütün uygulamalardan seç, dokununca açılsın. Basılı tutunca değişir (TV'de BuGök gerekir).
+Kumanda: aynı Wi-Fi'daki tüm cihazlar listelenir (SSDP ve port taraması). Android TV'ler eşleştirilir; diğerleri görünür ama kontrol edilemez.

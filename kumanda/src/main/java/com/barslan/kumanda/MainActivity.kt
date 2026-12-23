@@ -422,6 +422,9 @@ private fun TvPicker(onDone: () -> Unit) {
     var pairing by remember { mutableStateOf<Pair<Tv, Pairing>?>(null) }
     var code by remember { mutableStateOf("") }
     val canClose = Remote.current != null
+    var ag by remember { mutableStateOf<List<AgCihaz>>(emptyList()) }
+    var agBitti by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { ag = taraAg(c); agBitti = true }
     BackHandler(canClose || pairing != null) { val x = pairing; if (x != null) { pairing = null; Remote.work.execute { x.second.close() } } else onDone() }
     DisposableEffect(Unit) {
         val stop = discover(c) { t -> if (found.none { it.host == t.host }) found += t }
@@ -479,6 +482,13 @@ private fun TvPicker(onDone: () -> Unit) {
         if (found.isEmpty()) Row(Modifier.fillMaxWidth().glass(p).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Text("TV aranıyor…", Modifier.padding(start = 14.dp), color = p.muted, fontSize = 14.sp)
         }
+        val digerler = ag.filter { a -> found.none { it.host == a.ip } }
+        if (digerler.isNotEmpty()) {
+            Label("Ağdaki diğer cihazlar")
+            digerler.forEach { a -> AgRow(a, busy != null) { pair(Tv(a.ad, a.ip)) } }
+        }
+        if (!agBitti) Hint("Ağ taranıyor… Birkaç saniye sürebilir.")
+        else if (found.isEmpty() && digerler.isEmpty()) Hint("Ağda TV bulunamadı. TV açık ve aynı Wi-Fi'da olmalı.")
         Hint("Telefon ve TV aynı Wi-Fi'da olmalı. TV'ye uygulama kurman gerekmez, Android TV ve Google TV'lerle çalışır.")
         Label("Listede yoksa TV'nin IP adresi")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -499,5 +509,25 @@ private fun TvRow(tv: Tv, action: String, onClick: () -> Unit, tail: @Composable
         }
         Text(action, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 8.dp))
         tail()
+    }
+}
+
+/** Taramayla bulunan cihaz satırı: açık portlar görünür; yalnızca Android TV'ler eşleştirilebilir. */
+@Composable
+private fun AgRow(a: AgCihaz, busy: Boolean, onClick: () -> Unit) {
+    val p = LocalPal.current
+    val ok = a.androidTv && !busy
+    Row(Modifier.fillMaxWidth().glass(p).clickable(enabled = ok, onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        LineIcon(Line.TV, if (a.androidTv) p.ink else p.muted, 26.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(a.ad, color = if (a.androidTv) p.ink else p.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val portYazi = if (a.portlar.isEmpty()) "açık port yok" else "açık portlar: ${a.portlar.joinToString()}"
+            Text("${a.ip} · $portYazi", color = p.muted, fontSize = 12.sp)
+        }
+        Text(
+            if (a.androidTv) "Eşleştir" else "Kontrol edilemez",
+            color = if (a.androidTv) p.accent else p.muted,
+            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 4.dp)
+        )
     }
 }
