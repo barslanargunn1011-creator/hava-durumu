@@ -437,10 +437,20 @@ private fun SearchDialog(onDismiss: () -> Unit, onEdit: (Event) -> Unit) {
     }
 }
 
+// Odak süresi ve çalışma dışı, ayrı bir veri alanı yerine başlığın başındaki simgeyle tutulur
+private const val FOCUS_PREFIX = "🎯 "
+private const val OOO_PREFIX = "⛔ "
+private fun kindOfTitle(t: String?): Int = when {
+    t?.startsWith(FOCUS_PREFIX) == true -> 1
+    t?.startsWith(OOO_PREFIX) == true -> 2
+    else -> 0
+}
+private fun plainTitle(t: String): String = t.removePrefix(FOCUS_PREFIX).removePrefix(OOO_PREFIX)
+
 @Composable
 private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    var title by remember { mutableStateOf(existing?.title ?: "") }
+    var title by remember { mutableStateOf(plainTitle(existing?.title ?: "")) }
     var location by remember { mutableStateOf(existing?.location ?: "") }
     var day by remember { mutableStateOf(existing?.startDate?.toString() ?: initialDay.toString()) }
     var startH by remember { mutableStateOf(existing?.let { java.time.Instant.ofEpochMilli(it.start).atZone(zone).hour.toString() } ?: "9") }
@@ -449,6 +459,7 @@ private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -
     var color by remember { mutableIntStateOf(existing?.color ?: 4) }
     var repeat by remember { mutableIntStateOf(existing?.repeat ?: 0) }
     var alert by remember { mutableIntStateOf(existing?.alert ?: 15) }
+    var kind by remember { mutableIntStateOf(kindOfTitle(existing?.title)) }
     var alertPick by remember { mutableStateOf(false) }
 
     AlertDialog(
@@ -461,6 +472,13 @@ private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -
                 OutlinedTextField(day, { day = it }, label = { Text("Tarih (yyyy-aa-gg)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(allDay, { allDay = it }); Text("Tüm gün")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Etkinlik", "Odak süresi", "Çalışma dışı").forEachIndexed { i, label ->
+                        Text(label, Modifier.clip(RoundedCornerShape(12.dp))
+                            .background(if (kind == i) Color(0xFF8E8E93) else Color.Transparent)
+                            .clickable { kind = i }.padding(horizontal = 8.dp, vertical = 4.dp), fontSize = 12.sp)
+                    }
                 }
                 if (!allDay) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(startH, { startH = it }, label = { Text("Başlangıç saat") }, singleLine = true, modifier = Modifier.weight(1f))
@@ -505,7 +523,7 @@ private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -
                 val s = if (allDay) d.atStartOfDay(zone) else LocalDateTime.of(d, java.time.LocalTime.of(sh, 0)).atZone(zone)
                 val e = if (allDay) d.plusDays(0).atTime(23, 59).atZone(zone) else LocalDateTime.of(d, java.time.LocalTime.of(maxOf(eh, sh), 0)).atZone(zone)
                 Store.upsert(context, Event(
-                    id = existing?.id ?: System.currentTimeMillis(), title = title.trim(), location = location.trim(),
+                    id = existing?.id ?: System.currentTimeMillis(), title = listOf("", FOCUS_PREFIX, OOO_PREFIX)[kind] + title.trim(), location = location.trim(),
                     allDay = allDay, start = s.toInstant().toEpochMilli(), end = e.toInstant().toEpochMilli(),
                     color = color, repeat = repeat, alert = alert
                 ))
