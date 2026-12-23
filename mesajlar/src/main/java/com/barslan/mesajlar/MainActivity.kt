@@ -384,6 +384,8 @@ private fun ThreadList(
         if (selecting) {
             Row(Modifier.align(Alignment.BottomCenter).padding(14.dp).fillMaxWidth().glass(strong = true).padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 val ids = selected.toList()
+                val picked = shown.filter { it.id in selected }
+                val allMuted = picked.isNotEmpty() && picked.all { isMuted(context, it.address) }
                 val actions = when (screen) {
                     Screen.TRASH -> listOf(
                         "Geri yükle" to { ids.forEach { Folders.restoreThread(context, it) } },
@@ -403,6 +405,10 @@ private fun ThreadList(
                         (if (ids.all { Folders.pinned(context).containsKey(it.toString()) }) "Sabiti kaldır" else "Sabitle") to {
                             Folders.pin(context, ids, !ids.all { Folders.pinned(context).containsKey(it.toString()) })
                         },
+                        (if (allMuted) "Sesi aç" else "Sessize al") to {
+                            picked.forEach { setMuted(context, it.address, !allMuted) }
+                            changes.intValue++
+                        },
                         (if (screen == Screen.SPAM) "Spam değil" else "Spam") to {
                             shown.filter { it.id in ids }.forEach { setJunk(context, it.address, screen != Screen.SPAM) }
                         }
@@ -411,7 +417,8 @@ private fun ThreadList(
                 actions.forEach { (label, action) ->
                     val c = if (label.contains("Sil") || label.contains("sil")) RED else ACCENT
                     val ic = when (label) { "Geri yükle", "Arşivden çıkar" -> Line.UNDO; "Kalıcı sil", "Sil" -> Line.TRASH; "Arşivle" -> Line.ARCHIVE
-                        "Okundu", "Okunmadı", "Spam değil" -> Line.CHECK; "Sabitle", "Sabiti kaldır" -> Line.PIN; else -> Line.SHIELD }
+                        "Okundu", "Okunmadı", "Spam değil" -> Line.CHECK; "Sabitle", "Sabiti kaldır" -> Line.PIN
+                        "Sessize al", "Sesi aç" -> Line.MUTE; else -> Line.SHIELD }
                     Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { action(); selected = emptySet() }.padding(horizontal = 10.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         LineIcon(ic, c, 22.dp)
