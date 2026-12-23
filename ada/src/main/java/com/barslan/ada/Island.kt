@@ -77,7 +77,7 @@ class IslandOverlay(private val c: Context) {
     init {
         pill.orientation = LinearLayout.HORIZONTAL
         pill.gravity = Gravity.CENTER_VERTICAL
-        pill.setPadding(dp(5), 0, dp(14), 0)
+        pill.setPadding(dp(7), 0, dp(20), 0)
         pill.background = glassBg
         // Açılış ve kapanış animasyonu ortadan büyüsün/küçülsün
         pill.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
@@ -85,7 +85,7 @@ class IslandOverlay(private val c: Context) {
             v.pivotY = v.height / 2f
         }
 
-        icon.layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply { rightMargin = dp(8) }
+        icon.layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply { rightMargin = dp(12) }
         icon.scaleType = ImageView.ScaleType.CENTER_CROP
         icon.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x26FFFFFF) }
         icon.outlineProvider = ViewOutlineProvider.BACKGROUND
@@ -94,17 +94,17 @@ class IslandOverlay(private val c: Context) {
 
         texts.orientation = LinearLayout.VERTICAL
         title.setTextColor(WHITE)
-        title.textSize = 13f
+        title.textSize = 16f
         title.typeface = Typeface.DEFAULT_BOLD
         title.maxLines = 1
         title.ellipsize = TextUtils.TruncateAt.END
-        title.maxWidth = dp(200)
+        title.maxWidth = dp(260)
         sub.setTextColor(0xB3FFFFFF.toInt())
-        sub.textSize = 11f
+        sub.textSize = 13f
         sub.maxLines = 1
         sub.ellipsize = TextUtils.TruncateAt.END
-        sub.maxWidth = dp(200)
-        bar.layoutParams = LinearLayout.LayoutParams(dp(120), dp(3)).apply { topMargin = dp(3) }
+        sub.maxWidth = dp(260)
+        bar.layoutParams = LinearLayout.LayoutParams(dp(170), dp(4)).apply { topMargin = dp(4) }
         bar.max = 1000
         bar.progressTintList = ColorStateList.valueOf(WHITE)
         bar.progressBackgroundTintList = ColorStateList.valueOf(0x33FFFFFF)
@@ -194,7 +194,7 @@ class IslandOverlay(private val c: Context) {
             screenW = m.bounds.width()
             cut = m.windowInsets.displayCutout?.boundingRects?.firstOrNull()
         }
-        val h = maxOf(cut?.height() ?: 0, dp(36))
+        val h = maxOf(cut?.height() ?: 0, dp(46))
         pill.minimumHeight = h
         glassBg.cornerRadius = h / 2f
         callBg.cornerRadius = h / 2f
