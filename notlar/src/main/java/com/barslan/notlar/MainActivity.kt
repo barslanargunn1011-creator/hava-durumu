@@ -236,7 +236,7 @@ private fun NotesApp(request: String?, onHandled: () -> Unit) {
                         val now = System.currentTimeMillis()
                         saveTodos(list.mapIndexed { i, t -> Todo(now + i, t, false, now) } + todos)
                         toast(context, "${list.size} görev Yapılacaklar'a eklendi")
-                    })
+                    }, onOpenLink = { n -> editing = n })
                 }
             }
             3 -> SecretNotes(secretNotes, { secretOpen = false }, onOpen = { editing = it; editingSecret = true },
@@ -269,6 +269,7 @@ private fun Home(
     var grid by remember { mutableStateOf(prefs.getBoolean("izgara", true)) }
     var selected by remember { mutableStateOf(setOf<Long>()) }
     var query by remember { mutableStateOf("") }
+    var templateOpen by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     val listState = rememberLazyStaggeredGridState()
     BackHandler(enabled = selected.isNotEmpty()) { selected = emptySet() }
@@ -358,10 +359,25 @@ private fun Home(
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(24.dp).size(62.dp).shadow(14.dp, CircleShape, spotColor = ACCENT)
                     .clip(CircleShape).background(ACCENT).clickable {
-                        if (tab == 0) open(Note(0, "", "", System.currentTimeMillis())) else addTodo(Todo(0, "", false, 0))
+                        if (tab == 0) templateOpen = true else addTodo(Todo(0, "", false, 0))
                     },
                 contentAlignment = Alignment.Center
             ) { Text("+", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Light) }
+            if (templateOpen) AlertDialog(
+                onDismissRequest = { templateOpen = false },
+                title = { Text("Yeni not") },
+                text = {
+                    Column {
+                        val now = System.currentTimeMillis()
+                        TextButton(onClick = { templateOpen = false; open(Note(0, "", "", now)) }) { Text("Boş not", color = INK) }
+                        NOTE_TEMPLATES.forEach { t ->
+                            TextButton(onClick = { templateOpen = false; open(Note(0, t.title, t.body, now)) }) { Text(t.name, color = INK) }
+                        }
+                    }
+                },
+                confirmButton = {},
+                dismissButton = { TextButton(onClick = { templateOpen = false }) { Text("Vazgeç") } }
+            )
         }
     }
 }
@@ -497,7 +513,7 @@ private fun appendText(v: TextFieldValue, t: String): TextFieldValue {
 private val ASSISTANTS = listOf("Gemini" to "com.google.android.apps.bard", "ChatGPT" to "com.openai.chatgpt", "Claude" to "com.anthropic.claude")
 
 @Composable
-private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, onAddTodos: (List<String>) -> Unit, secret: Boolean = false) {
+private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, onAddTodos: (List<String>) -> Unit, secret: Boolean = false, onOpenLink: (Note) -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf(note.title) }
@@ -513,6 +529,18 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
     var finding by remember { mutableStateOf(false) }
     var findQ by remember { mutableStateOf("") }
     var findIdx by remember { mutableStateOf(0) }
+    // Biçim araçları, not bağlantıları ve çizim
+    var fmtOpen by remember { mutableStateOf(false) }
+    var picker by remember { mutableStateOf(false) }
+    var drawing by remember { mutableStateOf(false) }
+    val styler = remember { noteStyler(ACCENT) }
+    val allNotes = remember { Store.notes(context).filter { !it.trashed && it.id != note.id && it.title.isNotBlank() } }
+    val outgoing = remember(body.text, allNotes) {
+        linkTitles(body.text).distinct().mapNotNull { t -> allNotes.firstOrNull { it.title.trim().equals(t, ignoreCase = true) } }
+    }
+    val incoming = remember(title, allNotes) {
+        if (title.isBlank()) emptyList() else allNotes.filter { n -> linkTitles(n.body).any { it.equals(title.trim(), ignoreCase = true) } }
+    }
     val matches = remember(findQ, body.text) {
         if (findQ.isBlank()) emptyList() else Regex(Regex.escape(findQ), RegexOption.IGNORE_CASE).findAll(body.text).map { it.range.first }.toList()
     }
@@ -550,6 +578,15 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
         }
     }
 
+    // Görselden metin yakalama: seçilen fotoğraftaki yazı imlece eklenir
+    val pickOcr = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            val text = recognizeText(context, uri).trim()
+            if (text.isEmpty()) toast(context, "Görselde okunabilir yazı bulunamadı.")
+            else body = insertAtCursor(body, if (body.text.isEmpty() || body.text.endsWith("\n")) text else "\n$text")
+        }
+    }
+
     // Hatırlatıcı: yerel tarih/saat seçici, geçmiş zaman kabul edilmez
     val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (!ok) toast(context, "Bildirim izni verilmezse hatırlatıcı görünmez.")
@@ -578,7 +615,15 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
         dictation.stop()
         if (title == note.title && body.text == note.body && images == note.images && reminder == note.reminder && note.id != 0L) onDone(null) else onDone(current())
     }
-    BackHandler(enabled = map == null) { if (sheet != null) sheet = null else finish() }
+    BackHandler(enabled = map == null) {
+        when {
+            drawing -> drawing = false
+            picker -> picker = false
+            fmtOpen -> fmtOpen = false
+            sheet != null -> sheet = null
+            else -> finish()
+        }
+    }
     LaunchedEffect(Unit) { if (note.id == 0L) runCatching { focus.requestFocus() } }
 
     Box(Modifier.fillMaxSize()) {
@@ -627,8 +672,13 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                     body, { body = continueList(body, it) },
                     textStyle = TextStyle(fontSize = 17.sp, lineHeight = 26.sp, color = INK),
                     cursorBrush = SolidColor(ACCENT), modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 320.dp).focusRequester(focus),
+                    visualTransformation = styler,
                     decorationBox = { inner -> if (body.text.isEmpty()) Text("Yazmaya başla", fontSize = 17.sp, color = Color(0xFFC9C6BF)); inner() }
                 )
+                if (!secret && (outgoing.isNotEmpty() || incoming.isNotEmpty())) Column(Modifier.padding(top = 18.dp)) {
+                    if (outgoing.isNotEmpty()) LinkRow("Bağlantılı notlar", outgoing) { n -> finish(); onOpenLink(n) }
+                    if (incoming.isNotEmpty()) LinkRow("Bu nota bağlanan notlar", incoming) { n -> finish(); onOpenLink(n) }
+                }
                 Spacer(Modifier.height(90.dp))
             }
         }
@@ -668,11 +718,32 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
             Box(Modifier.clip(CircleShape).clickable { finding = false; findQ = "" }.padding(6.dp)) { LineIcon(Line.CLOSE, MUTED, 16.dp) }
         }
 
+        // Biçim satırı: başlık, kalın, italik, ayırıcı, bağlantı, çizim, metin yakalama
+        if (fmtOpen) Row(
+            Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 84.dp)
+                .glass(RoundedCornerShape(26.dp), elevation = 14.dp, strong = true)
+                .horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Pill("Başlık", false) { body = headingLine(body, "# ") }
+            Pill("Alt başlık", false) { body = headingLine(body, "## ") }
+            Pill("Kalın", false) { body = wrapSelection(body, "**") }
+            Pill("İtalik", false) { body = wrapSelection(body, "*") }
+            Pill("Ayırıcı", false) { body = insertAtCursor(body, "\n---\n") }
+            if (!secret) Pill("Bağlantı", false) { picker = true }
+            Pill("Çizim", false) { fmtOpen = false; drawing = true }
+            Pill("Metin yakala", false) { pickOcr.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        }
+
         // Yüzen araç kapsülü: biçim, fotoğraf, ses, yapay zekâ
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).glass(RoundedCornerShape(30.dp), elevation = 16.dp, strong = true).padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
             ToolButton({ finding = !finding; if (!finding) findQ = "" }, active = finding) {
                 LineIcon(Line.SEARCH, if (finding) Color.White else INK, 22.dp)
+            }
+            ToolButton({ fmtOpen = !fmtOpen }, active = fmtOpen) {
+                Text("Aa", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (fmtOpen) Color.White else INK)
             }
             ToolButton({ body = toggleLine(body, "bullet") }) { BulletIcon(INK, 22.dp) }
             ToolButton({ body = toggleLine(body, "number") }) { Text("1.", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = INK) }
@@ -697,6 +768,30 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
                 onTxt = { sheet = null; if (!exportText(context, current())) toast(context, "Metin dışa aktarılamadı.") })
         }
         map?.let { MindMapScreen(it) { map = null } }
+
+        // Çizim alanı: kaydedilen çizim notun fotoğraflarına eklenir
+        if (drawing) DrawScreen(
+            onCancel = { drawing = false },
+            onSave = { name -> images = images + name; drawing = false }
+        )
+
+        // Bağlantı seçici: mevcut notlardan birinin başlığını imlece ekler
+        if (picker) AlertDialog(
+            onDismissRequest = { picker = false },
+            title = { Text("Nota bağlantı ekle") },
+            text = {
+                if (allNotes.isEmpty()) Text("Bağlanacak başka not yok.", color = MUTED)
+                else Column(Modifier.verticalScroll(rememberScrollState())) {
+                    allNotes.forEach { n ->
+                        TextButton(onClick = { body = insertAtCursor(body, "[[${n.title.trim()}]]"); picker = false }) {
+                            Text(n.title, color = INK)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { picker = false }) { Text("Vazgeç") } }
+        )
     }
 }
 
@@ -808,6 +903,14 @@ private fun AiSheet(
 private fun Pill(text: String, primary: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Text(text, modifier.clip(RoundedCornerShape(18.dp)).background(if (primary) ACCENT else Color(0x12000000)).clickable(onClick = onClick)
         .padding(horizontal = 14.dp, vertical = 9.dp), color = if (primary) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun LinkRow(label: String, list: List<Note>, onOpen: (Note) -> Unit) {
+    Text(label, color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        list.forEach { n -> Pill(n.title.ifBlank { "Başlıksız" }, false) { onOpen(n) } }
+    }
 }
 
 // ——— Yapılacaklar ve çöp kutusu ———
