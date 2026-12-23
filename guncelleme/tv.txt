@@ -1,1 +1,1 @@
-TV Ana Ekran: uzun basınca açılan menüler (uygulama, kısayol, gelen dosya) hemen kapanmıyor; hepsi aynı bekleme süresiyle çalışır, gelen dosya ipucu 8 sn görünür.
+TV Ana Ekran: Güncelle kısayolu TV Ana Ekran ile TV Tarayıcı'yı birlikte günceller; uzun basınca açılan menüler hemen kapanmıyor, gelen dosya ipucu 8 sn görünür.

@@ -229,6 +229,7 @@ class Updater private constructor(context: Context) {
         private const val BASE = "https://github.com/barslanargunn1011-creator/hava-durumu/releases/latest/download/"
         val CATALOG = listOf(
             Item("com.barslan.anaekran", "ana-ekran-tv.apk", "BuGök"),
+            Item("com.barslan.tvtarayici", "tv-tarayici.apk", "TV Tarayıcı"),
         )
         @Volatile private var instance: Updater? = null
         fun get(c: Context) = instance ?: synchronized(this) { instance ?: Updater(c).also { instance = it } }
