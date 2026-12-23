@@ -449,6 +449,7 @@ private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -
     var color by remember { mutableIntStateOf(existing?.color ?: 4) }
     var repeat by remember { mutableIntStateOf(existing?.repeat ?: 0) }
     var alert by remember { mutableIntStateOf(existing?.alert ?: 15) }
+    var alertPick by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -475,9 +476,25 @@ private fun EventDialog(existing: Event?, initialDay: LocalDate, onDismiss: () -
                     }
                 }
                 Text("Tekrar: " + REPEAT_NAMES[repeat], modifier = Modifier.clickable { repeat = (repeat + 1) % REPEAT_NAMES.size }, color = RED)
-                Text("Hatırlatma: " + alertName(alert), modifier = Modifier.clickable {
-                    alert = ALERT_OPTIONS[(ALERT_OPTIONS.indexOf(alert).coerceAtLeast(0) + 1) % ALERT_OPTIONS.size]
-                }, color = RED)
+                Text("Hatırlatma: " + alertName(alert), modifier = Modifier.clickable { alertPick = true }, color = RED)
+                if (alertPick) AlertDialog(
+                    onDismissRequest = { alertPick = false },
+                    title = { Text("Hatırlatma zamanı") },
+                    text = {
+                        Column {
+                            ALERT_OPTIONS.forEach { m ->
+                                Row(
+                                    Modifier.fillMaxWidth().clickable { alert = m; alertPick = false }.padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(selected = alert == m, onClick = { alert = m; alertPick = false })
+                                    Text(alertName(m), modifier = Modifier.padding(start = 4.dp))
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = { TextButton(onClick = { alertPick = false }) { Text("Kapat") } }
+                )
             }
         },
         confirmButton = {
