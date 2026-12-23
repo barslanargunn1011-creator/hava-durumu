@@ -128,6 +128,22 @@ private fun dateText(millis: Long): String {
     }
 }
 
+/** Liste başlığı: sabitlenenler, sonra tarihe göre gruplar (Bugün, Dün, ...). */
+private fun groupOf(n: Note): String {
+    if (n.pinned) return "Sabitlenenler"
+    val start = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+    val day = 24 * 3600_000L
+    return when {
+        n.modified >= start -> "Bugün"
+        n.modified >= start - day -> "Dün"
+        n.modified >= start - 7 * day -> "Bu hafta"
+        n.modified >= start - 30 * day -> "Bu ay"
+        else -> "Daha eski"
+    }
+}
+
 private fun toast(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHORT).show()
 
 /** Ekranlar arası yumuşak, yaylı geçiş için hedef. */
@@ -371,7 +387,16 @@ private fun NotesGrid(list: List<Note>, total: Int, grid: Boolean, selected: Set
         item(span = StaggeredGridItemSpan.FullLine) {
             Text("$total not", Modifier.padding(start = 8.dp, bottom = 2.dp), color = MUTED, fontSize = 13.sp)
         }
-        items(list, key = { it.id }) { n ->
+        var lastGroup = ""
+        list.forEach { n ->
+            val g = groupOf(n)
+            if (g != lastGroup) {
+                lastGroup = g
+                item(key = "h-$g", span = StaggeredGridItemSpan.FullLine) {
+                    Text(g, Modifier.padding(start = 8.dp, top = 6.dp, bottom = 2.dp), color = MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            item(key = n.id) {
             val on = n.id in selected
             Column(
                 Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp), elevation = 4.dp)
@@ -390,6 +415,7 @@ private fun NotesGrid(list: List<Note>, total: Int, grid: Boolean, selected: Set
                     if (n.images.size > 1) { LineIcon(Line.PHOTO, MUTED, 14.dp); Text(" ${n.images.size}  ", color = MUTED, fontSize = 12.sp) }
                     if (n.pinned) LineIcon(Line.PIN, ACCENT, 14.dp)
                 }
+            }
             }
         }
     }
@@ -483,6 +509,21 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
     var partial by remember { mutableStateOf("") }
     var afterVoice by remember { mutableStateOf(false) }
     var reminder by remember { mutableStateOf(note.reminder) }
+    // Bu notta ara
+    var finding by remember { mutableStateOf(false) }
+    var findQ by remember { mutableStateOf("") }
+    var findIdx by remember { mutableStateOf(0) }
+    val matches = remember(findQ, body.text) {
+        if (findQ.isBlank()) emptyList() else Regex(Regex.escape(findQ), RegexOption.IGNORE_CASE).findAll(body.text).map { it.range.first }.toList()
+    }
+    fun gotoMatch(i: Int) {
+        if (matches.isEmpty()) return
+        val idx = ((i % matches.size) + matches.size) % matches.size
+        findIdx = idx
+        val s = matches[idx]
+        body = body.copy(selection = TextRange(s, s + findQ.length))
+    }
+    if (finding) LaunchedEffect(findQ) { if (findQ.isNotBlank()) gotoMatch(0) }
     val focus = remember { FocusRequester() }
     val newId = remember { if (note.id == 0L) System.currentTimeMillis() else note.id }
 
@@ -609,9 +650,30 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
             Box(Modifier.clip(RoundedCornerShape(18.dp)).clickable { afterVoice = false }.padding(horizontal = 12.dp, vertical = 8.dp)) { LineIcon(Line.CLOSE, MUTED, 16.dp) }
         }
 
+        // Bu notta ara çubuğu: eşleşmeleri seçer, ‹ › ile gezinir
+        if (finding) Row(
+            Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 84.dp).fillMaxWidth()
+                .glass(RoundedCornerShape(26.dp), elevation = 14.dp, strong = true).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BasicTextField(
+                findQ, { findQ = it; findIdx = 0 },
+                textStyle = TextStyle(fontSize = 15.sp, color = INK), singleLine = true,
+                cursorBrush = SolidColor(ACCENT), modifier = Modifier.weight(1f),
+                decorationBox = { inner -> if (findQ.isEmpty()) Text("Bu notta ara", fontSize = 15.sp, color = MUTED); inner() }
+            )
+            Text(if (matches.isEmpty()) "0/0" else "${findIdx + 1}/${matches.size}", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+            Text("‹", Modifier.clip(CircleShape).clickable { gotoMatch(findIdx - 1) }.padding(horizontal = 10.dp, vertical = 2.dp), color = INK, fontSize = 22.sp)
+            Text("›", Modifier.clip(CircleShape).clickable { gotoMatch(findIdx + 1) }.padding(horizontal = 10.dp, vertical = 2.dp), color = INK, fontSize = 22.sp)
+            Box(Modifier.clip(CircleShape).clickable { finding = false; findQ = "" }.padding(6.dp)) { LineIcon(Line.CLOSE, MUTED, 16.dp) }
+        }
+
         // Yüzen araç kapsülü: biçim, fotoğraf, ses, yapay zekâ
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).glass(RoundedCornerShape(30.dp), elevation = 16.dp, strong = true).padding(horizontal = 6.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
+            ToolButton({ finding = !finding; if (!finding) findQ = "" }, active = finding) {
+                LineIcon(Line.SEARCH, if (finding) Color.White else INK, 22.dp)
+            }
             ToolButton({ body = toggleLine(body, "bullet") }) { BulletIcon(INK, 22.dp) }
             ToolButton({ body = toggleLine(body, "number") }) { Text("1.", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = INK) }
             ToolButton({ body = toggleLine(body, "check") }) { CheckIcon(INK, 22.dp) }
