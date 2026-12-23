@@ -3,7 +3,9 @@ package com.barslan.video
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ActivityInfo
+import androidx.core.content.ContextCompat
 import android.media.AudioManager
 import android.net.Uri
 import android.provider.Settings
@@ -49,6 +51,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -67,8 +70,9 @@ private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 /** Medya öğesi; srt verilirse SubRip altyazı olarak eklenir (Türkçe etiketli, varsayılan). */
 @UnstableApi
-private fun mediaItem(uri: Uri, srt: Uri?): MediaItem {
+private fun mediaItem(uri: Uri, srt: Uri?, title: String? = null): MediaItem {
     val b = MediaItem.Builder().setUri(uri)
+    if (title != null) b.setMediaMetadata(MediaMetadata.Builder().setTitle(title).build())
     if (srt != null) b.setSubtitleConfigurations(listOf(
         MediaItem.SubtitleConfiguration.Builder(srt)
             .setMimeType(MimeTypes.APPLICATION_SUBRIP)
@@ -107,6 +111,14 @@ object Pip {
 /** Video bitince sıradakine geç (ayar). */
 fun autoNext(c: Context) = c.getSharedPreferences("ayar", Context.MODE_PRIVATE).getBoolean("autoNext", true)
 fun setAutoNext(c: Context, v: Boolean) = c.getSharedPreferences("ayar", Context.MODE_PRIVATE).edit().putBoolean("autoNext", v).apply()
+/** Uygulamadan çıkınca ses çalmaya devam etsin mi (bildirimden kontrol edilir). */
+fun bgPlay(c: Context) = c.getSharedPreferences("ayar", Context.MODE_PRIVATE).getBoolean("bgPlay", true)
+fun setBgPlay(c: Context, v: Boolean) = c.getSharedPreferences("ayar", Context.MODE_PRIVATE).edit().putBoolean("bgPlay", v).apply()
+
+/** Etkin oynatıcının medya oturumu; VideoService bildirimi bu oturumdan gösterir. */
+object VideoHolder {
+    @Volatile var session: MediaSession? = null
+}
 
 // Kaldığın yerden devam: her videonun son konumu
 fun positions(c: Context) = c.getSharedPreferences("konum", Context.MODE_PRIVATE)
@@ -123,7 +135,7 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
     val activity = context as? Activity
     val player = remember(item.uri) {
         ExoPlayer.Builder(context).build().apply {
-            setMediaItem(mediaItem(item.uri, null))
+            setMediaItem(mediaItem(item.uri, null, item.name))
             val saved = positions(context).getLong(item.uri.toString(), 0L)
             if (saved > 0) seekTo(saved)
             prepare()
@@ -154,7 +166,7 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
         if (subtitle == subtitleApplied) return@LaunchedEffect
         val pos = player.currentPosition
         val wasPlaying = player.playWhenReady
-        player.setMediaItem(mediaItem(item.uri, subtitle), false)
+        player.setMediaItem(mediaItem(item.uri, subtitle, item.name), false)
         player.seekTo(pos)
         player.prepare()
         player.playWhenReady = wasPlaying
@@ -183,7 +195,13 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
 
     DisposableEffect(player) {
         val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying; Pip.playing = isPlaying; Pip.update(activity) }
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playing = isPlaying; Pip.playing = isPlaying; Pip.update(activity)
+                // Ön plandayken (oynatma başlarken) bildirim servisini başlat; arka planda kalınca ses sürer
+                if (isPlaying && bgPlay(context) && VideoHolder.session != null) {
+                    runCatching { ContextCompat.startForegroundService(context, Intent(context, VideoService::class.java)) }
+                }
+            }
             override fun onPlaybackStateChanged(state: Int) {
                 if (player.duration > 0) duration = player.duration
                 if (state == Player.STATE_ENDED) {
@@ -200,9 +218,12 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
         player.addListener(listener)
         // Medya oturumu: kayan pencerede ve sistem medya kontrollerinde oynat/duraklat görünür
         val session = runCatching { MediaSession.Builder(context, player).setId("oynatici-" + System.nanoTime()).build() }.getOrNull()
+        session?.let { VideoHolder.session = it }
         onDispose {
             savePosition(context, item.uri, player.currentPosition, player.duration)
             player.removeListener(listener)
+            if (VideoHolder.session === session) VideoHolder.session = null
+            runCatching { context.stopService(Intent(context, VideoService::class.java)) }
             session?.release()
             player.release()
             Pip.playing = false
@@ -214,7 +235,11 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) { player.pause(); savePosition(context, item.uri, player.currentPosition, player.duration) }
+            if (event == Lifecycle.Event.ON_STOP) {
+                // Arka plan çalma açıksa ses sürer (bildirimden durdurulur); değilse duraklat
+                if (!(bgPlay(context) && player.isPlaying && VideoHolder.session != null)) player.pause()
+                savePosition(context, item.uri, player.currentPosition, player.duration)
+            }
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }

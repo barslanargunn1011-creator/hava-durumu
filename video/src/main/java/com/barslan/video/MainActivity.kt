@@ -180,6 +180,17 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
                         .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (auto) "Otomatik sıradaki: Açık" else "Otomatik sıradaki: Kapalı", color = if (auto) Color.White else MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
+                    var bg by remember { mutableStateOf(bgPlay(context)) }
+                    val notifAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+                    Row(Modifier.padding(top = 8.dp).glass(RoundedCornerShape(16.dp)).clickable {
+                        bg = !bg; setBgPlay(context, bg)
+                        // Bildirim (oynatma kontrolleri) için izin; reddedilirse ses yine çalar, bildirim görünmez
+                        if (bg && Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                            notifAsk.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (bg) "Arka planda çal: Açık" else "Arka planda çal: Kapalı", color = if (bg) Color.White else MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {

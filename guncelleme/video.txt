@@ -1,1 +1,1 @@
-Video bitince sıradaki otomatik başlıyor.
+Video Oynatıcı: uygulamadan çıkınca ses çalmaya devam eder; bildirimden oynat/duraklat/ileri/geri (ayarlardan kapatılabilir).
