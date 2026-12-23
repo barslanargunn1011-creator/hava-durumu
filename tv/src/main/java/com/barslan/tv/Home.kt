@@ -335,8 +335,8 @@ private fun GridSlot(s: LauncherState, app: TvApp?, fr: FocusRequester?) {
 @Composable
 private fun ShortcutRow(s: LauncherState) {
     val others = s.other.mapNotNull { s.byPkg[it] }
-    // Odakta büyüyen kutular satırın dışına taşmasın diye iç boşluk geniş tutulur.
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = PaddingValues(vertical = 12.dp, horizontal = 14.dp)) {
+    // Kutular ızgarayla aynı hizada; odakta büyüyen kutu için yalnızca dikey boşluk bırakılır.
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = PaddingValues(vertical = 12.dp)) {
         items(others, key = { it.pkg }) { app ->
             LaunchedEffect(app.pkg) { s.loadArt(app) }
             AppTile(app, s.art[app.pkg], locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) { s.launch(app) }
