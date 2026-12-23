@@ -131,6 +131,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == Intent.ACTION_SHUTDOWN) { Steps.markShutdown(c); return }
         Steps.schedule(c)
+        HealthRemind.ensure(c)
         if (i.action == Intent.ACTION_BOOT_COMPLETED) Steps.markShutdown(c)
         Steps.refreshWidget(c)
     }

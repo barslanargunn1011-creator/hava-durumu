@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        HealthRemind.ensure(this)
         if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), 1)
         Steps.schedule(this)
@@ -138,6 +139,23 @@ private fun Screen(dark: Boolean, version: Int) {
             }
         }
         item { Head("Su", muted) }
+        item {
+            // Hatırlatma ayarları: su (2 saatte bir) ve pazar akşamı haftalık özet
+            var wOn by remember { mutableStateOf(HealthRemind.waterOn(c)) }
+            var weekOn by remember { mutableStateOf(HealthRemind.weeklyOn(c)) }
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    if (wOn) "Su hatırlatması: açık" else "Su hatırlatması: kapalı", color = muted, fontSize = 13.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(card)
+                        .clickable { wOn = !wOn; HealthRemind.setWaterOn(c, wOn) }.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+                Text(
+                    if (weekOn) "Haftalık özet: açık" else "Haftalık özet: kapalı", color = muted, fontSize = 13.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(card)
+                        .clickable { weekOn = !weekOn; HealthRemind.setWeeklyOn(c, weekOn) }.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
         item {
             var cups by remember { mutableIntStateOf(Water.today(c)) }
             var wgoal by remember { mutableIntStateOf(Water.goal(c)) }

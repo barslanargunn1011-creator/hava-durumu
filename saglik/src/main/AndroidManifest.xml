@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
     <application android:label="Sağlık" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">
@@ -51,5 +52,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_combo" />
         </receiver>
         <receiver android:name=".WaterAddReceiver" android:exported="false" />
+        <receiver android:name=".WaterRemindReceiver" android:exported="false" />
+        <receiver android:name=".WeeklyRemindReceiver" android:exported="false" />
     </application>
 </manifest>
