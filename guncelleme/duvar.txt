@@ -1,1 +1,1 @@
-Gündüz ve gece için ayrı duvar kâğıdı eklendi.
+Duvar Kâğıdı: ana ekran widget'ı (Değiştir düğmesiyle kâğıdı hemen değiştirir, son değişim saati gösterilir).

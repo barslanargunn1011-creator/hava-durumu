@@ -167,6 +167,7 @@ object Depo {
         }
         uygula(c, k, yer)
         p.edit().putString("sonId", k.id).putString("son", k.json().toString()).putLong("sonZaman", System.currentTimeMillis()).apply()
+        DuvarWidget.refresh(c, null)
         return k
     }
 
