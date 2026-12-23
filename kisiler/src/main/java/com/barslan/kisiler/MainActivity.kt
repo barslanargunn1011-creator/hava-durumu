@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 private val BG get() = Look.bg
 private val CARD get() = Look.card
@@ -231,6 +232,7 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
     var editing by remember { mutableStateOf<Details?>(null) }
     var creating by remember { mutableStateOf(insertPhone != null) }
     var reload by remember { mutableIntStateOf(0) }
+    var dupes by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = perms.take(2).all { p -> has(context, p) } }
     LaunchedEffect(Unit) { if (!granted) ask.launch(perms) }
     LaunchedEffect(granted, reload) { people = withContext(Dispatchers.IO) { loadPeople(context) } }
@@ -257,7 +259,8 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
         return
     }
     var quick by remember { mutableStateOf<Person?>(null) }
-    PeopleList(people, onOpen = { quick = it }, onAdd = { creating = true })
+    if (dupes) { DuplicatesScreen(people, onBack = { dupes = false }, onMerged = { reload++ }); return }
+    PeopleList(people, onOpen = { quick = it }, onAdd = { creating = true }, onDuplicates = { dupes = true }, onChanged = { reload++ })
     quick?.let { q -> QuickSheet(q, onDismiss = { quick = null }, onOpenCard = { open = q }) }
 }
 
@@ -275,8 +278,11 @@ private fun shareAllContacts(c: Context) {
 }
 
 @Composable
-private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit) {
+private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: () -> Unit, onDuplicates: () -> Unit, onChanged: () -> Unit) {
     var query by remember { mutableStateOf("") }
+    var sel by remember { mutableStateOf(setOf<Long>()) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    BackHandler(enabled = sel.isNotEmpty()) { sel = emptySet() }
     val context = LocalContext.current
     val groups = remember(people) { Groups.load(context) }
     var group by remember { mutableStateOf<Group?>(null) }
@@ -293,13 +299,21 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
         blob(w * 0.3f, h * 0.95f, w * 0.8f, Color(0xFFAF52DE).copy(alpha = a * 0.8f))
     }
     Column {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (sel.isNotEmpty()) {
+            SelectionBar(sel.size,
+                onStar = { val on = !people.filter { it.id in sel }.all { it.starred }; sel.forEach { setStar(context, it, on) }; sel = emptySet(); onChanged() },
+                onShare = { shareContactIds(context, sel); sel = emptySet() },
+                onDelete = { confirmDelete = true },
+                onClose = { sel = emptySet() })
+        } else Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Kişiler", Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
             var look by remember { mutableStateOf(false) }
             Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { look = true }, contentAlignment = Alignment.Center) {
                 LineIcon(Line.CONTRAST, ACCENT, 21.dp)
             }
             if (look) LookDialog { look = false }
+            Text("Yinelenen", Modifier.padding(end = 10.dp).clip(RoundedCornerShape(18.dp)).glass(RoundedCornerShape(18.dp), elevation = 4.dp)
+                .clickable { onDuplicates() }.padding(horizontal = 12.dp, vertical = 9.dp), color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { shareAllContacts(context) }, contentAlignment = Alignment.Center) {
                 LineIcon(Line.SHARE, ACCENT, 21.dp)
             }
@@ -330,7 +344,7 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
             val favs = shown.filter { it.starred }
             if (favs.isNotEmpty() && query.isBlank()) {
                 item { Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.STAR, MUTED, 16.dp); Text("Favoriler", Modifier.padding(start = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) } }
-                favs.forEach { p -> item(key = "f${p.id}") { PersonRow(p, onOpen) } }
+                favs.forEach { p -> item(key = "f${p.id}") { PersonRow(p, sel.isNotEmpty(), p.id in sel, onClick = { if (sel.isNotEmpty()) sel = sel.toggle(p.id) else onOpen(p) }, onLong = { sel = sel + p.id }) } }
             }
             var last = ""
             shown.forEach { p ->
@@ -339,10 +353,16 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
                     last = letter
                     item(key = "h$letter") { Text(letter, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), color = MUTED, fontWeight = FontWeight.Bold) }
                 }
-                item(key = p.id) { PersonRow(p, onOpen) }
+                item(key = p.id) { PersonRow(p, sel.isNotEmpty(), p.id in sel, onClick = { if (sel.isNotEmpty()) sel = sel.toggle(p.id) else onOpen(p) }, onLong = { sel = sel + p.id }) }
             }
         }
     }
+    if (confirmDelete) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text("${sel.size} kişi silinsin mi?") },
+        text = { Text("Seçilen kişiler bütün bağlı hesaplardan (Google, telefon) silinir.") },
+        confirmButton = { TextButton(onClick = { val ids = sel; confirmDelete = false; sel = emptySet(); deleteContacts(context, ids); onChanged() }) { Text("Sil", color = RED) } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Vazgeç") } })
     // Altta havada süzülen kaydırmalı sekme: Son aramalar / Kişiler
     Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).width(260.dp).glass(RoundedCornerShape(30.dp), elevation = 14.dp).padding(5.dp)) {
         Row(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).clickable {
@@ -360,11 +380,16 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
 }
 
 @Composable
-private fun PersonRow(p: Person, onOpen: (Person) -> Unit) {
+private fun PersonRow(p: Person, selecting: Boolean, selected: Boolean, onClick: () -> Unit, onLong: () -> Unit) {
     val context = LocalContext.current
     val photo by produceState<Bitmap?>(null, p.id) { value = withContext(Dispatchers.IO) { loadPhoto(context, p.id) } }
-    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).glass(RoundedCornerShape(18.dp), elevation = 2.dp).clickable { onOpen(p) }
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).glass(RoundedCornerShape(18.dp), elevation = 2.dp)
+        .background(if (selected) ACCENT.copy(alpha = 0.14f) else Color.Transparent, RoundedCornerShape(18.dp))
+        .combinedClickable(onClick = onClick, onLongClick = onLong)
         .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (selecting) Box(Modifier.padding(end = 10.dp).size(22.dp).clip(CircleShape).background(if (selected) ACCENT else MUTED.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+            if (selected) LineIcon(Line.CHECK, Color.White, 14.dp)
+        }
         Avatar(p.name, photo, 40)
         Text(p.name, Modifier.padding(start = 12.dp), fontSize = 17.sp, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -856,4 +881,140 @@ private fun PasteNumber(current: String, onPick: (String) -> Unit) {
     val clean = text.filter { it.isDigit() || it == '+' }
     if (clean == current.filter { it.isDigit() || it == '+' }) return
     Text("Yapıştır: $text", color = ACCENT, fontSize = 15.sp, modifier = Modifier.clickable { onPick(clean) }.padding(top = 4.dp))
+}
+
+private fun Set<Long>.toggle(id: Long): Set<Long> = if (id in this) this - id else this + id
+
+/** Seçili kişiler için üst çubuk: yıldızla, paylaş, sil. */
+@Composable
+private fun SelectionBar(count: Int, onStar: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit, onClose: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).glass(RoundedCornerShape(22.dp), elevation = 6.dp).padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.clip(CircleShape).clickable(onClick = onClose).padding(8.dp)) { LineIcon(Line.CLOSE, INK, 20.dp) }
+        Text("$count seçildi", Modifier.weight(1f).padding(start = 8.dp), color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Box(Modifier.clip(CircleShape).clickable(onClick = onStar).padding(8.dp)) { LineIcon(Line.STAR, ACCENT, 22.dp) }
+        Box(Modifier.clip(CircleShape).clickable(onClick = onShare).padding(8.dp)) { LineIcon(Line.SHARE, ACCENT, 22.dp) }
+        Box(Modifier.clip(CircleShape).clickable(onClick = onDelete).padding(8.dp)) { LineIcon(Line.TRASH, RED, 22.dp) }
+    }
+}
+
+/** Seçili kişileri tek çok kişilik vCard olarak paylaşır. */
+private fun shareContactIds(c: Context, ids: Collection<Long>) {
+    val keys = ids.mapNotNull { id ->
+        c.contentResolver.query(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id), arrayOf(ContactsContract.Contacts.LOOKUP_KEY), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }
+    if (keys.isEmpty()) return
+    val uri = Uri.withAppendedPath(ContactsContract.Contacts.CONTENT_MULTI_VCARD_URI, keys.joinToString(":"))
+    c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(ContactsContract.Contacts.CONTENT_VCARD_TYPE)
+        .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Seçilen kişileri paylaş (${keys.size})")
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+private fun deleteContacts(c: Context, ids: Collection<Long>) {
+    ids.forEach { runCatching { c.contentResolver.delete(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, it), null, null) } }
+}
+
+/** Yinelenen grup: aynı numarayı ya da aynı adı paylaşan kişiler. */
+private data class DupGroup(val members: List<Person>, val numbers: Map<Long, String>)
+
+private fun groupKey(members: List<Person>) = members.map { it.id }.sorted().joinToString("-")
+private fun dupPrefs(c: Context) = c.getSharedPreferences("kisiler_dup", Context.MODE_PRIVATE)
+private fun skippedGroups(c: Context): Set<String> = dupPrefs(c).getStringSet("skip", emptySet()).orEmpty()
+private fun skipGroup(c: Context, key: String) { dupPrefs(c).edit().putStringSet("skip", skippedGroups(c) + key).apply() }
+
+/** Numarayı karşılaştırmak için son 10 rakam; kısa kodlar (444 25 25 gibi) eşleşmeye girmez. */
+private fun phoneKey(raw: String): String? = raw.filter(Char::isDigit).takeIf { it.length >= 10 }?.takeLast(10)
+
+/** Aynı numarayı ya da aynı adı paylaşan kişileri gruplar. Atlanmış gruplar dahil edilmez. */
+private fun findDuplicates(c: Context, people: List<Person>): List<DupGroup> {
+    val ids = people.map { it.id }.toHashSet()
+    val parent = HashMap<Long, Long>().apply { ids.forEach { put(it, it) } }
+    fun find(x: Long): Long { var r = x; while (parent[r] != r) r = parent[r]!!; return r }
+    fun union(a: Long, b: Long) { val ra = find(a); val rb = find(b); if (ra != rb) parent[rb] = ra }
+    val firstNumber = HashMap<Long, String>()
+    val byNumber = HashMap<String, Long>()
+    c.contentResolver.query(Phone.CONTENT_URI, arrayOf(Phone.CONTACT_ID, Phone.NUMBER), null, null, null)?.use { cur ->
+        while (cur.moveToNext()) {
+            val id = cur.getLong(0)
+            if (id !in ids) continue
+            val num = cur.getString(1).orEmpty()
+            firstNumber.putIfAbsent(id, num)
+            val key = phoneKey(num) ?: continue
+            val other = byNumber[key]
+            if (other == null) byNumber[key] = id else union(other, id)
+        }
+    }
+    val byName = HashMap<String, Long>()
+    people.forEach { p ->
+        val key = p.name.trim().replace(Regex("\\s+"), " ").lowercase(Locale.getDefault())
+        val other = byName[key]
+        if (other == null) byName[key] = p.id else union(other, p.id)
+    }
+    val skip = skippedGroups(c)
+    return people.groupBy { find(it.id) }.values.filter { it.size > 1 && groupKey(it) !in skip }
+        .map { g -> DupGroup(g, g.associate { it.id to firstNumber[it.id].orEmpty() }) }
+        .sortedBy { it.members.first().name }
+}
+
+/** Grubun kişilerini tek kişide toplar (aynı hesap kayıtları bağlanır). Birleşen kayıt sayısını döndürür. */
+private fun mergeGroup(c: Context, members: List<Person>): Int {
+    val raws = members.mapNotNull { rawIdOf(c, it.id) }
+    if (raws.size < 2) return 0
+    val ops = raws.drop(1).map { other ->
+        ContentProviderOperation.newUpdate(ContactsContract.AggregationExceptions.CONTENT_URI)
+            .withValue(ContactsContract.AggregationExceptions.TYPE, ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER)
+            .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, raws.first())
+            .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, other).build()
+    }
+    runCatching { c.contentResolver.applyBatch(ContactsContract.AUTHORITY, ArrayList(ops)) }
+    return raws.size
+}
+
+/** Yinelenen kişiler: her grubu göster, birleştir ya da ayrı tut. */
+@Composable
+private fun DuplicatesScreen(people: List<Person>, onBack: () -> Unit, onMerged: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    BackHandler(onBack = onBack)
+    var groups by remember { mutableStateOf<List<DupGroup>?>(null) }
+    LaunchedEffect(people) { groups = withContext(Dispatchers.IO) { findDuplicates(context, people) } }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp)) { LineIcon(Line.BACK, ACCENT, 22.dp) }
+            Text("Yinelenen kişiler", Modifier.padding(start = 6.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK)
+        }
+        val list = groups
+        when {
+            list == null -> Text("Taranıyor…", color = MUTED, modifier = Modifier.padding(top = 12.dp))
+            list.isEmpty() -> Text("Yinelenen kişi bulunmadı.", color = MUTED, modifier = Modifier.padding(top = 12.dp))
+            else -> LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) {
+                items(list, key = { groupKey(it.members) }) { g ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).glass(RoundedCornerShape(18.dp), elevation = 2.dp).padding(14.dp)) {
+                        g.members.forEach { p ->
+                            Text(p.name, color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            Text(g.numbers[p.id].orEmpty().ifBlank { "Numara yok" }, color = MUTED, fontSize = 14.sp)
+                            Spacer(Modifier.height(6.dp))
+                        }
+                        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                            Text("Ayrı tut", Modifier.clip(RoundedCornerShape(12.dp)).clickable {
+                                val key = groupKey(g.members)
+                                skipGroup(context, key)
+                                groups = list.filter { groupKey(it.members) != key }
+                            }.padding(horizontal = 12.dp, vertical = 8.dp), color = MUTED, fontSize = 15.sp)
+                            Text("Birleştir", Modifier.clip(RoundedCornerShape(12.dp)).background(ACCENT).clickable {
+                                scope.launch(Dispatchers.IO) {
+                                    val n = mergeGroup(context, g.members)
+                                    withContext(Dispatchers.Main) {
+                                        Toast.makeText(context, if (n > 0) "$n kayıt birleştirildi" else "Birleştirilemedi", Toast.LENGTH_SHORT).show()
+                                        onMerged()
+                                    }
+                                }
+                            }.padding(horizontal = 14.dp, vertical = 8.dp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
