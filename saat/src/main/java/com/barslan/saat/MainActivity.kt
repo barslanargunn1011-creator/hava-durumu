@@ -149,6 +149,7 @@ fun App(tab: Int, setTab: (Int) -> Unit, incoming: Alarm?, consumed: () -> Unit,
     var alarms by remember { mutableStateOf(Store.alarms(c)) }
     var editing by remember { mutableStateOf<Alarm?>(null) }
     var settings by remember { mutableStateOf(false) }
+    var appInfo by remember { mutableStateOf(false) }
     LaunchedEffect(incoming) { if (incoming != null) { editing = incoming; consumed() } }
 
     Box(Modifier.fillMaxSize().background(L.bg)) {
@@ -174,7 +175,8 @@ fun App(tab: Int, setTab: (Int) -> Unit, incoming: Alarm?, consumed: () -> Unit,
             }
             BackHandler { editing = null }
         }
-        if (settings) SettingsDialog(look, setLook) { settings = false }
+        if (settings) SettingsDialog(look, setLook, onAppInfo = { settings = false; appInfo = true }) { settings = false }
+        if (appInfo) AppInfoScreen { appInfo = false }
     }
 }
 
@@ -585,7 +587,7 @@ fun AlarmEditor(orig: Alarm, isNew: Boolean, onCancel: () -> Unit, onDelete: () 
 }
 
 @Composable
-fun SettingsDialog(look: Int, setLook: (Int) -> Unit, onDismiss: () -> Unit) {
+fun SettingsDialog(look: Int, setLook: (Int) -> Unit, onAppInfo: () -> Unit, onDismiss: () -> Unit) {
     val c = LocalContext.current
     var cresc by remember { mutableStateOf(Store.crescendo(c)) }
     AlertDialog(
@@ -610,6 +612,8 @@ fun SettingsDialog(look: Int, setLook: (Int) -> Unit, onDismiss: () -> Unit) {
                     modifier = Modifier.clickable {
                         runCatching { c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))) }
                     }.padding(vertical = 8.dp))
+                Text("Uygulama bilgisi", color = L.orange, fontSize = 15.sp,
+                    modifier = Modifier.clickable { onAppInfo() }.padding(vertical = 8.dp))
                 Text("Saat uygulamasını varsayılan yapmak için Xiaomi'nin Saat'ini devre dışı bırakabilirsin; diğer uygulamalar alarm kurarken bunu seçer.",
                     color = L.muted, fontSize = 12.sp)
             }

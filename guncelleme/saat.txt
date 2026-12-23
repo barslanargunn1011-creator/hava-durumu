@@ -1,1 +1,1 @@
-Alt menü ikonları yenilendi; Alarmlar'a uyku zamanı eklendi.
+Saat: Ayarlardan acilan Uygulama bilgisi sayfasi (surum, paket, yukleme kaynagi ve zamanlar).
