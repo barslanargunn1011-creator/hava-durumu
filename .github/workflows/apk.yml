@@ -58,6 +58,7 @@ jobs:
           cp magaza/build/outputs/apk/debug/magaza-debug.apk dist/burak-store.apk
           cp belge/build/outputs/apk/debug/belge-debug.apk dist/belge.apk
           cp yansitma/build/outputs/apk/debug/yansitma-debug.apk dist/telefon-yansitma.apk
+          cp tvtarayici/build/outputs/apk/debug/tvtarayici-debug.apk dist/tv-tarayici.apk
       # Burak Store'un okuduğu liste: her APK'nın sürümü (klasöre dokunan commit sayısı + 1000), son değişiklik, boyut
       - run: |
           python3 - <<'PY'
@@ -68,7 +69,7 @@ jobs:
                   "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
                   "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek",
                   "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "sifreler.apk": "sifre",
-                  "burak-store.apk": "magaza", "belge.apk": "belge", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv", "telefon-yansitma.apk": "yansitma"}
+                  "burak-store.apk": "magaza", "belge.apk": "belge", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv", "telefon-yansitma.apk": "yansitma", "tv-tarayici.apk": "tvtarayici"}
           def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
           def note(d):
               # Uygulamanın kendi güncelleme notu (guncelleme/<klasör>.txt'nin ilk satırı); yoksa son commit.
