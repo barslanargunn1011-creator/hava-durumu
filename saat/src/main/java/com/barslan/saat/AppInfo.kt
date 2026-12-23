@@ -77,28 +77,31 @@ private fun bluetoothIzinVar(c: Context) = Build.VERSION.SDK_INT < 31 ||
     c.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
 /**
- * Eşleşmiş Bluetooth cihazlarından saat ya da bilek bandı gibi görünenler: (ad, tür).
+ * Eşleşmiş tüm Bluetooth cihazları: (ad, tür). Adı saat/bant gibi görünenler "Saat" olarak işaretlenir.
  * Bluetooth kapalıysa ya da adaptör yoksa null döner.
  */
 @SuppressLint("MissingPermission")
-fun eslesmisSaatler(c: Context): List<Pair<String, String>>? {
+fun eslesmisCihazlar(c: Context): List<Pair<String, String>>? {
     val adaptor = (c.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter ?: return null
     if (!adaptor.isEnabled) return null
     return runCatching {
         adaptor.bondedDevices.orEmpty().mapNotNull { d ->
             val ad = d.name ?: return@mapNotNull null
-            val giyilebilir = d.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.WEARABLE
-            val adIpucu = listOf("watch", "band", "fit", "saat", "wear", "amazfit", "mi band").any { ad.lowercase().contains(it) }
-            when {
-                giyilebilir -> ad to "Giyilebilir cihaz"
-                adIpucu -> ad to "Saat ya da bant"
-                else -> null
+            val kucuk = ad.lowercase()
+            val tur = if (listOf("watch", "band", "fit", "saat", "wear", "hk9", "amazfit", "mi band").any { kucuk.contains(it) }) "Saat"
+            else when (d.bluetoothClass?.majorDeviceClass) {
+                BluetoothClass.Device.Major.WEARABLE -> "Giyilebilir cihaz"
+                BluetoothClass.Device.Major.AUDIO_VIDEO -> "Ses cihazı"
+                BluetoothClass.Device.Major.PHONE -> "Telefon"
+                BluetoothClass.Device.Major.COMPUTER -> "Bilgisayar"
+                else -> "Diğer"
             }
-        }
+            ad to tur
+        }.sortedBy { it.first }
     }.getOrElse { emptyList() }
 }
 
-/** "Eşleşmiş saat" bölümü: izin ister, Bluetooth'taki saatleri listeler. */
+/** "Eşleşmiş cihazlar" bölümü: izin ister, Bluetooth'taki cihazları listeler. */
 @Composable
 private fun EslesmisSaatBolumu() {
     val c = LocalContext.current
@@ -107,20 +110,20 @@ private fun EslesmisSaatBolumu() {
     val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
         izin = verildi
     }
-    LaunchedEffect(izin) { if (izin) liste = eslesmisSaatler(c) }
+    LaunchedEffect(izin) { if (izin) liste = eslesmisCihazlar(c) }
 
     Spacer(Modifier.height(28.dp))
-    Text("Eşleşmiş saat", color = L.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Text("Eşleşmiş cihazlar", color = L.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     Spacer(Modifier.height(12.dp))
     val l = liste
     when {
         !izin -> Text(
-            "Bluetooth saatini görmek için izin ver",
+            "Bluetooth cihazlarını görmek için izin ver",
             color = L.orange, fontSize = 16.sp,
             modifier = Modifier.clickable { izinIste.launch(Manifest.permission.BLUETOOTH_CONNECT) }.padding(vertical = 8.dp)
         )
         l == null -> Text("Bluetooth kapalı ya da kullanılamıyor.", color = L.muted, fontSize = 16.sp)
-        l.isEmpty() -> Text("Eşleşmiş saat bulunamadı.", color = L.muted, fontSize = 16.sp)
+        l.isEmpty() -> Text("Eşleşmiş cihaz bulunamadı.", color = L.muted, fontSize = 16.sp)
         else -> l.forEach { (ad, tur) ->
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 14.dp),

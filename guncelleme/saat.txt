@@ -1,1 +1,1 @@
-Saat: Uygulama bilgisi sayfasinda Bluetooth'ta eslesmis saat (ad, tur) gosterilir; Android 12+ icin Bluetooth izni istenir.
+Saat: Uygulama bilgisi sayfasinda Bluetooth'ta eslesmis cihazlar listelenir (saatler ayrica isaretlenir); Android 12+ icin Bluetooth izni istenir.
