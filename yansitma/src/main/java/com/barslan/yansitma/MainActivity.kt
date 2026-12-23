@@ -111,10 +111,7 @@ private fun Screen() {
         }
 
         Spacer(Modifier.height(20.dp))
-        DeviceList { info ->
-            info.select()
-            Toast.makeText(c, "${info.name} seçildi, bağlanıyor…", Toast.LENGTH_SHORT).show()
-        }
+        DeviceList()
 
         Spacer(Modifier.height(20.dp))
         Text("Bağlantı", color = INK, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -145,10 +142,12 @@ private fun Screen() {
 
 /** Yakındaki cihazlar; liste MediaRouter'dan canlı güncellenir. */
 @Composable
-private fun DeviceList(onPick: (MediaRouter.RouteInfo) -> Unit) {
+private fun DeviceList() {
     val c = LocalContext.current
     val router = remember(c) { c.getSystemService(Context.MEDIA_ROUTER_SERVICE) as MediaRouter }
+    val types = MediaRouter.ROUTE_TYPE_LIVE_VIDEO or MediaRouter.ROUTE_TYPE_LIVE_AUDIO
     var routes by remember { mutableStateOf(findRoutes(router)) }
+    val current = router.getSelectedRoute(types)
 
     DisposableEffect(router) {
         val cb = object : MediaRouter.SimpleCallback() {
@@ -158,11 +157,7 @@ private fun DeviceList(onPick: (MediaRouter.RouteInfo) -> Unit) {
             override fun onRouteSelected(r: MediaRouter, type: Int, info: MediaRouter.RouteInfo) { routes = findRoutes(r) }
             override fun onRouteUnselected(r: MediaRouter, type: Int, info: MediaRouter.RouteInfo) { routes = findRoutes(r) }
         }
-        router.addCallback(
-            MediaRouter.ROUTE_TYPE_LIVE_VIDEO or MediaRouter.ROUTE_TYPE_LIVE_AUDIO,
-            cb,
-            MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN
-        )
+        router.addCallback(types, cb, MediaRouter.CALLBACK_FLAG_PERFORM_ACTIVE_SCAN)
         routes = findRoutes(router)
         onDispose { router.removeCallback(cb) }
     }
@@ -178,12 +173,16 @@ private fun DeviceList(onPick: (MediaRouter.RouteInfo) -> Unit) {
     } else {
         routes.forEachIndexed { i, info ->
             if (i > 0) Spacer(Modifier.height(10.dp))
+            val selected = info == current
             DeviceRow(
                 icon = if (isTv(info)) Icons.Rounded.Tv else Icons.Rounded.Cast,
                 name = info.name.toString(),
-                sub = if (info.isConnecting) "Bağlanıyor…" else if (info.isSelected) "Bağlı" else (info.description?.toString() ?: "Dokunup bağlan"),
-                selected = info.isSelected,
-            ) { onPick(info) }
+                sub = if (info.isConnecting) "Bağlanıyor…" else if (selected) "Bağlı" else (info.description?.toString() ?: "Dokunup bağlan"),
+                selected = selected,
+            ) {
+                router.selectRoute(types, info)
+                Toast.makeText(c, "${info.name} seçildi, bağlanıyor…", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
