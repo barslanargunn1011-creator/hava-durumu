@@ -1,1 +1,1 @@
-Arayan numaralar tanınır: banka, telekom ve acil hatlar isimleriyle görünür; gelen arama ekranında isim büyük ve okunaklı yazılır.
+Bilinen kurum numaraları genişletildi: Enpara, Burgan, Fibabanka, Albaraka, Alternatif, Aktif ve Anadolubank arayınca isimleriyle görünür.

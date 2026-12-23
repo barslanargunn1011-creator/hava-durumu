@@ -27,7 +27,14 @@ private val KURUMLAR: Map<String, String> = listOf(
     "Acil Çağrı" to listOf("112"),
     "İtfaiye" to listOf("110"),
     "Polis" to listOf("155"),
-    "Jandarma" to listOf("156")
+    "Jandarma" to listOf("156"),
+    "Enpara" to listOf("8502223663"),
+    "Burgan Bank" to listOf("8502228222", "8502222910", "2123713737"),
+    "Fibabanka" to listOf("4448888", "8502227777"),
+    "Albaraka Türk" to listOf("8502225666"),
+    "Alternatif Bank" to listOf("4440055"),
+    "Aktif Bank" to listOf("8507243050"),
+    "Anadolubank" to listOf("2166877000")
 ).flatMap { (name, numbers) -> numbers.map { it to name } }.toMap()
 
 /** Numarayı karşılaştırılabilir biçime çevirir: rakam dışındakiler atılır, +90 / 0090 / 0 önekleri kaldırılır. */
