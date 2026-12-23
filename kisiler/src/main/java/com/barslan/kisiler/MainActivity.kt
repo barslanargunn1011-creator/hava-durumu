@@ -202,6 +202,7 @@ private fun Avatar(name: String, photo: Bitmap?, size: Int) {
 private fun setStar(c: Context, id: Long, on: Boolean) {
     c.contentResolver.update(ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, id),
         ContentValues().apply { put(ContactsContract.Contacts.STARRED, if (on) 1 else 0) }, null, null)
+    KisiWidget.refresh(c)
 }
 
 private fun initials(name: String) = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "#" }
@@ -235,7 +236,7 @@ private fun App(insertPhone: String?, onExit: () -> Unit) {
     var dupes by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted = perms.take(2).all { p -> has(context, p) } }
     LaunchedEffect(Unit) { if (!granted) ask.launch(perms) }
-    LaunchedEffect(granted, reload) { people = withContext(Dispatchers.IO) { loadPeople(context) } }
+    LaunchedEffect(granted, reload) { people = withContext(Dispatchers.IO) { loadPeople(context).also { KisiWidget.refresh(context) } } }
 
     if (creating || editing != null) {
         Editor(editing, insertPhone?.trim().orEmpty(), people, onDone = {

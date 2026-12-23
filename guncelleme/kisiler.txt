@@ -1,1 +1,1 @@
-Yinelenen kişiler bulunup birleştirilebilir; kişiler seçilip yıldızlanabilir, paylaşılabilir ya da silinebilir.
+Ana ekrana favori kişi widget'ı eklendi; kişiye dokununca numara çevrilir. Yinelenen kişiler bulunup birleştirilebilir; kişiler seçilip yıldızlanabilir, paylaşılabilir ya da silinebilir.
