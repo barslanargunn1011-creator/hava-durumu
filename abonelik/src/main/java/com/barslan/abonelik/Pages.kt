@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -502,6 +504,15 @@ private fun ActionRow(icon: ImageVector, color: Color, title: String, sub: Strin
 @Composable
 fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit) {
     val c = LocalContext.current
+    // Ödeme takvimini .ics dosyası olarak kaydeder
+    val icsSave = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                c.contentResolver.openOutputStream(uri)?.use { it.write(paymentsIcs(Store.subs(c)).toByteArray(Charsets.UTF_8)) }
+            }.isSuccess
+            Toast.makeText(c, if (ok) "Ödeme takvimi kaydedildi" else "Kaydedilemedi", Toast.LENGTH_SHORT).show()
+        }
+    }
     var budget by remember(st) { mutableStateOf(fmtNum(st.budget)) }
     var spendBudget by remember(st) { mutableStateOf(fmtNum(st.spendBudget)) }
     var usd by remember(st) { mutableStateOf(fmtNum(st.usd)) }
@@ -603,6 +614,9 @@ fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit)
             ActionRow(Icons.Rounded.ContentCopy, Color(0xFF3D7BF0), "Yedeği panoya kopyala") {
                 c.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("yedek", Store.exportAll(c)))
                 Toast.makeText(c, "Kopyalandı", Toast.LENGTH_SHORT).show()
+            }
+            ActionRow(Icons.Rounded.Share, Color(0xFF30B0C7), "Ödeme takvimini dışa aktar", ".ics dosyası, önümüzdeki 12 ay") {
+                icsSave.launch("odemeler.ics")
             }
             ActionRow(Icons.Rounded.Restore, Color(0xFFFF9F1C), "Yedekten geri yükle", "Mevcut kayıtların yerine geçer") { importOpen = true }
         }
