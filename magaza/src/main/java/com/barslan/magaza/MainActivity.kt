@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -192,8 +193,10 @@ private fun PermissionCard(p: Pal) {
 private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: (String) -> Unit, onOpen: (App) -> Unit) {
     val c = LocalContext.current
     val t = Store.tick.value
-    val cats = listOf("Tümü") + CATALOG.map { it.category }.distinct()
-    val list = CATALOG.filter { (cat == "Tümü" || it.category == cat) && (query.isBlank() || it.name.contains(query, true) || it.about.contains(query, true)) }
+    var platform by remember { mutableStateOf("Telefon") }
+    val inPlatform = { a: App -> if (platform == "TV") a.category == "TV" else a.category != "TV" }
+    val cats = listOf("Tümü") + CATALOG.filter { inPlatform(it) }.map { it.category }.distinct()
+    val list = CATALOG.filter { inPlatform(it) && (cat == "Tümü" || it.category == cat) && (query.isBlank() || it.name.contains(query, true) || it.about.contains(query, true)) }
     val notInstalled = remember(t, list) { list.filter { Store.installed(c, it.pkg) == null } }
     val installedCount = remember(t) { CATALOG.count { Store.installed(c, it.pkg) != null } }
     LazyColumn(contentPadding = PaddingValues(bottom = 110.dp)) {
@@ -217,6 +220,16 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
             }
         }
         if (query.isBlank()) item {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Telefon", "TV").forEach { pf ->
+                    val on = pf == platform
+                    Text(pf, Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (on) p.accent else p.card)
+                        .clickable { platform = pf; onCat("Tümü") }.padding(vertical = 12.dp),
+                        color = if (on) Color.White else p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        if (query.isBlank() && platform == "Telefon") item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(cats) { k ->
                     val on = k == cat
