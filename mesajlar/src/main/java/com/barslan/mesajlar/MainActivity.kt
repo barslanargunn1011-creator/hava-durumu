@@ -519,6 +519,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     var linksOn by remember(threadId) { mutableStateOf(false) }
     var searching by remember(threadId) { mutableStateOf(false) }
     var q by remember(threadId) { mutableStateOf("") }
+    var menuFor by remember(threadId) { mutableStateOf<Long?>(null) }
     val visible = remember(msgs, q) { if (q.isBlank()) msgs else msgs.filter { it.body.contains(q, true) } }
     val list = rememberLazyListState()
     BackHandler { if (searching) { searching = false; q = "" } else if (marking) { marking = false; picked = emptySet() } else onBack() }
@@ -593,6 +594,14 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                     // Yeni gelen/giden mesaj yaylanarak belirir
                     val pop = remember(m.id) { Animatable(if (System.currentTimeMillis() - m.date < 15_000L) 0.4f else 1f) }
                     LaunchedEffect(m.id) { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)) }
+                    DropdownMenu(expanded = menuFor == m.id, onDismissRequest = { menuFor = null }) {
+                        DropdownMenuItem(text = { Text("Kopyala") }, onClick = {
+                            menuFor = null
+                            if (m.body.isBlank()) toast(context, "Bu mesajda kopyalanacak metin yok")
+                            else { copyText(context, m.body); toast(context, "Mesaj kopyalandı") }
+                        })
+                        DropdownMenuItem(text = { Text("Seç") }, onClick = { menuFor = null; marking = true; picked = picked + m.id })
+                    }
                     Row(
                         Modifier.animateItem(placementSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
                             .graphicsLayer {
@@ -601,7 +610,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                             }
                             .fillMaxWidth().padding(vertical = 2.dp).combinedClickable(
                             onClick = { if (marking) picked = if (on) picked - m.id else picked + m.id },
-                            onLongClick = { marking = true; picked = picked + m.id }
+                            onLongClick = { menuFor = m.id }
                         ),
                         verticalAlignment = Alignment.CenterVertically
                     ) {

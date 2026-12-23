@@ -1,2 +1,2 @@
-Konuşma içinde arama eklendi: sohbetteki mesajları ara, eşleşenleri hemen gör.
+Konuşma içinde arama eklendi; mesaja uzun basınca Kopyala ve Seç menüsü çıkıyor.
 Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.
