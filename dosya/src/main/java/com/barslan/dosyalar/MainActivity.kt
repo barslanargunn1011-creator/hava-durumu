@@ -172,6 +172,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var more by remember { mutableStateOf(false) }
     var clipboard by remember { mutableStateOf<Pair<File, Boolean>?>(null) }
     var renaming by remember { mutableStateOf<File?>(null) }
+    var details by remember { mutableStateOf<Item?>(null) }
+    var hiddenOn by remember { mutableStateOf(showHidden) }
     var deleting by remember { mutableStateOf<File?>(null) }
     var creating by remember { mutableStateOf(false) }
     var cleaning by remember { mutableStateOf(false) }
@@ -262,9 +264,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     tab == 3 -> emptyList()
                     k != null -> findByType(root, k.exts)
                     tab == 0 -> openedAt.keys.map { File(it) }
-                    tab == 2 -> trashItems(root)
+                    tab == 2 -> { purgeTrash(context, root); trashItems(root) }
                     else -> d.listFiles().orEmpty()
-                        .filter { !it.name.startsWith(".") && !(d == root && it.name == TRASH_NAME) }
+                        .filter { hiddenOk(it.name) && !(d == root && it.name == TRASH_NAME) }
                         .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
                 }
             ).distinctBy { it.file.path }
@@ -347,6 +349,11 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         LineIcon(if (fav) Line.STAR_ON else Line.STAR, if (fav) Color(0xFFFFCC00) else Color.White, 24.dp)
                     }
                 }
+                if (tab == 1) {
+                    IconBox({ showHidden = !showHidden; hiddenOn = showHidden; reload++ }) {
+                        Text(if (hiddenOn) "Gizli✓" else "Gizli", fontSize = 11.sp, color = Color.White, maxLines = 1)
+                    }
+                }
                 if (tab == 1 && kind == null) {
                     IconBox({ creating = true }) { Text("+", fontSize = 28.sp, color = Color.White) }
                 }
@@ -401,6 +408,12 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 fontSize = if (atHome) 38.sp else 30.sp, fontWeight = FontWeight.Bold,
                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+            if (tab == 2) {
+                Text(
+                    "Öğeler $TRASH_DAYS gün sonra kalıcı olarak silinir.",
+                    Modifier.padding(horizontal = 24.dp), fontSize = 13.sp, color = MUTED
+                )
+            }
             if (tab == 1 && kind == null && dir != root) {
                 val path = dir.path.removePrefix(root.path).trim('/').split('/')
                 Text(
@@ -578,6 +591,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         onCopy = { clipboard = entry.file to false; toast("Hedef klasöre gidip Yapıştır'a bas.") },
                         onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
                         onRename = { renaming = entry.file },
+                        onDetails = { details = entry },
                         onDelete = {
                           if (tab == 2) deleting = entry.file else {
                             busy = true
@@ -683,6 +697,25 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         creating = false
         if (!File(dir, name).mkdir()) toast("Klasör oluşturulamadı.")
         reload++
+    }
+
+    details?.let { d ->
+        val f = d.file
+        val zone = ZoneId.systemDefault()
+        AlertDialog(
+            onDismissRequest = { details = null },
+            title = { Text(f.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            text = {
+                Column {
+                    DetailLine("Tür", if (d.dir) "Klasör" else kindOf(f).title)
+                    DetailLine("Boyut", if (d.dir) "${d.count} öge" else Formatter.formatShortFileSize(context, d.size))
+                    DetailLine("Değiştirilme", DateTimeFormatter.ofPattern("d MMMM yyyy HH:mm", turkish)
+                        .format(Instant.ofEpochMilli(d.modified).atZone(zone)))
+                    DetailLine("Konum", f.parentFile?.absolutePath ?: "-")
+                }
+            },
+            confirmButton = { TextButton(onClick = { details = null }) { Text("Tamam") } }
+        )
     }
 
     renaming?.let { f ->
@@ -813,7 +846,7 @@ private fun FileRow(
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
     onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null, onTv: (() -> Unit)? = null,
-    onZArchiver: (() -> Unit)? = null
+    onZArchiver: (() -> Unit)? = null, onDetails: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -884,6 +917,7 @@ private fun FileRow(
                 onApple?.takeIf { item.dir }?.let { a -> MenuLine("Klasörü bilgisayarda aç", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
                 MenuLine("Adı kopyala", { CopyIcon(it, 20.dp) }) { act { copyPlain(context, item.file.name) } }
                 MenuLine("Yolu kopyala", { CopyIcon(it, 20.dp) }) { act { copyPlain(context, item.file.absolutePath) } }
+                MenuLine("Ayrıntılar", { LineIcon(Line.INFO, it, 20.dp) }) { act(onDetails) }
                 MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
                 MenuLine("Seç", { CheckCircleIcon(it, 20.dp) }) { act(onToggle) }
                 MenuLine("Tümünü seç", { CheckCircleIcon(it, 20.dp) }) { act(onSelectAll) }
@@ -891,6 +925,14 @@ private fun FileRow(
                 MenuLine("Kalıcı sil", { TrashIcon(it, 20.dp) }, Color(0xFFFF7B72)) { act(onPermanent) }
             }
         }
+    }
+}
+
+@Composable
+private fun DetailLine(label: String, value: String) {
+    Column(Modifier.padding(vertical = 4.dp)) {
+        Text(label, color = MUTED, fontSize = 12.sp)
+        Text(value, color = Color.White, fontSize = 14.sp)
     }
 }
 

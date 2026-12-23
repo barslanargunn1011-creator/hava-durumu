@@ -26,7 +26,12 @@ enum class Kind(val title: String, val color: Color, val exts: Set<String>) {
 
 fun kindOf(f: File) = Kind.entries.firstOrNull { f.extension.lowercase() in it.exts } ?: Kind.OTHER
 
-private fun visible(f: File) = f.name != "Android" && !f.name.startsWith(".") && f.name != TRASH_NAME
+/** Gizli (nokta ile başlayan) öğeler üst çubuktaki "Gizli" düğmesiyle gösterilir. */
+@Volatile var showHidden = false
+
+fun hiddenOk(name: String) = showHidden || !name.startsWith(".")
+
+private fun visible(f: File) = f.name != "Android" && hiddenOk(f.name) && f.name != TRASH_NAME
 
 fun findByType(root: File, types: Set<String>): List<File> = root.walkTopDown()
     .onEnter { it == root || visible(it) }
@@ -36,7 +41,7 @@ fun findByType(root: File, types: Set<String>): List<File> = root.walkTopDown()
 
 fun recent(root: File): List<File> = root.walkTopDown()
     .onEnter { it == root || visible(it) }
-    .filter { it.isFile && !it.name.startsWith(".") }
+    .filter { it.isFile && hiddenOk(it.name) }
     .map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first }
     .take(150)
     .toList()
@@ -178,9 +183,23 @@ fun moveToTrash(context: Context, f: File, root: File): Boolean = runCatching {
     val target = freeName(dir, f.name)
     val ok = f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
     if (ok) context.getSharedPreferences(TRASH_PREFS, Context.MODE_PRIVATE).edit()
-        .putString(target.name, origin + "\n" + f.name).apply()
+        .putString(target.name, origin + "\n" + f.name)
+        .putLong("t:" + target.name, System.currentTimeMillis()).apply()
     ok
 }.getOrDefault(false)
+
+/** Silinenler'de en fazla bu kadar gün tutulur; sonra kalıcı olarak silinir. */
+const val TRASH_DAYS = 30L
+
+/** Süresi dolan çöp öğelerini kalıcı olarak siler (taşınma zamanı yoksa son değişiklik zamanına bakar). */
+fun purgeTrash(context: Context, root: File) {
+    val prefs = context.getSharedPreferences(TRASH_PREFS, Context.MODE_PRIVATE)
+    val limit = System.currentTimeMillis() - TRASH_DAYS * 24L * 60 * 60 * 1000
+    trashItems(root).forEach { f ->
+        val at = prefs.getLong("t:" + f.name, f.lastModified())
+        if (at < limit && f.deleteRecursively()) prefs.edit().remove(f.name).remove("t:" + f.name).apply()
+    }
+}
 
 /** Silinenler'deki öğeyi eski klasörüne geri koyar; eski klasör yoksa Depolama'nın köküne. */
 fun restoreFromTrash(context: Context, f: File, root: File): Boolean = runCatching {
@@ -190,7 +209,7 @@ fun restoreFromTrash(context: Context, f: File, root: File): Boolean = runCatchi
     val originName = saved?.substringAfter('\n', "")?.takeIf { it.isNotBlank() } ?: f.name
     val target = freeName(originDir, originName)
     val ok = f.renameTo(target) || (f.copyRecursively(target, overwrite = false) && f.deleteRecursively())
-    if (ok) prefs.edit().remove(f.name).apply()
+    if (ok) prefs.edit().remove(f.name).remove("t:" + f.name).apply()
     ok
 }.getOrDefault(false)
 
@@ -242,7 +261,7 @@ fun smartSearch(root: File, raw: String): List<Hit> {
         }
     }
     val out = mutableListOf<Hit>()
-    root.walkTopDown().onEnter { it == root || (it.name != "Android" && !it.name.startsWith(".")) }.forEach { f ->
+    root.walkTopDown().onEnter { it == root || (it.name != "Android" && hiddenOk(it.name)) }.forEach { f ->
         if (f == root || out.size >= 300) return@forEach
         if (types != null && (f.isDirectory || f.extension.lowercase() !in types!!)) return@forEach
         if (big && (f.isDirectory || f.length() < 20L * 1024 * 1024)) return@forEach
@@ -270,7 +289,7 @@ fun smartSearch(root: File, raw: String): List<Hit> {
 /** Türlere göre kaplanan alan (depolama çubuğu için). */
 fun categorySizes(root: File): Map<Kind, Long> {
     val m = HashMap<Kind, Long>()
-    root.walkTopDown().onEnter { it == root || (it.name != "Android" && !it.name.startsWith(".")) }
+    root.walkTopDown().onEnter { it == root || (it.name != "Android" && hiddenOk(it.name)) }
         .filter { it.isFile }.forEach { f -> val k = kindOf(f); m[k] = (m[k] ?: 0L) + f.length() }
     return m
 }

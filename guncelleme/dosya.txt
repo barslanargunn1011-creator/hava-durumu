@@ -1,1 +1,1 @@
-Dosya adını ve yolunu uzun basıp menüden kopyalayabilirsin.
+Dosya Yöneticisi: dosya ayrıntıları, gizli dosyaları gösterme ve çöp kutusunda 30 gün sonra otomatik temizlik.
