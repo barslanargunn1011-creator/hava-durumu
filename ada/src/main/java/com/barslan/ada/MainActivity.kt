@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -41,6 +43,10 @@ class MainActivity : ComponentActivity() {
 private fun notificationAccess(c: Context): Boolean =
     Settings.Secure.getString(c.contentResolver, "enabled_notification_listeners")?.contains(c.packageName) == true
 
+private fun appLabel(c: Context, pkg: String): String = runCatching {
+    c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(pkg, 0)).toString()
+}.getOrDefault(pkg)
+
 @Composable
 private fun AdaScreen() {
     val c = LocalContext.current
@@ -51,14 +57,16 @@ private fun AdaScreen() {
     var notif by remember { mutableStateOf(AdaPrefs.notifications(c)) }
     var music by remember { mutableStateOf(AdaPrefs.music(c)) }
     var calls by remember { mutableStateOf(AdaPrefs.calls(c)) }
+    var tick by remember { mutableStateOf(0) }
 
-    // İzin ekranından dönünce durum yeniden okunur.
+    // İzin ekranından dönünce durum yeniden okunur; uygulama listesi de yenilenir.
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 overlay = Settings.canDrawOverlays(c)
                 access = notificationAccess(c)
+                tick++
             }
         }
         owner.lifecycle.addObserver(observer)
@@ -69,11 +77,14 @@ private fun AdaScreen() {
         prefs.edit().putBoolean(key, value).apply()
     }
 
+    val apps = remember(tick) { AdaPrefs.seen(c).sorted() }
+
     Column(
         Modifier
             .fillMaxSize()
             .background(Color(0xFF0B0F17))
-            .padding(24.dp),
+            .padding(24.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("Ada", color = Color.White, fontSize = 32.sp)
@@ -93,6 +104,19 @@ private fun AdaScreen() {
             c.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }) {
             Text(if (access) "Bildirim erişimi: verildi" else "Bildirim erişimi ver")
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Uygulamalar", color = Color.White, fontSize = 20.sp)
+        Text(
+            "Bildirim gönderen uygulamalar. Kapattığın uygulamanın bildirimi ve müziği hapta gösterilmez.",
+            color = Color(0xFF9CA3AF), fontSize = 14.sp
+        )
+        if (apps.isEmpty()) Text("Henüz bildirim gelmedi.", color = Color(0xFF9CA3AF), fontSize = 15.sp)
+        apps.forEach { pkg ->
+            Toggle(appLabel(c, pkg), AdaPrefs.allowed(c, pkg)) {
+                AdaPrefs.setAllowed(c, pkg, it)
+                tick++
+            }
         }
     }
 }

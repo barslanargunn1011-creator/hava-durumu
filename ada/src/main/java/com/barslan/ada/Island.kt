@@ -24,6 +24,7 @@ import android.widget.TextView
 /**
  * Adada gösterilecek tek bir öğe.
  * [call]: arama. [progress]: 0..1 ilerleme, belirsizse -1, ilerleme yoksa null. [more]: gruplanmış ek bildirim sayısı.
+ * [media]: oynayan müzik/video (hapa dokununca kontroller açılır). [playing]: şu an oynuyor mu.
  */
 data class Show(
     val pkg: String,
@@ -32,9 +33,11 @@ data class Show(
     val call: Boolean = false,
     val progress: Float? = null,
     val more: Int = 0,
+    val media: Boolean = false,
+    val playing: Boolean = false,
 )
 
-/** Ada'nın ayarları: açık/kapalı ve hangi olayların gösterileceği. */
+/** Ada'nın ayarları: açık/kapalı, gösterilecek olaylar ve uygulama bazlı izinler. */
 object AdaPrefs {
     private const val NAME = "ada"
     fun prefs(c: Context) = c.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -42,15 +45,36 @@ object AdaPrefs {
     fun notifications(c: Context): Boolean = prefs(c).getBoolean("notif", true)
     fun music(c: Context): Boolean = prefs(c).getBoolean("music", true)
     fun calls(c: Context): Boolean = prefs(c).getBoolean("calls", true)
+
+    /** Bildirim gönderen uygulamalar (ayarlarda listelenir). */
+    fun seen(c: Context): Set<String> = prefs(c).getStringSet("seen", emptySet()) ?: emptySet()
+    fun markSeen(c: Context, pkg: String) {
+        if (pkg in seen(c)) return
+        prefs(c).edit().putStringSet("seen", seen(c) + pkg).apply()
+    }
+
+    private fun off(c: Context): Set<String> = prefs(c).getStringSet("off", emptySet()) ?: emptySet()
+    /** Kapalı uygulamalar hapta hiç gösterilmez. */
+    fun allowed(c: Context, pkg: String): Boolean = pkg !in off(c)
+    fun setAllowed(c: Context, pkg: String, ok: Boolean) {
+        val s = off(c).toMutableSet()
+        if (ok) s.remove(pkg) else s.add(pkg)
+        prefs(c).edit().putStringSet("off", s).apply()
+    }
 }
 
 /**
  * Xiaomi Super Island tarzında hap: kamera çentiğinin ortasında, tam yuvarlak, yarı saydam cam görünümlü.
  * Yuvarlak uygulama ikonu, iki satır metin, ilerleme çubuğu ve "+N" grup rozeti.
- * Aramalar yeşil. Yalnızca gösterir; ekrandaki dokunuşları engellemez.
- * Çentik bilgisi yoksa üst ortada durur.
+ * Müzik hapına dokununca önceki / oynat-duraklat / sonraki düğmeleri açılır.
+ * Aramalar yeşil. Çentik bilgisi yoksa üst ortada durur.
  */
 class IslandOverlay(private val c: Context) {
+    /** Düğme basılınca çağrılır: "prev", "toggle" ya da "next". */
+    var onControl: ((String) -> Unit)? = null
+
+    private var expanded = false
+    private var isMedia = false
     private val wm = c.getSystemService(WindowManager::class.java)!!
     private val glassBg = GradientDrawable().apply { setColor(GLASS); setStroke(dp(1), GLASS_EDGE) }
     private val callBg = GradientDrawable().apply { setColor(GREEN) }
@@ -60,6 +84,10 @@ class IslandOverlay(private val c: Context) {
     private val title = TextView(c)
     private val sub = TextView(c)
     private val bar = ProgressBar(c, null, android.R.attr.progressBarStyleHorizontal)
+    private val controls = LinearLayout(c)
+    private val btnPrev = ImageView(c)
+    private val btnToggle = ImageView(c)
+    private val btnNext = ImageView(c)
     private val badge = TextView(c)
     private var lastKey = ""
     private var hiding = false
@@ -68,7 +96,6 @@ class IslandOverlay(private val c: Context) {
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
         PixelFormat.TRANSLUCENT
@@ -79,6 +106,13 @@ class IslandOverlay(private val c: Context) {
         pill.gravity = Gravity.CENTER_VERTICAL
         pill.setPadding(dp(7), 0, dp(20), 0)
         pill.background = glassBg
+        pill.isClickable = true
+        // Müzik hapına dokunulunca kontroller açılıp kapanır
+        pill.setOnClickListener {
+            if (!isMedia) return@setOnClickListener
+            expanded = !expanded
+            controls.visibility = if (expanded) View.VISIBLE else View.GONE
+        }
         // Açılış ve kapanış animasyonu ortadan büyüsün/küçülsün
         pill.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
             v.pivotX = v.width / 2f
@@ -114,6 +148,23 @@ class IslandOverlay(private val c: Context) {
         texts.addView(bar)
         pill.addView(texts, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        controls.orientation = LinearLayout.HORIZONTAL
+        controls.gravity = Gravity.CENTER_VERTICAL
+        controls.visibility = View.GONE
+        btnPrev.setImageResource(android.R.drawable.ic_media_previous)
+        btnToggle.setImageResource(android.R.drawable.ic_media_pause)
+        btnNext.setImageResource(android.R.drawable.ic_media_next)
+        for (b in listOf(btnPrev, btnToggle, btnNext)) {
+            b.setColorFilter(WHITE)
+            b.setPadding(dp(6), dp(6), dp(6), dp(6))
+            b.layoutParams = LinearLayout.LayoutParams(dp(34), dp(34)).apply { leftMargin = dp(4) }
+            controls.addView(b)
+        }
+        btnPrev.setOnClickListener { onControl?.invoke("prev") }
+        btnToggle.setOnClickListener { onControl?.invoke("toggle") }
+        btnNext.setOnClickListener { onControl?.invoke("next") }
+        pill.addView(controls)
+
         badge.setTextColor(BLACK)
         badge.textSize = 10f
         badge.typeface = Typeface.DEFAULT_BOLD
@@ -130,6 +181,11 @@ class IslandOverlay(private val c: Context) {
         val key = item.pkg + "|" + item.title + "|" + item.text + "|" + item.call + "|" + item.more + "|" + item.progress
         val changed = key != lastKey
         lastKey = key
+
+        isMedia = item.media
+        if (!item.media) expanded = false
+        controls.visibility = if (expanded && item.media) View.VISIBLE else View.GONE
+        btnToggle.setImageResource(if (item.playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play)
 
         icon.setImageDrawable(runCatching { c.packageManager.getApplicationIcon(item.pkg) }.getOrNull())
         title.text = item.title
@@ -176,6 +232,8 @@ class IslandOverlay(private val c: Context) {
     fun hide() {
         if (pill.parent == null || hiding) return
         hiding = true
+        expanded = false
+        controls.visibility = View.GONE
         pill.animate().cancel()
         pill.animate().alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(200).withEndAction {
             if (hiding) {

@@ -14,14 +14,15 @@ import android.service.notification.StatusBarNotification
 /**
  * Tüm bildirimleri ve oynayan medyayı dinler, sonucu çentikteki hapta gösterir.
  * Öncelik: arama (bitene kadar) > bildirim (4,5 sn) > sürmekte olan işlem (ilerleme çubuklu) > oynayan müzik/video.
- * Kısa sürede gelen bildirimler "+N" ile gruplanır.
+ * Kısa sürede gelen bildirimler "+N" ile gruplanır. Ayarlarda kapatılan uygulamalar hiç gösterilmez.
  */
 class IslandListener : NotificationListenerService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val island by lazy { IslandOverlay(this) }
+    private val island by lazy { IslandOverlay(this).also { it.onControl = { a -> control(a) } } }
     private var msm: MediaSessionManager? = null
     private val sessions = mutableListOf<Pair<MediaController, MediaController.Callback>>()
+    private var mediaController: MediaController? = null
     private val calls = LinkedHashMap<String, Show>()
     private val ongoing = LinkedHashMap<String, Show>()
     private var transient: Show? = null
@@ -60,6 +61,9 @@ class IslandListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!AdaPrefs.on(this) || sbn.packageName == packageName) return
+        // Uygulama listesi ayarlarda görünsün diye her bildirim gönderen uygulama kaydedilir
+        AdaPrefs.markSeen(this, sbn.packageName)
+        if (!AdaPrefs.allowed(this, sbn.packageName)) return
         val n = sbn.notification ?: return
         if ((n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
         val ex = n.extras ?: return
@@ -142,16 +146,31 @@ class IslandListener : NotificationListenerService() {
 
     /** Oynayan ilk medya oturumunu seçer; duraklatılmış ya da kapalıysa hap gizlenir. */
     private fun refreshMedia() {
-        val playing = sessions.map { it.first }.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+        val playing = sessions.map { it.first }.firstOrNull {
+            it.playbackState?.state == PlaybackState.STATE_PLAYING && AdaPrefs.allowed(this, it.packageName)
+        }
+        mediaController = playing
         media = if (playing == null || !AdaPrefs.music(this)) {
             null
         } else {
             val m = playing.metadata
             val title = m?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
             val artist = m?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
-            Show(playing.packageName, title.ifBlank { appName(playing.packageName) }, artist)
+            Show(playing.packageName, title.ifBlank { appName(playing.packageName) }, artist, media = true, playing = true)
         }
         render()
+    }
+
+    /** Hapın düğmeleri: önceki, oynat/duraklat, sonraki. */
+    private fun control(action: String) {
+        val tc = mediaController?.transportControls ?: return
+        runCatching {
+            when (action) {
+                "prev" -> tc.skipToPrevious()
+                "next" -> tc.skipToNext()
+                else -> tc.pause()
+            }
+        }
     }
 
     private fun render() {
