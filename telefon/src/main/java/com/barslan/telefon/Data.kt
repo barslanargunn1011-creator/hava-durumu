@@ -191,3 +191,18 @@ fun trParts(raw: String): List<String>? {
     val rest = n.drop(3)
     return listOf("+90", n.take(3), "${rest.take(3)} ${rest.drop(3).take(2)} ${rest.drop(5)}".trim())
 }
+
+/** Numarayı panoya kopyalar ve kısa bir bildirim gösterir. */
+fun copyNumber(context: Context, number: String) {
+    val cm = context.getSystemService(android.content.ClipboardManager::class.java) ?: return
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("Numara", number))
+    android.widget.Toast.makeText(context, "Numara kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
+}
+
+/** Panodaki metin telefon numarasına benziyorsa onu döner (rakam, +, boşluk, tire, parantez). */
+fun clipNumber(context: Context): String? {
+    val cm = context.getSystemService(android.content.ClipboardManager::class.java) ?: return null
+    val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim() ?: return null
+    if (!Regex("^\\+?[0-9 ()\\-.]{3,25}$").matches(text)) return null
+    return if (text.count { it.isDigit() } in 3..15) text else null
+}

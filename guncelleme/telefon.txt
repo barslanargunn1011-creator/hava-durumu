@@ -1,1 +1,1 @@
-Kişiler sekmesi kaldırıldı; diğer her şey aynı.
+Numara kopyalama: çağrı kaydına, kişiye ya da tuş takımındaki numaraya uzun bas. Panodaki numarayı tuş takımına yapıştırma çipi eklendi.

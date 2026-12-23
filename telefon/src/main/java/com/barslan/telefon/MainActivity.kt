@@ -342,7 +342,7 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     false
                 }, positionalThreshold = { it * 0.8f })
                 holder[0] = swipe
-                SwipeToDismissBox(swipe, modifier = Modifier.onSizeChanged { rowW = it.width }, backgroundContent = {
+                SwipeToDismissBox(swipe, modifier = Modifier.onSizeChanged { rowW = it.width }.combinedClickable(onClick = {}, onLongClick = { copyNumber(context, e.number) }), backgroundContent = {
                     val toCall = swipe.dismissDirection == SwipeToDismissBoxValue.StartToEnd
                     val toSms = swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart
                     Row(Modifier.fillMaxSize().background(if (toCall) GREEN else if (toSms) IOS_BLUE else Color.Transparent).padding(horizontal = 24.dp),
@@ -555,7 +555,9 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                 }
             }
             val big = when { number.length > 12 -> 28.sp; number.length > 9 -> 34.sp; else -> 40.sp }
-            Text(number, color = INK, fontSize = big, maxLines = 1, modifier = Modifier.padding(top = 8.dp, bottom = 6.dp))
+            PasteChip(number, onChange)
+            Text(number, color = INK, fontSize = big, maxLines = 1, modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
+                .combinedClickable(onClick = {}, onLongClick = { if (number.isNotEmpty()) copyNumber(context, number) }))
             Keys(dark = Look.dark, onLong0 = { onChange(number + "+") }) { onChange(number + it) }
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -582,11 +584,12 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
         }
         Spacer(Modifier.weight(1f))
         // Numara: büyük ve ortada
+        PasteChip(number, onChange)
         val big = when { number.length > 12 -> 32.sp; number.length > 9 -> 40.sp; else -> 50.sp }
         Text(
             if (splitNumber(number) != null) prettyNumber(number) else number.ifEmpty { " " },
             color = INK, fontSize = big, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 24.dp)
+            modifier = Modifier.padding(horizontal = 24.dp).combinedClickable(onClick = {}, onLongClick = { if (number.isNotEmpty()) copyNumber(context, number) })
         )
         // Kişi satırı: kayıtlıysa ad ve numara, değilse "Kişi ekle"
         Row(Modifier.padding(horizontal = 24.dp, vertical = 6.dp).heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically,
@@ -736,5 +739,22 @@ fun Aurora() {
         blob(w * 0.15f, h * 0.18f, w * 0.75f, Color(0xFF2FBF71).copy(alpha = a))
         blob(w * 0.95f, h * 0.45f, w * 0.8f, Color(0xFF0A84FF).copy(alpha = a))
         blob(w * 0.25f, h * 0.85f, w * 0.85f, Color(0xFFAF52DE).copy(alpha = a * 0.8f))
+    }
+}
+
+/** Panoda numara varsa "Yapıştır" çipi: dokununca numara tuş takımına gelir. */
+@Composable
+private fun PasteChip(number: String, onChange: (String) -> Unit) {
+    val context = LocalContext.current
+    val cn = clipNumber(context) ?: return
+    val clean = cn.filter { it.isDigit() || it == '+' }
+    if (clean.isEmpty() || clean == number) return
+    Row(
+        Modifier.padding(top = 6.dp).clip(RoundedCornerShape(18.dp)).background(GREEN.copy(alpha = 0.16f))
+            .clickable { onChange(clean) }.padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Yapıştır  ", color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(prettyNumber(cn), color = INK, fontSize = 15.sp, maxLines = 1)
     }
 }

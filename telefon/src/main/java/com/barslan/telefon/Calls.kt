@@ -339,7 +339,8 @@ private fun Modifier.combinedClickableCompat(onClick: () -> Unit, onLong: () -> 
 @Composable
 fun PhoneNumber(raw: String, color: Color, size: androidx.compose.ui.unit.TextUnit, codeBg: Color, modifier: Modifier = Modifier, center: Boolean = false) {
     val parts = remember(raw) { splitNumber(raw) }
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (center) Arrangement.Center else Arrangement.Start) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Row(modifier.combinedClickable(onClick = {}, onLongClick = { copyNumber(context, raw) }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (center) Arrangement.Center else Arrangement.Start) {
         if (parts == null) {
             Text(raw, color = color, fontSize = size, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
