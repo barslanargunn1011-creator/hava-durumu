@@ -46,6 +46,11 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import android.content.res.Configuration
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalConfiguration
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -243,106 +248,213 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
     }
 }
 
+private val TAB_NAMES = listOf("Koşullar", "Yağış", "Rüzgâr")
+
 @Composable
 private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit, onSettings: () -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(vertical = 16.dp)
-    ) {
-        item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LineIcon(Line.SEARCH, Color.White, 16.dp); Text("Konum seç", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp)
-                }
-                Row {
-                    Row(Modifier.padding(end = 8.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onRadar).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LineIcon(Line.CLOUD, Color.White, 16.dp); Text("Radar", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp)
-                    }
-                    Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { LineIcon(Line.REFRESH, Color.White, 20.dp) }
-                }
+    var tab by rememberSaveable { mutableStateOf(0) }
+    val onTab: (Int) -> Unit = { tab = it }
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val gap = Arrangement.spacedBy(12.dp)
+    val pad = PaddingValues(vertical = 16.dp)
+    if (landscape && w != null) {
+        // Yatayda iki sütun: solda şimdi ve saatlik, sağda günlük ve ayrıntılar
+        Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            LazyColumn(Modifier.weight(1f), verticalArrangement = gap, contentPadding = pad) {
+                top(place, w, error, notice, onPick, onReload, onRadar)
+                alertSection(alerts)
+                highlightSection(w)
+                hourlySection(w, tab, onTab)
             }
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(place.name, fontSize = 30.sp, textAlign = TextAlign.Center)
-                Text(place.region, fontSize = 13.sp)
-                if (w != null) {
-                    Text(deg(w.temp), fontSize = 96.sp, fontWeight = FontWeight.Thin)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        WeatherIcon(w.code, w.day, 44.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(label(w.code), fontSize = 20.sp)
-                    }
-                    Text("Y: ${deg(w.days[0].max)}  D: ${deg(w.days[0].min)}", fontSize = 18.sp)
-                }
+            LazyColumn(Modifier.weight(1f), verticalArrangement = gap, contentPadding = pad) {
+                dailySection(w, tab)
+                detailSection(w, onSettings)
             }
         }
-        if (notice.isNotEmpty()) item { Text(notice) }
-        if (error) item { Text("Veri alınamadı. İnternetini kontrol edip yenile.") }
-        if (w == null) {
-            if (!error) item { CircularProgressIndicator(color = Color.White) }
-            return@LazyColumn
-        }
-        if (alerts.isNotEmpty()) item {
-            Card("UYARILAR") {
-                alerts.forEach {
-                    Text(it.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(it.text, fontSize = 14.sp)
-                    Spacer(Modifier.height(8.dp))
-                }
+    } else {
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = gap, contentPadding = pad) {
+            top(place, w, error, notice, onPick, onReload, onRadar)
+            if (w == null) {
+                if (!error) item { CircularProgressIndicator(color = Color.White) }
+            } else {
+                alertSection(alerts)
+                highlightSection(w)
+                hourlySection(w, tab, onTab)
+                dailySection(w, tab)
+                detailSection(w, onSettings)
             }
         }
-        item {
-            Card("SAATLİK TAHMİN") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    items(w.hours) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(it.time, fontSize = 13.sp)
-                            WeatherIcon(it.code, it.day, 40.dp)
-                            Text(deg(it.temp), fontSize = 18.sp)
+    }
+}
+
+private fun LazyListScope.top(place: Place, w: Weather?, error: Boolean, notice: String, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit) {
+    item {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.SEARCH, Color.White, 16.dp); Text("Konum seç", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp)
+            }
+            Row {
+                Row(Modifier.padding(end = 8.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onRadar).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LineIcon(Line.CLOUD, Color.White, 16.dp); Text("Radar", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp)
+                }
+                Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { LineIcon(Line.REFRESH, Color.White, 20.dp) }
+            }
+        }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(place.name, fontSize = 30.sp, textAlign = TextAlign.Center)
+            Text(place.region, fontSize = 13.sp)
+            if (w != null) {
+                Text(deg(w.temp), fontSize = 96.sp, fontWeight = FontWeight.Thin)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WeatherIcon(w.code, w.day, 44.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(label(w.code), fontSize = 20.sp)
+                }
+                Text("Y: ${deg(w.days[0].max)}  D: ${deg(w.days[0].min)}", fontSize = 18.sp)
+            }
+        }
+    }
+    if (notice.isNotEmpty()) item { Text(notice) }
+    if (error) item { Text("Veri alınamadı. İnternetini kontrol edip yenile.") }
+}
+
+private fun LazyListScope.alertSection(alerts: List<Alert>) {
+    if (alerts.isEmpty()) return
+    item {
+        Card("UYARILAR") {
+            alerts.forEach {
+                Text(it.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(it.text, fontSize = 14.sp)
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+private fun LazyListScope.highlightSection(w: Weather) {
+    item {
+        Card("ÖNE ÇIKANLAR") {
+            highlights(w).forEach {
+                Text("• $it", fontSize = 15.sp)
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+    }
+}
+
+private fun LazyListScope.hourlySection(w: Weather, tab: Int, onTab: (Int) -> Unit) {
+    val maxWind = w.hours.maxOfOrNull { it.wind }?.coerceAtLeast(20.0) ?: 20.0
+    item {
+        Card("SAATLİK TAHMİN") {
+            TabChips(tab, onTab)
+            if (tab == 1) Text("Çubuklar yağış olasılığını (%) gösterir", fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f))
+            Spacer(Modifier.height(10.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(if (tab == 0) 20.dp else 8.dp), verticalAlignment = Alignment.Bottom) {
+                items(w.hours) { h ->
+                    when (tab) {
+                        0 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(h.time, fontSize = 13.sp)
+                            WeatherIcon(h.code, h.day, 40.dp)
+                            Text(deg(h.temp), fontSize = 18.sp)
                         }
-                    }
-                }
-            }
-        }
-        item {
-            Card("YAĞIŞ OLASILIĞI (24 SAAT)") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-                    items(w.hours) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("%${it.rain}", fontSize = 10.sp)
-                            Box(Modifier.width(14.dp).height(4.dp + (80.dp * it.rain / 100f))
+                        1 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("%${h.rain}", fontSize = 10.sp)
+                            Box(Modifier.width(14.dp).height(4.dp + (80.dp * h.rain / 100f))
                                 .clip(RoundedCornerShape(4.dp)).background(Color(0xFF6EC6FF)))
-                            Text(it.time, fontSize = 10.sp)
+                            Text(h.time, fontSize = 10.sp)
+                        }
+                        else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${h.wind.roundToInt()}", fontSize = 13.sp)
+                            Box(Modifier.width(14.dp).height(4.dp + (80.dp * (h.wind / maxWind).toFloat()))
+                                .clip(RoundedCornerShape(4.dp)).background(Color(0xFFB0BEC5)))
+                            Text(h.time, fontSize = 11.sp)
                         }
                     }
                 }
             }
         }
-        item {
-            val low = w.days.minOf { it.min }
-            val high = w.days.maxOf { it.max }
-            Card("10 GÜNLÜK TAHMİN") {
-                w.days.forEachIndexed { i, d ->
-                    DayRow(if (i == 0) "Bugün" else dayName(d.date), d, low, high)
-                }
+    }
+}
+
+private fun LazyListScope.dailySection(w: Weather, tab: Int) {
+    val low = w.days.minOf { it.min }
+    val high = w.days.maxOf { it.max }
+    val maxWind = w.days.maxOfOrNull { it.wind }?.coerceAtLeast(20.0) ?: 20.0
+    val sub = when (tab) {
+        1 -> "Yağış olasılığı, miktar ve sabah · öğleden sonra · akşam"
+        2 -> "En yüksek rüzgâr hızı"
+        else -> "Sıcaklık aralığı"
+    }
+    item {
+        Card("10 GÜNLÜK TAHMİN") {
+            Text(sub, fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+            w.days.forEachIndexed { i, d ->
+                DayRow(if (i == 0) "Bugün" else dayName(d.date), d, low, high, tab, maxWind)
             }
         }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Pair2("HİSSEDİLEN", deg(w.feels), "NEM", "%${w.humidity}")
-                Pair2("RÜZGAR", "${w.wind.roundToInt()} km/sa", "UV İNDEKSİ", "${w.uv.roundToInt()}")
-                Pair2("BASINÇ", "${w.pressure.roundToInt()} hPa", "YAĞIŞ OLASILIĞI", "%${w.days[0].rain}")
-                Pair2("HAVA KALİTESİ", w.aqi?.let { "$it · ${aqiLabel(it)}" } ?: "Veri yok", "ŞU AN YAĞIŞ", "%${w.hours.firstOrNull()?.rain ?: 0}")
-            }
+    }
+}
+
+private fun LazyListScope.detailSection(w: Weather, onSettings: () -> Unit) {
+    item {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Pair2("HİSSEDİLEN", deg(w.feels), "NEM", "%${w.humidity}")
+            Pair2("RÜZGAR", "${w.wind.roundToInt()} km/sa", "UV İNDEKSİ", "${w.uv.roundToInt()}")
+            Pair2("BASINÇ", "${w.pressure.roundToInt()} hPa", "YAĞIŞ OLASILIĞI", "%${w.days[0].rain}")
+            Pair2("HAVA KALİTESİ", w.aqi?.let { "$it · ${aqiLabel(it)}" } ?: "Veri yok", "ŞU AN YAĞIŞ", "%${w.hours.firstOrNull()?.rain ?: 0}")
         }
-        item {
-            Row(Modifier.fillMaxWidth().glass().clickable(onClick = onSettings).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                LineIcon(Line.GEAR, Color.White, 18.dp)
-                Text("Bildirim ayarları", Modifier.weight(1f).padding(start = 10.dp), fontSize = 16.sp)
-                Text("›", fontSize = 20.sp, color = Color.White.copy(alpha = 0.7f))
-            }
+    }
+    item {
+        Row(Modifier.fillMaxWidth().glass().clickable(onClick = onSettings).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            LineIcon(Line.GEAR, Color.White, 18.dp)
+            Text("Bildirim ayarları", Modifier.weight(1f).padding(start = 10.dp), fontSize = 16.sp)
+            Text("›", fontSize = 20.sp, color = Color.White.copy(alpha = 0.7f))
         }
-        item { Text("Veri: Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp) }
+    }
+    item { Text("Veri: Open-Meteo.com (CC BY 4.0)", fontSize = 11.sp) }
+}
+
+/** Verilerden kısa Türkçe özet üretir; ağ çağrısı yapmaz. */
+private fun highlights(w: Weather): List<String> {
+    val out = mutableListOf<String>()
+    val today = w.days.first()
+    out += "Bugün ${label(w.code).lowercase()}, en yüksek ${today.max.roundToInt()}°, en düşük ${today.min.roundToInt()}°."
+    val soon = w.hours.indexOfFirst { it.rain >= 50 }
+    out += when {
+        soon < 0 -> "Önümüzdeki 24 saatte yağış beklenmiyor."
+        soon == 0 -> "Şu an yağış olasılığı yüksek (%${w.hours[0].rain})."
+        else -> "Saat ${w.hours[soon].time} civarı yağış başlayabilir (%${w.hours[soon].rain})."
+    }
+    val next = w.days.getOrNull(1)
+    if (next != null && abs(next.max - today.max) >= 4) {
+        val artis = if (next.max > today.max) "artacak" else "düşecek"
+        out += "Yarın sıcaklık $artis: en yüksek ${next.max.roundToInt()}°."
+    }
+    val wet = w.days.drop(1).take(4).filter { it.rain >= 50 }
+    if (wet.isNotEmpty()) out += "Yağışlı gün: ${wet.joinToString(", ") { dayName(it.date) }}."
+    val windy = w.days.take(5).withIndex().firstOrNull { it.value.wind >= 40 }
+    if (windy != null) {
+        val gun = if (windy.index == 0) "bugün" else dayName(windy.value.date)
+        out += "Rüzgâr kuvvetli olacak ($gun, en fazla ${windy.value.wind.roundToInt()} km/sa)."
+    }
+    return out
+}
+
+@Composable
+private fun TabChips(selected: Int, onSelect: (Int) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        TAB_NAMES.forEachIndexed { i, name ->
+            Text(
+                name,
+                Modifier.clip(RoundedCornerShape(14.dp))
+                    .background(if (i == selected) Color.White.copy(alpha = 0.28f) else Color.Transparent)
+                    .clickable { onSelect(i) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                color = Color.White,
+                fontSize = 12.sp,
+                fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal
+            )
+        }
     }
 }
 
@@ -350,25 +462,58 @@ private fun dayName(date: String) = LocalDate.parse(date).dayOfWeek
     .getDisplayName(TextStyle.SHORT, Locale("tr", "TR"))
 
 @Composable
-private fun DayRow(name: String, d: Day, low: Double, high: Double) {
+private fun DayRow(name: String, d: Day, low: Double, high: Double, tab: Int, maxWind: Double) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(name, Modifier.width(56.dp))
         Box(Modifier.width(48.dp)) { WeatherIcon(d.code, true, 34.dp) }
-        Text(deg(d.min), Modifier.width(36.dp), color = Color.White.copy(alpha = 0.7f))
-        Canvas(Modifier.weight(1f).height(5.dp).padding(horizontal = 6.dp)) {
-            val range = (high - low).coerceAtLeast(1.0)
-            val from = ((d.min - low) / range).toFloat() * size.width
-            val to = ((d.max - low) / range).toFloat() * size.width
-            val radius = CornerRadius(size.height / 2)
-            drawRoundRect(Color.Black.copy(alpha = 0.2f), cornerRadius = radius)
-            drawRoundRect(
-                Brush.horizontalGradient(listOf(Color(0xFF6DD5FA), Color(0xFFFFD54F), Color(0xFFFF8A50))),
-                topLeft = Offset(from, 0f),
-                size = Size((to - from).coerceAtLeast(size.height), size.height),
-                cornerRadius = radius
-            )
+        when (tab) {
+            1 -> {
+                Text("%${d.rain}", Modifier.width(40.dp), fontSize = 13.sp)
+                PartBars(d.parts, Modifier.weight(1f))
+                Text("${"%.1f".format(d.mm)} mm", Modifier.width(64.dp), fontSize = 12.sp, textAlign = TextAlign.End)
+            }
+            2 -> {
+                Canvas(Modifier.weight(1f).height(5.dp).padding(horizontal = 6.dp)) {
+                    val len = (d.wind / maxWind).toFloat().coerceIn(0f, 1f) * size.width
+                    val radius = CornerRadius(size.height / 2)
+                    drawRoundRect(Color.Black.copy(alpha = 0.2f), cornerRadius = radius)
+                    drawRoundRect(
+                        Brush.horizontalGradient(listOf(Color(0xFFB0BEC5), Color(0xFF90CAF9))),
+                        topLeft = Offset.Zero,
+                        size = Size(len.coerceAtLeast(size.height), size.height),
+                        cornerRadius = radius
+                    )
+                }
+                Text("${d.wind.roundToInt()} km/sa", Modifier.width(72.dp), fontSize = 12.sp, textAlign = TextAlign.End)
+            }
+            else -> {
+                Text(deg(d.min), Modifier.width(36.dp), color = Color.White.copy(alpha = 0.7f))
+                Canvas(Modifier.weight(1f).height(5.dp).padding(horizontal = 6.dp)) {
+                    val range = (high - low).coerceAtLeast(1.0)
+                    val from = ((d.min - low) / range).toFloat() * size.width
+                    val to = ((d.max - low) / range).toFloat() * size.width
+                    val radius = CornerRadius(size.height / 2)
+                    drawRoundRect(Color.Black.copy(alpha = 0.2f), cornerRadius = radius)
+                    drawRoundRect(
+                        Brush.horizontalGradient(listOf(Color(0xFF6DD5FA), Color(0xFFFFD54F), Color(0xFFFF8A50))),
+                        topLeft = Offset(from, 0f),
+                        size = Size((to - from).coerceAtLeast(size.height), size.height),
+                        cornerRadius = radius
+                    )
+                }
+                Text(deg(d.max), Modifier.width(36.dp))
+            }
         }
-        Text(deg(d.max), Modifier.width(36.dp))
+    }
+}
+
+/** Gün bölümlerinin (sabah, öğleden sonra, akşam) yağış olasılığı çubukları. */
+@Composable
+private fun PartBars(parts: List<Int>, modifier: Modifier) {
+    Row(modifier.height(24.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+        parts.forEach { p ->
+            Box(Modifier.weight(1f).height(3.dp + (21.dp * p / 100f)).clip(RoundedCornerShape(3.dp)).background(Color(0xFF6EC6FF)))
+        }
     }
 }
 

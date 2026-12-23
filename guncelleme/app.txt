@@ -1,1 +1,1 @@
-Bildirim ayarları: uyarıları ve anlık durumu açıp kapatma, uyarı saat aralığı.
+Hava Durumu: öne çıkanlar, saatlik sekmeler (koşullar, yağış, rüzgâr), yatay düzen ve tam sayfa widget.

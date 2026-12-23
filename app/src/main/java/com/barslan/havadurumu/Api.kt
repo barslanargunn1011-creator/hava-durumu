@@ -7,8 +7,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-data class Hour(val time: String, val temp: Double, val code: Int, val day: Boolean, val rain: Int = 0)
-data class Day(val date: String, val min: Double, val max: Double, val code: Int, val rain: Int)
+data class Hour(
+    val time: String, val temp: Double, val code: Int, val day: Boolean,
+    val rain: Int = 0, val wind: Double = 0.0, val mm: Double = 0.0
+)
+data class Day(
+    val date: String, val min: Double, val max: Double, val code: Int, val rain: Int,
+    val mm: Double = 0.0, val wind: Double = 0.0,
+    // Sabah, öğleden sonra, akşam için en yüksek yağış olasılığı
+    val parts: List<Int> = emptyList()
+)
 data class Weather(
     val temp: Double, val feels: Double, val code: Int, val day: Boolean,
     val humidity: Int, val wind: Double, val pressure: Double, val uv: Double,
@@ -32,9 +40,9 @@ suspend fun loadWeather(p: Place): Weather {
         "https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}" +
             "&current=temperature_2m,apparent_temperature,weather_code,is_day," +
             "relative_humidity_2m,wind_speed_10m,surface_pressure" +
-            "&hourly=temperature_2m,weather_code,is_day,precipitation_probability" +
+            "&hourly=temperature_2m,weather_code,is_day,precipitation_probability,wind_speed_10m,precipitation" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
-            "precipitation_probability_max,uv_index_max" +
+            "precipitation_probability_max,uv_index_max,precipitation_sum,wind_speed_10m_max" +
             "&timezone=auto&forecast_days=10"
     )
     val cur = j.getJSONObject("current")
@@ -42,6 +50,7 @@ suspend fun loadWeather(p: Place): Weather {
     val d = j.getJSONObject("daily")
     val now = cur.getString("time").take(13)
     val times = h.getJSONArray("time")
+    val rainAt = h.getJSONArray("precipitation_probability")
     val start = (0 until times.length()).firstOrNull { times.getString(it).take(13) == now } ?: 0
     val hours = (start until minOf(start + 24, times.length())).map {
         Hour(
@@ -49,17 +58,29 @@ suspend fun loadWeather(p: Place): Weather {
             h.getJSONArray("temperature_2m").getDouble(it),
             h.getJSONArray("weather_code").getInt(it),
             h.getJSONArray("is_day").getInt(it) == 1,
-            h.getJSONArray("precipitation_probability").optInt(it, 0)
+            rainAt.optInt(it, 0),
+            h.getJSONArray("wind_speed_10m").optDouble(it, 0.0),
+            h.getJSONArray("precipitation").optDouble(it, 0.0)
         )
     }
     val dates = d.getJSONArray("time")
-    val days = (0 until dates.length()).map {
+    val days = (0 until dates.length()).map { k ->
+        val date = dates.getString(k)
+        // Bu güne ait saatlik kayıtlar (saatler yerel saatle geliyor)
+        val idx = (0 until times.length()).filter { times.getString(it).startsWith(date) }
+        val parts = listOf(6..11, 12..17, 18..23).map { range ->
+            idx.filter { times.getString(it).substring(11, 13).toInt() in range }
+                .maxOfOrNull { rainAt.optInt(it, 0) } ?: 0
+        }
         Day(
-            dates.getString(it),
-            d.getJSONArray("temperature_2m_min").getDouble(it),
-            d.getJSONArray("temperature_2m_max").getDouble(it),
-            d.getJSONArray("weather_code").getInt(it),
-            d.getJSONArray("precipitation_probability_max").optInt(it, 0)
+            date,
+            d.getJSONArray("temperature_2m_min").getDouble(k),
+            d.getJSONArray("temperature_2m_max").getDouble(k),
+            d.getJSONArray("weather_code").getInt(k),
+            d.getJSONArray("precipitation_probability_max").optInt(k, 0),
+            d.getJSONArray("precipitation_sum").optDouble(k, 0.0),
+            d.getJSONArray("wind_speed_10m_max").optDouble(k, 0.0),
+            parts
         )
     }
     // Hava kalitesi ayrı bir servis; başarısız olursa ana tahmin yine gösterilir

@@ -42,6 +42,7 @@ class MinimalWidget : BaseWidget()
 class TallWidget : BaseWidget()
 class MidWidget : BaseWidget()
 class MidDailyWidget : BaseWidget()
+class HugeWidget : BaseWidget()
 
 private val WIDGETS = listOf(
     SmallWidget::class.java to R.layout.widget_small,
@@ -53,9 +54,10 @@ private val WIDGETS = listOf(
     MinimalWidget::class.java to R.layout.widget_minimal,
     TallWidget::class.java to R.layout.widget_tall,
     MidWidget::class.java to R.layout.widget_hourly,
-    MidDailyWidget::class.java to R.layout.widget_daily
+    MidDailyWidget::class.java to R.layout.widget_daily,
+    HugeWidget::class.java to R.layout.widget_huge
 )
-private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily, R.layout.widget_details, R.layout.widget_tall)
+private val SKY = setOf(R.layout.widget_square, R.layout.widget_hourly, R.layout.widget_daily, R.layout.widget_details, R.layout.widget_tall, R.layout.widget_huge)
 
 fun savedPlace(context: Context): Place {
     val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
@@ -120,6 +122,20 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
                 views.setTextViewText(ids[i][2], "${deg(d.max)}/${deg(d.min)}")
             }
         }
+        if (layout == R.layout.widget_huge) {
+            w.hours.take(6).forEachIndexed { i, h ->
+                views.setTextViewText(hugeHourIds[i][0], if (i == 0) "Şimdi" else h.time)
+                views.setImageViewBitmap(hugeHourIds[i][1], weatherBitmap(96, h.code, h.day))
+                views.setTextViewText(hugeHourIds[i][2], deg(h.temp))
+            }
+            w.days.take(7).forEachIndexed { i, d ->
+                val name = if (i == 0) "Bugün" else java.time.LocalDate.parse(d.date).dayOfWeek
+                    .getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale("tr", "TR"))
+                views.setTextViewText(hugeDayIds[i][0], name)
+                views.setImageViewBitmap(hugeDayIds[i][1], weatherBitmap(96, d.code, true))
+                views.setTextViewText(hugeDayIds[i][2], "${deg(d.max)} / ${deg(d.min)}")
+            }
+        }
         setAlertLine(context, views, place, layout != R.layout.widget_small)
         views.setOnClickPendingIntent(R.id.root, open)
         manager.updateAppWidget(ids, views)
@@ -169,4 +185,16 @@ private val dayIds = listOf(
     intArrayOf(R.id.dt0, R.id.di0, R.id.dv0), intArrayOf(R.id.dt1, R.id.di1, R.id.dv1),
     intArrayOf(R.id.dt2, R.id.di2, R.id.dv2), intArrayOf(R.id.dt3, R.id.di3, R.id.dv3),
     intArrayOf(R.id.dt4, R.id.di4, R.id.dv4)
+)
+
+private val hugeHourIds = listOf(
+    intArrayOf(R.id.hgt0, R.id.hgi0, R.id.hgv0), intArrayOf(R.id.hgt1, R.id.hgi1, R.id.hgv1),
+    intArrayOf(R.id.hgt2, R.id.hgi2, R.id.hgv2), intArrayOf(R.id.hgt3, R.id.hgi3, R.id.hgv3),
+    intArrayOf(R.id.hgt4, R.id.hgi4, R.id.hgv4), intArrayOf(R.id.hgt5, R.id.hgi5, R.id.hgv5)
+)
+private val hugeDayIds = listOf(
+    intArrayOf(R.id.hdt0, R.id.hdi0, R.id.hdv0), intArrayOf(R.id.hdt1, R.id.hdi1, R.id.hdv1),
+    intArrayOf(R.id.hdt2, R.id.hdi2, R.id.hdv2), intArrayOf(R.id.hdt3, R.id.hdi3, R.id.hdv3),
+    intArrayOf(R.id.hdt4, R.id.hdi4, R.id.hdv4), intArrayOf(R.id.hdt5, R.id.hdi5, R.id.hdv5),
+    intArrayOf(R.id.hdt6, R.id.hdi6, R.id.hdv6)
 )

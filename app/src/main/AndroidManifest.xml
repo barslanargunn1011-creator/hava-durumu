@@ -59,5 +59,9 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/mid_daily_widget" />
         </receiver>
+        <receiver android:name=".HugeWidget" android:label="Hava (tam sayfa)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/huge_widget" />
+        </receiver>
     </application>
 </manifest>
