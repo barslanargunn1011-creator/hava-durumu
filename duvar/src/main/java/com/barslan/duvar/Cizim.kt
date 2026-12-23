@@ -8,7 +8,7 @@ import kotlin.random.Random
 
 /** Telefonda çizilen, internetsiz duvar kâğıtları. Aynı tür ve sayı her zaman aynı resmi verir. */
 object Cizim {
-    val TURLER = listOf("Işık", "Dalga", "Cam", "Dağ", "Kıvrım", "Gece")
+    val TURLER = listOf("Işık", "Dalga", "Cam", "Dağ", "Kıvrım", "Gece", "Pastel", "Halka")
 
     /** Koyudan açığa: zemin 1, zemin 2, vurgu 1, vurgu 2, vurgu 3 */
     private val RENK = listOf(
@@ -94,6 +94,21 @@ object Cizim {
                     }, f)
                 }
                 f.style = Paint.Style.FILL
+            }
+            6 -> { // Pastel: HyperOS 4 yumuşak ışık yumakları, açık tonlarda
+                zemin(mix(p[2], 0xFFFFFF, 0.6f), mix(p[1], 0xFFFFFF, 0.45f))
+                repeat(6) { i -> isik(W * r.nextFloat(), H * r.nextFloat(), W * (0.5f + 0.5f * r.nextFloat()), mix(p[2 + i % 3], 0xFFFFFF, 0.3f), 0.5f + 0.3f * r.nextFloat()) }
+                isik(W * 0.5f, H * 0.45f, W * 0.35f, 0xFFFFFF, 0.5f)
+            }
+            7 -> { // Halka: buzlu cam halkaları ve yumuşak ışık
+                zemin(p[1], p[0]); isik(W * 0.7f, H * 0.25f, W * 0.9f, p[4], 0.55f)
+                repeat(4) { i ->
+                    val x = W * (0.2f + 0.6f * r.nextFloat()); val y = H * (0.2f + 0.2f * i + 0.05f * r.nextFloat()); val rad = W * (0.28f + 0.12f * i)
+                    f.style = Paint.Style.STROKE; f.strokeWidth = W * (0.02f + 0.01f * i)
+                    f.shader = LinearGradient(x - rad, y - rad, x + rad, y + rad, a(0xFFFFFF, 0.55f), a(p[2 + i % 3], 0.05f), Shader.TileMode.CLAMP)
+                    c.drawCircle(x, y, rad, f)
+                    f.style = Paint.Style.FILL
+                }
             }
             else -> { // Gece: yıldızlar, ay ve tepeler
                 f.shader = LinearGradient(0f, 0f, 0f, H, intArrayOf(a(mix(p[0], 0x000000, 0.45f), 1f), a(p[0], 1f), a(p[1], 1f)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP); c.drawRect(0f, 0f, W, H, f)
