@@ -301,6 +301,16 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
     val context = LocalContext.current
     val groups = remember(people) { Groups.load(context) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-vcard")) { uri -> uri?.let { exportContacts(context, it) } }
+    // .vcf seç; sistemin kişi içe aktarıcısına (Kişiler) verilir, o da kişileri hesaba ekler
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { u ->
+            val ok = runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, "text/x-vcard")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+            }.isSuccess
+            if (!ok) android.widget.Toast.makeText(context, "Bu dosya içe aktarılamadı", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
     var group by remember { mutableStateOf<Group?>(null) }
     val shown = people.filter { query.isBlank() || it.name.contains(query, true) }
         .filter { p -> group?.let { p.id in it.members } ?: true }
@@ -357,6 +367,8 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
         }
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(if (group != null) "${shown.size} kişi · ${group!!.title}" else "${people.size} kişi", Modifier.weight(1f), color = MUTED, fontSize = 13.sp)
+            Text("İçe aktar (.vcf)", Modifier.clip(RoundedCornerShape(18.dp)).clickable { importLauncher.launch(arrayOf("text/x-vcard", "text/vcard")) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                color = ACCENT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Text("Dışa aktar (.vcf)", Modifier.clip(RoundedCornerShape(18.dp)).clickable { exportLauncher.launch("kisiler.vcf") }.padding(horizontal = 10.dp, vertical = 6.dp),
                 color = ACCENT, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
