@@ -1,1 +1,1 @@
-Telefonu TV'ye yansıt, Chromecast ayarlarını aç. TV'deki BuGök Ana Ekran ile birlikte kullanılır.
+Telefon Yansıtma: yakındaki yayın cihazları (TV, Chromecast) listelenir ve doğrudan seçilip bağlanır.
