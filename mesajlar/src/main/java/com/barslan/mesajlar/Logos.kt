@@ -63,7 +63,7 @@ private val BRANDS = mapOf(
     "saglik" to "saglik.gov.tr", "tcdd" to "tcdd.gov.tr", "hgs" to "hgs.com.tr", "ogs" to "kgm.gov.tr",
     "kgm" to "kgm.gov.tr", "toki" to "toki.gov.tr", "emlakkonut" to "emlakkonut.com.tr", "ibb" to "ibb.istanbul",
     "abb" to "ankara.bel.tr", "enerjisa" to "enerjisa.com.tr", "ck" to "ckenerji.com.tr", "ckbogazici" to "ckbogazicienerji.com.tr",
-    "igdas" to "igdas.istanbul", "iski" to "iski.istanbul", "baskentgaz" to "baskentgaz.com.tr", "aski" to "aski.gov.tr",
+    "igdas" to "igdas.istanbul", "iski" to "iski.istanbul", "baskentgaz" to "baskentdogalgaz.com.tr", "aski" to "aski.gov.tr",
     "izsu" to "izsu.gov.tr", "izmirgaz" to "izmirgaz.com.tr", "aksa" to "aksadogalgaz.com.tr", "bedas" to "bedas.com.tr",
     "ayedas" to "ayedas.com.tr", "toroslar" to "toroslaredas.com.tr", "iett" to "iett.istanbul", "istanbulkart" to "istanbulkart.istanbul",
     "havaist" to "hava.ist", "egoankara" to "ego.gov.tr", "ego" to "ego.gov.tr", "metro" to "metro.istanbul",

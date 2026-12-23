@@ -50,7 +50,7 @@ object Brand {
         "meski" to "meski.gov.tr", "saski" to "saski.gov.tr", "kaski" to "kaski.gov.tr", "gaski" to "gaski.gov.tr", "diski" to "diski.gov.tr",
         "tiski" to "tiski.gov.tr", "isu" to "isu.gov.tr", "deski" to "deski.gov.tr", "hatsu" to "hatsu.gov.tr", "muski" to "muski.gov.tr",
         "teski" to "teski.gov.tr", "suski" to "suski.gov.tr",
-        "igdaş" to "igdas.istanbul", "başkentgaz" to "baskentgaz.com.tr", "izmirgaz" to "izmirgaz.com.tr", "bursagaz" to "bursagaz.com",
+        "igdaş" to "igdas.istanbul", "başkentgaz" to "baskentdogalgaz.com.tr", "izmirgaz" to "izmirgaz.com.tr", "bursagaz" to "bursagaz.com",
         "enerya" to "enerya.com.tr", "aksa doğalgaz" to "aksadogalgaz.com.tr", "kayserigaz" to "kayserigaz.com.tr", "esgaz" to "esgaz.com.tr",
         "gazdaş" to "gazdas.com.tr", "palen" to "palen.com.tr", "agdaş" to "agdas.com.tr", "sürmeli" to "surmeli.com.tr", "kargaz" to "kargaz.com.tr",
         "trakya gaz" to "trakyagaz.com", "torosgaz" to "torosgaz.com.tr", "akmercan" to "akmercan.com.tr", "naturelgaz" to "naturelgaz.com",
