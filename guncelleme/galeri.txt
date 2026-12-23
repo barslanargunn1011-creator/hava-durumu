@@ -1,1 +1,1 @@
-Galeri: fotoğrafı iki parmakla döndürme (yalnızca ekranda, dosya değişmez).
+Galeri: seçilenleri PDF yap, konumsuz paylaş ve videodan kare yakala.

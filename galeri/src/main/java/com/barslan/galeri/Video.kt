@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +35,7 @@ fun VideoPlayer(item: Media) {
     var duration by remember { mutableIntStateOf(0) }
     var failed by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -107,6 +109,7 @@ fun VideoPlayer(item: Media) {
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
             )
             Text(time(duration), fontSize = 12.sp)
+            TextButton(onClick = { kareYakalaVeBildir(context, item.uri, position) }) { Text("Kare", fontSize = 12.sp) }
         }
     }
 }

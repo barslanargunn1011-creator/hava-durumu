@@ -364,6 +364,9 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         context.startActivity(Intent.createChooser(send, "Gönder"))
                     }
+                    ActionItem("PDF", Modifier.weight(1f), { LineIcon(Line.FILE, it, 24.dp) }) {
+                        pdfPaylas(context, chosen.filter { !it.video }.map { it.uri })
+                    }
                     val allFav = chosen.isNotEmpty() && chosen.all { it.favorite }
                     ActionItem(if (allFav) "Favoriden çıkar" else "Favori", Modifier.weight(1f), { HeartIcon(it, allFav) }) {
                         run(MediaStore.createFavoriteRequest(resolver, chosen.map { it.uri }, !allFav))
@@ -903,6 +906,11 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                             text = { Text("Duvar kağıdı olarak ayarla", color = VIEW_TEXT) },
                             leadingIcon = { PictureIcon(VIEW_TEXT) },
                             onClick = { moreMenu = false; setWallpaper(context, item.uri) },
+                        )
+                        if (!item.video) DropdownMenuItem(
+                            text = { Text("Konumsuz paylaş", color = VIEW_TEXT) },
+                            leadingIcon = { LineIcon(Line.SHIELD, VIEW_TEXT, 24.dp) },
+                            onClick = { moreMenu = false; konumsuzPaylas(context, item.uri) },
                         )
                         DropdownMenuItem(
                             text = { Text("Bilgi", color = VIEW_TEXT) },
