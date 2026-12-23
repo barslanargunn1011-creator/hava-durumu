@@ -188,6 +188,84 @@ private fun PermissionCard(p: Pal) {
     }
 }
 
+private val FEATURED = listOf("com.barslan.havadurumu", "com.barslan.reklamengel", "com.barslan.yedek", "com.barslan.kumanda", "com.barslan.muziktube")
+
+/** Kategori kutusunun iki renkli gradyanı. */
+private fun catColors(k: String): Pair<Color, Color> = when (k) {
+    "Araçlar" -> Color(0xFF8E5CF6) to Color(0xFF5E5CE6)
+    "Medya" -> Color(0xFFF97316) to Color(0xFFFB923C)
+    "İletişim" -> Color(0xFF0EA5E9) to Color(0xFF0284C7)
+    "Verimlilik" -> Color(0xFFF59E0B) to Color(0xFFD97706)
+    "Finans" -> Color(0xFF22C55E) to Color(0xFF15803D)
+    "Sağlık" -> Color(0xFF14B8A6) to Color(0xFF0D9488)
+    "Güvenlik" -> Color(0xFFEF4444) to Color(0xFFB91C1C)
+    "TV" -> Color(0xFF3D7BF0) to Color(0xFF1E40AF)
+    else -> Color(0xFF2F7BF6) to Color(0xFF8E5CF6)
+}
+
+@Composable
+private fun StoreHero(installed: Int, updates: Int) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().shadow(12.dp, RoundedCornerShape(26.dp))
+        .clip(RoundedCornerShape(26.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF2F7BF6), Color(0xFF8E5CF6), Color(0xFFEC4899)))).padding(18.dp)) {
+        Text("${CATALOG.size} uygulama, tek yerden", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("Reklamsız, kendi yaptığımız uygulamalar", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile(Modifier.weight(1f), "${CATALOG.size}", "Uygulama")
+            StatTile(Modifier.weight(1f), "$installed", "Yüklü")
+            StatTile(Modifier.weight(1f), "$updates", "Güncelleme")
+        }
+    }
+}
+
+@Composable
+private fun StatTile(m: Modifier, value: String, label: String) {
+    Column(m.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.2f)).padding(vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun FeaturedCard(app: App, onClick: () -> Unit) {
+    val base = Color(app.color)
+    Column(Modifier.width(248.dp).height(172.dp).shadow(10.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp))
+        .background(Brush.linearGradient(listOf(base, base.copy(alpha = 0.55f)))).clickable(onClick = onClick).padding(18.dp),
+        verticalArrangement = Arrangement.SpaceBetween) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(app, 52)
+            Text(app.category, Modifier.padding(start = 10.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.22f))
+                .padding(horizontal = 10.dp, vertical = 4.dp), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Column {
+            Text(app.name, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(app.about, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
+        }
+    }
+}
+
+@Composable
+private fun CategoryGrid(cats: List<String>, onCat: (String) -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        cats.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                pair.forEach { k ->
+                    val n = CATALOG.count { it.category == k }
+                    val (a, b) = catColors(k)
+                    Column(Modifier.weight(1f).height(92.dp).clip(RoundedCornerShape(20.dp))
+                        .background(Brush.linearGradient(listOf(a, b))).clickable { onCat(k) }.padding(14.dp),
+                        verticalArrangement = Arrangement.SpaceBetween) {
+                        Text(k, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("$n uygulama", color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
 @Composable
 private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: (String) -> Unit, onOpen: (App) -> Unit) {
     val c = LocalContext.current
@@ -199,15 +277,9 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
     val list = (phone + tv).distinctBy { it.pkg }
     val notInstalled = remember(t, list) { list.filter { Store.installed(c, it.pkg) == null } }
     val installedCount = remember(t) { CATALOG.count { Store.installed(c, it.pkg) != null } }
+    val featured = CATALOG.filter { it.pkg in FEATURED }
     LazyColumn(contentPadding = PaddingValues(bottom = 110.dp)) {
-        if (query.isBlank()) item {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().shadow(12.dp, RoundedCornerShape(24.dp))
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFF2F7BF6), Color(0xFF8E5CF6), Color(0xFFEC4899)))).padding(18.dp)) {
-                Text("${CATALOG.size} uygulama", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("$installedCount yüklü · ${updates.size} güncelleme bekliyor", color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp)
-            }
-        }
+        if (query.isBlank()) item { StoreHero(installedCount, updates.size) }
         if (query.isBlank() && updates.isNotEmpty()) item {
             Row(Modifier.padding(16.dp, 8.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF2F7BF6), Color(0xFF8E5CF6)))).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -228,6 +300,16 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
                 }
             }
         }
+        if (query.isBlank() && cat == "Tümü") {
+            item { Section(p, "Öne çıkanlar") }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(featured) { app -> FeaturedCard(app) { onOpen(app) } }
+                }
+            }
+            item { Section(p, "Kategoriler") }
+            item { CategoryGrid(cats.drop(1), onCat) }
+        }
         if (query.isBlank() && notInstalled.isNotEmpty()) {
             item { Section(p, "Henüz yüklemediklerin") }
             item {
@@ -244,14 +326,18 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
             }
         }
         if (phone.isNotEmpty()) {
-            item { Section(p, "Telefon") }
+            item { Section(p, "Telefon", "${phone.size} uygulama") }
             items(phone, key = { "p-" + it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
         }
         if (tv.isNotEmpty()) {
-            item { Section(p, "TV") }
+            item { Section(p, "TV", "${tv.size} uygulama") }
             items(tv, key = { "t-" + it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
         }
         if (list.isEmpty()) item { Text("Bulunamadı.", Modifier.padding(24.dp), color = p.muted) }
+        item {
+            Text("Burak Store · ${CATALOG.size} uygulama", Modifier.fillMaxWidth().padding(24.dp), color = p.muted, fontSize = 12.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
     }
 }
 
@@ -317,8 +403,11 @@ private fun SwitchRow(p: Pal, title: String, sub: String, on: Boolean, set: (Boo
 }
 
 @Composable
-private fun Section(p: Pal, title: String) =
-    Text(title, Modifier.padding(start = 20.dp, top = 18.dp, bottom = 6.dp), color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+private fun Section(p: Pal, title: String, sub: String? = null) = Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
+    verticalAlignment = Alignment.Bottom) {
+    Text(title, color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    sub?.let { Text(it, Modifier.padding(start = 8.dp, bottom = 1.dp), color = p.muted, fontSize = 13.sp) }
+}
 
 @Composable
 private fun AppRow(p: Pal, app: App, onClick: () -> Unit) {
@@ -326,6 +415,7 @@ private fun AppRow(p: Pal, app: App, onClick: () -> Unit) {
         .background(p.card).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         AppIcon(app, 56)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(app.category.uppercase(), color = Color(app.color), fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Text(app.name, color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text(app.about, color = p.muted, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 17.sp)
         }
