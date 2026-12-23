@@ -1,1 +1,1 @@
-Kısa numaralar (444 25 25 gibi) +90 eklenmeden gösterilir; aramalarda Numarayı kopyala seçeneği eklendi.
+Arayan numaralar tanınır: banka, telekom ve acil hatlar isimleriyle görünür; gelen arama ekranında isim büyük ve okunaklı yazılır.

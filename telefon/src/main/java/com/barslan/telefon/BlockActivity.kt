@@ -14,7 +14,7 @@ class BlockActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val number = intent?.getStringExtra("number").orEmpty()
         if (number.isBlank()) { finish(); return }
-        val name = nameFor(this, number) ?: prettyNumber(number)
+        val name = nameFor(this, number) ?: companyName(number) ?: prettyNumber(number)
         val blocked = isBlocked(this, number)
         setContent {
             Themed(Color(0xFF2FBF71)) {

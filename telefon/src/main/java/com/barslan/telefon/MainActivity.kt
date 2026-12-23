@@ -358,11 +358,11 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
                     if (selecting) Box(Modifier.padding(end = 10.dp).size(24.dp).clip(CircleShape)
                         .background(if (e.id in picked) GREEN else Color.Transparent).border(1.5.dp, if (e.id in picked) GREEN else MUTED, CircleShape),
                         contentAlignment = Alignment.Center) { if (e.id in picked) LineIcon(Line.CHECK, Color.White, 16.dp) }
-                    Avatar(e.name.ifBlank { e.number }, 48, number = e.number)
+                    Avatar(e.name.ifBlank { companyName(e.number) ?: e.number }, 48, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        if (e.name.isBlank() && splitNumber(e.number) != null)
+                        if (e.name.isBlank() && companyName(e.number) == null && splitNumber(e.number) != null)
                             PhoneNumber(e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
-                        else Text(e.name.ifBlank { e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
+                        else Text(e.name.ifBlank { companyName(e.number) ?: e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)

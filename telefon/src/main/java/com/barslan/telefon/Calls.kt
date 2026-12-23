@@ -106,7 +106,7 @@ class CallService : InCallService() {
         val number = Calls.number(call)
         val n = Notification.Builder(this, "incoming")
             .setSmallIcon(R.drawable.ic_call)
-            .setContentTitle(nameFor(this, number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara")
+            .setContentTitle(nameFor(this, number) ?: companyName(number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara")
             .setContentText("Gelen arama")
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
@@ -141,7 +141,7 @@ private fun CallScreen(call: Call?) {
     val number = if (live) Calls.number(call) else Calls.lastNumber
     // Görüşme bittikten sonra kısa süre ekranda kalırken "Gizli numara" değil, boş yazı gösterilir
     val fallbackTitle = if (!live) "" else if (number.isBlank()) "Gizli numara" else "Bilinmeyen numara"
-    val name = remember(number) { nameFor(context, number) }
+    val name = remember(number) { nameFor(context, number) ?: companyName(number) }
     val photo by produceState<android.graphics.Bitmap?>(null, number) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { photoFor(context, number) }
     }
@@ -179,9 +179,19 @@ private fun CallScreen(call: Call?) {
         val ringing = state == Call.STATE_RINGING
         Spacer(Modifier.height(if (ringing) (if (photo != null) 24.dp else 48.dp) else 12.dp))
         if (ringing) {
-            // Gelen arama (iOS gibi): üstte ince yazıyla isim, altında numara ve durum
-            Text(name ?: fallbackTitle, Modifier.fillMaxWidth().padding(top = 8.dp), color = Color.White,
-                fontSize = 34.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Fotoğraf yoksa Google Phone gibi büyük baş harfli daire; isim büyük ve kalın yazılır
+            if (photo == null) {
+                Box(Modifier.size(132.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+                    if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Medium)
+                    else PersonGlyph(Color.White, 60.dp)
+                }
+                Spacer(Modifier.height(20.dp))
+            }
+            // Fotoğraf varsa isim ince kalır (fotoğraf üstünde); yoksa büyük ve kalın
+            Text(name ?: fallbackTitle, Modifier.fillMaxWidth().padding(horizontal = 8.dp), color = Color.White,
+                fontSize = if (photo == null) 30.sp else 34.sp,
+                fontWeight = if (photo == null) FontWeight.SemiBold else FontWeight.Light,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
             Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
         } else {
