@@ -348,6 +348,7 @@ private fun ShortcutRow(s: LauncherState) {
 @Composable
 private fun ShortcutFor(s: LauncherState, key: String) {
     val label = SHORTCUT_LABELS[key].orEmpty()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val menu = { s.shortcutMenu = key }
     when (key) {
         "pick" -> Shortcut(Icons.Rounded.Add, label, onLongClick = menu) { s.showPicker = true }
@@ -356,7 +357,10 @@ private fun ShortcutFor(s: LauncherState, key: String) {
         "cast" -> Shortcut(Icons.Rounded.Cast, label, onLongClick = menu) {
             s.start(android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS), android.content.Intent("android.settings.WIFI_DISPLAY_SETTINGS"))
         }
-        "update" -> Shortcut(Icons.Rounded.SystemUpdate, label, onLongClick = menu) { SettingsMemory.open = SettingsItem.Update; s.screen = Screen.Settings }
+        "update" -> Shortcut(Icons.Rounded.SystemUpdate, label, onLongClick = menu) {
+            // Ayarları açmadan doğrudan denetler ve bekleyen güncellemeleri kurar.
+            Updater.get(ctx).updateNow { msg -> s.toast(msg) }
+        }
         "settings" -> Shortcut(Icons.Rounded.Settings, label, onLongClick = menu) { s.screen = Screen.Settings }
     }
 }

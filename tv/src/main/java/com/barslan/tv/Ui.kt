@@ -35,6 +35,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.runtime.CompositionLocalProvider
@@ -173,6 +174,20 @@ fun Wallpaper(modifier: Modifier = Modifier) {
     }
 }
 
+/** Menü açılınca düğmelerin hemen tıklanmaması için bekleme; tüm menülerde aynı süre. */
+const val MENU_ARM_MS = 800L
+
+/** Bilgi/ipucu satırının ekranda kalma süresi. */
+const val HINT_MS = 8000L
+
+/** Menü açıldıktan [MENU_ARM_MS] sonra true olur; uzun basışın bırakılması ilk düğmeyi tıklatmaz. */
+@Composable
+fun rememberMenuArmed(): Boolean {
+    var armed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(MENU_ARM_MS); armed = true }
+    return armed
+}
+
 /**
  * Kumandayla odaklanan kutu: OK = tıkla, OK'a basılı tut ya da Menü tuşu = [onLongClick].
  * Dokunmatik/fare ile de çalışır.
@@ -191,6 +206,8 @@ fun TvBox(
 ) {
     var focused by remember { mutableStateOf(false) }
     var longFired by remember { mutableStateOf(false) }
+    // Tuşa bu kutuda basılmış mı: uzun basıştan açılan menünün ilk düğmesi, bırakma olayını yemesin.
+    var downHere by remember { mutableStateOf(false) }
     val click by rememberUpdatedState(onClick)
     val longClick by rememberUpdatedState(onLongClick)
     val focusChange by rememberUpdatedState(onFocusChange)
@@ -223,12 +240,14 @@ fun TvBox(
                         if (k.action == KeyEvent.ACTION_DOWN) {
                             if (k.repeatCount == 0) {
                                 longFired = false
+                                downHere = true
                             } else if (!longFired && longClick != null) {
                                 longFired = true
                                 longClick?.invoke()
                             }
                         } else if (k.action == KeyEvent.ACTION_UP) {
-                            if (!longFired) click()
+                            if (downHere && !longFired) click()
+                            downHere = false
                             longFired = false
                         }
                         true

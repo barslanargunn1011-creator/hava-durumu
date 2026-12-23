@@ -172,7 +172,7 @@ class ViewerActivity : ComponentActivity() {
     @Composable
     private fun Caption(f: File, count: Int) {
         var visible by androidx.compose.runtime.remember { mutableStateOf(true) }
-        LaunchedEffect(hintAt) { visible = true; delay(3500); visible = false }
+        LaunchedEffect(hintAt) { visible = true; delay(HINT_MS); visible = false }
         if (!visible) return
         Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = Alignment.BottomStart) {
             val isVideo = Inbox.mimeOf(f.name).startsWith("video/")

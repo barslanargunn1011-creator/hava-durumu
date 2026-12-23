@@ -102,9 +102,10 @@ private fun Header(title: String, subtitle: String) {
 @Composable
 private fun Buttons(vararg buttons: Pair<String, () -> Unit>) {
     val first = rememberAutoFocus()
+    val armed = rememberMenuArmed()
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         buttons.forEachIndexed { i, (label, action) ->
-            TvBox(shape = RoundedCornerShape(20.dp), focusRequester = if (i == 0) first else null, onClick = action) { _ ->
+            TvBox(shape = RoundedCornerShape(20.dp), focusRequester = if (i == 0) first else null, onClick = { if (armed) action() }) { _ ->
                 Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
             }
         }

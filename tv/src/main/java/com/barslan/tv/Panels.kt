@@ -244,9 +244,7 @@ fun AppMenu(s: LauncherState, app: TvApp) {
     val ctx = LocalContext.current
     val row = s.rowOf(app.pkg)
     val close = { s.menuFor = null }
-    // Uzun basışın bırakma olayı menü açılır açılmaz ilk öğeyi tıklatmasın diye kısa bir süre beklenir.
-    var armed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { delay(600); armed = true }
+    val armed = rememberMenuArmed()
     val options = buildList<Pair<String, () -> Unit>> {
         if (row != null) {
             add("Sola taşı" to { s.move(app.pkg, -1) })
@@ -292,6 +290,7 @@ fun ShortcutMenu(s: LauncherState, key: String) {
         add("Varsayılan sıraya dön" to { s.resetShortcutOrder(); close() })
     }
     val first = rememberAutoFocus()
+    val armed = rememberMenuArmed()
     Dialog(onDismissRequest = close) {
         TvTheme {
             Column(Modifier.width(380.dp).glass(RoundedCornerShape(30.dp)).background(Color(0xCC2C3048)).padding(18.dp)) {
@@ -299,7 +298,7 @@ fun ShortcutMenu(s: LauncherState, key: String) {
                 options.forEachIndexed { i, (label, action) ->
                     TvBox(
                         Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.02f,
-                        focusRequester = if (i == 0) first else null, onClick = action,
+                        focusRequester = if (i == 0) first else null, onClick = { if (armed) action() },
                     ) { _ -> Text(label, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)) }
                 }
             }

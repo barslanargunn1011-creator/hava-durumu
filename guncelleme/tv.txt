@@ -1,1 +1,1 @@
-TV Ana Ekran: tüm uygulamalarda uzun basınca ana ekrana ekleme seçenekleri kaldırıldı; menü hemen kapanmıyor.
+TV Ana Ekran: uzun basınca açılan menüler (uygulama, kısayol, gelen dosya) hemen kapanmıyor; hepsi aynı bekleme süresiyle çalışır, gelen dosya ipucu 8 sn görünür.

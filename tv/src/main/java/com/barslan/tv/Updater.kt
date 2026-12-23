@@ -112,7 +112,27 @@ class Updater private constructor(context: Context) {
     }
 
     /** Kullanıcı istedi: indir ve kur. Kendimiz en sona kalır, çünkü kurulunca uygulama yeniden başlar. */
-    fun install(list: List<Item>) = pool.execute {
+    fun install(list: List<Item>) = pool.execute { installAll(list) }
+
+    /** Ana ekrandaki "Güncelle" kısayolu: ayarları açmadan denetler, bekleyenleri hemen kurar. [done] sonucu ekrana yazar. */
+    fun updateNow(done: (String) -> Unit) = pool.execute {
+        status.value = "Güncellemeler denetleniyor…"
+        if (!fetch()) {
+            status.value = "Denetlenemedi. İnternet bağlantısını kontrol et."
+            main.post { done("Güncellemeler denetlenemedi") }
+            return@execute
+        }
+        val list = items.value.filter { it.installed && it.newer }
+        if (list.isEmpty()) {
+            status.value = ""
+            main.post { done("Her şey güncel") }
+            return@execute
+        }
+        main.post { done("${list.size} güncelleme iniyor…") }
+        installAll(list)
+    }
+
+    private fun installAll(list: List<Item>) {
         for (a in list.sortedBy { it.pkg == ctx.packageName }) {
             runCatching {
                 val f = download(a)
