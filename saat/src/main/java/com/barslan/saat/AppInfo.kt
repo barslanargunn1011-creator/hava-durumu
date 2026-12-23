@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -124,7 +125,17 @@ private fun EslesmisSaatBolumu() {
         )
         l == null -> Text("Bluetooth kapalı ya da kullanılamıyor.", color = L.muted, fontSize = 16.sp)
         l.isEmpty() -> Text("Eşleşmiş cihaz bulunamadı.", color = L.muted, fontSize = 16.sp)
-        else -> l.forEach { (ad, tur) ->
+        else -> {
+            l.filter { it.second == "Saat" }.forEach { (ad, _) ->
+                Column(
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(20.dp)).background(L.card).padding(18.dp)
+                ) {
+                    Text(ad, color = L.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Saat", color = L.muted, fontSize = 15.sp)
+                }
+            }
+            l.filter { it.second != "Saat" }.forEach { (ad, tur) ->
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -134,6 +145,7 @@ private fun EslesmisSaatBolumu() {
                 Text(tur, color = L.muted, fontSize = 16.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(L.muted.copy(alpha = 0.2f)))
+        }
         }
     }
 }
