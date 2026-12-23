@@ -368,6 +368,33 @@ fun setMuted(c: Context, address: String, on: Boolean) {
     mutePrefs(c).edit().putStringSet("list", s).apply(); changes.intValue++
 }
 
+// Yıldızlı mesajlar (Google Mesajlar gibi): mesaj kimliği -> "sohbetId\tadres"
+private fun starPrefs(c: Context) = c.getSharedPreferences("star", Context.MODE_PRIVATE)
+fun isStarred(c: Context, msgId: Long) = starPrefs(c).contains(msgId.toString())
+fun setStarred(c: Context, msgId: Long, threadId: Long, address: String, on: Boolean) {
+    val e = starPrefs(c).edit()
+    if (on) e.putString(msgId.toString(), "$threadId\t$address") else e.remove(msgId.toString())
+    e.apply(); changes.intValue++
+}
+data class Starred(val msg: Msg, val threadId: Long, val address: String)
+fun loadStarred(c: Context): List<Starred> {
+    val out = mutableListOf<Starred>()
+    for ((k, v) in starPrefs(c).all) {
+        val id = k.toLongOrNull() ?: continue
+        val parts = (v as? String)?.split('\t') ?: continue
+        val tid = parts.getOrNull(0)?.toLongOrNull() ?: continue
+        val addr = parts.getOrNull(1).orEmpty()
+        c.contentResolver.query(Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.TYPE),
+            "${Telephony.Sms._ID}=?", arrayOf(id.toString()), null)?.use { cur ->
+            if (cur.moveToFirst()) {
+                val type = cur.getInt(2)
+                out.add(Starred(Msg(id, cur.getString(0).orEmpty(), cur.getLong(1), type != Telephony.Sms.MESSAGE_TYPE_INBOX, type == Telephony.Sms.MESSAGE_TYPE_FAILED), tid, addr))
+            }
+        }
+    }
+    return out.sortedByDescending { it.msg.date }
+}
+
 private val autoCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 private val blockedCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 

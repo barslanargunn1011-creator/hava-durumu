@@ -156,6 +156,7 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     var open by remember { mutableStateOf<Pair<Long, String>?>(null) }
     var composing by remember { mutableStateOf(false) }
     var screen by remember { mutableStateOf(Screen.MAIN) }
+    var starredOpen by remember { mutableStateOf(false) }
     var isDef by remember { mutableStateOf(isDefault(context)) }
     val roles = context.getSystemService(RoleManager::class.java)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { changes.intValue++ }
@@ -197,6 +198,8 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
 
+    if (starredOpen) { StarredList(onBack = { starredOpen = false }, onOpen = { s -> starredOpen = false; open = s.threadId to s.address }); return }
+
     ThreadList(
         title = when (screen) { Screen.MAIN -> "Mesajlar"; Screen.ARCHIVE -> "Arşivlenenler"; Screen.TRASH -> "Silinenler"; Screen.SPAM -> "Spam ve engellenenler" },
         note = when (screen) {
@@ -214,15 +217,48 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
         onBack = if (screen == Screen.MAIN) null else ({ screen = Screen.MAIN }),
         onOpen = { t -> if (screen == Screen.TRASH) Unit else open = t.id to t.address },
         onCompose = { composing = true },
-        onMenu = { screen = it }
+        onMenu = { screen = it },
+        onStarred = { starredOpen = true }
     )
+}
+
+/** Tüm sohbetlerdeki yıldızlı mesajlar. Dokununca mesajın sohbeti açılır; yıldızı buradan kaldırılabilir. */
+@Composable
+private fun StarredList(onBack: () -> Unit, onOpen: (Starred) -> Unit) {
+    val context = LocalContext.current
+    var tick by remember { mutableStateOf(0) }
+    val list = remember(tick) { loadStarred(context) }
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().padding(top = 24.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp)) { LineIcon(Line.BACK, ACCENT, 22.dp) }
+            Text("Yıldızlı mesajlar", Modifier.padding(start = 8.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK)
+        }
+        if (list.isEmpty()) Text("Yıldızlı mesaj yok. Bir mesajı uzun basıp Yıldızla diyerek buraya ekleyebilirsin.",
+            Modifier.padding(20.dp), color = MUTED, fontSize = 14.sp)
+        LazyColumn(contentPadding = PaddingValues(12.dp)) {
+            items(list.size) { i ->
+                val s = list[i]
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(18.dp)).clickable { onOpen(s) }.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s.address, color = INK, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1)
+                        Text(s.msg.body, color = MUTED, fontSize = 14.sp, maxLines = 2)
+                    }
+                    Box(Modifier.clip(CircleShape).clickable { setStarred(context, s.msg.id, s.threadId, s.address, false); tick++ }.padding(8.dp)) {
+                        LineIcon(Line.STAR_ON, ACCENT, 22.dp)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
 private fun ThreadList(
     title: String, note: String?, screen: Screen, threads: List<Thread>, trash: Map<String, Long>,
     showDefaultBanner: Boolean, onDefault: () -> Unit, onBack: (() -> Unit)?, onOpen: (Thread) -> Unit,
-    onCompose: () -> Unit, onMenu: (Screen) -> Unit
+    onCompose: () -> Unit, onMenu: (Screen) -> Unit, onStarred: () -> Unit
 ) {
     val context = LocalContext.current
     var query by remember { mutableStateOf("") }
@@ -289,6 +325,7 @@ private fun ThreadList(
                             "Arşivlenenler" to { onMenu(Screen.ARCHIVE) },
                             "Silinenler" to { onMenu(Screen.TRASH) },
                             "Spam ve engellenenler" to { onMenu(Screen.SPAM) },
+                            "Yıldızlı mesajlar" to { onStarred() },
                             "Tümünü okundu olarak işaretle" to { markAllRead(context); toast(context, "Tümü okundu") },
                             (if (autoSpamOn(context)) "Otomatik spam filtresi: Açık" else "Otomatik spam filtresi: Kapalı") to {
                                 val on = !autoSpamOn(context); setAutoSpam(context, on)
@@ -298,7 +335,7 @@ private fun ThreadList(
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
                             val ic = when { label == "Arşivlenenler" -> Line.M_ARCHIVE; label == "Silinenler" -> Line.M_TRASH; label.startsWith("Tümünü") -> Line.M_DONE_ALL
-                                label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
+                                label.startsWith("Yıldız") -> Line.STAR; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
                             DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() },
                                 leadingIcon = { LineIcon(ic, ACCENT, 22.dp) })
                         }
@@ -635,6 +672,11 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                             runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.body), "Mesajı ilet").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         })
                         DropdownMenuItem(text = { Text("Seç") }, onClick = { menuFor = null; marking = true; picked = picked + m.id })
+                        DropdownMenuItem(text = { Text(if (isStarred(context, m.id)) "Yıldızı kaldır" else "Yıldızla") }, leadingIcon = { LineIcon(Line.STAR, ACCENT, 22.dp) }, onClick = {
+                            menuFor = null
+                            setStarred(context, m.id, threadId, address, !isStarred(context, m.id))
+                            toast(context, if (isStarred(context, m.id)) "Mesaj yıldızlandı" else "Yıldız kaldırıldı")
+                        })
                     }
                     Row(
                         Modifier.animateItem(placementSpec = spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow))
