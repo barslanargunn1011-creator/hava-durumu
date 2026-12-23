@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
                 if (s.showNotifications) NotificationsPanel(s)
                 if (s.showPicker) AppPicker(s)
                 s.menuFor?.let { AppMenu(s, it) }
+                s.shortcutMenu?.let { ShortcutMenu(s, it) }
                 s.pinRequest?.let { action ->
                     PinDialog("PIN gir", onDismiss = { s.pinRequest = null }) { code ->
                         if (code == s.pin) {
@@ -142,6 +143,7 @@ class MainActivity : ComponentActivity() {
             state.showNotifications = false
             state.showPicker = false
             state.menuFor = null
+            state.shortcutMenu = null
             state.pinRequest = null
             state.screen = Screen.Home
             state.homeTick++

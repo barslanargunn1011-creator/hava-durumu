@@ -1,1 +1,1 @@
-Ana ekrana Ekran yansıtma kısayolu eklendi: Chromecast ve kablosuz ekran ayarlarını açar. Seçili uygulamanın adı kalın yazılıyor, altında ortadan açılan bir çizgi çıkıyor; odak çerçevesi eski haline döndü.
+BuGök: ana ekrandaki kısayollar (Uygulama seç, Tüm uygulamalar, Dosya aktarımı, Ekran yansıtma, Güncelleme, Ayarlar) uzun basınca sola/sağa taşınabilir.

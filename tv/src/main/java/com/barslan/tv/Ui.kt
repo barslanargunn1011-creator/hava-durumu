@@ -272,12 +272,12 @@ fun WeatherIcon(code: Int, day: Boolean, size: Dp) {
 
 /** Cam kısayol: ikon kutusu ve altında adı (tüm uygulamalar, ayarlar vb.). */
 @Composable
-fun Shortcut(icon: ImageVector, label: String, width: Dp = TILE_W, focusRequester: FocusRequester? = null, onClick: () -> Unit) {
+fun Shortcut(icon: ImageVector, label: String, width: Dp = TILE_W, focusRequester: FocusRequester? = null, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
         TvBox(
             Modifier.size(width, width * 9f / 16f), shape = RoundedCornerShape(16.dp),
-            focusRequester = focusRequester, onFocusChange = { focused = it }, onClick = onClick,
+            focusRequester = focusRequester, onFocusChange = { focused = it }, onLongClick = onLongClick, onClick = onClick,
         ) { _ ->
             Icon(icon, label, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp))
         }

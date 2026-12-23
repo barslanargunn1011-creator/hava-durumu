@@ -340,12 +340,24 @@ private fun ShortcutRow(s: LauncherState) {
             LaunchedEffect(app.pkg) { s.loadArt(app) }
             AppTile(app, s.art[app.pkg], locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) { s.launch(app) }
         }
-        item { Shortcut(Icons.Rounded.Add, "Uygulama seç") { s.showPicker = true } }
-        item { Shortcut(Icons.Rounded.Apps, "Tüm uygulamalar") { s.screen = Screen.AllApps } }
-        item { Shortcut(Icons.Rounded.SwapHoriz, "Dosya aktarımı") { s.screen = Screen.Files } }
-        item { Shortcut(Icons.Rounded.Cast, "Ekran yansıtma") { s.start(android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS), android.content.Intent("android.settings.WIFI_DISPLAY_SETTINGS")) } }
-        item { Shortcut(Icons.Rounded.SystemUpdate, "Güncelleme") { SettingsMemory.open = SettingsItem.Update; s.screen = Screen.Settings } }
-        item { Shortcut(Icons.Rounded.Settings, "Ayarlar") { s.screen = Screen.Settings } }
+        items(s.shortcutOrder, key = { "sc-$it" }) { key -> ShortcutFor(s, key) }
+    }
+}
+
+/** Kısayol anahtarına göre tek bir kısayol; uzun basınca sıra menüsü açılır. */
+@Composable
+private fun ShortcutFor(s: LauncherState, key: String) {
+    val label = SHORTCUT_LABELS[key].orEmpty()
+    val menu = { s.shortcutMenu = key }
+    when (key) {
+        "pick" -> Shortcut(Icons.Rounded.Add, label, onLongClick = menu) { s.showPicker = true }
+        "all" -> Shortcut(Icons.Rounded.Apps, label, onLongClick = menu) { s.screen = Screen.AllApps }
+        "files" -> Shortcut(Icons.Rounded.SwapHoriz, label, onLongClick = menu) { s.screen = Screen.Files }
+        "cast" -> Shortcut(Icons.Rounded.Cast, label, onLongClick = menu) {
+            s.start(android.content.Intent(android.provider.Settings.ACTION_CAST_SETTINGS), android.content.Intent("android.settings.WIFI_DISPLAY_SETTINGS"))
+        }
+        "update" -> Shortcut(Icons.Rounded.SystemUpdate, label, onLongClick = menu) { SettingsMemory.open = SettingsItem.Update; s.screen = Screen.Settings }
+        "settings" -> Shortcut(Icons.Rounded.Settings, label, onLongClick = menu) { s.screen = Screen.Settings }
     }
 }
 

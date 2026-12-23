@@ -274,6 +274,33 @@ fun AppMenu(s: LauncherState, app: TvApp) {
     }
 }
 
+// ---------------- Kısayol sırası menüsü ----------------
+
+@Composable
+fun ShortcutMenu(s: LauncherState, key: String) {
+    val close = { s.shortcutMenu = null }
+    val idx = s.shortcutOrder.indexOf(key)
+    val options = buildList<Pair<String, () -> Unit>> {
+        if (idx > 0) add("Sola taşı" to { s.moveShortcut(key, -1) })
+        if (idx in 0 until s.shortcutOrder.size - 1) add("Sağa taşı" to { s.moveShortcut(key, 1) })
+        add("Varsayılan sıraya dön" to { s.resetShortcutOrder(); close() })
+    }
+    val first = rememberAutoFocus()
+    Dialog(onDismissRequest = close) {
+        TvTheme {
+            Column(Modifier.width(380.dp).glass(RoundedCornerShape(30.dp)).background(Color(0xCC2C3048)).padding(18.dp)) {
+                Text(SHORTCUT_LABELS[key].orEmpty(), fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, bottom = 10.dp))
+                options.forEachIndexed { i, (label, action) ->
+                    TvBox(
+                        Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.02f,
+                        focusRequester = if (i == 0) first else null, onClick = action,
+                    ) { _ -> Text(label, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)) }
+                }
+            }
+        }
+    }
+}
+
 // ---------------- + : uygulama seçici ----------------
 
 @Composable

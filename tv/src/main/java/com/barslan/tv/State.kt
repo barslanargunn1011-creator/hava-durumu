@@ -14,6 +14,16 @@ enum class Screen { Home, Settings, AllApps, Files }
 
 enum class Row { Main, Other }
 
+/** Ana ekran kısayolları: anahtar → ad. Sıra kullanıcı tarafından değiştirilebilir. */
+val SHORTCUT_LABELS = linkedMapOf(
+    "pick" to "Uygulama seç",
+    "all" to "Tüm uygulamalar",
+    "files" to "Dosya aktarımı",
+    "cast" to "Ekran yansıtma",
+    "update" to "Güncelleme",
+    "settings" to "Ayarlar",
+)
+
 /** Ana ekranın tüm durumu; MainActivity'de bir kez oluşturulur. */
 class LauncherState(private val ctx: Context) {
     val prefs = Prefs(ctx)
@@ -40,6 +50,10 @@ class LauncherState(private val ctx: Context) {
     var showNotifications by mutableStateOf(false)
     var showPicker by mutableStateOf(false)
     var menuFor by mutableStateOf<TvApp?>(null)
+    /** Uzun basılan kısayolun anahtarı (SHORTCUT_LABELS); menü açıkken dolu. */
+    var shortcutMenu by mutableStateOf<String?>(null)
+    var shortcutOrder by mutableStateOf(normalizeOrder(prefs.shortcutOrder))
+        private set
     /** PIN sorulurken doğru girilince çalışacak iş. */
     var pinRequest by mutableStateOf<(() -> Unit)?>(null)
     /** Ana ekrana dönüldüğünde (Home tuşu / Geri) artar; odak başa gelir. */
@@ -156,6 +170,28 @@ class LauncherState(private val ctx: Context) {
             return list.toMutableList().apply { add(j, removeAt(i)) }
         }
         if (pkg in main) saveMain(shift(main)) else if (pkg in other) saveOther(shift(other))
+    }
+
+    // --- Kısayol sırası (uzun basınca Sola / Sağa taşı) ---
+
+    fun moveShortcut(key: String, delta: Int) {
+        val list = shortcutOrder.toMutableList()
+        val i = list.indexOf(key)
+        val j = i + delta
+        if (i < 0 || j !in list.indices) return
+        list.add(j, list.removeAt(i))
+        shortcutOrder = list
+        prefs.shortcutOrder = list
+    }
+
+    fun resetShortcutOrder() {
+        shortcutOrder = SHORTCUT_LABELS.keys.toList()
+        prefs.shortcutOrder = emptyList()
+    }
+
+    private fun normalizeOrder(saved: List<String>): List<String> {
+        val kept = saved.filter { it in SHORTCUT_LABELS }.distinct()
+        return kept + SHORTCUT_LABELS.keys.filter { it !in kept }
     }
 
     // --- Kilit ---

@@ -24,6 +24,11 @@ class Prefs(ctx: Context) {
         get() = p.getString("other", "")!!.split('\n').filter { it.isNotEmpty() }
         set(v) = p.edit().putString("other", v.take(MAX).joinToString("\n")).apply()
 
+    /** Ana ekrandaki kısayol satırının sırası (anahtarlar: SHORTCUT_LABELS). */
+    var shortcutOrder: List<String>
+        get() = p.getString("scOrder", "")!!.split('\n').filter { it.isNotEmpty() }
+        set(v) = p.edit().putString("scOrder", v.joinToString("\n")).apply()
+
     /** Ebeveyn kontrolü PIN'i; boşsa kilit kapalı. */
     var pin: String
         get() = p.getString("pin", "") ?: ""
