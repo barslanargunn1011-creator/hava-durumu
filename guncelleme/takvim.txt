@@ -1,1 +1,1 @@
-Alt menü, oklar ve + düğmesi yeni çizgi ikonlarla.
+Etkinliğe uzun basınca başlık ve açıklama panoya kopyalanır.

@@ -1,1 +1,1 @@
-CSV, Word, Excel, PowerPoint, PDF ve metin dosyaları uygulama içinde açılıyor; Brave ve Google şifre dışa aktarma artık kaydedebiliyor.
+Dosya adını ve yolunu uzun basıp menüden kopyalayabilirsin.

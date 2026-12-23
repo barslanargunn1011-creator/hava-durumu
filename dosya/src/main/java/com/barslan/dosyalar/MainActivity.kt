@@ -882,6 +882,8 @@ private fun FileRow(
                 onTv?.let { t -> MenuLine("Gönder: telefon, iPhone, TV", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(t) } }
                 onZArchiver?.let { z -> MenuLine("ZArchiver ile aç", { ArchiveIcon(it, 20.dp) }) { act(z) } }
                 onApple?.takeIf { item.dir }?.let { a -> MenuLine("Klasörü bilgisayarda aç", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
+                MenuLine("Adı kopyala", { CopyIcon(it, 20.dp) }) { act { copyPlain(context, item.file.name) } }
+                MenuLine("Yolu kopyala", { CopyIcon(it, 20.dp) }) { act { copyPlain(context, item.file.absolutePath) } }
                 MenuLine("Yeniden adlandır", { PencilIcon(it, 20.dp) }) { act(onRename) }
                 MenuLine("Seç", { CheckCircleIcon(it, 20.dp) }) { act(onToggle) }
                 MenuLine("Tümünü seç", { CheckCircleIcon(it, 20.dp) }) { act(onSelectAll) }
@@ -988,4 +990,11 @@ private fun MenuLine(title: String, icon: @Composable (Color) -> Unit, tint: Col
         Text(title, Modifier.weight(1f), color = tint, fontSize = 16.sp)
         icon(if (tint == Color(0xFFE5E5EA)) Color(0xFFB8BCC6) else tint)
     }
+}
+
+/** Metni panoya kopyalar ve kısa bilgi verir. */
+private fun copyPlain(c: android.content.Context, text: String) {
+    val cm = c.getSystemService(android.content.ClipboardManager::class.java) ?: return
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("Metin", text))
+    android.widget.Toast.makeText(c, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
 }

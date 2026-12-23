@@ -1,5 +1,7 @@
 package com.barslan.takvim
 
+import androidx.compose.foundation.combinedClickable
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -326,7 +328,7 @@ private fun DayScreen(day: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, on
             items(items) { item ->
                 Row(
                     Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp), elevation = 3.dp)
-                        .clickable(enabled = item.event != null) { item.event?.let(onEdit) }
+                        .copyOnTap(enabled = item.event != null, text = listOf(item.title, item.subtitle).filter { it.isNotBlank() }.joinToString("\n")) { item.event?.let(onEdit) }
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -381,7 +383,7 @@ private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit
                 items(list) { item ->
                     Row(
                         Modifier.fillMaxWidth().glass(RoundedCornerShape(18.dp), elevation = 3.dp)
-                            .clickable(enabled = item.event != null) { item.event?.let(onEdit) }
+                            .copyOnTap(enabled = item.event != null, text = listOf(item.title, item.subtitle).filter { it.isNotBlank() }.joinToString("\n")) { item.event?.let(onEdit) }
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -614,7 +616,7 @@ private fun DaySheet(day: LocalDate, onDismiss: () -> Unit, onEdit: (Event) -> U
                     Column(
                         Modifier.width(84.dp).clip(RoundedCornerShape(18.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .clickable(enabled = item.event != null) { item.event?.let(onEdit) }
+                            .copyOnTap(enabled = item.event != null, text = listOf(item.title, item.subtitle).filter { it.isNotBlank() }.joinToString("\n")) { item.event?.let(onEdit) }
                             .padding(vertical = 12.dp, horizontal = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -652,4 +654,16 @@ private fun DaySheet(day: LocalDate, onDismiss: () -> Unit, onEdit: (Event) -> U
             if (list.isEmpty()) Text("Bu gün için etkinlik yok", color = Color(0xFF8E8E93), modifier = Modifier.padding(top = 10.dp))
         }
     }
+}
+
+/** Etkinlik satırı: dokununca açılır, uzun basınca başlık ve açıklama panoya kopyalanır. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@androidx.compose.runtime.Composable
+private fun Modifier.copyOnTap(enabled: Boolean, text: String, onClick: () -> Unit): Modifier {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    return this.combinedClickable(enabled = enabled, onClick = onClick, onLongClick = {
+        val cm = ctx.getSystemService(android.content.ClipboardManager::class.java) ?: return@combinedClickable
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("Etkinlik", text))
+        android.widget.Toast.makeText(ctx, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
+    })
 }
