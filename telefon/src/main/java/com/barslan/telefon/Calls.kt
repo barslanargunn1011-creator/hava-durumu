@@ -64,6 +64,64 @@ object Calls {
     fun number(call: Call?) = call?.details?.handle?.schemeSpecificPart.orEmpty()
 }
 
+/**
+ * Gelen aramanın açılmadan bitmesini izler. Yalnız cevapsız (MISSED) aramalar bildirilir;
+ * kullanıcının reddettiği aramalar bildirilmez.
+ */
+private fun missedWatcher(service: CallService) = object : Call.Callback() {
+    private var done = false
+    private fun watch(c: Call, state: Int) {
+        if (done || state != Call.STATE_DISCONNECTED) return
+        if (c.details.disconnectCause.code == android.telecom.DisconnectCause.MISSED) {
+            done = true
+            notifyMissed(service, Calls.number(c))
+        }
+    }
+    override fun onStateChanged(c: Call, newState: Int) = watch(c, newState)
+    override fun onDetailsChanged(c: Call, details: Call.Details) = watch(c, c.state)
+}
+
+/** Cevapsız aramaları sayar. Uygulama varsayılan arama uygulaması olduğu için bildirimi sistem değil, kendisi gösterir. */
+object MissedCalls {
+    const val TAG = "missed"
+    val counts = HashMap<String, Int>()
+}
+
+/** Cevapsız arama bildirimi: adı/numarası, Geri ara ve Mesaj düğmeleri. Aynı kişiden gelenler tek bildirimde birikir. */
+fun notifyMissed(context: Context, number: String) {
+    val key = canonNumber(number).ifBlank { "gizli" }
+    val count = (MissedCalls.counts[key] ?: 0) + 1
+    MissedCalls.counts[key] = count
+    if (context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+    val nm = context.getSystemService(NotificationManager::class.java)
+    nm.createNotificationChannel(NotificationChannel("missed", "Cevapsız aramalar", NotificationManager.IMPORTANCE_HIGH))
+    val name = nameFor(context, number) ?: companyName(number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara"
+    val rc = key.hashCode()
+    fun act(id: Int, intent: Intent) = PendingIntent.getActivity(context, rc + id,
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val icon = android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_call)
+    val n = Notification.Builder(context, "missed")
+        .setSmallIcon(R.drawable.ic_call)
+        .setContentTitle(name)
+        .setContentText(if (count > 1) "$count cevapsız arama" else "Cevapsız arama")
+        .setCategory(Notification.CATEGORY_MISSED_CALL)
+        .setAutoCancel(true)
+        .setContentIntent(act(0, Intent(context, MainActivity::class.java)))
+        .addAction(Notification.Action.Builder(icon, "Geri ara",
+            act(1, Intent(Intent.ACTION_CALL, android.net.Uri.fromParts("tel", number, null)))).build())
+        .addAction(Notification.Action.Builder(icon, "Mesaj",
+            act(2, Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")))).build())
+        .build()
+    nm.notify(MissedCalls.TAG + ":" + key, 2, n)
+}
+
+/** Uygulama açılınca (ya da bildirim dokununca) cevapsız sayaçları ve bildirimleri temizler. */
+fun clearMissed(context: Context) {
+    MissedCalls.counts.clear()
+    val nm = context.getSystemService(NotificationManager::class.java)
+    nm.activeNotifications.filter { it.tag?.startsWith(MissedCalls.TAG + ":") == true }.forEach { nm.cancel(it.tag, it.id) }
+}
+
 class CallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
@@ -77,6 +135,7 @@ class CallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         call.registerCallback(Calls.callback)
+        if (call.state == Call.STATE_RINGING) call.registerCallback(missedWatcher(this))
         Calls.list.add(call)
         Calls.state = call.state
         val open = Intent(this, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)

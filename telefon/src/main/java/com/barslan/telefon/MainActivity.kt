@@ -62,6 +62,8 @@ private val turkish = Locale("tr", "TR")
 class MainActivity : ComponentActivity() {
     private var dialNumber by mutableStateOf<String?>(null)
 
+    override fun onResume() { super.onResume(); clearMissed(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(applicationContext)
