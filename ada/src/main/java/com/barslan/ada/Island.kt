@@ -3,6 +3,7 @@ package com.barslan.ada
 import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.provider.Settings
@@ -10,7 +11,9 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -29,15 +32,20 @@ object AdaPrefs {
 }
 
 /**
- * Kamera çentiğinin ortasında duran siyah hap. Yalnızca gösterir; ekrandaki dokunuşları engellemez.
- * Çentik bilgisi yoksa (eski cihazlar, çentiksiz ekranlar) üst ortada durur.
+ * Xiaomi Super Island tarzında hap: kamera çentiğinin ortasında, tam yuvarlak, yuvarlak uygulama ikonlu,
+ * iki satırlı. Aramalar yeşil. Yalnızca gösterir; ekrandaki dokunuşları engellemez.
+ * Çentik bilgisi yoksa üst ortada durur.
  */
 class IslandOverlay(private val c: Context) {
     private val wm = c.getSystemService(WindowManager::class.java)!!
+    private val bg = GradientDrawable().apply { setColor(BLACK) }
     private val pill = LinearLayout(c)
     private val icon = ImageView(c)
-    private val label = TextView(c)
-    private var attached = false
+    private val texts = LinearLayout(c)
+    private val title = TextView(c)
+    private val sub = TextView(c)
+    private var lastKey = ""
+    private var hiding = false
     private val params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -52,43 +60,86 @@ class IslandOverlay(private val c: Context) {
     init {
         pill.orientation = LinearLayout.HORIZONTAL
         pill.gravity = Gravity.CENTER_VERTICAL
-        pill.setPadding(dp(10), 0, dp(16), 0)
-        pill.background = GradientDrawable().apply {
-            setColor(0xFF000000.toInt())
-            cornerRadius = dp(64).toFloat()
+        pill.setPadding(dp(5), 0, dp(14), 0)
+        pill.background = bg
+        // Açılış ve kapanış animasyonu ortadan büyüsün/küçülsün
+        pill.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            v.pivotX = v.width / 2f
+            v.pivotY = v.height / 2f
         }
-        icon.layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
+
+        icon.layoutParams = LinearLayout.LayoutParams(dp(26), dp(26)).apply { rightMargin = dp(8) }
+        icon.scaleType = ImageView.ScaleType.CENTER_CROP
+        icon.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x26FFFFFF) }
+        icon.outlineProvider = ViewOutlineProvider.BACKGROUND
+        icon.clipToOutline = true
         pill.addView(icon)
-        label.setTextColor(0xFFFFFFFF.toInt())
-        label.textSize = 13f
-        label.maxLines = 1
-        label.ellipsize = TextUtils.TruncateAt.END
-        label.maxWidth = dp(280)
-        label.setPadding(dp(8), 0, 0, 0)
-        pill.addView(
-            label,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        )
+
+        texts.orientation = LinearLayout.VERTICAL
+        title.setTextColor(WHITE)
+        title.textSize = 13f
+        title.typeface = Typeface.DEFAULT_BOLD
+        title.maxLines = 1
+        title.ellipsize = TextUtils.TruncateAt.END
+        title.maxWidth = dp(200)
+        sub.setTextColor(0xB3FFFFFF.toInt())
+        sub.textSize = 11f
+        sub.maxLines = 1
+        sub.ellipsize = TextUtils.TruncateAt.END
+        sub.maxWidth = dp(200)
+        texts.addView(title)
+        texts.addView(sub)
+        pill.addView(texts, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     fun show(item: Show) {
         if (!Settings.canDrawOverlays(c)) return
+        val key = item.pkg + "|" + item.title + "|" + item.text + "|" + item.call
+        val changed = key != lastKey
+        lastKey = key
+
         icon.setImageDrawable(runCatching { c.packageManager.getApplicationIcon(item.pkg) }.getOrNull())
-        label.text = listOf(item.title, item.text).filter { it.isNotBlank() }.joinToString("  ·  ")
+        title.text = item.title
+        sub.text = item.text
+        sub.visibility = if (item.text.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
+        bg.setColor(if (item.call) GREEN else BLACK)
         place()
-        if (attached) {
+
+        if (pill.parent != null) {
+            if (hiding) {
+                // Kapanırken yeniden geldi: kapanışı iptal edip aç
+                hiding = false
+                pill.animate().cancel()
+                pill.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start()
+            }
             runCatching { wm.updateViewLayout(pill, params) }
-        } else if (runCatching { wm.addView(pill, params) }.isSuccess) {
-            attached = true
+            if (changed) {
+                texts.alpha = 0.35f
+                texts.animate().alpha(1f).setDuration(200).start()
+            }
+        } else {
+            pill.animate().cancel()
             pill.alpha = 0f
-            pill.animate().alpha(1f).setDuration(220).start()
+            pill.scaleX = 0.35f
+            pill.scaleY = 0.6f
+            if (runCatching { wm.addView(pill, params) }.isSuccess) {
+                hiding = false
+                pill.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                    .setDuration(340).setInterpolator(OvershootInterpolator(0.8f)).start()
+            }
         }
     }
 
     fun hide() {
-        if (!attached) return
-        attached = false
-        runCatching { wm.removeView(pill) }
+        if (pill.parent == null || hiding) return
+        hiding = true
+        pill.animate().cancel()
+        pill.animate().alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(200).withEndAction {
+            if (hiding) {
+                hiding = false
+                runCatching { wm.removeView(pill) }
+            }
+        }.start()
     }
 
     /** Hapı çentiğin merkezine ve yüksekliğine hizalar. */
@@ -100,8 +151,9 @@ class IslandOverlay(private val c: Context) {
             screenW = m.bounds.width()
             cut = m.windowInsets.displayCutout?.boundingRects?.firstOrNull()
         }
-        val h = maxOf(cut?.height() ?: 0, dp(34))
+        val h = maxOf(cut?.height() ?: 0, dp(36))
         pill.minimumHeight = h
+        bg.cornerRadius = h / 2f
         if (cut != null) {
             params.x = cut.centerX() - screenW / 2
             params.y = cut.centerY() - h / 2
@@ -113,4 +165,10 @@ class IslandOverlay(private val c: Context) {
 
     private fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), c.resources.displayMetrics).toInt()
+
+    private companion object {
+        const val BLACK = 0xFF000000.toInt()
+        const val WHITE = 0xFFFFFFFF.toInt()
+        const val GREEN = 0xFF34C759.toInt()
+    }
 }
