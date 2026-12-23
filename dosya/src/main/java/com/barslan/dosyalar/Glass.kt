@@ -16,13 +16,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Yumuşak ışıklı cam: yarı saydam katman, üstten ışık, parlak ince kenar, yumuşak gölge. */
+/** Drive tarzı düz yüzey: koyu gri zemin, ince gölge, yuvarlak köşe. */
 fun Modifier.glass(shape: Shape = RoundedCornerShape(24.dp), strong: Boolean = false, elevation: Dp = 10.dp): Modifier = this
-    .shadow(elevation, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.6f))
+    .shadow(elevation / 2, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.4f))
     .clip(shape)
-    .background(Color(if (strong) 0xE01B1B21 else 0xA61B1B21))
-    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.03f))))
-    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.06f))), shape)
+    .background(if (strong) Color(0xFF3C4043) else Color(0xFF303134))
 
 /** Cam yüzeylerin arkasındaki yumuşak renkli ışık lekeleri. */
 @Composable

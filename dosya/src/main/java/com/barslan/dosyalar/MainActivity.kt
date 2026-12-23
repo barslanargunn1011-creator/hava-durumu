@@ -57,10 +57,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val BG = Color(0xFF0D0D10)
-private val CARD = Color(0xFF1D1D22)
-private val MUTED = Color(0xFF9C9CA6)
-private val ACCENT = Color(0xFF8FA8FF)
+private val BG = Color(0xFF202124)
+private val CARD = Color(0xFF303134)
+private val MUTED = Color(0xFF9AA0A6)
+private val ACCENT = Color(0xFF8AB4F8)
 private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
@@ -307,7 +307,6 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     LaunchedEffect(reload, resumes) { sizes = withContext(Dispatchers.IO) { runCatching { categorySizes(root) }.getOrDefault(emptyMap()) } }
 
     Box(Modifier.fillMaxSize()) {
-    Aurora()
     Column(Modifier.fillMaxSize()) {
         // Üst çubuk
         Row(
@@ -346,9 +345,6 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     IconBox({ Favorites.toggle(context, dir); toast(if (fav) "Favorilerden çıkarıldı" else "Favorilere eklendi"); reload++ }) {
                         LineIcon(if (fav) Line.STAR_ON else Line.STAR, if (fav) Color(0xFFFFCC00) else Color.White, 24.dp)
                     }
-                }
-                if (tab == 1 && kind == null) {
-                    IconBox({ creating = true }) { Text("+", fontSize = 28.sp, color = Color.White) }
                 }
             }
         }
@@ -393,7 +389,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 tab == 0 -> "Son açılanlar"
                 tab == 2 -> "Silinenler"
                 tab == 3 -> "Kategoriler"
-                dir == root -> "Depolama"
+                dir == root -> "Dosyalarım"
                 else -> dir.name
             }
             Text(
@@ -624,6 +620,18 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
 
     }
         // Alt menü: seçim varken işlem çubuğu, yoksa havada süzülen cam sekme kapsülü
+        // Drive tarzı "+ Yeni" düğmesi: sağ altta, yeni klasör oluşturur
+        if (tab == 1 && kind == null && !searching && !selecting) {
+            Row(
+                Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 96.dp)
+                    .clip(RoundedCornerShape(16.dp)).background(Color(0xFFC2E7FF))
+                    .clickable { creating = true }.padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("+", fontSize = 22.sp, color = Color(0xFF001D35), fontWeight = FontWeight.Medium)
+                Text("  Yeni", color = Color(0xFF001D35), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
         if (selecting && tab == 2) {
             // Silinenler: Galeri'deki gibi iki büyük işlem — Geri yükle / Kalıcı sil
             val chosen = items.filter { it.file.path in picked }
@@ -762,8 +770,8 @@ private fun NavItem(
     title: String, selected: Boolean, modifier: Modifier,
     icon: @Composable (Color) -> Unit, onClick: () -> Unit
 ) {
-    val color = if (selected) Color.White else MUTED
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent, label = "nav")
+    val color = if (selected) ACCENT else MUTED
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) ACCENT.copy(alpha = 0.22f) else Color.Transparent, label = "nav")
     Column(
         modifier.clip(RoundedCornerShape(28.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
