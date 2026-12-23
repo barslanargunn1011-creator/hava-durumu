@@ -396,7 +396,10 @@ private fun ThreadList(
                     else -> listOf(
                         "Sil" to { Folders.trashThreads(context, ids) },
                         "Arşivle" to { Folders.archive(context, ids, true) },
-                        "Okundu" to { ids.forEach { markRead(context, it) }; changes.intValue++ },
+                        (if (shown.any { it.id in ids && it.unread }) "Okundu" else "Okunmadı") to {
+                            if (shown.any { it.id in ids && it.unread }) ids.forEach { markRead(context, it) } else ids.forEach { markUnread(context, it) }
+                            changes.intValue++
+                        },
                         (if (ids.all { Folders.pinned(context).containsKey(it.toString()) }) "Sabiti kaldır" else "Sabitle") to {
                             Folders.pin(context, ids, !ids.all { Folders.pinned(context).containsKey(it.toString()) })
                         },
@@ -408,7 +411,7 @@ private fun ThreadList(
                 actions.forEach { (label, action) ->
                     val c = if (label.contains("Sil") || label.contains("sil")) RED else ACCENT
                     val ic = when (label) { "Geri yükle", "Arşivden çıkar" -> Line.UNDO; "Kalıcı sil", "Sil" -> Line.TRASH; "Arşivle" -> Line.ARCHIVE
-                        "Okundu", "Spam değil" -> Line.CHECK; "Sabitle", "Sabiti kaldır" -> Line.PIN; else -> Line.SHIELD }
+                        "Okundu", "Okunmadı", "Spam değil" -> Line.CHECK; "Sabitle", "Sabiti kaldır" -> Line.PIN; else -> Line.SHIELD }
                     Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable { action(); selected = emptySet() }.padding(horizontal = 10.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         LineIcon(ic, c, 22.dp)
@@ -573,6 +576,10 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                             more = false; setJunk(context, address, !junk); toast(context, if (junk) "Spam'den çıkarıldı" else "Spam'e taşındı ve engellendi")
                         })
                         DropdownMenuItem(text = { Text("Arşivle") }, leadingIcon = { LineIcon(Line.ARCHIVE, ACCENT, 22.dp) }, onClick = { more = false; Folders.archive(context, listOf(threadId), true); onBack() })
+                        val muted = isMuted(context, address)
+                        DropdownMenuItem(text = { Text(if (muted) "Sesi aç" else "Sessize al") }, leadingIcon = { LineIcon(Line.MUTE, ACCENT, 22.dp) }, onClick = {
+                            more = false; setMuted(context, address, !muted); toast(context, if (muted) "Bildirimler açıldı" else "Sohbet sessize alındı")
+                        })
                     }
                 }
             }
@@ -616,6 +623,10 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                             else { copyText(context, m.body); toast(context, "Mesaj kopyalandı") }
                         })
                         if (m.body.isNotBlank()) DropdownMenuItem(text = { Text("Metni seç") }, onClick = { menuFor = null; pickId = m.id })
+                        if (m.body.isNotBlank()) DropdownMenuItem(text = { Text("İlet") }, leadingIcon = { LineIcon(Line.SHARE, ACCENT, 22.dp) }, onClick = {
+                            menuFor = null
+                            runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.body), "Mesajı ilet").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        })
                         DropdownMenuItem(text = { Text("Seç") }, onClick = { menuFor = null; marking = true; picked = picked + m.id })
                     }
                     Row(

@@ -1,2 +1,2 @@
-Mesaj listesi daha hızlı açılıyor: rehber sorguları arka planda ve önbellekli çalışıyor.
+Sohbetler sessize alınabilir, mesajlar okunmadı olarak işaretlenebilir, mesajlar başka uygulamalara iletilebilir.
 Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.

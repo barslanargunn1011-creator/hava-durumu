@@ -91,6 +91,15 @@ fun markRead(c: Context, threadId: Long) {
     runCatching { refreshSmsWidgets(c) }
 }
 
+fun markUnread(c: Context, threadId: Long) {
+    if (!isDefault(c)) return
+    runCatching {
+        c.contentResolver.update(Telephony.Sms.CONTENT_URI, ContentValues().apply { put(Telephony.Sms.READ, 0) },
+            "${Telephony.Sms.THREAD_ID}=? AND ${Telephony.Sms.TYPE}=?", arrayOf(threadId.toString(), Telephony.Sms.MESSAGE_TYPE_INBOX.toString()))
+    }
+    runCatching { refreshSmsWidgets(c) }
+}
+
 fun threadFor(c: Context, address: String): Long = runCatching { Telephony.Threads.getOrCreateThreadId(c, address) }.getOrDefault(0L)
 
 /** Bulunan adlar önbellekte; bulunamayan numara da "" olarak saklanır, böylece her çizimde yeniden sorgulanmaz. */
@@ -165,6 +174,7 @@ class SmsReceiver : BroadcastReceiver() {
 
 /** Gelen mesaj bildirimi (SMS ve MMS ortak). */
 fun notifyIncoming(c: Context, address: String, body: String) {
+    if (isMuted(c, address)) return
     val thread = threadFor(c, address)
     val manager = c.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(NotificationChannel("sms", "Mesajlar", NotificationManager.IMPORTANCE_HIGH))
@@ -348,6 +358,15 @@ fun setJunk(c: Context, number: String, on: Boolean) {
 private fun okSet(c: Context): Set<String> = spamPrefs(c).getStringSet("ok", emptySet()).orEmpty()
 fun autoSpamOn(c: Context) = spamPrefs(c).getBoolean("auto", true)
 fun setAutoSpam(c: Context, on: Boolean) { spamPrefs(c).edit().putBoolean("auto", on).apply(); autoCache.clear(); changes.intValue++ }
+
+// Sessize alınan sohbetler: yeni mesaj gelir, bildirim çıkmaz (Google Mesajlar'daki gibi)
+private fun mutePrefs(c: Context) = c.getSharedPreferences("mute", Context.MODE_PRIVATE)
+fun isMuted(c: Context, address: String) = key(address) in mutePrefs(c).getStringSet("list", emptySet()).orEmpty()
+fun setMuted(c: Context, address: String, on: Boolean) {
+    val s = mutePrefs(c).getStringSet("list", emptySet()).orEmpty().toMutableSet()
+    if (on) s.add(key(address)) else s.remove(key(address))
+    mutePrefs(c).edit().putStringSet("list", s).apply(); changes.intValue++
+}
 
 private val autoCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 private val blockedCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
