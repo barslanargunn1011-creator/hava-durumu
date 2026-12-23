@@ -376,16 +376,9 @@ fun AllAppsScreen(s: LauncherState) {
     Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 30.dp)) {
         Text("Tüm uygulamalar (${visible.size})", fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Text("OK: aç · Basılı tut: ana ekrana ekle, taşı, kaldır, gizle", fontSize = 14.sp, color = Faint, modifier = Modifier.padding(bottom = 12.dp))
-        if (s.hidden.isNotEmpty()) {
-            TvBox(Modifier.padding(bottom = 14.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.03f, onClick = { s.showHidden = !s.showHidden }) { _ ->
-                Text(
-                    if (s.showHidden) "Gizlenenleri gizle" else "Gizlenenleri göster (${s.hidden.size})",
-                    fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-                )
-            }
-        }
         LazyVerticalGrid(
             GridCells.Fixed(6),
+            Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(8.dp),
@@ -396,6 +389,17 @@ fun AllAppsScreen(s: LauncherState) {
                     app, s.art[app.pkg], 136.dp, focusRequester = if (app == visible.firstOrNull()) first else null,
                     locked = app.pkg in s.locked, onLongClick = { s.menuFor = app },
                 ) { s.launch(app) }
+            }
+        }
+        // Gizlenenleri geri göstermek / yeniden gizlemek için sağ altta düğme.
+        if (s.hidden.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
+                TvBox(shape = RoundedCornerShape(16.dp), focusScale = 1.03f, onClick = { s.showHidden = !s.showHidden }) { _ ->
+                    Text(
+                        if (s.showHidden) "Gizlenenleri gizle" else "Gizlenenleri göster (${s.hidden.size})",
+                        fontSize = 15.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                    )
+                }
             }
         }
     }
