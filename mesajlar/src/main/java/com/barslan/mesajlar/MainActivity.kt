@@ -36,6 +36,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -520,6 +521,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
     var searching by remember(threadId) { mutableStateOf(false) }
     var q by remember(threadId) { mutableStateOf("") }
     var menuFor by remember(threadId) { mutableStateOf<Long?>(null) }
+    var pickId by remember(threadId) { mutableStateOf<Long?>(null) }
     val visible = remember(msgs, q) { if (q.isBlank()) msgs else msgs.filter { it.body.contains(q, true) } }
     val list = rememberLazyListState()
     BackHandler { if (searching) { searching = false; q = "" } else if (marking) { marking = false; picked = emptySet() } else onBack() }
@@ -594,12 +596,20 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                     // Yeni gelen/giden mesaj yaylanarak belirir
                     val pop = remember(m.id) { Animatable(if (System.currentTimeMillis() - m.date < 15_000L) 0.4f else 1f) }
                     LaunchedEffect(m.id) { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)) }
+                    if (pickId == m.id) AlertDialog(
+                        onDismissRequest = { pickId = null },
+                        title = { Text("Metni seç") },
+                        text = { SelectionContainer { Text(m.body, color = INK, fontSize = 16.sp) } },
+                        confirmButton = { TextButton(onClick = { copyText(context, m.body); toast(context, "Mesaj kopyalandı"); pickId = null }) { Text("Tümünü kopyala") } },
+                        dismissButton = { TextButton(onClick = { pickId = null }) { Text("Kapat") } }
+                    )
                     DropdownMenu(expanded = menuFor == m.id, onDismissRequest = { menuFor = null }) {
                         DropdownMenuItem(text = { Text("Kopyala") }, onClick = {
                             menuFor = null
                             if (m.body.isBlank()) toast(context, "Bu mesajda kopyalanacak metin yok")
                             else { copyText(context, m.body); toast(context, "Mesaj kopyalandı") }
                         })
+                        if (m.body.isNotBlank()) DropdownMenuItem(text = { Text("Metni seç") }, onClick = { menuFor = null; pickId = m.id })
                         DropdownMenuItem(text = { Text("Seç") }, onClick = { menuFor = null; marking = true; picked = picked + m.id })
                     }
                     Row(

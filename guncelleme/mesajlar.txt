@@ -1,2 +1,2 @@
-Konuşma içinde arama eklendi; mesaja uzun basınca Kopyala ve Seç menüsü çıkıyor.
+Mesaj metnini seçip kopyalayabilirsin: mesaja uzun bas, Metni seç.
 Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.
