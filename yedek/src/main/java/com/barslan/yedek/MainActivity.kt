@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,6 +24,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,10 +43,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Date
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -106,7 +114,62 @@ object Backup {
         return done
     }
 
-    fun fileName() = "Yedek-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")) + ".zip"
+    fun fileName() = "Yedek-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")) + ".yedek"
+
+    /** Zip'i geçici dosyaya yazar, parolayla şifreleyip çıkışa aktarır. Dönen: yedeklenen uygulama sayısı. */
+    fun exportEncrypted(c: Context, pkgs: List<String>, out: OutputStream, pass: String): Int {
+        val tmp = File(c.cacheDir, "yedek-yaz.zip")
+        return try {
+            val n = tmp.outputStream().use { export(c, pkgs, it) }
+            tmp.inputStream().buffered().use { Crypt.encrypt(it, out, pass) }
+            n
+        } finally { tmp.delete() }
+    }
+
+    fun isEncrypted(c: Context, u: Uri): Boolean = runCatching {
+        c.contentResolver.openInputStream(u)?.buffered()?.use { Crypt.isEncrypted(it) } ?: false
+    }.getOrDefault(false)
+
+    /** Yedeği açar (şifreliyse parolasıyla çözer) ve seçili uygulamalara geri yükler. Dönen: kullanıcıya gösterilecek mesaj. */
+    fun restoreUri(c: Context, u: Uri, only: Set<String>, pass: String?): String {
+        val tmp = File(c.cacheDir, "geri-yukle.zip")
+        return try {
+            val src = c.contentResolver.openInputStream(u)?.buffered() ?: return "Dosya açılamadı"
+            src.use { inp ->
+                if (Crypt.isEncrypted(inp)) {
+                    if (pass == null) return "Parola gerekli"
+                    tmp.outputStream().use { Crypt.decrypt(inp, it, pass) }
+                } else tmp.outputStream().use { inp.copyTo(it) }
+            }
+            val done = tmp.inputStream().use { restore(c, it, only) }
+            if (done.isEmpty()) "Geri yüklenecek veri bulunamadı" else "Geri yüklendi: ${done.joinToString(", ")}"
+        } catch (e: IOException) {
+            "Parola yanlış ya da yedek bozuk"
+        } finally { tmp.delete() }
+    }
+
+    data class Saved(val uri: Uri, val name: String, val size: Long, val time: Long)
+
+    /** Seçili klasördeki yedekler, en yeni en başta. */
+    fun listBackups(c: Context, tree: Uri?): List<Saved> {
+        tree ?: return emptyList()
+        val kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+        val out = ArrayList<Saved>()
+        runCatching {
+            c.contentResolver.query(kids, arrayOf(
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED
+            ), null, null, null)?.use { cur ->
+                while (cur.moveToNext()) {
+                    val name = cur.getString(1) ?: continue
+                    if (!name.startsWith("Yedek-") || !(name.endsWith(".zip") || name.endsWith(".yedek"))) continue
+                    val id = cur.getString(0) ?: continue
+                    out.add(Saved(DocumentsContract.buildDocumentUriUsingTree(tree, id), name, cur.getLong(2), cur.getLong(3)))
+                }
+            }
+        }
+        return out.sortedByDescending { it.name }
+    }
 
     // ---- Otomatik yedek ----
     private fun p(c: Context) = c.getSharedPreferences("yedek", Context.MODE_PRIVATE)
@@ -127,9 +190,10 @@ object Backup {
     /** Seçili klasöre yeni yedek dosyası yazar; en yeni 5 yedek kalır. */
     fun autoBackup(c: Context): Boolean = runCatching {
         val tree = folder(c) ?: return false
+        val pass = Stash.load(c) ?: return false   // parolasız otomatik yedek alınmaz
         val dir = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        val doc = DocumentsContract.createDocument(c.contentResolver, dir, "application/zip", fileName()) ?: return false
-        c.contentResolver.openOutputStream(doc)?.use { export(c, installed(c).map { it.first }.filter { supported(c, it) }, it) }
+        val doc = DocumentsContract.createDocument(c.contentResolver, dir, "application/octet-stream", fileName()) ?: return false
+        c.contentResolver.openOutputStream(doc)?.use { exportEncrypted(c, installed(c).map { it.first }.filter { supported(c, it) }, it, pass) }
         setLast(c, LocalDateTime.now().format(DateTimeFormatter.ofPattern("d MMM HH:mm", java.util.Locale("tr"))))
         prune(c, tree)
         true
@@ -141,7 +205,7 @@ object Backup {
         c.contentResolver.query(kids, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cur ->
             while (cur.moveToNext()) {
                 val name = cur.getString(1) ?: continue
-                if (name.startsWith("Yedek-") && name.endsWith(".zip")) list.add(cur.getString(0) to name)
+                if (name.startsWith("Yedek-") && (name.endsWith(".zip") || name.endsWith(".yedek"))) list.add(cur.getString(0) to name)
             }
         }
         list.sortedByDescending { it.second }.drop(5).forEach { (id, _) ->
@@ -183,24 +247,62 @@ private fun Screen(dark: Boolean) {
     var busy by remember { mutableStateOf<String?>(null) }
     var period by remember { mutableIntStateOf(Backup.period(c)) }
     var folder by remember { mutableStateOf(Backup.folder(c)) }
-    var askRestore by remember { mutableStateOf<Uri?>(null) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var backups by remember { mutableStateOf<List<Backup.Saved>>(emptyList()) }
+    var askRestore by remember { mutableStateOf<Uri?>(null) }       // düz yedek: onay
+    var askPassRestore by remember { mutableStateOf<Uri?>(null) }   // şifreli yedek: parola
+    var askPassManual by remember { mutableStateOf(false) }         // elle yedek: yeni parola
+    var askPassAuto by remember { mutableStateOf<Int?>(null) }      // otomatik yedek: yeni parola
+    var pendingPass by remember { mutableStateOf<String?>(null) }
     val folderName = folder?.lastPathSegment?.substringAfterLast(':')?.ifBlank { "Seçildi" } ?: "Henüz seçilmedi"
 
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { u ->
-        if (u == null) return@rememberLauncherForActivityResult
-        busy = "Yedekleniyor…"
+    LaunchedEffect(folder, refresh) {
+        backups = withContext(Dispatchers.IO) { Backup.listBackups(c, folder) }
+    }
+
+    fun say(s: String) = Toast.makeText(c, s, Toast.LENGTH_LONG).show()
+
+    fun restoreWith(u: Uri, pass: String?) {
+        busy = "Geri yükleniyor…"
         scope.launch {
-            val n = withContext(Dispatchers.IO) { runCatching { c.contentResolver.openOutputStream(u)?.use { Backup.export(c, picked.toList(), it) } ?: 0 }.getOrDefault(0) }
+            val msg = withContext(Dispatchers.IO) { Backup.restoreUri(c, u, picked, pass) }
             busy = null
-            Toast.makeText(c, "$n uygulama yedeklendi", Toast.LENGTH_LONG).show()
+            say(msg)
         }
     }
-    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) askRestore = u }
+
+    fun chooseRestore(u: Uri) {
+        scope.launch {
+            val enc = withContext(Dispatchers.IO) { Backup.isEncrypted(c, u) }
+            if (enc) askPassRestore = u else askRestore = u
+        }
+    }
+
+    fun setAuto(d: Int) {
+        if (d == 0 || Stash.load(c) != null) { period = d; Backup.setPeriod(c, d) }
+        else askPassAuto = d
+    }
+
+    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { u ->
+        val pass = pendingPass
+        pendingPass = null
+        if (u == null || pass == null) return@rememberLauncherForActivityResult
+        busy = "Şifreleniyor ve yedekleniyor…"
+        scope.launch {
+            val n = withContext(Dispatchers.IO) {
+                runCatching { c.contentResolver.openOutputStream(u)?.use { Backup.exportEncrypted(c, picked.toList(), it, pass) } ?: 0 }.getOrDefault(0)
+            }
+            busy = null
+            refresh++
+            say("$n uygulama şifreli yedeklendi")
+        }
+    }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) chooseRestore(u) }
     val tree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { u ->
         if (u != null) {
             runCatching { c.contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
             Backup.setFolder(c, u); folder = u
-            if (period == 0) { period = 7; Backup.setPeriod(c, 7) }
+            if (period == 0) setAuto(7)
         }
     }
 
@@ -208,7 +310,7 @@ private fun Screen(dark: Boolean) {
         item { Hero(picked.size, apps.size, period, Backup.last(c)) }
         item {
             Section(card) {
-                ActionRow("↑", Green, "Şimdi yedekle", "Seçili uygulamaları tek dosyaya kaydet", busy == null && picked.isNotEmpty(), ink, muted) { create.launch(Backup.fileName()) }
+                ActionRow("↑", Green, "Şimdi yedekle", "Seçili uygulamaları parolayla şifreleyip kaydet", busy == null && picked.isNotEmpty(), ink, muted) { askPassManual = true }
                 Hairline(muted)
                 ActionRow("↓", Blue, "Yedekten geri yükle", "Daha önce aldığın bir yedek dosyasını seç", busy == null, ink, muted) {
                     open.launch(arrayOf("application/zip", "application/octet-stream"))
@@ -224,6 +326,19 @@ private fun Screen(dark: Boolean) {
                 }
             }
         }
+        if (folder != null) {
+            item { Head("Klasördeki yedekler", muted) }
+            item {
+                Section(card) {
+                    if (backups.isEmpty()) Text("Bu klasörde henüz yedek yok.", color = muted, modifier = Modifier.padding(16.dp))
+                    val shown = backups.take(10)
+                    shown.forEachIndexed { i, b ->
+                        BackupRow(b, ink, muted) { chooseRestore(b.uri) }
+                        if (i < shown.size - 1) Hairline(muted)
+                    }
+                }
+            }
+        }
         item { Head("Otomatik yedek", muted) }
         item {
             Section(card) {
@@ -235,7 +350,7 @@ private fun Screen(dark: Boolean) {
                             val sel = period == d
                             Box(
                                 Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (sel) card else Color.Transparent)
-                                    .clickable(enabled = folder != null || d == 0) { period = d; Backup.setPeriod(c, d) }
+                                    .clickable(enabled = folder != null || d == 0) { setAuto(d) }
                                     .padding(vertical = 9.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -244,7 +359,7 @@ private fun Screen(dark: Boolean) {
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text((Backup.last(c)?.let { "Son otomatik yedek: $it · " } ?: "") + "En yeni 5 yedek saklanır. Klasörü Google Drive ya da USB yapabilirsin.",
+                    Text((Backup.last(c)?.let { "Son otomatik yedek: $it · " } ?: "") + "En yeni 5 yedek saklanır. Otomatik yedek parolalıdır; klasörü Google Drive ya da USB yapabilirsin.",
                         color = muted, fontSize = 12.sp)
                 }
             }
@@ -273,11 +388,32 @@ private fun Screen(dark: Boolean) {
             }
         }
         item {
-            Text("Yedek; notları, abonelikleri, alarmları, ayarları ve uygulamaların kendi kayıtlarını içerir. Fotoğraf, video ve müzik dosyaların zaten telefonda durduğu için yedeğe girmez.",
+            Text("Yedek parolayla şifrelenir; parolasız açılamaz, parolayı unutursan geri alınamaz. Yedek; notları, abonelikleri, alarmları, ayarları ve uygulamaların kendi kayıtlarını içerir. Fotoğraf, video ve müzik dosyaların zaten telefonda durduğu için yedeğe girmez.",
                 color = muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
         }
     }
 
+    if (askPassManual) {
+        PasswordDialog("Yedek parolası", confirm = true, minLen = 6, onDismiss = { askPassManual = false }) { p ->
+            askPassManual = false
+            pendingPass = p
+            create.launch(Backup.fileName())
+        }
+    }
+    askPassAuto?.let { d ->
+        PasswordDialog("Otomatik yedek parolası", confirm = true, minLen = 6, onDismiss = { askPassAuto = null }) { p ->
+            askPassAuto = null
+            runCatching { Stash.save(c, p) }
+            period = d
+            Backup.setPeriod(c, d)
+        }
+    }
+    askPassRestore?.let { u ->
+        PasswordDialog("Yedek parolası", confirm = false, minLen = 1, onDismiss = { askPassRestore = null }) { p ->
+            askPassRestore = null
+            restoreWith(u, p)
+        }
+    }
     askRestore?.let { u ->
         AlertDialog(
             onDismissRequest = { askRestore = null },
@@ -285,16 +421,56 @@ private fun Screen(dark: Boolean) {
             text = { Text("Seçili uygulamalardaki şu anki veriler yedektekiyle değiştirilir. Uygulamalar kısa süreliğine kapanıp açılır.") },
             confirmButton = {
                 TextButton({
-                    askRestore = null; busy = "Geri yükleniyor…"
-                    scope.launch {
-                        val done = withContext(Dispatchers.IO) { runCatching { c.contentResolver.openInputStream(u)?.use { Backup.restore(c, it, picked) } ?: emptyList() }.getOrDefault(emptyList()) }
-                        busy = null
-                        Toast.makeText(c, if (done.isEmpty()) "Geri yüklenecek veri bulunamadı" else "Geri yüklendi: ${done.joinToString(", ")}", Toast.LENGTH_LONG).show()
-                    }
+                    askRestore = null
+                    restoreWith(u, null)
                 }) { Text("Geri yükle") }
             },
             dismissButton = { TextButton({ askRestore = null }) { Text("Vazgeç") } }
         )
+    }
+}
+
+@Composable
+private fun PasswordDialog(title: String, confirm: Boolean, minLen: Int, onDismiss: () -> Unit, onOk: (String) -> Unit) {
+    var pass by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    val ok = pass.length >= minLen && (!confirm || pass == again)
+    val opts = KeyboardOptions(keyboardType = KeyboardType.Password)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                OutlinedTextField(pass, { pass = it }, singleLine = true, label = { Text("Parola") },
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = opts)
+                if (confirm) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(again, { again = it }, singleLine = true, label = { Text("Parolayı tekrar yaz") },
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = opts,
+                        isError = again.isNotEmpty() && again != pass)
+                    Spacer(Modifier.height(8.dp))
+                    Text("En az $minLen karakter. Parolayı unutursan yedek açılamaz.", fontSize = 12.sp)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onOk(pass) }, enabled = ok) { Text("Tamam") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
+    )
+}
+
+@Composable
+private fun BackupRow(b: Backup.Saved, ink: Color, muted: Color, onClick: () -> Unit) {
+    val c = LocalContext.current
+    val date = remember(b.time) { SimpleDateFormat("d MMM yyyy HH:mm", java.util.Locale("tr")).format(Date(b.time)) }
+    val kind = if (b.name.endsWith(".yedek")) "Şifreli" else "Şifresiz (eski)"
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Tile("Y", Teal)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(date, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("$kind · ${Formatter.formatShortFileSize(c, b.size)}", color = muted, fontSize = 13.sp)
+        }
+        Text("›", color = muted, fontSize = 22.sp)
     }
 }
 
