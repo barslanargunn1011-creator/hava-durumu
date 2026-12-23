@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -193,10 +192,11 @@ private fun PermissionCard(p: Pal) {
 private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: (String) -> Unit, onOpen: (App) -> Unit) {
     val c = LocalContext.current
     val t = Store.tick.value
-    var platform by remember { mutableStateOf("Telefon") }
-    val inPlatform = { a: App -> if (platform == "TV") a.category == "TV" else a.category != "TV" }
-    val cats = listOf("Tümü") + CATALOG.filter { inPlatform(it) }.map { it.category }.distinct()
-    val list = CATALOG.filter { inPlatform(it) && (cat == "Tümü" || it.category == cat) && (query.isBlank() || it.name.contains(query, true) || it.about.contains(query, true)) }
+    val cats = listOf("Tümü") + CATALOG.map { it.category }.distinct()
+    val matchQ = { a: App -> query.isBlank() || a.name.contains(query, true) || a.about.contains(query, true) }
+    val phone = CATALOG.filter { it.category != "TV" && (cat == "Tümü" || it.category == cat) && matchQ(it) }
+    val tv = CATALOG.filter { it.category == "TV" && (cat == "Tümü" || cat == "TV") && matchQ(it) }
+    val list = phone + tv
     val notInstalled = remember(t, list) { list.filter { Store.installed(c, it.pkg) == null } }
     val installedCount = remember(t) { CATALOG.count { Store.installed(c, it.pkg) != null } }
     LazyColumn(contentPadding = PaddingValues(bottom = 110.dp)) {
@@ -220,16 +220,6 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
             }
         }
         if (query.isBlank()) item {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Telefon", "TV").forEach { pf ->
-                    val on = pf == platform
-                    Text(pf, Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (on) p.accent else p.card)
-                        .clickable { platform = pf; onCat("Tümü") }.padding(vertical = 12.dp),
-                        color = if (on) Color.White else p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                }
-            }
-        }
-        if (query.isBlank() && platform == "Telefon") item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(cats) { k ->
                     val on = k == cat
@@ -253,8 +243,14 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
                 }
             }
         }
-        item { Section(p, if (query.isBlank()) (if (cat == "Tümü") "Tüm uygulamalar" else cat) else "Sonuçlar") }
-        items(list, key = { it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
+        if (phone.isNotEmpty()) {
+            item { Section(p, "Telefon") }
+            items(phone, key = { it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
+        }
+        if (tv.isNotEmpty()) {
+            item { Section(p, "TV") }
+            items(tv, key = { it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
+        }
         if (list.isEmpty()) item { Text("Bulunamadı.", Modifier.padding(24.dp), color = p.muted) }
     }
 }
