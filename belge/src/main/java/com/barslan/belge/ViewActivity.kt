@@ -129,12 +129,17 @@ private fun withExt(name: String, mime: String?): String {
     return "$name.$ext"
 }
 
+/** Uzantıya göre tür; uzantı yoksa ya da yanlışsa PDF başlığına bakar. */
+private fun mimeOf(f: File): String =
+    MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase())
+        ?: if (sniffKind(f) == "pdf") "application/pdf" else "*/*"
+
 /** "Dışarıda aç": bu dosyayı açabilen başka bir uygulamaya verir. */
 /** Dosyayı başka uygulamalara göndermek için sistem paylaşım sayfasını açar. */
 fun shareFile(context: Context, f: File) {
     runCatching {
         val uri = FileProvider.getUriForFile(context, "com.barslan.belge.files", f)
-        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
+        val mime = mimeOf(f)
         val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(Intent.createChooser(send, "Paylaş"))
@@ -144,7 +149,7 @@ fun shareFile(context: Context, f: File) {
 fun openFile(context: Context, f: File) {
     runCatching {
         val uri = FileProvider.getUriForFile(context, "com.barslan.belge.files", f)
-        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
+        val mime = mimeOf(f)
         context.startActivity(
             Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         )

@@ -56,6 +56,14 @@ private val VIEW_TEXT_EXTS = setOf(
     "ini", "conf", "srt", "vcf", "ics", "sh", "gradle", "properties", "rtf"
 )
 
+/** Uzantısı tanınmayan ya da yanlış olan dosyada ilk baytlara bakar: PDF dosyaları "%PDF" ile başlar. */
+fun sniffKind(f: File): String? = runCatching {
+    f.inputStream().use { s ->
+        val b = ByteArray(4)
+        if (s.read(b) == 4 && String(b, Charsets.US_ASCII) == "%PDF") "pdf" else null
+    }
+}.getOrNull()
+
 /** Uygulama içinde açılabilen dosya türü; açılamazsa null (o zaman dışarıdaki uygulama açar). */
 fun viewerKind(f: File): String? = when (f.extension.lowercase()) {
     "csv", "tsv" -> "csv"
@@ -64,7 +72,7 @@ fun viewerKind(f: File): String? = when (f.extension.lowercase()) {
     "pptx" -> "pptx"
     "pdf" -> "pdf"
     in VIEW_TEXT_EXTS -> "text"
-    else -> null
+    else -> sniffKind(f)
 }
 
 private sealed class Loaded {
@@ -240,6 +248,8 @@ private fun loadFile(f: File, kind: String): Loaded = try {
         }
         else -> Loaded.Failed("Bu tür dosya uygulama içinde gösterilemiyor.")
     }
+} catch (e: SecurityException) {
+    Loaded.Failed("Bu PDF şifreli; uygulama içinde açılamıyor. \"Dışarıda aç\" ile dene.")
 } catch (e: Exception) {
     Loaded.Failed("Dosya açılamadı (${e.message ?: "bozuk ya da şifreli olabilir"}). \"Dışarıda aç\" ile dene.")
 }

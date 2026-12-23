@@ -84,7 +84,8 @@ private fun uriFor(context: Context, f: File) =
 
 private fun mime(f: File) =
     if (f.extension.lowercase() == "apk") "application/vnd.android.package-archive"
-    else MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
+    else MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase())
+        ?: if (sniffKind(f) == "pdf") "application/pdf" else "*/*"
 
 fun openFile(context: Context, f: File) {
     runCatching {
