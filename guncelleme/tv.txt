@@ -1,1 +1,1 @@
-TV Ana Ekran: Hepsini kapat kısayolu; arka planda 10 dakika kalan uygulamalar otomatik kapanır (medya oynatanlar ve izlemeye devam et etkilenmez).
+TV Ana Ekran: Hepsini kapat kısayolu; arka planda 10 dakika kalan uygulamalar otomatik kapanır (medya oynatanlar ve izlemeye devam et etkilenmez); kısayol satırında odaktaki kutu kırpılmıyor.

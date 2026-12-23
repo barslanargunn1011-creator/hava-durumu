@@ -59,15 +59,59 @@ import java.net.URLEncoder
 
 private const val START = "https://www.google.com"
 
+// Çerez ve gizlilik onay pencerelerini gizler: bilinen onay araçlarının kutularını ve
+// anahtar kelimeli sabit pencereleri kaldırır, ekranı kaplayan perdeyi ve kaydırma kilidini de açar.
+private const val HIDE_COOKIE_JS = """
+(function () {
+  if (window.__tvCerezGizle) return;
+  window.__tvCerezGizle = true;
+  var KNOWN = '#onetrust-banner-sdk,#onetrust-consent-sdk,#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#didomi-host,[id^="sp_message_container"],[id*="cookie-banner"],[id*="cookieBanner"],[id*="cookie-consent"],[id*="cookieConsent"],[class*="cookie-banner"],[class*="cookieBanner"],[class*="cookie-consent"],[class*="cookieConsent"],[class*="qc-cmp2"]';
+  var WORDS = /çerez|cookie|gdpr|kabul et|tümünü kabul|accept all/i;
+  var timer = null;
+  function gizle(el) {
+    if (el.style.display === 'none') return false;
+    el.style.setProperty('display', 'none', 'important');
+    return true;
+  }
+  function tara() {
+    var degisti = false;
+    try {
+      document.querySelectorAll(KNOWN).forEach(function (el) { if (gizle(el)) degisti = true; });
+      document.querySelectorAll('div,section,aside,dialog,form,[role="dialog"],[role="alertdialog"]').forEach(function (el) {
+        var konum = getComputedStyle(el).position;
+        if (konum !== 'fixed' && konum !== 'sticky') return;
+        var metin = (el.innerText || '').trim();
+        if (metin.length > 0 && metin.length <= 800 && WORDS.test(metin) && gizle(el)) degisti = true;
+      });
+      if (degisti) {
+        document.querySelectorAll('div').forEach(function (el) {
+          if (getComputedStyle(el).position !== 'fixed') return;
+          var r = el.getBoundingClientRect();
+          if (r.width >= innerWidth * 0.95 && r.height >= innerHeight * 0.95 && !(el.innerText || '').trim()) gizle(el);
+        });
+        document.documentElement.style.overflow = '';
+        if (document.body) document.body.style.overflow = '';
+      }
+    } catch (e) {}
+  }
+  function planla() {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; tara(); }, 1500);
+  }
+  tara();
+  setTimeout(tara, 2500);
+  setTimeout(tara, 6000);
+  if (document.body) new MutationObserver(planla).observe(document.body, { childList: true, subtree: true });
+})();
+"""
+
 // Hızlı erişim siteleri: ad, adres ve alan adı (logo alan adından alınır).
 private class Site(val name: String, val url: String, val domain: String)
 
 private val SITES = listOf(
     Site("Google", "https://www.google.com", "google.com"),
     Site("Hava durumu", "https://www.mgm.gov.tr", "mgm.gov.tr"),
-    Site("YouTube", "https://www.youtube.com", "youtube.com"),
-    Site("BJK", "https://www.bjk.com.tr", "bjk.com.tr"),
-    Site("Kartal Yuvası", "https://www.kartalyuvasi.com.tr", "kartalyuvasi.com.tr")
+    Site("YouTube", "https://www.youtube.com", "youtube.com")
 )
 
 // Renkler: koyu lacivert zemin, cam yüzeyler, mavi-turkuaz vurgu.
@@ -204,6 +248,7 @@ private fun Browser() {
                             loading = false
                             canBack = view?.canGoBack() == true
                             if (url != null) field = url
+                            view?.evaluateJavascript(HIDE_COOKIE_JS, null)
                         }
                     }
                     webChromeClient = object : WebChromeClient() {

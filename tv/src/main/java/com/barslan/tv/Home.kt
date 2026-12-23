@@ -64,6 +64,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.window.PopupProperties
@@ -333,11 +335,24 @@ private fun GridSlot(s: LauncherState, app: TvApp?, fr: FocusRequester?) {
     }
 }
 
+/** Öğeyi iki yana [amount] kadar taşırır; ölçüm ve yerleşim çevresi değişmez. */
+private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constraints ->
+    val px = amount.roundToPx()
+    val width = constraints.maxWidth + px * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-px, 0) }
+}
+
 @Composable
 private fun ShortcutRow(s: LauncherState) {
     val others = s.other.mapNotNull { s.byPkg[it] }
-    // Kutular ızgarayla aynı hizada; odakta büyüyen kutu için yalnızca dikey boşluk bırakılır.
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = PaddingValues(vertical = 12.dp)) {
+    // Kutular ızgarayla aynı hizada. Satır iki yana 16dp taşar, içerik aynı oranda içeri alınır;
+    // böylece odakta büyüyen kutunun kenarı satır dışında kırpılmaz.
+    LazyRow(
+        modifier = Modifier.bleed(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(GAP),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    ) {
         items(others, key = { it.pkg }) { app ->
             LaunchedEffect(app.pkg) { s.loadArt(app) }
             AppTile(app, s.art[app.pkg], locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) { s.launch(app) }

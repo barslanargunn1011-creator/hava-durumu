@@ -1,1 +1,1 @@
-TV Tarayıcı: hızlı erişim çubuğunda sitelerin kendi logoları var; Wikipedia ve Haberler kaldırıldı, BJK ve Kartal Yuvası eklendi.
+TV Tarayıcı: sitelerdeki çerez onay pencereleri otomatik gizlenir; hızlı erişimden BJK ve Kartal Yuvası kaldırıldı.
