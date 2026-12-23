@@ -67,8 +67,10 @@ object Hist {
         val a = JSONArray(p(c).getString("hist", "[]"))
         (0 until a.length()).map { a.getJSONArray(it).let { x -> x.getString(0) to x.getString(1) } }
     }.getOrDefault(emptyList())
-    fun save(c: Context, l: List<Pair<String, String>>) =
+    fun save(c: Context, l: List<Pair<String, String>>) {
         p(c).edit().putString("hist", JSONArray(l.take(200).map { JSONArray(listOf(it.first, it.second)) }).toString()).apply()
+        refreshCalcWidgets(c)
+    }
     fun deg(c: Context) = p(c).getBoolean("deg", true)
     fun setDeg(c: Context, v: Boolean) = p(c).edit().putBoolean("deg", v).apply()
     fun sci(c: Context) = p(c).getBoolean("sci", false)

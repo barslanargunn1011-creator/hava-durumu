@@ -1,1 +1,2 @@
+Ana ekrana Hesap widget'ı eklendi: son işlem ve sonuç görünür, dokununca uygulama açılır.
 Döviz çevirici eklendi.
