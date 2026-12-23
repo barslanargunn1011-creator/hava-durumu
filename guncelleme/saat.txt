@@ -1,1 +1,1 @@
-Saat: Ayarlardan acilan Uygulama bilgisi sayfasi (surum, paket, yukleme kaynagi ve zamanlar).
+Saat: Uygulama bilgisi sayfasinda Bluetooth'ta eslesmis saat (ad, tur) gosterilir; Android 12+ icin Bluetooth izni istenir.

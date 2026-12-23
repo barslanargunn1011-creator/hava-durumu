@@ -1,9 +1,15 @@
 package com.barslan.saat
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +28,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +72,69 @@ fun uygulamaBilgisi(c: Context): List<Pair<String, String>> = runCatching {
     )
 }.getOrDefault(listOf("Hata" to "Bilgi okunamadı"))
 
+/** Android 12+ için çalışma zamanında BLUETOOTH_CONNECT izni gerekir; eski sürümlerde kurulumla verilir. */
+private fun bluetoothIzinVar(c: Context) = Build.VERSION.SDK_INT < 31 ||
+    c.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+
+/**
+ * Eşleşmiş Bluetooth cihazlarından saat ya da bilek bandı gibi görünenler: (ad, tür).
+ * Bluetooth kapalıysa ya da adaptör yoksa null döner.
+ */
+@SuppressLint("MissingPermission")
+fun eslesmisSaatler(c: Context): List<Pair<String, String>>? {
+    val adaptor = (c.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter ?: return null
+    if (!adaptor.isEnabled) return null
+    return runCatching {
+        adaptor.bondedDevices.orEmpty().mapNotNull { d ->
+            val ad = d.name ?: return@mapNotNull null
+            val giyilebilir = d.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.WEARABLE
+            val adIpucu = listOf("watch", "band", "fit", "saat", "wear", "amazfit", "mi band").any { ad.lowercase().contains(it) }
+            when {
+                giyilebilir -> ad to "Giyilebilir cihaz"
+                adIpucu -> ad to "Saat ya da bant"
+                else -> null
+            }
+        }
+    }.getOrElse { emptyList() }
+}
+
+/** "Eşleşmiş saat" bölümü: izin ister, Bluetooth'taki saatleri listeler. */
+@Composable
+private fun EslesmisSaatBolumu() {
+    val c = LocalContext.current
+    var izin by remember { mutableStateOf(bluetoothIzinVar(c)) }
+    var liste by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+        izin = verildi
+    }
+    LaunchedEffect(izin) { if (izin) liste = eslesmisSaatler(c) }
+
+    Spacer(Modifier.height(28.dp))
+    Text("Eşleşmiş saat", color = L.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(12.dp))
+    val l = liste
+    when {
+        !izin -> Text(
+            "Bluetooth saatini görmek için izin ver",
+            color = L.orange, fontSize = 16.sp,
+            modifier = Modifier.clickable { izinIste.launch(Manifest.permission.BLUETOOTH_CONNECT) }.padding(vertical = 8.dp)
+        )
+        l == null -> Text("Bluetooth kapalı ya da kullanılamıyor.", color = L.muted, fontSize = 16.sp)
+        l.isEmpty() -> Text("Eşleşmiş saat bulunamadı.", color = L.muted, fontSize = 16.sp)
+        else -> l.forEach { (ad, tur) ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(ad, color = L.ink, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Text(tur, color = L.muted, fontSize = 16.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(L.muted.copy(alpha = 0.2f)))
+        }
+    }
+}
+
 /** Tam ekran "Uygulama bilgisi" sayfası. */
 @Composable
 fun AppInfoScreen(onBack: () -> Unit) {
@@ -91,5 +164,7 @@ fun AppInfoScreen(onBack: () -> Unit) {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(L.muted.copy(alpha = 0.2f)))
         }
+        EslesmisSaatBolumu()
+        Spacer(Modifier.height(32.dp))
     }
 }
