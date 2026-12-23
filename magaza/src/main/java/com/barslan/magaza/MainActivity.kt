@@ -195,8 +195,8 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
     val cats = listOf("Tümü") + CATALOG.map { it.category }.distinct()
     val matchQ = { a: App -> query.isBlank() || a.name.contains(query, true) || a.about.contains(query, true) }
     val phone = CATALOG.filter { it.category != "TV" && (cat == "Tümü" || it.category == cat) && matchQ(it) }
-    val tv = CATALOG.filter { it.category == "TV" && (cat == "Tümü" || cat == "TV") && matchQ(it) }
-    val list = phone + tv
+    val tv = CATALOG.filter { (it.category == "TV" || it.pkg == "com.barslan.kumanda") && (cat == "Tümü" || cat == "TV") && matchQ(it) }
+    val list = (phone + tv).distinctBy { it.pkg }
     val notInstalled = remember(t, list) { list.filter { Store.installed(c, it.pkg) == null } }
     val installedCount = remember(t) { CATALOG.count { Store.installed(c, it.pkg) != null } }
     LazyColumn(contentPadding = PaddingValues(bottom = 110.dp)) {
@@ -245,11 +245,11 @@ private fun Home(p: Pal, query: String, cat: String, updates: List<App>, onCat: 
         }
         if (phone.isNotEmpty()) {
             item { Section(p, "Telefon") }
-            items(phone, key = { it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
+            items(phone, key = { "p-" + it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
         }
         if (tv.isNotEmpty()) {
             item { Section(p, "TV") }
-            items(tv, key = { it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
+            items(tv, key = { "t-" + it.pkg }) { app -> AppRow(p, app) { onOpen(app) } }
         }
         if (list.isEmpty()) item { Text("Bulunamadı.", Modifier.padding(24.dp), color = p.muted) }
     }
