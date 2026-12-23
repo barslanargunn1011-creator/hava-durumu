@@ -93,15 +93,23 @@ fun markRead(c: Context, threadId: Long) {
 
 fun threadFor(c: Context, address: String): Long = runCatching { Telephony.Threads.getOrCreateThreadId(c, address) }.getOrDefault(0L)
 
-private val nameCache = HashMap<String, String?>()
+/** Bulunan adlar önbellekte; bulunamayan numara da "" olarak saklanır, böylece her çizimde yeniden sorgulanmaz. */
+private val nameCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 fun nameFor(c: Context, number: String): String? {
     if (number.isBlank() || !has(c, Manifest.permission.READ_CONTACTS)) return null
-    return nameCache.getOrPut(number) {
-        runCatching {
-            c.contentResolver.query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
-                arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
-        }.getOrNull()
-    }
+    nameCache[number]?.let { return it.ifEmpty { null } }
+    val found = runCatching {
+        c.contentResolver.query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+            arrayOf(ContactsContract.PhoneLookup.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+    }.getOrNull()
+    nameCache[number] = found.orEmpty()
+    return found
+}
+
+/** Uygulama öne gelince (rehber değişmiş olabilir) önbellekler temizlenir. */
+fun clearContactCaches() {
+    nameCache.clear()
+    photoCache.clear()
 }
 
 /** SMS gönderir; varsayılan uygulamaysa gönderilenler kutusuna da yazar. */
@@ -290,21 +298,23 @@ private fun initialsBitmap(name: String): android.graphics.Bitmap {
     return bmp
 }
 
-private val photoCache = HashMap<String, android.graphics.Bitmap?>()
-/** Numaraya kayıtlı kişinin küçük fotoğrafı (yoksa null). */
+private val photoCache = java.util.concurrent.ConcurrentHashMap<String, Any>()
+private val NO_PHOTO = Any()
+/** Numaraya kayıtlı kişinin küçük fotoğrafı (yoksa null). Yoksa da önbellekte tutulur. */
 fun photoFor(c: Context, number: String): android.graphics.Bitmap? {
     if (number.isBlank() || !has(c, Manifest.permission.READ_CONTACTS)) return null
-    return photoCache.getOrPut(number) {
-        runCatching {
-            val id = c.contentResolver.query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
-                arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) else null }
-            id?.let {
-                ContactsContract.Contacts.openContactPhotoInputStream(c.contentResolver,
-                    android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, it), false)
-                    ?.use { s -> android.graphics.BitmapFactory.decodeStream(s) }
-            }
-        }.getOrNull()
-    }
+    photoCache[number]?.let { return it as? android.graphics.Bitmap }
+    val bmp = runCatching {
+        val id = c.contentResolver.query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+            arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) else null }
+        id?.let {
+            ContactsContract.Contacts.openContactPhotoInputStream(c.contentResolver,
+                android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, it), false)
+                ?.use { s -> android.graphics.BitmapFactory.decodeStream(s) }
+        }
+    }.getOrNull()
+    photoCache[number] = bmp ?: NO_PHOTO
+    return bmp
 }
 
 // ---- Gereksiz (spam) ve engelleme ----
@@ -339,8 +349,8 @@ private fun okSet(c: Context): Set<String> = spamPrefs(c).getStringSet("ok", emp
 fun autoSpamOn(c: Context) = spamPrefs(c).getBoolean("auto", true)
 fun setAutoSpam(c: Context, on: Boolean) { spamPrefs(c).edit().putBoolean("auto", on).apply(); autoCache.clear(); changes.intValue++ }
 
-private val autoCache = HashMap<String, Boolean>()
-private val blockedCache = HashMap<String, Boolean>()
+private val autoCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+private val blockedCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
 private val STRONG = listOf(
     "bahis", "casino", "kumar", "freespin", "free spin", "bedava spin", "deneme bonus", "yatırım bonus", "kayıp bonus", "çevrimsiz",

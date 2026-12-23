@@ -1,2 +1,2 @@
-Mesaj metnini seçip kopyalayabilirsin: mesaja uzun bas, Metni seç.
+Mesaj listesi daha hızlı açılıyor: rehber sorguları arka planda ve önbellekli çalışıyor.
 Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.

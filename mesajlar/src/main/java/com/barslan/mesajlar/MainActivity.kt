@@ -83,6 +83,7 @@ private val BUBBLE get() = if (Look.dark) Color(0xFF26262A) else Color(0xFFE9E9E
 private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() { super.onResume(); clearContactCaches() }
     private var target by mutableStateOf<Pair<Long, String>?>(null)
     private var draft by mutableStateOf("")
 
@@ -232,17 +233,22 @@ private fun ThreadList(
     var askDelete by remember { mutableStateOf<Thread?>(null) }
     val selecting = selected.isNotEmpty()
     BackHandler(enabled = selecting) { selected = emptySet() }
-    val names = remember(threads) { threads.associate { it.id to (nameFor(context, it.address) ?: it.address) } }
-    var cat by remember { mutableIntStateOf(0) } // 0 tümü, 1 kişisel, 2 işlemler, 3 bildirimler
-    val kinds = remember(threads) {
-        threads.associate { t ->
-            t.id to when {
-                isPersonal(t.address) || nameFor(context, t.address) != null -> 1
-                isTransaction(t.address, t.snippet) -> 2
-                else -> 3
+    // Ad ve kategori arka planda, tek seferde hesaplanır (çizim sırasında rehber sorgusu yok)
+    val info by produceState<Map<Long, Pair<String, Int>>>(emptyMap(), threads) {
+        value = withContext(Dispatchers.IO) {
+            threads.associate { t ->
+                val nm = nameFor(context, t.address)
+                t.id to ((nm ?: t.address) to when {
+                    isPersonal(t.address) || nm != null -> 1
+                    isTransaction(t.address, t.snippet) -> 2
+                    else -> 3
+                })
             }
         }
     }
+    val names = remember(info) { info.mapValues { it.value.first } }
+    val kinds = remember(info) { info.mapValues { it.value.second } }
+    var cat by remember { mutableIntStateOf(0) } // 0 tümü, 1 kişisel, 2 işlemler, 3 bildirimler
     val shown = threads.filter { query.isBlank() || names[it.id].orEmpty().contains(query, true) || it.snippet.contains(query, true) }
         .filter { cat == 0 || (cat == 4 && it.unread) || kinds[it.id] == cat }
 
@@ -782,7 +788,9 @@ private fun Avatar(number: String, name: String, size: Int, hint: String? = null
             delay(60_000L)
         }
     }
-    val logo = photo != null && nameFor(context, number) == null && photoFor(context, number) == null
+    val logo by produceState(false, number, photo) {
+        value = photo != null && withContext(Dispatchers.IO) { nameFor(context, number) == null && photoFor(context, number) == null }
+    }
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(if (logo) Color.White else avatarColor(name))
             .then(if (logo) Modifier.border(1.dp, LINE, CircleShape) else Modifier),
