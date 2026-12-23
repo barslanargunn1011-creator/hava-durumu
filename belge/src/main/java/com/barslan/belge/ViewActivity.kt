@@ -29,10 +29,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val BELGE_BG = Color(0xFF0D0D10)
-private val BELGE_CARD = Color(0xFF1D1D22)
-private val BELGE_ACCENT = Color(0xFF8FA8FF)
-private val BELGE_MUTED = Color(0xFF9C9CA6)
+private val BELGE_BG = Color(0xFF202124)
+private val BELGE_CARD = Color(0xFF303134)
+private val BELGE_ACCENT = Color(0xFF8AB4F8)
+private val BELGE_MUTED = Color(0xFF9AA0A6)
 
 /**
  * Belge Görüntüleyici: diğer uygulamalar PDF, Word, Excel, PowerPoint ya da metin dosyasını

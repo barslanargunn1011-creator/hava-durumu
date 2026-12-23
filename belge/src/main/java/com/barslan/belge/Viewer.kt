@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -44,9 +45,9 @@ import java.util.zip.ZipFile
 // dışarıdaki uygulamaya gider ("Dışarıda aç").
 // =====================================================================
 
-private val V_CARD = Color(0xFF1D1D22)
-private val V_MUTED = Color(0xFF9C9CA6)
-private val V_ACCENT = Color(0xFF8FA8FF)
+private val V_CARD = Color(0xFF303134)
+private val V_MUTED = Color(0xFF9AA0A6)
+private val V_ACCENT = Color(0xFF8AB4F8)
 
 private const val MAX_TEXT_BYTES = 2_000_000L
 private const val MAX_ROWS = 1000
@@ -93,7 +94,10 @@ fun FileViewer(file: File, onBack: () -> Unit) {
         value = withContext(Dispatchers.IO) { loadFile(file, kind) }
     }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().background(V_CARD).padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             TextButton(onClick = onBack) { Text("‹", fontSize = 28.sp, color = Color.White) }
             Text(
                 file.name, Modifier.weight(1f), color = Color.White, fontSize = 16.sp,
@@ -174,8 +178,8 @@ private fun PdfView(file: File, modifier: Modifier) {
     }
     val px = (LocalConfiguration.current.screenWidthDp * LocalDensity.current.density).toInt()
     LazyColumn(
-        modifier, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(renderer.pageCount) { i -> PdfPage(renderer, i, px) }
     }
@@ -202,9 +206,14 @@ private fun PdfPage(renderer: PdfRenderer, index: Int, width: Int) {
     }
     val b = bmp
     if (b != null) {
-        Image(b.asImageBitmap(), null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
+        // Drive'daki gibi: koyu zeminde gölgeli, köşeleri hafif yuvarlak beyaz sayfa
+        Image(
+            b.asImageBitmap(), null,
+            Modifier.fillMaxWidth().shadow(6.dp, RoundedCornerShape(4.dp)).clip(RoundedCornerShape(4.dp)),
+            contentScale = ContentScale.FillWidth
+        )
     } else {
-        Box(Modifier.fillMaxWidth().height(480.dp).background(Color(0x14FFFFFF)))
+        Box(Modifier.fillMaxWidth().height(480.dp).shadow(6.dp, RoundedCornerShape(4.dp)).clip(RoundedCornerShape(4.dp)).background(V_CARD))
     }
 }
 
