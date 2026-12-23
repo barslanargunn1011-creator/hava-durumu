@@ -1,6 +1,8 @@
 package com.barslan.sistem
 
 import android.app.ActivityManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -14,19 +16,25 @@ import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
 import android.view.Display
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.*
@@ -45,6 +53,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -124,10 +133,17 @@ fun batteryLog(c: Context): List<Pair<String, Int>> =
 
 fun gb(b: Long) = String.format(Locale("tr"), "%.1f GB", b / 1_000_000_000.0)
 
+fun mb(b: Long) = "${b / 1_000_000} MB"
+
 fun uptime(): String {
     val s = SystemClock.elapsedRealtime() / 1000
     val d = s / 86400; val h = (s % 86400) / 3600; val m = (s % 3600) / 60
     return (if (d > 0) "$d gün " else "") + "$h sa $m dk"
+}
+
+private fun copyValue(c: Context, label: String, value: String) {
+    c.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, value))
+    Toast.makeText(c, "$label kopyalandı", Toast.LENGTH_SHORT).show()
 }
 
 @Composable
@@ -137,109 +153,131 @@ private fun Screen(dark: Boolean) {
     var b by remember { mutableStateOf(readBattery(c)) }
     var ram by remember { mutableStateOf(ActivityManager.MemoryInfo()) }
     var tick by remember { mutableIntStateOf(0) }
+    var now by remember { mutableStateOf("") }
+    val closed = remember { mutableStateListOf<String>() }
+    fun isOpen(key: String) = key !in closed
+    fun toggle(key: String) { if (key in closed) closed.remove(key) else closed.add(key) }
+
     LaunchedEffect(b.level) { logBatteryHealth(c, b) }
     val log = remember(tick / 60) { batteryLog(c) }
     LaunchedEffect(Unit) {
         while (true) {
             b = readBattery(c)
             val mi = ActivityManager.MemoryInfo(); c.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mi); ram = mi
+            now = java.text.SimpleDateFormat("HH:mm:ss", Locale("tr")).format(java.util.Date())
             tick++
             delay(2000)
         }
     }
     val stat = remember(tick / 15) { StatFs(Environment.getDataDirectory().path) }
     val total = stat.totalBytes; val free = stat.availableBytes
+    val ramUsed = ram.totalMem - ram.availMem
+
+    val met = c.resources.displayMetrics
+    val hz = c.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.let { Math.round(it) }
+    val cm = c.getSystemService(ConnectivityManager::class.java)
+    val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+
+    val durum = when (b.status) {
+        BatteryManager.BATTERY_STATUS_CHARGING -> "Şarj oluyor" + when (b.plugged) {
+            BatteryManager.BATTERY_PLUGGED_AC -> " (adaptör)"; BatteryManager.BATTERY_PLUGGED_USB -> " (USB)"
+            BatteryManager.BATTERY_PLUGGED_WIRELESS -> " (kablosuz)"; else -> "" }
+        BatteryManager.BATTERY_STATUS_FULL -> "Dolu"
+        BatteryManager.BATTERY_STATUS_DISCHARGING, BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Şarjda değil"
+        else -> "Bilinmiyor"
+    }
+    val saglik = when (b.health) {
+        BatteryManager.BATTERY_HEALTH_GOOD -> "İyi"; BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Aşırı ısınmış"
+        BatteryManager.BATTERY_HEALTH_DEAD -> "Ölü"; BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Aşırı voltaj"
+        BatteryManager.BATTERY_HEALTH_COLD -> "Soğuk"; else -> "Bilinmiyor"
+    }
+    val sarjda = b.status == BatteryManager.BATTERY_STATUS_CHARGING
 
     LazyColumn(
         Modifier.fillMaxSize().background(p.bg),
         contentPadding = PaddingValues(bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Üst bilgi: uygulama simgesi, başlık ve cihaz adı
         item {
-            Row(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(52.dp).clip(RoundedCornerShape(18.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF3D7BF0), Color(0xFF8E5CF6)))),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Memory, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
-                Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Text("Sistem Bilgisi", color = p.ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", color = p.muted, fontSize = 14.sp)
-                }
-            }
+            Text("Sistem Bilgisi", color = p.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp))
         }
-        // Özet: üç halka tek kartta
+        item { Hero(p) }
+        item { LiveCard(b, ram, total, free, now, p) }
         item {
-            Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.card).padding(vertical = 18.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                val bc = when { b.level <= 15 -> Color(0xFFFF453A); b.level <= 30 -> Color(0xFFFF9F0A); else -> Color(0xFF30D158) }
-                Ring("Pil", b.level / 100f, "%${b.level}", bc, p)
-                Ring("Depolama", (total - free).toFloat() / total, "%${((total - free) * 100 / total)}", Color(0xFF0A84FF), p)
-                Ring("RAM", if (ram.totalMem > 0) (ram.totalMem - ram.availMem).toFloat() / ram.totalMem else 0f,
-                    "%${if (ram.totalMem > 0) (ram.totalMem - ram.availMem) * 100 / ram.totalMem else 0}", Color(0xFFBF5AF2), p)
+            Panel("İşletim sistemi", "Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}",
+                Icons.Rounded.Settings, Color(0xFF0A84FF), p, isOpen("os"), { toggle("os") }) {
+                InfoRow("Android sürümü", Build.VERSION.RELEASE, p)
+                InfoRow("API seviyesi", "${Build.VERSION.SDK_INT}", p)
+                InfoRow("Güvenlik yaması", Build.VERSION.SECURITY_PATCH, p)
+                InfoRow("Yapı kimliği", Build.ID, p)
+                InfoRow("Yapı görüntüsü", Build.DISPLAY, p)
+                InfoRow("Yapı türü ve etiketler", "${Build.TYPE} / ${Build.TAGS}", p)
+                InfoRow("Yapı parmak izi", Build.FINGERPRINT, p)
+                InfoRow("Çalışma zamanı", "ART ${System.getProperty("java.vm.version") ?: "—"}", p, last = true)
             }
         }
         item {
-            Section("Pil", Icons.Rounded.BatteryChargingFull, Color(0xFF30D158), p) {
-                val charging = b.status == BatteryManager.BATTERY_STATUS_CHARGING
-                Row2("Durum", when (b.status) {
-                    BatteryManager.BATTERY_STATUS_CHARGING -> "Şarj oluyor" + when (b.plugged) {
-                        BatteryManager.BATTERY_PLUGGED_AC -> " (adaptör)"; BatteryManager.BATTERY_PLUGGED_USB -> " (USB)"
-                        BatteryManager.BATTERY_PLUGGED_WIRELESS -> " (kablosuz)"; else -> "" }
-                    BatteryManager.BATTERY_STATUS_FULL -> "Dolu"
-                    BatteryManager.BATTERY_STATUS_DISCHARGING, BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Şarjda değil"
-                    else -> "Bilinmiyor"
-                }, p)
+            Panel("Cihaz", "${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}",
+                Icons.Rounded.PhoneAndroid, Color(0xFFBF5AF2), p, isOpen("cihaz"), { toggle("cihaz") }) {
+                InfoRow("Marka", Build.BRAND.replaceFirstChar { it.uppercase() }, p)
+                InfoRow("Model", Build.MODEL, p)
+                InfoRow("Cihaz kodu", Build.DEVICE, p)
+                InfoRow("Ürün adı", Build.PRODUCT, p)
+                InfoRow("Donanım", Build.HARDWARE, p)
+                InfoRow("Açık kalma süresi", uptime(), p, last = true)
+            }
+        }
+        item {
+            Panel("İşlemci ve ekran", "${Runtime.getRuntime().availableProcessors()} çekirdek · ${met.widthPixels}×${met.heightPixels}",
+                Icons.Rounded.Memory, Color(0xFFFF9F0A), p, isOpen("islemci"), { toggle("islemci") }) {
+                InfoRow("İşlemci", if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else Build.HARDWARE, p)
+                InfoRow("Çekirdek sayısı", "${Runtime.getRuntime().availableProcessors()}", p)
+                InfoRow("Mimari", Build.SUPPORTED_ABIS.firstOrNull() ?: "—", p)
+                InfoRow("Ekran çözünürlüğü", "${met.widthPixels}×${met.heightPixels}", p)
+                InfoRow("Yoğunluk", "${met.densityDpi} dpi", p)
+                InfoRow("Yenileme hızı", hz?.let { "$it Hz" } ?: "—", p, last = true)
+            }
+        }
+        item {
+            Panel("Bellek ve depolama", "${gb(ramUsed)} / ${gb(ram.totalMem)} bellek · ${gb(total - free)} / ${gb(total)} depolama",
+                Icons.Rounded.Storage, Color(0xFF0A84FF), p, isOpen("bellek"), { toggle("bellek") }) {
+                InfoRow("Toplam RAM", gb(ram.totalMem), p)
+                InfoRow("Kullanılan RAM", gb(ramUsed), p)
+                InfoRow("Boş RAM", gb(ram.availMem) + if (ram.lowMemory) " · düşük" else "", p, warn = ram.lowMemory)
+                InfoRow("Düşük bellek eşiği", mb(ram.threshold), p)
+                InfoRow("Toplam depolama", gb(total), p)
+                InfoRow("Kullanılan depolama", gb(total - free), p)
+                InfoRow("Boş depolama", gb(free), p, last = true)
+            }
+        }
+        item {
+            Panel("Pil", "%${b.level} · $durum", Icons.Rounded.BatteryChargingFull, Color(0xFF30D158), p, isOpen("pil"), { toggle("pil") }) {
+                InfoRow("Durum", durum, p)
                 b.currentMa?.let { ma ->
                     val w = abs(ma) * b.voltageMv / 1_000_000f
-                    Row2(if (charging) "Şarj hızı" else "Tüketim", "${abs(ma)} mA · ${String.format(Locale("tr"), "%.1f", w)} W", p)
+                    InfoRow(if (sarjda) "Şarj hızı" else "Tüketim", "${abs(ma)} mA · ${String.format(Locale("tr"), "%.1f", w)} W", p)
                 }
-                Row2("Sağlık", when (b.health) {
-                    BatteryManager.BATTERY_HEALTH_GOOD -> "İyi"; BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Aşırı ısınmış"
-                    BatteryManager.BATTERY_HEALTH_DEAD -> "Ölü"; BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Aşırı voltaj"
-                    BatteryManager.BATTERY_HEALTH_COLD -> "Soğuk"; else -> "Bilinmiyor"
-                }, p)
-                Row2("Sıcaklık", "${String.format(Locale("tr"), "%.1f", b.tempC)} °C", p, warn = b.tempC >= 42f)
-                Row2("Voltaj", "${String.format(Locale("tr"), "%.2f", b.voltageMv / 1000f)} V", p)
-                b.chargeMah?.let { Row2("Kalan kapasite", "$it mAh", p) }
-                b.designMah?.let { Row2("Tahmini tam kapasite", "$it mAh", p) }
-                b.cycles?.let { Row2("Şarj döngüsü", "$it", p) }
-                Row2("Teknoloji", b.tech, p)
+                InfoRow("Sağlık", saglik, p)
+                InfoRow("Sıcaklık", "${String.format(Locale("tr"), "%.1f", b.tempC)} °C", p, warn = b.tempC >= 42f)
+                InfoRow("Voltaj", "${String.format(Locale("tr"), "%.2f", b.voltageMv / 1000f)} V", p)
+                b.chargeMah?.let { InfoRow("Kalan kapasite", "$it mAh", p) }
+                b.designMah?.let { InfoRow("Tahmini tam kapasite", "$it mAh", p) }
+                b.cycles?.let { InfoRow("Şarj döngüsü", "$it", p) }
+                InfoRow("Teknoloji", b.tech, p, last = true)
                 BatteryTrend(log, p)
             }
         }
         item {
-            Section("Depolama ve bellek", Icons.Rounded.Storage, Color(0xFF0A84FF), p) {
-                Row2("Depolama", "${gb(total - free)} / ${gb(total)}", p)
-                Row2("Boş alan", gb(free), p)
-                Row2("RAM", "${gb(ram.totalMem - ram.availMem)} / ${gb(ram.totalMem)}", p)
-                Row2("Boş RAM", gb(ram.availMem) + if (ram.lowMemory) " · düşük!" else "", p, last = true)
-            }
-        }
-        item {
-            val dm = c.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
-            val met = c.resources.displayMetrics
-            val hz = dm?.refreshRate?.let { Math.round(it) }
-            Section("Cihaz", Icons.Rounded.PhoneAndroid, Color(0xFFBF5AF2), p) {
-                Row2("Model", "${Build.MODEL} (${Build.DEVICE})", p)
-                Row2("Marka", Build.BRAND.replaceFirstChar { it.uppercase() }, p)
-                Row2("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})", p)
-                Row2("Güvenlik yaması", Build.VERSION.SECURITY_PATCH, p)
-                Row2("İşlemci", if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else Build.HARDWARE, p)
-                Row2("Çekirdek", "${Runtime.getRuntime().availableProcessors()} · ${Build.SUPPORTED_ABIS.firstOrNull() ?: ""}", p)
-                Row2("Ekran", "${met.widthPixels}×${met.heightPixels} · ${met.densityDpi} dpi" + (hz?.let { " · $it Hz" } ?: ""), p)
-                Row2("Yazılım", Build.DISPLAY, p)
-                Row2("Açık kalma süresi", uptime(), p, last = true)
-            }
-        }
-        item {
-            val cm = c.getSystemService(ConnectivityManager::class.java)
-            val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
-            Section("Ağ", Icons.Rounded.Wifi, Color(0xFF64D2FF), p) {
-                Row2("Bağlantı", when {
+            Panel("Ağ", when {
+                caps == null -> "Bağlantı yok"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobil veri"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "VPN"
+                else -> "Diğer"
+            }, Icons.Rounded.Wifi, Color(0xFF64D2FF), p, isOpen("ag"), { toggle("ag") }) {
+                InfoRow("Bağlantı", when {
                     caps == null -> "Yok"
                     caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
                     caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobil veri"
@@ -248,16 +286,119 @@ private fun Screen(dark: Boolean) {
                     else -> "Diğer"
                 }, p)
                 caps?.let {
-                    Row2("İndirme kapasitesi", "${it.linkDownstreamBandwidthKbps / 1000} Mbps", p)
-                    Row2("Yükleme kapasitesi", "${it.linkUpstreamBandwidthKbps / 1000} Mbps", p)
+                    InfoRow("İndirme kapasitesi", "${it.linkDownstreamBandwidthKbps / 1000} Mbps", p)
+                    InfoRow("Yükleme kapasitesi", "${it.linkUpstreamBandwidthKbps / 1000} Mbps", p)
                 }
-                Row2("Ölçülü bağlantı", if (cm?.isActiveNetworkMetered == true) "Evet" else "Hayır", p, last = true)
+                InfoRow("Ölçülü bağlantı", if (cm?.isActiveNetworkMetered == true) "Evet" else "Hayır", p, last = true)
             }
         }
         item {
-            Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir.",
+            Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir. Değerlerin yanındaki simgeye dokunarak kopyalayabilirsin.",
                 color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         }
+    }
+}
+
+/** Üst kart: cihaz adı, Android sürümü ve güvenlik yaması. */
+@Composable
+private fun Hero(p: Pal) {
+    Column(
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF0B4AA8), Color(0xFF0A84FF)))).padding(20.dp)
+    ) {
+        Text(Build.MANUFACTURER.uppercase(Locale("tr")), color = Color.White.copy(alpha = 0.75f), fontSize = 14.sp)
+        Text(Build.MODEL, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        Text("${Build.PRODUCT} · ${Build.DEVICE}", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, style = tnum)
+        Spacer(Modifier.height(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            HeroChip("Android", "${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}", Modifier.weight(1f))
+            HeroChip("Güvenlik yaması", Build.VERSION.SECURITY_PATCH, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun HeroChip(title: String, value: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = 0.25f)).padding(12.dp)) {
+        Text(title, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+        Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, style = tnum)
+    }
+}
+
+/** Anlık durum: bellek, depolama ve pil halkaları. */
+@Composable
+private fun LiveCard(b: Batt, ram: ActivityManager.MemoryInfo, total: Long, free: Long, now: String, p: Pal) {
+    val ramFrac = if (ram.totalMem > 0) (ram.totalMem - ram.availMem).toFloat() / ram.totalMem else 0f
+    val diskFrac = if (total > 0) (total - free).toFloat() / total else 0f
+    val bc = when { b.level <= 15 -> Color(0xFFFF453A); b.level <= 30 -> Color(0xFFFF9F0A); else -> Color(0xFF30D158) }
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card).padding(20.dp)) {
+        Text("Anlık durum", color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text("Güncellendi $now", color = p.muted, fontSize = 13.sp)
+        Spacer(Modifier.height(18.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Ring("Bellek", ramFrac, "%${(ramFrac * 100).toInt()}",
+                "${gb(ram.totalMem - ram.availMem)} / ${gb(ram.totalMem)}", Color(0xFFBF5AF2), p)
+            Ring("Depolama", diskFrac, "%${(diskFrac * 100).toInt()}",
+                "${gb(total - free)} / ${gb(total)}", Color(0xFF0A84FF), p)
+            Ring("Pil", b.level / 100f, "%${b.level}", b.chargeMah?.let { "$it mAh" } ?: "", bc, p)
+        }
+    }
+}
+
+@Composable
+private fun Ring(label: String, frac: Float, value: String, sub: String, color: Color, p: Pal) {
+    Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val sw = 10.dp.toPx()
+                val tl = Offset(sw / 2, sw / 2); val sz = Size(size.width - sw, size.height - sw)
+                drawArc(p.track, 0f, 360f, false, tl, sz, style = Stroke(sw))
+                drawArc(color, -90f, 360f * frac.coerceIn(0f, 1f), false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
+            }
+            Text(value, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, style = tnum)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(sub, color = p.muted, fontSize = 11.sp, textAlign = TextAlign.Center, style = tnum)
+    }
+}
+
+/** Daraltılabilir bölüm: ikonlu başlık, altında satırlar. */
+@Composable
+private fun Panel(
+    title: String, subtitle: String, icon: ImageVector, tint: Color, p: Pal,
+    open: Boolean, onToggle: () -> Unit, content: @Composable ColumnScope.() -> Unit
+) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card)) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tint), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(title, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = p.muted, fontSize = 13.sp, maxLines = 1)
+            }
+            Icon(if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, null, tint = p.muted)
+        }
+        if (open) content()
+    }
+}
+
+/** Tek satır: etiket, değer ve değeri kopyalayan düğme. */
+@Composable
+private fun InfoRow(label: String, value: String, p: Pal, warn: Boolean = false, last: Boolean = false) {
+    val c = LocalContext.current
+    Column {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(label, color = p.muted, fontSize = 13.sp)
+                Text(value, color = if (warn) Color(0xFFFF9F0A) else p.ink, fontSize = 15.sp, style = tnum)
+            }
+            IconButton(onClick = { copyValue(c, label, value) }) {
+                Icon(Icons.Rounded.ContentCopy, contentDescription = "$label kopyala", tint = p.muted, modifier = Modifier.size(20.dp))
+            }
+        }
+        if (!last) HorizontalDivider(color = p.line, modifier = Modifier.padding(start = 16.dp))
     }
 }
 
@@ -294,49 +435,4 @@ private fun BatteryTrend(log: List<Pair<String, Int>>, p: Pal) {
             Text(log.last().first, color = p.muted, fontSize = 12.sp)
         }
     }
-}
-
-@Composable
-private fun Ring(label: String, frac: Float, value: String, color: Color, p: Pal) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(92.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val sw = 10.dp.toPx()
-                val tl = Offset(sw / 2, sw / 2); val sz = Size(size.width - sw, size.height - sw)
-                drawArc(p.track, 0f, 360f, false, tl, sz, style = Stroke(sw))
-                drawArc(color, -90f, 360f * frac.coerceIn(0f, 1f), false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
-            }
-            Text(value, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, style = tnum)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(label, color = p.muted, fontSize = 13.sp)
-    }
-}
-
-/** Bölüm kartı: ikonlu başlık, altında satırlar. */
-@Composable
-private fun Section(title: String, icon: ImageVector, tint: Color, p: Pal, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.card)) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier.size(30.dp).clip(RoundedCornerShape(10.dp))
-                    .background(Brush.linearGradient(listOf(tint, tint.copy(alpha = 0.6f)))),
-                contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
-            Text(title, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
-        }
-        content()
-    }
-}
-
-@Composable
-private fun Row2(k: String, v: String, p: Pal, last: Boolean = false, warn: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(k, color = p.ink, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        Text(v, color = if (warn) Color(0xFFFF453A) else p.muted, fontSize = 16.sp, style = tnum)
-    }
-    if (!last) Box(Modifier.padding(start = 16.dp).fillMaxWidth().height(0.5.dp).background(p.line))
 }

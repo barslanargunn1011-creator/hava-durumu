@@ -1,1 +1,1 @@
-Sistem Bilgisi: pil bölümünde tahmini tam kapasitenin zamanla değişimi grafik olarak gösterilir (pil %50 üstündeyken günde bir kayıt).
+Sistem Bilgisi yeniden tasarlandı: anlık durum halkaları, daraltılabilir bölümler (İşletim sistemi, Cihaz, İşlemci ve ekran, Bellek ve depolama, Pil, Ağ), her değeri tek dokunuşla kopyalama ve pil sağlığı grafiği.
