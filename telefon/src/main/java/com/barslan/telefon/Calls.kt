@@ -147,6 +147,7 @@ private fun CallScreen(call: Call?) {
     }
     val state = Calls.state
     var keypad by remember { mutableStateOf(false) }
+    var replies by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var seconds by remember { mutableIntStateOf(0) }
     LaunchedEffect(state) {
@@ -221,13 +222,16 @@ private fun CallScreen(call: Call?) {
                 SmallAction(Line.ALARM, "Hatırlat") {
                     remindLater(context, number, name); call?.reject(false, null); done()
                 }
-                SmallAction(Line.CHAT, "Mesaj") {
-                    call?.reject(false, null); done()
-                    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }
+                SmallAction(Line.CHAT, "Mesaj") { replies = true }
                 SmallAction(Line.CLOSE, "Reddet", Color(0xFFEB4D4B)) { call?.reject(false, null); done() }
             }
             SlideToAnswer { call?.answer(VideoProfile.STATE_AUDIO_ONLY); done() }
+            if (replies) QuickReplies(number, onPick = { text ->
+                replies = false
+                call?.reject(false, null); done()
+                // Mesaj uygulamasını hazır metinle açar; gönder tuşu kullanıcıda kalır (SMS izni istenmez)
+                runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")).putExtra("sms_body", text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }, onDismiss = { replies = false })
         } else {
             if (keypad) {
                 Keys(small = true) { d ->
@@ -411,6 +415,30 @@ private fun SlideToAnswer(onAnswer: () -> Unit) {
     }
 }
 
+
+/** Gelen aramayı hazır bir mesajla yanıtla (Google Telefon'daki gibi). */
+@Composable
+private fun QuickReplies(number: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    val presets = listOf(
+        "Şu an konuşamıyorum, sonra arayacağım.",
+        "Toplantıdayım, müsait olunca dönerim.",
+        "Yoldayım, birazdan ararım.",
+        "Sonra arayabilir misin?"
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Hazır mesajla yanıtla") },
+        text = {
+            Column {
+                presets.forEach { p ->
+                    Text(p, Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 12.dp), fontSize = 16.sp)
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Vazgeç") } }
+    )
+}
 
 /** "Hatırlat": 1 saat sonra "geri ara" bildirimi. */
 fun remindLater(context: Context, number: String, name: String?) {
