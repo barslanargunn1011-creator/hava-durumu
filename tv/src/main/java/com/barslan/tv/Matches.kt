@@ -195,6 +195,22 @@ object Matches {
         ).sortedBy { it.time }
     }
 
+    /** 2026-27 sezonunun yayın hakları bu tarihte biter; sonrası için eski kanal gösterilmez. */
+    private val RIGHTS_END = LocalDate.of(2027, 7, 1).atStartOfDay(ZONE).toInstant().toEpochMilli()
+
+    /** Maçın turnuvasına göre Türkiye'deki yayıncısı; bilinmiyorsa null. */
+    fun channel(m: Match): String? {
+        val c = m.competition
+        return when {
+            m.time >= RIGHTS_END -> null
+            c.contains("Uluslar Ligi") || c.contains("Türkiye Kupası") -> "ATV · A Spor"
+            c.contains("Süper Kupa") && !c.contains("UEFA") -> "ATV · A Spor"
+            c.contains("UEFA") || c.contains("Şampiyonlar Ligi") || c.contains("Avrupa Ligi") || c.contains("Konferans Ligi") -> "TRT · tabii"
+            c.contains("Süper Lig") -> "beIN Sports · TOD"
+            else -> null
+        }
+    }
+
     /** Dar yer için: "Çaykur Rizespor" → "Rizespor". */
     fun shortName(n: String) = n.replace(Regex("^(Corendon|Çaykur|İstanbul|RAMS) "), "")
         .replace(Regex(" (Futbol Kulübü|Sportif Faaliyetler|FK|SK|A\\.Ş\\.)$"), "")
@@ -246,6 +262,9 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
                             Column {
                                 Text("${it.home} – ${it.away}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 Text("${Matches.whenText(it, now)} · ${it.competition}", fontSize = 12.sp, color = Dim)
+                                Matches.channel(it)?.let { tv ->
+                                    Text("📺 $tv", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
+                                }
                             }
                         }
                     }

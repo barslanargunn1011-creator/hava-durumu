@@ -1,1 +1,1 @@
-BuGök: hava durumu simgeleri daha canlı ve hacimli; bildirim zili altın sarısı; maç kartı üst çubukta.
+BuGök: maç kartının üstüne gelince yayınlayan kanal da yazar; hava simgeleri canlı, zil altın sarısı.
