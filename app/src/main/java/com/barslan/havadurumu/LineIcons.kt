@@ -1,13 +1,4 @@
 package com.barslan.havadurumu
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -37,8 +28,7 @@ enum class Line {
 
 @Composable
 fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).camIkon(), contentAlignment = Alignment.Center) {
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(modifier.size(size)) {
         val k = this.size.width / 24f
         val w = 2f * k
         val st = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -192,14 +182,4 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.TIMER -> { ring(12f, 13f, 7.5f); path { m(12f, 9f); l(12f, 13f); l(14.8f, 14.6f) }; ln(10f, 3f, 14f, 3f); ln(18f, 6.5f, 19.5f, 5f) }
         }
     }
-    }
 }
-
-// Galeri'deki "Soft Light Glass" yüzeyi, daire biçiminde (GlassCircle ile aynı).
-private fun Modifier.camIkon(): Modifier = this
-    .shadow(6.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.6f))
-    .clip(CircleShape)
-    .background(Color(0xB31B1B21))
-    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.02f))))
-    .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.08f))), CircleShape)
-    .padding(3.dp)
