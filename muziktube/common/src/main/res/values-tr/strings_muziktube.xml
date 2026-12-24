@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_sign_in_to_save">Videoları oynatma listelerine kaydetmek için oturum aç</string>
+    <string name="diagnostic_log_send_desc">Hata bildirimleri için. Açtığın videoları ve kanalları içerir; şifreler ve oturum anahtarları çıkarılır</string>
+    <string name="diagnostic_log_subject">%1$s %2$s tanılama günlüğü</string>
+    <string name="diagnostic_log_failed">Tanılama günlüğü oluşturulamadı</string>
+    <string name="signed_in_success">Oturum açıldı</string>
+    <string name="feedback_failed">YouTube\'a gönderilemedi. Tekrar dene.</string>
+    <string name="subscribed_to_channel_name">Abone olundu: %1$s</string>
+    <string name="unsubscribed_from_channel_name">Abonelikten çıkıldı: %1$s</string>
+    <string name="subscribe_on_phone">Bu telefonda abone ol</string>
+    <string name="unsubscribe_on_phone">Bu telefonda abonelikten çık</string>
+    <string name="subscribed_on_phone">%1$s bu telefondaki aboneliklerine eklendi</string>
+    <string name="unsubscribed_on_phone">%1$s bu telefondan kaldırıldı</string>
+    <string name="subscribe_failed">Abone olunamadı. Tekrar dene.</string>
+    <string name="unsubscribe_failed">Abonelikten çıkılamadı. Tekrar dene.</string>
+    <string name="action_undo">Geri al</string>
+    <string name="msg_player_no_connection_retry">Bağlantı yok. İnternet gelince tekrar denenecek, ya da oynat\'a dokun.</string>
+    <string name="msg_player_no_connection_short">Bağlantı yok — tekrar deneniyor…</string>
+    <string name="msg_player_no_connection_tap">Bağlantı yok — tekrar denemek için oynat\'a dokun</string>
+    <string name="msg_quality_pin_fallback">%1$s çalışmıyor — bu video için kalite Otomatik yapıldı</string>
+    <string name="msg_audio_pin_fallback">Ses parçası çalışmıyor — bu video için varsayılan ses kullanılıyor</string>
+    <string name="update_check_failed">Güncellemeler denetlenemedi. Daha sonra tekrar dene.</string>
+    <string name="playlist_name_hint">Oynatma listesi adı</string>
+    <string name="subtitle_white_glass">Buzlu cam üstünde beyaz</string>
+    <string name="player_return_youtube_dislike">Beğenmeme sayıları (Return YouTube Dislike)</string>
+    <string name="channel_sort_failed">Bu kanal sıralanamadı. Tekrar dene.</string>
+    <string name="install_bridge">ATV/Amazon köprüsünü yükle</string>
+    <string name="fix_empty_subs_and_channels">Boş Abonelikler ve Kanallar sorununu düzelt</string>
+</resources>
