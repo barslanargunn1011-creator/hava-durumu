@@ -121,13 +121,14 @@ fun Unlock(a: SecureActivity) {
         if (pass.isEmpty() || busy) return; busy = true; err = null
         scope.launch { val ok = withContext(Dispatchers.Default) { runCatching { Kasa.unlock(pass.toCharArray()) } }; busy = false; if (ok.isFailure) err = "Kasa okunamadı" else if (ok.getOrDefault(false)) pass = "" else { err = "Ana şifre yanlış" } }
     }
-    LaunchedEffect(Unit) { if (Kasa.bio) bio() }
+    // Uygulama öne gelmeden açılan parmak izi penceresi kaybolmasın diye kısa bir bekleme
+    LaunchedEffect(Unit) { if (Kasa.bio) { kotlinx.coroutines.delay(400); bio() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
         LineIcon(Line.LOCK, p.accent, 56.dp); Title("Şifreler")
-        Field("Ana şifre", pass, secret = true, ime = ImeAction.Done, onDone = ::go) { pass = it }
+        if (Kasa.bio) Btn("Parmak iziyle aç", Modifier.fillMaxWidth(), Line.SHIELD) { bio() }
         err?.let { Text(it, color = p.red, fontSize = 14.sp) }
+        Field("Ana şifre", pass, secret = true, ime = ImeAction.Done, onDone = ::go) { pass = it }
         Btn(if (busy) "Açılıyor…" else "Aç", Modifier.fillMaxWidth(), enabled = !busy && pass.isNotEmpty()) { go() }
-        if (Kasa.bio) Btn("Parmak iziyle aç", Modifier.fillMaxWidth(), Line.SHIELD, filled = false) { bio() }
     }
 }
 
