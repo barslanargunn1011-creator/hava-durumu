@@ -2,8 +2,8 @@ package com.barslan.tv
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
-import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.SettingsEthernet
@@ -229,17 +228,17 @@ fun greeting(d: Date): String = when (Calendar.getInstance().apply { time = d }.
     else -> "İyi geceler"
 }
 
+/** Profil simgesi: canlı mavi yuvarlak üstünde belirgin beyaz B. */
 @Composable
 fun Avatar(size: androidx.compose.ui.unit.Dp) {
-    // BuGök logosu (uygulama simgesi); yüklenemezse eski kişi simgesi.
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val logo = remember { ctx.getDrawable(R.drawable.ic_launcher)?.toBitmap(192, 192)?.asImageBitmap() }
-    Box(Modifier.size(size).clip(CircleShape).background(Color(0x40FFFFFF), CircleShape), contentAlignment = Alignment.Center) {
-        if (logo != null) {
-            Image(logo, null, Modifier.size(size))
-        } else {
-            Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(size * 0.6f))
-        }
+    Box(
+        Modifier.size(size).clip(CircleShape)
+            .background(Brush.linearGradient(listOf(Color(0xFF4FA3FF), Color(0xFF1F6BFF), Color(0xFF0A45D8))))
+            .border(size * 0.045f, Color(0xE6FFFFFF), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        val letter = with(LocalDensity.current) { (size * 0.62f).toSp() }
+        Text("B", fontSize = letter, lineHeight = letter, fontWeight = FontWeight.Black, color = Color.White)
     }
 }
 
