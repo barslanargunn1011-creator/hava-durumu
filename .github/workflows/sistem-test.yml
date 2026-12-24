@@ -2,6 +2,8 @@ name: Sistem test
 on:
   push:
     branches: [sistem-cizimli]
+permissions:
+  contents: write
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -21,5 +23,8 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: 33, arch: x86_64, target: google_apis, profile: pixel_4, cores: 4, script: bash .github/test.sh }
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: test, path: shots }
+        run: |
+          sudo apt-get install -y imagemagick >/dev/null
+          mogrify -format jpg -resize 540x -quality 85 shots/*.png && rm shots/*.png
+          git config user.name test; git config user.email test@users.noreply.github.com
+          git add -f shots; git commit -qm "Geçici ekran görüntüleri"; git push -q origin HEAD:sistem-cizimli
