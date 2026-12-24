@@ -114,6 +114,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # sürüm adı commit sayısından (apps.json ile aynı)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -134,7 +136,8 @@ jobs:
             echo "keyAlias=androiddebugkey"
             echo "keyPassword=android"
           } > keystore.properties
-          gradle :mobile:assembleStmobileRelease
+          n=$(git rev-list --count HEAD -- .)
+          gradle :mobile:assembleStmobileRelease -PstoreVersion="1.$n"
           mkdir -p ../dist
           cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../dist/muziktube.apk
       - uses: actions/upload-artifact@v4

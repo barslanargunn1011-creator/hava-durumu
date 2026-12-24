@@ -1,1 +1,1 @@
-Uygulamanın tamamı Türkçe: ayarlar, pil, canlı sohbet, sesli çeviri, Discord ve oynatma listeleri de çevrildi.
+Uygulamadaki sürüm numarası artık Burak Store'dakiyle aynı.
