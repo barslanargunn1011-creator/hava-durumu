@@ -323,6 +323,44 @@ public final class MeeTuneLibrary {
         return counts;
     }
 
+    /** A phone playlist as M3U, each song its title, artist and link. */
+    static void exportM3u(Context c, String browseId, String name, Uri file) throws Exception {
+        List<String[]> songs = new ArrayList<>();
+        for (MusicApi.Shelf shelf : songs(c, browseId)) {
+            for (MusicApi.Item song : shelf.items) songs.add(new String[] {song.videoId, song.title, song.artist});
+        }
+        try (OutputStream out = c.getContentResolver().openOutputStream(file, "wt")) {
+            if (out == null) throw new java.io.IOException("no file");
+            out.write(MeeTuneShare.m3u(name, songs).getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    // ------------------------------------------------------------------------------ YouTube link
+
+    /**
+     * Blocking: a YouTube or YouTube Music playlist copied into a phone playlist, no account needed for a
+     * public or unlisted one. Copied again later, its new songs join the same phone playlist.
+     * Returns {browse id, name, songs in it, songs new here}.
+     */
+    static Object[] importList(Context c, String listId) throws Exception {
+        String name = null;
+        String art = null;
+        List<MusicApi.Item> songs = new ArrayList<>();
+        for (MusicApi.Shelf shelf : MusicApi.browse(c, "VL" + listId, null)) {
+            if (shelf.header) {
+                name = shelf.items.get(0).title;
+                art = shelf.items.get(0).art;
+                continue;
+            }
+            for (MusicApi.Item item : shelf.items) if (item.kind == MusicApi.SONG && item.playable()) songs.add(item);
+            if (!songs.isEmpty()) break; // the list itself; what follows it is only suggested
+        }
+        if (songs.isEmpty()) throw new java.io.IOException("no songs in " + listId);
+        for (MusicApi.Item song : songs) if (song.art == null) song.art = art; // an album's songs share its cover
+        String browseId = playlistFrom(c, "youtube", listId, name != null ? name : "YouTube");
+        return new Object[] {browseId, name != null ? name : "YouTube", songs.size(), add(c, browseId, songs)};
+    }
+
     // ------------------------------------------------------------------------------ sheets
 
     /**
@@ -373,6 +411,12 @@ public final class MeeTuneLibrary {
                 popup.dismiss();
                 askName(a, card.title, name -> rename(a, id, name));
             });
+            if (a instanceof MeeTuneActivity) {
+                MeeTuneSongMenu.row(content, R.drawable.ic_meetune_share, a.getString(R.string.muziktube_m3u), null, () -> {
+                    popup.dismiss();
+                    ((MeeTuneActivity) a).exportM3u(id, card.title);
+                });
+            }
         }
         MeeTuneSongMenu.row(content, R.drawable.ic_meetune_delete, a.getString(isPlaylist(id)
                 ? R.string.meetune_delete_playlist : R.string.meetune_unsave_phone), null, () -> {
@@ -384,9 +428,13 @@ public final class MeeTuneLibrary {
 
     /** The playlist name box: {@code done} with a name that is not blank. */
     static void askName(Activity a, @Nullable String current, Consumer<String> done) {
+        askName(a, current, R.string.meetune_playlist_name, done);
+    }
+
+    static void askName(Activity a, @Nullable String current, int hint, Consumer<String> done) {
         EditText field = new EditText(a);
         field.setSingleLine(true);
-        field.setHint(R.string.meetune_playlist_name);
+        field.setHint(hint);
         if (current != null) field.setText(current);
         int pad = MeeTuneAdapter.dp(a, 20);
         LinearLayout box = new LinearLayout(a);
@@ -479,16 +527,21 @@ public final class MeeTuneLibrary {
     }
 
     /** The phone playlist a Spotify playlist was imported into before, else a new one by its name. */
-    private static synchronized String spotifyPlaylist(Context c, MeeTuneSpotify.Playlist from) throws JSONException {
+    private static String spotifyPlaylist(Context c, MeeTuneSpotify.Playlist from) throws JSONException {
+        return playlistFrom(c, "spotify", from.id, from.name);
+    }
+
+    /** The phone playlist {@code id} of {@code source} was imported into before, else a new one named {@code name}. */
+    private static synchronized String playlistFrom(Context c, String source, String id, String name) throws JSONException {
         JSONObject library = load(c);
         JSONArray all = library.getJSONArray("playlists");
         for (int i = 0; i < all.length(); i++) {
-            if (from.id.equals(all.getJSONObject(i).optString("spotify"))) return PLAYLIST + all.getJSONObject(i).optString("id");
+            if (id.equals(all.getJSONObject(i).optString(source))) return PLAYLIST + all.getJSONObject(i).optString("id");
         }
-        String browseId = create(c, from.name);
+        String browseId = create(c, name);
         library = load(c);
         JSONObject p = playlist(library, browseId);
-        if (p != null) p.put("spotify", from.id);
+        if (p != null) p.put(source, id);
         store(c, library);
         return browseId;
     }

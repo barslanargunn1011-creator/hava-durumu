@@ -873,6 +873,10 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
 
     private void search(String query) {
         if (query.isEmpty()) return;
+        if (importLink(query)) { // MÜZİKTUBE: a playlist's link pasted in Search
+            closeSuggestions();
+            return;
+        }
         mQuery = query;
         mFilter = 0;
         if (mFilters != null) mFilters.setSelected(0);
@@ -1272,6 +1276,11 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
      */
     private List<MeeTuneAdapter.Row> display(Page page) {
         List<MeeTuneAdapter.Row> rows = shown(page);
+        if (MeeTune.HISTORY.equals(page.browseId) && !rows.isEmpty() && MeeTuneListening.any(this)) {
+            List<MeeTuneAdapter.Row> out = new ArrayList<>(rows); // MÜZİKTUBE: the last seven days over the songs
+            out.add(0, MeeTuneAdapter.viewRow(new MeeTuneListening(this)));
+            return out;
+        }
         if (page.likedPhone != null) { // Liked music: the account's likes, or the ones kept on this phone
             List<MeeTuneAdapter.Row> out = new ArrayList<>(rows);
             out.add(head(rows) != null ? 1 : 0, MeeTuneAdapter.viewRow(sectionChips(page,
@@ -1456,6 +1465,12 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             MeeTuneSongMenu.place(this, popup, anchor, false);
             return;
         }
+        if (!songs.isEmpty() && page.browseId != null && page.browseId.startsWith("VL")) {
+            popupRow(content, getString(R.string.muziktube_copy_phone), false, () -> {
+                popup.dismiss();
+                importList(page.browseId.substring(2));
+            });
+        }
         popupRow(content, getString(R.string.mobile_watch_share), false, () -> {
             popup.dismiss();
             String link = head.saveId != null ? MusicApi.ORIGIN + "/playlist?list=" + head.saveId
@@ -1610,6 +1625,65 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
                         android.widget.Toast.makeText(this, counts != null ? getString(R.string.meetune_imported, counts[0], counts[1])
                                 : getString(R.string.meetune_import_failed), android.widget.Toast.LENGTH_LONG).show());
             });
+
+    /** MÜZİKTUBE: the phone playlist going out as M3U, {browse id, name}, while its file is picked. */
+    @Nullable
+    private String[] mM3u;
+    private final ActivityResultLauncher<Intent> mExportM3u = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                Uri file = result.getData() != null ? result.getData().getData() : null;
+                String[] list = mM3u;
+                mM3u = null;
+                if (result.getResultCode() != RESULT_OK || file == null) return;
+                MeeTune.run(this, () -> {
+                    if (list == null) throw new IllegalStateException("the app was closed meanwhile");
+                    MeeTuneLibrary.exportM3u(this, list[0], list[1], file);
+                    return true;
+                }, (done, error) -> android.widget.Toast.makeText(this, done != null ? R.string.muziktube_m3u_done
+                        : R.string.meetune_export_failed, android.widget.Toast.LENGTH_SHORT).show());
+            });
+
+    void exportM3u(String browseId, String name) {
+        mM3u = new String[] {browseId, name};
+        // octet-stream: the file picker would add its own ending to an audio type's name
+        mExportM3u.launch(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, MeeTuneShare.fileName(name)));
+    }
+
+    /** MÜZİKTUBE: a pasted playlist link copied to the phone and opened; false when {@code text} is no such link. */
+    boolean importLink(String text) {
+        String list = MeeTuneShare.listId(text);
+        if (list == null) return false;
+        importList(list);
+        return true;
+    }
+
+    private void importList(String list) {
+        android.widget.Toast.makeText(this, R.string.muziktube_importing, android.widget.Toast.LENGTH_SHORT).show();
+        MeeTune.run(this, () -> MeeTuneLibrary.importList(this, list), (done, error) -> {
+            if (done == null) {
+                android.util.Log.w("MeeTune", "playlist import: " + error);
+                android.widget.Toast.makeText(this, R.string.muziktube_import_failed, android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+            android.widget.Toast.makeText(this, getString(R.string.muziktube_imported, done[1], (int) done[2], (int) done[3]),
+                    android.widget.Toast.LENGTH_LONG).show();
+            if (done[0].equals(current().browseId)) return; // its page is open, and shows them already
+            Page page = new Page(mTab);
+            page.browseId = (String) done[0];
+            page.title = (String) done[1];
+            push(page);
+        });
+    }
+
+    /** Settings' Import by link: asks for it. */
+    void askLink() {
+        MeeTuneLibrary.askName(this, null, R.string.muziktube_link, link -> {
+            if (!importLink(link)) {
+                android.widget.Toast.makeText(this, R.string.muziktube_bad_link, android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+    }
 
     /** Settings' Export library: a JSON file where the listener picks. */
     void exportLibrary() {
@@ -1868,7 +1942,9 @@ public class MeeTuneActivity extends MobileActivity implements MiniPlayerBridge.
             return;
         }
         if (MeeTuneLibrary.NEW.equals(item.browseId)) {
-            MeeTuneLibrary.askName(this, null, name -> MeeTuneLibrary.create(this, name));
+            MeeTuneLibrary.askName(this, null, R.string.muziktube_name_or_link, name -> {
+                if (!importLink(name)) MeeTuneLibrary.create(this, name);
+            });
             return;
         }
         if (MeeTuneLocal.PAGE.equals(item.browseId) && !MeeTuneLocal.allowed(this) && mAskedLocal == null) {

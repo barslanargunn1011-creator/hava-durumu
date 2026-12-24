@@ -1,1 +1,1 @@
-Dosya yöneticisinden tüm müzik dosyaları 'Şununla aç' ile MüzikTube'da açılabiliyor.
+Müzikte bağlantıyla çalma listesi içe aktarma, listeyi M3U olarak dışa aktarma ve Geçmiş'te son 7 günün dinleme süresi eklendi.

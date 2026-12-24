@@ -80,6 +80,7 @@ public final class MeeTuneWatchtime {
         String song = mSource.songId();
         long position = mSource.positionMs();
         boolean playing = mSource.playing();
+        if (song != null && playing) MeeTuneListening.add(mApp, (int) (TICK_MS / 1000)); // MÜZİKTUBE: History's week
         if (song == null ? mSong != null : !song.equals(mSong)) {
             if (mSong != null) send(mSong, mFrom, mLast, false, true);
             mSong = song;

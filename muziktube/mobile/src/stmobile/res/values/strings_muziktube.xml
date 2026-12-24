@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MÜZİKTUBE: link import, M3U and the listening week -->
+<resources>
+    <string name="muziktube_name_or_link">Playlist name, or a YouTube playlist link</string>
+    <string name="muziktube_link">YouTube playlist link</string>
+    <string name="muziktube_link_title">Import by link</string>
+    <string name="muziktube_link_summary">Copy a public or unlisted YouTube or YouTube Music playlist to this phone, no account needed</string>
+    <string name="muziktube_bad_link">That is not a YouTube playlist link</string>
+    <string name="muziktube_importing">Copying the playlist…</string>
+    <string name="muziktube_imported">%1$s: %2$d songs, %3$d new</string>
+    <string name="muziktube_import_failed">Could not open the playlist. It has to be public or unlisted</string>
+    <string name="muziktube_copy_phone">Copy to this phone</string>
+    <string name="muziktube_m3u">Export as M3U</string>
+    <string name="muziktube_m3u_done">Playlist exported</string>
+    <string name="muziktube_week">Last 7 days</string>
+    <string name="muziktube_minutes">%1$d min</string>
+    <string name="muziktube_hours">%1$d h %2$d min</string>
+</resources>
