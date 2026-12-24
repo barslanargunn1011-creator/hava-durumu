@@ -330,7 +330,8 @@ android {
             versionCode 30802
             // Telegram betas (tools/telegram_beta.py) pass -PbetaVersion=3.6.5.N: same versionCode,
             // so a beta installs over the release and the next release updates it.
-            versionName project.findProperty('betaVersion') ? "${project.betaVersion} Beta" : "3.8.2 Boop"
+            versionName project.findProperty('betaVersion') ? "${project.betaVersion} Beta"
+                    : (project.findProperty('storeVersion') ?: "3.8.2") // MÜZİKTUBE: Burak Store'daki numara (apk.yml verir)
         }
     }
 }
