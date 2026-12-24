@@ -39,18 +39,11 @@ object Kasa {
     /** Ön planda ekran varken kilitlenmez. */
     @Volatile var visible = 0
 
-    /** Telefonun ekranı kapanınca kasa kilitlenir. */
-    private val ekranKapandi = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = lock() }
-    fun init(c: Context) {
-        if (!::ctx.isInitialized) {
-            ctx = c.applicationContext
-            ctx.registerReceiver(ekranKapandi, IntentFilter(Intent.ACTION_SCREEN_OFF))
-        }
-    }
+    fun init(c: Context) { if (!::ctx.isInitialized) ctx = c.applicationContext }
     private val file get() = AtomicFile(File(ctx.filesDir, "kasa.json"))
     fun exists() = File(ctx.filesDir, "kasa.json").exists() || File(ctx.filesDir, "kasa.json.bak").exists()
     fun prefs() = ctx.getSharedPreferences("ayar", Context.MODE_PRIVATE)
-    /** Dakika; 0 = hemen, -1 = yalnızca telefonun ekranı kapanınca. */
+    /** Dakika; 0 = hemen, -1 = uygulama kapanana kadar açık kalsın. */
     var timeout: Int get() = prefs().getInt("sure", -1); set(v) { prefs().edit().putInt("sure", v).apply() }
     fun newId() = UUID.randomUUID().toString()
 
