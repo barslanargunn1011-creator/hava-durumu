@@ -109,7 +109,7 @@ object Kasa {
     private val auto = Runnable { check() }
     /** Süre dolduysa kilitler. */
     fun check(): Boolean {
-        if (key == null) return false
+        if (key == null) { cihazAc(); if (key == null) return false }
         if (SystemClock.elapsedRealtime() < holdUntil) { main.removeCallbacks(auto); main.postDelayed(auto, holdUntil - SystemClock.elapsedRealtime() + 500); return true }
         if (timeout >= 0 && visible == 0 && SystemClock.elapsedRealtime() - last > timeout * 60_000L) { lock(); return false }
         return true
@@ -150,7 +150,6 @@ object Kasa {
 
     // ---- Telefon kilidine bağlı açılış: telefon kilidi açıkken kasa ana şifre ya da parmak izi istemeden açılır ----
     private const val CIHAZ_ALIAS = "kasa-cihaz"
-    private var cihazDenendi = false
 
     private fun say(m: String) {
         android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -175,11 +174,10 @@ object Kasa {
             .onFailure { say("Cihaz kilidi kaydedilemedi: ${it.javaClass.simpleName} ${it.message}") }
     }
 
-    /** Süreç ilk açıldığında, telefon kilidi açıksa kasayı açar. Kilit kapalıysa sessizce vazgeçer; anahtarı silmez. */
+    /** Kasa kapalıysa, telefon kilidi açıksa ana şifre ya da parmak izi istemeden açar. Kilit kapalıysa sessizce vazgeçer; anahtarı silmez. */
     private fun cihazAc() {
-        if (cihazDenendi) return
-        cihazDenendi = true
-        val p = prefs().getString("cihaz", null) ?: return say("Cihaz kilidi kaydı yok, bir kere açılması gerekiyor")
+        if (key != null || !::ctx.isInitialized) return
+        val p = prefs().getString("cihaz", null) ?: return
         runCatching {
             val k = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(CIHAZ_ALIAS, null) as SecretKey
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, un(p.substringBefore(':')))) }
