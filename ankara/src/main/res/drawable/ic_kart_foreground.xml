@@ -1,0 +1,21 @@
+<!-- Üstünde Ankara olan ulaşım kartı -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="1.0000" android:scaleY="1.0000" android:translateX="0.000" android:translateY="0.000">
+        <path android:fillColor="#FF0A4B57" android:pathData="M33,38h46a6,6 0 0,1 6,6v26a6,6 0 0,1 -6,6h-46a6,6 0 0,1 -6,-6v-26a6,6 0 0,1 6,-6z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M29,33h46a6,6 0 0,1 6,6v26a6,6 0 0,1 -6,6h-46a6,6 0 0,1 -6,-6v-26a6,6 0 0,1 6,-6z" />
+        <path android:fillColor="#FFE5304F" android:pathData="M23,59H81V65a6,6 0 0,1 -6,6H29a6,6 0 0,1 -6,-6z" />
+        <path android:fillColor="#FFFFC83D" android:pathData="M29.6,38h5.3a1.6,1.6 0 0,1 1.6,1.6v3.3999999999999995a1.6,1.6 0 0,1 -1.6,1.6h-5.3a1.6,1.6 0 0,1 -1.6,-1.6v-3.3999999999999995a1.6,1.6 0 0,1 1.6,-1.6z" />
+        <path android:fillColor="#00000000" android:strokeColor="#FF0A6670" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M66.5,40a4,4 0 0,1 0,5.4M69.5,37.6a7.6,7.6 0 0,1 0,10.2" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M29.3,63.4h14.4a1.3,1.3 0 0,1 1.3,1.3v0.0a1.3,1.3 0 0,1 -1.3,1.3h-14.4a1.3,1.3 0 0,1 -1.3,-1.3v-0.0a1.3,1.3 0 0,1 1.3,-1.3zM49.3,63.4h5.4a1.3,1.3 0 0,1 1.3,1.3v0.0a1.3,1.3 0 0,1 -1.3,1.3h-5.4a1.3,1.3 0 0,1 -1.3,-1.3v-0.0a1.3,1.3 0 0,1 1.3,-1.3z" />
+    </group>
+    <group android:scaleX="0.3280" android:scaleY="0.3280" android:translateX="25.072" android:translateY="35.220">
+        <path android:fillColor="#FF0A4B57" android:pathData="M33,38h21a1,1 0 0,1 1,1v3a1,1 0 0,1 -1,1h-21a1,1 0 0,1 -1,-1v-3a1,1 0 0,1 1,-1zM28,43h31a1,1 0 0,1 1,1v4a1,1 0 0,1 -1,1h-31a1,1 0 0,1 -1,-1v-4a1,1 0 0,1 1,-1zM28.5,49h2.7v16h-2.7zM32.4,49h2.7v16h-2.7zM36.3,49h2.7v16h-2.7zM40.2,49h2.7v16h-2.7zM44.1,49h2.7v16h-2.7zM48.0,49h2.7v16h-2.7zM51.9,49h2.7v16h-2.7zM55.8,49h2.7v16h-2.7zM25.8,65h35.4a0.8,0.8 0 0,1 0.8,0.8v5.9a0.8,0.8 0 0,1 -0.8,0.8h-35.4a0.8,0.8 0 0,1 -0.8,-0.8v-5.9a0.8,0.8 0 0,1 0.8,-0.8z" />
+    </group>
+    <group android:scaleX="0.5576" android:scaleY="0.5576" android:translateX="53.772" android:translateY="59.000">
+        <path android:fillColor="#FF0A4B57" android:pathData="M-9,0V-7a9,8 0 0,1 18,0V0zM-.35,-14v-4h.7v4zM-13.4,0V-21l.9,-4l.9,4V0zM-14.0,-17h3v1.1h-3zM11.6,0V-21l.9,-4l.9,4V0zM11.0,-17h3v1.1h-3z" />
+    </group>
+    <group android:scaleX="0.4510" android:scaleY="0.4510" android:translateX="31.878" android:translateY="26.303">
+        <path android:fillColor="#FFE5304F" android:pathData="M71.4,43h5.2l1.6,29.5h-8.4zM68,37.7h12l-2.4,5.3h-7.2zM67.6,32.8h12.8a2.1,2.1 0 0,1 2.1,2.1v0.0a2.1,2.1 0 0,1 -2.1,2.1h-12.8a2.1,2.1 0 0,1 -2.1,-2.1v-0.0a2.1,2.1 0 0,1 2.1,-2.1zM68,31.9a6,6 0 0,1 12,0zM73.2,26l.5,-6.5h.6l.5,6.5z" />
+    </group>
+</vector>

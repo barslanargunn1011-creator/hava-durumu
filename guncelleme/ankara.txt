@@ -1,1 +1,1 @@
-Yeni simge: Anıtkabir ve Atakule, altında otobüs, metro, Ankaray ve Başkentray.
+Yeni simge: camında Ankara olan otobüs-bilet. Favoriler'in altından ulaşım kartı simgesi de seçilebilir.
