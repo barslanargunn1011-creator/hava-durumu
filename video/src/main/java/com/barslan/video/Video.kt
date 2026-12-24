@@ -389,7 +389,7 @@ fun VideoPlayer(item: Clip, onNext: (() -> Unit)? = null, nextName: String? = nu
                         }, subtitle != null) { Text("CC", color = it, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                         Side({ Pip.enter(activity) }) { PipIcon(it, 22.dp) }
                         Side({ panel = if (panel == "daha") null else "daha"; touch++ }, panel == "daha" || sleepUntil > 0L || sleepAtEnd) {
-                            Glif("uc_nokta", it, 18.dp, cam = false)
+                            Text("•••", color = it, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     when (panel) {

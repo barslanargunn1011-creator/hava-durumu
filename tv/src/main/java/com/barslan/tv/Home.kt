@@ -161,7 +161,7 @@ private fun TopBar(s: LauncherState) {
                 Box(
                     Modifier.fillMaxSize().background(if (focused) Color(0x40FFFFFF) else Color.Transparent, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Icon(netIcon(s.net), "Ağ", tint = Color.White, modifier = Modifier.size(20.dp).camIkon()) }
+                ) { Icon(netIcon(s.net), "Ağ", tint = Color.White, modifier = Modifier.size(20.dp)) }
                 if (wifiFocused) {
                     val y = with(LocalDensity.current) { 46.dp.roundToPx() }
                     Popup(offset = IntOffset(0, y), properties = PopupProperties(focusable = false)) {
@@ -175,7 +175,7 @@ private fun TopBar(s: LauncherState) {
         Spacer(Modifier.width(10.dp))
         val notifs by TvListener.items.collectAsState()
         TvBox(Modifier.size(BAR_H), shape = CircleShape, onClick = { s.showNotifications = true }) { _ ->
-            Icon(Icons.Rounded.Notifications, "Bildirimler", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(22.dp).camIkon())
+            Icon(Icons.Rounded.Notifications, "Bildirimler", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(22.dp))
             if (notifs.isNotEmpty()) {
                 Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(9.dp).background(Color(0xFFFF6B6B), CircleShape))
             }
@@ -238,7 +238,7 @@ fun Avatar(size: androidx.compose.ui.unit.Dp) {
         if (logo != null) {
             Image(logo, null, Modifier.size(size))
         } else {
-            Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(size * 0.6f).camIkon())
+            Icon(Icons.Rounded.Person, null, tint = Color.White, modifier = Modifier.size(size * 0.6f))
         }
     }
 }

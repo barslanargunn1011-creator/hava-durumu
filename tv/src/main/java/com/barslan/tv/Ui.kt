@@ -298,7 +298,7 @@ fun Shortcut(icon: ImageVector, label: String, width: Dp = TILE_W, focusRequeste
             Modifier.size(width, width * 9f / 16f), shape = RoundedCornerShape(16.dp), focusScale = 1.06f,
             focusRequester = focusRequester, onFocusChange = { focused = it }, onLongClick = onLongClick, onClick = onClick,
         ) { _ ->
-            Icon(icon, label, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp).camIkon())
+            Icon(icon, label, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp))
         }
         TileLabel(label, focused)
     }

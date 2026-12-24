@@ -470,7 +470,7 @@ private fun BackupRow(b: Backup.Saved, ink: Color, muted: Color, onClick: () -> 
             Text(date, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text("$kind · ${Formatter.formatShortFileSize(c, b.size)}", color = muted, fontSize = 13.sp)
         }
-        Glif("sag", muted, 22.dp, cam = false)
+        Text("›", color = muted, fontSize = 22.sp)
     }
 }
 
@@ -531,7 +531,7 @@ private fun ActionRow(glyph: String, color: Color, title: String, sub: String, e
             Text(title, color = if (enabled) ink else muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(sub, color = muted, fontSize = 13.sp)
         }
-        Glif("sag", muted, 22.dp, cam = false)
+        Text("›", color = muted, fontSize = 22.sp)
     }
 }
 

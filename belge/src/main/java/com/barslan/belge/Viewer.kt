@@ -175,7 +175,7 @@ fun FileViewer(file: File, onBack: () -> Unit) {
             Modifier.fillMaxWidth().background(V_CARD).padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) { Glif("sol", Color.White, 24.dp) }
+            TextButton(onClick = onBack) { Text("‹", fontSize = 28.sp, color = Color.White) }
             Text(
                 file.name, Modifier.weight(1f), color = Color.White, fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -229,10 +229,10 @@ fun FileViewer(file: File, onBack: () -> Unit) {
                         color = V_MUTED, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 6.dp)
                     )
                     TextButton(onClick = { if (hits.isNotEmpty()) pos = (pos - 1 + hits.size) % hits.size }) {
-                        Glif("sol", Color.White, 24.dp)
+                        Text("‹", color = Color.White, fontSize = 22.sp)
                     }
                     TextButton(onClick = { if (hits.isNotEmpty()) pos = (pos + 1) % hits.size }) {
-                        Glif("sag", Color.White, 24.dp)
+                        Text("›", color = Color.White, fontSize = 22.sp)
                     }
                     TextButton(onClick = { searching = false; q = "" }) {
                         Text("Kapat", color = V_ACCENT, fontSize = 13.sp)
@@ -297,11 +297,11 @@ fun FileViewer(file: File, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = { zoom = (zoom - 0.25f).coerceAtLeast(MIN_ZOOM) }) {
-                    Glif("eksi", Color.White, 24.dp)
+                    Text("−", color = Color.White, fontSize = 18.sp)
                 }
                 Text("%${(zoom * 100).toInt()}", color = Color.White, fontSize = 13.sp)
                 TextButton(onClick = { zoom = (zoom + 0.25f).coerceAtMost(MAX_ZOOM) }) {
-                    Glif("arti", Color.White, 24.dp)
+                    Text("+", color = Color.White, fontSize = 18.sp)
                 }
                 Spacer(Modifier.weight(1f))
                 if (l is Loaded.Pdf) {

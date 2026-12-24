@@ -88,7 +88,7 @@ class ReceiveActivity : ComponentActivity() {
 private fun Header(title: String, subtitle: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(54.dp).background(Accent, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.PhoneAndroid, null, tint = Color.White, modifier = Modifier.size(30.dp).camIkon())
+            Icon(Icons.Rounded.PhoneAndroid, null, tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.width(16.dp))
         Column {
@@ -214,7 +214,7 @@ fun FilesScreen(s: LauncherState) {
                     onClick = { if (!openHere(ctx, inbox, f, files)) s.toast("Bu dosyayı açacak uygulama yok") },
                 ) { _ ->
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(fileIcon(f.name), null, tint = Color.White, modifier = Modifier.size(30.dp).camIkon())
+                        Icon(fileIcon(f.name), null, tint = Color.White, modifier = Modifier.size(30.dp))
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
                             Text(f.name, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
