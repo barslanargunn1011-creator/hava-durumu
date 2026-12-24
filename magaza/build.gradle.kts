@@ -28,7 +28,44 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core:1.13.1")
+    // Gerçek donuk cam (arkadaki içeriği bulanıklaştırır). Apache-2.0.
+    implementation("dev.chrisbanes.haze:haze:1.3.1")
 }
+
+/**
+ * Her uygulamanın gerçek simgesi, kendi klasöründen derleme sırasında Store'un içine kopyalanır
+ * (kurulu olmayan uygulamada da harf yerine gerçek simge görünür). Yeni uygulama eklerken buraya da yaz:
+ * paket adının son parçası -> klasör.
+ */
+val simgeler = mapOf(
+    "havadurumu" to "app", "galeri" to "galeri", "dosyalar" to "dosya", "notlar" to "notlar", "video" to "video",
+    "telefon" to "telefon", "kisiler" to "kisiler", "mesajlar" to "mesajlar", "takvim" to "takvim", "saat" to "saat",
+    "yansitma" to "yansitma", "tvtarayici" to "tvtarayici", "hesap" to "hesap", "piyasa" to "piyasa",
+    "abonelik" to "abonelik", "saglik" to "saglik", "kulaklik" to "kulaklik", "reklamengel" to "reklamengel",
+    "spamengel" to "spamengel", "sistem" to "sistem", "yedek" to "yedek", "kumanda" to "kumanda", "duvar" to "duvar",
+    "sifre" to "sifre", "ada" to "ada", "belge" to "belge", "magaza" to "magaza",
+)
+val simgeKopyala by tasks.registering(Sync::class) {
+    into(layout.buildDirectory.dir("simgeler"))
+    simgeler.forEach { (ad, klasor) ->
+        from(rootProject.file("$klasor/src/main/res/drawable")) {
+            into("drawable")
+            include("ic_launcher_background.xml", "ic_launcher_foreground.xml")
+            rename { "uyg_${ad}_" + it.removePrefix("ic_launcher_") }
+        }
+    }
+    from(rootProject.file("tv/src/main/res/drawable")) {
+        into("drawable")
+        include("ic_arka.xml", "ic_on.xml")
+        rename { if (it == "ic_arka.xml") "uyg_anaekran_background.xml" else "uyg_anaekran_foreground.xml" }
+    }
+    from(rootProject.file("muziktube/mobile/src/stmobile/res/drawable-nodpi")) {
+        into("drawable-nodpi")
+        include("ic_launcher_default.webp")
+        rename { "uyg_muziktube_foreground.webp" }
+    }
+}
+android.sourceSets["main"].res.srcDir(layout.buildDirectory.dir("simgeler"))
+tasks.named("preBuild") { dependsOn(simgeKopyala) }

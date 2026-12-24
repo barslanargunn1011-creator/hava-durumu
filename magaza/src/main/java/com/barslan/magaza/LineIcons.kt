@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO
+    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO, APPS
 }
 
 @Composable
@@ -62,6 +62,7 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             close()
         }
         when (icon) {
+            Line.APPS -> { rrect(3.5f, 3.5f, 7f, 7f, 2.2f); rrect(13.5f, 3.5f, 7f, 7f, 2.2f); rrect(3.5f, 13.5f, 7f, 7f, 2.2f); ring(17f, 17f, 3.5f) }
             Line.SEARCH -> { ring(10.5f, 10.5f, 6.5f); ln(15.3f, 15.3f, 20f, 20f) }
             Line.PHONE -> path {
                 m(6.6f, 10.8f); c(8f, 13.6f, 10.4f, 15.9f, 13.2f, 17.4f); l(15.4f, 15.2f); c(15.7f, 14.9f, 16.1f, 14.8f, 16.4f, 15f)
