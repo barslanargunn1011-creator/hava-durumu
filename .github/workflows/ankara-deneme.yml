@@ -2,6 +2,8 @@ name: Ankara deneme
 on:
   push:
     branches: [ankara-ulasim]
+permissions:
+  contents: write
 jobs:
   dene:
     runs-on: ubuntu-latest
@@ -24,6 +26,8 @@ jobs:
           profile: pixel_5
           disable-animations: true
           script: bash .github/ankara-deneme.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ekran, path: ekran }
+      - if: always()
+        run: |
+          mkdir -p /tmp/e && cp -r ekran/. /tmp/e/ && cd /tmp/e && git init -q -b ankara-ekran && git add -A
+          git -c user.name=ci -c user.email=noreply@github.com commit -qm "Deneme ekranlari"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ankara-ekran
