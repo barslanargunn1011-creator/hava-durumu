@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 için aynı kural. -->
+<full-backup-content>
+    <exclude domain="root" path="app_kasa" />
+    <exclude domain="sharedpref" path="kasa.xml" />
+</full-backup-content>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kilitli kasa hiçbir yedeğe girmez (Android 12+). -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" path="app_kasa" /><exclude domain="sharedpref" path="kasa.xml" /></cloud-backup>
+    <device-transfer><exclude domain="root" path="app_kasa" /><exclude domain="sharedpref" path="kasa.xml" /></device-transfer>
+</data-extraction-rules>

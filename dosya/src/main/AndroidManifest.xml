@@ -32,7 +32,8 @@
         <package android:name="com.apple.android.icloud" />
         <intent><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent>
     </queries>
-    <application android:label="Dosya Yöneticisi" android:usesCleartextTraffic="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
+    <application android:label="Dosya Yöneticisi" android:usesCleartextTraffic="true" android:largeHeap="true" android:dataExtractionRules="@xml/yedek_kurallari" android:fullBackupContent="@xml/yedek_kurallari_eski" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="subject_segment" />
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

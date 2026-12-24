@@ -127,6 +127,7 @@ private const val OPENED_MAX = 40
 
 /** Bir dosya açılınca kaydeder: en yeni en başta, en çok 40 kayıt. */
 fun noteOpened(context: Context, f: File) {
+    if (Vault.contains(context, f)) return // kasadaki dosyalar Son açılanlar'da görünmez
     val prefs = context.getSharedPreferences(OPENED_PREFS, Context.MODE_PRIVATE)
     val old = runCatching { JSONArray(prefs.getString("list", "[]")) }.getOrDefault(JSONArray())
     val out = JSONArray().put(JSONObject().put("p", f.path).put("t", System.currentTimeMillis()))
@@ -235,7 +236,7 @@ private val TYPE_WORDS = mapOf(
 
 data class Hit(val file: File, val snippet: String)
 
-fun smartSearch(root: File, raw: String): List<Hit> {
+fun smartSearch(context: Context, root: File, raw: String): List<Hit> {
     val tr = java.util.Locale("tr", "TR")
     var q = raw.lowercase(tr).trim()
     val zone = java.time.ZoneId.systemDefault()
@@ -261,7 +262,10 @@ fun smartSearch(root: File, raw: String): List<Hit> {
         }
     }
     val out = mutableListOf<Hit>()
-    root.walkTopDown().onEnter { it == root || (it.name != "Android" && hiddenOk(it.name)) }.forEach { f ->
+    // PDF, Office ve fotoğrafların içindeki yazılar (bkz. TextIndex)
+    val inside = TextIndex.find(context, words)
+    val chats = chatRoots(root).filter { it.second.path.contains("/Android/") }.asSequence().flatMap { it.second.walkTopDown().onEnter { d -> !d.name.startsWith(".") } }
+    (root.walkTopDown().onEnter { it == root || (it.name != "Android" && hiddenOk(it.name)) } + chats).forEach { f ->
         if (f == root || out.size >= 300) return@forEach
         if (types != null && (f.isDirectory || f.extension.lowercase() !in types!!)) return@forEach
         if (big && (f.isDirectory || f.length() < 20L * 1024 * 1024)) return@forEach
@@ -272,6 +276,7 @@ fun smartSearch(root: File, raw: String): List<Hit> {
         if (words.isEmpty()) { if (types != null || big || dateTests.isNotEmpty()) out.add(Hit(f, "")); return@forEach }
         val name = f.name.lowercase(tr)
         if (words.all { name.contains(it) }) { out.add(Hit(f, "")); return@forEach }
+        inside[f.path]?.let { out.add(Hit(f, it)); return@forEach }
         // İçerikte ara: küçük metin dosyaları
         if (f.isFile && f.extension.lowercase() in TEXT_EXTS && f.length() < 1_000_000) {
             val text = runCatching { f.readText() }.getOrNull() ?: return@forEach

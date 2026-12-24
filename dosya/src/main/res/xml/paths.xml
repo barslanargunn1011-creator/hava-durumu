@@ -1,3 +1,4 @@
 <paths>
     <external-path name="storage" path="." />
+    <files-path name="kasa" path="../app_kasa/" />
 </paths>
