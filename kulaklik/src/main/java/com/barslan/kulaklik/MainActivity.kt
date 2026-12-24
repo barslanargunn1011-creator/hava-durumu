@@ -150,7 +150,7 @@ fun App(tick: Int) {
                         Modifier.size(52.dp).clip(RoundedCornerShape(18.dp))
                             .background(Brush.linearGradient(listOf(Color(0xFF3D7BF0), Color(0xFF8E5CF6)))),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Rounded.Headphones, null, tint = Color.White, modifier = Modifier.size(28.dp).camIkon()) }
+                    ) { Icon(Icons.Rounded.Headphones, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
                         Text("Kulaklık", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                         Text("${saved.size} kayıtlı · $connected bağlı", color = Sub, fontSize = 14.sp)
@@ -162,7 +162,7 @@ fun App(tick: Int) {
             if (!hasBt || !overlay || (needScan && !hasScan) || isXiaomi()) item {
                 GlassCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Shield, null, tint = Accent, modifier = Modifier.size(20.dp).camIkon())
+                        Icon(Icons.Rounded.Shield, null, tint = Accent, modifier = Modifier.size(20.dp))
                         Text("Kurulum", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
                     }
                     if (!hasBt) PermRow("Bluetooth", "Eşleşmiş kulaklıkları görmek ve bağlanınca anlamak için.") { askBt() }
@@ -194,7 +194,7 @@ fun App(tick: Int) {
                             Modifier.size(46.dp).clip(RoundedCornerShape(15.dp))
                                 .background(if (con) Color(0x2634C759) else Color.White.copy(alpha = 0.08f)),
                             contentAlignment = Alignment.Center,
-                        ) { Icon(styleIcon(s.style), null, tint = if (con) Color(0xFF34C759) else Color.White, modifier = Modifier.size(24.dp).camIkon()) }
+                        ) { Icon(styleIcon(s.style), null, tint = if (con) Color(0xFF34C759) else Color.White, modifier = Modifier.size(24.dp)) }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(s.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(if (con) "Bağlı" else "Bağlı değil", color = if (con) Color(0xFF34C759) else Sub, fontSize = 12.sp)
@@ -238,7 +238,7 @@ fun App(tick: Int) {
                     rest.forEachIndexed { idx, b ->
                         if (idx > 0) HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Rounded.Bluetooth, null, tint = Accent, modifier = Modifier.size(20.dp).camIkon())
+                            Icon(Icons.Rounded.Bluetooth, null, tint = Accent, modifier = Modifier.size(20.dp))
                             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                                 Text(b.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text((if (b.audio) "Kulaklık / ses" else "Diğer cihaz") + (if (b.connected) " · Bağlı" else ""), color = Sub, fontSize = 12.sp)
@@ -355,7 +355,7 @@ fun IconAction(icon: ImageVector, label: String, tint: Color = Color.White, onCl
         Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp).camIkon())
+        Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp))
         Text(label, color = tint, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
     }
 }

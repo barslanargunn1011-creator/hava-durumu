@@ -95,7 +95,7 @@ fun PanelRow(
     TvBox(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), focusScale = 1.02f, focusRequester = focusRequester, onClick = onClick) { _ ->
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp).camIkon())
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -153,7 +153,7 @@ fun ProfilePanel(s: LauncherState) {
         }) { _ ->
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Memory, null, tint = Color.White, modifier = Modifier.size(24.dp).camIkon())
+                    Icon(Icons.Rounded.Memory, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {

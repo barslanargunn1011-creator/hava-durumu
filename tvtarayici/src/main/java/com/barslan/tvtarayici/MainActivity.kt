@@ -281,7 +281,7 @@ private fun NavChip(icon: ImageVector, description: String, onClick: () -> Unit)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, description, tint = Color.White, modifier = Modifier.size(26.dp).camIkon())
+        Icon(icon, description, tint = Color.White, modifier = Modifier.size(26.dp))
     }
 }
 

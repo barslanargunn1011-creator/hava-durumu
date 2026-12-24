@@ -670,7 +670,7 @@ private fun Panel(
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card)) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tint), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp).camIkon())
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -693,7 +693,7 @@ private fun InfoRow(label: String, value: String, p: Pal, warn: Boolean = false,
                 Text(value, color = if (warn) Color(0xFFFF9F0A) else p.ink, fontSize = 15.sp, style = tnum)
             }
             IconButton(onClick = { copyValue(c, label, value) }) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "$label kopyala", tint = p.muted, modifier = Modifier.size(20.dp).camIkon())
+                Icon(Icons.Rounded.ContentCopy, contentDescription = "$label kopyala", tint = p.muted, modifier = Modifier.size(20.dp))
             }
         }
         if (!last) HorizontalDivider(color = p.line, modifier = Modifier.padding(start = 16.dp))
