@@ -1030,11 +1030,25 @@ private fun ViewerButton(modifier: Modifier, label: String, color: Color, icon: 
     }
 }
 
-/** Fotoğrafı sistemin kırpma ve “Duvar kağıdı olarak ayarla” ekranında açar. */
+/** Fotoğrafı doğrudan duvar kağıdı olarak uygular (ana ekran ve kilit ekranı). */
 private fun setWallpaper(context: Context, uri: Uri) {
-    runCatching {
-        val intent = android.app.WallpaperManager.getInstance(context).getCropAndSetWallpaperIntent(uri)
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(intent)
-    }.onFailure { Toast.makeText(context, "Duvar kağıdı ayarlanamadı", Toast.LENGTH_SHORT).show() }
+    val main = android.os.Handler(android.os.Looper.getMainLooper())
+    Thread {
+        val msg = runCatching {
+            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+            val largest = maxOf(bounds.outWidth, bounds.outHeight, 1)
+            val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = maxOf(1, largest / 2400) }
+            val bmp = context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+                ?: error("görsel açılamadı")
+            val wm = android.app.WallpaperManager.getInstance(context)
+            runCatching {
+                wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK)
+            }.getOrElse {
+                wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
+            }
+            "Duvar kağıdı ayarlandı"
+        }.getOrElse { "Duvar kağıdı ayarlanamadı" }
+        main.post { Toast.makeText(context, msg, Toast.LENGTH_SHORT).show() }
+    }.start()
 }
