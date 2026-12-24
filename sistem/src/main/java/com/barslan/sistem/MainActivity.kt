@@ -12,7 +12,6 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.hardware.Sensor
 import android.hardware.SensorManager
-import android.hardware.display.DisplayManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -23,7 +22,6 @@ import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings as AndroidSettings
-import android.view.Display
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -39,6 +37,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -46,7 +45,9 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Speed
@@ -58,8 +59,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -69,9 +68,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -92,7 +91,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private class Pal(dark: Boolean) {
+internal class Pal(dark: Boolean) {
     val bg = if (dark) Color.Black else Color(0xFFF2F2F7)
     val card = if (dark) Color(0xFF1C1C1E) else Color.White
     val ink = if (dark) Color.White else Color.Black
@@ -101,9 +100,11 @@ private class Pal(dark: Boolean) {
     val track = if (dark) Color(0xFF2C2C2E) else Color(0xFFE5E5EA)
 }
 
-private val tnum = TextStyle(fontFeatureSettings = "tnum")
+internal val tnum = TextStyle(fontFeatureSettings = "tnum")
 private val ACCENT = Color(0xFF0A84FF)
-private val TABS = listOf("Genel", "Donanım", "Sistem", "Pil ve depolama", "Ağ", "Sensörler", "Uygulamalar", "Erişim", "Hız testi", "Rapor")
+/** Sekme kimliği → ad; şeritte bu sırayla görünür. */
+private val TABS = listOf(0 to "Canlı", 1 to "Donanım", 2 to "Sistem", 3 to "Pil ve depolama", 4 to "Ağ", 10 to "Kamera ve ses", 11 to "Medya",
+    12 to "Güvenlik", 5 to "Sensörler", 6 to "Uygulamalar", 7 to "Erişim", 8 to "Hız testi", 9 to "Rapor")
 
 data class Batt(
     val level: Int, val status: Int, val plugged: Int, val health: Int, val tempC: Float, val voltageMv: Int,
@@ -252,7 +253,7 @@ private suspend fun measureUp(): Double? = withContext(Dispatchers.IO) {
 
 private fun buildReport(
     c: Context, b: Batt, ram: ActivityManager.MemoryInfo, total: Long, free: Long,
-    su: List<String>, shizuku: Boolean, ifaces: List<Pair<String, String>>, sensorCount: Int
+    su: List<String>, shizuku: Boolean, ifaces: List<Pair<String, String>>, sensorCount: Int, ek: List<Pair<String, Rows>>
 ): List<String> {
     val now = java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", Locale("tr")).format(java.util.Date())
     return listOf(
@@ -289,7 +290,7 @@ private fun buildReport(
     ) + ifaces.map { "${it.first}: ${maskIp(it.second)}" } + listOf(
         "",
         "SENSÖRLER: $sensorCount"
-    )
+    ) + ek.filter { it.second.isNotEmpty() }.flatMap { (baslik, rows) -> listOf("", baslik) + rows.map { "${it.first}: ${it.second}" } }
 }
 
 private fun savePdf(c: Context, uri: Uri, lines: List<String>) {
@@ -319,8 +320,11 @@ private fun Screen(dark: Boolean) {
     val scope = rememberCoroutineScope()
     var b by remember { mutableStateOf(readBattery(c)) }
     var ram by remember { mutableStateOf(ActivityManager.MemoryInfo()) }
+    var cores by remember { mutableStateOf(emptyList<Core>()) }
+    var thermal by remember { mutableIntStateOf(-1) }
+    val cpuLog = remember { mutableStateListOf<Float>() }
+    val netLog = remember { mutableStateListOf<Net>() }
     var tick by remember { mutableIntStateOf(0) }
-    var now by remember { mutableStateOf("") }
     var tab by remember { mutableIntStateOf(0) }
     val closed = remember { mutableStateListOf<String>() }
     fun isOpen(key: String) = key !in closed
@@ -332,24 +336,44 @@ private fun Screen(dark: Boolean) {
     var testing by remember { mutableStateOf(false) }
 
     LaunchedEffect(b.level) { logBatteryHealth(c, b) }
-    val log = remember(tick / 60) { batteryLog(c) }
+    val log = remember(tick / 120) { batteryLog(c) }
     LaunchedEffect(Unit) {
+        val meter = NetMeter()
+        val am = c.getSystemService(ActivityManager::class.java)
         while (true) {
-            b = readBattery(c)
-            val mi = ActivityManager.MemoryInfo(); c.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mi); ram = mi
-            now = java.text.SimpleDateFormat("HH:mm:ss", Locale("tr")).format(java.util.Date())
-            tick++
-            delay(2000)
+            // Uygulama arka plandayken ölçüm yapılmaz
+            if ((c as? ComponentActivity)?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.STARTED) != false) {
+                val k = withContext(Dispatchers.IO) { readCores() }
+                cores = k
+                k.filter { it.cur > 0 && it.max > 0 }.takeIf { it.isNotEmpty() }?.let { l -> cpuLog.add(l.map { it.frac }.average().toFloat()) }
+                netLog.add(meter.next())
+                if (cpuLog.size > 60) cpuLog.removeAt(0)
+                if (netLog.size > 60) netLog.removeAt(0)
+                b = readBattery(c)
+                val mi = ActivityManager.MemoryInfo(); am?.getMemoryInfo(mi); ram = mi
+                thermal = thermalLevel(c)
+                tick++
+            }
+            delay(1000)
         }
     }
     LaunchedEffect(tab) { if (tab == 6 && apps == null) apps = withContext(Dispatchers.IO) { loadUserApps(c) } }
 
-    val stat = remember(tick / 15) { StatFs(Environment.getDataDirectory().path) }
+    val stat = remember(tick / 30) { StatFs(Environment.getDataDirectory().path) }
     val total = stat.totalBytes; val free = stat.availableBytes
     val ramUsed = ram.totalMem - ram.availMem
 
-    val met = c.resources.displayMetrics
-    val hz = c.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.let { Math.round(it) }
+    val ekran = remember { readScreen(c) }
+    var gpu by remember { mutableStateOf<Rows>(emptyList()) }
+    var kamera by remember { mutableStateOf<Rows>(emptyList()) }
+    var kodek by remember { mutableStateOf<Rows>(emptyList()) }
+    var guvenlik by remember { mutableStateOf<Rows>(emptyList()) }
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { gpuRows(c) }.let { gpu = it }
+        withContext(Dispatchers.IO) { cameraRows(c) }.let { kamera = it }
+        withContext(Dispatchers.IO) { codecRows() }.let { kodek = it }
+    }
+    LaunchedEffect(tab) { if (tab == 12 || tab == 9) guvenlik = withContext(Dispatchers.IO) { securityRows(c) } }
     val cm = c.getSystemService(ConnectivityManager::class.java)
     val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
 
@@ -360,8 +384,11 @@ private fun Screen(dark: Boolean) {
     val ifaces = remember(tab) { ifaceRows() }
     val sensors = remember { sensorRows(c) }
 
+    fun rapor() = buildReport(c, b, ram, total, free, suFound, shizukuOk, ifaces, sensors.size, listOf(
+        "İŞLEMCİ" to clusterRows(cores), "GRAFİK" to gpu, "EKRAN" to screenRows(c), "KAMERA" to kamera, "SES VE TİTREŞİM" to audioRows(c),
+        "MEDYA" to kodek, "GÜVENLİK" to guvenlik, "DİL VE BÖLGE" to localeRows(c)))
     val reportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        uri?.let { savePdf(c, it, buildReport(c, b, ram, total, free, suFound, shizukuOk, ifaces, sensors.size)) }
+        uri?.let { savePdf(c, it, rapor()) }
     }
 
     val durum = when (b.status) {
@@ -398,9 +425,10 @@ private fun Screen(dark: Boolean) {
         }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(TABS.size) { i ->
+                items(TABS.size) { n ->
+                    val (i, ad) = TABS[n]
                     val sel = tab == i
-                    Text(TABS[i],
+                    Text(ad,
                         Modifier.clip(RoundedCornerShape(18.dp)).background(if (sel) ACCENT else p.card)
                             .clickable { tab = i }.padding(horizontal = 14.dp, vertical = 8.dp),
                         color = if (sel) Color.White else p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -411,26 +439,26 @@ private fun Screen(dark: Boolean) {
         when (tab) {
             0 -> {
                 item { Hero(p) }
-                item { LiveCard(b, ram, total, free, now, p) }
-                item {
-                    Panel("Erişim", "Root ve Shizuku durumu", Icons.Rounded.Security, Color(0xFFFF453A), p, isOpen("g_erisim"), { toggle("g_erisim") }) {
-                        InfoRow("Root (su dosyaları)", if (suFound.isEmpty()) "Bulunamadı" else "Bulundu", p)
-                        InfoRow("Shizuku", if (shizukuOk) "Kurulu" else "Kurulu değil", p, last = true)
-                    }
-                }
+                item { CpuKart(cores, cpuLog.toList(), p) }
+                item { RamKart(ramUsed, ram.totalMem, p) }
+                item { DepoKart(total - free, total, p) }
+                item { PilKart(b, durum, sarjda, p) }
+                item { AgKart(agBaslik, netLog.toList(), p) }
+                item { tick; IsiKart(thermal, SystemClock.elapsedRealtime(), deepSleepMs(), p) }
             }
             1 -> {
+                ekran?.let { e -> item { EkranKart(e, p) } }
                 item {
-                    Panel("İşlemci ve ekran", "${Runtime.getRuntime().availableProcessors()} çekirdek · ${met.widthPixels}×${met.heightPixels}",
+                    Panel("İşlemci", "${Runtime.getRuntime().availableProcessors()} çekirdek",
                         Icons.Rounded.Memory, Color(0xFFFF9F0A), p, isOpen("islemci"), { toggle("islemci") }) {
                         InfoRow("İşlemci", if (Build.VERSION.SDK_INT >= 31) "${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else Build.HARDWARE, p)
                         InfoRow("Çekirdek sayısı", "${Runtime.getRuntime().availableProcessors()}", p)
-                        InfoRow("Mimari", Build.SUPPORTED_ABIS.firstOrNull() ?: "—", p)
-                        InfoRow("Ekran çözünürlüğü", "${met.widthPixels}×${met.heightPixels}", p)
-                        InfoRow("Yoğunluk", "${met.densityDpi} dpi", p)
-                        InfoRow("Yenileme hızı", hz?.let { "$it Hz" } ?: "—", p, last = true)
+                        clusterRows(cores).forEach { InfoRow(it.first, it.second, p) }
+                        InfoRow("Mimari", Build.SUPPORTED_ABIS.firstOrNull() ?: "—", p, last = true)
                     }
                 }
+                item { RowsPanel("Grafik", gpu.firstOrNull()?.second ?: "Okunuyor…", gpu, Icons.Rounded.Speed, Color(0xFFFF453A), p, isOpen("gpu")) { toggle("gpu") } }
+                item { RowsPanel("Ekran özellikleri", ekran?.let { "${it.hz} Hz" } ?: "", screenRows(c), Icons.Rounded.PhoneAndroid, Color(0xFFBF5AF2), p, isOpen("ekran")) { toggle("ekran") } }
                 item {
                     Panel("Bellek", "${gb(ramUsed)} / ${gb(ram.totalMem)} kullanımda",
                         Icons.Rounded.Storage, Color(0xFF0A84FF), p, isOpen("bellek"), { toggle("bellek") }) {
@@ -453,6 +481,7 @@ private fun Screen(dark: Boolean) {
                         InfoRow("Yapı görüntüsü", Build.DISPLAY, p)
                         InfoRow("Yapı türü ve etiketler", "${Build.TYPE} / ${Build.TAGS}", p)
                         InfoRow("Yapı parmak izi", Build.FINGERPRINT, p)
+                        InfoRow("Çekirdek (kernel)", System.getProperty("os.version") ?: "—", p)
                         InfoRow("Çalışma zamanı", "ART ${System.getProperty("java.vm.version") ?: "—"}", p, last = true)
                     }
                 }
@@ -467,6 +496,7 @@ private fun Screen(dark: Boolean) {
                         InfoRow("Açık kalma süresi", uptime(), p, last = true)
                     }
                 }
+                item { RowsPanel("Dil ve bölge", "Dil, saat dilimi, görünüm", localeRows(c), Icons.Rounded.Tune, Color(0xFF30D158), p, isOpen("dil")) { toggle("dil") } }
             }
             3 -> {
                 item {
@@ -505,6 +535,7 @@ private fun Screen(dark: Boolean) {
                         InfoRow("Ölçülü bağlantı", if (cm?.isActiveNetworkMetered == true) "Evet" else "Hayır", p, last = true)
                     }
                 }
+                item { RowsPanel("SIM ve operatör", "Hücresel bağlantı", simRows(c), Icons.Rounded.PhoneAndroid, Color(0xFF30D158), p, isOpen("sim")) { toggle("sim") } }
                 item {
                     Panel("Ağ arayüzleri", "${ifaces.size} adres", Icons.Rounded.Wifi, Color(0xFF64D2FF), p, isOpen("arayuz"), { toggle("arayuz") }) {
                         if (ifaces.isEmpty()) InfoRow("Arayüz", "Bulunamadı", p, last = true)
@@ -575,7 +606,7 @@ private fun Screen(dark: Boolean) {
             9 -> {
                 item {
                     Panel("PDF raporu", "Cihaz, pil, bellek, depolama, ağ ve erişim", Icons.Rounded.Description, Color(0xFFFF453A), p, isOpen("rapor"), { toggle("rapor") }) {
-                        Text("Raporda IP adresleri kısaltılır (örnek: 192.168.1.x). Rapor cihazda oluşturulur, hiçbir yere gönderilmez.",
+                        Text("Raporda IP adresleri kısaltılır (örnek: 192.168.1.x). Rapor cihazda oluşturulur; sen paylaşmadıkça hiçbir yere gönderilmez.",
                             color = p.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
                         Box(
                             Modifier.padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp))
@@ -584,14 +615,33 @@ private fun Screen(dark: Boolean) {
                         ) {
                             Text("PDF olarak kaydet", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Metin olarak paylaş", Modifier.clip(RoundedCornerShape(18.dp)).background(p.track).clickable {
+                                val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, rapor().joinToString("\n"))
+                                runCatching { c.startActivity(Intent.createChooser(i, "Raporu paylaş")) }
+                            }.padding(horizontal = 18.dp, vertical = 12.dp), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Kopyala", Modifier.clip(RoundedCornerShape(18.dp)).background(p.track)
+                                .clickable { copyValue(c, "Rapor", rapor().joinToString("\n")) }
+                                .padding(horizontal = 18.dp, vertical = 12.dp), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        }
                         Spacer(Modifier.height(10.dp))
                     }
                 }
             }
+            10 -> {
+                item { RowsPanel("Kameralar", "${kamera.size} kamera", kamera, Icons.Rounded.PhotoCamera, Color(0xFF30D158), p, isOpen("kamera")) { toggle("kamera") } }
+                item { RowsPanel("Ses ve titreşim", "Hoparlör, mikrofon, motor", audioRows(c), Icons.AutoMirrored.Rounded.VolumeUp, Color(0xFFFF9F0A), p, isOpen("ses")) { toggle("ses") } }
+            }
+            11 -> {
+                item { RowsPanel("Kodekler", "Video ve ses biçimleri", kodek, Icons.Rounded.Movie, Color(0xFF5E5CE6), p, isOpen("kodek")) { toggle("kodek") } }
+            }
+            12 -> {
+                item { RowsPanel("Güvenlik", "Kilit, şifreleme, önyükleme", guvenlik, Icons.Rounded.Security, Color(0xFFFF453A), p, isOpen("guv")) { toggle("guv") } }
+            }
         }
 
         item {
-            Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir. Değerlerin yanındaki simgeye dokunarak kopyalayabilirsin.",
+            Text("Pil kapasitesi ve döngü sayısını bazı telefonlar paylaşmaz; o zaman tahmini değer gösterilir. Bir satıra dokunarak değeri kopyalayabilirsin.",
                 color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
         }
     }
@@ -623,41 +673,12 @@ private fun HeroChip(title: String, value: String, modifier: Modifier) {
     }
 }
 
-/** Anlık durum: bellek, depolama ve pil halkaları. */
+/** Hazır satır listesinden panel. */
 @Composable
-private fun LiveCard(b: Batt, ram: ActivityManager.MemoryInfo, total: Long, free: Long, now: String, p: Pal) {
-    val ramFrac = if (ram.totalMem > 0) (ram.totalMem - ram.availMem).toFloat() / ram.totalMem else 0f
-    val diskFrac = if (total > 0) (total - free).toFloat() / total else 0f
-    val bc = when { b.level <= 15 -> Color(0xFFFF453A); b.level <= 30 -> Color(0xFFFF9F0A); else -> Color(0xFF30D158) }
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card).padding(20.dp)) {
-        Text("Anlık durum", color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text("Güncellendi $now", color = p.muted, fontSize = 13.sp)
-        Spacer(Modifier.height(18.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Ring("Bellek", ramFrac, "%${(ramFrac * 100).toInt()}",
-                "${gb(ram.totalMem - ram.availMem)} / ${gb(ram.totalMem)}", Color(0xFFBF5AF2), p)
-            Ring("Depolama", diskFrac, "%${(diskFrac * 100).toInt()}",
-                "${gb(total - free)} / ${gb(total)}", Color(0xFF0A84FF), p)
-            Ring("Pil", b.level / 100f, "%${b.level}", b.chargeMah?.let { "$it mAh" } ?: "", bc, p)
-        }
-    }
-}
-
-@Composable
-private fun Ring(label: String, frac: Float, value: String, sub: String, color: Color, p: Pal) {
-    Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(92.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val sw = 10.dp.toPx()
-                val tl = Offset(sw / 2, sw / 2); val sz = Size(size.width - sw, size.height - sw)
-                drawArc(p.track, 0f, 360f, false, tl, sz, style = Stroke(sw))
-                drawArc(color, -90f, 360f * frac.coerceIn(0f, 1f), false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
-            }
-            Text(value, color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, style = tnum)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(label, color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        Text(sub, color = p.muted, fontSize = 11.sp, textAlign = TextAlign.Center, style = tnum)
+private fun RowsPanel(title: String, subtitle: String, rows: Rows, icon: ImageVector, tint: Color, p: Pal, open: Boolean, onToggle: () -> Unit) {
+    Panel(title, subtitle, icon, tint, p, open, onToggle) {
+        if (rows.isEmpty()) InfoRow("Durum", "Bilgi yok", p, last = true)
+        rows.forEachIndexed { i, (k, v) -> InfoRow(k, v, p, last = i == rows.lastIndex) }
     }
 }
 
@@ -687,7 +708,7 @@ private fun Panel(
 private fun InfoRow(label: String, value: String, p: Pal, warn: Boolean = false, last: Boolean = false) {
     val c = LocalContext.current
     Column {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable { copyValue(c, label, value) }.padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(label, color = p.muted, fontSize = 13.sp)
                 Text(value, color = if (warn) Color(0xFFFF9F0A) else p.ink, fontSize = 15.sp, style = tnum)
