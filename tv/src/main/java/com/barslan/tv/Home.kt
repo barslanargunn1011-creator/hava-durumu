@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -176,7 +175,7 @@ private fun TopBar(s: LauncherState) {
         Spacer(Modifier.width(10.dp))
         val notifs by TvListener.items.collectAsState()
         TvBox(Modifier.size(BAR_H), shape = CircleShape, onClick = { s.showNotifications = true }) { _ ->
-            Icon(Icons.Rounded.Notifications, "Bildirimler", tint = Color.White, modifier = Modifier.align(Alignment.Center).size(22.dp))
+            Image(androidx.compose.ui.res.painterResource(R.drawable.ic_zil), "Bildirimler", Modifier.align(Alignment.Center).size(25.dp))
             if (notifs.isNotEmpty()) {
                 Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(9.dp).background(Color(0xFFFF6B6B), CircleShape))
             }
