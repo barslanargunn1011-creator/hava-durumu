@@ -5,19 +5,9 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,7 +20,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import java.io.IOException
@@ -229,8 +218,8 @@ object Matches {
 }
 
 /**
- * Üst çubukta saat ile hava arasındaki boşlukta en yakın maç. Üstüne gelince altında ayrıntısı açılır;
- * OK = seçili uygulamayı aç, basılı tut = uygulama seç.
+ * Üst çubukta saat ile hava arasındaki boşlukta en yakın maç. Üstüne gelince altında turnuva ve yayınlayan
+ * kanal yazar. Yalnızca bilgi verir: her turnuva ayrı kanalda olduğu için OK bir uygulama açmaz.
  */
 @Composable
 fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
@@ -240,8 +229,7 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
     if (!s.matchesOn || m == null) return
     TvBox(
         modifier.height(height), shape = RoundedCornerShape(24.dp), focusScale = 1.06f,
-        onLongClick = { s.showMatchApp = true },
-        onClick = { if (s.byPkg[s.matchApp] != null) s.launchPkg(s.matchApp) else s.showMatchApp = true },
+        onClick = {},
     ) { focused ->
         Column(Modifier.align(Alignment.Center).padding(horizontal = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
@@ -265,34 +253,6 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
                                 Matches.channel(it)?.let { tv ->
                                     Text("📺 $tv", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
                                 }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Maç kartına basınca hangi uygulama açılsın. */
-@Composable
-fun MatchAppPicker(s: LauncherState) {
-    val first = rememberAutoFocus()
-    val armed = rememberMenuArmed()
-    Dialog(onDismissRequest = { s.showMatchApp = false }) {
-        TvTheme {
-            Column(Modifier.width(420.dp).heightIn(max = 480.dp).glass(RoundedCornerShape(30.dp)).background(Color(0xCC2C3048)).padding(18.dp)) {
-                Text("Maç hangi uygulamada açılsın?", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, bottom = 10.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(4.dp)) {
-                    itemsIndexed(s.apps.filter { it.pkg !in s.hidden }, key = { _, a -> a.pkg }) { i, app ->
-                        TvBox(
-                            Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), focusScale = 1.02f,
-                            focusRequester = if (i == 0) first else null,
-                            onClick = { if (armed) { s.chooseMatchApp(app.pkg); s.showMatchApp = false } },
-                        ) { _ ->
-                            Row(Modifier.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(app.label, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                                if (app.pkg == s.matchApp) Icon(Icons.Rounded.CheckCircle, null, tint = Accent)
                             }
                         }
                     }

@@ -120,7 +120,6 @@ class MainActivity : ComponentActivity() {
                 if (s.showProfile) ProfilePanel(s)
                 if (s.showNotifications) NotificationsPanel(s)
                 if (s.showPicker) AppPicker(s)
-                if (s.showMatchApp) MatchAppPicker(s)
                 s.menuFor?.let { AppMenu(s, it) }
                 s.shortcutMenu?.let { ShortcutMenu(s, it) }
                 s.pinRequest?.let { action ->
@@ -170,7 +169,6 @@ class MainActivity : ComponentActivity() {
             state.showProfile = false
             state.showNotifications = false
             state.showPicker = false
-            state.showMatchApp = false
             state.menuFor = null
             state.shortcutMenu = null
             state.pinRequest = null

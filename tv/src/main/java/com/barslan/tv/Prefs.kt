@@ -125,9 +125,6 @@ class Prefs(ctx: Context) {
     var matchesOn: Boolean
         get() = p.getBoolean("matches_on", true)
         set(v) = p.edit().putBoolean("matches_on", v).apply()
-    var matchApp: String
-        get() = p.getString("match_app", "") ?: ""
-        set(v) = p.edit().putString("match_app", v).apply()
     var matches: String
         get() = p.getString("matches", "") ?: ""
         set(v) = p.edit().putString("matches", v).apply()

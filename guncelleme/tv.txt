@@ -1,1 +1,1 @@
-BuGök: maç kartının üstüne gelince yayınlayan kanal da yazar; hava simgeleri canlı, zil altın sarısı.
+BuGök: maç kartının üstüne gelince yayınlayan kanal yazar, uygulama sormaz; hava simgeleri canlı, zil altın sarısı.

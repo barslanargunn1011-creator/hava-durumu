@@ -127,7 +127,6 @@ fun LookSettings(s: LauncherState, first: FocusRequester) {
         }
         item { Text("Maç kartı", fontSize = 15.sp, color = Faint, modifier = Modifier.padding(top = 6.dp)) }
         item { Action("Beşiktaş ve milli maçlar: " + if (s.matchesOn) "Açık" else "Kapalı") { s.toggleMatches() } }
-        if (s.matchesOn) item { Action("Açılacak uygulama: " + (s.byPkg[s.matchApp]?.label ?: "seçilmedi")) { s.showMatchApp = true } }
     }
 }
 

@@ -199,9 +199,6 @@ class LauncherState(private val ctx: Context) {
         private set
     var matchesOn by mutableStateOf(prefs.matchesOn)
         private set
-    var matchApp by mutableStateOf(prefs.matchApp)
-        private set
-    var showMatchApp by mutableStateOf(false)
     private var matchesAt = 0L
 
     /** 6 saatte bir yeniler; okunamazsa sonraki denemeye kadar eski liste kalır. */
@@ -217,11 +214,6 @@ class LauncherState(private val ctx: Context) {
         matchesOn = !matchesOn
         prefs.matchesOn = matchesOn
         if (matchesOn) scope.launch { refreshMatches() }
-    }
-
-    fun chooseMatchApp(pkg: String) {
-        matchApp = pkg
-        prefs.matchApp = pkg
     }
 
     val byPkg: Map<String, TvApp> get() = apps.associateBy { it.pkg }
