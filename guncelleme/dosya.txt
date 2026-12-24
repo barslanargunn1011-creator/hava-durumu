@@ -1,1 +1,1 @@
-Dosya Yöneticisi: akıllı koleksiyonlar, PDF ve fotoğraf içinde arama, WhatsApp/Telegram temizliği, PIN'li kasa ve PDF, resim, video araçları.
+Dosya Yöneticisi: klasörlerde görünüm seçimi (liste, sık liste, ızgara, büyük ızgara).

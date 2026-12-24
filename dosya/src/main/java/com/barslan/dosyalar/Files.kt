@@ -79,10 +79,10 @@ private val thumbs = object : LruCache<String, Bitmap>((Runtime.getRuntime().max
     override fun sizeOf(key: String, value: Bitmap) = value.byteCount
 }
 
-fun thumbnail(f: File, kind: Kind): Bitmap? = thumbs.get(f.path) ?: runCatching {
-    if (kind == Kind.VIDEO) ThumbnailUtils.createVideoThumbnail(f, Size(160, 160), null)
-    else ThumbnailUtils.createImageThumbnail(f, Size(160, 160), null)
-}.getOrNull()?.also { thumbs.put(f.path, it) }
+fun thumbnail(f: File, kind: Kind, px: Int = 160): Bitmap? = thumbs.get("$px:" + f.path) ?: runCatching {
+    if (kind == Kind.VIDEO) ThumbnailUtils.createVideoThumbnail(f, Size(px, px), null)
+    else ThumbnailUtils.createImageThumbnail(f, Size(px, px), null)
+}.getOrNull()?.also { thumbs.put("$px:" + f.path, it) }
 
 private fun uriFor(context: Context, f: File) =
     FileProvider.getUriForFile(context, "com.barslan.dosyalar.files", f)

@@ -124,6 +124,11 @@ class PickActivity : ComponentActivity() {
     }
 }
 
+/** Dosya listesinin görünümü; seçim kayıtlı kalır. */
+private enum class ViewMode(val title: String, val columns: Int, val icon: Line) {
+    LIST("Liste", 1, Line.LIST), COMPACT("Sık liste", 1, Line.LIST_CHECK), GRID("Izgara", 3, Line.GRID), LARGE("Büyük ızgara", 2, Line.PHOTO)
+}
+
 private data class Item(val file: File, val dir: Boolean, val modified: Long, val count: Int, val size: Long)
 
 private fun describe(files: List<File>) = files.map {
@@ -192,6 +197,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var collections by remember { mutableStateOf(false) }
     var collection by remember { mutableStateOf<Coll?>(null) }
     var chats by remember { mutableStateOf(false) }
+    val viewPrefs = remember { context.getSharedPreferences("gorunum", android.content.Context.MODE_PRIVATE) }
+    var view by remember { mutableStateOf(ViewMode.entries.firstOrNull { it.name == viewPrefs.getString("mod", null) } ?: ViewMode.LIST) }
     var oldChats by remember { mutableLongStateOf(0L) }
     var trashBytes by remember { mutableLongStateOf(0L) }
     var snippets by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -368,6 +375,20 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 }
                 Spacer(Modifier.weight(1f))
                 IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
+                if (tab != 3) Box {
+                    var choosing by remember { mutableStateOf(false) }
+                    IconBox({ choosing = true }) { LineIcon(view.icon, Color.White, 24.dp) }
+                    DropdownMenu(choosing, { choosing = false }, shape = RoundedCornerShape(24.dp), containerColor = Color(0xF0262A33), border = BorderStroke(0.8.dp, Color(0x2EFFFFFF))) {
+                        ViewMode.entries.forEach { m ->
+                            DropdownMenuItem(
+                                text = { Text(m.title, color = if (m == view) ACCENT else Color.White, fontSize = 16.sp) },
+                                leadingIcon = { LineIcon(m.icon, if (m == view) ACCENT else Color.White, 22.dp) },
+                                trailingIcon = { if (m == view) LineIcon(Line.CHECK, ACCENT, 20.dp) },
+                                onClick = { choosing = false; view = m; viewPrefs.edit().putString("mod", m.name).apply() }
+                            )
+                        }
+                    }
+                }
                 if (tab == 1 && kind == null && dir != root) {
                     // Bu klasörü favorilere ekle / çıkar
                     val fav = remember(dir, reload) { Favorites.has(context, dir) }
@@ -592,22 +613,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 )
             }
             val grouped = tab == 0 && kind == null && !searching
-            var lastDay = ""
-            val usedDays = HashSet<String>()
-            items.forEach { entry ->
-                if (grouped) {
-                    val day = dayTitle(entry.modified)
-                    if (day != lastDay) {
-                        lastDay = day
-                        val dayKey = if (usedDays.add(day)) "day-$day" else "day-$day-${entry.file.path}"
-                        item(key = dayKey) {
-                            Text(day, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), color = ACCENT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-                item(key = entry.file.path) {
+            val cell: @Composable (Item, Modifier) -> Unit = { entry, modifier ->
                     FileRow(
-                        entry,
+                        entry, view, modifier,
                         showFolder = grouped || kind != null || searching,
                         root = root,
                         checked = if (selecting) entry.file.path in picked else null,
@@ -657,6 +665,21 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         onApple = { lanDir = if (entry.dir) entry.file else entry.file.parentFile; lan = true },
                         onZArchiver = if (!entry.dir && isArchive(entry.file) && zInstalled) ({ openWithZArchiver(context, entry.file) }) else null
                     )
+            }
+            // Son açılanlar güne göre bölünür; diğer listeler tek parça
+            val sections = if (grouped) items.groupBy { dayTitle(it.modified) }.toList() else listOf("" to items)
+            sections.forEach { (day, list) ->
+                if (day.isNotEmpty()) item(key = "day-$day") {
+                    Text(day, Modifier.padding(start = 24.dp, top = 16.dp, bottom = 4.dp), color = ACCENT, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+                list.chunked(view.columns).forEach { row ->
+                    item(key = row[0].file.path) {
+                        if (view.columns == 1) cell(row[0], Modifier)
+                        else Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { x -> key(x.file.path) { cell(x, Modifier.weight(1f)) } }
+                            repeat(view.columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
                 }
             }
         }
@@ -862,7 +885,7 @@ private fun NavItem(
 }
 
 @Composable
-private fun FileIcon(item: Item, size: Dp) {
+private fun FileIcon(item: Item, size: Dp, px: Int = 160) {
     if (item.dir) {
         FolderIcon(size)
         return
@@ -880,7 +903,7 @@ private fun FileIcon(item: Item, size: Dp) {
     }
     if (kind == Kind.IMAGE || kind == Kind.VIDEO) {
         val bitmap by produceState<Bitmap?>(null, item.file.path) {
-            value = withContext(Dispatchers.IO) { thumbnail(item.file, kind) }
+            value = withContext(Dispatchers.IO) { thumbnail(item.file, kind, px) }
         }
         val b = bitmap
         if (b != null) {
@@ -896,7 +919,7 @@ private fun FileIcon(item: Item, size: Dp) {
 
 @Composable
 private fun FileRow(
-    item: Item, showFolder: Boolean, root: File, checked: Boolean?, onToggle: () -> Unit,
+    item: Item, view: ViewMode, modifier: Modifier, showFolder: Boolean, root: File, checked: Boolean?, onToggle: () -> Unit,
     onSelectAll: () -> Unit, onSelectType: () -> Unit,
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
@@ -906,46 +929,7 @@ private fun FileRow(
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp).clip(RoundedCornerShape(20.dp))
-            .background(if (checked == true) Color(0x553D7BFF) else Color(0x1AFFFFFF))
-            .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = { if (checked != null) onToggle() else menu = true })
-            .padding(start = 12.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onToggle)) { FileIcon(item, 52.dp) }
-        Column(Modifier.weight(1f).padding(start = 16.dp)) {
-            // Dosya adı: büyük, kalın, en çok iki satır
-            Text(
-                item.file.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
-            val date = SimpleDateFormat("dd/MM/yyyy", turkish).format(Date(item.modified))
-            val detail = if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size)
-            Text("$date  |  $detail", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
-            if (!snippet.isNullOrBlank()) Text(snippet, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x22A99BFF))
-                .padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFD9D4FF), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (showFolder) {
-                val parent = item.file.parentFile?.path?.removePrefix(root.path)?.trim('/').orEmpty()
-                Text(
-                    "Klasör: " + parent.ifEmpty { "Dahili depolama" }, color = MUTED, fontSize = 12.sp,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        if (checked != null) {
-            Box(
-                Modifier.padding(end = 12.dp).size(26.dp).clip(RoundedCornerShape(13.dp))
-                    .background(if (checked) Color(0xFF3D7BFF) else Color.Transparent)
-                    .border(2.dp, if (checked) Color(0xFF3D7BFF) else MUTED, RoundedCornerShape(13.dp)),
-                contentAlignment = Alignment.Center
-            ) { if (checked) Text("✓", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
-        } else Box {
-            if (item.dir) {
-                TextButton(onClick = onOpen) { Text("›", fontSize = 28.sp, color = MUTED) }
-            } else {
-                TextButton(onClick = { menu = true }) { LineIcon(Line.DOTS, MUTED, 22.dp) }
-            }
+    val menuContent: @Composable () -> Unit = {
             // HyperOS 4 tarzı cam menü: üstte dosya özeti, hızlı işlem daireleri, altta sade liste
             DropdownMenu(
                 expanded = menu, onDismissRequest = { menu = false },
@@ -983,7 +967,88 @@ private fun FileRow(
                 onRestore?.let { r -> MenuLine("Geri yükle", { RestoreIcon(it, 20.dp) }) { act(r) } }
                 MenuLine("Kalıcı sil", { TrashIcon(it, 20.dp) }, Color(0xFFFF7B72)) { act(onPermanent) }
             }
+    }
+    if (view.columns > 1) {
+        FileTile(item, view.columns == 2, checked, modifier, onToggle, onOpen, { menu = true }, menuContent)
+        return
+    }
+    val tight = view == ViewMode.COMPACT
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = if (tight) 1.dp else 3.dp).clip(RoundedCornerShape(if (tight) 14.dp else 20.dp))
+            .background(if (checked == true) Color(0x553D7BFF) else Color(0x1AFFFFFF))
+            .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = { if (checked != null) onToggle() else menu = true })
+            .padding(start = 12.dp, end = 4.dp, top = if (tight) 3.dp else 9.dp, bottom = if (tight) 3.dp else 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onToggle)) { FileIcon(item, if (tight) 32.dp else 52.dp) }
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            // Dosya adı: büyük, kalın, en çok iki satır
+            Text(
+                item.file.name, color = Color.White, fontSize = if (tight) 15.sp else 17.sp, fontWeight = FontWeight.SemiBold,
+                lineHeight = 21.sp, maxLines = if (tight) 1 else 2, overflow = TextOverflow.Ellipsis
+            )
+            val date = SimpleDateFormat("dd/MM/yyyy", turkish).format(Date(item.modified))
+            val detail = if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size)
+            if (!tight) Text("$date  |  $detail", color = MUTED, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
+            if (!snippet.isNullOrBlank()) Text(snippet, Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x22A99BFF))
+                .padding(horizontal = 8.dp, vertical = 4.dp), color = Color(0xFFD9D4FF), fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (showFolder && !tight) {
+                val parent = item.file.parentFile?.path?.removePrefix(root.path)?.trim('/').orEmpty()
+                Text(
+                    "Klasör: " + parent.ifEmpty { "Dahili depolama" }, color = MUTED, fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
         }
+        if (checked != null) {
+            Box(
+                Modifier.padding(end = 12.dp).size(26.dp).clip(RoundedCornerShape(13.dp))
+                    .background(if (checked) Color(0xFF3D7BFF) else Color.Transparent)
+                    .border(2.dp, if (checked) Color(0xFF3D7BFF) else MUTED, RoundedCornerShape(13.dp)),
+                contentAlignment = Alignment.Center
+            ) { if (checked) Text("✓", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        } else Box {
+            if (item.dir) {
+                TextButton(onClick = onOpen) { Text("›", fontSize = 28.sp, color = MUTED) }
+            } else {
+                TextButton(onClick = { menu = true }) { LineIcon(Line.DOTS, MUTED, 22.dp) }
+            }
+            menuContent()
+        }
+    }
+}
+
+/** Izgara görünümündeki kutu: fotoğraf ve videolar kutuyu doldurur, diğerleri simgeyle görünür. */
+@Composable
+private fun FileTile(
+    item: Item, large: Boolean, checked: Boolean?, modifier: Modifier, onToggle: () -> Unit,
+    onOpen: () -> Unit, onMenu: () -> Unit, menuContent: @Composable () -> Unit
+) {
+    val context = LocalContext.current
+    val kind = if (item.dir) null else kindOf(item.file)
+    Column(
+        modifier.clip(RoundedCornerShape(20.dp)).background(if (checked == true) Color(0x553D7BFF) else Color(0x1AFFFFFF))
+            .combinedClickable(onClick = { if (checked != null) onToggle() else onOpen() }, onLongClick = { if (checked != null) onToggle() else onMenu() })
+            .padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+            val fill = kind == Kind.IMAGE || kind == Kind.VIDEO
+            FileIcon(item, if (fill) maxWidth else maxWidth * 0.6f, if (large) 480 else 320)
+            if (checked != null) Box(
+                Modifier.align(Alignment.TopEnd).padding(4.dp).size(24.dp).clip(RoundedCornerShape(12.dp))
+                    .background(if (checked) Color(0xFF3D7BFF) else Color(0x99000000)).border(2.dp, if (checked) Color(0xFF3D7BFF) else Color.White, RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) { if (checked) Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+            else Box(Modifier.align(Alignment.TopEnd)) {
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(if (fill) Color(0x66000000) else Color.Transparent).clickable(onClick = onMenu),
+                    contentAlignment = Alignment.Center) { LineIcon(Line.DOTS, Color.White, 18.dp) }
+                menuContent()
+            }
+        }
+        Text(item.file.name, Modifier.padding(top = 6.dp), color = Color.White, fontSize = if (large) 15.sp else 13.sp, fontWeight = FontWeight.SemiBold,
+            lineHeight = 17.sp, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(if (item.dir) "${item.count} öge" else Formatter.formatShortFileSize(context, item.size), color = MUTED, fontSize = 12.sp, maxLines = 1)
     }
 }
 
