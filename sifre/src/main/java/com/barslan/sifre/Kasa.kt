@@ -39,7 +39,7 @@ object Kasa {
     /** Ön planda ekran varken kilitlenmez. */
     @Volatile var visible = 0
 
-    fun init(c: Context) { if (!::ctx.isInitialized) ctx = c.applicationContext }
+    fun init(c: Context) { if (!::ctx.isInitialized) { ctx = c.applicationContext; cihazAc() } }
     private val file get() = AtomicFile(File(ctx.filesDir, "kasa.json"))
     fun exists() = File(ctx.filesDir, "kasa.json").exists() || File(ctx.filesDir, "kasa.json.bak").exists()
     fun prefs() = ctx.getSharedPreferences("ayar", Context.MODE_PRIVATE)
@@ -64,7 +64,7 @@ object Kasa {
 
     /** Yeni kasa. Yavaş, arka planda çağır. */
     fun create(pass: CharArray) { val dek = Kripto.random(32); write(pack(dek, pass, emptyList()).toString().toByteArray()); ready(dek, emptyList()) }
-    fun unlock(pass: CharArray): Boolean { val o = JSONObject(String(file.readFully())); val dek = unwrap(o, pass) ?: return false; load(o, dek); return true }
+    fun unlock(pass: CharArray): Boolean { val o = JSONObject(String(file.readFully())); val dek = unwrap(o, pass) ?: return false; load(o, dek); cihazStore(); return true }
     private fun load(o: JSONObject, dek: ByteArray) = ready(dek, parse(String(Kripto.open(dek, un(o.getString("data")), "kasa"))))
     private fun ready(dek: ByteArray, l: List<Entry>) { key = dek; entries = l; open = true; touch(); runCatching { addWaiting() } }
 
@@ -146,7 +146,39 @@ object Kasa {
         val k = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(ALIAS, null) as SecretKey
         Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, un(prefs().getString("bio", null)!!.substringBefore(':')))) }
     }.getOrElse { bioOff(); null }
-    fun bioUnlock(c: Cipher) { val dek = c.doFinal(un(prefs().getString("bio", null)!!.substringAfter(':'))); load(JSONObject(String(file.readFully())), dek) }
+    fun bioUnlock(c: Cipher) { val dek = c.doFinal(un(prefs().getString("bio", null)!!.substringAfter(':'))); load(JSONObject(String(file.readFully())), dek); cihazStore() }
+
+    // ---- Telefon kilidine bağlı açılış: telefon kilidi açıkken kasa ana şifre ya da parmak izi istemeden açılır ----
+    private const val CIHAZ_ALIAS = "kasa-cihaz"
+    private var cihazDenendi = false
+
+    /** Kasa anahtarını, yalnızca telefon kilidi açıkken kullanılabilen bir Keystore anahtarıyla saklar. */
+    fun cihazStore() {
+        val dek = key ?: return
+        runCatching {
+            val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            ks.deleteEntry(CIHAZ_ALIAS)
+            val k = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
+                init(KeyGenParameterSpec.Builder(CIHAZ_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256).setUnlockedDeviceRequired(true).build())
+            }.generateKey()
+            val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, k) }
+            prefs().edit().putString("cihaz", b64(c.iv) + ":" + b64(c.doFinal(dek))).apply()
+        }
+    }
+
+    /** Süreç ilk açıldığında, telefon kilidi açıksa kasayı açar. Kilit kapalıysa sessizce vazgeçer; anahtarı silmez. */
+    private fun cihazAc() {
+        if (cihazDenendi) return
+        cihazDenendi = true
+        val p = prefs().getString("cihaz", null) ?: return
+        runCatching {
+            val k = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(CIHAZ_ALIAS, null) as SecretKey
+            val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, un(p.substringBefore(':')))) }
+            load(JSONObject(String(file.readFully())), c.doFinal(un(p.substringAfter(':'))))
+        }
+    }
 
     // ---- Uygulama kimliği ----
     /** "paket|imza"; Google'ın dışa aktardığı biçimle aynı. */
