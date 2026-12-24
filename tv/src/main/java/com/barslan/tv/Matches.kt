@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -14,9 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -231,26 +236,25 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
     val list = Matches.next(s.matches, now)
     val m = list.firstOrNull()
     if (!s.matchesOn || m == null) return
+    // Beşiktaş maçı siyah-beyaz; en yakın maç milliyse çubuğun öbür kutuları gibi cam.
+    val club = !m.national
     val shape = RoundedCornerShape(24.dp)
-    TvBox(modifier.height(height), shape = shape, focusScale = 1.06f, glass = false, onClick = {}) { focused ->
-        Column(
-            Modifier.fillMaxHeight().frame(!m.national, if (focused) 3.5.dp else 2.5.dp, shape)
-                .glass(shape, focused, shadow = false).padding(horizontal = 11.dp),
-            Arrangement.Center, Alignment.CenterHorizontally,
-        ) {
-            Text(
-                "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}",
-                fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Text(Matches.whenText(m, now, short = true), fontSize = 11.sp, lineHeight = 14.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    TvBox(modifier.height(height), shape = shape, focusScale = 1.06f, glass = !club, onClick = {}) { focused ->
+        Halves(club, Modifier.fillMaxHeight().then(if (club) Modifier.border(1.dp, Color(0x80FFFFFF), shape) else Modifier)) { ink ->
+            Column(Modifier.fillMaxHeight().padding(horizontal = 11.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                Text(
+                    "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}", color = ink,
+                    fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(Matches.whenText(m, now, short = true), color = ink.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (focused) {
             val y = with(LocalDensity.current) { (height + 8.dp).roundToPx() }
             Popup(offset = IntOffset(0, y), properties = PopupProperties(focusable = false)) {
                 TvTheme {
-                    val round = RoundedCornerShape(20.dp)
                     Column(
-                        Modifier.frame(!m.national, 2.5.dp, round).glass(round).background(Color(0xCC302A44)).padding(horizontal = 18.dp, vertical = 12.dp),
+                        Modifier.glass(RoundedCornerShape(20.dp)).background(Color(0xCC302A44)).padding(horizontal = 18.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         list.forEach {
@@ -269,6 +273,33 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Beşiktaş maçında sol yarısı siyah, sağ yarısı beyaz çerçeve; milli maçta camın kendi çerçevesi kalır. */
-private fun Modifier.frame(club: Boolean, width: Dp, shape: Shape): Modifier =
-    if (club) border(width, Brush.horizontalGradient(0f to Color.Black, 0.5f to Color.Black, 0.5f to Color.White, 1f to Color.White), shape) else this
+/**
+ * Sol yarı siyah, sağ yarı beyaz, arası hafif eğik. İçerik iki kez çizilir: siyahın üstünde beyaz, beyazın
+ * üstünde siyah yazıyla; böylece ortadan geçen yazı da okunur. [on] false ise zemin çizilmez, yazı beyazdır.
+ */
+@Composable
+private fun Halves(on: Boolean, modifier: Modifier, content: @Composable (ink: Color) -> Unit) {
+    if (!on) {
+        Box(modifier) { content(Color.White) }
+        return
+    }
+    val black = Color(0xFF0B0B0B)
+    Box(
+        modifier.drawBehind {
+            drawRect(black)
+            drawPath(rightHalf(size), Color.White)
+        },
+    ) {
+        Box(Modifier.drawWithContent { clipPath(rightHalf(size), ClipOp.Difference) { this@drawWithContent.drawContent() } }) { content(Color.White) }
+        Box(Modifier.drawWithContent { clipPath(rightHalf(size)) { this@drawWithContent.drawContent() } }) { content(black) }
+    }
+}
+
+private fun rightHalf(size: Size) = Path().apply {
+    val lean = size.height * 0.16f
+    moveTo(size.width / 2 + lean, 0f)
+    lineTo(size.width, 0f)
+    lineTo(size.width, size.height)
+    lineTo(size.width / 2 - lean, size.height)
+    close()
+}
