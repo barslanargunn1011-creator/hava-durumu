@@ -70,6 +70,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.gestures.detectTransformGestures
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -847,6 +850,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     var editing by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
     var wallpaperAsk by remember { mutableStateOf(false) }
+    var wallpaperFlags by remember { mutableStateOf<Int?>(null) }
     val item = list[pager.currentPage.coerceIn(0, list.lastIndex)]
     if (editing) { AiEditor(item) { saved -> editing = false; if (saved) onDeleted() }; return }
 
@@ -859,6 +863,15 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     val resolver = context.contentResolver
 
     var chrome by remember { mutableStateOf(true) }
+    // Kırpma ekranı: yerleşim seçilene kadar görüntüleyicinin yerini alır
+    wallpaperFlags?.let { flags ->
+        WallpaperCrop(
+            item.uri, flags,
+            onCancel = { wallpaperFlags = null },
+            onApply = { bmp -> wallpaperFlags = null; setWallpaper(context, bmp, flags) },
+        )
+        return
+    }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().pointerInput(Unit) {
             detectTapGestures(onTap = { chrome = !chrome })
@@ -942,7 +955,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                         "İkisine birden" to (android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK),
                     ).forEach { (label, flags) ->
                         TextButton(
-                            onClick = { wallpaperAsk = false; setWallpaper(context, item.uri, flags) },
+                            onClick = { wallpaperAsk = false; wallpaperFlags = flags },
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(label, modifier = Modifier.fillMaxWidth()) }
                     }
@@ -1053,18 +1066,91 @@ private fun ViewerButton(modifier: Modifier, label: String, color: Color, icon: 
     }
 }
 
-/** Fotoğrafı seçilen yere (ana ekran, kilit ekranı veya ikisi) doğrudan uygular. */
-private fun setWallpaper(context: Context, uri: Uri, flags: Int) {
+/** Duvar kağıdını ekran oranında kırpar: sürükle ve yakınlaştır, sonra uygula. */
+@Composable
+private fun WallpaperCrop(uri: Uri, flags: Int, onCancel: () -> Unit, onApply: (android.graphics.Bitmap) -> Unit) {
+    val context = LocalContext.current
+    BackHandler { onCancel() }
+    val src by produceState<android.graphics.Bitmap?>(null, uri) {
+        value = withContext(Dispatchers.IO) { decodeWallpaper(context, uri) }
+    }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+    var box by remember { mutableStateOf(IntSize.Zero) }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Canvas(
+            Modifier.fillMaxSize().onSizeChanged { box = it }.pointerInput(src, box) {
+                detectTransformGestures { _, delta, gesture, _ ->
+                    val img = src ?: return@detectTransformGestures
+                    zoom = (zoom * gesture).coerceIn(1f, 5f)
+                    pan = clampPan(img.width, img.height, box.width.toFloat(), box.height.toFloat(), zoom, pan + delta)
+                }
+            }
+        ) {
+            src?.let { img ->
+                val s = coverScale(img.width, img.height, size.width, size.height, zoom)
+                val left = (size.width - img.width * s) / 2f + pan.x
+                val top = (size.height - img.height * s) / 2f + pan.y
+                drawImage(
+                    img.asImageBitmap(),
+                    dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+                    dstSize = IntSize((img.width * s).roundToInt(), (img.height * s).roundToInt()),
+                )
+            }
+        }
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(16.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text("Vazgeç") }
+            Button(
+                onClick = {
+                    val img = src ?: return@Button
+                    val w = box.width; val h = box.height
+                    if (w <= 0 || h <= 0) return@Button
+                    // Ekranda gördüğün kısmın aynısını ekran çözünürlüğünde çiz
+                    val s = coverScale(img.width, img.height, w.toFloat(), h.toFloat(), zoom)
+                    val m = android.graphics.Matrix().apply {
+                        setScale(s, s)
+                        postTranslate((w - img.width * s) / 2f + pan.x, (h - img.height * s) / 2f + pan.y)
+                    }
+                    val out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                    android.graphics.Canvas(out).drawBitmap(img, m, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+                    onApply(out)
+                },
+                enabled = src != null,
+                modifier = Modifier.weight(1f),
+            ) { Text("Uygula") }
+        }
+    }
+}
+
+/** Görüntünün ekranı tamamen kaplayacak ölçeği (kırpma) ve yakınlığı. */
+private fun coverScale(iw: Int, ih: Int, w: Float, h: Float, zoom: Float): Float = maxOf(w / iw, h / ih) * zoom
+
+/** Kaydırmayı görüntü ekran dışına taşmayacak sınırda tutar. */
+private fun clampPan(iw: Int, ih: Int, w: Float, h: Float, zoom: Float, pan: Offset): Offset {
+    val s = coverScale(iw, ih, w, h, zoom)
+    val mx = maxOf(0f, (iw * s - w) / 2f)
+    val my = maxOf(0f, (ih * s - h) / 2f)
+    return Offset(pan.x.coerceIn(-mx, mx), pan.y.coerceIn(-my, my))
+}
+
+/** Duvar kağıdı için görseli, en uzun kenarı 2400 pikseli geçmeyecek şekilde çözer. */
+private fun decodeWallpaper(context: Context, uri: Uri): android.graphics.Bitmap? = runCatching {
+    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
+    val largest = maxOf(bounds.outWidth, bounds.outHeight, 1)
+    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = maxOf(1, largest / 2400) }
+    context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+}.getOrNull()
+
+/** Kırpılmış görüntüyü seçilen yere (ana ekran, kilit ekranı veya ikisi) uygular. */
+private fun setWallpaper(context: Context, bmp: android.graphics.Bitmap, flags: Int) {
     val main = android.os.Handler(android.os.Looper.getMainLooper())
     val both = android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK
     Thread {
         val msg = runCatching {
-            val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, bounds) }
-            val largest = maxOf(bounds.outWidth, bounds.outHeight, 1)
-            val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = maxOf(1, largest / 2400) }
-            val bmp = context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
-                ?: error("görsel açılamadı")
             val wm = android.app.WallpaperManager.getInstance(context)
             if (flags == both) {
                 runCatching { wm.setBitmap(bmp, null, true, both) }.getOrElse {
