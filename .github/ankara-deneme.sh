@@ -7,12 +7,9 @@ adb emu geo fix 32.8541 39.9208
 adb shell am start -W -n $P/.MainActivity; c 1-rota 8
 adb shell input tap 400 2130; c 2-yakin 20
 v "ankara://durak/12206"; c 3-durak 12
-v "ankara://durak/M1"; c 4-istasyon 12
-v "ankara://hat/413"; c 5-hat 35
-v "ankara://hat/M1-D"; c 6-metro 30
 adb emu geo fix 32.8541 39.9208
-v "geo:39.8917,32.7780"; c 7-gece 25
-v "ankara://rota/39.8917,32.7780?saat=08:30"; c 8-sonuc 40
+v "ankara://rota/39.8917,32.7780?saat=08:30"; c 14-genis 35
+v "ankara://rota/39.9088,32.7836?saat=08:30"; c 8-sonuc 30
 adb shell input tap 540 1000; c 9-yol 25
 adb shell input tap 540 1290; sleep 3
 adb emu geo fix 32.854074 39.920764; sleep 20

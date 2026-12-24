@@ -29,6 +29,9 @@ data class Sonuc(val secenekler: List<Secenek>, val yuruyerek: Int?)
 object Plan {
     private const val DURAK_CAP = 600
     private const val ISTASYON_CAP = 1500
+    /** Yakında uygun sefer yoksa denenen uzak sınırlar. */
+    private const val GENIS_DURAK = 1300
+    private const val GENIS_ISTASYON = 2500
     private const val AKTARMA_HAT = 12
     private const val AYNI_AD_YURU = 3
     private const val ISTASYON_YURU = 4
@@ -43,10 +46,16 @@ object Plan {
 
     /** [zaman] null ise şimdi; canlı süreler yalnızca o zaman kullanılır. */
     suspend fun ara(bas: Nokta, son: Nokta, zaman: Int?): Sonuc {
+        val s = ara(bas, son, zaman, false)
+        return if (s.secenekler.isEmpty()) ara(bas, son, zaman, true) else s
+    }
+
+    private suspend fun ara(bas: Nokta, son: Nokta, zaman: Int?, genis: Boolean): Sonuc {
+        val cap = if (genis) GENIS_ISTASYON else ISTASYON_CAP
         val uzak = bas.metre(son)
         val yuruyerek = if (uzak < 2000) yuru(uzak) else null
-        val (b, girB) = girisli(Ego.yakin(bas, ISTASYON_CAP).filter(::yurunur), bas)
-        val (s, girS) = girisli(Ego.yakin(son, ISTASYON_CAP).filter(::yurunur), son)
+        val (b, girB) = girisli(Ego.yakin(bas, cap).filter { yurunur(it, genis) }, bas)
+        val (s, girS) = girisli(Ego.yakin(son, cap).filter { yurunur(it, genis) }, son)
         val bh = yakinHatlar(b); val sh = yakinHatlar(s)
         val dogrudan = bh.filter { it in sh.toSet() }
         val ilk = (bh.take(AKTARMA_HAT) + bh.filter(::rayli)).toSet()
@@ -69,7 +78,8 @@ object Plan {
         return Sonuc(l, yuruyerek)
     }
 
-    private fun yurunur(d: Durak) = (d.mesafe ?: Int.MAX_VALUE) <= if (d.istasyon) ISTASYON_CAP else DURAK_CAP
+    private fun yurunur(d: Durak, genis: Boolean) = (d.mesafe ?: Int.MAX_VALUE) <=
+        if (d.istasyon) (if (genis) GENIS_ISTASYON else ISTASYON_CAP) else if (genis) GENIS_DURAK else DURAK_CAP
 
     /** İstasyona uzaklık, en yakın girişine göre ölçülür. */
     private fun girisli(l: List<Durak>, n: Nokta): Pair<List<Durak>, Map<String, Giris>> {

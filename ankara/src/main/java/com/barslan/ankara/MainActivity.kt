@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.isNavigationBarContrastEnforced = false
         Ego.hazirla(this); Depo.hazirla(this)
         if (savedInstanceState == null) gelen.value = intent?.data
         setContent { AppTheme(RENK) { Uygulama(gelen) } }
