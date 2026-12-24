@@ -110,7 +110,6 @@ fun HomeScreen(s: LauncherState) {
         item { TopBar(s) }
         item { AppGrid(s, firstTile) }
         item { ShortcutRow(s) }
-        if (s.matchesOn && s.matches.isNotEmpty()) item { MatchRow(s, s.now) }
         item { ContinueSection(s) }
     }
 }
@@ -172,7 +171,7 @@ private fun TopBar(s: LauncherState) {
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
+        Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) { MatchPill(s, BAR_H) }
         WeatherPill(s)
         Spacer(Modifier.width(10.dp))
         val notifs by TvListener.items.collectAsState()

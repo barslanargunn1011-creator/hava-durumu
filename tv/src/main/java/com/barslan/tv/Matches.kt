@@ -7,29 +7,32 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -192,37 +195,59 @@ object Matches {
         ).sortedBy { it.time }
     }
 
-    fun whenText(m: Match, now: Long): String {
+    /** Dar yer için: "Çaykur Rizespor" → "Rizespor". */
+    fun shortName(n: String) = n.replace(Regex("^(Corendon|Çaykur|İstanbul|RAMS) "), "")
+        .replace(Regex(" (Futbol Kulübü|Sportif Faaliyetler|FK|SK|A\\.Ş\\.)$"), "")
+
+    fun whenText(m: Match, now: Long, short: Boolean = false): String {
         if (m.timeKnown && now >= m.time) return "Şimdi oynanıyor"
         val at = Instant.ofEpochMilli(m.time).atZone(ZONE)
         val today: LocalDate = Instant.ofEpochMilli(now).atZone(ZONE).toLocalDate()
         val day = when (at.toLocalDate()) {
             today -> "Bugün"
             today.plusDays(1) -> "Yarın"
-            else -> at.format(DateTimeFormatter.ofPattern("d MMMM EEEE", TR))
+            else -> at.format(DateTimeFormatter.ofPattern(if (short) "d MMM EEE" else "d MMMM EEEE", TR))
         }
         return day + if (m.timeKnown) at.format(DateTimeFormatter.ofPattern(" HH:mm", TR)) else ""
     }
 }
 
-/** Ana ekrandaki maç kartları: OK = seçili uygulamayı aç, basılı tut = uygulama seç. */
+/**
+ * Üst çubukta saat ile hava arasındaki boşlukta en yakın maç. Üstüne gelince altında ayrıntısı açılır;
+ * OK = seçili uygulamayı aç, basılı tut = uygulama seç.
+ */
 @Composable
-fun MatchRow(s: LauncherState, now: Long) {
+fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
+    val now = s.now
     val list = Matches.next(s.matches, now)
-    if (!s.matchesOn || list.isEmpty()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        list.forEach { m ->
-            TvBox(
-                shape = RoundedCornerShape(18.dp), focusScale = 1.04f,
-                onLongClick = { s.showMatchApp = true },
-                onClick = { if (s.byPkg[s.matchApp] != null) s.launchPkg(s.matchApp) else s.showMatchApp = true },
-            ) { _ ->
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.SportsSoccer, null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("${m.home} – ${m.away}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${Matches.whenText(m, now)} · ${m.competition}", fontSize = 11.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val m = list.firstOrNull()
+    if (!s.matchesOn || m == null) return
+    TvBox(
+        modifier.height(height), shape = RoundedCornerShape(24.dp), focusScale = 1.06f,
+        onLongClick = { s.showMatchApp = true },
+        onClick = { if (s.byPkg[s.matchApp] != null) s.launchPkg(s.matchApp) else s.showMatchApp = true },
+    ) { focused ->
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}",
+                fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(Matches.whenText(m, now, short = true), fontSize = 11.sp, lineHeight = 14.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (focused) {
+            val y = with(LocalDensity.current) { (height + 8.dp).roundToPx() }
+            Popup(offset = IntOffset(0, y), properties = PopupProperties(focusable = false)) {
+                TvTheme {
+                    Column(
+                        Modifier.glass(RoundedCornerShape(20.dp)).background(Color(0xCC302A44)).padding(horizontal = 18.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        list.forEach {
+                            Column {
+                                Text("${it.home} – ${it.away}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text("${Matches.whenText(it, now)} · ${it.competition}", fontSize = 12.sp, color = Dim)
+                            }
+                        }
                     }
                 }
             }

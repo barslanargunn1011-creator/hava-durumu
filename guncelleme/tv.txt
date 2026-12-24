@@ -1,1 +1,1 @@
-BuGök: arka plan seçimi (hazır renkler ve kendi fotoğrafın), gece modu, Beşiktaş ve milli maç kartı.
+BuGök: maç kartı üst çubukta, saat ile hava durumu arasında; üstüne gelince ayrıntısı açılır.
