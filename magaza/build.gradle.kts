@@ -55,6 +55,12 @@ val simgeKopyala by tasks.registering(Sync::class) {
             include("ic_launcher_background.xml", "ic_launcher_foreground.xml")
             rename { "uyg_${ad}_" + it.removePrefix("ic_launcher_") }
         }
+        // Simgesi çizim yerine resim (webp) olan uygulamalar
+        from(rootProject.file("$klasor/src/main/res/drawable-nodpi")) {
+            into("drawable-nodpi")
+            include("ic_launcher_background.webp", "ic_launcher_foreground.webp")
+            rename { "uyg_${ad}_" + it.removePrefix("ic_launcher_") }
+        }
     }
     from(rootProject.file("tv/src/main/res/drawable")) {
         into("drawable")
