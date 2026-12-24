@@ -7,7 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class Screen { Home, Settings, AllApps, Files }
@@ -81,6 +86,40 @@ class LauncherState(private val ctx: Context) {
     /** Launcher'dan açılan uygulamalar: arka plana geçtiği an (öndeyse 0). Otomatik kapatma bunu kullanır. */
     private val backgroundSince = HashMap<String, Long>()
     private val AUTO_CLOSE_MS = 10 * 60_000L
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val installs = Installs(ctx) { onInstalled(it) }
+
+    fun dispose() {
+        installs.stop()
+        scope.cancel()
+    }
+
+    /** Kurulum bitti: kutu yerinde gerçek uygulamaya döner, ortam ışığı kısa süre onun rengini alır. */
+    private fun onInstalled(item: Installing) {
+        scope.launch {
+            // Paket listesi kurulumdan hemen sonra birkaç yüz milisaniye geriden gelebilir.
+            for (i in 0 until 5) {
+                reloadApps()
+                if (item.pkg in byPkg) break
+                delay(400)
+            }
+            val app = byPkg[item.pkg]
+            if (app == null) {
+                installs.remove(item)
+                return@launch
+            }
+            art.remove(app.pkg)
+            loadArt(app)
+            if (rowOf(app.pkg) == null && other.size < Prefs.MAX) saveOther(listOf(app.pkg) + other)
+            installs.remove(item)
+            item.art?.tint?.let {
+                Light.tint = it
+                delay(2500)
+                if (Light.tint == it) Light.tint = Light.BASE
+            }
+        }
+    }
 
     val byPkg: Map<String, TvApp> get() = apps.associateBy { it.pkg }
 

@@ -72,7 +72,7 @@ object Apps {
     }.getOrNull()
 
     /** Görselin ortalama rengi, cam için biraz canlandırılmış. */
-    private fun dominant(img: ImageBitmap): androidx.compose.ui.graphics.Color? = runCatching {
+    fun dominant(img: ImageBitmap): androidx.compose.ui.graphics.Color? = runCatching {
         val small = android.graphics.Bitmap.createScaledBitmap(img.asAndroidBitmap(), 8, 8, true)
         var r = 0L; var g = 0L; var b = 0L; var n = 0
         for (x in 0 until 8) for (y in 0 until 8) {

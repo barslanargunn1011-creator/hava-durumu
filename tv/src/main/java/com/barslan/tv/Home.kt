@@ -345,17 +345,34 @@ private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constrai
 
 @Composable
 private fun ShortcutRow(s: LauncherState) {
-    val others = s.other.mapNotNull { s.byPkg[it] }
+    val installing = s.installs.items.associateBy { it.pkg }
+    // Yüklenenler satırın başında; kurulunca aynı kutu yerinde uygulamaya döner.
+    val others = installing.values.filter { it.pkg !in s.other }.map { it.app } +
+        s.other.mapNotNull { installing[it]?.app ?: s.byPkg[it] }
+    val rowState = rememberLazyListState()
+    LaunchedEffect(installing.size) {
+        // Satır eski ilk kutuda sabit kalır; yeni kutu solda gizlenmesin.
+        if (installing.isNotEmpty() && rowState.firstVisibleItemIndex <= installing.size) rowState.animateScrollToItem(0)
+    }
     // Kutular ızgarayla aynı hizada. Satır iki yana 16dp taşar, içerik aynı oranda içeri alınır;
     // böylece odakta büyüyen kutunun kenarı satır dışında kırpılmaz.
     LazyRow(
+        state = rowState,
         modifier = Modifier.bleed(16.dp),
         horizontalArrangement = Arrangement.spacedBy(GAP),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         items(others, key = { it.pkg }) { app ->
-            LaunchedEffect(app.pkg) { s.loadArt(app) }
-            AppTile(app, s.art[app.pkg], locked = app.pkg in s.locked, onLongClick = { s.menuFor = app }) { s.launch(app) }
+            val inst = installing[app.pkg]
+            LaunchedEffect(app.pkg, inst == null) { if (inst == null) s.loadArt(app) }
+            Box(Modifier.animateItem()) {
+                AppTile(
+                    app, if (inst != null) inst.art else s.art[app.pkg], locked = app.pkg in s.locked, installing = inst,
+                    onLongClick = { if (inst == null) s.menuFor = app },
+                ) {
+                    if (inst == null) s.launch(app) else s.start(Installs.storeIntent(app.pkg))
+                }
+            }
         }
         items(s.shortcutOrder, key = { "sc-$it" }) { key -> ShortcutFor(s, key) }
     }

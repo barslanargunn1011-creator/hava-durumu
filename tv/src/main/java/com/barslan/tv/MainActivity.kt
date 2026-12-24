@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         state = LauncherState(this)
+        state.installs.start()
         Inbox.get(this).start()
         // Ana ekran önce çizilsin; dinleme ve güncelleme işleri biraz sonra başlar.
         window.decorView.postDelayed({ ListeningService.start(this); Updater.get(this).schedule() }, 4000)
@@ -160,6 +161,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(packageReceiver) }
+        if (::state.isInitialized) state.dispose()
         super.onDestroy()
     }
 }

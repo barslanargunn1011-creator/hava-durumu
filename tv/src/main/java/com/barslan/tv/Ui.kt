@@ -51,10 +51,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -98,7 +101,8 @@ fun TvTheme(content: @Composable () -> Unit) {
  * Odak gezindikçe ışık o öğeye kayar, cam paneller bu renge göre tonlanır.
  */
 object Light {
-    var tint by mutableStateOf(Color(0xFFB79BD0))
+    val BASE = Color(0xFFB79BD0)
+    var tint by mutableStateOf(BASE)
     /** Ekran oranı olarak (0..1). */
     var pos by mutableStateOf(Offset(0.25f, 0.55f))
 }
@@ -340,12 +344,26 @@ fun AppTile(
     width: Dp = TILE_W,
     focusRequester: FocusRequester? = null,
     locked: Boolean = false,
+    installing: Installing? = null,
     onFocus: () -> Unit = {},
     onLongClick: () -> Unit,
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val height = width * 9f / 16f
+    // Kurulum: ilerleme yalnızca çizim aşamasında okunur; bitince kutudan bir kez ışık geçer.
+    val progress = animateFloatAsState(installing?.progress ?: 1f, tween(450), label = "install")
+    val cover = animateFloatAsState(if (installing != null) 1f else 0f, tween(450), label = "cover")
+    val shine = remember { Animatable(1f) }
+    var wasInstalling by remember { mutableStateOf(false) }
+    LaunchedEffect(installing != null) {
+        if (installing != null) wasInstalling = true
+        else if (wasInstalling) {
+            wasInstalling = false
+            shine.snapTo(0f)
+            shine.animateTo(1f, tween(1200))
+        }
+    }
     Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
         TvBox(
             Modifier.size(width, height),
@@ -359,10 +377,16 @@ fun AppTile(
             onClick = onClick,
         ) { _ ->
             val banner = art?.banner
+            if (banner == null && installing != null) {
+                Box(Modifier.fillMaxSize().background(art?.tint ?: Color(0xFF5A6072)))
+            }
             if (banner != null) {
                 Image(banner, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
                 art?.icon?.let { Image(it, null, Modifier.align(Alignment.Center).size(height * 0.56f)) }
+            }
+            if (installing != null || cover.value > 0f || shine.value < 1f) {
+                Canvas(Modifier.fillMaxSize()) { drawInstall(progress.value, cover.value, shine.value) }
             }
             if (locked) {
                 Icon(
@@ -372,7 +396,43 @@ fun AppTile(
                 )
             }
         }
-        TileLabel(app.label, focused)
+        TileLabel(
+            when {
+                installing == null -> app.label
+                installing.active -> "Yükleniyor %${(installing.progress * 100).toInt()}"
+                else -> "Bekliyor"
+            },
+            focused,
+        )
+    }
+}
+
+/** Yüklenmeyen kısmı koyu gri örter, altta ince çubuk çizer; [shine] 1'den küçükken üstünden ışık geçirir. */
+private fun DrawScope.drawInstall(progress: Float, cover: Float, shine: Float) {
+    if (cover > 0f) {
+        val edge = size.width * 0.08f
+        val x = -edge + progress * (size.width + edge * 2)
+        drawRect(
+            Brush.horizontalGradient(
+                listOf(Color.Transparent, Color(0xFF34373D).copy(alpha = 0.84f * cover)),
+                startX = x - edge, endX = x + edge,
+            ),
+        )
+        val h = 3.dp.toPx()
+        val w = size.width * 0.76f
+        val at = Offset((size.width - w) / 2, size.height * 0.86f)
+        val round = CornerRadius(h / 2)
+        drawRoundRect(Color.Black.copy(alpha = 0.45f * cover), at, Size(w, h), round)
+        if (progress > 0f) drawRoundRect(Color.White.copy(alpha = cover), at, Size(w * progress, h), round)
+    }
+    if (shine < 1f) {
+        val x = -size.width * 0.6f + shine * size.width * 2.2f
+        drawRect(
+            Brush.linearGradient(
+                listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent),
+                start = Offset(x, 0f), end = Offset(x + size.width * 0.4f, size.height * 0.5f),
+            ),
+        )
     }
 }
 
