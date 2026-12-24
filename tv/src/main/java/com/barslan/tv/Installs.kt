@@ -25,6 +25,11 @@ class Installing(val sessionId: Int, val pkg: String) {
     /** İndirme başladı mı; başlamadıysa sırada bekliyor. */
     var active by mutableStateOf(false)
 
+    /** Kuruldu; kutu ışığı geçene kadar kısa süre daha görünür. */
+    var done by mutableStateOf(false)
+    /** Kumanda odağı bu kutuda mı. */
+    var focused = false
+
     val app: TvApp get() = TvApp(pkg, label.ifBlank { "Uygulama" }, ComponentName(pkg, pkg), true)
 }
 

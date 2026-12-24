@@ -95,7 +95,10 @@ class LauncherState(private val ctx: Context) {
         scope.cancel()
     }
 
-    /** Kurulum bitti: kutu yerinde gerçek uygulamaya döner, ortam ışığı kısa süre onun rengini alır. */
+    /**
+     * Kurulum bitti: kutu parlar, ortam ışığı kısa süre uygulamanın rengini alır, sonra kutu ana ekrandan çıkar.
+     * Uygulama Tüm uygulamalar'da kalır; ana ekrana ancak kullanıcı eklerse gelir.
+     */
     private fun onInstalled(item: Installing) {
         scope.launch {
             // Paket listesi kurulumdan hemen sonra birkaç yüz milisaniye geriden gelebilir.
@@ -111,13 +114,15 @@ class LauncherState(private val ctx: Context) {
             }
             art.remove(app.pkg)
             loadArt(app)
-            if (rowOf(app.pkg) == null && other.size < Prefs.MAX) saveOther(listOf(app.pkg) + other)
+            item.done = true
+            val tint = item.art?.tint
+            if (tint != null) Light.tint = tint
+            delay(5000)
+            if (tint != null && Light.tint == tint) Light.tint = Light.BASE
+            // Odak kaldırılan kutudaysa boşta kalmasın, ilk karoya dönsün.
+            val hadFocus = item.focused
             installs.remove(item)
-            item.art?.tint?.let {
-                Light.tint = it
-                delay(2500)
-                if (Light.tint == it) Light.tint = Light.BASE
-            }
+            if (hadFocus && screen == Screen.Home) homeTick++
         }
     }
 

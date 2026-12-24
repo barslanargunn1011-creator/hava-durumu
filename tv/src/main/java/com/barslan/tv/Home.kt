@@ -56,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -346,9 +347,9 @@ private fun Modifier.bleed(amount: Dp): Modifier = layout { measurable, constrai
 @Composable
 private fun ShortcutRow(s: LauncherState) {
     val installing = s.installs.items.associateBy { it.pkg }
-    // Yüklenenler satırın başında; kurulunca aynı kutu yerinde uygulamaya döner.
-    val others = installing.values.filter { it.pkg !in s.other }.map { it.app } +
-        s.other.mapNotNull { installing[it]?.app ?: s.byPkg[it] }
+    // Yüklenenler satırın başında; kurulunca kısa süre sonra çıkar, uygulama Tüm uygulamalar'da kalır.
+    val others = installing.values.filter { it.pkg !in s.other }.map { s.byPkg[it.pkg] ?: it.app } +
+        s.other.mapNotNull { s.byPkg[it] ?: installing[it]?.app }
     val rowState = rememberLazyListState()
     LaunchedEffect(installing.size) {
         // Satır eski ilk kutuda sabit kalır; yeni kutu solda gizlenmesin.
@@ -363,9 +364,10 @@ private fun ShortcutRow(s: LauncherState) {
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         items(others, key = { it.pkg }) { app ->
-            val inst = installing[app.pkg]
+            val item = installing[app.pkg]
+            val inst = item?.takeIf { !it.done }
             LaunchedEffect(app.pkg, inst == null) { if (inst == null) s.loadArt(app) }
-            Box(Modifier.animateItem()) {
+            Box(Modifier.animateItem().onFocusChanged { item?.focused = it.hasFocus }) {
                 AppTile(
                     app, if (inst != null) inst.art else s.art[app.pkg], locked = app.pkg in s.locked, installing = inst,
                     onLongClick = { if (inst == null) s.menuFor = app },

@@ -1,1 +1,1 @@
-BuGök: Play Store'dan yüklenen yeni uygulama ana ekranda yüzdesiyle görünür, yüklendikçe renklenir ve bitince satıra eklenir.
+BuGök: yüklenen uygulama yalnızca yüklenene kadar ana ekranda görünür; bitince Tüm uygulamalar'a geçer.
