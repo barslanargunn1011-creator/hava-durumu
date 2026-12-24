@@ -1,1 +1,1 @@
-Müzikte bağlantıyla çalma listesi içe aktarma, listeyi M3U olarak dışa aktarma ve Geçmiş'te son 7 günün dinleme süresi eklendi.
+Müzik bölümü artık tamamen Türkçe. Bağlantıyla çalma listesi içe aktarma, M3U olarak dışa aktarma ve Geçmiş'te son 7 günün dinleme süresi eklendi.
