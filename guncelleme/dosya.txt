@@ -1,1 +1,1 @@
-Dosya Yöneticisi: dosya ayrıntıları, gizli dosyaları gösterme ve çöp kutusunda 30 gün sonra otomatik temizlik.
+Dosya Yöneticisi: akıllı koleksiyonlar, PDF ve fotoğraf içinde arama, WhatsApp/Telegram temizliği, PIN'li kasa ve PDF, resim, video araçları.

@@ -56,7 +56,7 @@ private val X_ACCENT = Color(0xFF8FA8FF)
 private fun toast(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHORT).show()
 
 @Composable
-private fun Header(title: String, sub: String, onBack: () -> Unit) {
+fun Header(title: String, sub: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = onBack) { Text("‹", fontSize = 28.sp, color = Color.White) }
     }

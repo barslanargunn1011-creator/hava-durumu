@@ -258,7 +258,7 @@ private fun loadFile(f: File, kind: String): Loaded = try {
 private fun localName(p: XmlPullParser): String = p.name.orEmpty().substringAfter(':')
 
 /** XML'deki paragraf etiketlerinin metnini çıkarır. textTag null ise paragraftaki tüm metin alınır. */
-private fun xmlText(zip: ZipFile, entry: String, para: String, textTag: String?): List<String> {
+fun xmlText(zip: ZipFile, entry: String, para: String, textTag: String?): List<String> {
     val e = zip.getEntry(entry) ?: return emptyList()
     val p = Xml.newPullParser()
     p.setInput(zip.getInputStream(e), "UTF-8")

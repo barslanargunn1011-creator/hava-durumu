@@ -13,6 +13,9 @@ android {
         targetSdk = 35
         versionCode = 22
         versionName = "1.21"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Yazı tanıma kitaplığı her işlemci için ayrı dosya taşır; telefonlar için yalnız ARM yeter
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
@@ -34,7 +37,12 @@ dependencies {
     implementation("com.github.junrar:junrar:7.5.5")
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.tukaani:xz:1.10")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
     implementation("com.google.zxing:core:3.5.3") // QR kod
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0") // PDF araçları ve PDF içinde arama
+    implementation("com.google.mlkit:text-recognition:16.0.1") // fotoğraftaki yazı (cihazda)
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1") // arka plan silme
 }
 
 dependencies { implementation(project(":yedekbag")) }

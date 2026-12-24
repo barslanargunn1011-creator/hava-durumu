@@ -186,6 +186,14 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var viewing by remember { mutableStateOf<File?>(null) }
     val openInApp: (File) -> Unit = { noteOpened(context, it); viewing = it }
     var lanDir by remember { mutableStateOf<File?>(null) }
+    // Araçlar ve kasa: null kapalı, boş liste genel, dolu liste seçilen dosyalar
+    var tools by remember { mutableStateOf<List<File>?>(null) }
+    var vault by remember { mutableStateOf<List<File>?>(null) }
+    var collections by remember { mutableStateOf(false) }
+    var collection by remember { mutableStateOf<Coll?>(null) }
+    var chats by remember { mutableStateOf(false) }
+    var oldChats by remember { mutableLongStateOf(0L) }
+    var trashBytes by remember { mutableLongStateOf(0L) }
     var snippets by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var sizes by remember { mutableStateOf<Map<Kind, Long>>(emptyMap()) }
 
@@ -210,6 +218,10 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         }
         return
     }
+
+    // PDF ve fotoğrafların içini yalnız arama ya da koleksiyon ekranı açıkken okur; kaldığı yerden sürer
+    val readInside = searching || collections
+    LaunchedEffect(readInside) { if (readInside) TextIndex.update(context, root) }
 
     LaunchedEffect(request) {
         when (request) {
@@ -242,12 +254,23 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         return
     }
     viewing?.let { f -> FileViewer(f) { viewing = null }; return }
+    val openAny: (File) -> Unit = { f ->
+        if (isArchive(f)) { if (!openWithZArchiver(context, f)) archive = f } else if (viewerKind(f) != null) openInApp(f) else openFile(context, f)
+    }
+    val showIn: (File) -> Unit = { d -> collections = false; collection = null; searching = false; query = ""; kind = null; tab = 1; items = emptyList(); dir = d }
+    vault?.let { list -> VaultScreen(list, resumes, onPendingDone = { vault = emptyList(); picked = emptySet() }) { vault = null; reload++ }; return }
+    if (archive == null) {
+        tools?.let { list -> ToolsScreen(root, list, openAny) { tools = null; picked = emptySet(); reload++ }; return }
+        if (chats) { ChatCleaner(root, openAny) { chats = false; reload++ }; return }
+        if (collections) { CollectionsScreen(root, collection, { collection = it }, openAny, showIn) { collections = false }; return }
+    }
     archive?.let { a ->
-        ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
+        ArchiveScreen(a, onBack = { archive = null }) { out -> archive = null; tools = null; chats = false; collections = false; searching = false; query = ""; kind = null; tab = 1; dir = out; reload++ }
         return
     }
 
-    LaunchedEffect(tab, dir, kind, query, searching, reload, resumes) {
+    val indexTick = if (searching) TextIndex.version else 0
+    LaunchedEffect(tab, dir, kind, query, searching, reload, resumes, indexTick) {
         loading = true
         if (searching && query.isNotBlank()) delay(300)
         val k = kind
@@ -258,7 +281,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             runCatching {
             describe(
                 when {
-                    searching && query.isNotBlank() -> smartSearch(root, query.trim()).also { hits ->
+                    searching && query.isNotBlank() -> smartSearch(context, root, query.trim()).also { hits ->
                         snippets = hits.filter { it.snippet.isNotBlank() }.associate { it.file.path to it.snippet } }.map { it.file }
                     searching -> emptyList()
                     tab == 3 -> emptyList()
@@ -305,6 +328,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             tab == 3 -> tab = 1
             else -> go(dir.parentFile ?: root)
         }
+    }
+    LaunchedEffect(reload, resumes) {
+        withContext(Dispatchers.IO) { runCatching { oldChatBytes(root, 90) to folderBytes(File(root, TRASH_NAME)) }.getOrNull() }?.let { oldChats = it.first; trashBytes = it.second }
     }
     LaunchedEffect(reload, resumes) { sizes = withContext(Dispatchers.IO) { runCatching { categorySizes(root) }.getOrDefault(emptyMap()) } }
 
@@ -430,6 +456,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     color = Color.White, fontSize = 13.sp)
             }
         }
+        if (searching) IndexStatus()
         if (busy || loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
 
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = 110.dp)) {
@@ -465,6 +492,20 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             if (atHome) {
                 item {
                     StorageCard(root, sizes, resumes + reload, context.contentResolver.persistedUriPermissions.count { android.provider.DocumentsContract.isTreeUri(it.uri) })
+                    // Yer açma önerisi: eski sohbet dosyaları, çöp kutusu ve kurulum dosyaları
+                    val apks = sizes[Kind.APK] ?: 0L
+                    val canFree = oldChats + trashBytes + apks
+                    if (canFree > 100L * 1024 * 1024) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(26.dp)).padding(18.dp)) {
+                        Text("${Formatter.formatShortFileSize(context, canFree)} yer açabilirsin", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        listOf(Triple("3 aydan eski WhatsApp ve Telegram dosyaları", oldChats) { chats = true },
+                            Triple("Silinenler", trashBytes) { tab = 2 },
+                            Triple("Kurulum dosyaları (APK)", apks) { items = emptyList(); kind = Kind.APK }).filter { it.second > 0 }.forEach { (name, bytes, action) ->
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = action).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(name, Modifier.weight(1f), color = Color.White, fontSize = 15.sp)
+                                Text(Formatter.formatShortFileSize(context, bytes) + "  ›", color = MUTED, fontSize = 14.sp)
+                            }
+                        }
+                    }
                     val favs = remember(reload, resumes) { Favorites.list(context).filter { it.isDirectory } }
                     if (favs.isNotEmpty()) {
                         Text("Favoriler", color = MUTED, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 4.dp))
@@ -521,6 +562,10 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         LineIcon(Line.NEXT, MUTED, 20.dp)
                     }
                     listOf(
+                        Triple(Line.SPARKLE, "Akıllı koleksiyonlar", "Fatura, bilet, garanti, kimlik kendiliğinden ayrılır") to { collections = true },
+                        Triple(Line.GEAR, "Araçlar", "PDF, resim ve video işlemleri") to { tools = emptyList() },
+                        Triple(Line.CHAT, "Sohbet temizliği", "WhatsApp ve Telegram'ın eski dosyaları") to { chats = true },
+                        Triple(Line.LOCK, "Kilitli kasa", "PIN ile saklanan dosyalar") to { vault = emptyList() },
                         Triple(Line.CLOUD, "Bulut hesapları", "Drive, Dropbox, OneDrive tek yerde") to { cloud = true },
                         Triple(Line.SHARE, "Gönder ve al", "Telefon, iPhone, bilgisayar ve TV ile kablosuz aktarım") to { transfer = emptyList() }
                     ).forEach { (t, action) ->
@@ -592,6 +637,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         onMove = { clipboard = entry.file to true; toast("Hedef klasöre gidip Taşı'ya bas.") },
                         onRename = { renaming = entry.file },
                         onDetails = { details = entry },
+                        onReveal = if (searching || kind != null || tab == 0) ({ showIn(entry.file.parentFile ?: root) }) else null,
+                        onTools = if (!entry.dir && tab != 2 && onPick == null && hasTools(listOf(entry.file))) ({ tools = listOf(entry.file) }) else null,
+                        onVault = if (!entry.dir && tab != 2 && onPick == null) ({ vault = listOf(entry.file) }) else null,
                         onDelete = {
                           if (tab == 2) deleting = entry.file else {
                             busy = true
@@ -674,6 +722,13 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         reload++
                     }
                 }) { LineIcon(Line.ZIP, BAR, 18.dp); Text("  ZIP", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                val only = chosen.map { it.file }
+                if (onPick == null && chosen.none { it.dir } && hasTools(only)) TextButton(onClick = { tools = only }) {
+                    LineIcon(Line.GEAR, BAR, 18.dp); Text("  Araçlar", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (onPick == null && only.isNotEmpty() && chosen.none { it.dir }) TextButton(onClick = { vault = only }) {
+                    LineIcon(Line.LOCK, BAR, 18.dp); Text("  Kasa", color = BAR, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
                 TextButton(onClick = { deletingMany = true }) { LineIcon(Line.TRASH, BAR_RED, 18.dp); Text("  Sil", color = BAR_RED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
         } else Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 14.dp).fillMaxWidth()
@@ -846,7 +901,8 @@ private fun FileRow(
     onOpen: () -> Unit, onShare: () -> Unit, onCopy: () -> Unit,
     onMove: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit, onPermanent: () -> Unit,
     onRestore: (() -> Unit)? = null, snippet: String? = null, onApple: (() -> Unit)? = null, onTv: (() -> Unit)? = null,
-    onZArchiver: (() -> Unit)? = null, onDetails: () -> Unit = {}
+    onZArchiver: (() -> Unit)? = null, onDetails: () -> Unit = {},
+    onReveal: (() -> Unit)? = null, onTools: (() -> Unit)? = null, onVault: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
@@ -915,6 +971,9 @@ private fun FileRow(
                 onTv?.let { t -> MenuLine("Gönder: telefon, iPhone, TV", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(t) } }
                 onZArchiver?.let { z -> MenuLine("ZArchiver ile aç", { ArchiveIcon(it, 20.dp) }) { act(z) } }
                 onApple?.takeIf { item.dir }?.let { a -> MenuLine("Klasörü bilgisayarda aç", { PhoneIcon(it, 20.dp, Color(0xFF262A33)) }) { act(a) } }
+                onReveal?.let { r -> MenuLine("Klasörde göster", { LineIcon(Line.FOLDER, it, 20.dp) }) { act(r) } }
+                onTools?.let { t -> MenuLine("Araçlar", { LineIcon(Line.GEAR, it, 20.dp) }) { act(t) } }
+                onVault?.let { v -> MenuLine("Kasaya taşı", { LineIcon(Line.LOCK, it, 20.dp) }) { act(v) } }
                 MenuLine("Adı kopyala", { CopyIcon(it, 20.dp) }) { act { copyPlain(context, item.file.name) } }
                 MenuLine("Yolu kopyala", { CopyIcon(it, 20.dp) }) { act { copyPlain(context, item.file.absolutePath) } }
                 MenuLine("Ayrıntılar", { LineIcon(Line.INFO, it, 20.dp) }) { act(onDetails) }
