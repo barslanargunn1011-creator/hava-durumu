@@ -123,7 +123,7 @@ private fun Cover(s: Song?, size: Dp, round: Dp = 8.dp, circle: Boolean = false)
     Box(Modifier.size(size).clip(shape).background(Brush.linearGradient(listOf(Color(0xFF3A2A5E), Color(0xFF7A2E4A)))), contentAlignment = Alignment.Center) {
         val b = bmp
         if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Glif("nota", Color.White.copy(alpha = 0.8f), size * 0.5f, cam = false)
+        else Text("♪", color = Color.White.copy(alpha = 0.8f), fontSize = (size.value * 0.4f).sp)
     }
 }
 
@@ -241,9 +241,9 @@ private fun TopBar(tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?
             else Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 56.dp))
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                if (page != null) Glif("sol", Color.White, 26.dp, modifier = Modifier.clickable { setPage(null) }.padding(horizontal = 14.dp))
+                if (page != null) Text("‹", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable { setPage(null) }.padding(horizontal = 14.dp))
                 Spacer(Modifier.weight(1f))
-                if (home) Glif("ara", Color.White, 26.dp, modifier = Modifier.clickable { setTab(Tab.SEARCH) }.padding(horizontal = 14.dp))
+                if (home) Text("⌕", color = Color.White, fontSize = 26.sp, modifier = Modifier.clickable { setTab(Tab.SEARCH) }.padding(horizontal = 14.dp))
             }
         }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(0.5.dp).background(Color.White.copy(alpha = lineAlpha)))
@@ -282,7 +282,7 @@ private fun Dock(tab: Tab, page: Page?, setTab: (Tab) -> Unit, setPage: (Page?) 
 @Composable
 private fun Brand() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).clip(CircleShape).background(ACCENT), contentAlignment = Alignment.Center) { Glif("nota", Color.White, 16.dp, cam = false) }
+        Box(Modifier.size(28.dp).clip(CircleShape).background(ACCENT), contentAlignment = Alignment.Center) { Text("♪", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
         Text("Müzik", Modifier.padding(start = 8.dp), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
@@ -508,9 +508,9 @@ private fun Detail(page: Page, all: List<Song>, onBack: () -> Unit, open: (Page)
                     Text(sub, color = MUTED, fontSize = 14.sp)
                     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(48.dp).clip(CircleShape).background(CHIP).clickable { Player.shufflePlay(context, list) }, contentAlignment = Alignment.Center) {
-                            Glif("karistir", Color.White, 24.dp, cam = false) }
+                            Text("⤨", color = Color.White, fontSize = 22.sp) }
                         Box(Modifier.size(64.dp).clip(CircleShape).background(Color.White).clickable { Player.shuffle = false; Player.play(context, list, 0) }, contentAlignment = Alignment.Center) {
-                            Glif("oynat", Color.Black, 28.dp, cam = false) }
+                            Text("▶", color = Color.Black, fontSize = 28.sp) }
                     }
                 }
             }
@@ -650,7 +650,7 @@ private fun NowPlaying(onClose: () -> Unit) {
                 contentAlignment = Alignment.Center) {
                 val b = bmp
                 if (b != null) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else Glif("nota", Color.White.copy(alpha = 0.85f), 120.dp, cam = false)
+                else Text("♪", color = Color.White.copy(alpha = 0.85f), fontSize = 120.sp)
             }
             Spacer(Modifier.weight(1f))
         }

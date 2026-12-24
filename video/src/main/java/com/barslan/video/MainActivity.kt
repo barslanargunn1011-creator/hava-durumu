@@ -347,7 +347,7 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
                             Box(Modifier.fillMaxHeight().fillMaxWidth(p).background(Color.White))
                         }
                         if (isSel) Box(Modifier.fillMaxSize().background(Color(0x66000000)), contentAlignment = Alignment.Center) {
-                            Glif("tik", Color.White, 24.dp)
+                            Text("✓", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
