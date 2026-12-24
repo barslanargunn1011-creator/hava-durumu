@@ -59,7 +59,7 @@ enum class Tool(val group: String, val title: String, val icon: Line, val exts: 
     LOCK("PDF", "PDF kilitle", Line.LOCK, PDF),
     UNLOCK("PDF", "PDF kilidini aç", Line.UNDO, PDF),
     TO_IMAGES("PDF", "PDF'ten resme", Line.PHOTO, PDF),
-    FROM_TEXT("PDF", "Word, metinden PDF'e", Line.FILE, TEXTS),
+    FROM_TEXT("PDF", "Word'den PDF'e", Line.FILE, TEXTS),
     FROM_IMAGES("PDF", "Resimden PDF'e", Line.FILE, PICS, 1, 50),
     CONVERT("Resim", "Biçim değiştir", Line.REFRESH, PICS, 1, 50),
     OCR("Resim", "Yazıyı kopyala", Line.COPY, PICS, 1, 20),

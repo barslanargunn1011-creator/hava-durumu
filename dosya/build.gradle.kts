@@ -14,6 +14,8 @@ android {
         versionCode = 22
         versionName = "1.21"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Yazı tanıma kitaplığı her işlemci için ayrı dosya taşır; telefonlar için yalnız ARM yeter
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
