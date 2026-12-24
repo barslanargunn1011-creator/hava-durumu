@@ -227,7 +227,7 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         onLongClick = { s.showMatchApp = true },
         onClick = { if (s.byPkg[s.matchApp] != null) s.launchPkg(s.matchApp) else s.showMatchApp = true },
     ) { focused ->
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}",
                 fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,

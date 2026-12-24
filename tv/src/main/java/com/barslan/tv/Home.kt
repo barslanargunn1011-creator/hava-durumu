@@ -171,7 +171,7 @@ private fun TopBar(s: LauncherState) {
                 }
             }
         }
-        Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) { MatchPill(s, BAR_H) }
+        Box(Modifier.weight(1f).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { MatchPill(s, BAR_H) }
         WeatherPill(s)
         Spacer(Modifier.width(10.dp))
         val notifs by TvListener.items.collectAsState()
