@@ -152,6 +152,12 @@ object Kasa {
     private const val CIHAZ_ALIAS = "kasa-cihaz"
     private var cihazDenendi = false
 
+    private fun say(m: String) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(ctx, m, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
     /** Kasa anahtarını, yalnızca telefon kilidi açıkken kullanılabilen bir Keystore anahtarıyla saklar. */
     fun cihazStore() {
         val dek = key ?: return
@@ -165,19 +171,20 @@ object Kasa {
             }.generateKey()
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, k) }
             prefs().edit().putString("cihaz", b64(c.iv) + ":" + b64(c.doFinal(dek))).apply()
-        }
+        }.onSuccess { say("Cihaz kilidi kaydedildi") }
+            .onFailure { say("Cihaz kilidi kaydedilemedi: ${it.javaClass.simpleName} ${it.message}") }
     }
 
     /** Süreç ilk açıldığında, telefon kilidi açıksa kasayı açar. Kilit kapalıysa sessizce vazgeçer; anahtarı silmez. */
     private fun cihazAc() {
         if (cihazDenendi) return
         cihazDenendi = true
-        val p = prefs().getString("cihaz", null) ?: return
+        val p = prefs().getString("cihaz", null) ?: return say("Cihaz kilidi kaydı yok, bir kere açılması gerekiyor")
         runCatching {
             val k = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(CIHAZ_ALIAS, null) as SecretKey
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, un(p.substringBefore(':')))) }
             load(JSONObject(String(file.readFully())), c.doFinal(un(p.substringAfter(':'))))
-        }
+        }.onFailure { say("Cihaz kilidiyle açılamadı: ${it.javaClass.simpleName} ${it.message}") }
     }
 
     // ---- Uygulama kimliği ----
