@@ -26,3 +26,4 @@ adb emu geo fix 32.783641 39.908776; c 12-bildirim 14
 adb shell cmd statusbar collapse; adb shell cmd uimode night yes; v "ankara://durak/M1"; c 13-koyu 12
 adb logcat -d | grep -E "FATAL|E AndroidRuntime" | tail -100 > ekran/log.txt
 true
+# tekrar
