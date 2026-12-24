@@ -205,7 +205,7 @@ private fun WeatherPill(s: LauncherState) {
             if (w == null) {
                 Text(if (s.weatherError) "Hava alınamadı" else "Hava…", fontSize = 13.sp, color = Dim, modifier = Modifier.padding(start = 6.dp))
             } else {
-                WeatherIcon(w.code, w.day, 30.dp)
+                WeatherIcon(w.code, w.day, 33.dp)
                 Spacer(Modifier.width(8.dp))
                 Text("${w.temp.roundToInt()}°", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(10.dp))

@@ -5,10 +5,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.location.Address
 import android.location.Geocoder
 import android.location.Location
@@ -207,88 +208,128 @@ fun weatherLabel(code: Int) = when (code) {
     else -> "Bulutlu"
 }
 
-// --- Hava ikonları (telefon uygulamasıyla aynı çizim) ---
+// --- Hava ikonları: hacimli, canlı renkli çizim (100 birimlik kare) ---
 
-private const val SUN = 0xFFFFD21F.toInt()
-private const val MOON = 0xFFFFE9A8.toInt()
-private const val CLOUD = 0xFFFFFFFF.toInt()
-private const val DARK_CLOUD = 0xFFC3D0E0.toInt()
-private const val RAIN = 0xFF4FC3FF.toInt()
+private fun rgb(v: Long) = v.toInt()
 
 private fun paint(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     this.color = color
     strokeCap = Paint.Cap.ROUND
 }
 
+private fun gradient(x0: Float, y0: Float, x1: Float, y1: Float, vararg colors: Int) = paint(-1).apply {
+    shader = LinearGradient(x0, y0, x1, y1, colors, null, Shader.TileMode.CLAMP)
+}
+
+private fun glow(x: Float, y: Float, r: Float, vararg colors: Int) = paint(-1).apply {
+    shader = RadialGradient(x, y, r, colors, null, Shader.TileMode.CLAMP)
+}
+
 fun drawWeatherIcon(canvas: Canvas, size: Float, code: Int, day: Boolean) {
     canvas.save()
     canvas.scale(size / 100f, size / 100f)
     when (code) {
-        0 -> if (day) sun(canvas, 50f, 50f, 24f) else moon(canvas, 50f, 50f, 32f)
+        0 -> if (day) sun(canvas, 50f, 50f, 25f) else moon(canvas, 50f, 50f, 33f)
         1, 2 -> {
-            if (day) sun(canvas, 64f, 36f, 18f) else moon(canvas, 66f, 34f, 24f)
-            cloud(canvas, -6f, 14f, 0.9f, CLOUD)
+            if (day) sun(canvas, 65f, 34f, 18f) else moon(canvas, 67f, 33f, 25f)
+            cloud(canvas, -5f, 14f, 0.9f, dark = false)
         }
         45, 48 -> {
-            cloud(canvas, 0f, -10f, 1f, DARK_CLOUD)
-            val p = paint(CLOUD).apply { strokeWidth = 7f }
+            cloud(canvas, 0f, -12f, 1f, dark = false)
+            val p = gradient(14f, 0f, 86f, 0f, rgb(0xFFDCEBFA), rgb(0xFF9CC3EA)).apply { strokeWidth = 7f }
             canvas.drawLine(16f, 76f, 84f, 76f, p)
             canvas.drawLine(26f, 90f, 74f, 90f, p)
         }
         in 51..67, in 80..82 -> {
-            cloud(canvas, 0f, -12f, 1f, DARK_CLOUD)
-            val p = paint(RAIN).apply { strokeWidth = 8f }
-            for (x in listOf(32f, 52f, 72f)) canvas.drawLine(x, 72f, x - 8f, 90f, p)
+            cloud(canvas, 0f, -14f, 1f, dark = true)
+            for ((x, y) in listOf(30f to 70f, 52f to 77f, 74f to 70f)) drop(canvas, x, y)
         }
         in 71..77, 85, 86 -> {
-            cloud(canvas, 0f, -12f, 1f, CLOUD)
-            val p = paint(RAIN)
-            for ((x, y) in listOf(28f to 76f, 50f to 89f, 72f to 76f)) canvas.drawCircle(x, y, 6f, p)
+            cloud(canvas, 0f, -14f, 1f, dark = false)
+            for ((x, y) in listOf(27f to 77f, 51f to 87f, 75f to 77f)) flake(canvas, x, y)
         }
         in 95..99 -> {
-            cloud(canvas, 0f, -12f, 1f, DARK_CLOUD)
+            cloud(canvas, 0f, -14f, 1f, dark = true)
+            drop(canvas, 26f, 70f)
+            drop(canvas, 77f, 70f)
             val bolt = Path().apply {
-                moveTo(54f, 56f); lineTo(36f, 80f); lineTo(48f, 80f); lineTo(42f, 100f)
-                lineTo(66f, 72f); lineTo(53f, 72f); lineTo(62f, 56f); close()
+                moveTo(55f, 52f); lineTo(35f, 78f); lineTo(48f, 78f); lineTo(41f, 100f)
+                lineTo(68f, 70f); lineTo(54f, 70f); lineTo(64f, 52f); close()
             }
-            canvas.drawPath(bolt, paint(SUN))
+            canvas.drawPath(bolt, gradient(0f, 52f, 0f, 100f, rgb(0xFFFFF06A), rgb(0xFFFFC21F), rgb(0xFFFF8A1A)))
         }
         else -> {
-            cloud(canvas, 14f, -10f, 0.75f, DARK_CLOUD)
-            cloud(canvas, -5f, 10f, 0.95f, CLOUD)
+            cloud(canvas, 15f, -12f, 0.75f, dark = true)
+            cloud(canvas, -5f, 9f, 0.95f, dark = false)
         }
     }
     canvas.restore()
 }
 
 private fun sun(canvas: Canvas, x: Float, y: Float, r: Float) {
-    val p = paint(SUN)
-    canvas.drawCircle(x, y, r, p)
-    p.strokeWidth = r * 0.28f
+    canvas.drawCircle(x, y, r * 2f, glow(x, y, r * 2f, 0x99FFC93C.toInt(), 0x33FFB020, 0x00FFB020))
+    val ray = paint(rgb(0xFFFFB21A)).apply { strokeWidth = r * 0.3f }
     for (i in 0 until 8) {
         val a = i * Math.PI / 4
         val c = cos(a).toFloat()
         val s = sin(a).toFloat()
-        canvas.drawLine(x + c * r * 1.38f, y + s * r * 1.38f, x + c * r * 1.75f, y + s * r * 1.75f, p)
+        canvas.drawLine(x + c * r * 1.4f, y + s * r * 1.4f, x + c * r * 1.75f, y + s * r * 1.75f, ray)
     }
+    canvas.drawCircle(x, y, r, glow(x - r * 0.35f, y - r * 0.4f, r * 1.5f, rgb(0xFFFFF59A), rgb(0xFFFFCF2E), rgb(0xFFFF981A)))
 }
 
 private fun moon(canvas: Canvas, x: Float, y: Float, r: Float) {
-    canvas.saveLayer(0f, 0f, 100f, 100f, null)
-    canvas.drawCircle(x, y, r, paint(MOON))
-    val cut = paint(MOON).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
-    canvas.drawCircle(x + r * 0.55f, y - r * 0.35f, r * 0.82f, cut)
-    canvas.restore()
+    val m = Path().apply { addCircle(x, y, r, Path.Direction.CW) }
+    m.op(Path().apply { addCircle(x + r * 0.55f, y - r * 0.35f, r * 0.82f, Path.Direction.CW) }, Path.Op.DIFFERENCE)
+    canvas.drawPath(m, gradient(x - r, y - r, x + r * 0.6f, y + r, rgb(0xFFFFF7C4), rgb(0xFFFFD95A), rgb(0xFFFFB030)))
 }
 
-private fun cloud(canvas: Canvas, dx: Float, dy: Float, scale: Float, color: Int) {
-    val p = paint(color)
+/** Koyu alt gölge, üstünde yukarı kaymış açık katman ve sol üstten vuran ışık: bulut kabarık durur. */
+private fun cloud(canvas: Canvas, dx: Float, dy: Float, scale: Float, dark: Boolean) {
     canvas.save()
     canvas.translate(dx + 50f * (1 - scale), dy + 50f * (1 - scale))
     canvas.scale(scale, scale)
-    canvas.drawCircle(30f, 58f, 18f, p)
-    canvas.drawCircle(52f, 46f, 25f, p)
-    canvas.drawCircle(73f, 59f, 17f, p)
-    canvas.drawRect(30f, 55f, 73f, 76f, p)
+    val shape = cloudPath(0f, 0f)
+    canvas.drawPath(
+        shape,
+        if (dark) gradient(0f, 40f, 0f, 78f, rgb(0xFF7E97B8), rgb(0xFF5B7396)) else gradient(0f, 40f, 0f, 78f, rgb(0xFFBCD3E8), rgb(0xFF93B4D3)),
+    )
+    val top = cloudPath(-1.5f, -7f).apply { op(shape, Path.Op.INTERSECT) }
+    canvas.drawPath(
+        top,
+        if (dark) gradient(0f, 21f, 0f, 70f, rgb(0xFFD5E1F0), rgb(0xFF9BB0CC)) else gradient(0f, 21f, 0f, 70f, rgb(0xFFFFFFFF), rgb(0xFFE1ECF7)),
+    )
+    canvas.drawPath(top, glow(44f, 32f, 26f, if (dark) 0x66FFFFFF else 0xCCFFFFFF.toInt(), 0x00FFFFFF))
     canvas.restore()
+}
+
+private fun cloudPath(dx: Float, dy: Float) = Path().apply {
+    addCircle(30f + dx, 58f + dy, 18f, Path.Direction.CW)
+    op(Path().apply { addCircle(52f + dx, 46f + dy, 25f, Path.Direction.CW) }, Path.Op.UNION)
+    op(Path().apply { addCircle(73f + dx, 59f + dy, 17f, Path.Direction.CW) }, Path.Op.UNION)
+    op(Path().apply { addRect(30f + dx, 55f + dy, 73f + dx, 76f + dy, Path.Direction.CW) }, Path.Op.UNION)
+}
+
+/** Yağmur damlası; ([x], [y]) sivri ucu. */
+private fun drop(canvas: Canvas, x: Float, y: Float) {
+    val p = Path().apply {
+        moveTo(x, y)
+        cubicTo(x + 2f, y + 6f, x + 7f, y + 9f, x + 7f, y + 15f)
+        cubicTo(x + 7f, y + 19f, x + 4f, y + 22f, x, y + 22f)
+        cubicTo(x - 4f, y + 22f, x - 7f, y + 19f, x - 7f, y + 15f)
+        cubicTo(x - 7f, y + 9f, x - 2f, y + 6f, x, y)
+        close()
+    }
+    canvas.drawPath(p, gradient(x - 6f, y, x + 6f, y + 22f, rgb(0xFF8FE6FF), rgb(0xFF2FA8FF), rgb(0xFF1478F0)))
+}
+
+private fun flake(canvas: Canvas, x: Float, y: Float) {
+    val p = paint(rgb(0xFF7FD6FF)).apply { strokeWidth = 4f }
+    for (i in 0 until 3) {
+        val a = i * Math.PI / 3 + Math.PI / 6
+        val c = cos(a).toFloat() * 9f
+        val s = sin(a).toFloat() * 9f
+        canvas.drawLine(x - c, y - s, x + c, y + s, p)
+    }
+    canvas.drawCircle(x, y, 3.4f, paint(-1))
 }
