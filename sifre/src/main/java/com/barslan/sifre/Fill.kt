@@ -103,7 +103,7 @@ object Builder {
     }.build()
 
     @Suppress("DEPRECATION")
-    fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Şifreler kilitli", "Doldurmak için aç")).apply { info(f)?.let { setSaveInfo(it) } }.build()
+    fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Şifreler kilitli", "Tanı: ${Kasa.durum()}")).apply { info(f)?.let { setSaveInfo(it) } }.build()
 
     @Suppress("DEPRECATION")
     fun response(c: Context, f: Form, l: List<Entry>, specs: List<android.widget.inline.InlinePresentationSpec> = emptyList()): FillResponse = FillResponse.Builder().apply {

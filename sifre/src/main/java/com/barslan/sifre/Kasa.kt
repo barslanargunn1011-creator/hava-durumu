@@ -151,7 +151,12 @@ object Kasa {
     // ---- Telefon kilidine bağlı açılış: telefon kilidi açıkken kasa ana şifre ya da parmak izi istemeden açılır ----
     private const val CIHAZ_ALIAS = "kasa-cihaz"
 
+    /** Son cihaz kilidi denemesinin sonucu; kilitli önerisinde tanı için gösterilir. */
+    fun durum(): String = (prefs().getString("cihazDurum", null) ?: "henüz denenmedi").take(140)
+    private fun durumYaz(m: String) { prefs().edit().putString("cihazDurum", m).apply() }
+
     private fun say(m: String) {
+        durumYaz(m)
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             android.widget.Toast.makeText(ctx, m, android.widget.Toast.LENGTH_LONG).show()
         }
@@ -177,11 +182,12 @@ object Kasa {
     /** Kasa kapalıysa, telefon kilidi açıksa ana şifre ya da parmak izi istemeden açar. Kilit kapalıysa sessizce vazgeçer; anahtarı silmez. */
     private fun cihazAc() {
         if (key != null || !::ctx.isInitialized) return
-        val p = prefs().getString("cihaz", null) ?: return
+        val p = prefs().getString("cihaz", null) ?: return durumYaz("kayıt yok")
         runCatching {
             val k = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.getKey(CIHAZ_ALIAS, null) as SecretKey
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, un(p.substringBefore(':')))) }
             load(JSONObject(String(file.readFully())), c.doFinal(un(p.substringAfter(':'))))
+            durumYaz("açıldı")
         }.onFailure { say("Cihaz kilidiyle açılamadı: ${it.javaClass.simpleName} ${it.message}") }
     }
 
