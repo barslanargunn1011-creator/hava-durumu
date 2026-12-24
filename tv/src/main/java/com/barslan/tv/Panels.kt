@@ -356,6 +356,7 @@ fun AppPicker(s: LauncherState) {
                                 Icon(
                                     if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
                                     tint = if (selected) Accent else Faint,
+                                    modifier = Modifier.size(22.dp).camIkon(),
                                 )
                             }
                         }

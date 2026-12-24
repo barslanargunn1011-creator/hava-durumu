@@ -375,7 +375,7 @@ private fun ParentalSettings(s: LauncherState, first: FocusRequester) {
                 TvBox(Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.02f, onClick = { s.toggleLock(app.pkg) }) { _ ->
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(app.label, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                        Icon(if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen, null, tint = if (on) Gold else Faint)
+                        Icon(if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen, null, tint = if (on) Gold else Faint, modifier = Modifier.size(22.dp).camIkon())
                     }
                 }
             }
