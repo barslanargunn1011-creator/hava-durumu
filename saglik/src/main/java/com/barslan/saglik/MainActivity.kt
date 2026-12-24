@@ -168,10 +168,10 @@ private fun Screen(dark: Boolean, version: Int) {
                         Text(String.format(TR, "%.2f L · hedef %.1f L", cups * 0.25, wgoal * 0.25), color = muted, fontSize = 13.sp)
                     }
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(Blue.copy(alpha = 0.15f)).clickable { Water.add(c, -1); cups = Water.today(c) },
-                        contentAlignment = Alignment.Center) { Text("−", color = Blue, fontSize = 24.sp) }
+                        contentAlignment = Alignment.Center) { Glif("eksi", Blue, 28.dp) }
                     Spacer(Modifier.width(10.dp))
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(Blue).clickable { Water.add(c, 1); cups = Water.today(c) },
-                        contentAlignment = Alignment.Center) { Text("+", color = Color.White, fontSize = 24.sp) }
+                        contentAlignment = Alignment.Center) { Glif("arti", Color.White, 28.dp) }
                 }
                 // Bardak sırası
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -191,9 +191,9 @@ private fun Screen(dark: Boolean, version: Int) {
                 }
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Günlük hedef", color = muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Text("−", color = Blue, fontSize = 20.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Water.setGoal(c, wgoal - 1); wgoal = Water.goal(c) }.padding(horizontal = 12.dp))
+                    Glif("eksi", Blue, 24.dp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Water.setGoal(c, wgoal - 1); wgoal = Water.goal(c) }.padding(horizontal = 12.dp))
                     Text("$wgoal", color = ink, fontSize = 15.sp)
-                    Text("+", color = Blue, fontSize = 20.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Water.setGoal(c, wgoal + 1); wgoal = Water.goal(c) }.padding(horizontal = 12.dp))
+                    Glif("arti", Blue, 24.dp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { Water.setGoal(c, wgoal + 1); wgoal = Water.goal(c) }.padding(horizontal = 12.dp))
                 }
             }
         }
