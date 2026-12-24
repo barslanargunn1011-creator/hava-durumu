@@ -133,7 +133,7 @@ class FillService : AutofillService() {
 
     /** Klavye öneri çipleri için alan ölçüleri; Android 11 öncesinde ya da klavye desteklemiyorsa boş. */
     private fun inlineSpecs(r: FillRequest): List<android.widget.inline.InlinePresentationSpec> =
-        if (Build.VERSION.SDK_INT >= 30) r.inlineRequest?.inlinePresentationSpecs.orEmpty() else emptyList()
+        if (Build.VERSION.SDK_INT >= 30) r.inlineSuggestionsRequest?.inlinePresentationSpecs.orEmpty() else emptyList()
 
     override fun onSaveRequest(r: SaveRequest, cb: SaveCallback) {
         Kasa.init(this)
