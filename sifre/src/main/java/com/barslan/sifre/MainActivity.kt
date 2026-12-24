@@ -113,7 +113,7 @@ fun EntryRow(e: Entry, onClick: () -> Unit) {
 }
 
 @Composable
-fun Unlock(a: SecureActivity) {
+fun Unlock(a: SecureActivity, auto: Boolean = true) {
     val p = LocalPal.current; val scope = rememberCoroutineScope()
     var pass by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
     fun bio() { val c = Kasa.bioCipher(); if (c == null) err = "Parmak izi yenilenmeli: ana şifreyle aç, Ayarlar'dan tekrar aç" else a.biometric("Şifreler kilidini aç", c, { Kasa.bioUnlock(it) }, { err = it }) }
@@ -122,7 +122,7 @@ fun Unlock(a: SecureActivity) {
         scope.launch { val ok = withContext(Dispatchers.Default) { runCatching { Kasa.unlock(pass.toCharArray()) } }; busy = false; if (ok.isFailure) err = "Kasa okunamadı" else if (ok.getOrDefault(false)) pass = "" else { err = "Ana şifre yanlış" } }
     }
     // Uygulama öne gelmeden açılan parmak izi penceresi kaybolmasın diye kısa bir bekleme
-    LaunchedEffect(Unit) { if (Kasa.bio) { kotlinx.coroutines.delay(400); bio() } }
+    LaunchedEffect(Unit) { if (Kasa.bio && auto) { kotlinx.coroutines.delay(400); bio() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
         LineIcon(Line.LOCK, p.accent, 56.dp); Title("Şifreler")
         if (Kasa.bio) Btn("Parmak iziyle aç", Modifier.fillMaxWidth(), Line.SHIELD) { bio() }

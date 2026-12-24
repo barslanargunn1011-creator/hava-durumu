@@ -28,7 +28,7 @@ class FillActivity : SecureActivity() {
         setContent {
             AppTheme(ACCENT) {
                 Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
-                    if (!Kasa.open) Unlock(this@FillActivity)
+                    if (!Kasa.open) Unlock(this@FillActivity, auto = false)
                     else when (mode) {
                         "ac" -> LaunchedEffect(Unit) { done(Builder.response(this@FillActivity, form, Kasa.entries)) }
                         else -> Pick(form)

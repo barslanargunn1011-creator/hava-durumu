@@ -128,7 +128,8 @@ class FillService : AutofillService() {
         Kasa.init(this)
         val f = runCatching { Form.of(r.fillContexts.last().structure) }.getOrNull()
         if (f == null || f.pkg == packageName || !Kasa.exists()) return cb.onSuccess(null)
-        cb.onSuccess(runCatching { if (Kasa.check()) Builder.response(this, f, Kasa.entries, inlineSpecs(r)) else Builder.locked(this, f) }.getOrNull())
+        // Kasa kilitliyse parmak izi istenmez: öneri çıkmaz, Şifreler uygulamasını açıp kilidi orada açarsın
+        cb.onSuccess(runCatching { if (Kasa.check()) Builder.response(this, f, Kasa.entries, inlineSpecs(r)) else null }.getOrNull())
     }
 
     /** Klavye öneri çipleri için alan ölçüleri; Android 11 öncesinde ya da klavye desteklemiyorsa boş. */
