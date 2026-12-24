@@ -51,6 +51,13 @@ class PlanTest {
         assertEquals("00:20", Saat.yaz(Plan.hesapla(g, emptyMap(), t("23:58")).single().bacaklar[0].kalkis))
     }
 
+    @Test fun geceKalanSeferler() {
+        val l = listOf("06:00", "23:50", "00:35").map(::t).sorted()
+        assertEquals(listOf(t("00:35")), Saat.kalan(l, t("00:10")))
+        assertEquals("06:00", Saat.yaz(Saat.kalan(l, t("01:05")).first()))
+        assertTrue(Saat.kalan(listOf(t("06:00")), t("23:00")).isEmpty())
+    }
+
     @Test fun adlar() {
         assertEquals("ODTÜ Metro İstasyonu", duzgun("ODTÜ METRO İSTASYONU")); assertEquals("15 Temmuz Kızılay", duzgun("15 TEMMUZ KIZILAY"))
         assertEquals("M1", hatAdi("M1-D")); assertEquals("220-7", hatAdi("220-7"))

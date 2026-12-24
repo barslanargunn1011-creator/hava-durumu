@@ -42,6 +42,10 @@ object Saat {
     const val GUN_BASI = 4 * 60
     fun kaydir(dk: Int) = if (dk < GUN_BASI) dk + 1440 else dk
     fun simdi(): Int = LocalTime.now(ZoneId.of("Europe/Istanbul")).let { kaydir(it.hour * 60 + it.minute) }
+    /** Gece yarısı ile 04:00 arası: aynı takvim gününün sabahı hâlâ önümüzde. */
+    fun gece() = simdi() >= 1440
+    /** Kalan geçişler; gece son araçtan sonra o sabahın geçişleri. */
+    fun kalan(l: List<Int>, t: Int): List<Int> = l.filter { it >= t }.ifEmpty { if (t >= 1440) l.filter { it < 1440 } else emptyList() }
     fun yaz(dk: Int): String = String.format(Locale.ROOT, "%02d:%02d", (dk / 60) % 24, dk % 60)
     fun oku(s: String): Int? {
         val p = s.split(':'); if (p.size != 2) return null

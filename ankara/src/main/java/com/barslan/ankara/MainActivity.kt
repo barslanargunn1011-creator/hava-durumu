@@ -87,7 +87,6 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
     }
     LaunchedEffect(gelen.value) {
         val u = gelen.value ?: return@LaunchedEffect
-        gelen.value = null
         when (u.scheme) {
             "geo" -> {
                 val (n, ad) = geoOku(u)
@@ -95,12 +94,15 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
                 if (y != null) git(y)
             }
             "ankara" -> {
-                val k = u.lastPathSegment ?: return@LaunchedEffect
+                val k = u.lastPathSegment.orEmpty()
                 yigin.clear()
                 if (u.host == "durak") yigin += Sayfa.DurakS(denet { Ego.durakGetir(k) } ?: Durak(k, "Durak $k"))
                 else if (u.host == "hat") yigin += Sayfa.HatS(k, "", null)
+                else if (u.host == "rota") geoOku(Uri.parse("geo:$k")).first?.let { n -> rota.zaman = u.getQueryParameter("saat")?.let(Saat::oku); git(Yer(Konum.adi(c, n), n)) }
             }
         }
+        // En sonda: anahtar değişince bu iş iptal olur
+        if (gelen.value == u) gelen.value = null
     }
     BackHandler(yigin.isNotEmpty() || sekme != 0) { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) else sekme = 0 }
 

@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -89,7 +90,7 @@ fun Harita(modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizgi> = 
             else runCatching { harita.zoomToBoundingBox(BoundingBox.fromGeoPoints(sigdir.map { it.g() }), false, (36 * c.resources.displayMetrics.density).toInt()) }
         }
     }
-    Box(modifier) {
+    Box(modifier.clipToBounds()) {
         AndroidView({ harita }, Modifier.matchParentSize())
         Text("© OpenStreetMap katkıcıları", Modifier.align(Alignment.BottomEnd).padding(6.dp), color = p.muted, fontSize = 9.sp)
     }

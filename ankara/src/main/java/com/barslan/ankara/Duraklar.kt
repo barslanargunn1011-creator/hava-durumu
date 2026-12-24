@@ -63,7 +63,7 @@ fun YakinEkrani(izin: Boolean, ac: (Sayfa) -> Unit, git: (Yer) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(0.45f)) {
             Harita(Modifier.fillMaxSize(), isaretler, sigdir = sigdir) { merkez = it }
-            Box(Modifier.align(Alignment.BottomStart).padding(14.dp)) { RoundIcon(Line.TODAY) { tur++ } }
+            Box(Modifier.align(Alignment.BottomStart).padding(14.dp)) { RoundIcon(Line.LOCATION) { tur++ } }
         }
         LazyColumn(Modifier.weight(0.55f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (ben == null && merkez != null) item { Hint("Konumun alınamadı; Kızılay çevresi gösteriliyor. Başka yer için haritaya basılı tut.") }
@@ -144,7 +144,7 @@ fun DurakEkrani(d0: Durak, geri: () -> Unit, ac: (Sayfa) -> Unit, git: (Yer) -> 
         val h = d0.hatlar.filter(::rayli).ifEmpty { denet { Ego.durakHatlari(d0.no) }.orEmpty().map { it.kod } }
         val r = denet { Ego.rotalar(h) }.orEmpty(); val t = Saat.simdi()
         hata = r.isEmpty()
-        rayliL = r.mapNotNull { (k, x) -> x.firstOrNull { it.no == d0.no }?.takeIf { x.last().no != d0.no }?.let { s -> Triple(k, x.last().ad, s.saatler.filter { it >= t }) } }.sortedBy { it.first }
+        rayliL = r.mapNotNull { (k, x) -> x.firstOrNull { it.no == d0.no }?.takeIf { x.last().no != d0.no }?.let { s -> Triple(k, x.last().ad, Saat.kalan(s.saatler, t)) } }.sortedBy { it.first }
     } else Yinele(ms = 15_000) { val x = denet { Ego.gelisler(d0.no) }; hata = x == null; if (x != null) l = x }
 
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -225,7 +225,7 @@ fun HatEkrani(s: Sayfa.HatS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
             else if (x == null) item { Bekle("Hat yükleniyor") }
             else if (x.isEmpty()) item { Spacer(Modifier.height(12.dp)); BosKart("Bu hattın bugün seferi yok.") }
             if (d != null) item {
-                val t = Saat.simdi(); val l = d.saatler.filter { it >= t }
+                val t = Saat.simdi(); val l = Saat.kalan(d.saatler, t)
                 Label("Bugün ${d.ad} geçiş saatleri")
                 Column(Modifier.fillMaxWidth().glass(p).padding(14.dp)) {
                     if (l.isEmpty()) Hint("Bugün başka sefer yok.")

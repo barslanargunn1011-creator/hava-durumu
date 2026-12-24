@@ -98,8 +98,8 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
             Column(Modifier.fillMaxWidth().glass(p).padding(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        YerSatiri(Line.TODAY, "Nereden", r.bas?.ad ?: "Konumum") { sec = 1 }
-                        YerSatiri(Line.LOCATION, "Nereye", r.son?.ad ?: "Durak, adres ya da yer ara") { sec = 2 }
+                        YerSatiri(Line.LOCATION, "Nereden", r.bas?.ad ?: "Konumum") { sec = 1 }
+                        YerSatiri(Line.PIN, "Nereye", r.son?.ad ?: "Durak, adres ya da yer ara") { sec = 2 }
                     }
                     RoundIcon(Line.SWAP) {
                         val a = r.bas ?: r.gercekBas; val b = r.son
@@ -116,7 +116,7 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
                     val s = (r.zaman ?: Saat.simdi()) % 1440
                     TimePickerDialog(c, { _, h, m ->
                         val t = Saat.kaydir(h * 60 + m)
-                        if (t < Saat.simdi()) Toast.makeText(c, "Bu saat geçti. EGO yalnızca bugünün seferlerini veriyor.", Toast.LENGTH_LONG).show()
+                        if (t < Saat.simdi() && !Saat.gece()) Toast.makeText(c, "Bu saat geçti. EGO yalnızca bugünün seferlerini veriyor.", Toast.LENGTH_LONG).show()
                         else { r.zaman = t; yenile() }
                     }, s / 60, s % 60, true).show()
                 }
@@ -134,7 +134,8 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
             r.hata != null -> item { BosKart(r.hata!!, "Yeniden dene") { yenile() } }
             x != null -> {
                 x.yuruyerek?.let { item { Row(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.WALK, p.accent); Spacer(Modifier.width(12.dp)); Text("Yürüyerek yaklaşık $it dk", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) } } }
-                if (x.secenekler.isEmpty()) item { BosKart("İki saat içinde doğrudan ya da tek aktarmalı sefer bulunamadı. Daha merkezî bir başlangıç ya da başka saat dene.") }
+                if (x.secenekler.isEmpty() && r.zaman == null && Saat.gece()) item { BosKart("Bu saatte uygun sefer yok. Sabahın ilk seferlerine bakabilirsin.", "Sabah seferleri") { r.zaman = 6 * 60; yenile() } }
+                else if (x.secenekler.isEmpty()) item { BosKart("İki saat içinde doğrudan ya da tek aktarmalı sefer bulunamadı. Daha merkezî bir başlangıç ya da başka saat dene.") }
                 items(x.secenekler, key = { it.kimlik }) { s ->
                     SecenekKarti(s, s === x.secenekler.first()) { ac(Sayfa.YolS(s, r.gercekBas ?: return@SecenekKarti, r.son ?: return@SecenekKarti)) }
                 }
@@ -250,7 +251,7 @@ fun YerSec(baslik: String, konumVar: Boolean, kapat: () -> Unit, sec: (Yer?) -> 
         item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = kapat); Spacer(Modifier.width(12.dp)); Title(baslik) } }
         item { AramaKutusu(q, "Durak, adres ya da yer", odakla = true) { q = it } }
         if (q.trim().length < 2) {
-            if (konumVar) item { YerKarti(Line.TODAY, "Konumum") { sec(null) } }
+            if (konumVar) item { YerKarti(Line.LOCATION, "Konumum") { sec(null) } }
             item { YerKarti(Line.GLOBE, "Haritadan seç") { harita = true } }
             Depo.ev?.let { y -> item { YerKarti(Line.HOME, "Ev", y.ad) { sec(y.copy(ad = "Ev")) } } }
             Depo.isYeri?.let { y -> item { YerKarti(Line.WORK, "İş", y.ad) { sec(y.copy(ad = "İş")) } } }
