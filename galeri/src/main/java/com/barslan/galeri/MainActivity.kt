@@ -846,6 +846,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
     var info by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
+    var wallpaperAsk by remember { mutableStateOf(false) }
     val item = list[pager.currentPage.coerceIn(0, list.lastIndex)]
     if (editing) { AiEditor(item) { saved -> editing = false; if (saved) onDeleted() }; return }
 
@@ -905,7 +906,7 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                         if (!item.video) DropdownMenuItem(
                             text = { Text("Duvar kağıdı olarak ayarla", color = VIEW_TEXT) },
                             leadingIcon = { PictureIcon(VIEW_TEXT) },
-                            onClick = { moreMenu = false; setWallpaper(context, item.uri) },
+                            onClick = { moreMenu = false; wallpaperAsk = true },
                         )
                         if (!item.video) DropdownMenuItem(
                             text = { Text("Konumsuz paylaş", color = VIEW_TEXT) },
@@ -926,6 +927,28 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (wallpaperAsk) {
+        AlertDialog(
+            onDismissRequest = { wallpaperAsk = false },
+            confirmButton = { TextButton(onClick = { wallpaperAsk = false }) { Text("Vazgeç") } },
+            title = { Text("Duvar kağıdı nereye?") },
+            text = {
+                Column {
+                    listOf(
+                        "Ana ekran" to android.app.WallpaperManager.FLAG_SYSTEM,
+                        "Kilit ekranı" to android.app.WallpaperManager.FLAG_LOCK,
+                        "İkisine birden" to (android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK),
+                    ).forEach { (label, flags) ->
+                        TextButton(
+                            onClick = { wallpaperAsk = false; setWallpaper(context, item.uri, flags) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(label, modifier = Modifier.fillMaxWidth()) }
+                    }
+                }
+            }
+        )
     }
 
     if (info) {
@@ -1030,9 +1053,10 @@ private fun ViewerButton(modifier: Modifier, label: String, color: Color, icon: 
     }
 }
 
-/** Fotoğrafı doğrudan duvar kağıdı olarak uygular (ana ekran ve kilit ekranı). */
-private fun setWallpaper(context: Context, uri: Uri) {
+/** Fotoğrafı seçilen yere (ana ekran, kilit ekranı veya ikisi) doğrudan uygular. */
+private fun setWallpaper(context: Context, uri: Uri, flags: Int) {
     val main = android.os.Handler(android.os.Looper.getMainLooper())
+    val both = android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK
     Thread {
         val msg = runCatching {
             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -1042,10 +1066,12 @@ private fun setWallpaper(context: Context, uri: Uri) {
             val bmp = context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
                 ?: error("görsel açılamadı")
             val wm = android.app.WallpaperManager.getInstance(context)
-            runCatching {
-                wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK)
-            }.getOrElse {
-                wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
+            if (flags == both) {
+                runCatching { wm.setBitmap(bmp, null, true, both) }.getOrElse {
+                    wm.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM)
+                }
+            } else {
+                wm.setBitmap(bmp, null, true, flags)
             }
             "Duvar kağıdı ayarlandı"
         }.getOrElse { "Duvar kağıdı ayarlanamadı" }
