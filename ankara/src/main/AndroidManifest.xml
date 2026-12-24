@@ -12,10 +12,6 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <application android:label="Ankara Ulaşım" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!-- Haritalar'dan "şununla aç": oraya yol tarifi -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -28,6 +24,19 @@
                 <data android:scheme="ankara" />
             </intent-filter>
         </activity>
+        <!-- Seçilebilir simgeler: biri açıkken öbürü kapalıdır (Simge.kt) -->
+        <activity-alias android:name=".SimgeOtobus" android:targetActivity=".MainActivity" android:exported="true" android:enabled="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".SimgeKart" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ic_kart" android:roundIcon="@mipmap/ic_kart">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <service android:name=".Takip" android:exported="false" android:foregroundServiceType="location" />
         <receiver android:name=".SonSefer" android:exported="false" />
     </application>

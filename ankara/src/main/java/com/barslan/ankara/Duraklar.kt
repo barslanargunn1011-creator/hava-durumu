@@ -285,5 +285,6 @@ fun FavoriEkrani(ac: (Sayfa) -> Unit, git: (Yer) -> Unit) {
         items(Depo.hatlar, key = { "h" + it.first }) { (k, ad) ->
             Row(Modifier.fillMaxWidth().glass(p, RoundedCornerShape(20.dp)).clickable { ac(Sayfa.HatS(k, ad, null)) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { HatEtiketi(k); Spacer(Modifier.width(12.dp)); Text(ad, color = p.ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
+        item { Label("Uygulama simgesi"); SimgeSecici() }
     }
 }
