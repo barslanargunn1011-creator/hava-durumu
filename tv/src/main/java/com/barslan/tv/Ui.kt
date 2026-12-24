@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.drawBehind
@@ -13,6 +14,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -34,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
@@ -53,12 +56,14 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -73,6 +78,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import kotlin.random.Random
 
 val Inter = FontFamily(
@@ -105,16 +111,43 @@ object Light {
     var tint by mutableStateOf(BASE)
     /** Ekran oranı olarak (0..1). */
     var pos by mutableStateOf(Offset(0.25f, 0.55f))
+
+    /** Odaktaki uygulama kutusunun arkasındaki renkli ışık. Duvar kâğıdında çizilir: satır kenarında kırpılmaz. */
+    var glow by mutableStateOf(BASE)
+        private set
+    var glowOn by mutableStateOf(false)
+        private set
+    /** Kutunun ekrandaki yeri (piksel). */
+    var glowRect by mutableStateOf(Rect.Zero)
+        private set
+    private var owner: Any? = null
+
+    fun showGlow(who: Any, color: Color, rect: Rect) {
+        owner = who
+        glow = color
+        glowRect = rect
+        glowOn = true
+    }
+
+    fun moveGlow(who: Any, rect: Rect) {
+        if (owner === who) glowRect = rect
+    }
+
+    fun hideGlow(who: Any) {
+        if (owner !== who) return
+        owner = null
+        glowOn = false
+    }
 }
 
 /**
  * Yumuşak ışık camı: ortama duyarlı yarı saydam dolgu, üstten vuran ışık kenarı, iç parlama ve
  * odakta derinleşen gölge.
  */
-fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = false): Modifier = this
+fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = false, shadow: Boolean = true): Modifier = this
     // Gölge yalnızca odakta: TV'nin zayıf GPU'sunda her kutuda gölge çizmek kaydırmayı yavaşlatıyor.
     .then(
-        if (focused) Modifier.shadow(
+        if (focused && shadow) Modifier.shadow(
             elevation = 14.dp,
             shape = shape,
             clip = false,
@@ -161,6 +194,9 @@ fun Wallpaper(modifier: Modifier = Modifier) {
     val tint by animateColorAsState(Light.tint, tween(900), label = "tint")
     val lx by animateFloatAsState(Light.pos.x, tween(700), label = "lx")
     val ly by animateFloatAsState(Light.pos.y, tween(700), label = "ly")
+    val glow by animateColorAsState(Light.glow, tween(300), label = "glow")
+    val glowAlpha by animateFloatAsState(if (Light.glowOn) 1f else 0f, tween(300), label = "glowAlpha")
+    val glowAt by animateOffsetAsState(Light.glowRect.center, tween(220), label = "glowAt")
     Canvas(modifier.fillMaxSize()) {
         drawRect(
             Brush.linearGradient(
@@ -172,6 +208,24 @@ fun Wallpaper(modifier: Modifier = Modifier) {
         val r = size.width * 0.55f
         drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.5f), Color.Transparent), center = c, radius = r), r, c)
         drawRect(Brush.verticalGradient(listOf(Color(0x00000000), Color(0x55000000))))
+        if (glowAlpha > 0f) {
+            // Kutudan biraz büyük, kenara doğru sönen yatay elips.
+            val gr = Light.glowRect.width * 1.15f
+            val squash = if (gr > 0f) Light.glowRect.height * 1.45f / gr else 1f
+            if (gr > 0f) scale(1f, squash, glowAt) {
+                drawCircle(
+                    Brush.radialGradient(
+                        0f to glow.copy(alpha = 0.92f * glowAlpha),
+                        0.4f to glow.copy(alpha = 0.78f * glowAlpha),
+                        0.6f to glow.copy(alpha = 0.42f * glowAlpha),
+                        0.8f to glow.copy(alpha = 0.14f * glowAlpha),
+                        1f to glow.copy(alpha = 0f),
+                        center = glowAt, radius = gr,
+                    ),
+                    gr, glowAt,
+                )
+            }
+        }
         dots.forEach { (x, y, rr) ->
             drawCircle(Color.White.copy(alpha = 0.25f + rr / 8f), rr, Offset(x * size.width, y * size.height))
         }
@@ -203,6 +257,7 @@ fun TvBox(
     focusRequester: FocusRequester? = null,
     focusScale: Float = 1.12f,
     glass: Boolean = true,
+    shadow: Boolean = true,
     onFocusChange: (Boolean) -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -267,7 +322,7 @@ fun TvBox(
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { click() }, onLongPress = { longClick?.invoke() })
             }
-            .then(if (glass) Modifier.glass(shape, focused) else Modifier.clip(shape))
+            .then(if (glass) Modifier.glass(shape, focused, shadow) else Modifier.clip(shape))
             // Odakta camın üstünden geçen ışık yansıması
             .drawWithContent {
                 drawContent()
@@ -355,6 +410,14 @@ fun AppTile(
     val progress = animateFloatAsState(installing?.progress ?: 1f, tween(450), label = "install")
     val cover = animateFloatAsState(if (installing != null) 1f else 0f, tween(450), label = "cover")
     val shine = remember { Animatable(1f) }
+    // Odaktayken arkasında uygulamanın kendi rengiyle ışık; kaydırınca kutuyla birlikte gider.
+    val glowKey = remember { Any() }
+    val rect = remember { arrayOf(Rect.Zero) }
+    val glowColor = art?.tint ?: Light.BASE
+    DisposableEffect(focused, glowColor) {
+        if (focused) Light.showGlow(glowKey, glowColor, rect[0])
+        onDispose { Light.hideGlow(glowKey) }
+    }
     var wasInstalling by remember { mutableStateOf(false) }
     LaunchedEffect(installing != null) {
         if (installing != null) wasInstalling = true
@@ -366,8 +429,12 @@ fun AppTile(
     }
     Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
         TvBox(
-            Modifier.size(width, height),
+            Modifier.size(width, height).onGloballyPositioned {
+                rect[0] = Rect(it.positionInRoot(), it.size.toSize())
+                Light.moveGlow(glowKey, rect[0])
+            },
             shape = RoundedCornerShape(16.dp),
+            shadow = false,
             focusRequester = focusRequester,
             onFocusChange = {
                 focused = it

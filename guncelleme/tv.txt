@@ -1,1 +1,1 @@
-BuGök: yüklenen uygulama yalnızca yüklenene kadar ana ekranda görünür; bitince Tüm uygulamalar'a geçer.
+BuGök: ana ekranda gezerken odaktaki uygulamanın arkasında kendi renginde yumuşak bir ışık yanar.

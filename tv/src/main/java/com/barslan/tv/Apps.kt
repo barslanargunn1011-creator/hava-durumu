@@ -62,7 +62,7 @@ object Apps {
         val icon = runCatching { pm.getActivityIcon(app.component) }.getOrNull()
         val b = banner?.let { bitmap(it, 320, 180) }
         val i = icon?.let { bitmap(it, 144, 144) }
-        return Art(b, i, null)
+        return Art(b, i, (b ?: i)?.let { dominant(it) })
     }
 
     private fun bitmap(d: Drawable, fallbackW: Int, fallbackH: Int): ImageBitmap? = runCatching {
@@ -71,20 +71,25 @@ object Apps {
         d.toBitmap(w, h).asImageBitmap()
     }.getOrNull()
 
-    /** Görselin ortalama rengi, cam için biraz canlandırılmış. */
+    /** Görselin öne çıkan rengi: canlı pikseller ağır basar, beyaz/siyah zemin logonun rengini soldurmaz. */
     fun dominant(img: ImageBitmap): androidx.compose.ui.graphics.Color? = runCatching {
-        val small = android.graphics.Bitmap.createScaledBitmap(img.asAndroidBitmap(), 8, 8, true)
-        var r = 0L; var g = 0L; var b = 0L; var n = 0
-        for (x in 0 until 8) for (y in 0 until 8) {
+        val n = 24
+        val small = android.graphics.Bitmap.createScaledBitmap(img.asAndroidBitmap(), n, n, true)
+        val hsv = FloatArray(3)
+        var r = 0f; var g = 0f; var b = 0f; var sum = 0f
+        for (x in 0 until n) for (y in 0 until n) {
             val c = small.getPixel(x, y)
             if (android.graphics.Color.alpha(c) < 128) continue
-            r += android.graphics.Color.red(c); g += android.graphics.Color.green(c); b += android.graphics.Color.blue(c); n++
+            android.graphics.Color.colorToHSV(c, hsv)
+            val w = 0.01f + hsv[1] * hsv[1] * hsv[2]
+            r += w * android.graphics.Color.red(c); g += w * android.graphics.Color.green(c); b += w * android.graphics.Color.blue(c)
+            sum += w
         }
-        if (n == 0) return null
-        val hsv = FloatArray(3)
-        android.graphics.Color.RGBToHSV((r / n).toInt(), (g / n).toInt(), (b / n).toInt(), hsv)
-        hsv[1] = (hsv[1] * 1.3f).coerceIn(0.25f, 0.85f)
-        hsv[2] = hsv[2].coerceIn(0.45f, 0.9f)
+        if (sum == 0f) return null
+        android.graphics.Color.RGBToHSV((r / sum).toInt(), (g / sum).toInt(), (b / sum).toInt(), hsv)
+        // Renksiz (siyah-beyaz) görsel renklendirilmez, yumuşak beyaz ışık verir.
+        if (hsv[1] > 0.12f) hsv[1] = (hsv[1] * 1.15f).coerceIn(0.45f, 0.9f)
+        hsv[2] = hsv[2].coerceIn(0.6f, 0.88f)
         androidx.compose.ui.graphics.Color(android.graphics.Color.HSVToColor(hsv))
     }.getOrNull()
 
