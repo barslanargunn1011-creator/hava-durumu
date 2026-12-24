@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -186,7 +187,7 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
 
 /** Yumuşak geçişli, ortam ışığı odağı izleyen duvar kâğıdı. Sürekli animasyon yok. */
 @Composable
-fun Wallpaper(modifier: Modifier = Modifier) {
+fun Wallpaper(colors: List<Color>, photo: ImageBitmap?, modifier: Modifier = Modifier) {
     val dots = remember {
         val r = Random(7)
         List(42) { Triple(r.nextFloat(), r.nextFloat(), 1f + r.nextFloat() * 3.5f) }
@@ -197,16 +198,17 @@ fun Wallpaper(modifier: Modifier = Modifier) {
     val glow by animateColorAsState(Light.glow, tween(300), label = "glow")
     val glowAlpha by animateFloatAsState(if (Light.glowOn) 1f else 0f, tween(300), label = "glowAlpha")
     val glowAt by animateOffsetAsState(Light.glowRect.center, tween(220), label = "glowAt")
+    if (photo != null) Image(photo, null, modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     Canvas(modifier.fillMaxSize()) {
-        drawRect(
-            Brush.linearGradient(
-                listOf(Color(0xFF221B31), Color(0xFF443650), Color(0xFF7E6264), Color(0xFFA08074)),
-                start = Offset(0f, 0f), end = Offset(size.width, size.height),
-            )
-        )
+        if (photo == null) {
+            drawRect(Brush.linearGradient(colors, start = Offset(0f, 0f), end = Offset(size.width, size.height)))
+        } else {
+            // Yazılar parlak fotoğrafta da okunsun.
+            drawRect(Color.Black.copy(alpha = 0.32f))
+        }
         val c = Offset(lx * size.width, ly * size.height)
         val r = size.width * 0.55f
-        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.5f), Color.Transparent), center = c, radius = r), r, c)
+        drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = if (photo == null) 0.5f else 0.15f), Color.Transparent), center = c, radius = r), r, c)
         drawRect(Brush.verticalGradient(listOf(Color(0x00000000), Color(0x55000000))))
         if (glowAlpha > 0f) {
             // Kutudan biraz büyük, kenara doğru sönen yatay elips.
@@ -226,10 +228,17 @@ fun Wallpaper(modifier: Modifier = Modifier) {
                 )
             }
         }
-        dots.forEach { (x, y, rr) ->
+        if (photo == null) dots.forEach { (x, y, rr) ->
             drawCircle(Color.White.copy(alpha = 0.25f + rr / 8f), rr, Offset(x * size.width, y * size.height))
         }
     }
+}
+
+/** Gece modu: ana ekranın üstüne inen yumuşak karartma; kumandayı ve dokunmayı engellemez. */
+@Composable
+fun NightShade(alpha: Float) {
+    val a = animateFloatAsState(alpha, tween(1500), label = "night")
+    Canvas(Modifier.fillMaxSize()) { if (a.value > 0f) drawRect(Color.Black.copy(alpha = a.value)) }
 }
 
 /** Menü açılınca düğmelerin hemen tıklanmaması için bekleme; tüm menülerde aynı süre. */

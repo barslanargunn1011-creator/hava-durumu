@@ -70,6 +70,21 @@ class MainActivity : ComponentActivity() {
                 if (wanted.isNotEmpty()) runCatching { permissions.launch(wanted.toTypedArray()) }
             }
             LaunchedEffect(appsTick) { s.reloadApps() }
+            LaunchedEffect(Unit) { s.loadWallPhoto() }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    s.tick()
+                    delay(60_000 - System.currentTimeMillis() % 60_000)
+                }
+            }
+            LaunchedEffect(Unit) {
+                // İlk ekran çizildikten sonra; okunamazsa 30 dakikada bir yeniden denenir.
+                delay(5000)
+                while (true) {
+                    s.refreshMatches()
+                    delay(30 * 60_000L)
+                }
+            }
             LaunchedEffect(Unit) {
                 // Arka plan uygulamaları: dakikada bir bakılır; 10 dakika arka planda kalanlar kapanır (medya hariç).
                 while (true) {
@@ -90,7 +105,7 @@ class MainActivity : ComponentActivity() {
             }
             TvTheme {
                 Box(Modifier.fillMaxSize()) {
-                    Wallpaper()
+                    Wallpaper(Look.WALLS.getOrElse(s.wall) { Look.WALLS[0] }, s.wallPhoto)
                     Crossfade(s.screen, label = "screen") { screen ->
                         when (screen) {
                             Screen.Home -> HomeScreen(s)
@@ -99,10 +114,13 @@ class MainActivity : ComponentActivity() {
                             Screen.Files -> FilesScreen(s)
                         }
                     }
+                    val night = s.nightOn && s.now > 0 && Look.isNight(s.nightStart, s.nightEnd)
+                    NightShade(if (night) Look.DIM[s.nightDim].first else 0f)
                 }
                 if (s.showProfile) ProfilePanel(s)
                 if (s.showNotifications) NotificationsPanel(s)
                 if (s.showPicker) AppPicker(s)
+                if (s.showMatchApp) MatchAppPicker(s)
                 s.menuFor?.let { AppMenu(s, it) }
                 s.shortcutMenu?.let { ShortcutMenu(s, it) }
                 s.pinRequest?.let { action ->
@@ -141,6 +159,7 @@ class MainActivity : ComponentActivity() {
             state.watchNext.onAccessChanged()
             state.refreshNet()
             state.launcherShown()
+            state.tick()
         }
     }
 
@@ -151,6 +170,7 @@ class MainActivity : ComponentActivity() {
             state.showProfile = false
             state.showNotifications = false
             state.showPicker = false
+            state.showMatchApp = false
             state.menuFor = null
             state.shortcutMenu = null
             state.pinRequest = null

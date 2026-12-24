@@ -100,6 +100,38 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("auto_update", true)
         set(v) = p.edit().putBoolean("auto_update", v).apply()
 
+    /** Arka plan: Look.WALLS sırası ya da Look.PHOTO. */
+    var wall: Int
+        get() = p.getInt("wall", 0)
+        set(v) = p.edit().putInt("wall", v).apply()
+    var wallName: String
+        get() = p.getString("wall_name", "") ?: ""
+        set(v) = p.edit().putString("wall_name", v).apply()
+
+    var nightOn: Boolean
+        get() = p.getBoolean("night", true)
+        set(v) = p.edit().putBoolean("night", v).apply()
+    var nightStart: Int
+        get() = p.getInt("night_from", 23)
+        set(v) = p.edit().putInt("night_from", v).apply()
+    var nightEnd: Int
+        get() = p.getInt("night_to", 7)
+        set(v) = p.edit().putInt("night_to", v).apply()
+    /** Look.DIM sırası. */
+    var nightDim: Int
+        get() = p.getInt("night_dim", 1).coerceIn(0, 2)
+        set(v) = p.edit().putInt("night_dim", v).apply()
+
+    var matchesOn: Boolean
+        get() = p.getBoolean("matches_on", true)
+        set(v) = p.edit().putBoolean("matches_on", v).apply()
+    var matchApp: String
+        get() = p.getString("match_app", "") ?: ""
+        set(v) = p.edit().putString("match_app", v).apply()
+    var matches: String
+        get() = p.getString("matches", "") ?: ""
+        set(v) = p.edit().putString("matches", v).apply()
+
     fun installedVersion(apk: String) = p.getLong("ver_$apk", 0)
     fun setInstalledVersion(apk: String, v: Long) = p.edit().putLong("ver_$apk", v).apply()
 

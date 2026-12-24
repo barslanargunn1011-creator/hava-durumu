@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsInputHdmi
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -73,6 +74,7 @@ enum class SettingsItem(val title: String, val icon: ImageVector) {
     AppsItem("Uygulamalar", Icons.Rounded.Apps),
     Inputs("Girişler / HDMI", Icons.Rounded.SettingsInputHdmi),
     Home("Ana Ekran", Icons.Rounded.Home),
+    Look("Arka plan, gece modu, maç", Icons.Rounded.Palette),
     Parental("Ebeveyn kontrolü", Icons.Rounded.Lock),
     Transfer("Dosya aktarımı (telefon)", Icons.Rounded.SwapHoriz),
     Storage("Cihaz / Depolama ve RAM", Icons.Rounded.Memory),
@@ -174,7 +176,7 @@ private fun Hint(key: String, label: String) {
 }
 
 @Composable
-private fun Action(text: String, focusRequester: FocusRequester? = null, onClick: () -> Unit) {
+fun Action(text: String, focusRequester: FocusRequester? = null, onClick: () -> Unit) {
     TvBox(
         Modifier.fillMaxWidth().padding(vertical = 4.dp), shape = RoundedCornerShape(18.dp), focusScale = 1.02f,
         focusRequester = focusRequester, onClick = onClick,
@@ -187,7 +189,7 @@ private fun Action(text: String, focusRequester: FocusRequester? = null, onClick
 }
 
 @Composable
-private fun Info(text: String) = Text(text, fontSize = 14.sp, color = Dim, modifier = Modifier.padding(bottom = 10.dp))
+fun Info(text: String) = Text(text, fontSize = 14.sp, color = Dim, modifier = Modifier.padding(bottom = 10.dp))
 
 @Composable
 private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, pinUnlocked: Boolean, onPinOk: () -> Unit) {
@@ -258,6 +260,7 @@ private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, p
             }
             Action("Depolama ayarları") { open(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }
         }
+        SettingsItem.Look -> LookSettings(s, first)
         SettingsItem.Transfer -> TransferSettings(s, first)
         SettingsItem.Update -> UpdateSettings(s, first)
         SettingsItem.Bluetooth -> {

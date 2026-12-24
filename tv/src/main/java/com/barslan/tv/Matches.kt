@@ -1,0 +1,259 @@
+package com.barslan.tv
+
+import android.text.Html
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.abs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** [timeKnown]: saat açıklanmadıysa false, yalnızca gün gösterilir. */
+data class Match(
+    val time: Long, val home: String, val away: String, val competition: String,
+    val national: Boolean = false, val timeKnown: Boolean = true,
+)
+
+/**
+ * Beşiktaş'ın ve A Milli Takım'ın maçları, resmî sitelerden.
+ * bjk.com.tr: lig, Türkiye Kupası ve Avrupa. uefa.com: Avrupa maçları (bjk.com.tr okunamazsa) ve milli takım.
+ */
+object Matches {
+    private const val TAG = "Matches"
+    private const val BJK = "https://bjk.com.tr/tr/fikstur/1/1"
+    private const val UEFA = "https://match.uefa.com/v5/matches?limit=20&offset=0&order=DESC&teamId="
+    private const val UEFA_BJK = "50157"
+    private const val UEFA_TURKIYE = "135"
+    /** Başladıktan sonra kartın kalma süresi. */
+    const val LIVE_MS = 135 * 60_000L
+
+    private val ZONE: ZoneId = ZoneId.of("Europe/Istanbul")
+    private val TR = Locale("tr", "TR")
+    private val DATE = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2})[.:](\d{2}))?""")
+    private val ROW = Regex("<tr\\b", RegexOption.IGNORE_CASE)
+    private val CELL = Regex("<t[dh]\\b", RegexOption.IGNORE_CASE)
+    private val CUP = Regex("""href=["'][^"']*/fikstur/1/1/(\d+)/(\d+)/?["'][^>]*>(.*?)</a>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+
+    /** Hiçbir kaynak okunamazsa null. */
+    suspend fun load(): List<Match>? = withContext(Dispatchers.IO) {
+        fun <T> attempt(what: String, block: () -> T): T? = runCatching(block).onFailure { Log.w(TAG, "$what okunamadı", it) }.getOrNull()
+        val club = attempt("bjk.com.tr") { bjk() }
+        val europe = attempt("uefa.com") { uefa(UEFA_BJK, false) }
+        val nation = attempt("uefa.com milli") { uefa(UEFA_TURKIYE, true) }
+        if (club == null && europe == null && nation == null) return@withContext null
+        val known = club.orEmpty()
+        // Aynı maç iki kaynakta da varsa bjk.com.tr'deki kalır.
+        val extra = europe.orEmpty().filter { e -> known.none { abs(it.time - e.time) < 36 * 3_600_000L } }
+        (known + extra + nation.orEmpty()).sortedBy { it.time }
+    }
+
+    private fun get(url: String): String {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 15_000
+        c.readTimeout = 20_000
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android TV) BuGok/1.0")
+        try {
+            if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
+            return c.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    private fun plain(html: String) = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString()
+        .replace('\uFFFC', ' ').replace('\u00A0', ' ').replace(Regex("\\s+"), " ").trim()
+
+    /** Fikstür sayfasındaki her turnuva ayrı sayfada, bütün haftalarıyla. */
+    private fun bjk(): List<Match> {
+        val cups = CUP.findAll(get(BJK)).map { Triple(it.groupValues[1], it.groupValues[2], plain(it.groupValues[3])) }
+            .distinctBy { it.first }.toList()
+        if (cups.isEmpty()) throw IOException("turnuva bulunamadı")
+        val pages = cups.mapNotNull { (a, b, name) -> runCatching { rows(get("$BJK/$a/$b"), name) }.getOrNull() }
+        if (pages.isEmpty()) throw IOException("fikstür bulunamadı")
+        return pages.flatten().filter { it.time > System.currentTimeMillis() - LIVE_MS }
+    }
+
+    /** Satır: tarih, saat ve stat | (boş) | ev sahibi | deplasman | skor. Tarih yalnızca Beşiktaş'ın satırında yazar. */
+    private fun rows(html: String, competition: String): List<Match> = html.split(ROW).drop(1).mapNotNull { tr ->
+        val cells = tr.substringBefore("</tr").split(CELL).drop(1).map { plain(it.substringAfter('>')) }
+        val d = cells.firstOrNull()?.let { DATE.find(it) } ?: return@mapNotNull null
+        val teams = cells.drop(1).filter { it.isNotBlank() }
+        if (teams.size < 2 || teams.take(2).none { it.contains("Beşiktaş", true) || it.contains("BEŞİKTAŞ") }) return@mapNotNull null
+        val (day, month, year, hour, minute) = d.destructured
+        val known = hour.isNotEmpty() && !(hour.toInt() == 0 && minute.toInt() == 0)
+        val at = runCatching {
+            LocalDateTime.of(year.toInt(), month.toInt(), day.toInt(), if (known) hour.toInt() else 12, if (known) minute.toInt() else 0)
+        }.getOrNull() ?: return@mapNotNull null
+        Match(at.atZone(ZONE).toInstant().toEpochMilli(), teams[0], teams[1], competition, timeKnown = known)
+    }
+
+    private fun uefa(team: String, national: Boolean): List<Match> {
+        val a = JSONArray(get(UEFA + team))
+        return (0 until a.length()).mapNotNull { i ->
+            runCatching {
+                val m = a.getJSONObject(i)
+                if (m.optString("status") !in listOf("UPCOMING", "LIVE")) return@mapNotNull null
+                val t = Instant.parse(m.getJSONObject("kickOffTime").getString("dateTime")).toEpochMilli()
+                Match(
+                    t, name(m.getJSONObject("homeTeam"), national), name(m.getJSONObject("awayTeam"), national),
+                    competition(m.optJSONObject("competition")?.optJSONObject("metaData")?.optString("name").orEmpty()), national,
+                )
+            }.getOrNull()
+        }.filter { it.time > System.currentTimeMillis() - LIVE_MS }
+    }
+
+    private fun competition(en: String) = when {
+        en.contains("Champions League") -> "Şampiyonlar Ligi"
+        en.contains("Europa League") -> "UEFA Avrupa Ligi"
+        en.contains("Conference") -> "Konferans Ligi"
+        en.contains("Nations League") -> "Uluslar Ligi"
+        en.contains("European Championship") || en.contains("EURO") -> "Avrupa Şampiyonası"
+        en.contains("World Cup") -> "Dünya Kupası"
+        en.contains("Friendl") -> "Hazırlık maçı"
+        else -> en
+    }
+
+    /** UEFA'nın ülke kodları (GER gibi) → Türkçe ülke adı. */
+    private val CODES = mapOf(
+        "GER" to "DE", "NED" to "NL", "SUI" to "CH", "POR" to "PT", "CRO" to "HR", "GRE" to "GR", "BUL" to "BG",
+        "DEN" to "DK", "SVN" to "SI", "LVA" to "LV", "MKD" to "MK", "KOS" to "XK",
+    )
+    private val HOME_NATIONS = mapOf("ENG" to "İngiltere", "SCO" to "İskoçya", "WAL" to "Galler", "NIR" to "Kuzey İrlanda")
+
+    private fun name(t: JSONObject, national: Boolean): String {
+        if (t.optBoolean("isPlaceHolder")) return "Belli değil"
+        val en = t.optString("internationalName").ifBlank { return "Belli değil" }
+        if (en.startsWith("Defeated") || en.startsWith("Winner") || en.length > 32) return "Belli değil"
+        if (!national) return en
+        val code = t.optString("countryCode")
+        HOME_NATIONS[code]?.let { return it }
+        val iso2 = CODES[code] ?: Locale.getISOCountries().firstOrNull { runCatching { Locale("", it).isO3Country }.getOrNull() == code }
+        return iso2?.let { Locale("", it).getDisplayCountry(TR) }?.takeIf { it.isNotBlank() } ?: en
+    }
+
+    // --- Kayıt: TV açılınca internet beklemeden görünsün ---
+
+    fun toJson(list: List<Match>): String = JSONArray().apply {
+        list.take(12).forEach {
+            put(JSONObject().put("t", it.time).put("h", it.home).put("a", it.away).put("c", it.competition).put("n", it.national).put("k", it.timeKnown))
+        }
+    }.toString()
+
+    fun fromJson(s: String): List<Match> = runCatching {
+        val a = JSONArray(s)
+        (0 until a.length()).map { a.getJSONObject(it) }.map {
+            Match(it.getLong("t"), it.getString("h"), it.getString("a"), it.getString("c"), it.optBoolean("n"), it.optBoolean("k", true))
+        }
+    }.getOrDefault(emptyList())
+
+    /** Beşiktaş'ın sıradaki maçı; milli maç 30 günden yakınsa o da. */
+    fun next(list: List<Match>, now: Long): List<Match> {
+        val left = list.filter { now < (if (it.timeKnown) it.time + LIVE_MS else it.time + 12 * 3_600_000L) }
+        return listOfNotNull(
+            left.firstOrNull { !it.national },
+            left.firstOrNull { it.national && it.time - now < 30L * 86_400_000L },
+        ).sortedBy { it.time }
+    }
+
+    fun whenText(m: Match, now: Long): String {
+        if (m.timeKnown && now >= m.time) return "Şimdi oynanıyor"
+        val at = Instant.ofEpochMilli(m.time).atZone(ZONE)
+        val today: LocalDate = Instant.ofEpochMilli(now).atZone(ZONE).toLocalDate()
+        val day = when (at.toLocalDate()) {
+            today -> "Bugün"
+            today.plusDays(1) -> "Yarın"
+            else -> at.format(DateTimeFormatter.ofPattern("d MMMM EEEE", TR))
+        }
+        return day + if (m.timeKnown) at.format(DateTimeFormatter.ofPattern(" HH:mm", TR)) else ""
+    }
+}
+
+/** Ana ekrandaki maç kartları: OK = seçili uygulamayı aç, basılı tut = uygulama seç. */
+@Composable
+fun MatchRow(s: LauncherState, now: Long) {
+    val list = Matches.next(s.matches, now)
+    if (!s.matchesOn || list.isEmpty()) return
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        list.forEach { m ->
+            TvBox(
+                shape = RoundedCornerShape(18.dp), focusScale = 1.04f,
+                onLongClick = { s.showMatchApp = true },
+                onClick = { if (s.byPkg[s.matchApp] != null) s.launchPkg(s.matchApp) else s.showMatchApp = true },
+            ) { _ ->
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.SportsSoccer, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("${m.home} – ${m.away}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${Matches.whenText(m, now)} · ${m.competition}", fontSize = 11.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Maç kartına basınca hangi uygulama açılsın. */
+@Composable
+fun MatchAppPicker(s: LauncherState) {
+    val first = rememberAutoFocus()
+    val armed = rememberMenuArmed()
+    Dialog(onDismissRequest = { s.showMatchApp = false }) {
+        TvTheme {
+            Column(Modifier.width(420.dp).heightIn(max = 480.dp).glass(RoundedCornerShape(30.dp)).background(Color(0xCC2C3048)).padding(18.dp)) {
+                Text("Maç hangi uygulamada açılsın?", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp, bottom = 10.dp))
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(4.dp)) {
+                    itemsIndexed(s.apps.filter { it.pkg !in s.hidden }, key = { _, a -> a.pkg }) { i, app ->
+                        TvBox(
+                            Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), focusScale = 1.02f,
+                            focusRequester = if (i == 0) first else null,
+                            onClick = { if (armed) { s.chooseMatchApp(app.pkg); s.showMatchApp = false } },
+                        ) { _ ->
+                            Row(Modifier.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(app.label, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                                if (app.pkg == s.matchApp) Icon(Icons.Rounded.CheckCircle, null, tint = Accent)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

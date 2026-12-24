@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -128,6 +129,99 @@ class LauncherState(private val ctx: Context) {
             installs.remove(item)
             if (hadFocus && screen == Screen.Home) homeTick++
         }
+    }
+
+    // --- Arka plan, gece modu ---
+
+    var wall by mutableStateOf(prefs.wall)
+        private set
+    var wallName by mutableStateOf(prefs.wallName)
+        private set
+    var wallPhoto by mutableStateOf<ImageBitmap?>(null)
+        private set
+    var nightOn by mutableStateOf(prefs.nightOn)
+        private set
+    var nightStart by mutableStateOf(prefs.nightStart)
+        private set
+    var nightEnd by mutableStateOf(prefs.nightEnd)
+        private set
+    var nightDim by mutableStateOf(prefs.nightDim)
+        private set
+    /** Dakikada bir yenilenir: gece modu ve maç saati buna bakar. */
+    var now by mutableStateOf(System.currentTimeMillis())
+        private set
+
+    fun tick() {
+        now = System.currentTimeMillis()
+    }
+
+    fun chooseWall(i: Int) {
+        wall = i
+        prefs.wall = i
+        wallPhoto = null
+    }
+
+    suspend fun loadWallPhoto() {
+        if (wall != Look.PHOTO || wallPhoto != null) return
+        wallPhoto = withContext(Dispatchers.IO) { Look.decode(Look.photoFile(ctx), 1920) }
+        if (wallPhoto == null) chooseWall(0)
+    }
+
+    /** Fotoğrafın kopyası saklanır: gelen dosyalardan silinse de arka plan kalır. */
+    suspend fun choosePhoto(f: java.io.File) {
+        val img = withContext(Dispatchers.IO) {
+            runCatching {
+                f.copyTo(Look.photoFile(ctx), overwrite = true)
+                Look.decode(Look.photoFile(ctx), 1920)
+            }.getOrNull()
+        }
+        if (img == null) {
+            toast("Bu fotoğraf açılamadı")
+            chooseWall(if (wall == Look.PHOTO) 0 else wall)
+            return
+        }
+        wallPhoto = img
+        wall = Look.PHOTO
+        wallName = f.name
+        prefs.wall = Look.PHOTO
+        prefs.wallName = f.name
+    }
+
+    fun setNight(on: Boolean = nightOn, start: Int = nightStart, end: Int = nightEnd, dim: Int = nightDim) {
+        nightOn = on; nightStart = start; nightEnd = end; nightDim = dim
+        prefs.nightOn = on; prefs.nightStart = start; prefs.nightEnd = end; prefs.nightDim = dim
+        tick()
+    }
+
+    // --- Maçlar ---
+
+    var matches by mutableStateOf(Matches.fromJson(prefs.matches))
+        private set
+    var matchesOn by mutableStateOf(prefs.matchesOn)
+        private set
+    var matchApp by mutableStateOf(prefs.matchApp)
+        private set
+    var showMatchApp by mutableStateOf(false)
+    private var matchesAt = 0L
+
+    /** 6 saatte bir yeniler; okunamazsa sonraki denemeye kadar eski liste kalır. */
+    suspend fun refreshMatches() {
+        if (!matchesOn || System.currentTimeMillis() - matchesAt < 6 * 3_600_000L) return
+        val list = Matches.load() ?: return
+        matches = list
+        matchesAt = System.currentTimeMillis()
+        prefs.matches = Matches.toJson(list)
+    }
+
+    fun toggleMatches() {
+        matchesOn = !matchesOn
+        prefs.matchesOn = matchesOn
+        if (matchesOn) scope.launch { refreshMatches() }
+    }
+
+    fun chooseMatchApp(pkg: String) {
+        matchApp = pkg
+        prefs.matchApp = pkg
     }
 
     val byPkg: Map<String, TvApp> get() = apps.associateBy { it.pkg }

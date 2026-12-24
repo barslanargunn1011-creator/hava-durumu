@@ -110,6 +110,7 @@ fun HomeScreen(s: LauncherState) {
         item { TopBar(s) }
         item { AppGrid(s, firstTile) }
         item { ShortcutRow(s) }
+        if (s.matchesOn && s.matches.isNotEmpty()) item { MatchRow(s, s.now) }
         item { ContinueSection(s) }
     }
 }
