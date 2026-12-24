@@ -655,7 +655,7 @@ private fun Hero(p: Pal) {
             .background(Brush.linearGradient(listOf(Color(0xFF0B4AA8), Color(0xFF0A84FF)))).padding(20.dp)
     ) {
         Text(Build.MANUFACTURER.uppercase(Locale("tr")), color = Color.White.copy(alpha = 0.75f), fontSize = 14.sp)
-        Text(Build.MODEL, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        Text(Build.MODEL, color = Color.White, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
         Text("${Build.PRODUCT} · ${Build.DEVICE}", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, style = tnum)
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
