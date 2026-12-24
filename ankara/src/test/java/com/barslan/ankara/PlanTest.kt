@@ -8,13 +8,13 @@ class PlanTest {
     private fun d(no: String, m: Int, vararg h: String) = Durak(no, "Durak $no", Nokta(39.9, 32.8), m, h.toList())
     private fun t(s: String) = Saat.oku(s)!!
 
-    private val r1 = rota("1" to listOf("08:00", "08:30"), "2" to listOf("08:05", "08:35"), "3" to listOf("08:10", "08:40"))
+    private val r1 = rota("1" to listOf("08:00", "08:30"), "2" to listOf("08:03", "08:33"), "3" to listOf("08:06", "08:36"))
     private val r2 = rota("2" to listOf("08:20", "08:50"), "9" to listOf("08:24", "08:54"))
 
     @Test fun dogrudan_yurumeSonrasiIlkSefer() {
         val g = Plan.Girdi(listOf(d("1", 300, "A")), listOf(d("3", 60, "A")), mapOf("A" to r1), setOf("A"), setOf("A"), emptyMap())
         val s = Plan.hesapla(g, emptyMap(), t("07:57")).single()   // 5 dk yürüyüş, 08:00 kaçar
-        assertEquals(t("08:30"), s.bacaklar[0].kalkis); assertEquals(10, s.bacaklar[0].sure); assertEquals(t("08:41"), s.varis)
+        assertEquals(t("08:30"), s.bacaklar[0].kalkis); assertEquals(6, s.bacaklar[0].sure); assertEquals(t("08:37"), s.varis)
         assertEquals(t("08:30"), s.sonSefer)
     }
 
@@ -34,7 +34,7 @@ class PlanTest {
         val g = Plan.Girdi(listOf(d("1", 60, "A")), listOf(d("9", 60, "B")), mapOf("A" to r1, "B" to r2), setOf("A"), setOf("B"), emptyMap())
         val s = Plan.hesapla(g, emptyMap(), t("07:55")).single()
         assertEquals(listOf("A", "B"), s.bacaklar.map { it.hat }); assertEquals("2", s.bacaklar[1].bin.no)
-        assertEquals(15, s.bekleme); assertEquals(t("08:25"), s.varis)
+        assertEquals(17, s.bekleme); assertEquals(t("08:25"), s.varis)
     }
 
     @Test fun istasyonaYuruyerekAktarma() {
