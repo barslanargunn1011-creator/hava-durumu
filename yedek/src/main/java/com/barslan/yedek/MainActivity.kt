@@ -65,7 +65,8 @@ val APPS = listOf(
     "com.barslan.kulaklik" to "Kulaklık", "com.barslan.reklamengel" to "Reklam Engel", "com.barslan.spamengel" to "Spam Engel",
     "com.barslan.piyasa" to "Altın ve Döviz", "com.barslan.hesap" to "Hesap Makinesi", "com.barslan.sistem" to "Sistem Bilgisi",
     "com.barslan.anaekran" to "BuGök (TV)",
-    "com.barslan.kumanda" to "TV Kumandası", "com.barslan.duvar" to "Duvar Kâğıdı", "com.barslan.sifre" to "Şifreler"
+    "com.barslan.kumanda" to "TV Kumandası", "com.barslan.duvar" to "Duvar Kâğıdı", "com.barslan.sifre" to "Şifreler",
+    "com.barslan.ankara" to "Ankara Ulaşım"
 )
 
 object Backup {
