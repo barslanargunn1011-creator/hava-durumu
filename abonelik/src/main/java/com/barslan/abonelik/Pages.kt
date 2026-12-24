@@ -295,7 +295,7 @@ private fun PayRow(s: Sub, d: LocalDate, ops: Ops, today: LocalDate) {
                 .clickable { if (isPaid) ops.unpaid(s, d) else ops.paid(s, d, null) },
             contentAlignment = Alignment.Center
         ) {
-            if (isPaid) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            if (isPaid) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp).camIkon())
         }
         Spacer(Modifier.width(12.dp))
         BrandLogo(s.name, 40.dp) { IconTile(subIcon(s), PALETTE[s.color % PALETTE.size], 40) }

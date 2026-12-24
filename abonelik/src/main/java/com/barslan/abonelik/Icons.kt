@@ -77,5 +77,5 @@ fun IconTile(icon: ImageVector, color: Color, size: Int = 40) {
         Modifier.size(size.dp).clip(RoundedCornerShape((size / 3).dp))
             .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.72f)))),
         contentAlignment = Alignment.Center
-    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size((size * 0.5f).dp)) }
+    ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size((size * 0.5f).dp).camIkon()) }
 }

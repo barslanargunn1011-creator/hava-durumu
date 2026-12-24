@@ -108,7 +108,7 @@ fun SettingsScreen(s: LauncherState) {
         Column(Modifier.width(420.dp).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp).camIkon())
                 }
                 Spacer(Modifier.width(14.dp))
                 Text("Ayarlar", fontSize = 32.sp, fontWeight = FontWeight.Bold)
@@ -135,7 +135,7 @@ fun SettingsScreen(s: LauncherState) {
                             Box(
                                 Modifier.size(34.dp).background(if (focused) Color(0xFF2A3042) else Color(0x22FFFFFF), RoundedCornerShape(14.dp)),
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+                            ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(18.dp).camIkon()) }
                             Spacer(Modifier.width(14.dp))
                             Text(
                                 item.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,

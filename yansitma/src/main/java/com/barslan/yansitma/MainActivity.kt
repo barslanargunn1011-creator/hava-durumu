@@ -99,7 +99,7 @@ private fun Screen() {
                 .background(Brush.linearGradient(listOf(BLUE, Color(0xFF8B5CF6), Color(0xFFEC4899))))
                 .padding(20.dp)
         ) {
-            Icon(Icons.Rounded.Cast, null, tint = Color.White, modifier = Modifier.size(40.dp))
+            Icon(Icons.Rounded.Cast, null, tint = Color.White, modifier = Modifier.size(40.dp).camIkon())
             Spacer(Modifier.height(12.dp))
             Text("Ekran yansıtma", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("Telefon ekranını TV veya Chromecast'e gönder", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
@@ -198,7 +198,7 @@ private fun DeviceRow(icon: ImageVector, name: String, sub: String, selected: Bo
         Box(
             Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(tint),
             contentAlignment = Alignment.Center
-        ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+        ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp).camIkon()) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = INK, fontWeight = FontWeight.SemiBold)
@@ -219,7 +219,7 @@ private fun ActionRow(icon: ImageVector, color: Color, title: String, sub: Strin
             Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
                 .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.72f)))),
             contentAlignment = Alignment.Center
-        ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp)) }
+        ) { Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp).camIkon()) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = INK, fontWeight = FontWeight.SemiBold)
