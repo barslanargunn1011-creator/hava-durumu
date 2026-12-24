@@ -19,5 +19,9 @@
             <intent-filter><action android:name="android.service.autofill.AutofillService" /></intent-filter>
             <meta-data android:name="android.autofill" android:resource="@xml/autofill" />
         </service>
+        <service android:name=".OtoDoldur" android:exported="true" android:label="Şifreler: otomatik doldurma" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/otodoldur" />
+        </service>
     </application>
 </manifest>

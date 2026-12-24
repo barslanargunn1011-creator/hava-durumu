@@ -1,6 +1,9 @@
 package com.barslan.sifre
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
@@ -36,12 +39,19 @@ object Kasa {
     /** Ön planda ekran varken kilitlenmez. */
     @Volatile var visible = 0
 
-    fun init(c: Context) { if (!::ctx.isInitialized) ctx = c.applicationContext }
+    /** Telefonun ekranı kapanınca kasa kilitlenir. */
+    private val ekranKapandi = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = lock() }
+    fun init(c: Context) {
+        if (!::ctx.isInitialized) {
+            ctx = c.applicationContext
+            ctx.registerReceiver(ekranKapandi, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        }
+    }
     private val file get() = AtomicFile(File(ctx.filesDir, "kasa.json"))
     fun exists() = File(ctx.filesDir, "kasa.json").exists() || File(ctx.filesDir, "kasa.json.bak").exists()
     fun prefs() = ctx.getSharedPreferences("ayar", Context.MODE_PRIVATE)
-    /** Dakika; 0 = uygulamadan çıkınca. */
-    var timeout: Int get() = prefs().getInt("sure", 5); set(v) { prefs().edit().putInt("sure", v).apply() }
+    /** Dakika; 0 = hemen, -1 = yalnızca telefonun ekranı kapanınca. */
+    var timeout: Int get() = prefs().getInt("sure", -1); set(v) { prefs().edit().putInt("sure", v).apply() }
     fun newId() = UUID.randomUUID().toString()
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
@@ -102,13 +112,13 @@ object Kasa {
     }
 
     fun lock() { key?.fill(0); key = null; entries = emptyList(); open = false }
-    fun touch() { last = SystemClock.elapsedRealtime(); main.removeCallbacks(auto); main.postDelayed(auto, timeout * 60_000L + 500) }
+    fun touch() { last = SystemClock.elapsedRealtime(); main.removeCallbacks(auto); if (timeout >= 0) main.postDelayed(auto, timeout * 60_000L + 500) }
     private val auto = Runnable { check() }
     /** Süre dolduysa kilitler. */
     fun check(): Boolean {
         if (key == null) return false
         if (SystemClock.elapsedRealtime() < holdUntil) { main.removeCallbacks(auto); main.postDelayed(auto, holdUntil - SystemClock.elapsedRealtime() + 500); return true }
-        if (visible == 0 && SystemClock.elapsedRealtime() - last > timeout * 60_000L) { lock(); return false }
+        if (timeout >= 0 && visible == 0 && SystemClock.elapsedRealtime() - last > timeout * 60_000L) { lock(); return false }
         return true
     }
     fun left() { if (timeout == 0 && SystemClock.elapsedRealtime() >= holdUntil) lock() else touch() }

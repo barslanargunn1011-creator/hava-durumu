@@ -305,7 +305,7 @@ private fun Ayarlar(a: SecureActivity) {
         Satir("Parmak iziyle aç", "Ana şifre yine geçerli kalır", Line.SHIELD, { Switch(bio, { flip() }) }, flip)
         Row(Modifier.fillMaxWidth().glass(p, RoundedCornerShape(20.dp)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Kilitlenme", Modifier.weight(1f).padding(start = 4.dp), color = p.ink, fontWeight = FontWeight.SemiBold)
-            listOf(0 to "Hemen", 1 to "1 dk", 5 to "5 dk", 15 to "15 dk").forEach { (v, t) -> Text(t, Modifier.clip(RoundedCornerShape(14.dp)).background(if (sure == v) p.accent else p.press).clickable { sure = v; Kasa.timeout = v }.padding(horizontal = 9.dp, vertical = 7.dp), color = if (sure == v) Color.White else p.ink, fontSize = 13.sp) }
+            listOf(-1 to "Ekran kapanınca", 0 to "Hemen", 1 to "1 dk", 5 to "5 dk", 15 to "15 dk").forEach { (v, t) -> Text(t, Modifier.clip(RoundedCornerShape(14.dp)).background(if (sure == v) p.accent else p.press).clickable { sure = v; Kasa.timeout = v }.padding(horizontal = 9.dp, vertical = 7.dp), color = if (sure == v) Color.White else p.ink, fontSize = 13.sp) }
         }
         Satir("Ana şifreyi değiştir", "Eski yedekler eski şifreyle açılır", Line.LOCK) { chg = true }
         Label("Yedek")

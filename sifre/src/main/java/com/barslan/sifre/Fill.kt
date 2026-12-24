@@ -5,6 +5,7 @@ import android.app.assist.AssistStructure
 import android.app.assist.AssistStructure.ViewNode
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.CancellationSignal
 import android.service.autofill.AutofillService
 import android.service.autofill.Dataset
@@ -84,17 +85,32 @@ object Builder {
     private var req = 100
     private fun ask(c: Context, mode: String) = PendingIntent.getActivity(c, ++req, Intent(c, FillActivity::class.java).putExtra("mode", mode), PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT).intentSender
 
+    /** Klavyedeki öneri çipi: alana odaklanınca klavyenin üstünde çıkar (Android 11+). */
+    @androidx.annotation.RequiresApi(30)
+    private fun chip(c: Context, spec: android.widget.inline.InlinePresentationSpec, t: String): android.service.autofill.InlinePresentation {
+        val dokun = PendingIntent.getActivity(c, ++req, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val dilim = androidx.autofill.inline.v1.InlineSuggestionUi.newContentBuilder(dokun)
+            .setTitle(t)
+            .setStartIcon(android.graphics.drawable.Icon.createWithResource(c, R.mipmap.ic_launcher))
+            .build().slice
+        return android.service.autofill.InlinePresentation(dilim, spec, false)
+    }
+
     @Suppress("DEPRECATION")
-    fun data(c: Context, f: Form, e: Entry): Dataset = Dataset.Builder(view(c, e.user.ifEmpty { e.title }, e.title)).apply {
+    fun data(c: Context, f: Form, e: Entry, inl: android.service.autofill.InlinePresentation? = null): Dataset = Dataset.Builder(view(c, e.user.ifEmpty { e.title }, e.title)).apply {
         f.user?.let { setValue(it, AutofillValue.forText(e.user)) }; f.pass?.let { setValue(it, AutofillValue.forText(e.pass)) }
+        if (inl != null) setInlinePresentation(inl)
     }.build()
 
     @Suppress("DEPRECATION")
     fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Şifreler kilitli", "Doldurmak için aç")).apply { info(f)?.let { setSaveInfo(it) } }.build()
 
     @Suppress("DEPRECATION")
-    fun response(c: Context, f: Form, l: List<Entry>): FillResponse = FillResponse.Builder().apply {
-        f.matches(l).take(8).forEach { addDataset(data(c, f, it)) }
+    fun response(c: Context, f: Form, l: List<Entry>, specs: List<android.widget.inline.InlinePresentationSpec> = emptyList()): FillResponse = FillResponse.Builder().apply {
+        f.matches(l).take(8).forEachIndexed { i, e ->
+            val spec = specs.getOrNull(i)
+            addDataset(data(c, f, e, if (spec != null && Build.VERSION.SDK_INT >= 30) chip(c, spec, e.user.ifEmpty { e.title }) else null))
+        }
         addDataset(Dataset.Builder(view(c, "Şifrelerde ara", f.label)).apply { f.ids.forEach { setValue(it, null) }; setAuthentication(ask(c, "sec")) }.build())
         info(f)?.let { setSaveInfo(it) }
     }.build()
@@ -112,8 +128,12 @@ class FillService : AutofillService() {
         Kasa.init(this)
         val f = runCatching { Form.of(r.fillContexts.last().structure) }.getOrNull()
         if (f == null || f.pkg == packageName || !Kasa.exists()) return cb.onSuccess(null)
-        cb.onSuccess(runCatching { if (Kasa.check()) Builder.response(this, f, Kasa.entries) else Builder.locked(this, f) }.getOrNull())
+        cb.onSuccess(runCatching { if (Kasa.check()) Builder.response(this, f, Kasa.entries, inlineSpecs(r)) else Builder.locked(this, f) }.getOrNull())
     }
+
+    /** Klavye öneri çipleri için alan ölçüleri; Android 11 öncesinde ya da klavye desteklemiyorsa boş. */
+    private fun inlineSpecs(r: FillRequest): List<android.widget.inline.InlinePresentationSpec> =
+        if (Build.VERSION.SDK_INT >= 30) r.inlineRequest?.inlinePresentationSpecs.orEmpty() else emptyList()
 
     override fun onSaveRequest(r: SaveRequest, cb: SaveCallback) {
         Kasa.init(this)

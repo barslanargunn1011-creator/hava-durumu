@@ -32,6 +32,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core:1.13.1")
+    implementation("androidx.autofill:autofill:1.1.0")
 }
 
 dependencies { implementation(project(":yedekbag")) }
