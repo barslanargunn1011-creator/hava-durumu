@@ -87,10 +87,18 @@ object Apps {
         }
         if (sum == 0f) return null
         android.graphics.Color.RGBToHSV((r / sum).toInt(), (g / sum).toInt(), (b / sum).toInt(), hsv)
-        // Renksiz (siyah-beyaz) görsel renklendirilmez, yumuşak beyaz ışık verir.
-        if (hsv[1] > 0.12f) hsv[1] = (hsv[1] * 1.15f).coerceIn(0.45f, 0.9f)
-        hsv[2] = hsv[2].coerceIn(0.6f, 0.88f)
-        androidx.compose.ui.graphics.Color(android.graphics.Color.HSVToColor(hsv))
+        if (hsv[1] > 0.12f) {
+            hsv[1] = (hsv[1] * 1.15f).coerceIn(0.45f, 0.9f)
+            hsv[2] = hsv[2].coerceIn(0.86f, 0.92f)
+        } else {
+            // Renksiz (siyah-beyaz) görsel renklendirilmez, beyaz ışık verir.
+            hsv[2] = 0.95f
+        }
+        val color = androidx.compose.ui.graphics.Color(android.graphics.Color.HSVToColor(hsv))
+        // Kırmızı, mavi, mor göze koyu gelir: parlaklığı düşükse beyazla biraz açılır ki ışık öbürleri kadar görünsün.
+        val luma = 0.3f * color.red + 0.59f * color.green + 0.11f * color.blue
+        val lift = ((0.45f - luma) * 0.8f).coerceIn(0f, 0.22f)
+        androidx.compose.ui.graphics.lerp(color, androidx.compose.ui.graphics.Color.White, lift)
     }.getOrNull()
 
     fun launch(ctx: Context, app: TvApp): Boolean {
