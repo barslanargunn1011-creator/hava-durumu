@@ -15,19 +15,3 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
       - run: gradle :ankara:testDebugUnitTest :ankara:assembleDebug :magaza:assembleDebug :yedek:assembleDebug
-      - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          disable-animations: true
-          script: bash .github/ankara-deneme.sh
-      - if: always()
-        run: |
-          mkdir -p /tmp/e && cp -r ekran/. /tmp/e/ && cd /tmp/e && git init -q -b ankara-ekran && git add -A
-          git -c user.name=ci -c user.email=noreply@github.com commit -qm "Deneme ekranlari"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ankara-ekran

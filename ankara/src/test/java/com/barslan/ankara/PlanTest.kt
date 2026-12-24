@@ -58,6 +58,13 @@ class PlanTest {
         assertTrue(Saat.kalan(listOf(t("06:00")), t("23:00")).isEmpty())
     }
 
+    @Test fun sikSeferdeOndekiTreniSaymaz() {
+        fun d4(b: Int) = (0..10).map { "08:%02d".format(b + it * 4) }   // 4 dakikada bir tren
+        val m = rota("M1" to d4(0), "M25" to d4(2), "M34" to d4(5), "M27" to d4(7), "M24" to d4(9), "M26" to d4(11))
+        val g = Plan.Girdi(listOf(d("M1", 60, "M1-G")), listOf(d("M26", 60, "M1-G")), mapOf("M1-G" to m), setOf("M1-G"), setOf("M1-G"), emptyMap())
+        assertEquals(11, Plan.hesapla(g, emptyMap(), t("08:07")).single().bacaklar[0].sure)
+    }
+
     @Test fun adlar() {
         assertEquals("ODTÜ Metro İstasyonu", duzgun("ODTÜ METRO İSTASYONU")); assertEquals("15 Temmuz Kızılay", duzgun("15 TEMMUZ KIZILAY"))
         assertEquals("M1", hatAdi("M1-D")); assertEquals("220-7", hatAdi("220-7"))

@@ -163,7 +163,7 @@ object Plan {
     }
 
     private fun bacak(hat: String, r: Dizin, b: Int, i: Int, bin: Durak, inis: Durak, kalkis: Int, canli: Boolean) =
-        Bacak(hat, bin, inis, kalkis, canli, i - b, surus(r.d[i], kalkis, i - b), r.d.last().ad, r.d[b].saatler.lastOrNull())
+        Bacak(hat, bin, inis, kalkis, canli, i - b, surus(r, b, i, kalkis), r.d.last().ad, r.d[b].saatler.lastOrNull())
 
     /** Durağa yürüdükten sonra yetişilecek ilk araç: yoldaysa canlı, değilse çizelge. */
     private fun kalkis(hat: String, d: HatDurak, canli: List<Gelis>?, y: Int, simdi: Int): Pair<Int, Boolean>? {
@@ -172,11 +172,17 @@ object Plan {
         return if (k - simdi <= EN_COK_ONCEDEN) k to false else null
     }
 
-    /** Çizelgeler sefer sefer eşleşmediği için, durak başına 0,8-4 dakika dışındaki sonuç yerine 1,2 dakika/durak alınır. */
-    private fun surus(inis: HatDurak, kalkis: Int, n: Int): Int {
-        val tahmin = max(1, (n * 1.2).roundToInt())
-        val s = (inis.saatler.firstOrNull { it > kalkis } ?: return tahmin) - kalkis
-        return if (s >= n * 0.8 && s <= n * 4.0) s else tahmin
+    /**
+     * Aynı aracı durak durak izler: her durakta, öncekinden sonraki ilk geçiş. Biniş ile inişi doğrudan karşılaştırmak
+     * sık seferli hatlarda öndeki aracın saatini verirdi. Çizelgede 4 dakikadan uzun boşluk varsa 1,2 dakika/durak alınır.
+     */
+    private fun surus(r: Dizin, b: Int, i: Int, kalkis: Int): Int {
+        var t = kalkis.toDouble()
+        for (j in b + 1..i) {
+            val s = r.d[j].saatler.firstOrNull { it >= t }
+            t = if (s != null && s - t <= 4) s.toDouble() else t + 1.2
+        }
+        return max(1, (t - kalkis).roundToInt())
     }
 
     private class Dizin(val d: List<HatDurak>) {
