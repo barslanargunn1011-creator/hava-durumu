@@ -27,6 +27,8 @@ class Installing(val sessionId: Int, val pkg: String) {
 
     /** Kuruldu; kutu ışığı geçene kadar kısa süre daha görünür. */
     var done by mutableStateOf(false)
+    /** Bitiş işlemi başladı; iki kez çalışmasın. */
+    var finishing = false
     /** Kumanda odağı bu kutuda mı. */
     var focused = false
 

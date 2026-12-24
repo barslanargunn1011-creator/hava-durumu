@@ -100,6 +100,8 @@ class LauncherState(private val ctx: Context) {
      * Uygulama Tüm uygulamalar'da kalır; ana ekrana ancak kullanıcı eklerse gelir.
      */
     private fun onInstalled(item: Installing) {
+        if (item.finishing) return
+        item.finishing = true
         scope.launch {
             // Paket listesi kurulumdan hemen sonra birkaç yüz milisaniye geriden gelebilir.
             for (i in 0 until 5) {
@@ -121,6 +123,8 @@ class LauncherState(private val ctx: Context) {
             if (tint != null && Light.tint == tint) Light.tint = Light.BASE
             // Odak kaldırılan kutudaysa boşta kalmasın, ilk karoya dönsün.
             val hadFocus = item.focused
+            // Silinip yeniden yüklenen uygulama eski sırasında kayıtlı kalmış olabilir; yeni kurulan ana ekranda durmaz.
+            removeFromRows(item.pkg)
             installs.remove(item)
             if (hadFocus && screen == Screen.Home) homeTick++
         }
@@ -132,6 +136,8 @@ class LauncherState(private val ctx: Context) {
         val list = withContext(Dispatchers.IO) { Apps.load(ctx) }
         apps = list
         if (prefs.mainApps == null && list.isNotEmpty()) saveMain(Apps.defaultFavorites(list))
+        // Mağaza "bitti" haberi göndermese de paket kurulduysa yükleme kutusu kapansın.
+        installs.items.filter { !it.finishing && it.pkg in byPkg }.forEach { onInstalled(it) }
     }
 
     suspend fun loadArt(app: TvApp) {
