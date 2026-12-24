@@ -62,7 +62,7 @@ object Apps {
         val icon = runCatching { pm.getActivityIcon(app.component) }.getOrNull()
         val b = banner?.let { bitmap(it, 320, 180) }
         val i = icon?.let { bitmap(it, 144, 144) }
-        return Art(b, i, (b ?: i)?.let { dominant(it) })
+        return Art(b, i, (b ?: i)?.let { dominant(it, deepGlow(app)) })
     }
 
     private fun bitmap(d: Drawable, fallbackW: Int, fallbackH: Int): ImageBitmap? = runCatching {
@@ -71,8 +71,15 @@ object Apps {
         d.toBitmap(w, h).asImageBitmap()
     }.getOrNull()
 
+    /** Arkasındaki ışığı koyu ve dolgun istenen uygulamalar: S Sport ve TV+. */
+    private fun deepGlow(app: TvApp): Boolean {
+        val label = app.label.lowercase(Locale.ROOT).replace(" ", "")
+        return label.startsWith("ssport") || label.startsWith("tv+") || label.startsWith("tvplus") ||
+            app.pkg.contains("ssport") || app.pkg.startsWith("com.turkcell.ott")
+    }
+
     /** Görselin öne çıkan rengi: canlı pikseller ağır basar, beyaz/siyah zemin logonun rengini soldurmaz. */
-    fun dominant(img: ImageBitmap): androidx.compose.ui.graphics.Color? = runCatching {
+    fun dominant(img: ImageBitmap, deep: Boolean = false): androidx.compose.ui.graphics.Color? = runCatching {
         val n = 24
         val small = android.graphics.Bitmap.createScaledBitmap(img.asAndroidBitmap(), n, n, true)
         val hsv = FloatArray(3)
@@ -87,6 +94,11 @@ object Apps {
         }
         if (sum == 0f) return null
         android.graphics.Color.RGBToHSV((r / sum).toInt(), (g / sum).toInt(), (b / sum).toInt(), hsv)
+        if (deep) {
+            if (hsv[1] > 0.12f) hsv[1] = (hsv[1] * 1.3f).coerceIn(0.75f, 1f)
+            hsv[2] = 0.66f
+            return androidx.compose.ui.graphics.Color(android.graphics.Color.HSVToColor(hsv))
+        }
         if (hsv[1] > 0.12f) {
             hsv[1] = (hsv[1] * 1.15f).coerceIn(0.45f, 0.9f)
             hsv[2] = hsv[2].coerceIn(0.86f, 0.92f)
