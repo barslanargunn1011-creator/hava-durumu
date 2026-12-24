@@ -215,10 +215,10 @@ fun Wallpaper(modifier: Modifier = Modifier) {
             if (gr > 0f) scale(1f, squash, glowAt) {
                 drawCircle(
                     Brush.radialGradient(
-                        0f to glow.copy(alpha = 0.92f * glowAlpha),
-                        0.4f to glow.copy(alpha = 0.78f * glowAlpha),
-                        0.6f to glow.copy(alpha = 0.42f * glowAlpha),
-                        0.8f to glow.copy(alpha = 0.14f * glowAlpha),
+                        0f to glow.copy(alpha = glowAlpha),
+                        0.48f to glow.copy(alpha = 0.92f * glowAlpha),
+                        0.64f to glow.copy(alpha = 0.62f * glowAlpha),
+                        0.82f to glow.copy(alpha = 0.2f * glowAlpha),
                         1f to glow.copy(alpha = 0f),
                         center = glowAt, radius = gr,
                     ),
