@@ -108,7 +108,7 @@ fun SettingsScreen(s: LauncherState) {
         Column(Modifier.width(420.dp).fillMaxHeight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp).camIkon())
+                    Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Spacer(Modifier.width(14.dp))
                 Text("Ayarlar", fontSize = 32.sp, fontWeight = FontWeight.Bold)
@@ -135,7 +135,7 @@ fun SettingsScreen(s: LauncherState) {
                             Box(
                                 Modifier.size(34.dp).background(if (focused) Color(0xFF2A3042) else Color(0x22FFFFFF), RoundedCornerShape(14.dp)),
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(18.dp).camIkon()) }
+                            ) { Icon(item.icon, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
                             Spacer(Modifier.width(14.dp))
                             Text(
                                 item.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
@@ -375,7 +375,7 @@ private fun ParentalSettings(s: LauncherState, first: FocusRequester) {
                 TvBox(Modifier.fillMaxWidth().padding(vertical = 3.dp), shape = RoundedCornerShape(16.dp), focusScale = 1.02f, onClick = { s.toggleLock(app.pkg) }) { _ ->
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(app.label, fontSize = 17.sp, modifier = Modifier.weight(1f))
-                        Icon(if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen, null, tint = if (on) Gold else Faint, modifier = Modifier.size(22.dp).camIkon())
+                        Icon(if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen, null, tint = if (on) Gold else Faint)
                     }
                 }
             }

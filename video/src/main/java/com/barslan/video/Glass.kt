@@ -47,7 +47,7 @@ private fun DrawScope.seg(c: Color, x1: Float, y1: Float, x2: Float, y2: Float, 
 }
 
 @Composable
-private fun Ico(size: Dp, draw: DrawScope.(Float) -> Unit) = Canvas(Modifier.size(size).camIkon()) { draw(this.size.width) }
+private fun Ico(size: Dp, draw: DrawScope.(Float) -> Unit) = Canvas(Modifier.size(size)) { draw(this.size.width) }
 
 @Composable
 fun PlayIcon(c: Color, size: Dp) = Ico(size) { w ->

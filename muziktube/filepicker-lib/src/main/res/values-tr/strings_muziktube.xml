@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_close">Kapat</string>
+    <string name="empty_directory_hint">Klasör boş</string>
+    <string name="type_archive">Arşiv</string>
+    <string name="type_certificate">Sertifika</string>
+    <string name="type_directory">Klasör</string>
+    <string name="type_document">Dosya</string>
+    <string name="type_drawing">Resim</string>
+    <string name="type_excel">Hesap tablosu</string>
+    <string name="type_image">Görsel</string>
+    <string name="type_music">Müzik</string>
+    <string name="type_video">Video</string>
+    <string name="type_pdf">PDF belgesi</string>
+    <string name="type_power_point">Sunu</string>
+    <string name="type_word">Belge</string>
+</resources>

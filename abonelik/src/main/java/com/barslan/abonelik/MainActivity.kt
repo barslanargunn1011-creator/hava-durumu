@@ -245,7 +245,7 @@ fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
                     .clickable { onTab(i) }.padding(horizontal = if (sel) 12.dp else 10.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(NAV_ICONS[i], t, Modifier.size(20.dp).camIkon(), tint = if (sel) Color.White else Muted)
+                Icon(NAV_ICONS[i], t, Modifier.size(20.dp), tint = if (sel) Color.White else Muted)
                 if (sel) Text(t, Modifier.padding(start = 6.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
@@ -316,7 +316,7 @@ fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
         item {
             Hero(Modifier.padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Payments, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp).camIkon())
+                    Icon(Icons.Rounded.Payments, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Aylık toplam gider", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
                 }
