@@ -48,7 +48,7 @@ fun CalendarScreen(ui: Ui) {
     var ymKey by rememberSaveable { mutableStateOf(st.periodOf(today).toString()) }
     val ym = YearMonth.parse(ymKey)
     val (a, b) = st.period(ym); val s = Sum(ui.days, st, a, b, ym)
-    Page("Mesai", today.format(trDay)) {
+    Page("Mesailerim", today.format(trDay)) {
         Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().shadow(10.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(HeroBrush).padding(20.dp)) {
             Text("${ymText(ym)} mesaisi", color = Color.White, fontSize = 13.sp)
             Text(hm(s.minutes), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)

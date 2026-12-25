@@ -57,7 +57,7 @@ val CATALOG = listOf(
     App("com.barslan.sifre", "sifreler.apk", "Şifreler", "Şifrelerin telefonunda, Google'a bağlı kalmadan; sitelerde ve uygulamalarda kendiliğinden doldurur", 0xFF1F3B73, "Güvenlik"),
     App("com.barslan.ada", "ada.apk", "Ada", "Kamera çentiğinde bildirimler, oynayan müzik ve aramalar", 0xFF30B0C7, "Araçlar"),
     App("com.barslan.ankara", "ankara-ulasim.apk", "Ankara Ulaşım", "Ankara'da otobüs, metro ve Ankaray ile yol tarifi, canlı otobüsler, inme uyarısı", 0xFFE0304E, "Araçlar"),
-    App("com.barslan.mesai", "mesai.apk", "Mesai", "Mesai, izin, vardiya ve gider takibi; maaş, tazminat ve rapor parası hesapları", 0xFF0B8A7B, "Finans"),
+    App("com.barslan.mesai", "mesai.apk", "Mesailerim", "Mesai, izin, vardiya ve gider takibi; maaş, tazminat ve rapor parası hesapları", 0xFF0B8A7B, "Finans"),
     App("com.barslan.belge", "belge.apk", "Belge Görüntüleyici", "PDF, Word, Excel, PowerPoint ve metin dosyalarını açar", 0xFF5AC8FA, "Araçlar"),
     App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),
 )
