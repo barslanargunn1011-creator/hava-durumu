@@ -243,12 +243,22 @@ object Fixtures {
     }
 
     // ---------------- Logo ----------------
-    private fun logoFile(c: Context) = File(c.filesDir, "bjk_logo.png")
+    private fun logoFile(c: Context) = File(c.filesDir, "bjk_logo_resmi.png")
+    /** Önceki sürümün UEFA/FIFA'dan indirdiği logo; resmî logo inene kadar kullanılır. */
+    private fun oldLogoFile(c: Context) = File(c.filesDir, "bjk_logo.png")
 
+    /** Logo henüz yoksa arka planda indirir, inince widget'ları yeniler. */
+    fun logoHazirla(c: Context) {
+        if (hasLogo(c)) return
+        Thread { runCatching { ensureLogo(c); if (hasLogo(c)) refreshWidgets(c) } }.start()
+    }
+
+    @Synchronized
     private fun ensureLogo(c: Context) {
         val f = logoFile(c)
         if (f.exists() && f.length() > 500 && System.currentTimeMillis() - f.lastModified() < 30L * 86400_000) return
         val urls = listOf(
+            "https://bjk.com.tr/img/favicon/favicon-144.png", // kulübün kendi sitesi; diğerleri yedek
             "https://img.uefa.com/imgml/TP/teams/logos/240x240/$UEFA_ID.png",
             "https://api.fifa.com/api/v3/picture/teams-sq-4/$FIFA_ID"
         )
@@ -260,7 +270,7 @@ object Fixtures {
                 try { if (con.responseCode in 200..299) con.inputStream.use { it.readBytes() } else null } finally { con.disconnect() }
             }.getOrNull() ?: continue
             if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) != null) {
-                f.writeBytes(bytes); logoCache = null; return
+                f.writeBytes(bytes); oldLogoFile(c).delete(); logoCache = null; return
             }
         }
     }
@@ -269,7 +279,7 @@ object Fixtures {
 
     /** Resmi logo (UEFA/FIFA'dan indirilir); yoksa siyah-beyaz "BJK" rozeti. */
     fun logo(c: Context, px: Int = 96): Bitmap {
-        val base = logoCache ?: logoFile(c).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }?.also { logoCache = it }
+        val base = logoCache ?: (logoFile(c).takeIf { it.exists() } ?: oldLogoFile(c).takeIf { it.exists() })?.let { BitmapFactory.decodeFile(it.path) }?.also { logoCache = it }
         if (base != null) return Bitmap.createScaledBitmap(base, px, px * base.height / base.width.coerceAtLeast(1), true)
         val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b)

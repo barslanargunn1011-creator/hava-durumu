@@ -278,7 +278,7 @@ private fun macLogo(c: Context) = Fixtures.logo(c, 160)
 class MacKartlari : android.widget.RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
         private var maclar = emptyList<Match>()
-        override fun yukle(): Int { maclar = Agenda.nextMatches(c, 6); return maclar.size }
+        override fun yukle(): Int { Fixtures.logoHazirla(c); maclar = Agenda.nextMatches(c, 6); return maclar.size }
         override fun kart(i: Int): RemoteViews {
             val x = maclar[i]
             val day = when {

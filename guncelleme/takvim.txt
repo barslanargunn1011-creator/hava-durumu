@@ -1,4 +1,4 @@
-Sıradaki Maç (2×1) widget'ında BJK logosu var; arkası koyu temada siyah, açık temada beyaz.
+Sıradaki Maç (2×1) widget'ında bjk.com.tr'deki BJK logosu var; arkası koyu temada siyah, açık temada beyaz.
 Sıradaki Maç (2×1) widget'ı kaydırmalı: yukarı aşağı kaydırınca bir sonraki maç gelir.
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: bugün ve sıradaki maç.
