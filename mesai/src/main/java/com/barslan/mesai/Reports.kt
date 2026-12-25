@@ -61,7 +61,7 @@ fun ReportScreen(ui: Ui) {
             if (st.salary > 0) {
                 Info("Mesai ücreti" + if (st.net) " (yaklaşık net)" else " (brüt)", money(sum.pay))
                 if (sum.cut > 0) Info("İzin kesintisi", "− " + money(sum.cut), Danger)
-                if (ym != null) { Info("Maaşla birlikte", money(sum.total), bold = true); sum.net?.let { Info("Yaklaşık net", money(it)) } }
+                if (ym != null) { Info("Maaş", money(st.monthly)); Info("Toplam alacağın", money(sum.total), Accent, true); sum.net?.let { Info("Yaklaşık net", money(it)) } }
             }
             Leave.entries.forEach { l -> val n = sum.leave(l); if (n > 0) Info(l.title, if (l == Leave.SAATLIK) hm(sum.hourlyLeave) else "$n gün") }
             if (sum.expense > 0) Info("Giderler", money(sum.expense))

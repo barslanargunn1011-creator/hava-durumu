@@ -1,2 +1,3 @@
+Toplam alacağın artık hesaplanıyor: maaş + mesai, takvimde, raporda ve Mesai ücreti hesabında.
 Uygulamanın adı artık Mesailerim.
 İlk sürüm: mesai, izin, vardiya ve gider takibi, sayaç, PDF ve Excel rapor, maaş ve tazminat hesapları.

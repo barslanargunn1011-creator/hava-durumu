@@ -54,8 +54,11 @@ fun CalendarScreen(ui: Ui) {
             Text(hm(s.minutes), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
             if (st.salary > 0) {
                 Text("+ ${money(s.pay)} mesai ücreti", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(10.dp))
-                Text(if (st.net) "Ay sonu yaklaşık ${money(s.total)} net" else "Ay sonu ${money(s.total)} brüt · yaklaşık ${money(s.net ?: 0.0)} net", color = Color.White, fontSize = 13.sp)
+                HorizontalDivider(Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.35f))
+                Text("Toplam alacağın" + if (st.net) "" else " (brüt)", color = Color.White, fontSize = 13.sp)
+                Text(money(s.total), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("Maaş ${money(st.monthly)} + mesai ${money(s.pay)}" + if (s.cut > 0) " − kesinti ${money(s.cut)}" else "", color = Color.White, fontSize = 13.sp)
+                s.net?.let { Text("Eline geçecek yaklaşık net ${money(it)}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
             } else {
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White).clickable { ui.tab(4) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
