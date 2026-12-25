@@ -6,12 +6,19 @@ def dump():
     sh("uiautomator dump /sdcard/u.xml"); s=sh("cat /sdcard/u.xml")
     try: return list(X.fromstring(s[s.index("<?xml"):]).iter("node"))
     except Exception: return []
+def nav(t):
+    for e in dump():
+        a=list(map(int,re.findall(r"\d+",e.get("bounds") or "")))
+        if t in (e.get("text"),e.get("content-desc")) and a[1]>1950: sh(f"input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}"); time.sleep(1.5); return
+    print("NAV YOK",t)
 def tap(t,exact=True):
     for _ in range(6):
         for e in dump():
             v=(e.get("text"),e.get("content-desc"))
             if t in v if exact else any(t in (q or "") for q in v):
-                a=list(map(int,re.findall(r"\d+",e.get("bounds")))); sh(f"input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}"); time.sleep(1.5); return True
+                a=list(map(int,re.findall(r"\d+",e.get("bounds"))))
+                if (a[1]+a[3])//2>1920 or (a[1]+a[3])//2<100: continue
+                time.sleep(.3); sh(f"input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}"); time.sleep(1.5); return True
         sh("input swipe 500 1500 500 900 300"); time.sleep(.8)
     print("BULUNAMADI",t); return False
 def down(): sh("input swipe 500 1700 500 500 400"); time.sleep(.6)
@@ -35,15 +42,15 @@ sh(f"am start -W -n {P}/.MainActivity"); time.sleep(4); shot("takvim"); down(); 
 sh("input swipe 500 500 500 2000 200"); time.sleep(1); tap("15"); shot("gun"); tap("3 sa"); shot("gun-3sa"); down(); shot("gun-alt"); sh("input keyevent 4"); time.sleep(1)
 for a in ["Sayaç","Vardiya düzeni","Giderler","Kayıt listesi"]:
     tap(a); shot(a.split()[0])
-    if a=="Sayaç": tap("Mesaiyi başlat"); shot("sayac-calisiyor"); tap("Bitir ve kaydet")
+    if a=="Sayaç": tap("Mesaiyi başlat"); time.sleep(3); shot("sayac-calisiyor"); tap("Bitir ve kaydet")
     if a.startswith("Vardiya"): tap("2 gündüz, 2 akşam, 2 gece, 2 tatil"); tap("Kaydet"); shot("vardiyali")
     else: tap("Geri")
-tap("İzin"); shot("izin"); down(); shot("izin-alt")
-tap("Rapor"); shot("rapor"); tap("PDF"); shot("pdf"); sh("input keyevent 4"); time.sleep(1); down(); shot("rapor-alt")
+nav("İzin"); shot("izin"); down(); shot("izin-alt")
+nav("Rapor"); shot("rapor"); tap("PDF"); shot("pdf"); sh("input keyevent 4"); time.sleep(1); print(sh("dumpsys activity activities | grep -m1 ResumedActivity")); down(); shot("rapor-alt")
 sh("input swipe 500 500 500 2000 200"); time.sleep(1); tap("Excel"); shot("excel"); sh("input keyevent 4"); time.sleep(1)
 S.run(f"adb exec-out run-as {P} sh -c 'cd cache/rapor; cat *.pdf' > shots/r.pdf; adb exec-out run-as {P} sh -c 'cd cache/rapor; cat *.csv' > shots/r.csv",shell=True)
-tap("Hesapla"); shot("hesapla")
+nav("Hesapla"); shot("hesapla")
 for a in ["Mesai ücreti","Zam hesabı","Brütten nete","Netten brüte","Kıdem ve ihbar","İşsizlik maaşı","Rapor parası","Kısa çalışma","Asgari ücret ve vergi","Resmî tatiller","İzin ve ihbar süreleri","Sorular"]:
     sh("input swipe 500 700 500 1900 200"); time.sleep(.5); tap(a); shot(a.replace(" ","-")); tap("Geri")
-tap("Ayarlar"); shot("ayarlar"); down(); shot("ayarlar-2"); down(); down(); shot("ayarlar-3")
+nav("Ayarlar"); shot("ayarlar"); down(); shot("ayarlar-2"); down(); down(); shot("ayarlar-3")
 open("shots/log.txt","w").write(sh("logcat -d -s AndroidRuntime:E")); print(open("shots/log.txt").read())

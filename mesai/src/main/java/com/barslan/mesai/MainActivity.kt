@@ -9,8 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
@@ -65,6 +64,8 @@ fun App(tick: Int) {
                 else -> SettingsScreen(ui)
             }
         }
+        // Kayan içerik durum çubuğunun saatine karışmasın
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color(0xF2DDF5F0)))
         if (page.isEmpty()) PillNav(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
         if (sheet >= 0) DaySheet(sheet, ui) { sheet = -1L }
         BackHandler(page.isNotEmpty() || tab != 0) { if (page.isNotEmpty()) page = "" else tab = 0 }

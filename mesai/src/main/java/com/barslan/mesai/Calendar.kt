@@ -251,6 +251,6 @@ fun ShiftScreen(ui: Ui, back: () -> Unit) {
             }
             if (st.rota.isNotEmpty()) { Spacer(Modifier.height(10.dp)); SmallBtn("Düzeni kaldır", Danger) { ui.saveSt(st.copy(rota = "", rotaStart = 0)); back() } }
         }
-        Hint("Vardiyan bir gün değişirse takvimde o güne dokunup değiştirebilirsin. Düzendeki tatil günlerinde yapılan mesai hafta tatili mesaisi sayılır.", Modifier.padding(24.dp))
+        Hint("Düzen, seçtiğin 1. günden itibaren işler; önceki günlere dokunmaz. Vardiyan bir gün değişirse takvimde o güne dokunup değiştirebilirsin. Düzendeki tatil günlerinde yapılan mesai hafta tatili mesaisi sayılır.", Modifier.padding(24.dp))
     }
 }

@@ -94,7 +94,8 @@ data class Settings(
     }
     fun shiftOf(d: LocalDate, day: Day?): Char? {
         day?.shift?.firstOrNull()?.let { return it }
-        if (rota.isEmpty() || rotaStart == 0L) return null
+        // Düzen başlangıcından önceki günlerin mesai türü değişmesin
+        if (rota.isEmpty() || rotaStart == 0L || d.toEpochDay() < rotaStart) return null
         return rota[Math.floorMod(d.toEpochDay() - rotaStart, rota.length.toLong()).toInt()]
     }
     fun isRest(d: LocalDate, day: Day?): Boolean = shiftOf(d, day)?.let { it == 'I' } ?: (d.dayOfWeek.value in restDays)
