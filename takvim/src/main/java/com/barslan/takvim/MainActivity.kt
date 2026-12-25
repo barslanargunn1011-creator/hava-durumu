@@ -118,7 +118,8 @@ private fun App(openTarget: String?, crash: String?) {
     }
     // Açılışta fikstürü bir kez çek
     LaunchedEffect(Unit) {
-        if (System.currentTimeMillis() - Store.long(context, "synced") > 6 * 3600_000L) {
+        val since = System.currentTimeMillis() - Store.long(context, "synced")
+        if (since > 6 * 3600_000L || since > 20 * 60_000L && Agenda.scoreMissing(context)) {
             SYNC.execute { Fixtures.sync(context); Changes.notify(context) }
         }
     }
@@ -558,7 +559,7 @@ private fun MatchesScreen() {
                 }
             }, colors = ButtonDefaults.buttonColors(containerColor = RED)) { Text(if (busy) "…" else "Güncelle") }
         }
-        Text(info.ifBlank { "Henüz çekilmedi (TFF · UEFA · FIFA)" }, color = Color(0xFF8E8E93), fontSize = 12.sp)
+        Text(info.ifBlank { "Henüz çekilmedi (bjk.com.tr · TFF · UEFA · FIFA)" }, color = Color(0xFF8E8E93), fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         if (matches.isEmpty()) Text("Maç bulunamadı. İnternet bağlantını kontrol edip Güncelle'ye bas.", color = Color(0xFF8E8E93))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {

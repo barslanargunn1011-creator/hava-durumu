@@ -43,14 +43,30 @@ class SyncJob : JobService() {
             runCatching { Fixtures.sync(applicationContext) }
             Changes.notify(applicationContext)
             jobFinished(params, false)
+            afterMatch(applicationContext)
         }.start()
         return true
     }
     override fun onStopJob(params: JobParameters) = true
 
     companion object {
+        /** Maç bitince (başlangıçtan ~2 saat sonra) skoru al; gelmediyse 20 dakikada bir yeniden dene. */
+        fun afterMatch(c: Context) {
+            val js = c.getSystemService(JobScheduler::class.java) ?: return
+            val now = System.currentTimeMillis()
+            val m = Store.matches(c).firstOrNull { it.timeKnown && it.score.isEmpty() && it.kickoff + 8 * 3600_000L > now } ?: return
+            js.schedule(
+                JobInfo.Builder(8, ComponentName(c, SyncJob::class.java))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setMinimumLatency(maxOf(m.kickoff + 125 * 60_000L - now, 20 * 60_000L))
+                    .setPersisted(true)
+                    .build()
+            )
+        }
+
         fun schedule(c: Context) {
             val js = c.getSystemService(JobScheduler::class.java) ?: return
+            if (js.getPendingJob(8) == null) runCatching { afterMatch(c) }
             if (js.getPendingJob(7) != null) return
             js.schedule(
                 JobInfo.Builder(7, ComponentName(c, SyncJob::class.java))

@@ -23,7 +23,8 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 
 /**
- * Beşiktaş fikstürü üç resmi kaynaktan:
+ * Beşiktaş fikstürü resmi kaynaklardan:
+ *  - bjk.com.tr (kulübün fikstürü – lig, kupa ve Avrupa maçları, skorlar buradan)
  *  - TFF   (tff.org, Süper Lig haftalık fikstür – resmi gün/saat)
  *  - UEFA  (match.uefa.com – Şampiyonlar / Avrupa / Konferans Ligi)
  *  - FIFA  (api.fifa.com – kupa dahil tüm resmi maçlar, boşlukları doldurur)
@@ -120,6 +121,43 @@ object Fixtures {
         return out.distinctBy { it.date }
     }
 
+    // ---------------- bjk.com.tr ----------------
+    private const val BJK_URL = "https://bjk.com.tr/tr/fikstur/1/1"
+    private val bjkCup = Regex("""href=["'][^"']*/fikstur/1/1/(\d+)/(\d+)/?["'][^>]*>(.*?)</a>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val bjkDate = Regex("""(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2})[.:](\d{2}))?""")
+    private val bjkScore = Regex("""^(\d{1,2})\s*-\s*(\d{1,2})""")
+
+    private fun plain(html: String) = android.text.Html.fromHtml(html, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
+        .replace('\uFFFC', ' ').replace('\u00A0', ' ').replace(Regex("\\s+"), " ").trim()
+
+    /** Her turnuva ayrı sayfada, bütün haftalarıyla. */
+    private fun fetchBjk(): List<Match> {
+        val cups = bjkCup.findAll(get(BJK_URL)).map { Triple(it.groupValues[1], it.groupValues[2], plain(it.groupValues[3])) }
+            .distinctBy { it.first }.toList()
+        if (cups.isEmpty()) throw RuntimeException("turnuva bulunamadı")
+        return cups.flatMap { (a, b, name) -> runCatching { parseBjk(get("$BJK_URL/$a/$b"), name) }.getOrDefault(emptyList()) }
+    }
+
+    /** Satır: tarih, saat ve stat | (boş) | ev sahibi | deplasman | skor. Tarih yalnızca Beşiktaş'ın satırında yazar. */
+    fun parseBjk(html: String, competition: String): List<Match> = html.split(Regex("<tr\\b", RegexOption.IGNORE_CASE)).drop(1).mapNotNull { tr ->
+        val cells = tr.substringBefore("</tr").split(Regex("<t[dh]\\b", RegexOption.IGNORE_CASE)).drop(1).map { plain(it.substringAfter('>')) }
+        val d = cells.firstOrNull()?.let { bjkDate.find(it) } ?: return@mapNotNull null
+        val rest = cells.drop(1).filter { it.isNotBlank() }
+        if (rest.size < 2) return@mapNotNull null
+        fun bjk(s: String) = s.contains("Beşiktaş", true) || s.contains("BEŞİKTAŞ")
+        if (!bjk(rest[0]) && !bjk(rest[1])) return@mapNotNull null
+        val (day, month, year, hour, minute) = d.destructured
+        val known = hour.isNotEmpty() && !(hour.toInt() == 0 && minute.toInt() == 0)
+        val at = runCatching {
+            LocalDateTime.of(year.toInt(), month.toInt(), day.toInt(), if (known) hour.toInt() else 0, if (known) minute.toInt() else 0)
+        }.getOrNull() ?: return@mapNotNull null
+        val kick = at.atZone(istanbul).toInstant().toEpochMilli()
+        // Başlamamış maçta skor yazmasın
+        val score = if (kick > System.currentTimeMillis()) "" else rest.drop(2).firstNotNullOfOrNull { bjkScore.find(it) }
+            ?.let { "${it.groupValues[1]}-${it.groupValues[2]}" }.orEmpty()
+        Match(kick, known, rest[0], rest[1], bjk(rest[0]), trComp(competition), score, "BJK")
+    }
+
     // ---------------- UEFA ----------------
     private fun fetchUefa(): List<Match> {
         val out = mutableListOf<Match>()
@@ -206,7 +244,7 @@ object Fixtures {
         return wa.any { x -> wb.any { y -> x == y || (x.length >= 5 && y.startsWith(x.take(5))) } }
     }
 
-    fun merge(tff: List<Match>, uefa: List<Match>, fifa: List<Match>): List<Match> {
+    fun merge(bjk: List<Match>, tff: List<Match>, uefa: List<Match>, fifa: List<Match>): List<Match> {
         val out = tff.toMutableList()
         fun absorb(list: List<Match>) {
             for (m in list) {
@@ -218,10 +256,11 @@ object Fixtures {
                 // Eksik bilgileri tamamla (saat ya da skor)
                 var merged = o
                 if (!o.timeKnown && m.timeKnown && o.date == m.date) merged = merged.copy(kickoff = m.kickoff, timeKnown = true)
-                if (o.score.isEmpty() && m.score.isNotEmpty()) merged = merged.copy(score = m.score)
+                if (m.score.isNotEmpty() && (o.score.isEmpty() || m.source == "BJK")) merged = merged.copy(score = m.score)
                 out[dup] = merged
             }
         }
+        absorb(bjk)
         absorb(uefa)
         absorb(fifa)
         return out.sortedBy { it.kickoff }.distinctBy { it.date }
@@ -229,15 +268,16 @@ object Fixtures {
 
     fun sync(c: Context): Result {
         var err: String? = null
+        val bjk = runCatching { fetchBjk() }.onFailure { err = "bjk.com.tr: ${it.message}" }.getOrDefault(emptyList())
         val tff = runCatching { fetchTff() }.onFailure { err = "TFF: ${it.message}" }.getOrDefault(emptyList())
         val uefa = runCatching { fetchUefa() }.onFailure { err = "UEFA: ${it.message}" }.getOrDefault(emptyList())
         val fifa = runCatching { fetchFifa() }.onFailure { err = "FIFA: ${it.message}" }.getOrDefault(emptyList())
-        val merged = merge(tff, uefa, fifa)
+        val merged = merge(bjk, tff, uefa, fifa)
         if (merged.isNotEmpty()) {
             Store.saveMatches(c, merged)
             Store.setLong(c, "synced", System.currentTimeMillis())
         }
-        Store.setString(c, "sync_info", "TFF ${tff.size} · UEFA ${uefa.size} · FIFA ${fifa.size}")
+        Store.setString(c, "sync_info", "BJK ${bjk.size} · TFF ${tff.size} · UEFA ${uefa.size} · FIFA ${fifa.size}")
         runCatching { ensureLogo(c) }
         return Result(tff.size, uefa.size, fifa.size, merged.size, if (merged.isEmpty()) err ?: "Maç bulunamadı" else null)
     }

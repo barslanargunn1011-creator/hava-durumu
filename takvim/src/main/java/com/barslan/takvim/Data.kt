@@ -107,6 +107,9 @@ data class Match(
     val timeText get() = if (timeKnown) "%02d:%02d".format(time.hour, time.minute) else "Saat belli değil"
     val label get() = if (bjkHome) "BJK – ${pretty(away)}" else "${pretty(home)} – BJK"
 
+    /** Oynandıysa skoruyla: "BJK 3-0 Rizespor". */
+    val title get() = if (score.isEmpty()) label else if (bjkHome) "BJK $score ${pretty(away)}" else "${pretty(home)} $score BJK"
+
     fun toJson() = JSONObject().put("k", kickoff).put("t", timeKnown).put("h", home).put("a", away)
         .put("bh", bjkHome).put("c", competition).put("s", score).put("src", source)
 
@@ -224,7 +227,7 @@ object Agenda {
         }
         matchOn(c, day)?.let { m ->
             val s = if (m.timeKnown) LocalDateTime.of(day, m.time) else null
-            out += DayItem(m.label, listOf(m.competition, m.timeText).filter { it.isNotBlank() }.joinToString(" · "),
+            out += DayItem(m.title, listOf(m.competition, m.timeText).filter { it.isNotBlank() }.joinToString(" · "),
                 BJK_COLOR, !m.timeKnown, s, s?.plusMinutes(105), match = m)
         }
         Store.events(c).forEach { e ->
@@ -253,6 +256,12 @@ object Agenda {
             if (out.size >= limit) break
         }
         return out.take(limit)
+    }
+
+    /** Bitmiş ama skoru henüz gelmemiş maç var mı? */
+    fun scoreMissing(c: Context): Boolean {
+        val now = System.currentTimeMillis()
+        return Store.matches(c).any { it.score.isEmpty() && it.kickoff + (if (it.timeKnown) 2 else 26) * 3600_000L < now && now - it.kickoff < 200L * 86400_000 }
     }
 
     fun nextMatch(c: Context): Match? = nextMatches(c, 1).firstOrNull()
