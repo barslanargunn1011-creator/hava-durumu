@@ -29,7 +29,22 @@ import kotlinx.coroutines.withContext
 object Brand {
     private const val BASKENTGAZ = "baskentdogalgaz.com.tr"
     /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
-    private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz, "denizbank.com" to R.drawable.logo_denizbank)
+    private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz, "denizbank.com" to R.drawable.logo_denizbank,
+        "denizpay" to R.drawable.logo_denizpay,
+        "dunyakatilim.com.tr" to R.drawable.logo_dunyakatilim,
+        "emlakkatilim.com.tr" to R.drawable.logo_emlakkatilim,
+        "hayatfinans.com.tr" to R.drawable.logo_hayatfinans,
+        "hepsiburada.com" to R.drawable.logo_hepsipay,
+        "icbc.com.tr" to R.drawable.logo_icbc,
+        "metropolcard.com" to R.drawable.logo_metropolcard,
+        "odeabank.com.tr" to R.drawable.logo_odeabank,
+        "ozan.com" to R.drawable.logo_ozan,
+        "qnb.com.tr" to R.drawable.logo_qnb,
+        "sekerbank.com.tr" to R.drawable.logo_sekerbank,
+        "teb.com.tr" to R.drawable.logo_teb,
+        "tosla.com" to R.drawable.logo_tosla,
+        "turkiyefinans.com.tr" to R.drawable.logo_turkiyefinans,
+        "vakifbank.com.tr" to R.drawable.logo_vakifbank)
 
     private val DOMAINS = mapOf(
         "netflix" to "netflix.com", "youtube premium" to "youtube.com", "youtube music" to "music.youtube.com", "youtube" to "youtube.com",

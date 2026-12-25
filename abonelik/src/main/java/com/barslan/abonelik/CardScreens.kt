@@ -163,14 +163,16 @@ private fun CardRow(k: PayCardInfo, s: Sub?, today: LocalDate, onClick: () -> Un
         BrandLogo(k.issuer, 44.dp) { IconTile(Icons.Rounded.CreditCard, issuerOf(k.issuer)?.color ?: Accent, 44) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(k.title, color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row {
+                Text(k.title, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (s != null && s.amount > 0) Text(money(s.amount), color = Ink, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
             Text(listOf(if (k.last4.isEmpty()) "" else "•• ${k.last4}", k.network, k.owner).filter { it.isNotEmpty() }.joinToString(" · "), color = Muted, fontSize = 12.sp, maxLines = 1)
             val left = k.monthsLeft()
             val due = s?.let { dueStatus(it, today) }
             if (due != null) { Spacer(Modifier.height(4.dp)); StatusPill(due.first, due.second) }
             if (left != null && left <= 2) { Spacer(Modifier.height(4.dp)); StatusPill(if (left < 0) "Kartın süresi doldu" else "Kartın süresi doluyor · ${k.expText}", Danger) }
         }
-        if (s != null) Text(money(s.amount), color = Ink, fontWeight = FontWeight.Bold)
     }
 }
 
