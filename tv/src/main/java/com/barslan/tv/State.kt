@@ -139,6 +139,10 @@ class LauncherState(private val ctx: Context) {
         private set
     var wallPhoto by mutableStateOf<ImageBitmap?>(null)
         private set
+    /** Arka plan fotoğrafı çok açık renkliyse true. Hazır arka planların hepsi koyu. */
+    val wallBright: Boolean get() = wallLuma > 0.72f && wall == Look.PHOTO
+    private var wallLuma by mutableStateOf(0f)
+
     var nightOn by mutableStateOf(prefs.nightOn)
         private set
     var nightStart by mutableStateOf(prefs.nightStart)
@@ -164,6 +168,7 @@ class LauncherState(private val ctx: Context) {
     suspend fun loadWallPhoto() {
         if (wall != Look.PHOTO || wallPhoto != null) return
         wallPhoto = withContext(Dispatchers.IO) { Look.decode(Look.photoFile(ctx), 1920) }
+        wallLuma = withContext(Dispatchers.IO) { Look.luma(wallPhoto) }
         if (wallPhoto == null) chooseWall(0)
     }
 
@@ -181,6 +186,7 @@ class LauncherState(private val ctx: Context) {
             return
         }
         wallPhoto = img
+        wallLuma = withContext(Dispatchers.IO) { Look.luma(img) }
         wall = Look.PHOTO
         wallName = f.name
         prefs.wall = Look.PHOTO

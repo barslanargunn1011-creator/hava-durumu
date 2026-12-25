@@ -32,6 +32,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -78,6 +79,17 @@ object Look {
             BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = n })?.asImageBitmap()
         }
     }.getOrNull()
+
+    /** Fotoğrafın üst kısmının ortalama parlaklığı, 0..1 (maç kartı orada durur). */
+    fun luma(img: ImageBitmap?): Float = runCatching {
+        val b = img!!.asAndroidBitmap().copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+        var sum = 0f
+        for (x in 0 until 16) for (y in 0 until 4) {
+            val c = b.getPixel((b.width - 1) * x / 15, (b.height / 5) * y / 3)
+            sum += (0.3f * android.graphics.Color.red(c) + 0.59f * android.graphics.Color.green(c) + 0.11f * android.graphics.Color.blue(c)) / 255f
+        }
+        sum / 64
+    }.getOrDefault(0f)
 
     /** Gece aralığı gece yarısını geçebilir (22–07). */
     fun isNight(start: Int, end: Int, hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) = when {

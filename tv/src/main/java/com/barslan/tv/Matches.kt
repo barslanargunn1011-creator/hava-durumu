@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,7 +55,9 @@ data class Match(
     val national: Boolean = false, val timeKnown: Boolean = true,
     /** Günü kesinleşmediyse aralığın son gününün bitişi ([time] ilk gün); kesinse 0. */
     val rangeEnd: Long = 0,
-)
+) {
+    val atHome get() = home.contains(if (national) "Türkiye" else "Beşiktaş")
+}
 
 /**
  * Beşiktaş'ın ve A Milli Takım'ın maçları, resmî sitelerden.
@@ -274,7 +277,7 @@ object Matches {
         val day = when (at.toLocalDate()) {
             today -> "Bugün"
             today.plusDays(1) -> "Yarın"
-            else -> at.format(DateTimeFormatter.ofPattern(if (short) "d MMM EEE" else "d MMMM EEEE", TR))
+            else -> at.format(DateTimeFormatter.ofPattern(if (short) (if (m.timeKnown) "d MMM" else "d MMM EEE") else "d MMMM EEEE", TR))
         }
         return day + if (m.timeKnown) at.format(DateTimeFormatter.ofPattern(" HH:mm", TR)) else ""
     }
@@ -297,12 +300,17 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         // Logo ve yazı tek parça olarak kutunun ortasında durur.
         Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), Arrangement.Center, Alignment.CenterVertically) {
             if (!m.national) {
-                Image(painterResource(R.drawable.bjk), "Beşiktaş", Modifier.height(36.dp).offset(y = (-1).dp))
+                // Yıldızlar koyu zeminde beyaz, açık zeminde (parlak fotoğraf) siyah.
+                Image(painterResource(if (s.wallBright) R.drawable.bjk_logo else R.drawable.bjk_logo_koyu), "Beşiktaş", Modifier.height(36.dp).offset(y = (-1).dp))
                 Spacer(Modifier.width(9.dp))
             }
             Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                 FitText("${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}", 13f, FontWeight.SemiBold, Color.White)
-                FitText("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", 11f, FontWeight.Normal, Dim)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(placeIcon(m)), if (m.atHome) "İç saha" else "Deplasman", Modifier.size(12.dp))
+                    Spacer(Modifier.width(4.dp))
+                    FitText("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", 11f, FontWeight.Normal, Dim)
+                }
             }
         }
         if (focused) {
@@ -317,6 +325,10 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
                             Column {
                                 Text("${Matches.shortName(it.home)} – ${Matches.shortName(it.away)}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 Text("${Matches.whenText(it, now)} · ${it.competition}", fontSize = 12.sp, color = Dim)
+                                Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Image(painterResource(placeIcon(it)), null, Modifier.size(14.dp))
+                                    Text(if (it.atHome) "İç saha" else "Deplasman", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 6.dp))
+                                }
                                 Matches.channel(it)?.let { tv ->
                                     Text("📺 $tv", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
                                 }
@@ -328,6 +340,9 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Ev: iç saha, uçak: deplasman (Takvim uygulamasıyla aynı simgeler). */
+private fun placeIcon(m: Match) = if (m.atHome) R.drawable.ic_ev else R.drawable.ic_deplasman
 
 /** Hep tam okunan tek satır: sığmazsa üç nokta koymak yerine yazı biraz küçülür. */
 @Composable
