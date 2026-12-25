@@ -1,6 +1,7 @@
 package com.barslan.saglik
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -8,6 +9,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle as JTextStyle
@@ -51,8 +54,11 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         HealthRemind.ensure(this)
-        if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED)
-            requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), 1)
+        val need = buildList {
+            if (Build.VERSION.SDK_INT >= 29) add(Manifest.permission.ACTIVITY_RECOGNITION)
+            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        }.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (need.isNotEmpty()) requestPermissions(need.toTypedArray(), 1)
         Steps.schedule(this)
         setContent {
             val dark = isSystemInDarkTheme()
@@ -71,7 +77,7 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         runCatching { sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI) }
     }
 
-    override fun onResume() { super.onResume(); listen() }
+    override fun onResume() { super.onResume(); listen(); version++ }
     override fun onPause() { super.onPause(); getSystemService(SensorManager::class.java)?.unregisterListener(this) }
 
     override fun onSensorChanged(e: SensorEvent) {
@@ -143,6 +149,24 @@ private fun Screen(dark: Boolean, version: Int) {
             // Hatırlatma ayarları: su (2 saatte bir) ve pazar akşamı haftalık özet
             var wOn by remember { mutableStateOf(HealthRemind.waterOn(c)) }
             var weekOn by remember { mutableStateOf(HealthRemind.weeklyOn(c)) }
+            var askOn by remember { mutableStateOf(HealthRemind.askOn(c)) }
+            val notifOk = remember(version) { NotificationManagerCompat.from(c).areNotificationsEnabled() }
+            Column {
+            if (!notifOk) Text(
+                "Bildirimler kapalı, hatırlatmalar gelmez. Açmak için dokun.", color = Pink, fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(card)
+                    .clickable {
+                        runCatching {
+                            c.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName))
+                        }
+                    }.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+            Text(
+                if (askOn) "Her akşam 21:00'de \"Su içtin mi?\" diye sor: açık" else "Her akşam 21:00'de \"Su içtin mi?\" diye sor: kapalı",
+                color = muted, fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(card)
+                    .clickable { askOn = !askOn; HealthRemind.setAskOn(c, askOn) }.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
             Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     if (wOn) "Su hatırlatması: açık" else "Su hatırlatması: kapalı", color = muted, fontSize = 13.sp,
@@ -155,9 +179,10 @@ private fun Screen(dark: Boolean, version: Int) {
                         .clickable { weekOn = !weekOn; HealthRemind.setWeeklyOn(c, weekOn) }.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
+            }
         }
         item {
-            var cups by remember { mutableIntStateOf(Water.today(c)) }
+            var cups by remember(version) { mutableIntStateOf(Water.today(c)) }
             var wgoal by remember { mutableIntStateOf(Water.goal(c)) }
             val wdays = remember(cups) { Water.days(c) }
             val Blue = Color(0xFF0A84FF)
