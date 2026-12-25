@@ -1,2 +1,3 @@
+2×1 pil widget'ı yenilendi: Sol, Sağ ve Kutu için ayrı pil halkaları.
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni görünüm: üstte özet, kurulum adımları tek kartta, kayıtlı kulaklıklar ikonlu kartlarda, eylemler ikon olarak.

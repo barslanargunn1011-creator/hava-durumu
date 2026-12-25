@@ -10,6 +10,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -67,12 +70,14 @@ open class BatteryWidget : AppWidgetProvider() {
         fun update(c: Context) {
             val m = AppWidgetManager.getInstance(c)
             val ids = SIZES.flatMap { m.getAppWidgetIds(ComponentName(c, it)).toList() }
+            val rings = m.getAppWidgetIds(ComponentName(c, BatteryWidget2x1::class.java)).toSet()
             for (id in ids) {
                 val o = m.getAppWidgetOptions(id)
                 val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160).coerceAtLeast(100)
                 val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 160).coerceAtLeast(100) - 18 // alttaki 18 dp widget adına ayrılır
                 val v = RemoteViews(c.packageName, R.layout.w_battery)
-                v.setImageViewBitmap(R.id.img, draw(c, wDp, hDp))
+                // 2×1 büyütülürse tam karta döner
+                v.setImageViewBitmap(R.id.img, if (id in rings && hDp < 132) drawRings(c, wDp, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 80) - 18) else draw(c, wDp, hDp))
                 val pi = PendingIntent.getBroadcast(c, 1, Intent(c, BatteryWidget::class.java).setAction(REFRESH),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 v.setOnClickPendingIntent(R.id.root, pi)
@@ -97,6 +102,58 @@ open class BatteryWidget : AppWidgetProvider() {
                 3 -> { val hw = HuaweiBuds(d, onPods = { p -> h.post { Last.pods(c, s.name, p); end() } }); hw.start(); stops.add { hw.stop() } }
             }
             h.postDelayed({ end() }, if (s.style == 2 || s.style == 3) 9000 else 1500)
+        }
+
+        /** 2×1: koyu kartta Sol, Sağ ve Kutu için birer pil halkası; tek pilli kulaklıkta halka ve ad. */
+        private fun drawRings(c: Context, wDp: Int, hRaw: Int): Bitmap {
+            val d = c.resources.displayMetrics.density
+            val hDp = hRaw.coerceAtLeast(50)
+            val b = Bitmap.createBitmap((wDp * d).toInt(), (hDp * d).toInt(), Bitmap.Config.ARGB_8888)
+            val cv = Canvas(b); cv.scale(d, d)
+            val w = wDp.toFloat(); val h = hDp.toFloat()
+            val st = Last.get(c)
+            val dim = if (st.connected) 255 else 115 // bağlı değilken son bilinen değerler soluk
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            val bold = Typeface.create("sans-serif", Typeface.BOLD); val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            p.color = 0xFF1C1C1E.toInt()
+            cv.drawRoundRect(RectF(0f, 0f, w, h), 24f, 24f, p)
+
+            val k = (h / 62f).coerceAtMost(w / 160f).coerceIn(0.8f, 1.3f)
+            val rad = 14f * k; val cy = h / 2 - 5f * k
+            fun ring(x: Float, y: Float, level: Int, charging: Boolean) {
+                p.style = Paint.Style.STROKE; p.strokeWidth = 4f * k; p.strokeCap = Paint.Cap.ROUND
+                p.color = 0xFFFFFFFF.toInt(); p.alpha = 46
+                cv.drawCircle(x, y, rad, p)
+                if (level > 0) {
+                    p.color = when { charging -> 0xFF34C759; level <= 15 -> 0xFFFF3B30; level <= 30 -> 0xFFFFCC00; else -> 0xFF34C759 }.toInt()
+                    p.alpha = dim
+                    cv.drawArc(RectF(x - rad, y - rad, x + rad, y + rad), -90f, 3.6f * level.coerceAtMost(100), false, p)
+                }
+                p.style = Paint.Style.FILL; p.color = 0xFFFFFFFF.toInt(); p.alpha = dim
+                p.typeface = bold; p.textAlign = Paint.Align.CENTER; p.textSize = (if (level >= 100) 8.5f else 10f) * k
+                cv.drawText(if (level < 0) "–" else "$level", x, y + 3.5f * k, p)
+            }
+            if (st.left < 0 && st.right < 0 && st.case < 0 && st.single >= 0) {
+                val x = 16f + rad; ring(x, h / 2, st.single, false)
+                val tx = x + rad + 12f
+                fun line(t: String, y: Float, size: Float, face: Typeface, col: Int) {
+                    p.typeface = face; p.textSize = size * k; p.textAlign = Paint.Align.LEFT; p.color = col
+                    val n = p.breakText(t, true, w - tx - 10f, null)
+                    cv.drawText(if (n < t.length) t.take((n - 1).coerceAtLeast(1)) + "…" else t, tx, y, p)
+                }
+                line(st.name.ifBlank { "Kulaklık" }, h / 2 - 1f, 14f, bold, 0xFFFFFFFF.toInt())
+                line(if (st.connected) "Bağlı" else "Bağlı değil", h / 2 + 14f * k, 11f, medium, 0xFFA0A0A8.toInt())
+            } else {
+                val cols = listOf(Triple("Sol", st.left, st.chL), Triple("Sağ", st.right, st.chR), Triple("Kutu", st.case, st.chCase))
+                cols.forEachIndexed { i, (label, level, charging) ->
+                    val x = w / 2 + (i - 1) * w * 0.29f
+                    ring(x, cy, level, charging)
+                    p.typeface = medium; p.textSize = 9.5f * k; p.textAlign = Paint.Align.CENTER
+                    p.color = (if (charging) 0xFF34C759 else 0xFFA0A0A8).toInt()
+                    cv.drawText(if (charging) "⚡$label" else label, x, cy + rad + 14f * k, p)
+                }
+            }
+            return b
         }
 
         /** Açılır penceredeki kartın aynısını (son kare) widget boyutuna çizer. */
