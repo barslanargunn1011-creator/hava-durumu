@@ -5,14 +5,20 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# Yayınlar sırayla çıkar: her biri bir öncekinin APK'larını devralır
+concurrency:
+  group: apk-${{ github.ref }}
 jobs:
-  # Ana uygulamalar (Gradle 8.11.1, JDK 17)
-  build:
+  # Son yayına göre hangi uygulamalar değişmiş? (elle çalıştırınca hepsi derlenir)
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      gorevler: ${{ steps.p.outputs.gorevler }}
+      muziktube: ${{ steps.p.outputs.muziktube }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # sürüm numaraları commit sayısından hesaplanır (Burak Store)
+          fetch-depth: 0
       # Her Store uygulaması, Android'in paket görünürlük listesinde (<queries>) olmalı; yoksa kurulu görünmez
       - name: Store listesi kontrolü
         run: |
@@ -24,6 +30,21 @@ jobs:
             echo "$eksik"
             exit 1
           fi
+      - id: p
+        run: python3 .github/yayin.py plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEPSI: ${{ github.event_name == 'workflow_dispatch' }}
+
+  # Ana uygulamalar (Gradle 8.11.1, JDK 17)
+  build:
+    needs: plan
+    if: needs.plan.outputs.gorevler != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # sürüm numaraları commit sayısından hesaplanır (Burak Store)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,84 +59,21 @@ jobs:
       - run: |
           mkdir -p signing
           test -f signing/debug.keystore || keytool -genkeypair -keystore signing/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
-      - run: gradle assembleDebug :tv:assembleRelease
+      - run: gradle ${{ needs.plan.outputs.gorevler }}
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
-      - run: |
-          mkdir dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/hava-durumu.apk
-          cp galeri/build/outputs/apk/debug/galeri-debug.apk dist/galeri.apk
-          cp dosya/build/outputs/apk/debug/dosya-debug.apk dist/dosyalar.apk
-          cp notlar/build/outputs/apk/debug/notlar-debug.apk dist/notlar.apk
-          cp video/build/outputs/apk/debug/video-debug.apk dist/video-oynatici.apk
-          cp telefon/build/outputs/apk/debug/telefon-debug.apk dist/telefon.apk
-          cp kisiler/build/outputs/apk/debug/kisiler-debug.apk dist/kisiler.apk
-          cp mesajlar/build/outputs/apk/debug/mesajlar-debug.apk dist/mesajlar.apk
-          cp takvim/build/outputs/apk/debug/takvim-debug.apk dist/takvim.apk
-          cp tv/build/outputs/apk/release/tv-release.apk dist/ana-ekran-tv.apk
-          cp kulaklik/build/outputs/apk/debug/kulaklik-debug.apk dist/kulaklik.apk
-          cp reklamengel/build/outputs/apk/debug/reklamengel-debug.apk dist/reklam-engel.apk
-          cp abonelik/build/outputs/apk/debug/abonelik-debug.apk dist/abonelikler.apk
-          cp spamengel/build/outputs/apk/debug/spamengel-debug.apk dist/spam-engel.apk
-          cp saat/build/outputs/apk/debug/saat-debug.apk dist/saat.apk
-          cp piyasa/build/outputs/apk/debug/piyasa-debug.apk dist/altin-doviz.apk
-          cp hesap/build/outputs/apk/debug/hesap-debug.apk dist/hesap-makinesi.apk
-          cp sistem/build/outputs/apk/debug/sistem-debug.apk dist/sistem-bilgisi.apk
-          cp saglik/build/outputs/apk/debug/saglik-debug.apk dist/saglik.apk
-          cp yedek/build/outputs/apk/debug/yedek-debug.apk dist/yedekle.apk
-          cp kumanda/build/outputs/apk/debug/kumanda-debug.apk dist/tv-kumandasi.apk
-          cp duvar/build/outputs/apk/debug/duvar-debug.apk dist/duvar-kagidi.apk
-          cp sifre/build/outputs/apk/debug/sifre-debug.apk dist/sifreler.apk
-          cp magaza/build/outputs/apk/debug/magaza-debug.apk dist/burak-store.apk
-          cp belge/build/outputs/apk/debug/belge-debug.apk dist/belge.apk
-          cp yansitma/build/outputs/apk/debug/yansitma-debug.apk dist/telefon-yansitma.apk
-          cp tvtarayici/build/outputs/apk/debug/tvtarayici-debug.apk dist/tv-tarayici.apk
-          cp ada/build/outputs/apk/debug/ada-debug.apk dist/ada.apk
-          cp ankara/build/outputs/apk/debug/ankara-debug.apk dist/ankara-ulasim.apk
-          cp mesai/build/outputs/apk/debug/mesai-debug.apk dist/mesai.apk
-      # Burak Store'un okuduğu liste: her APK'nın sürümü (klasöre dokunan commit sayısı + 1000), son değişiklik, boyut
-      - run: |
-          python3 - <<'PY'
-          import json, os, subprocess
-          apks = {"hava-durumu.apk": "app", "galeri.apk": "galeri", "dosyalar.apk": "dosya", "notlar.apk": "notlar",
-                  "video-oynatici.apk": "video", "telefon.apk": "telefon", "kisiler.apk": "kisiler", "mesajlar.apk": "mesajlar",
-                  "takvim.apk": "takvim", "kulaklik.apk": "kulaklik", "reklam-engel.apk": "reklamengel", "abonelikler.apk": "abonelik",
-                  "spam-engel.apk": "spamengel", "saat.apk": "saat", "altin-doviz.apk": "piyasa", "hesap-makinesi.apk": "hesap",
-                  "sistem-bilgisi.apk": "sistem", "saglik.apk": "saglik", "yedekle.apk": "yedek",
-                  "tv-kumandasi.apk": "kumanda", "duvar-kagidi.apk": "duvar", "sifreler.apk": "sifre",
-                  "burak-store.apk": "magaza", "belge.apk": "belge", "muziktube.apk": "muziktube", "ana-ekran-tv.apk": "tv", "telefon-yansitma.apk": "yansitma", "tv-tarayici.apk": "tvtarayici", "ada.apk": "ada", "ankara-ulasim.apk": "ankara", "mesai.apk": "mesai"}
-          def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
-          def note(d):
-              # Uygulamanın kendi güncelleme notu (guncelleme/<klasör>.txt'nin ilk satırı); yoksa son commit.
-              # Notlar uygulama klasörünün dışında: not yazmak sürüm numarasını artırmasın.
-              p = os.path.join("guncelleme", d + ".txt")
-              if os.path.exists(p):
-                  for line in open(p, encoding="utf-8"):
-                      if line.strip(): return line.strip()
-              return git("log", "-1", "--format=%s", "--", d)
-          out = {}
-          for apk, d in apks.items():
-              # Store'un sürümü, içindeki uygulama simgeleri değişince de artar (build.gradle.kts ile aynı liste)
-              yol = os.path.join(d, "simge-yollari.txt")
-              yollar = [s.strip() for s in open(yol, encoding="utf-8") if s.strip()] if os.path.exists(yol) else [d]
-              n = int(git("rev-list", "--count", "HEAD", "--", *yollar) or 0)
-              out[apk] = {"version": 1000 + n, "versionName": f"1.{n}",
-                          "change": note(d),
-                          "date": git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y %H:%M", "--", d),
-                          "shots": [f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/main/ekranlar/{f}?v={n}"
-                                    for f in sorted(os.listdir("ekranlar") if os.path.isdir("ekranlar") else []) if f.rsplit("-", 1)[0] == d],
-                          "size": os.path.getsize(f"dist/{apk}") if os.path.exists(f"dist/{apk}") else 0}
-          json.dump(out, open("dist/apps.json", "w"), ensure_ascii=False, indent=1)
-          PY
+      - run: python3 .github/yayin.py topla
+        env:
+          GOREVLER: ${{ needs.plan.outputs.gorevler }}
       - uses: actions/upload-artifact@v4
         with:
           name: apps
-          path: |
-            dist/*.apk
-            dist/apps.json
+          path: dist/*.apk
 
   # MüzikTube (MeeTube tabanlı): kendi Gradle projesi, Gradle 9.6.1 + JDK 21
   muziktube:
+    needs: plan
+    if: needs.plan.outputs.muziktube == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -151,27 +109,22 @@ jobs:
           path: dist/*.apk
 
   release:
-    if: github.ref == 'refs/heads/main'
-    needs: [build, muziktube]
+    needs: [plan, build, muziktube]
+    # Atlanan iş sorun değil; hata veren ya da iptal edilen iş varsa yayın yok
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.build.result) && contains(fromJSON('["success","skipped"]'), needs.muziktube.result) }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Değişmeyenler son yayından hazır alınır, yeni derlenenler üstüne yazılır
+      - run: gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir dist || mkdir -p dist
       - uses: actions/download-artifact@v4
         with:
           path: dist
           merge-multiple: true
-      # MüzikTube ayrı işte derlenir; ana işteki apps.json'da boyutu 0 kalıyordu. Boyutları gerçek APK'lardan yazıyoruz.
-      - name: Boyutları gerçek APK'lardan yaz
-        run: |
-          python3 - <<'PY'
-          import json, os
-          p = "dist/apps.json"
-          d = json.load(open(p, encoding="utf-8"))
-          for apk, info in d.items():
-              f = f"dist/{apk}"
-              if os.path.exists(f):
-                  info["size"] = os.path.getsize(f)
-          json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-          PY
-      - run: gh release create "v${{ github.run_number }}" dist/*.apk dist/apps.json --repo "$GITHUB_REPOSITORY" --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # Burak Store'un okuduğu liste: her APK'nın sürümü, son değişiklik, boyut
+      - run: python3 .github/yayin.py liste
+      - run: gh release create "v${{ github.run_number }}" dist/*.apk dist/apps.json dist/derleme.json --repo "$GITHUB_REPOSITORY" --title "Uygulamalar ${{ github.run_number }}" --notes "Telefona indirip kur."
