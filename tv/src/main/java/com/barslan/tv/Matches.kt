@@ -237,6 +237,10 @@ object Matches {
         }
     }
 
+    /** Sponsorsuz, tursuz turnuva adı: "Ziraat Türkiye Kupası 5. Tur" → "Türkiye Kupası". */
+    fun shortCompetition(c: String) =
+        listOf("Süper Lig", "Türkiye Kupası", "Süper Kupa", "Şampiyonlar Ligi", "Avrupa Ligi", "Konferans Ligi").firstOrNull { it in c } ?: c
+
     /** Sponsorsuz takım adı: "Çaykur Rizespor" → "Rizespor". Takvim uygulamasındaki kuralla aynı. */
     fun shortName(full: String): String {
         val n = full.replace(Regex("\\s+(A\\.Ş\\.|AŞ|A\\.S\\.)$", RegexOption.IGNORE_CASE), "").trim()
@@ -280,7 +284,7 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
     val m = list.firstOrNull()
     if (!s.matchesOn || m == null) return
     TvBox(
-        modifier.height(height), shape = RoundedCornerShape(24.dp), focusScale = 1.06f,
+        modifier.height(height), shape = RoundedCornerShape(24.dp), focusScale = 1.03f,
         onClick = {},
     ) { focused ->
         Column(Modifier.align(Alignment.Center).padding(horizontal = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -291,7 +295,7 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
                 teams, fontSize = fit.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
                 overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow && fit > 9f) fit -= 0.5f },
             )
-            Text(Matches.whenText(m, now, short = true), fontSize = 11.sp, lineHeight = 14.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", fontSize = 11.sp, lineHeight = 14.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (focused) {
             val y = with(LocalDensity.current) { (height + 8.dp).roundToPx() }

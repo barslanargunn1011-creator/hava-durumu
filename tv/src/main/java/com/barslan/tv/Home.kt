@@ -170,23 +170,24 @@ private fun TopBar(s: LauncherState) {
                 }
             }
         }
-        Box(Modifier.weight(1f).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { MatchPill(s, BAR_H) }
+        // Kart boşluğu doldurur; bütün kutuların arası eşit (10 dp).
+        Box(Modifier.weight(1f).padding(horizontal = 10.dp)) { MatchPill(s, BAR_H, Modifier.fillMaxWidth()) }
         WeatherPill(s)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         val notifs by TvListener.items.collectAsState()
-        TvBox(Modifier.size(42.dp), shape = CircleShape, onClick = { s.showNotifications = true }) { _ ->
-            Image(androidx.compose.ui.res.painterResource(R.drawable.ic_zil), "Bildirimler", Modifier.align(Alignment.Center).size(23.dp))
+        TvBox(Modifier.size(BAR_H), shape = CircleShape, onClick = { s.showNotifications = true }) { _ ->
+            Image(androidx.compose.ui.res.painterResource(R.drawable.ic_zil), "Bildirimler", Modifier.align(Alignment.Center).size(25.dp))
             if (notifs.isNotEmpty()) {
-                Box(Modifier.align(Alignment.TopEnd).padding(7.dp).size(9.dp).background(Color(0xFFFF6B6B), CircleShape))
+                Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(9.dp).background(Color(0xFFFF6B6B), CircleShape))
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         TvBox(Modifier.height(BAR_H), shape = RoundedCornerShape(24.dp), onClick = { s.showProfile = true }) { _ ->
             Row(Modifier.fillMaxHeight().padding(start = 7.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(34.dp)
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text(greeting(now), fontSize = 11.sp, color = Faint)
+                    Text(greeting(now), fontSize = 11.sp, color = Dim)
                     Text(s.name.ifBlank { "Profil" }, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -214,7 +215,7 @@ private fun WeatherPill(s: LauncherState) {
                     val today = w.days.firstOrNull()
                     Text(
                         weatherLabel(w.code) + (today?.let { " · ${it.max.roundToInt()}° / ${it.min.roundToInt()}°" } ?: ""),
-                        fontSize = 10.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontSize = 11.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
