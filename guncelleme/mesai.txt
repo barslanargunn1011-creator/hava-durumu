@@ -1,3 +1,4 @@
+Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: ayın mesaisi ve +1 saat düğmesi.
 Yeni görünüm: büyük ikonlar, büyük yazılar ve adları görünen geniş alt menü. Mesai hesabında maaşını bir kere yaz, saatler takvimden kendiliğinden gelsin.

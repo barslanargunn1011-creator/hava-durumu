@@ -12,5 +12,5 @@
     <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" android:text="Başlatmak için dokun"/>
 </LinearLayout>
 <!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
-<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Zamanlayıcı" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginBottom="19dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Zamanlayıcı" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

@@ -29,7 +29,7 @@ object Kaydir {
         if (Build.VERSION.SDK_INT >= 31) {
             val o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) - 18 // alttaki ad
+            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) - 35 // alttaki ad ve boşluğu
             if (w > 0 && h > 0) {
                 // 8 dp: StackView'in her kartın çevresine koyduğu boşluk; %4: ölçü yuvarlamasına pay
                 views.setViewLayoutWidth(R.id.stack, (w + 8) / 0.9f * 1.04f, TypedValue.COMPLEX_UNIT_DIP)

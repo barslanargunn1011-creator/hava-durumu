@@ -6,5 +6,5 @@
     </LinearLayout>
 </LinearLayout>
 <!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
-<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Sistem" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginBottom="19dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Sistem" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

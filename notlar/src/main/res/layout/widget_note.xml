@@ -5,5 +5,5 @@
     <TextView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textColor="#5A5346"  android:maxLines="6" android:ellipsize="end" android:layout_marginTop="6dp" android:lineSpacingExtra="2dp"/>
 </LinearLayout>
 <!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
-<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Not" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginBottom="19dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Not" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>
