@@ -122,7 +122,21 @@ data class Match(
 }
 
 /** TFF büyük harfli isimleri ("ÇAYKUR RİZESPOR A.Ş.") okunur hale getirir. */
-fun pretty(name: String): String {
+/** Ekranda görünen takım adı: düzgün büyük harf, sponsorsuz ("Corendon Alanyaspor" -> "Alanyaspor"). */
+fun pretty(name: String): String = withoutSponsor(capitals(name))
+
+private fun withoutSponsor(name: String): String {
+    if (name.contains("Başakşehir")) return "Başakşehir"
+    if (name.startsWith("Amed ")) return "Amedspor"
+    if (name.startsWith("Gaziantep F")) return "Gaziantep FK"
+    val words = name.split(" ")
+    // Kulüp adı "...spor" ile bitiyorsa önündekiler sponsor ya da şehirdir; "Yeni" adın parçası
+    val i = words.indexOfFirst { it.length > 5 && it.endsWith("spor") }
+    if (i > 0) return if (words[i - 1] == "Yeni") "Yeni ${words[i]}" else words[i]
+    return name
+}
+
+private fun capitals(name: String): String {
     val cleaned = name.replace(Regex("\\s+(A\\.Ş\\.|AŞ|A\\.S\\.)$", RegexOption.IGNORE_CASE), "").trim()
     if (cleaned.any { it.isLowerCase() }) return cleaned
     return cleaned.lowercase(TR).split(" ").joinToString(" ") { w ->

@@ -269,6 +269,18 @@ private fun monthGrid(c: Context, v: RemoteViews, p: String, today: LocalDate, l
     }
 }
 
+/** Adı [width] dp'ye sığdırır: tek satıra rahat sığmıyorsa kelime arasından ikiye böler. Dönen: metin ve punto (dp). */
+private fun fitName(name: String, width: Float): Pair<String, Float> {
+    val p = android.graphics.Paint().apply { typeface = android.graphics.Typeface.DEFAULT_BOLD; textSize = 100f }
+    fun fits(s: String, max: Float) = (width * 0.96f / (p.measureText(s) / 100f)).coerceIn(8f, max)
+    val one = fits(name, 14f)
+    val words = name.split(" ")
+    if (one >= 11.5f || words.size < 2) return name to one
+    val two = (1 until words.size).map { words.take(it).joinToString(" ") + "\n" + words.drop(it).joinToString(" ") }
+        .map { t -> t to t.split("\n").minOf { fits(it, 12.5f) } }.maxByOrNull { it.second }!!
+    return if (two.second > one) two else name to one
+}
+
 private val shortFmt = DateTimeFormatter.ofPattern("d MMM", TR)
 
 /** Kart boyunda net dursun diye büyükçe logo; henüz inmediyse sade BJK rozeti. */
@@ -277,6 +289,7 @@ private fun macLogo(c: Context) = Fixtures.logo(c, 160)
 /** Sıradaki maç widget'ının kartları: kaydırdıkça bir sonraki maç. */
 class MacKartlari : android.widget.RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
+        private val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         private var maclar = emptyList<Match>()
         override fun yukle(): Int { Fixtures.logoHazirla(c); maclar = Agenda.nextMatches(c, 6); return maclar.size }
         override fun kart(i: Int): RemoteViews {
@@ -289,7 +302,11 @@ class MacKartlari : android.widget.RemoteViewsService() {
             return RemoteViews(c.packageName, R.layout.w_kart_mac).apply {
                 setImageViewBitmap(R.id.logo, macLogo(c))
                 setTextViewText(R.id.k_label, day + if (x.timeKnown) " · ${x.timeText}" else "")
-                setTextViewText(R.id.k_main, pretty(x.opponent))
+                // 81 dp: logo, ev/uçak ikonu, noktalar ve boşluklar
+                val w = AppWidgetManager.getInstance(c).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 138
+                val (name, size) = fitName(pretty(x.opponent), (w - 81f).coerceAtLeast(40f))
+                setTextViewText(R.id.k_main, name)
+                setTextViewTextSize(R.id.k_main, android.util.TypedValue.COMPLEX_UNIT_DIP, size)
                 setImageViewResource(R.id.k_yer, if (x.bjkHome) R.drawable.ic_ev else R.drawable.ic_deplasman)
                 setContentDescription(R.id.k_yer, if (x.bjkHome) "İç saha" else "Deplasman")
                 setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, maclar.size, i, Color.WHITE))
