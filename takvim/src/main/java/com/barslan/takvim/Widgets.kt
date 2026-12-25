@@ -81,6 +81,7 @@ fun refreshWidgets(c: Context) {
         val open = openApp(c, "matches")
         for (id in list) {
             val v = RemoteViews(c.packageName, R.layout.w_mini_match)
+            v.setImageViewBitmap(R.id.logo, macLogo(c))
             v.setTextViewText(R.id.m_label, "Beşiktaş")
             v.setTextViewText(R.id.m_main, "Fikstür bekleniyor")
             v.setEmptyView(R.id.stack, R.id.m_bos)
@@ -268,6 +269,11 @@ private fun monthGrid(c: Context, v: RemoteViews, p: String, today: LocalDate, l
     }
 }
 
+private val shortFmt = DateTimeFormatter.ofPattern("d MMM", TR)
+
+/** Kart boyunda net dursun diye büyükçe logo; henüz inmediyse sade BJK rozeti. */
+private fun macLogo(c: Context) = Fixtures.logo(c, 160)
+
 /** Sıradaki maç widget'ının kartları: kaydırdıkça bir sonraki maç. */
 class MacKartlari : android.widget.RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
@@ -275,9 +281,14 @@ class MacKartlari : android.widget.RemoteViewsService() {
         override fun yukle(): Int { maclar = Agenda.nextMatches(c, 6); return maclar.size }
         override fun kart(i: Int): RemoteViews {
             val x = maclar[i]
-            val day = if (x.date == LocalDate.now()) "Bugün" else x.date.format(dayFmt)
+            val day = when {
+                x.date == LocalDate.now() -> "Bugün"
+                x.date == LocalDate.now().plusDays(1) -> "Yarın"
+                else -> x.date.format(if (x.timeKnown) shortFmt else dayFmt) // yer dar: saat varsa gün adı yazılmaz
+            }
             return RemoteViews(c.packageName, R.layout.w_kart_mac).apply {
-                setTextViewText(R.id.k_label, "BJK · $day" + if (x.timeKnown) " ${x.timeText}" else "")
+                setImageViewBitmap(R.id.logo, macLogo(c))
+                setTextViewText(R.id.k_label, day + if (x.timeKnown) " · ${x.timeText}" else "")
                 setTextViewText(R.id.k_main, pretty(x.opponent))
                 setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, maclar.size, i, Color.WHITE))
                 setOnClickFillInIntent(R.id.k_root, Intent())
