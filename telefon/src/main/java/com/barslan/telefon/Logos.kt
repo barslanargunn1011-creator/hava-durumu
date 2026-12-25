@@ -107,6 +107,8 @@ fun domainFor(raw: String): String? {
     // İki kelimelik eşleşme önce (ör. garanti + emeklilik), sonra tek kelime, sonra baştan eşleşme
     // Yalnızca adın başına bakılır: "Aras Kargo" eşleşir, "Muhammed Emin Aras" eşleşmez
     if (words.size >= 2) BRANDS[words[0] + words[1]]?.let { return it }
+    // Fiba Emeklilik, HDI adıyla başlasa da HDI Sigorta değildir ("HDI FIBAEMEKLILIK", "HDI SIG FIBA"…)
+    if (whole.startsWith("hdi") && "fiba" in whole) return BRANDS["hdifiba"]
     words.firstOrNull()?.let { w -> BRANDS[w]?.takeIf { w.length >= 2 } }?.let { return it }
     BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.let { return it.value }
     // Kısa adlar yalnızca bilinen bir ekle bitişik yazılmışsa eşleşir: HDISIGORTA, INGBANK…

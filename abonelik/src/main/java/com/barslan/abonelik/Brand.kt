@@ -30,6 +30,7 @@ object Brand {
     private const val BASKENTGAZ = "baskentdogalgaz.com.tr"
     /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
     private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz, "denizbank.com" to R.drawable.logo_denizbank,
+        "hdifibaemeklilik.com.tr" to R.drawable.logo_hdifiba,
         "paycell.com.tr" to R.drawable.logo_paycell,
         "ziraatdinamik" to R.drawable.logo_ziraatdinamik,
         "turkticaret" to R.drawable.logo_turkticaret,
@@ -110,7 +111,7 @@ object Brand {
         "denizbank" to "denizbank.com", "denizkart" to "denizbank.com", "denizbonus" to "denizbank.com", "enpara" to "enpara.com", "teb" to "teb.com.tr", "ing" to "ing.com.tr", "kuveyt türk" to "kuveytturk.com.tr",
         "albaraka" to "albaraka.com.tr", "şekerbank" to "sekerbank.com.tr", "fibabanka" to "fibabanka.com.tr", "papara" to "papara.com",
         "allianz" to "allianz.com.tr", "axa" to "axasigorta.com.tr", "anadolu sigorta" to "anadolusigorta.com.tr", "sompo" to "somposigorta.com.tr",
-        "hdi" to "hdisigorta.com.tr", "mapfre" to "mapfre.com.tr", "türkiye sigorta" to "turkiyesigorta.com.tr", "aksigorta" to "aksigorta.com.tr",
+        "hdi" to "hdisigorta.com.tr", "hdi fiba" to "hdifibaemeklilik.com.tr", "hdifiba" to "hdifibaemeklilik.com.tr", "fiba emeklilik" to "hdifibaemeklilik.com.tr", "fibaemeklilik" to "hdifibaemeklilik.com.tr", "mapfre" to "mapfre.com.tr", "türkiye sigorta" to "turkiyesigorta.com.tr", "aksigorta" to "aksigorta.com.tr",
         "ray sigorta" to "raysigorta.com.tr", "quick sigorta" to "quicksigorta.com", "neova" to "neova.com.tr", "groupama" to "groupama.com.tr",
         "zurich" to "zurichsigorta.com.tr", "doğa sigorta" to "dogasigorta.com", "bupa" to "bupaacibadem.com.tr",
         "dropbox" to "dropbox.com", "canva" to "canva.com", "adobe" to "adobe.com", "github" to "github.com", "twitch" to "twitch.tv"
