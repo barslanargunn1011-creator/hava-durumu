@@ -65,7 +65,7 @@ fun App(tick: Int) {
             }
         }
         // Kayan içerik durum çubuğunun saatine karışmasın
-        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color(0xF2DDF5F0)))
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Color(0xFFDDF5F0)))
         if (page.isEmpty()) PillNav(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
         if (sheet >= 0) DaySheet(sheet, ui) { sheet = -1L }
         BackHandler(page.isNotEmpty() || tab != 0) { if (page.isNotEmpty()) page = "" else tab = 0 }
