@@ -12,7 +12,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -277,7 +276,7 @@ object Matches {
         val day = when (at.toLocalDate()) {
             today -> "Bugün"
             today.plusDays(1) -> "Yarın"
-            else -> at.format(DateTimeFormatter.ofPattern(if (short) (if (m.timeKnown) "d MMM" else "d MMM EEE") else "d MMMM EEEE", TR))
+            else -> at.format(DateTimeFormatter.ofPattern(if (short) "d MMM EEE" else "d MMMM EEEE", TR))
         }
         return day + if (m.timeKnown) at.format(DateTimeFormatter.ofPattern(" HH:mm", TR)) else ""
     }
@@ -298,19 +297,18 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         onClick = {},
     ) { focused ->
         // Logo ve yazı tek parça olarak kutunun ortasında durur.
-        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), Arrangement.Center, Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), Arrangement.Center, Alignment.CenterVertically) {
             if (!m.national) {
-                // Yıldızlar koyu zeminde beyaz, açık zeminde (parlak fotoğraf) siyah.
-                Image(painterResource(if (s.wallBright) R.drawable.bjk_logo else R.drawable.bjk_logo_koyu), "Beşiktaş", Modifier.height(36.dp).offset(y = (-1).dp))
+                Image(painterResource(R.drawable.bjk), "Beşiktaş", Modifier.height(42.dp))
                 Spacer(Modifier.width(9.dp))
             }
-            Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
-                FitText("${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}", 13f, FontWeight.SemiBold, Color.White)
+            Column(Modifier.weight(1f, fill = false)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(placeIcon(m)), if (m.atHome) "İç saha" else "Deplasman", Modifier.size(12.dp))
-                    Spacer(Modifier.width(4.dp))
-                    FitText("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", 11f, FontWeight.Normal, Dim)
+                    Image(painterResource(placeIcon(m)), if (m.atHome) "İç saha" else "Deplasman", Modifier.size(14.dp))
+                    Spacer(Modifier.width(6.dp))
+                    FitText(Matches.shortName(if (m.atHome) m.away else m.home), 15f, FontWeight.Bold, Color.White)
                 }
+                FitText("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", 11.5f, FontWeight.Medium, Color(0xE0FFFFFF))
             }
         }
         if (focused) {
