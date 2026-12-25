@@ -82,11 +82,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import kotlin.random.Random
 
+/** Tek dosyada bütün kalınlıklar var; ayar açıkça verilmezse hepsi ince (Normal) çizilir. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+private fun inter(weight: FontWeight) = Font(
+    R.font.inter, weight,
+    variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(weight.weight)),
+)
+
 val Inter = FontFamily(
-    Font(R.font.inter, FontWeight.Normal),
-    Font(R.font.inter, FontWeight.Medium),
-    Font(R.font.inter, FontWeight.SemiBold),
-    Font(R.font.inter, FontWeight.Bold),
+    inter(FontWeight.Normal),
+    inter(FontWeight.Medium),
+    inter(FontWeight.SemiBold),
+    inter(FontWeight.Bold),
+    inter(FontWeight.Black),
 )
 
 val Dim = Color(0xCCFFFFFF)
@@ -160,14 +168,14 @@ fun Modifier.glass(shape: Shape = RoundedCornerShape(28.dp), focused: Boolean = 
     .drawWithCache {
         // Fırçalar önbelleğe alınır; ışık değişince yeniden hesaplanır.
         val tint = Light.tint
-        val fill = Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.42f else 0.14f))
+        val fill = Color(0x24FFFFFF).compositeOver(tint.copy(alpha = if (focused) 0.34f else 0.14f))
         val sheen = Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = if (focused) 0.46f else 0.16f), Color.White.copy(alpha = 0.06f)),
+            listOf(Color.White.copy(alpha = if (focused) 0.28f else 0.16f), Color.White.copy(alpha = 0.06f)),
         )
         val glowCenter = Offset(size.width * 0.18f, 0f)
         val glowRadius = size.maxDimension * 0.75f
         val glow = Brush.radialGradient(
-            listOf(Color.White.copy(alpha = if (focused) 0.22f else 0.10f), Color.Transparent),
+            listOf(Color.White.copy(alpha = if (focused) 0.12f else 0.10f), Color.Transparent),
             center = glowCenter, radius = glowRadius,
         )
         onDrawBehind {
