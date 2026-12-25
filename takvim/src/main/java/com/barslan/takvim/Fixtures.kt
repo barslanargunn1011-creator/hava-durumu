@@ -217,9 +217,9 @@ object Fixtures {
             ?: t.optString("internationalName")
 
     private fun trComp(n: String) = when {
-        n.contains("Champions", true) -> "Şampiyonlar Ligi"
-        n.contains("Conference", true) -> "Konferans Ligi"
-        n.contains("Europa", true) -> "Avrupa Ligi"
+        n.contains("Champions", true) || n.contains("Şampiyonlar", true) -> "Şampiyonlar Ligi"
+        n.contains("Conference", true) || n.contains("Konferans", true) -> "Konferans Ligi"
+        n.contains("Europa", true) || n.contains("Avrupa Ligi", true) -> "Avrupa Ligi"
         n.contains("Süper Lig", true) || n.contains("Super Lig", true) -> "Süper Lig"
         n.contains("Cup", true) || n.contains("Kupa", true) -> "Türkiye Kupası"
         else -> n

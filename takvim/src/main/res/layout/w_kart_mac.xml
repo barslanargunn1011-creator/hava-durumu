@@ -2,17 +2,18 @@
     <!-- StackView kartları içeriği kadar küçültüyor; bu iki boş parça kartı bütün alana yayar -->
     <FrameLayout android:layout_width="2000dp" android:layout_height="2000dp" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" />
-<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="10dp" android:paddingEnd="0dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:orientation="horizontal" android:gravity="center_vertical">
-    <ImageView android:id="@+id/logo" android:src="@drawable/bjk_logo" android:layout_width="30dp" android:layout_height="47dp" android:scaleType="fitCenter" android:contentDescription="Beşiktaş" />
-    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:orientation="vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="19dp" android:orientation="horizontal" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="12dp" android:paddingEnd="22dp" android:orientation="vertical" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="31dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/logo" android:layout_width="19dp" android:layout_height="31dp" android:src="@drawable/bjk_logo" android:scaleType="fitCenter" android:contentDescription="Beşiktaş" />
+            <TextView android:id="@+id/k_comp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:gravity="end" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="Süper Lig" android:textSize="10dp" android:fontFamily="sans-serif-medium" android:textColor="@color/w_muted" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="18dp" android:layout_marginTop="4dp" android:orientation="horizontal" android:gravity="center_vertical">
             <!-- ev: iç saha, uçak: deplasman -->
             <ImageView android:id="@+id/k_yer" android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ic_deplasman" android:tint="@color/w_ink" />
             <!-- boyu ve satırı kodda ayarlanır: kelime ortadan bölünmesin -->
-            <TextView android:id="@+id/k_main" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:includeFontPadding="false" android:maxLines="2" android:ellipsize="end" android:lineSpacingMultiplier="0.95" android:text="Rakip" android:textSize="14sp" android:textColor="@color/w_ink" android:textStyle="bold" />
+            <TextView android:id="@+id/k_main" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:includeFontPadding="false" android:maxLines="2" android:ellipsize="end" android:lineSpacingMultiplier="0.95" android:text="Rakip" android:textSize="14dp" android:textColor="@color/w_ink" android:textStyle="bold" />
         </LinearLayout>
-        <TextView android:id="@+id/k_label" android:layout_width="match_parent" android:layout_height="15dp" android:layout_marginTop="1dp" android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="11sp" android:text="17 Oca · 19:00" android:textColor="@color/w_muted" />
+        <TextView android:id="@+id/k_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="17 Oca Paz 19:00" android:textSize="11.5dp" android:fontFamily="sans-serif-medium" android:textColor="@color/w_ink" android:alpha="0.85" />
     </LinearLayout>
-    <ImageView android:id="@+id/dots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:layout_marginEnd="10dp" android:layout_marginStart="2dp" android:tint="@color/w_ink" android:importantForAccessibility="no" />
-</LinearLayout>
+    <ImageView android:id="@+id/dots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:layout_marginEnd="10dp" android:tint="@color/w_ink" android:importantForAccessibility="no" />
 </FrameLayout>

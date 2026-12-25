@@ -20,7 +20,7 @@ object Kaydir {
      * StackView üstteki kartı alanının %90'ına çizip arkadakileri sağdan ve üstten gösterir; Android 12+ sürümlerde
      * yığın büyütülür, taşan kısım kart köşesiyle kırpılır. Böylece dururken yalnızca tek kart görünür.
      */
-    fun bagla(c: Context, views: RemoteViews, id: Int, service: Class<out RemoteViewsService>, open: PendingIntent) {
+    fun bagla(c: Context, views: RemoteViews, id: Int, service: Class<out RemoteViewsService>, open: PendingIntent, altBosluk: Int = 35) {
         val i = Intent(c, service).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
         i.data = Uri.parse(i.toUri(Intent.URI_INTENT_SCHEME))
         @Suppress("DEPRECATION")
@@ -29,7 +29,7 @@ object Kaydir {
         if (Build.VERSION.SDK_INT >= 31) {
             val o = AppWidgetManager.getInstance(c).getAppWidgetOptions(id)
             val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) - 35 // alttaki ad ve boşluğu
+            val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) - altBosluk // alttaki ad ve boşluğu
             if (w > 0 && h > 0) {
                 // 8 dp: StackView'in her kartın çevresine koyduğu boşluk; %4: ölçü yuvarlamasına pay
                 views.setViewLayoutWidth(R.id.stack, (w + 8) / 0.9f * 1.04f, TypedValue.COMPLEX_UNIT_DIP)

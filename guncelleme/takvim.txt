@@ -1,3 +1,4 @@
+BJK maç widget'ı (2×1) yeni görünüm: logo üstte, turnuva adı, uçak/ev ikonuyla rakip, gün ve saat; kart daha yüksek.
 Yeni üç yıldızlı BJK logosu; kupadaki Kasımpaşa – BJK maçı (12–14 Ocak) eklendi; takım adları sponsorsuz, uzunlar iki satır.
 Kurası çekilen maçlar resmî fikstürü beklemeden görünür (Kasımpaşa – BJK, 12–14 Ocak); takım adları sponsorsuz, uzunlar iki satır; BJK Fikstür widget'ının altındaki yazı kalktı.
 Takım adları sponsorsuz, uzun adlar iki satır; BJK Fikstür widget'ının altındaki yazı kaldırıldı.

@@ -9,6 +9,4 @@
     </LinearLayout>
 </LinearLayout>
 </FrameLayout>
-<!-- Bu widget'ta ad yazmaz; boşluk kart ikonlarla aynı hizada kalsın diye durur -->
-<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginBottom="19dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

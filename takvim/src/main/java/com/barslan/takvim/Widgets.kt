@@ -85,7 +85,7 @@ fun refreshWidgets(c: Context) {
             v.setTextViewText(R.id.m_main, "Fikstür bekleniyor")
             v.setEmptyView(R.id.stack, R.id.m_bos)
             v.setOnClickPendingIntent(R.id.m_bos, open)
-            Kaydir.bagla(c, v, id, MacKartlari::class.java, open)
+            Kaydir.bagla(c, v, id, MacKartlari::class.java, open, altBosluk = 0) // altında ad yok, kart bütün yüksekliği kullanır
             m.updateAppWidget(id, v)
         }
         Kaydir.yenile(c, list)
@@ -274,13 +274,11 @@ private fun fitName(name: String, width: Float): Pair<String, Float> {
     fun fits(s: String, max: Float) = (width * 0.96f / (p.measureText(s) / 100f)).coerceIn(8f, max)
     val one = fits(name, 14f)
     val words = name.split(" ")
-    if (one >= 11.5f || words.size < 2) return name to one
+    if (one >= 11f || words.size < 2) return name to one
     val two = (1 until words.size).map { words.take(it).joinToString(" ") + "\n" + words.drop(it).joinToString(" ") }
-        .map { t -> t to t.split("\n").minOf { fits(it, 12.5f) } }.maxByOrNull { it.second }!!
+        .map { t -> t to t.split("\n").minOf { fits(it, 11.5f) } }.maxByOrNull { it.second }!!
     return if (two.second > one) two else name to one
 }
-
-private val shortFmt = DateTimeFormatter.ofPattern("d MMM", TR)
 
 
 /** Sıradaki maç widget'ının kartları: kaydırdıkça bir sonraki maç. */
@@ -295,13 +293,14 @@ class MacKartlari : android.widget.RemoteViewsService() {
                 x.range.isNotEmpty() -> x.range
                 x.date == LocalDate.now() -> "Bugün"
                 x.date == LocalDate.now().plusDays(1) -> "Yarın"
-                else -> x.date.format(if (x.timeKnown) shortFmt else dayFmt) // yer dar: saat varsa gün adı yazılmaz
+                else -> x.date.format(dayFmt)
             }
             return RemoteViews(c.packageName, R.layout.w_kart_mac).apply {
-                setTextViewText(R.id.k_label, day + if (x.timeKnown) " · ${x.timeText}" else "")
-                // 81 dp: logo, ev/uçak ikonu, noktalar ve boşluklar
+                setTextViewText(R.id.k_label, day + if (x.timeKnown) " ${x.timeText}" else "")
+                setTextViewText(R.id.k_comp, if (x.competition.contains("Kupa")) "Kupa" else x.competition)
+                // 54 dp: ev/uçak ikonu, noktalar ve boşluklar
                 val w = AppWidgetManager.getInstance(c).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 138
-                val (name, size) = fitName(pretty(x.opponent), (w - 81f).coerceAtLeast(40f))
+                val (name, size) = fitName(pretty(x.opponent), (w - 54f).coerceAtLeast(40f))
                 setTextViewText(R.id.k_main, name)
                 setTextViewTextSize(R.id.k_main, android.util.TypedValue.COMPLEX_UNIT_DIP, size)
                 setImageViewResource(R.id.k_yer, if (x.bjkHome) R.drawable.ic_ev else R.drawable.ic_deplasman)
