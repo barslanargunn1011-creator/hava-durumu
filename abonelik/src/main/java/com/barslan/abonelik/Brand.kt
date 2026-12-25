@@ -90,7 +90,7 @@ object Brand {
         }
         val dir = File(c.filesDir, "logos").apply { mkdirs() }
         val f = File(dir, "$domain.png")
-        fun read() = runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull()?.takeIf { it.width >= 32 }
+        fun read(min: Int = 32) = runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull()?.takeIf { it.width >= min }
         var b = read()
         // Birinde simge yoksa ya da çok küçükse diğer kaynak denenir
         for (u in listOf("https://www.google.com/s2/favicons?domain=$domain&sz=128", "https://icons.duckduckgo.com/ip3/$domain.ico")) {
@@ -102,6 +102,7 @@ object Brand {
             }
             b = read()
         }
+        if (b == null) b = read(16) // küçük de olsa kendi simgesi, harften iyidir
         mem[domain] = b
         b
     }
