@@ -1,4 +1,4 @@
-Takım adları sponsorsuz (Corendon Alanyaspor yerine Alanyaspor); BJK Fikstür widget'ında uzun adlar iki satır.
+Takım adları sponsorsuz, uzun adlar iki satır; BJK Fikstür widget'ının altındaki yazı kaldırıldı.
 Maç skorları bjk.com.tr'den geliyor: oynanan maçlar takvimde skoruyla yazar, yeni skor maç bitince kendiliğinden alınır.
 BJK Fikstür widget'ı: büyük logo, iç saha maçında ev, deplasmanda uçak ikonu; kartların üst üste görünmesi düzeltildi.
 BJK Fikstür widget'ında kartların üst üste görünmesi düzeltildi, bjk.com.tr'deki logo eklendi; widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
