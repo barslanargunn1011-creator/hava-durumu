@@ -204,7 +204,7 @@ class LauncherState(private val ctx: Context) {
     /** 6 saatte bir yeniler; okunamazsa sonraki denemeye kadar eski liste kalır. */
     suspend fun refreshMatches() {
         if (!matchesOn || System.currentTimeMillis() - matchesAt < 6 * 3_600_000L) return
-        val list = Matches.load() ?: return
+        val list = Matches.load(matches) ?: return
         matches = list
         matchesAt = System.currentTimeMillis()
         prefs.matches = Matches.toJson(list)

@@ -41,6 +41,8 @@ import org.json.JSONObject
 data class Match(
     val time: Long, val home: String, val away: String, val competition: String,
     val national: Boolean = false, val timeKnown: Boolean = true,
+    /** Günü kesinleşmediyse aralığın son gününün bitişi ([time] ilk gün); kesinse 0. */
+    val rangeEnd: Long = 0,
 )
 
 /**
@@ -51,6 +53,8 @@ object Matches {
     private const val TAG = "Matches"
     private const val BJK = "https://bjk.com.tr/tr/fikstur/1/1"
     private const val UEFA = "https://match.uefa.com/v5/matches?limit=20&offset=0&order=DESC&teamId="
+    /** Kurası çekilmiş ama resmî fikstüre girmemiş maçlar; Takvim uygulaması da bunu okur. */
+    private const val EXTRA = "https://raw.githubusercontent.com/barslanargunn1011-creator/hava-durumu/main/veri/bjk-ek-maclar.json"
     private const val UEFA_BJK = "50157"
     private const val UEFA_TURKIYE = "135"
     /** Başladıktan sonra kartın kalma süresi. */
@@ -63,17 +67,39 @@ object Matches {
     private val CELL = Regex("<t[dh]\\b", RegexOption.IGNORE_CASE)
     private val CUP = Regex("""href=["'][^"']*/fikstur/1/1/(\d+)/(\d+)/?["'][^>]*>(.*?)</a>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
 
-    /** Hiçbir kaynak okunamazsa null. */
-    suspend fun load(): List<Match>? = withContext(Dispatchers.IO) {
+    /** Hiçbir resmî kaynak okunamazsa null. Tek tek okunamayanların yerine [old] listesindekiler kalır. */
+    suspend fun load(old: List<Match>): List<Match>? = withContext(Dispatchers.IO) {
         fun <T> attempt(what: String, block: () -> T): T? = runCatching(block).onFailure { Log.w(TAG, "$what okunamadı", it) }.getOrNull()
         val club = attempt("bjk.com.tr") { bjk() }
         val europe = attempt("uefa.com") { uefa(UEFA_BJK, false) }
         val nation = attempt("uefa.com milli") { uefa(UEFA_TURKIYE, true) }
         if (club == null && europe == null && nation == null) return@withContext null
-        val known = club.orEmpty()
+        val known = club ?: old.filter { !it.national && it.rangeEnd == 0L }
         // Aynı maç iki kaynakta da varsa bjk.com.tr'deki kalır.
         val extra = europe.orEmpty().filter { e -> known.none { abs(it.time - e.time) < 36 * 3_600_000L } }
-        (known + extra + nation.orEmpty()).sortedBy { it.time }
+        val official = known + extra
+        // Aynı rakiple yakın günde resmî maç açıklandıysa elle eklenen düşer.
+        val drawn = (attempt("ek maçlar") { extras() } ?: old.filter { it.rangeEnd > 0 })
+            .filter { e -> official.none { abs(it.time - e.time) < 5 * 86_400_000L && rival(it) == rival(e) } }
+        (official + drawn + (nation ?: old.filter { it.national })).sortedBy { it.time }
+    }
+
+    /** Rakibin ilk sözcüğünün başı: "Kasımpaşa" ve "Kasımpaşa A.Ş." aynı sayılsın. */
+    private fun rival(m: Match) = shortName(if (m.home.contains("Beşiktaş", true)) m.away else m.home).lowercase(TR).take(5)
+
+    private fun extras(): List<Match> {
+        val a = JSONObject(get(EXTRA)).getJSONArray("maclar")
+        return (0 until a.length()).mapNotNull { i ->
+            runCatching {
+                val o = a.getJSONObject(i)
+                val first = LocalDate.parse(o.getString("ilkGun"))
+                val last = LocalDate.parse(o.optString("sonGun", o.getString("ilkGun")))
+                Match(
+                    first.atTime(12, 0).atZone(ZONE).toInstant().toEpochMilli(), o.getString("ev"), o.getString("deplasman"),
+                    o.optString("turnuva"), timeKnown = false, rangeEnd = last.plusDays(1).atStartOfDay(ZONE).toInstant().toEpochMilli() - 1,
+                )
+            }.getOrNull()
+        }.filter { it.rangeEnd > System.currentTimeMillis() }
     }
 
     private fun get(url: String): String {
@@ -164,20 +190,20 @@ object Matches {
 
     fun toJson(list: List<Match>): String = JSONArray().apply {
         list.take(12).forEach {
-            put(JSONObject().put("t", it.time).put("h", it.home).put("a", it.away).put("c", it.competition).put("n", it.national).put("k", it.timeKnown))
+            put(JSONObject().put("t", it.time).put("h", it.home).put("a", it.away).put("c", it.competition).put("n", it.national).put("k", it.timeKnown).put("e", it.rangeEnd))
         }
     }.toString()
 
     fun fromJson(s: String): List<Match> = runCatching {
         val a = JSONArray(s)
         (0 until a.length()).map { a.getJSONObject(it) }.map {
-            Match(it.getLong("t"), it.getString("h"), it.getString("a"), it.getString("c"), it.optBoolean("n"), it.optBoolean("k", true))
+            Match(it.getLong("t"), it.getString("h"), it.getString("a"), it.getString("c"), it.optBoolean("n"), it.optBoolean("k", true), it.optLong("e"))
         }
     }.getOrDefault(emptyList())
 
     /** Beşiktaş'ın sıradaki maçı; milli maç 30 günden yakınsa o da. */
     fun next(list: List<Match>, now: Long): List<Match> {
-        val left = list.filter { now < (if (it.timeKnown) it.time + LIVE_MS else it.time + 12 * 3_600_000L) }
+        val left = list.filter { now < (if (it.rangeEnd > 0) it.rangeEnd else if (it.timeKnown) it.time + LIVE_MS else it.time + 12 * 3_600_000L) }
         return listOfNotNull(
             left.firstOrNull { !it.national },
             left.firstOrNull { it.national && it.time - now < 30L * 86_400_000L },
@@ -207,6 +233,12 @@ object Matches {
     fun whenText(m: Match, now: Long, short: Boolean = false): String {
         if (m.timeKnown && now >= m.time) return "Şimdi oynanıyor"
         val at = Instant.ofEpochMilli(m.time).atZone(ZONE)
+        val end = Instant.ofEpochMilli(m.rangeEnd).atZone(ZONE)
+        if (m.rangeEnd > 0 && end.toLocalDate() != at.toLocalDate()) {
+            val f = DateTimeFormatter.ofPattern(if (short) "d MMM" else "d MMMM", TR)
+            val days = if (at.month == end.month) "${at.dayOfMonth}–${end.format(f)}" else "${at.format(f)} – ${end.format(f)}"
+            return if (short) days else "$days, günü belli değil"
+        }
         val today: LocalDate = Instant.ofEpochMilli(now).atZone(ZONE).toLocalDate()
         val day = when (at.toLocalDate()) {
             today -> "Bugün"
