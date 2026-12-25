@@ -203,7 +203,14 @@ object Matches {
 
     /** Beşiktaş'ın sıradaki maçı; milli maç 30 günden yakınsa o da. */
     fun next(list: List<Match>, now: Long): List<Match> {
-        val left = list.filter { now < (if (it.rangeEnd > 0) it.rangeEnd else if (it.timeKnown) it.time + LIVE_MS else it.time + 12 * 3_600_000L) }
+        val left = list.filter {
+            val until = when {
+                it.rangeEnd > 0 -> it.rangeEnd
+                it.timeKnown -> it.time + LIVE_MS
+                else -> it.time + 12 * 3_600_000L
+            }
+            until > now
+        }
         return listOfNotNull(
             left.firstOrNull { !it.national },
             left.firstOrNull { it.national && it.time - now < 30L * 86_400_000L },
