@@ -1,3 +1,4 @@
+Güncelleme bitince BuGök kendiliğinden ana ekrana döner (gerekirse izni: Ayarlar › Güncelleme).
 Maç kartı: büyük Beşiktaş logosu, ev ya da deplasman işareti ve rakibin adı; altında tarih ve turnuva.
 Yazılar artık gerçek kalınlığında (saat, selamlama, başlıklar); hava durumu tam görünür ve üstüne gelince de okunur.
 Üst çubuk düzenlendi: maç kartı boşluğu doldurur ve turnuvayı da yazar, kutuların arası eşit, silik yazılar daha okunur.

@@ -173,6 +173,7 @@ class Updater private constructor(context: Context) {
             setAppPackageName(a.pkg)
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
+        if (a.pkg == ctx.packageName && (!silent || MainActivity.front)) Comeback.mark(ctx)
         val id = installer.createSession(params)
         installer.openSession(id).use { s ->
             s.openWrite("apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
@@ -198,6 +199,7 @@ class Updater private constructor(context: Context) {
                 runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { system(apk, version) }
             }
             PackageInstaller.STATUS_SUCCESS -> {
+                if (a.pkg == ctx.packageName) Comeback.afterUpdate(ctx, force = !silent)
                 prefs.setInstalledVersion(apk, version)
                 dir.listFiles()?.filter { it.name.endsWith("-$apk") }?.forEach { it.delete() }
                 status.value = "${a.name} güncellendi"

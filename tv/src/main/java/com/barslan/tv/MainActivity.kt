@@ -139,17 +139,23 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         visible = false
+        // Ekran kapandığı için durduysa ana ekran hâlâ en öndedir.
+        if (getSystemService(android.os.PowerManager::class.java)?.isInteractive != false) front = false
         super.onStop()
     }
 
     override fun onStart() {
         super.onStart()
         visible = true
+        front = true
+        Comeback.shown(this)
     }
 
     companion object {
         /** Ana ekran şu an görünüyor mu (görünmüyorsa Android ekran açmayı kısıtlar). */
         @Volatile var visible = false
+        /** En son açık olan uygulama BuGök mü; ekran kapanınca değişmez. */
+        @Volatile var front = false
     }
 
     override fun onResume() {

@@ -434,7 +434,9 @@ private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
     val list by up.items.collectAsState()
     val status by up.status.collectAsState()
     var auto by remember { mutableStateOf(s.prefs.autoUpdate) }
+    var canReturn by remember { mutableStateOf(Comeback.allowed(ctx)) }
     LaunchedEffect(Unit) { up.check() }
+    LaunchedEffect(Unit) { while (true) { delay(1500); canReturn = Comeback.allowed(ctx) } }
     LazyColumn(contentPadding = PaddingValues(4.dp)) {
         item {
             val n = list.count { it.installed && it.newer }
@@ -449,6 +451,16 @@ private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
             if (a.newer && a.change.isNotEmpty()) Info(a.change)
         }
         item { Action("Kendiliğinden güncelle: " + if (auto) "Açık" else "Kapalı") { auto = !auto; s.prefs.autoUpdate = auto } }
+        item {
+            if (canReturn) InfoLine("Güncelleme bitince", "ana ekrana döner")
+            else Column {
+                Action("Ana ekrana dön iznini aç") {
+                    val uri = android.net.Uri.parse("package:${ctx.packageName}")
+                    s.start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, uri), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                }
+                Info("Güncelleme bitince BuGök'ün kendiliğinden açılması için bir kez gerekli. Açılan ekranda BuGök'e izin ver.")
+            }
+        }
         item {
             if (!ctx.packageManager.canRequestPackageInstalls()) {
                 Action("Kurma izni ver") { s.start(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:${ctx.packageName}")), Intent(Settings.ACTION_SETTINGS)) }
