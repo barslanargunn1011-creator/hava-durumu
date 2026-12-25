@@ -14,6 +14,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -90,6 +92,8 @@ class MainActivity : ComponentActivity() {
         startTab.intValue = intent.getIntExtra("tab", startTab.intValue)
     }
 
+    override fun onStart() { super.onStart(); Store.visible = true }
+    override fun onStop() { super.onStop(); Store.visible = false }
     override fun onPause() { super.onPause(); Store.screen = null }
 
     override fun onResume() {
@@ -551,21 +555,14 @@ private fun Detail(p: Pal, app: App, back: () -> Unit, open: (App) -> Unit) = Ov
         val busy = Store.busy[app.pkg]
         Column(Modifier.padding(horizontal = 20.dp)) {
             Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                // İnerken simgenin çevresinde halka döner
-                Box(Modifier.size(92.dp), contentAlignment = Alignment.Center) {
-                    AppIcon(app, if (busy != null) 58 else 88)
-                    if (busy != null && busy != Store.WAIT) {
-                        val pct = percent(busy)
-                        if (pct != null) CircularProgressIndicator({ pct / 100f }, Modifier.size(90.dp), color = p.accent, trackColor = p.line, strokeWidth = 3.dp)
-                        else CircularProgressIndicator(Modifier.size(90.dp), color = p.accent, trackColor = p.line, strokeWidth = 3.dp)
-                    }
-                }
+                AppIcon(app, 88)
                 Column(Modifier.padding(start = 16.dp)) {
                     Text(app.name, color = p.ink, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
                     Text("Burak", Modifier.padding(top = 2.dp), color = p.accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text("Reklamsız", color = p.muted, fontSize = 13.sp)
                 }
             }
+            if (busy != null && busy != Store.WAIT) DownloadBar(p, app, busy, Modifier.padding(top = 18.dp))
             Row(Modifier.padding(top = 20.dp).fillMaxWidth().glass(p, RoundedCornerShape(22.dp)).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Info(p, r?.versionName?.ifBlank { null } ?: "—", "Sürüm", Modifier.weight(1f))
                 Box(Modifier.size(1.dp, 26.dp).background(p.line))
@@ -617,9 +614,34 @@ private fun Prefs(p: Pal) {
             HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
             SwitchRow(p, "Yalnızca Wi-Fi'de", "Mobil veri harcamasın", wifi) { wifi = it; Store.setWifiOnly(c, it) }
         }
+        Store.tick.value // ayarlardan dönünce izin durumu yenilensin
+        Text("Başka uygulamadayken", Modifier.padding(start = 8.dp, top = 22.dp, bottom = 8.dp), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Column(Modifier.fillMaxWidth().glass(p)) {
+            fun go(vararg l: Intent) { l.any { runCatching { c.startActivity(it) }.isSuccess } }
+            val pkgUri = android.net.Uri.parse("package:${c.packageName}")
+            SwitchRow(p, "Kur penceresi kendiliğinden açılsın", "İndirme bitince hangi uygulamadaysan üstünde açılır", Store.canPopUp(c)) {
+                go(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))
+            }
+            if (Build.MANUFACTURER.equals("xiaomi", true)) {
+                HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
+                LinkRow(p, "Xiaomi: arka planda pencere izni", "\"Arka planda çalışırken açılır pencere\" iznini aç") {
+                    go(Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", c.packageName), Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri))
+                }
+            }
+            HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
+            LinkRow(p, "Bildirim ayarları", "Kur bildirimi ekranın üstünden insin diye kayan bildirimi aç") {
+                go(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName))
+            }
+        }
         Text("İlk güncellemede Android bir kez \"Güncelle\" onayı isteyebilir. Burak Store'dan kurulan uygulamalar (Android 12 ve üstü) sonraki güncellemelerde onaysız güncellenir.\n\nXiaomi'de otomatik güncellemenin kaçmaması için: Ayarlar › Uygulamalar › Burak Store › Otomatik başlatma'yı aç ve pil kısıtlamasını kaldır.",
             Modifier.padding(8.dp, 16.dp), color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
     }
+}
+
+@Composable
+private fun LinkRow(p: Pal, title: String, sub: String, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(18.dp)) {
+    Text(title, color = p.accent, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Text(sub, color = p.muted, fontSize = 13.sp)
 }
 
 @Composable
@@ -642,6 +664,21 @@ private fun size(app: App): String? = Store.remote[app.pkg]?.size?.takeIf { it >
 
 private fun percent(busy: String) = busy.substringAfter('%', "").toIntOrNull()
 
+private fun loading(busy: String) = busy == "Sırada" || busy.startsWith("İndiriliyor")
+
+/** İndirme çubuğu: dolan çizgi, altında yüzde ve inen miktar. */
+@Composable
+private fun DownloadBar(p: Pal, app: App, busy: String, m: Modifier = Modifier) {
+    val pct = percent(busy)
+    val fill by animateFloatAsState((pct ?: 0) / 100f, label = "indirme")
+    Column(m.fillMaxWidth()) {
+        val bar = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape)
+        if (pct != null) LinearProgressIndicator({ fill }, bar, color = p.accent, trackColor = p.line, drawStopIndicator = {})
+        else LinearProgressIndicator(bar, color = p.accent, trackColor = p.line)
+        Text(if (pct != null) listOfNotNull("%$pct", Store.amount[app.pkg]).joinToString(" · ") else busy, Modifier.padding(top = 4.dp), color = p.muted, fontSize = 12.sp, maxLines = 1)
+    }
+}
+
 /** Simge, ad, tek satır bilgi. Düğme yalnızca yapılacak iş varsa görünür; yüklü ve güncelse "Yüklü" yazar. */
 @Composable
 private fun AppRow(p: Pal, app: App, openButton: Boolean = false, onClick: () -> Unit) {
@@ -653,7 +690,8 @@ private fun AppRow(p: Pal, app: App, openButton: Boolean = false, onClick: () ->
         AppIcon(app, 56)
         Column(Modifier.weight(1f).padding(start = 14.dp, end = 10.dp)) {
             Text(app.name, color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (busy != null && busy != Store.WAIT) DownloadBar(p, app, busy, Modifier.padding(top = 6.dp))
+            else Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (state == State.CURRENT && !openButton) {
                     LineIcon(Line.CHECK, p.good, 13.dp)
                     Text("Yüklü", Modifier.padding(start = 4.dp), color = p.muted, fontSize = 13.sp)
@@ -682,10 +720,11 @@ private fun ActionButton(p: Pal, app: App, m: Modifier = Modifier, openFilled: B
     when {
         // Onay penceresi kaybolduysa dokununca kurulum ekranı yeniden açılır
         busy == Store.WAIT -> Btn(p, "Kur", true, m) { Store.openSystemInstaller(c.applicationContext, app.pkg, Store.targetVersion(app.pkg)) }
-        busy != null -> Btn(p, percent(busy)?.let { "%$it" } ?: busy, false, m) {}
+        busy != null && loading(busy) -> Btn(p, "İptal", false, m) { Store.cancel(app.pkg) }
+        busy != null -> Btn(p, busy, false, m) {}
         state == State.CURRENT -> Btn(p, "Aç", openFilled, m) { Store.open(c, app.pkg) }
         else -> Btn(p, if (state == State.UPDATE) "Güncelle" else "Yükle", true, m) {
-            if (!Store.hasPermission(c)) askPermission(c) else Thread { Store.install(c.applicationContext, app) }.start()
+            if (!Store.hasPermission(c)) askPermission(c) else Store.download(c.applicationContext, listOf(app))
         }
     }
 }
@@ -693,7 +732,7 @@ private fun ActionButton(p: Pal, app: App, m: Modifier = Modifier, openFilled: B
 private fun updateAll(c: Context, list: List<App>) {
     if (!Store.hasPermission(c)) { askPermission(c); return }
     // Burak Store en sona: kendini güncelleyince kapanır
-    Thread { list.sortedBy { it.pkg == c.packageName }.forEach { Store.install(c.applicationContext, it) } }.start()
+    Store.download(c.applicationContext, list.sortedBy { it.pkg == c.packageName })
 }
 
 private val ICONS = ConcurrentHashMap<String, ImageBitmap>()
@@ -707,6 +746,9 @@ private fun draw(layers: List<Drawable>, adaptive: Boolean): ImageBitmap {
     layers.forEach { it.setBounds(-pad, -pad, ICON_PX + pad, ICON_PX + pad); it.draw(cv) }
     return b.asImageBitmap()
 }
+
+/** Bildirimlerde kullanılan simge. */
+fun iconBitmap(c: Context, pkg: String): android.graphics.Bitmap? = runCatching { (installedIcon(c, pkg) ?: builtInIcon(c, pkg))?.asAndroidBitmap() }.getOrNull()
 
 /** Kurulu uygulamanın ana ekranda görünen simgesi: seçilen simge (Ankara Ulaşım) ve günün simgesi (Takvim) dahil. */
 private fun installedIcon(c: Context, pkg: String): ImageBitmap? = runCatching {

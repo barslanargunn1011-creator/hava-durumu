@@ -148,11 +148,26 @@ object Store {
 
     // ---- İndir ve kur ----
     /** APK'yı indirip kurar. [silent]: arka planda (kullanıcı onayı gerekmeyen güncellemeler). */
-    fun install(c: Context, app: App, silent: Boolean = false): Boolean {
-        // Aynı uygulama zaten iniyor/kuruluyorsa ikinci kez başlatma
-        synchronized(this) { if (busy.containsKey(app.pkg)) return false; busy[app.pkg] = "Sırada" }
-        return synchronized(QUEUE) { doInstall(c, app, silent) }
+    fun install(c: Context, app: App, silent: Boolean = false): Boolean = reserve(app.pkg) && installReserved(c, app, silent)
+
+    /** Sıraya alır; aynı uygulama zaten iniyor/kuruluyorsa false. */
+    fun reserve(pkg: String): Boolean = synchronized(this) { if (busy.containsKey(pkg)) false else { cancelled -= pkg; busy[pkg] = "Sırada"; true } }
+    fun installReserved(c: Context, app: App, silent: Boolean): Boolean = synchronized(QUEUE) { doInstall(c, app, silent) }
+
+    /** Uygulamadan başlatılan indirme: ön plan hizmetinde sürer, başka uygulamaya geçince durmaz. */
+    fun download(c: Context, apps: List<App>) {
+        val list = apps.filter { reserve(it.pkg) }
+        if (list.isEmpty()) return
+        runCatching { DownloadService.start(c, list.map { it.pkg }) }
+            .onFailure { Thread { list.forEach { installReserved(c, it, false) } }.start() }
     }
+
+    private val cancelled = java.util.concurrent.CopyOnWriteArraySet<String>()
+    fun cancel(pkg: String) { if (busy[pkg]?.let { it == "Sırada" || it.startsWith("İndiriliyor") } == true) cancelled += pkg }
+    private class Cancelled : Exception()
+
+    /** İnen miktar: "7,1 MB / 15,8 MB". */
+    val amount = mutableStateMapOf<String, String>()
 
     /** Kurulmakta olan sürüm. */
     private val target = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -162,9 +177,11 @@ object Store {
     private val QUEUE = Any()
 
     private fun doInstall(c: Context, app: App, silent: Boolean): Boolean {
+        if (cancelled.remove(app.pkg)) { busy.remove(app.pkg); return false }
         val version = remote[app.pkg]?.version ?: 0L
         target[app.pkg] = version
         busy[app.pkg] = "İndiriliyor"
+        Progress.show(c, app, -1, "Başlıyor")
         val dir = File(c.cacheDir, "apk").apply { mkdirs() }
         val f = File.createTempFile(app.apk.removeSuffix(".apk") + "_", ".apk", dir)
         try {
@@ -175,13 +192,24 @@ object Store {
                 val total = con.contentLengthLong
                 con.inputStream.use { inp -> f.outputStream().use { out ->
                     val buf = ByteArray(64 * 1024); var done = 0L; var n: Int; var last = -1
+                    fun mb(b: Long) = String.format(java.util.Locale("tr"), "%.1f MB", b / 1048576.0)
+                    var shown = 0L
                     while (inp.read(buf).also { n = it } > 0) {
+                        if (cancelled.remove(app.pkg)) throw Cancelled()
                         out.write(buf, 0, n); done += n
-                        if (total > 0) { val p = (done * 100 / total).toInt(); if (p != last) { last = p; busy[app.pkg] = "İndiriliyor %$p" } }
+                        if (total > 0) { val p = (done * 100 / total).toInt(); 
+                            if (p != last) {
+                                last = p; busy[app.pkg] = "İndiriliyor %$p"; amount[app.pkg] = "${mb(done)} / ${mb(total)}"
+                                // Android saniyede birkaç bildirimden fazlasını düşürür
+                                val now = android.os.SystemClock.elapsedRealtime()
+                                if (now - shown > 400) { shown = now; Progress.show(c, app, p, "%$p · ${amount[app.pkg]}") }
+                            }
+                        }
                     }
                 } }
             } finally { con.disconnect() }
-            busy[app.pkg] = "Kuruluyor"
+            busy[app.pkg] = "Kuruluyor"; amount.remove(app.pkg)
+            Progress.show(c, app, -1, "Kuruluyor")
             // Kurulum engellenirse telefonun yükleyicisi bu kopyayı açar; kurulunca silinir
             f.copyTo(ready(c, app.pkg), overwrite = true)
             val pi = c.packageManager.packageInstaller
@@ -210,6 +238,9 @@ object Store {
                 WAITING.remove(app.pkg)
             }
             return true
+        } catch (e: Cancelled) {
+            busy.remove(app.pkg)
+            return false
         } catch (e: Exception) {
             busy.remove(app.pkg)
             error.value = "${app.name}: ${e.message ?: "indirilemedi"}"
@@ -217,6 +248,8 @@ object Store {
         } finally {
             // Dosya kurulum oturumuna yazıldı; yer kaplamasın
             f.delete()
+            amount.remove(app.pkg)
+            if (!DownloadService.running) Progress.clear(c)
         }
     }
 
@@ -239,6 +272,7 @@ object Store {
         val i = systemInstaller(c, pkg) ?: return false
         external[pkg] = version; busy[pkg] = WAIT
         // Oturumla kurulum hâlâ bekliyorsa kapat; onun "iptal edildi" sonucu dikkate alınmaz
+        clearAsk(c, pkg)
         confirming.remove(pkg)?.let { abandoned += it; runCatching { c.packageManager.packageInstaller.abandonSession(it) } }
         return runCatching { launch(c, i) }.onFailure { external.remove(pkg) }.isSuccess
     }
@@ -263,6 +297,77 @@ object Store {
         main.postDelayed({ if (screen != null && confirming[pkg] == session) openSystemInstaller(c, pkg, version) }, 3000)
     }
 
+    /** Mağaza ekranı görünüyor mu (üstünde onay penceresi olsa da). */
+    @Volatile var visible = false
+
+    /** Kur penceresini başka uygulamanın üstünde açma izni. */
+    fun canPopUp(c: Context) = android.provider.Settings.canDrawOverlays(c)
+
+    private val pending = java.util.concurrent.ConcurrentHashMap<String, Intent>()
+    @Volatile private var popped: String? = null
+    @Volatile private var poppedAt = 0L
+
+    /**
+     * Kullanıcı başka uygulamadayken kurulum onayı: ekranın üstünden inen "Kur" bildirimi, izin verildiyse
+     * onay penceresinin kendisi de. [i] null ise telefonun kendi yükleyicisi kullanılır.
+     */
+    fun ask(c: Context, pkg: String, version: Long, session: Int, i: Intent?, silent: Boolean) {
+        val open = i ?: systemInstaller(c, pkg)
+        if (open == null) { finished(c, pkg, 0, false); return }
+        busy[pkg] = WAIT
+        if (i == null) { confirming.remove(pkg); external[pkg] = version } else confirming[pkg] = session
+        val app = CATALOG.firstOrNull { it.pkg == pkg }
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(ASK_CHANNEL, "Kurulum onayı", NotificationManager.IMPORTANCE_HIGH))
+        val pi = PendingIntent.getActivity(c, pkg.hashCode(), Intent(open).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val icon = android.graphics.drawable.Icon.createWithResource(c, android.R.drawable.stat_sys_download_done)
+        runCatching {
+            nm.notify(pkg.hashCode(), Notification.Builder(c, ASK_CHANNEL).setSmallIcon(icon).setLargeIcon(app?.let { iconBitmap(c, it.pkg) })
+                .setContentTitle("${app?.name ?: pkg} kurulmaya hazır").setContentText("İndirildi. Kurmak için dokun.")
+                .setCategory(Notification.CATEGORY_RECOMMENDATION).setContentIntent(pi).setAutoCancel(true)
+                .addAction(Notification.Action.Builder(icon, "Kur", pi).build()).build())
+        }
+        // Kendiliğinden inen güncellemeler pencere açıp kullanıcıyı bölmez, yalnızca bildirim bırakır
+        if (!silent && canPopUp(c)) { pending[pkg] = open; popNext(c) }
+        WAITING[pkg]?.countDown()
+    }
+
+    /** Pencereler tek tek açılır; iki pencere birbirini iptal eder. */
+    private fun popNext(c: Context) {
+        synchronized(pending) {
+            if (visible || popped != null && System.currentTimeMillis() - poppedAt < 120_000) return
+            val (pkg, i) = pending.entries.firstOrNull()?.toPair() ?: return
+            pending.remove(pkg); popped = pkg; poppedAt = System.currentTimeMillis()
+            runCatching { c.startActivity(Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+    }
+
+    private const val ASK_CHANNEL = "kurulum"
+    private fun clearAsk(c: Context, pkg: String) {
+        pending.remove(pkg); if (popped == pkg) popped = null
+        c.getSystemService(NotificationManager::class.java).cancel(pkg.hashCode())
+    }
+
+    /** Xiaomi kurulumu kestiğinde: mağaza önde ise yükleyiciyi aç, değilse bildirimle sor. */
+    fun denied(c: Context, pkg: String, version: Long, silent: Boolean) {
+        main.postDelayed({
+            if (silent || !visible) ask(c, pkg, version, -1, null, silent)
+            else if (!openSystemInstaller(c, pkg, version)) finished(c, pkg, 0, false)
+        }, if (visible || silent) 0 else 700)
+    }
+
+    fun installedNotice(c: Context, pkg: String) {
+        val app = CATALOG.firstOrNull { it.pkg == pkg } ?: return
+        val i = c.packageManager.getLaunchIntentForPackage(pkg) ?: return
+        val nm = c.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("updates", "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT))
+        val pi = PendingIntent.getActivity(c, pkg.hashCode() + 1, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        runCatching {
+            nm.notify(pkg.hashCode(), Notification.Builder(c, "updates").setSmallIcon(android.R.drawable.stat_sys_download_done).setLargeIcon(iconBitmap(c, pkg))
+                .setContentTitle("${app.name} yüklendi").setContentText("Açmak için dokun").setContentIntent(pi).setAutoCancel(true).build())
+        }
+    }
+
     /** Mağazaya dönülünce: yükleyicideki kurulum bitmiş ya da vazgeçilmiştir; sıradakine geç. */
     fun resumed(c: Context) {
         external.keys.toList().forEach { pkg ->
@@ -274,6 +379,8 @@ object Store {
 
     fun finished(c: Context, pkg: String, version: Long, ok: Boolean) {
         confirming.remove(pkg)
+        clearAsk(c, pkg)
+        popNext(c)
         if (ok) ready(c, pkg).delete()
         WAITING[pkg]?.countDown()
         busy.remove(pkg)
@@ -322,33 +429,21 @@ class InstallReceiver : BroadcastReceiver() {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-                if (silent) {
-                    // Arka planda onay ekranı açılamaz: bildirimle sor
-                    val name = CATALOG.firstOrNull { it.pkg == pkg }?.name ?: pkg
-                    val nm = c.getSystemService(NotificationManager::class.java)
-                    nm.createNotificationChannel(NotificationChannel("updates", "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT))
-                    val pi = PendingIntent.getActivity(c, pkg.hashCode(), confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
-                    val kur = Notification.Action.Builder(
-                        android.graphics.drawable.Icon.createWithResource(c, android.R.drawable.stat_sys_download_done), "Kur", pi
-                    ).build()
-                    runCatching {
-                        nm.notify(pkg.hashCode(), Notification.Builder(c, "updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
-                            .setContentTitle("$name güncellemesi hazır").setContentText("Kurmak için Kur'a dokun")
-                            .setContentIntent(pi).addAction(kur).setAutoCancel(true).build())
-                    }
-                    Store.finished(c, pkg, 0, false)
-                } else {
-                    Store.confirm(c.applicationContext, pkg, i.getLongExtra("version", 0), i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1), confirm)
-                }
+                val session = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+                val version = i.getLongExtra("version", 0)
+                if (silent || !Store.visible) Store.ask(c.applicationContext, pkg, version, session, confirm, silent)
+                else Store.confirm(c.applicationContext, pkg, version, session, confirm)
             }
-            PackageInstaller.STATUS_SUCCESS -> Store.finished(c, pkg, i.getLongExtra("version", 0), true)
+            PackageInstaller.STATUS_SUCCESS -> {
+                Store.finished(c, pkg, i.getLongExtra("version", 0), true)
+                if (!silent && !Store.visible) Store.installedNotice(c, pkg)
+            }
             else -> {
                 if (Store.isAbandoned(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1))) return
                 val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 val denied = msg?.contains("Permission denied", true) == true
-                if (denied && !silent && Store.openSystemInstaller(c, pkg, i.getLongExtra("version", 0))) return
+                if (denied) { Store.denied(c.applicationContext, pkg, i.getLongExtra("version", 0), silent); return }
                 Store.finished(c, pkg, 0, false)
-                if (denied && silent) Store.notify(c, "${CATALOG.firstOrNull { it.pkg == pkg }?.name ?: pkg} güncellemesi hazır", "Burak Store'u açıp Güncelle'ye dokun")
                 if (!silent) Store.error.value = "Kurulamadı" + (msg?.let { ": $it" } ?: "")
             }
         }
