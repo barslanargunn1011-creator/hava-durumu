@@ -51,31 +51,53 @@ class Widget : AppWidgetProvider() {
 private fun miniIds(c: Context, cls: Class<*>) =
     android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
 
-/** Üstte küçük etiket, altta büyük değer. */
-private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
-                 open: android.app.PendingIntent?) {
-    val v = android.widget.RemoteViews(c.packageName, layout)
-    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
-    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
-    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
-}
 class MiniWidget : android.appwidget.AppWidgetProvider() {
     override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = refreshMini(c)
+    override fun onAppWidgetOptionsChanged(c: Context, m: android.appwidget.AppWidgetManager, id: Int, o: android.os.Bundle?) = refreshMini(c)
 }
 
-/** Sıradaki ödeme; geciken varsa onu, hiç ödeme yoksa aylık toplamı gösterir. */
+/** Kaydırmalı ödemeler; hiç ödeme yoksa aylık toplam görünür. */
 fun refreshMini(c: Context) {
     val ids = miniIds(c, MiniWidget::class.java)
     if (ids.isEmpty()) return
     val st = Store.settings(c)
-    val subs = Store.subs(c).filter { it.active }
-    val today = LocalDate.now()
-    val late = subs.sumOf { it.overdue(today).size }
-    val next = subs.mapNotNull { s -> s.nextDue(today)?.let { s to it } }.minByOrNull { it.second }
+    val total = Store.subs(c).filter { it.active }.sumOf { st.toTry(it.monthly, it.currency) }
     val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-    if (next == null) mini(c, ids, R.layout.w_mini, if (late > 0) "$late geciken ödeme" else "Aylık toplam",
-        money(subs.sumOf { st.toTry(it.monthly, it.currency) }), open)
-    else mini(c, ids, R.layout.w_mini,
-        if (late > 0) "$late geciken ödeme" else if (next.second == today) "Bugün ödenecek" else "Sıradaki · ${next.second.format(trShort)}",
-        "${next.first.name} · ${money(next.first.amount, next.first.currency)}", open)
+    val m = AppWidgetManager.getInstance(c)
+    for (id in ids) {
+        val v = RemoteViews(c.packageName, R.layout.w_mini)
+        v.setTextViewText(R.id.m_label, "Aylık toplam"); v.setTextViewText(R.id.m_main, money(total))
+        v.setEmptyView(R.id.stack, R.id.m_bos)
+        v.setOnClickPendingIntent(R.id.m_bos, open)
+        Kaydir.bagla(c, v, id, OdemeKartlari::class.java, open)
+        m.updateAppWidget(id, v)
+    }
+    Kaydir.yenile(c, ids)
+}
+
+/** Kaydırdıkça bir sonraki ödeme. */
+class OdemeKartlari : android.widget.RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
+        private var kartlar = emptyList<Pair<String, String>>()
+        override fun yukle(): Int {
+            val today = LocalDate.now()
+            val subs = Store.subs(c).filter { it.active }
+            val late = subs.sumOf { it.overdue(today).size }
+            kartlar = subs.mapNotNull { s -> s.nextDue(today)?.let { s to it } }.sortedBy { it.second }.take(8).mapIndexed { i, (s, d) ->
+                val label = when {
+                    i == 0 && late > 0 -> "$late geciken ödeme"
+                    d == today -> "Bugün ödenecek"
+                    i == 0 -> "Sıradaki · ${d.format(trShort)}"
+                    else -> d.format(trShort)
+                }
+                label to "${s.name} · ${money(s.amount, s.currency)}"
+            }
+            return kartlar.size
+        }
+        override fun kart(i: Int) = RemoteViews(c.packageName, R.layout.w_kart_odeme).apply {
+            setTextViewText(R.id.k_label, kartlar[i].first); setTextViewText(R.id.k_main, kartlar[i].second)
+            setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, kartlar.size, i, 0xFF16192B.toInt()))
+            setOnClickFillInIntent(R.id.k_root, Intent())
+        }
+    }
 }

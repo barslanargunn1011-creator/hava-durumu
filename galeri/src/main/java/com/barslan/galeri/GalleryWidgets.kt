@@ -9,20 +9,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Size
 import android.view.View
 import android.widget.RemoteViews
+import android.widget.RemoteViewsService
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -45,6 +43,7 @@ abstract class GalleryWidget(val style: String, val defaultSource: String) : App
                 ids.forEach { id ->
                     runCatching { manager.updateAppWidget(id, render(context, id, style, defaultSource)) }
                 }
+                Kaydir.yenile(context, ids)
             } finally {
                 pending.finish()
             }
@@ -102,13 +101,9 @@ private data class Pick(val uri: Uri, val date: Long, val album: String, val lib
 
 private fun choose(context: Context, id: Int, source: String, need: Int): Pair<List<Pick>, String> {
     if (source == "picked") {
-        val prefs = widgetPrefs(context)
-        val uris = prefs.getString("w$id", "").orEmpty().split("\n").filter { it.isNotBlank() }
+        val uris = widgetPrefs(context).getString("w$id", "").orEmpty().split("\n").filter { it.isNotBlank() }
         if (uris.isEmpty()) return emptyList<Pick>() to ""
-        // Her yenilemede sıradaki fotoğrafa geçer
-        val index = prefs.getInt("i$id", -1).plus(1).mod(uris.size)
-        prefs.edit().putInt("i$id", index).apply()
-        return listOf(Pick(Uri.parse(uris[index]), 0, "", false)) to "${index + 1}/${uris.size}"
+        return uris.map { Pick(Uri.parse(it), 0, "", false) } to ""
     }
     if (!canReadPhotos(context)) return emptyList<Pick>() to ""
     val photos = loadMedia(context).filter { !it.video && !it.trashed }
@@ -150,17 +145,15 @@ fun widgetPixels(options: Bundle?, fallback: Float, longest: Int): Pair<Int, Int
     else (longest * ratio).toInt().coerceAtLeast(1) to longest
 }
 
-/** [source] fotoğrafı [rect] alanına ortadan kırparak, köşeleri yuvarlatılmış çizer. */
-private fun Canvas.cover(source: Bitmap, rect: RectF, radius: Float, circle: Boolean = false) {
-    val scale = maxOf(rect.width() / source.width, rect.height() / source.height)
-    val matrix = Matrix().apply {
+/** Fotoğrafı widget oranına göre ortadan kırpar. */
+private fun crop(source: Bitmap, w: Int, h: Int): Bitmap {
+    val scale = maxOf(w.toFloat() / source.width, h.toFloat() / source.height)
+    val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    Canvas(out).drawBitmap(source, Matrix().apply {
         setScale(scale, scale)
-        postTranslate(rect.left + (rect.width() - source.width * scale) / 2, rect.top + (rect.height() - source.height * scale) / 2)
-    }
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-        shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(matrix) }
-    }
-    if (circle) drawOval(rect, paint) else drawRoundRect(rect, radius, radius, paint)
+        postTranslate((w - source.width * scale) / 2, (h - source.height * scale) / 2)
+    }, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    return out
 }
 
 private fun dateText(millis: Long): String {
@@ -170,80 +163,78 @@ private fun dateText(millis: Long): String {
     return d.format(DateTimeFormatter.ofPattern(if (d.year == year) "d MMMM" else "d MMMM yyyy", turkish))
 }
 
+/** Widget'ın çerçevesi; fotoğraflar kaydırılan kartlarda ([FotoKartlari]). */
 fun render(context: Context, id: Int, style: String, defaultSource: String): RemoteViews {
     val source = widgetPrefs(context).getString("src_$id", null) ?: defaultSource
-    val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(id)
-    val density = context.resources.displayMetrics.density
     val setup = PendingIntent.getActivity(
         context, id,
         Intent(context, WidgetSetup::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             .setData(Uri.parse("galeri://setup/$id")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
-    val layout = R.layout.widget_photo
-    val views = RemoteViews(context.packageName, layout)
-    val need = 1
-    val (picks, title) = choose(context, id, source, need)
+    val views = RemoteViews(context.packageName, R.layout.widget_photo)
+    views.setTextViewText(
+        R.id.empty,
+        when {
+            source == "picked" -> "Fotoğraf seçmek için dokun"
+            !canReadPhotos(context) -> "Galeri'yi açıp izin ver"
+            source == "fav" -> "Henüz favori yok\nDeğiştirmek için dokun"
+            else -> "Henüz fotoğraf yok\nDeğiştirmek için dokun"
+        }
+    )
+    views.setEmptyView(R.id.stack, R.id.empty)
+    views.setOnClickPendingIntent(R.id.empty, setup)
+    // Dokunulan kartın fotoğrafı eklenebilsin diye değiştirilebilir; hedef yalnızca kendi uygulamamız
+    val open = PendingIntent.getActivity(
+        context, id + 100000,
+        Intent(Intent.ACTION_VIEW).setClass(context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+    )
+    Kaydir.bagla(context, views, id, FotoKartlari::class.java, open)
+    return views
+}
 
-    if (picks.isEmpty()) {
-        views.setViewVisibility(R.id.empty, View.VISIBLE)
-        views.setTextViewText(
-            R.id.empty,
-            when {
-                source == "picked" -> "Fotoğraf seçmek için dokun"
-                !canReadPhotos(context) -> "Galeri'yi açıp izin ver"
-                source == "fav" -> "Henüz favori yok\nDeğiştirmek için dokun"
-                else -> "Fotoğraf bulunamadı\nDeğiştirmek için dokun"
-            }
-        )
-        views.setViewVisibility(R.id.photo, View.GONE)
-        views.setViewVisibility(R.id.shade, View.GONE)
-        views.setOnClickPendingIntent(R.id.root, setup)
-        return views
-    }
-    views.setViewVisibility(R.id.empty, View.GONE)
-    views.setViewVisibility(R.id.photo, View.VISIBLE)
-    val radius = 24f * density
+/** Kaydırdıkça sıradaki fotoğraf. */
+class FotoKartlari : RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+        return object : KaydirFactory(applicationContext) {
+            private var picks = emptyList<Pick>()
+            private var title = ""
+            private val mini = AppWidgetManager.getInstance(c).getAppWidgetInfo(id)?.provider?.className == MiniPhotoWidget::class.java.name
 
-    when (style) {
-        else -> { // photo, clock
-            val (w, h) = widgetPixels(options, if (style == "mini") 2f else 1f, 900)
-            val bmp = decode(context, picks[0], 1000)
-            if (bmp != null) {
-                val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                Canvas(out).cover(bmp, RectF(0f, 0f, w.toFloat(), h.toFloat()), if (style == "mini") h * 0.3f else radius * w / 400f)
-                views.setImageViewBitmap(R.id.photo, out)
+            override fun yukle(): Int {
+                // Bütün galeri widget'larının varsayılan kaynağı öne çıkanlar
+                val (list, name) = choose(c, id, widgetPrefs(c).getString("src_$id", null) ?: "featured", 8)
+                picks = list; title = name
+                return list.size
             }
-            if (style == "mini") views.setViewVisibility(R.id.shade, View.GONE)
-            if (style == "photo") {
-                val p = picks[0]
+
+            override fun bos() = RemoteViews(c.packageName, R.layout.w_kart_foto).apply { setViewVisibility(R.id.shade, View.GONE) }
+
+            override fun kart(i: Int): RemoteViews {
+                val p = picks[i]
+                val v = RemoteViews(c.packageName, R.layout.w_kart_foto)
+                val (w, h) = widgetPixels(AppWidgetManager.getInstance(c).getAppWidgetOptions(id), if (mini) 2f else 1f, 800)
+                decode(c, p, 1000)?.let { v.setImageViewBitmap(R.id.photo, crop(it, w, h)) }
                 val years = p.date.takeIf { it > 0 }?.let {
                     LocalDate.now().year - Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).year
                 } ?: 0
                 val (t, s) = when {
-                    !p.library -> "Seçtiklerim" to title
+                    !p.library -> "Seçtiklerim" to "${i + 1}/${picks.size}"
                     title == "memory" -> "$years yıl önce bugün" to dateText(p.date)
                     title.isNotEmpty() -> title to dateText(p.date)
                     else -> dateText(p.date) to p.album
                 }
-                views.setTextViewText(R.id.title, t)
-                views.setTextViewText(R.id.subtitle, s)
-                views.setViewVisibility(R.id.shade, if (t.isEmpty()) View.GONE else View.VISIBLE)
+                v.setTextViewText(R.id.title, t)
+                v.setTextViewText(R.id.subtitle, s)
+                // 2×1'de yer dar olduğu için yazı yok
+                v.setViewVisibility(R.id.shade, if (mini || t.isEmpty()) View.GONE else View.VISIBLE)
+                v.setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, picks.size, i, Color.WHITE))
+                v.setOnClickFillInIntent(R.id.k_root, Intent().setDataAndType(p.uri, "image/*"))
+                return v
             }
         }
     }
-
-    // Tek fotoğraflı widget'ta dokununca o fotoğraf açılır, diğerlerinde Galeri
-    val single = need == 1
-    val open = if (single) PendingIntent.getActivity(
-        context, id + 100000,
-        Intent(Intent.ACTION_VIEW).setClass(context, MainActivity::class.java).setDataAndType(picks[0].uri, "image/*")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-    ) else PendingIntent.getActivity(
-        context, id + 200000, Intent(context, MainActivity::class.java).setData(Uri.parse("galeri://open/$id")),
-        PendingIntent.FLAG_IMMUTABLE
-    )
-    views.setOnClickPendingIntent(R.id.root, open)
-    return views
 }

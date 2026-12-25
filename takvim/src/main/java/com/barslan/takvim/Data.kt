@@ -255,10 +255,12 @@ object Agenda {
         return out.take(limit)
     }
 
-    fun nextMatch(c: Context): Match? {
+    fun nextMatch(c: Context): Match? = nextMatches(c, 1).firstOrNull()
+
+    fun nextMatches(c: Context, limit: Int): List<Match> {
         val now = System.currentTimeMillis()
         val today = LocalDate.now()
-        return Store.matches(c).firstOrNull { (it.timeKnown && it.kickoff + 2 * 3600_000 > now) || (!it.timeKnown && !it.date.isBefore(today)) }
+        return Store.matches(c).filter { (it.timeKnown && it.kickoff + 2 * 3600_000 > now) || (!it.timeKnown && !it.date.isBefore(today)) }.take(limit)
     }
 }
 

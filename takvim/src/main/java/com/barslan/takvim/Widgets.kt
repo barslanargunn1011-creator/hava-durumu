@@ -78,16 +78,17 @@ fun refreshWidgets(c: Context) {
         m.updateAppWidget(list, v)
     }
     ids(c, MatchMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
-        val v = RemoteViews(c.packageName, R.layout.w_mini_match)
-        val nm = Agenda.nextMatch(c)
-        v.setTextViewText(R.id.m_label, when {
-            nm == null -> "Beşiktaş"
-            nm.date == today -> "BJK · Bugün" + (if (nm.timeKnown) " ${nm.timeText}" else "")
-            else -> "BJK · ${nm.date.format(dayFmt)}" + (if (nm.timeKnown) " ${nm.timeText}" else "")
-        })
-        v.setTextViewText(R.id.m_main, nm?.let { pretty(it.opponent) } ?: "Fikstür bekleniyor")
-        v.setOnClickPendingIntent(R.id.m_root, openApp(c, "matches"))
-        m.updateAppWidget(list, v)
+        val open = openApp(c, "matches")
+        for (id in list) {
+            val v = RemoteViews(c.packageName, R.layout.w_mini_match)
+            v.setTextViewText(R.id.m_label, "Beşiktaş")
+            v.setTextViewText(R.id.m_main, "Fikstür bekleniyor")
+            v.setEmptyView(R.id.stack, R.id.m_bos)
+            v.setOnClickPendingIntent(R.id.m_bos, open)
+            Kaydir.bagla(c, v, id, MacKartlari::class.java, open)
+            m.updateAppWidget(id, v)
+        }
+        Kaydir.yenile(c, list)
     }
     ids(c, TodayWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val v = RemoteViews(c.packageName, R.layout.w_today)
@@ -264,5 +265,23 @@ private fun monthGrid(c: Context, v: RemoteViews, p: String, today: LocalDate, l
         }
         if (dot != 0) v.setViewVisibility(dot, if (inMonth && !match && Agenda.hasAnything(c, d)) View.VISIBLE else View.GONE)
         if (inMonth) v.setOnClickPendingIntent(rid(c, "${p}c$i"), openApp(c, "day/$d"))
+    }
+}
+
+/** Sıradaki maç widget'ının kartları: kaydırdıkça bir sonraki maç. */
+class MacKartlari : android.widget.RemoteViewsService() {
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
+        private var maclar = emptyList<Match>()
+        override fun yukle(): Int { maclar = Agenda.nextMatches(c, 6); return maclar.size }
+        override fun kart(i: Int): RemoteViews {
+            val x = maclar[i]
+            val day = if (x.date == LocalDate.now()) "Bugün" else x.date.format(dayFmt)
+            return RemoteViews(c.packageName, R.layout.w_kart_mac).apply {
+                setTextViewText(R.id.k_label, "BJK · $day" + if (x.timeKnown) " ${x.timeText}" else "")
+                setTextViewText(R.id.k_main, pretty(x.opponent))
+                setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, maclar.size, i, Color.WHITE))
+                setOnClickFillInIntent(R.id.k_root, Intent())
+            }
+        }
     }
 }

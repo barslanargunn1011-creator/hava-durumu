@@ -1,11 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-<FrameLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/photo_bg">
-    <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Fotoğraf" />
-    <LinearLayout android:id="@+id/shade" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="@drawable/photo_shade" android:orientation="vertical" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="28dp" android:paddingBottom="12dp">
-        <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:shadowColor="#99000000" android:shadowRadius="4" />
-        <TextView android:id="@+id/subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:shadowColor="#99000000" android:shadowRadius="4" />
-    </LinearLayout>
-    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="14dp" android:visibility="gone" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
+<FrameLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/photo_bg" android:clipToOutline="true">
+    <StackView android:id="@+id/stack" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="bottom|start" android:layout_marginStart="-4dp" android:layout_marginBottom="-4dp" android:loopViews="true" />
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:padding="14dp" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" />
 </FrameLayout>
 <!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
 <TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Galeri" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
