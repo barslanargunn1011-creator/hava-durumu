@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -134,13 +135,13 @@ private fun TopBar(s: LauncherState) {
     }
     Row(Modifier.fillMaxWidth().height(BAR_H), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.height(BAR_H).glass(RoundedCornerShape(24.dp)).padding(start = 20.dp, end = 5.dp),
+            Modifier.height(BAR_H).glass(RoundedCornerShape(24.dp)).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(SimpleDateFormat("HH:mm", TR).format(now), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(14.dp))
-            Text(SimpleDateFormat("d MMMM EEEE yyyy", TR).format(now), fontSize = 14.sp, color = Dim)
-            Box(Modifier.padding(horizontal = 12.dp).width(1.dp).height(20.dp).background(Color(0x40FFFFFF)))
+            Spacer(Modifier.width(10.dp))
+            Text(SimpleDateFormat("d MMMM EEEE", TR).format(now), fontSize = 13.sp, color = Dim, maxLines = 1)
+            Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(20.dp).background(Color(0x40FFFFFF)))
             TvBox(
                 Modifier.size(38.dp), shape = CircleShape, glass = false,
                 onFocusChange = { f ->
@@ -171,17 +172,17 @@ private fun TopBar(s: LauncherState) {
         }
         Box(Modifier.weight(1f).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) { MatchPill(s, BAR_H) }
         WeatherPill(s)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         val notifs by TvListener.items.collectAsState()
-        TvBox(Modifier.size(BAR_H), shape = CircleShape, onClick = { s.showNotifications = true }) { _ ->
-            Image(androidx.compose.ui.res.painterResource(R.drawable.ic_zil), "Bildirimler", Modifier.align(Alignment.Center).size(25.dp))
+        TvBox(Modifier.size(42.dp), shape = CircleShape, onClick = { s.showNotifications = true }) { _ ->
+            Image(androidx.compose.ui.res.painterResource(R.drawable.ic_zil), "Bildirimler", Modifier.align(Alignment.Center).size(23.dp))
             if (notifs.isNotEmpty()) {
-                Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(9.dp).background(Color(0xFFFF6B6B), CircleShape))
+                Box(Modifier.align(Alignment.TopEnd).padding(7.dp).size(9.dp).background(Color(0xFFFF6B6B), CircleShape))
             }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         TvBox(Modifier.height(BAR_H), shape = RoundedCornerShape(24.dp), onClick = { s.showProfile = true }) { _ ->
-            Row(Modifier.fillMaxHeight().padding(start = 7.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxHeight().padding(start = 7.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(34.dp)
                 Spacer(Modifier.width(10.dp))
                 Column {
@@ -200,20 +201,20 @@ private fun WeatherPill(s: LauncherState) {
         Modifier.height(BAR_H), shape = RoundedCornerShape(24.dp),
         onClick = { SettingsMemory.open = SettingsItem.Home; s.screen = Screen.Settings },
     ) { _ ->
-        Row(Modifier.fillMaxHeight().padding(start = 12.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxHeight().padding(start = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             if (w == null) {
                 Text(if (s.weatherError) "Hava alınamadı" else "Hava…", fontSize = 13.sp, color = Dim, modifier = Modifier.padding(start = 6.dp))
             } else {
-                WeatherIcon(w.code, w.day, 33.dp)
+                WeatherIcon(w.code, w.day, 30.dp)
+                Spacer(Modifier.width(6.dp))
+                Text("${w.temp.roundToInt()}°", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
-                Text("${w.temp.roundToInt()}°", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(10.dp))
-                Column {
-                    Text(s.place?.let { shortAddress(it.address) } ?: "", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                Column(Modifier.widthIn(max = 116.dp)) {
+                    Text(s.place?.let { shortAddress(it.address) } ?: "", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val today = w.days.firstOrNull()
                     Text(
                         weatherLabel(w.code) + (today?.let { " · ${it.max.roundToInt()}° / ${it.min.roundToInt()}°" } ?: ""),
-                        fontSize = 11.sp, color = Faint, maxLines = 1,
+                        fontSize = 10.sp, color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

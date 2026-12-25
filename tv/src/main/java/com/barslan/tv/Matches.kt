@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -233,9 +237,18 @@ object Matches {
         }
     }
 
-    /** Dar yer için: "Çaykur Rizespor" → "Rizespor". */
-    fun shortName(n: String) = n.replace(Regex("^(Corendon|Çaykur|İstanbul|RAMS) "), "")
-        .replace(Regex(" (Futbol Kulübü|Sportif Faaliyetler|FK|SK|A\\.Ş\\.)$"), "")
+    /** Sponsorsuz takım adı: "Çaykur Rizespor" → "Rizespor". Takvim uygulamasındaki kuralla aynı. */
+    fun shortName(full: String): String {
+        val n = full.replace(Regex("\\s+(A\\.Ş\\.|AŞ|A\\.S\\.)$", RegexOption.IGNORE_CASE), "").trim()
+        if (n.contains("Başakşehir")) return "Başakşehir"
+        if (n.startsWith("Amed ")) return "Amedspor"
+        if (n.startsWith("Gaziantep F")) return "Gaziantep FK"
+        val words = n.split(" ")
+        // "...spor" ile biten sözcüğün önündekiler sponsor ya da şehirdir; "Yeni" adın parçası
+        val i = words.indexOfFirst { it.length > 5 && it.endsWith("spor") }
+        if (i > 0) return if (words[i - 1] == "Yeni") "Yeni ${words[i]}" else words[i]
+        return n
+    }
 
     fun whenText(m: Match, now: Long, short: Boolean = false): String {
         if (m.timeKnown && now >= m.time) return "Şimdi oynanıyor"
@@ -271,9 +284,12 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         onClick = {},
     ) { focused ->
         Column(Modifier.align(Alignment.Center).padding(horizontal = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // İsimler hep tam okunsun: sığmazsa üç nokta yerine yazı biraz küçülür.
+            val teams = "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}"
+            var fit by remember(teams) { mutableStateOf(13f) }
             Text(
-                "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}",
-                fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                teams, fontSize = fit.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+                overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow && fit > 9f) fit -= 0.5f },
             )
             Text(Matches.whenText(m, now, short = true), fontSize = 11.sp, lineHeight = 14.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -287,7 +303,7 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
                     ) {
                         list.forEach {
                             Column {
-                                Text("${it.home} – ${it.away}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text("${Matches.shortName(it.home)} – ${Matches.shortName(it.away)}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 Text("${Matches.whenText(it, now)} · ${it.competition}", fontSize = 12.sp, color = Dim)
                                 Matches.channel(it)?.let { tv ->
                                     Text("📺 $tv", fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 3.dp))
