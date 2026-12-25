@@ -28,6 +28,7 @@
         <package android:name="com.barslan.duvar" />
         <package android:name="com.barslan.sifre" />
         <package android:name="com.barslan.ankara" />
+        <package android:name="com.barslan.mesai" />
     </queries>
     <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">
