@@ -163,7 +163,7 @@ object Store {
     }
 
     private val cancelled = java.util.concurrent.CopyOnWriteArraySet<String>()
-    fun cancel(pkg: String) { if (busy[pkg]?.let { it == "Sırada" || it.startsWith("İndiriliyor") } == true) cancelled += pkg }
+    fun cancel(pkg: String) { if (busy[pkg]?.let { it == "Sırada" || it.startsWith("İndiriliyor") } == true) { cancelled += pkg; busy[pkg] = "İptal ediliyor" } }
     private class Cancelled : Exception()
 
     /** İnen miktar: "7,1 MB / 15,8 MB". */
@@ -189,6 +189,7 @@ object Store {
             con.connectTimeout = 15000; con.readTimeout = 30000; con.instanceFollowRedirects = true
             try {
                 if (con.responseCode != 200) throw Exception("HTTP ${con.responseCode}")
+                if (cancelled.remove(app.pkg)) throw Cancelled()
                 val total = con.contentLengthLong
                 con.inputStream.use { inp -> f.outputStream().use { out ->
                     val buf = ByteArray(64 * 1024); var done = 0L; var n: Int; var last = -1
@@ -208,6 +209,7 @@ object Store {
                     }
                 } }
             } finally { con.disconnect() }
+            if (cancelled.remove(app.pkg)) throw Cancelled()
             busy[app.pkg] = "Kuruluyor"; amount.remove(app.pkg)
             Progress.show(c, app, -1, "Kuruluyor")
             // Kurulum engellenirse telefonun yükleyicisi bu kopyayı açar; kurulunca silinir
