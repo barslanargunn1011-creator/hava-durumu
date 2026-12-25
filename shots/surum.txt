@@ -1,0 +1,1 @@
+package: name='com.barslan.magaza' versionCode='1072' versionName='1.72' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
