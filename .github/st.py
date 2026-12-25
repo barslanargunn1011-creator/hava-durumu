@@ -20,4 +20,5 @@ def run(net,tag):
     sh(f"am start -W -n {P}/.MainActivity"); time.sleep(4); shot(tag+"1")
 run(True,"1ilk"); tap("Hesapla"); tap("Mesai ücreti"); shot("2bos"); tap("Aylık maaş (₺)"); sh("input text 60000"); sh("input keyevent 4"); shot("3yazildi")
 sh(f"am force-stop {P}"); sh(f"am start -W -n {P}/.MainActivity"); time.sleep(4); shot("4yeniden"); tap("Hesapla"); tap("Mesai ücreti"); shot("5kayitli"); sh("input swipe 500 1700 500 700 300"); shot("6alt"); tap("Önceki ay"); shot("7onceki")
+tap("Geri"); shot("8hesap"); tap("Takvim"); shot("9a"); sh("input swipe 500 1700 500 500 400"); shot("9b"); sh("input swipe 500 1700 500 300 400"); shot("9c"); tap("İzin"); shot("9d"); tap("Rapor"); shot("9e"); tap("Ayarlar"); shot("9f"); tap("Takvim"); tap("15"); shot("9g")
 print(sh("logcat -d -s AndroidRuntime:E"))
