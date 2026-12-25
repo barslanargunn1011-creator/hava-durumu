@@ -331,11 +331,15 @@ private fun ThreadList(
                                 val on = !autoSpamOn(context); setAutoSpam(context, on)
                                 toast(context, if (on) "Spam mesajlar otomatik ayrılacak" else "Otomatik spam filtresi kapatıldı")
                             },
+                            (if (autoCodeOn(context)) "Onay kodu klavyede: Açık" else "Onay kodu klavyede: Kapalı") to {
+                                val on = !autoCodeOn(context); setAutoCode(context, on)
+                                toast(context, if (on) "Gelen onay kodu klavyede önerilecek" else "Onay kodu önerisi kapatıldı")
+                            },
                             "Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
                             val ic = when { label == "Arşivlenenler" -> Line.M_ARCHIVE; label == "Silinenler" -> Line.M_TRASH; label.startsWith("Tümünü") -> Line.M_DONE_ALL
-                                label.startsWith("Yıldız") -> Line.STAR; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
+                                label.startsWith("Yıldız") -> Line.STAR; label.startsWith("Onay") -> Line.CHECK; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
                             DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() },
                                 leadingIcon = { LineIcon(ic, ACCENT, 22.dp) })
                         }

@@ -1,1 +1,1 @@
-Aşağı yukarı kaydırırken yanlışlıkla silme ve arşivleme düzeltildi. HDI Fibaemeklilik logosu yenilendi.
+Gelen onay kodu klavyede tek dokunuşluk öneri olarak çıkar (⋯ menüsünden kapatılabilir). Birden çok sayı olan mesajlarda doğru kod seçilir.
