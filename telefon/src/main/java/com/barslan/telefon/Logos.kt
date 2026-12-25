@@ -35,7 +35,8 @@ private val BRANDS = mapOf(
     "paribu" to "paribu.com", "bitlo" to "bitlo.com", "iyzico" to "iyzico.com", "moka" to "moka.com",
     "allianz" to "allianz.com.tr", "axa" to "axasigorta.com.tr", "anadolusigorta" to "anadolusigorta.com.tr", "aksigorta" to "aksigorta.com.tr",
     "mapfre" to "mapfre.com.tr", "sompo" to "somposigorta.com.tr", "turkiyesigorta" to "turkiyesigorta.com.tr", "agesa" to "agesa.com.tr",
-    "anadoluhayat" to "anadoluhayat.com.tr", "allianzyasam" to "allianz.com.tr", "neova" to "neova.com.tr", "hdi" to "hdisigorta.com.tr",
+    "anadoluhayat" to "anadoluhayat.com.tr", "allianzyasam" to "allianz.com.tr", "neova" to "neova.com.tr", "hdi" to "hdisigorta.com.tr", "hdifiba" to "hdifibaemeklilik.com.tr", "fibaem" to "hdifibaemeklilik.com.tr",
+    "ebebek" to "e-bebek.com",
     "quick" to "quicksigorta.com", "unico" to "unicosigorta.com.tr", "ray" to "raysigorta.com.tr", "bereket" to "bereket.com.tr",
     "hepsiburada" to "hepsiburada.com", "trendyol" to "trendyol.com", "trendyolgo" to "trendyol.com", "trendyolyemek" to "trendyol.com",
     "n11" to "n11.com", "amazon" to "amazon.com.tr", "ciceksepeti" to "ciceksepeti.com", "pttavm" to "pttavm.com",
@@ -92,8 +93,13 @@ private fun normalize(s: String) = s.lowercase(Locale("tr", "TR"))
 
 private fun squash(s: String) = normalize(s).filter { it.isLetterOrDigit() }
 
+/** Gönderen adının sonundaki SMS kodu ("EBEBEK B016" gibi): aynı firmanın iki mesajı ayrı ad taşıyabilir. */
+private val SENDER_CODE = Regex("(?i)\\s+[a-z]{1,2}\\d{2,4}$")
+private val TAILS = listOf("sigorta", "sgrt", "emeklilik", "emekl", "bank", "kargo", "market", "mobil", "bilgi", "info", "destek", "musteri", "online")
+
 /** Ada bakarak kurumun sitesini bulur (VODAFONE, *Enpara*, "Garanti Emeklilik Batı…" gibi). */
-fun domainFor(name: String): String? {
+fun domainFor(raw: String): String? {
+    val name = raw.trim().replace(SENDER_CODE, "")
     if (name.none { it.isLetter() }) return null
     val whole = squash(name)
     BRANDS[whole]?.let { return it }
@@ -102,12 +108,16 @@ fun domainFor(name: String): String? {
     // Yalnızca adın başına bakılır: "Aras Kargo" eşleşir, "Muhammed Emin Aras" eşleşmez
     if (words.size >= 2) BRANDS[words[0] + words[1]]?.let { return it }
     words.firstOrNull()?.let { w -> BRANDS[w]?.takeIf { w.length >= 2 } }?.let { return it }
-    return BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.value
+    BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.let { return it.value }
+    // Kısa adlar yalnızca bilinen bir ekle bitişik yazılmışsa eşleşir: HDISIGORTA, INGBANK…
+    return BRANDS.entries.filter { e -> e.key.length in 3..4 && whole.startsWith(e.key) && TAILS.any { whole.startsWith(it, e.key.length) } }
+        .maxByOrNull { it.key.length }?.value
 }
 
 /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
 private val BUNDLED = mapOf(
     "baskentdogalgaz.com.tr" to R.drawable.logo_baskentgaz,
+    "hdifibaemeklilik.com.tr" to R.drawable.logo_hdifiba,
     "denizbank.com" to R.drawable.logo_denizbank
 )
 
@@ -124,7 +134,7 @@ private fun download(url: String, file: File): Boolean = runCatching {
 
 /** Kurumun güncel logosu; birkaç kaynak sırayla denenir, diskte 7 gün saklanır. */
 suspend fun brandLogo(context: Context, name: String): Bitmap? = withContext(Dispatchers.IO) {
-    val domain = domainFor(name) ?: guessDomain(context, name) ?: return@withContext null
+    val domain = domainFor(name) ?: guessDomain(context, name.trim().replace(SENDER_CODE, "")) ?: return@withContext null
     if (cache.containsKey(domain)) return@withContext cache[domain]
     BUNDLED[domain]?.let { id ->
         return@withContext BitmapFactory.decodeResource(context.resources, id).also { cache[domain] = it }

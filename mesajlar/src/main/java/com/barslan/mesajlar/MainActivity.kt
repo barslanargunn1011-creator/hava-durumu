@@ -597,7 +597,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
             else Box(Modifier.padding(horizontal = 8.dp).size(38.dp).glass(CircleShape, elevation = 4.dp).clickable { onBack() },
                 contentAlignment = Alignment.Center) { LineIcon(Line.BACK, ACCENT, 20.dp) }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Avatar(address, name ?: address, 40)
+                Avatar(address, name ?: address, 40, msgs.lastOrNull { !it.mine }?.body)
                 Text(name ?: address, color = INK, fontSize = 13.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp))
             }
             if (marking) {
