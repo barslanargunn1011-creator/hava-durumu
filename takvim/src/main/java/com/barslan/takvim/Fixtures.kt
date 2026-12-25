@@ -3,13 +3,8 @@ package com.barslan.takvim
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Typeface
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.charset.Charset
@@ -305,59 +300,14 @@ object Fixtures {
             Store.setLong(c, "synced", System.currentTimeMillis())
         }
         Store.setString(c, "sync_info", "BJK ${bjk.size} · TFF ${tff.size} · UEFA ${uefa.size} · FIFA ${fifa.size}")
-        runCatching { ensureLogo(c) }
         return Result(tff.size, uefa.size, fifa.size, merged.size, if (merged.isEmpty()) err ?: "Maç bulunamadı" else null)
     }
 
     // ---------------- Logo ----------------
-    private fun logoFile(c: Context) = File(c.filesDir, "bjk_logo_resmi.png")
-    /** Önceki sürümün UEFA/FIFA'dan indirdiği logo; resmî logo inene kadar kullanılır. */
-    private fun oldLogoFile(c: Context) = File(c.filesDir, "bjk_logo.png")
-
-    /** Logo henüz yoksa arka planda indirir, inince widget'ları yeniler. */
-    fun logoHazirla(c: Context) {
-        if (hasLogo(c)) return
-        Thread { runCatching { ensureLogo(c); if (hasLogo(c)) refreshWidgets(c) } }.start()
+    /** Uygulamanın içindeki BJK logosu; koyu zeminde ([dark]) yıldızları beyaz olan hali. */
+    fun logo(c: Context, px: Int = 96, dark: Boolean = false): Bitmap {
+        val o = BitmapFactory.Options().apply { inScaled = false }
+        val base = BitmapFactory.decodeResource(c.resources, if (dark) R.drawable.bjk_logo_koyu else R.drawable.bjk_logo, o)
+        return Bitmap.createScaledBitmap(base, px, px * base.height / base.width.coerceAtLeast(1), true)
     }
-
-    @Synchronized
-    private fun ensureLogo(c: Context) {
-        val f = logoFile(c)
-        if (f.exists() && f.length() > 500 && System.currentTimeMillis() - f.lastModified() < 30L * 86400_000) return
-        val urls = listOf(
-            "https://bjk.com.tr/img/favicon/favicon-144.png", // kulübün kendi sitesi; diğerleri yedek
-            "https://img.uefa.com/imgml/TP/teams/logos/240x240/$UEFA_ID.png",
-            "https://api.fifa.com/api/v3/picture/teams-sq-4/$FIFA_ID"
-        )
-        for (u in urls) {
-            val bytes = runCatching {
-                val con = URL(u).openConnection() as HttpURLConnection
-                con.connectTimeout = 15000; con.readTimeout = 20000
-                con.setRequestProperty("User-Agent", "Mozilla/5.0 Takvim/1.0")
-                try { if (con.responseCode in 200..299) con.inputStream.use { it.readBytes() } else null } finally { con.disconnect() }
-            }.getOrNull() ?: continue
-            if (BitmapFactory.decodeByteArray(bytes, 0, bytes.size) != null) {
-                f.writeBytes(bytes); oldLogoFile(c).delete(); logoCache = null; return
-            }
-        }
-    }
-
-    @Volatile private var logoCache: Bitmap? = null
-
-    /** Resmi logo (UEFA/FIFA'dan indirilir); yoksa siyah-beyaz "BJK" rozeti. */
-    fun logo(c: Context, px: Int = 96): Bitmap {
-        val base = logoCache ?: (logoFile(c).takeIf { it.exists() } ?: oldLogoFile(c).takeIf { it.exists() })?.let { BitmapFactory.decodeFile(it.path) }?.also { logoCache = it }
-        if (base != null) return Bitmap.createScaledBitmap(base, px, px * base.height / base.width.coerceAtLeast(1), true)
-        val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
-        val cv = Canvas(b)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = Color.BLACK; cv.drawCircle(px / 2f, px / 2f, px / 2f, p)
-        p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = px * 0.06f
-        cv.drawCircle(px / 2f, px / 2f, px * 0.40f, p)
-        p.style = Paint.Style.FILL; p.typeface = Typeface.DEFAULT_BOLD; p.textAlign = Paint.Align.CENTER; p.textSize = px * 0.30f
-        cv.drawText("BJK", px / 2f, px / 2f + px * 0.105f, p)
-        return b
-    }
-
-    fun hasLogo(c: Context) = logoFile(c).exists()
 }

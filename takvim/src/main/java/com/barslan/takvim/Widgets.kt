@@ -81,7 +81,6 @@ fun refreshWidgets(c: Context) {
         val open = openApp(c, "matches")
         for (id in list) {
             val v = RemoteViews(c.packageName, R.layout.w_mini_match)
-            v.setImageViewBitmap(R.id.logo, macLogo(c))
             v.setTextViewText(R.id.m_label, "Beşiktaş")
             v.setTextViewText(R.id.m_main, "Fikstür bekleniyor")
             v.setEmptyView(R.id.stack, R.id.m_bos)
@@ -126,7 +125,7 @@ fun refreshWidgets(c: Context) {
     }
     ids(c, MatchWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val v = RemoteViews(c.packageName, R.layout.w_match)
-        v.setImageViewBitmap(R.id.logo, logo)
+        v.setImageViewResource(R.id.logo, R.drawable.bjk_logo_koyu) // bu kart hep siyah
         val nm = Agenda.nextMatch(c)
         if (nm == null) {
             v.setTextViewText(R.id.comp, "BEŞİKTAŞ")
@@ -283,15 +282,13 @@ private fun fitName(name: String, width: Float): Pair<String, Float> {
 
 private val shortFmt = DateTimeFormatter.ofPattern("d MMM", TR)
 
-/** Kart boyunda net dursun diye büyükçe logo; henüz inmediyse sade BJK rozeti. */
-private fun macLogo(c: Context) = Fixtures.logo(c, 160)
 
 /** Sıradaki maç widget'ının kartları: kaydırdıkça bir sonraki maç. */
 class MacKartlari : android.widget.RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
         private val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         private var maclar = emptyList<Match>()
-        override fun yukle(): Int { Fixtures.logoHazirla(c); maclar = Agenda.nextMatches(c, 6); return maclar.size }
+        override fun yukle(): Int { maclar = Agenda.nextMatches(c, 6); return maclar.size }
         override fun kart(i: Int): RemoteViews {
             val x = maclar[i]
             val day = when {
@@ -301,7 +298,6 @@ class MacKartlari : android.widget.RemoteViewsService() {
                 else -> x.date.format(if (x.timeKnown) shortFmt else dayFmt) // yer dar: saat varsa gün adı yazılmaz
             }
             return RemoteViews(c.packageName, R.layout.w_kart_mac).apply {
-                setImageViewBitmap(R.id.logo, macLogo(c))
                 setTextViewText(R.id.k_label, day + if (x.timeKnown) " · ${x.timeText}" else "")
                 // 81 dp: logo, ev/uçak ikonu, noktalar ve boşluklar
                 val w = AppWidgetManager.getInstance(c).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 138
