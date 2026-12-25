@@ -290,6 +290,8 @@ class MacKartlari : android.widget.RemoteViewsService() {
                 setImageViewBitmap(R.id.logo, macLogo(c))
                 setTextViewText(R.id.k_label, day + if (x.timeKnown) " · ${x.timeText}" else "")
                 setTextViewText(R.id.k_main, pretty(x.opponent))
+                setImageViewResource(R.id.k_yer, if (x.bjkHome) R.drawable.ic_ev else R.drawable.ic_deplasman)
+                setContentDescription(R.id.k_yer, if (x.bjkHome) "İç saha" else "Deplasman")
                 setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, maclar.size, i, Color.WHITE))
                 setOnClickFillInIntent(R.id.k_root, Intent())
             }
