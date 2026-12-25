@@ -17,6 +17,18 @@ object Depo {
     var isYeri by mutableStateOf<Yer?>(null); private set
     var sonlar by mutableStateOf<List<Yer>>(emptyList()); private set
 
+    var rotalar by mutableStateOf<List<FavRota>>(emptyList()); private set
+    /** 0: sistem, 1: açık, 2: koyu */
+    var tema by mutableStateOf(0); private set
+    var arka by mutableStateOf(0); private set
+    var harita3b by mutableStateOf(true); private set
+    var kart by mutableStateOf(Kart.TAM); private set
+    /** Kullanıcının elle düzelttiği ücretler; yoksa null. */
+    var ozelBinis by mutableStateOf<Double?>(null); private set
+    var ozelAktarma by mutableStateOf<Double?>(null); private set
+    var uyariDurak by mutableStateOf(1); private set
+    var sonDk by mutableStateOf(20); private set
+
     fun hazirla(c: Context) {
         if (::p.isInitialized) return
         p = c.applicationContext.getSharedPreferences("ankara", Context.MODE_PRIVATE)
@@ -24,6 +36,10 @@ object Depo {
         hatlar = liste("hatlar") { it.getString("kod") to it.getString("ad") }
         sonlar = liste("sonlar", ::yer)
         ev = tek("ev"); isYeri = tek("is")
+        rotalar = liste("rotalar") { FavRota(it.optJSONObject("bas")?.let(::yer), yer(it.getJSONObject("son"))) }
+        arka = p.getInt("arka", 0); tema = p.getInt("tema", 0); harita3b = p.getBoolean("3b", true); uyariDurak = p.getInt("uyari", 1); sonDk = p.getInt("sonDk", 20)
+        kart = Kart.entries.firstOrNull { it.name == p.getString("kart", null) } ?: Kart.TAM
+        ozelBinis = p.getString("binis", null)?.toDoubleOrNull(); ozelAktarma = p.getString("aktarma", null)?.toDoubleOrNull()
     }
 
     fun durakDegistir(d: Durak) {
@@ -35,6 +51,18 @@ object Depo {
         hatlar = if (hatlar.any { it.first == kod }) hatlar.filter { it.first != kod } else hatlar + (kod to ad)
         yaz("hatlar", hatlar) { JSONObject().put("kod", it.first).put("ad", it.second) }
     }
+
+    fun rotaDegistir(r: FavRota) {
+        rotalar = if (rotalar.any { it.ayni(r) }) rotalar.filter { !it.ayni(r) } else rotalar + r
+        yaz("rotalar", rotalar) { JSONObject().put("bas", it.bas?.let(::json)).put("son", json(it.son)) }
+    }
+    fun temaYap(i: Int) { tema = i; p.edit().putInt("tema", i).apply() }
+    fun arkaYap(i: Int) { arka = i; p.edit().putInt("arka", i).apply() }
+    fun harita3bYap(b: Boolean) { harita3b = b; p.edit().putBoolean("3b", b).apply() }
+    fun uyariYap(i: Int) { uyariDurak = i; p.edit().putInt("uyari", i).apply() }
+    fun sonDkYap(i: Int) { sonDk = i; p.edit().putInt("sonDk", i).apply() }
+    fun kartYap(k: Kart) { kart = k; ucretYap(null, null); p.edit().putString("kart", k.name).apply() }
+    fun ucretYap(b: Double?, a: Double?) { ozelBinis = b; ozelAktarma = a; p.edit().putString("binis", b?.toString()).putString("aktarma", a?.toString()).apply() }
 
     fun evYap(y: Yer?) { ev = y; p.edit().putString("ev", y?.let { json(it).toString() }).apply() }
     fun isYap(y: Yer?) { isYeri = y; p.edit().putString("is", y?.let { json(it).toString() }).apply() }
@@ -52,4 +80,9 @@ object Depo {
     }.getOrDefault(emptyList())
     private fun <T> yaz(k: String, l: List<T>, f: (T) -> JSONObject) =
         p.edit().putString(k, JSONArray().apply { l.forEach { put(f(it)) } }.toString()).apply()
+}
+
+/** Favori rota; [bas] null ise o anki konumdan. */
+data class FavRota(val bas: Yer?, val son: Yer) {
+    fun ayni(o: FavRota) = bas?.nokta == o.bas?.nokta && son.nokta == o.son.nokta
 }

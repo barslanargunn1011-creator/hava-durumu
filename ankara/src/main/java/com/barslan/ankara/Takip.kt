@@ -134,7 +134,7 @@ class Takip : Service(), LocationListener {
         val inis = t.duraklar.last().second
         val uzak = if (taze != null && inis != null) taze.metre(inis) else null
         val kalan = n - ilerleme
-        if (!uyarildi && (kalan <= 1 || (uzak != null && uzak < 450))) {
+        if (!uyarildi && (kalan <= Depo.uyariDurak || (uzak != null && uzak < 450))) {
             uyarildi = true
             uyar(this, 2, "İnmeye hazırlan", "İneceğin yer: ${b.inis.ad}")
         }
@@ -180,11 +180,11 @@ class SonSefer : BroadcastReceiver() {
         /** Kurulan saati döndürür; vakit geçtiyse null. */
         fun kur(c: Context, s: Secenek): String? {
             val b = s.bacaklar.first(); val son = b.sonSefer ?: return null
-            val an = son - s.yuruBas - 20; val kalan = an - Saat.simdi()
+            val an = son - s.yuruBas - Depo.sonDk; val kalan = an - Saat.simdi()
             if (kalan <= 0) return null
             val pi = PendingIntent.getBroadcast(c, 3, Intent(c, SonSefer::class.java)
                 .putExtra("baslik", "${hatTuru(b.hat)} ${hatAdi(b.hat)} son seferi ${Saat.yaz(son)}")
-                .putExtra("metin", "Biniş: ${b.bin.ad}, ${s.yuruBas} dk yürüyüş. 20 dakika içinde çık."), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                .putExtra("metin", "Biniş: ${b.bin.ad}, ${s.yuruBas} dk yürüyüş. ${Depo.sonDk} dakika içinde çık."), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val am = c.getSystemService(AlarmManager::class.java); val t = System.currentTimeMillis() + kalan * 60_000L
             runCatching { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi) }.onFailure { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi) }
             return Saat.yaz(an)

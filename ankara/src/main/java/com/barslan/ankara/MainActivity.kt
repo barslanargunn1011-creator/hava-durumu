@@ -11,7 +11,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +28,9 @@ fun hatRengi(h: String) = when { !rayli(h) -> RENK; h[0] == 'A' -> Color(0xFF2E9
 sealed interface Sayfa {
     data class DurakS(val d: Durak) : Sayfa
     data class HatS(val kod: String, val ad: String, val durak: String?) : Sayfa
+    data class HaritaS(val durak: String?) : Sayfa
+    data object AyarS : Sayfa
+    data class UcretS(val aktarma: Int) : Sayfa
     data class YolS(val s: Secenek, val bas: Yer, val son: Yer) : Sayfa
 }
 
@@ -50,11 +56,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
         Ego.hazirla(this); Depo.hazirla(this)
-        if (savedInstanceState == null) gelen.value = intent?.data
-        setContent { AppTheme(RENK) { Uygulama(gelen) } }
+        if (savedInstanceState == null) gelen.value = adres(intent)
+        setContent {
+            val koyu = when (Depo.tema) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
+            LaunchedEffect(koyu) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !koyu; isAppearanceLightNavigationBars = !koyu } }
+            AppTheme(RENK, koyu) { Uygulama(gelen) }
+        }
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); gelen.value = intent.data }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); gelen.value = adres(intent) }
+
+    /** Haritalar'dan paylaşılan metin de bir adres gibi taşınır. */
+    private fun adres(i: Intent?): Uri? = if (i?.action == Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT)?.let { Uri.fromParts("paylas", it, null) } else i?.data
 }
 
 /** geo:39.9,32.8 ya da geo:0,0?q=39.9,32.8(Ad) ya da geo:0,0?q=adres */
@@ -79,6 +92,8 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
 
     fun git(y: Yer) { rota.son = y; rota.sonuc = null; Depo.sonEkle(y); rota.tur++; yigin.clear(); sekme = 0 }
 
+    fun rotayaGit(r: FavRota) { rota.bas = r.bas; git(r.son) }
+
     LaunchedEffect(Unit) {
         val l = buildList {
             if (!Konum.tamIzin(c)) { add(Manifest.permission.ACCESS_FINE_LOCATION); add(Manifest.permission.ACCESS_COARSE_LOCATION) }
@@ -94,11 +109,20 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
                 val y = n?.let { Yer(ad ?: Konum.adi(c, it), it) } ?: ad?.let { Konum.adresAra(c, it).firstOrNull() }
                 if (y != null) git(y)
             }
+            "paylas" -> {
+                Toast.makeText(c, "Paylaşılan yer aranıyor", Toast.LENGTH_SHORT).show()
+                val y = denet { Paylas.yer(c, u.schemeSpecificPart) }
+                if (y != null) git(y) else Toast.makeText(c, "Paylaşılan yer bulunamadı", Toast.LENGTH_LONG).show()
+            }
             "ankara" -> {
                 val k = u.lastPathSegment.orEmpty()
                 yigin.clear()
                 if (u.host == "durak") yigin += Sayfa.DurakS(denet { Ego.durakGetir(k) } ?: Durak(k, "Durak $k"))
                 else if (u.host == "hat") yigin += Sayfa.HatS(k, "", null)
+                else if (u.host == "harita") yigin += Sayfa.HaritaS(k.takeIf { it.length > 1 })
+                else if (u.host == "ayar") yigin += Sayfa.AyarS
+                else if (u.host == "ucret") yigin += Sayfa.UcretS(1)
+                else if (u.host == "hatlar") sekme = 1
                 else if (u.host == "rota") geoOku(Uri.parse("geo:$k")).first?.let { n -> rota.zaman = u.getQueryParameter("saat")?.let(Saat::oku); git(Yer(Konum.adi(c, n), n)) }
             }
         }
@@ -113,14 +137,17 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
         is Sayfa.DurakS -> key(s.d.no) { DurakEkrani(s.d, geri, ac, ::git) }
         is Sayfa.HatS -> key(s.kod, s.durak) { HatEkrani(s, geri, ac) }
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
+        is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
+        Sayfa.AyarS -> AyarEkrani(geri, ac)
+        is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {
             when (sekme) {
                 0 -> RotaEkrani(rota, izin, ac)
-                1 -> YakinEkrani(izin, ac, ::git)
+                1 -> HatlarEkrani(ac)
                 2 -> AraEkrani(ac)
-                else -> FavoriEkrani(ac, ::git)
+                else -> FavoriEkrani(ac, ::git, ::rotayaGit)
             }
-            PillNav(listOf(Line.ROUTE to "Rota", Line.LOCATION to "Yakınımda", Line.SEARCH to "Ara", Line.STAR to "Favoriler"), sekme, Modifier.align(Alignment.BottomCenter)) { sekme = it }
+            PillNav(listOf(Line.HOME to "Ana sayfa", Line.BUS to "Hatlar", Line.SEARCH to "Ara", Line.HEART to "Favoriler"), sekme, Modifier.align(Alignment.BottomCenter)) { sekme = it }
         }
     }
 }

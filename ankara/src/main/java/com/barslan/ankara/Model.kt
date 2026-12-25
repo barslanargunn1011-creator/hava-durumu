@@ -27,6 +27,14 @@ data class Otobus(val hat: String, val plaka: String, val saniye: Int, val gecti
 }
 data class Gelis(val hat: String, val ad: String, val otobusler: List<Otobus>, val not: String?)
 
+enum class Tur(val ad: String, val renk: Long) { OTOBUS("Otobüs", 0xFFE0304E), METRO("Metro", 0xFF2F6FE0), ANKARAY("Ankaray", 0xFF2E9E5B), BASKENTRAY("Başkentray", 0xFFE07B1A) }
+fun turu(hat: String) = if (!rayli(hat)) Tur.OTOBUS else when (hat[0]) { 'A' -> Tur.ANKARAY; 'B' -> Tur.BASKENTRAY; else -> Tur.METRO }
+fun durakTuru(no: String) = if (!istasyonMu(no)) Tur.OTOBUS else when (no[0]) { 'A' -> Tur.ANKARAY; 'B' -> Tur.BASKENTRAY; else -> Tur.METRO }
+
+/** İki nokta arasındaki yön, kuzeyden saat yönünde derece. */
+fun yon(a: Nokta, b: Nokta): Float =
+    Math.toDegrees(kotlin.math.atan2((b.lng - a.lng) * cos(Math.toRadians(a.lat)), b.lat - a.lat)).toFloat()
+
 /** Aramada seçilen yer. */
 data class Yer(val ad: String, val nokta: Nokta)
 

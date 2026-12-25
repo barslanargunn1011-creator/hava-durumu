@@ -1,1 +1,1 @@
-Yeni simge: camında Ankara olan otobüs-bilet. Favoriler'in altından ulaşım kartı simgesi de seçilebilir.
+Büyük yenilik: 3B harita ve canlı otobüsler, ücret ve aylık yol parası hesabı, Hatlar ekranı, dakika çizgisi, adım adım yürüyüş, favori rotalar, Ayarlar ve Ankara silüetli arka plan.
