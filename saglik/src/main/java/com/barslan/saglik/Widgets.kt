@@ -89,8 +89,7 @@ object Widgets {
         // Küçük adım (2×1)
         ids(c, StepsMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
             val v = RemoteViews(c.packageName, R.layout.w_steps_mini)
-            v.setImageViewBitmap(R.id.ring, ring(frac, PINK)); v.setTextViewText(R.id.steps, stepsTxt)
-            v.setTextViewText(R.id.sub, "adım · %${(frac * 100).toInt()}")
+            v.setTextViewText(R.id.steps, stepsTxt)
             v.setOnClickPendingIntent(R.id.root, open(c)); m.updateAppWidget(i, v)
         }
         // Geniş adım: halka + bilgi + 7 gün
