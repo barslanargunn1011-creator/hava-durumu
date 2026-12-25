@@ -54,6 +54,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -131,8 +132,20 @@ fun App() {
     var follow by remember { mutableStateOf(prefs.getBoolean("follow", !prefs.contains("name"))) }
     var notice by remember { mutableStateOf("") }
 
+    var saved by remember { mutableStateOf(loadSaved(prefs)) }
+    var nows by remember { mutableStateOf<Map<Place, Now>>(emptyMap()) }
+    // Boş değilse seçilen yer ev ya da iş olarak kaydedilir
+    var target by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    fun setSaved(kind: String, p: Place) {
+        saved = storeSaved(prefs, saved.filter { if (kind == FAV) !(it.kind == FAV && it.place.same(p)) else it.kind != kind } + Saved(kind, p))
+    }
+    fun removeSaved(x: Saved) { saved = storeSaved(prefs, saved - x) }
+    fun toggleFav(p: Place) { saved.firstOrNull { it.kind == FAV && it.place.same(p) }?.let { removeSaved(it) } ?: setSaved(FAV, p) }
+
     fun save(p: Place) {
-        if (p.name != place.name) weather = null
+        if (p.name != place.name || abs(p.lat - place.lat) > 0.05 || abs(p.lon - place.lon) > 0.05) weather = null
         place = p
         prefs.edit().putString("name", p.name).putString("region", p.region)
             .putFloat("lat", p.lat.toFloat()).putFloat("lon", p.lon.toFloat())
@@ -143,6 +156,7 @@ fun App() {
         follow = false
         notice = ""
         picking = false
+        if (target.isNotEmpty()) { setSaved(target, p); target = "" }
         save(p)
     }
 
@@ -152,6 +166,17 @@ fun App() {
     }
 
     fun useLocation() {
+        if (target.isNotEmpty()) {
+            // Ev/iş için o anki konumu bir kez alıp kaydet
+            if (!hasLocationPermission(context)) { permission.launch(LOCATION_PERMISSIONS); return }
+            android.widget.Toast.makeText(context, "Konum alınıyor", android.widget.Toast.LENGTH_SHORT).show()
+            scope.launch {
+                val p = currentPlace(context)
+                if (p == null) android.widget.Toast.makeText(context, "Konum bulunamadı. Telefonun konumunu aç ya da yeri ara.", android.widget.Toast.LENGTH_LONG).show()
+                else if (picking && target.isNotEmpty()) select(p)
+            }
+            return
+        }
         follow = true
         picking = false
         prefs.edit().putBoolean("follow", true).apply()
@@ -200,6 +225,10 @@ fun App() {
             .onFailure { if (it is CancellationException) throw it else error = true }
     }
 
+    LaunchedEffect(saved, reload) {
+        if (saved.isNotEmpty()) loadNow(saved.map { it.place }).let { if (it.isNotEmpty()) nows = it }
+    }
+
     LaunchedEffect(place, reload) {
         alerts = emptyList()
         runCatching { fetchReport(place) }
@@ -227,13 +256,14 @@ fun App() {
                 BackHandler { radar = false }
                 Radar(place) { radar = false }
             } else if (picking) {
-                BackHandler { picking = false }
-                Picker(::select, ::useLocation)
+                BackHandler { picking = false; target = "" }
+                Picker(target, saved, ::select, ::useLocation, { target = it }, ::toggleFav, ::removeSaved)
             } else if (settingsOpen) {
                 BackHandler { settingsOpen = false }
                 AlertSettings(prefs) { settingsOpen = false }
             } else {
-                Forecast(place, weather, error, notice, alerts, { picking = true }, { reload++ }, { radar = true }, { settingsOpen = true })
+                val favs = FavUi(saved, nows, follow, ::select, ::useLocation, { target = it; picking = true }, ::toggleFav)
+                Forecast(favs, place, weather, error, notice, alerts, { picking = true }, { reload++ }, { radar = true }, { settingsOpen = true })
             }
         }
     }
@@ -251,7 +281,7 @@ private fun Card(title: String, modifier: Modifier = Modifier, content: @Composa
 private val TAB_NAMES = listOf("Koşullar", "Yağış", "Rüzgâr")
 
 @Composable
-private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit, onSettings: () -> Unit) {
+private fun Forecast(favs: FavUi, place: Place, w: Weather?, error: Boolean, notice: String, alerts: List<Alert>, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit, onSettings: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     val onTab: (Int) -> Unit = { tab = it }
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -261,7 +291,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
         // Yatayda iki sütun: solda şimdi ve saatlik, sağda günlük ve ayrıntılar
         Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             LazyColumn(Modifier.weight(1f), verticalArrangement = gap, contentPadding = pad) {
-                top(place, w, error, notice, onPick, onReload, onRadar)
+                top(favs, place, w, error, notice, onPick, onReload, onRadar)
                 alertSection(alerts)
                 highlightSection(w)
                 hourlySection(w, tab, onTab)
@@ -273,7 +303,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
         }
     } else {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = gap, contentPadding = pad) {
-            top(place, w, error, notice, onPick, onReload, onRadar)
+            top(favs, place, w, error, notice, onPick, onReload, onRadar)
             if (w == null) {
                 if (!error) item { CircularProgressIndicator(color = Color.White) }
             } else {
@@ -287,7 +317,7 @@ private fun Forecast(place: Place, w: Weather?, error: Boolean, notice: String, 
     }
 }
 
-private fun LazyListScope.top(place: Place, w: Weather?, error: Boolean, notice: String, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit) {
+private fun LazyListScope.top(favs: FavUi, place: Place, w: Weather?, error: Boolean, notice: String, onPick: () -> Unit, onReload: () -> Unit, onRadar: () -> Unit) {
     item {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.glass(RoundedCornerShape(22.dp)).clickable(onClick = onPick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -300,9 +330,18 @@ private fun LazyListScope.top(place: Place, w: Weather?, error: Boolean, notice:
                 Box(Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onReload), contentAlignment = Alignment.Center) { LineIcon(Line.REFRESH, Color.White, 20.dp) }
             }
         }
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(place.name, fontSize = 30.sp, textAlign = TextAlign.Center)
-            Text(place.region, fontSize = 13.sp)
+        SavedStrip(favs, place)
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            val on = favs.list.any { it.kind == FAV && it.place.same(place) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(44.dp))
+                Text(place.name, Modifier.weight(1f, fill = false), fontSize = 30.sp, textAlign = TextAlign.Center)
+                Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = if (on) "Favoriden çıkar" else "Favoriye ekle") { favs.toggle(place) }, contentAlignment = Alignment.Center) {
+                    LineIcon(if (on) Line.STAR_ON else Line.STAR, if (on) Color(0xFFFFD54A) else Color.White, 22.dp)
+                }
+            }
+            val tag = favs.list.firstOrNull { !favs.follow && it.kind != FAV && it.place.same(place) }
+            Text(listOfNotNull(tag?.title, place.region.ifBlank { null }).joinToString(" · "), fontSize = 13.sp)
             if (w != null) {
                 Text(deg(w.temp), fontSize = 96.sp, fontWeight = FontWeight.Thin)
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -525,8 +564,44 @@ private fun Pair2(t1: String, v1: String, t2: String, v2: String) {
     }
 }
 
+/** Ana ekrandaki kayıtlı yerler ve işlemleri. */
+private class FavUi(val list: List<Saved>, val nows: Map<Place, Now>, val follow: Boolean, val select: (Place) -> Unit,
+                    val locate: () -> Unit, val setup: (String) -> Unit, val toggle: (Place) -> Unit)
+
+/** Konumum, Ev, İş ve favoriler; dokununca o yerin havasına geçer. */
 @Composable
-private fun Picker(onSelect: (Place) -> Unit, onLocate: () -> Unit) {
+private fun SavedStrip(f: FavUi, place: Place) {
+    LazyRow(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { StripChip(f.follow, f.locate, { LineIcon(Line.LOCATION, Color.White, 16.dp) }, "Konumum", null) }
+        listOf(EV to "Ev ekle", IS to "İş ekle").forEach { (k, add) ->
+            val x = f.list.firstOrNull { it.kind == k }
+            item(k) {
+                StripChip(x != null && !f.follow && x.place.same(place), { if (x == null) f.setup(k) else f.select(x.place) },
+                    { SavedIcon(k, Color.White, 16.dp) }, x?.title ?: add, x?.let { f.nows[it.place] })
+            }
+        }
+        items(f.list.filter { it.kind == FAV }) { x ->
+            StripChip(!f.follow && x.place.same(place), { f.select(x.place) }, { SavedIcon(FAV, Color(0xFFFFD54A), 14.dp) }, x.title, f.nows[x.place])
+        }
+    }
+}
+
+@Composable
+private fun StripChip(on: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit, text: String, now: Now?) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(Modifier.height(44.dp).glass(shape).then(if (on) Modifier.background(Color.White.copy(alpha = 0.26f)) else Modifier)
+        .clickable(onClick = onClick).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        icon()
+        Text(text, Modifier.padding(start = 6.dp), color = Color.White, fontSize = 14.sp, maxLines = 1, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
+        if (now != null) {
+            Spacer(Modifier.width(8.dp)); WeatherIcon(now.code, now.day, 20.dp)
+            Text(deg(now.temp), Modifier.padding(start = 4.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun Picker(target: String, saved: List<Saved>, onSelect: (Place) -> Unit, onLocate: () -> Unit, onTarget: (String) -> Unit, onStar: (Place) -> Unit, onRemove: (Saved) -> Unit) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf(CITIES) }
     var message by remember { mutableStateOf("") }
@@ -537,16 +612,18 @@ private fun Picker(onSelect: (Place) -> Unit, onLocate: () -> Unit) {
             results = CITIES
         } else {
             delay(400)
-            runCatching { searchPlaces(query.trim()) }
-                .onSuccess {
-                    results = it
-                    if (it.isEmpty()) message = "Sonuç yok."
-                }
-                .onFailure { message = "Arama yapılamadı." }
+            try {
+                results = searchPlaces(query.trim())
+                if (results.isEmpty()) message = "Sonuç yok."
+            } catch (e: CancellationException) { throw e } catch (e: Exception) { message = "Arama yapılamadı." }
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).padding(top = 16.dp)) {
+        if (target.isNotEmpty()) Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            SavedIcon(target, Color.White, 22.dp)
+            Text(if (target == EV) "Evin nerede?" else "İş yerin nerede?", Modifier.padding(start = 8.dp), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        }
         androidx.compose.foundation.text.BasicTextField(
             query, { query = it }, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 17.sp),
@@ -557,20 +634,55 @@ private fun Picker(onSelect: (Place) -> Unit, onLocate: () -> Unit) {
         )
         Row(Modifier.padding(vertical = 12.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onLocate)
             .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            LineIcon(Line.LOCATION, Color.White, 18.dp); Text("Konumumu kullan", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 15.sp)
+            LineIcon(Line.LOCATION, Color.White, 18.dp)
+            Text(if (target.isEmpty()) "Konumumu kullan" else "Şu an oradayım, konumumu kaydet", Modifier.padding(start = 6.dp), color = Color.White, fontSize = 15.sp)
         }
         if (message.isNotEmpty()) Text(message)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            items(results) {
-                Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(20.dp)).clickable { onSelect(it) }.padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Text(it.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text(it.region, fontSize = 12.sp, color = Color.White.copy(alpha = 0.75f))
+            if (target.isEmpty() && query.isBlank()) {
+                item { Text("Kayıtlı yerler", Modifier.padding(top = 4.dp), fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f)) }
+                listOf(EV, IS).forEach { k ->
+                    val x = saved.firstOrNull { it.kind == k }
+                    item(k) {
+                        PlaceRow(if (k == EV) "Ev" else "İş", x?.place?.let { listOf(it.name, it.region).filter(String::isNotBlank).joinToString(", ") } ?: "Eklemek için dokun",
+                            { SavedIcon(k, Color.White, 20.dp) }, { if (x == null) onTarget(k) else onSelect(x.place) }) {
+                            if (x != null) { IconBtn(Line.COMPOSE, "Değiştir") { onTarget(k) }; IconBtn(Line.TRASH, "Kaldır") { onRemove(x) } }
+                        }
+                    }
+                }
+                items(saved.filter { it.kind == FAV }) { x ->
+                    PlaceRow(x.title, x.place.region, null, { onSelect(x.place) }) { StarBtn(true) { onStar(x.place) } }
+                }
+                item { Text("İller", Modifier.padding(top = 10.dp), fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f)) }
+            }
+            items(results) { r ->
+                PlaceRow(r.name, r.region, null, { onSelect(r) }) {
+                    if (target.isEmpty()) StarBtn(saved.any { it.kind == FAV && it.place.same(r) }) { onStar(r) }
                 }
             }
         }
     }
 }
 
+@Composable
+private fun PlaceRow(title: String, sub: String, icon: (@Composable () -> Unit)?, onClick: () -> Unit, trailing: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(start = 18.dp, end = 6.dp).heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) { icon(); Spacer(Modifier.width(12.dp)) }
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            if (sub.isNotBlank()) Text(sub, fontSize = 12.sp, color = Color.White.copy(alpha = 0.75f))
+        }
+        trailing()
+    }
+}
+
+@Composable
+private fun IconBtn(icon: Line, label: String, color: Color = Color.White, onClick: () -> Unit) =
+    Box(Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) { LineIcon(icon, color, 20.dp) }
+
+@Composable
+private fun StarBtn(on: Boolean, onClick: () -> Unit) =
+    IconBtn(if (on) Line.STAR_ON else Line.STAR, if (on) "Favoriden çıkar" else "Favoriye ekle", if (on) Color(0xFFFFD54A) else Color.White, onClick)
 
 /** Gökyüzü üzerinde buzlu cam: yarı saydam beyaz, üstten ışık, parlak ince kenar. */
 private fun Modifier.glass(shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(26.dp)): Modifier = this
