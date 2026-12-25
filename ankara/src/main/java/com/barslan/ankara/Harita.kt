@@ -191,7 +191,10 @@ fun Harita(
                 boya.style = Paint.Style.FILL; boya.color = if (p.dark) -1 else 0xFF111318.toInt(); cv.drawText(t, x, y, boya)
             }
             ben?.let { val q = pr.toScreenLocation(it.ll()); drawCircle(Color(0x332F7BF6), 22 * b, Offset(q.x, q.y)); drawCircle(Color.White, 11 * b, Offset(q.x, q.y)); drawCircle(Color(0xFF2F7BF6), 8 * b, Offset(q.x, q.y)) }
-            val l = isaretler.map { it to pr.toScreenLocation(it.nokta.ll()) }.filter { icinde(it.second) }.sortedWith(compareBy({ it.first.buyuk }, { it.second.y }))
+            val l = isaretler.map { it to pr.toScreenLocation(it.nokta.ll()) }.filter { icinde(it.second) }.sortedByDescending { it.first.buyuk }
+                // Çok sıkışan iğnelerden biri gösterilir; yaklaşınca öbürleri de açılır
+                .fold(ArrayList<Pair<Isaret, PointF>>()) { al, x -> if (x.first.buyuk || x.first.tur == null || al.none { it.first.tur != null && hypot(it.second.x - x.second.x, it.second.y - x.second.y) < 20 * b }) al += x; al }
+                .sortedWith(compareBy({ it.first.buyuk }, { it.second.y }))
             for ((x, q) in l) {
                 if (x.tur != null) { val g = resimler.getOrPut("${x.tur}${x.buyuk}") { igne(x.tur, x.buyuk, d, dpi).asImageBitmap() }; drawImage(g, Offset(q.x - g.width / 2f, q.y - g.height)) }
                 else { val g = if (x.buyuk) 11 * b else 5.5f * b; drawCircle(Color.White, g, Offset(q.x, q.y)); drawCircle(x.renk, g * .68f, Offset(q.x, q.y)) }

@@ -137,7 +137,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
         is Sayfa.DurakS -> key(s.d.no) { DurakEkrani(s.d, geri, ac, ::git) }
         is Sayfa.HatS -> key(s.kod, s.durak) { HatEkrani(s, geri, ac) }
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
-        is Sayfa.HaritaS -> HaritaEkrani(s.durak, izin, geri, ac)
+        is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
         Sayfa.AyarS -> AyarEkrani(geri, ac)
         is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {

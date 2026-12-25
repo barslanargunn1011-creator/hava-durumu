@@ -12,7 +12,9 @@ adb shell input tap 540 1130; c 6-yol 35
 adb shell input swipe 540 2000 540 1300 400; c 7-yol2 4
 adb shell input swipe 540 2000 540 900 400; c 8-yol3 4
 adb shell am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://maps.google.com/?q=39.9088,32.7836" $P; c 12-paylas 35
-v "ankara://hat/M1-D"; c 9-metro 40
+v "ankara://hat/M1-D"; c 9-metro 25
+v "ankara://ayar/x"; c 10-ayar 6
+v "ankara://hatlar/x"; c 11-hatlar 15
 adb shell cmd uimode night yes; v "ankara://harita/x"; c 13-koyu 30
 adb logcat -d | grep -E "FATAL|AndroidRuntime|Mbgl|$P" | tail -150 > ekran/log.txt
 true

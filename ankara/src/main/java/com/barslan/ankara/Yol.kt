@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 
 private val YURU_RENK = Color(0xFF8A94A6)
 
@@ -68,7 +69,9 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
             listOfNotNull(t.duraklar.first().second?.let { Isaret(it, tr.c, t.b.bin.ad, true, tr) }, t.duraklar.last().second?.let { Isaret(it, tr.c, t.b.inis.ad, false, tr) })
         }
     }
-    val aracL = remember(gelen, b) { araclar(gelen.orEmpty().take(3), b?.firstOrNull()?.duraklar?.mapNotNull { it.second }?.takeIf { false }.orEmpty(), b?.firstOrNull()?.duraklar?.firstOrNull()?.second) }
+    // Rotadaki saate denk gelen otobüs; çok önceki ya da sonraki başka seferdir
+    val bizim = gelen?.filter { abs(Saat.simdi() + it.saniye / 60 - ilk.kalkis) <= 8 && it.saniye / 60 >= s.yuruBas - 1 }?.minByOrNull { abs(Saat.simdi() + it.saniye / 60 - ilk.kalkis) }
+    val aracL = remember(bizim, b) { araclar(listOfNotNull(bizim), emptyList(), b?.firstOrNull()?.duraklar?.firstOrNull()?.second) }
     val sinir = remember { listOf(y.bas.nokta, y.son.nokta) }
     val fav = remember(y) { FavRota(if (y.bas.ad == "Konumum") null else y.bas, y.son) }
     val favMi = Depo.rotalar.any { it.ayni(fav) }
@@ -86,7 +89,7 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Title(Saat.sure(s.sure), Modifier.weight(1f)); Text("Varış ~${Saat.yaz(s.varis)}", color = p.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
-                SiradakiArac(ilk, gelen?.firstOrNull { it.saniye / 60 >= s.yuruBas - 1 })
+                SiradakiArac(ilk, bizim)
                 Column(Modifier.fillMaxWidth().glass(p).padding(horizontal = 14.dp, vertical = 18.dp)) {
                     Cizelge(y.bas.ad, "~${Saat.yaz(s.cikis)}", YURU_RENK, true) { YuruAdim(s.yuruBas, yuru[0], s.girBas?.ad?.let { "Giriş: $it" }) }
                     s.bacaklar.forEachIndexed { i, x ->
