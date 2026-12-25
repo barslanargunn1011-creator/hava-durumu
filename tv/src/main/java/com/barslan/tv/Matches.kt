@@ -3,6 +3,12 @@ package com.barslan.tv
 import android.text.Html
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
@@ -287,15 +293,15 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         modifier.height(height), shape = RoundedCornerShape(24.dp), focusScale = 1.03f,
         onClick = {},
     ) { focused ->
-        Column(Modifier.align(Alignment.Center).padding(horizontal = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            // İsimler hep tam okunsun: sığmazsa üç nokta yerine yazı biraz küçülür.
-            val teams = "${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}"
-            var fit by remember(teams) { mutableStateOf(13f) }
-            Text(
-                teams, fontSize = fit.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
-                overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow && fit > 9f) fit -= 0.5f },
-            )
-            Text("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", fontSize = 11.sp, lineHeight = 14.sp, color = Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(Modifier.fillMaxSize().padding(start = if (m.national) 10.dp else 13.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!m.national) {
+                Image(painterResource(R.drawable.bjk), "Beşiktaş", Modifier.height(height - 9.dp))
+                Spacer(Modifier.width(7.dp))
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                FitText("${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}", 13f, FontWeight.SemiBold, Color.White)
+                FitText("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", 11f, FontWeight.Normal, Dim)
+            }
         }
         if (focused) {
             val y = with(LocalDensity.current) { (height + 8.dp).roundToPx() }
@@ -319,4 +325,14 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** Hep tam okunan tek satır: sığmazsa üç nokta koymak yerine yazı biraz küçülür. */
+@Composable
+private fun FitText(text: String, max: Float, weight: FontWeight, color: Color) {
+    var fit by remember(text) { mutableStateOf(max) }
+    Text(
+        text, fontSize = fit.sp, lineHeight = (max + 3).sp, fontWeight = weight, color = color, maxLines = 1, softWrap = false,
+        overflow = TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow && fit > 8f) fit -= 0.5f },
+    )
 }
