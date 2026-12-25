@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 enum class Line {
     SEARCH, PHONE, CHAT, CHAT_PLUS, MAIL, PERSON, PERSON_ADD, PLUS, STAR, STAR_ON, CLOCK, KEYPAD, CONTRAST, SHARE,
     COMPOSE, DOTS, MUTE, SPEAKER, HOLD, BLOCK, TRASH, ARCHIVE, SHIELD, CHECK, CLOSE, BACKSPACE, ALARM, UNDO, COPY,
-    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO, BUS, TRAIN, WALK, ROUTE, SWAP, HOME, WORK
+    LOCK, SEND, WARNING, BACK, PIN, TIMER, NEXT, GRID, COLUMNS, LIST, BALL, GEAR, GLOBE, STOPWATCH, TODAY, REFRESH, LOCATION, HEART, HEART_ON, PHOTO, FOLDER, FILE, BROOM, CHART, CLOUD, WIFI, TV, PHONE_DEVICE, ZIP, DOWNLOAD, UPLOAD, SPARKLE, INFO, BANDAGE, LIST_CHECK, FLASK, PLAY, CALENDAR, VIDEO, BUS, TRAIN, WALK, ROUTE, SWAP, HOME, WORK, CARD
 }
 
 @Composable
@@ -180,6 +180,7 @@ fun LineIcon(icon: Line, color: Color, size: Dp = 24.dp, modifier: Modifier = Mo
             Line.WALK -> { drawCircle(color, 1.9f * k, o(13f, 4.2f)); path { m(12.5f, 8f); l(11f, 14f); l(14.5f, 16.5f); l(15.5f, 21f) }; path { m(11f, 14f); l(10f, 17.5f); l(7f, 21f) }; path { m(7f, 12.5f); l(8.5f, 9.5f); l(12.5f, 8f); l(15f, 11f); l(18f, 12f) } }
             Line.ROUTE -> { ring(6f, 18f, 2.3f); ring(18f, 6f, 2.3f); path { m(8.3f, 18f); l(15f, 18f); c(19f, 18f, 19f, 12f, 15f, 12f); l(9f, 12f); c(5f, 12f, 5f, 6f, 9f, 6f); l(15.7f, 6f) } }
             Line.SWAP -> { ln(8f, 4.5f, 8f, 19f); path { m(4.5f, 8f); l(8f, 4.5f); l(11.5f, 8f) }; ln(16f, 5f, 16f, 19.5f); path { m(12.5f, 16f); l(16f, 19.5f); l(19.5f, 16f) } }
+            Line.CARD -> { rrect(3f, 5.5f, 18f, 13f, 2.8f); ln(3f, 10f, 21f, 10f); ln(6.5f, 14.8f, 10.5f, 14.8f) }
             Line.HOME -> { path { m(3.5f, 11.5f); l(12f, 4f); l(20.5f, 11.5f) }; path { m(6f, 9.8f); l(6f, 20f); l(18f, 20f); l(18f, 9.8f) } }
             Line.WORK -> { rrect(3.5f, 7.5f, 17f, 12.5f, 2.5f); path { m(9f, 7.5f); l(9f, 4.5f); l(15f, 4.5f); l(15f, 7.5f) }; ln(3.5f, 13f, 20.5f, 13f) }
             Line.PLAY -> path(true) { m(8f, 5f); l(19f, 12f); l(8f, 19f); close() }

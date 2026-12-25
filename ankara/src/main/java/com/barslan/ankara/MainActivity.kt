@@ -10,6 +10,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.lifecycle.ViewModel
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -30,6 +32,7 @@ sealed interface Sayfa {
     data class HatS(val kod: String, val ad: String, val durak: String?) : Sayfa
     data class HaritaS(val durak: String?) : Sayfa
     data object AyarS : Sayfa
+    data object KartS : Sayfa
     data class UcretS(val aktarma: Int) : Sayfa
     data class YolS(val s: Secenek, val bas: Yer, val son: Yer) : Sayfa
 }
@@ -48,8 +51,17 @@ class Rota {
     var gercekBas by mutableStateOf<Yer?>(null)
 }
 
+/** Açık sayfalar; tema değişimi gibi ekranın yeniden kurulduğu durumlarda kaybolmaz. */
+class Durum : ViewModel() {
+    val gelen = mutableStateOf<Uri?>(null)
+    var sekme by mutableIntStateOf(0)
+    val yigin = mutableStateListOf<Sayfa>()
+    val rota = Rota()
+}
+
 class MainActivity : ComponentActivity() {
-    private val gelen = mutableStateOf<Uri?>(null)
+    private val durum by viewModels<Durum>()
+    private val gelen get() = durum.gelen
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,7 +72,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val koyu = when (Depo.tema) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
             LaunchedEffect(koyu) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !koyu; isAppearanceLightNavigationBars = !koyu } }
-            AppTheme(RENK, koyu) { Uygulama(gelen) }
+            AppTheme(RENK, koyu) { Uygulama(durum) }
         }
     }
 
@@ -82,11 +94,10 @@ fun geoOku(u: Uri): Pair<Nokta?, String?> {
 }
 
 @Composable
-private fun Uygulama(gelen: MutableState<Uri?>) {
+private fun Uygulama(d: Durum) {
     val c = LocalContext.current
-    var sekme by remember { mutableIntStateOf(0) }
-    val yigin = remember { mutableStateListOf<Sayfa>() }
-    val rota = remember { Rota() }
+    val gelen = d.gelen; val yigin = d.yigin; val rota = d.rota
+    var sekme by d::sekme
     var izin by remember { mutableStateOf(Konum.izin(c)) }
     val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { izin = Konum.izin(c) }
 
@@ -121,6 +132,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
                 else if (u.host == "hat") yigin += Sayfa.HatS(k, "", null)
                 else if (u.host == "harita") yigin += Sayfa.HaritaS(k.takeIf { it.length > 1 })
                 else if (u.host == "ayar") yigin += Sayfa.AyarS
+                else if (u.host == "kart") yigin += Sayfa.KartS
                 else if (u.host == "ucret") yigin += Sayfa.UcretS(1)
                 else if (u.host == "hatlar") sekme = 1
                 else if (u.host == "rota") geoOku(Uri.parse("geo:$k")).first?.let { n -> rota.zaman = u.getQueryParameter("saat")?.let(Saat::oku); git(Yer(Konum.adi(c, n), n)) }
@@ -139,6 +151,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
         is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
         Sayfa.AyarS -> AyarEkrani(geri, ac)
+        Sayfa.KartS -> KartEkrani(izin, geri, ac, ::git)
         is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {
             when (sekme) {

@@ -26,6 +26,11 @@ object Depo {
     /** Kullanıcının elle düzelttiği ücretler; yoksa null. */
     var ozelBinis by mutableStateOf<Double?>(null); private set
     var ozelAktarma by mutableStateOf<Double?>(null); private set
+    /** Kullanıcının yazdığı tutardan yürütülen tahmini bakiye; null: hiç yazılmadı. */
+    var bakiye by mutableStateOf<Double?>(null); private set
+    var hareketler by mutableStateOf<List<Hareket>>(emptyList()); private set
+    var otoDus by mutableStateOf(true); private set
+    var abonmanSon by mutableStateOf<String?>(null); private set
     var uyariDurak by mutableStateOf(1); private set
     var sonDk by mutableStateOf(20); private set
 
@@ -37,6 +42,8 @@ object Depo {
         sonlar = liste("sonlar", ::yer)
         ev = tek("ev"); isYeri = tek("is")
         rotalar = liste("rotalar") { FavRota(it.optJSONObject("bas")?.let(::yer), yer(it.getJSONObject("son"))) }
+        bakiye = p.getString("bakiye", null)?.toDoubleOrNull(); otoDus = p.getBoolean("otoDus", true); abonmanSon = p.getString("abonman", null)
+        hareketler = liste("hareketler") { Hareket(it.getString("ad"), it.getDouble("t"), it.getLong("z")) }
         arka = p.getInt("arka", 0); tema = p.getInt("tema", 0); harita3b = p.getBoolean("3b", true); uyariDurak = p.getInt("uyari", 1); sonDk = p.getInt("sonDk", 20)
         kart = Kart.entries.firstOrNull { it.name == p.getString("kart", null) } ?: Kart.TAM
         ozelBinis = p.getString("binis", null)?.toDoubleOrNull(); ozelAktarma = p.getString("aktarma", null)?.toDoubleOrNull()
@@ -57,6 +64,15 @@ object Depo {
         yaz("rotalar", rotalar) { JSONObject().put("bas", it.bas?.let(::json)).put("son", json(it.son)) }
     }
     fun temaYap(i: Int) { tema = i; p.edit().putInt("tema", i).apply() }
+    fun bakiyeYap(b: Double) { bakiye = b; p.edit().putString("bakiye", b.toString()).apply() }
+    fun hareketEkle(ad: String, tutar: Double) {
+        val b = bakiye ?: return
+        bakiyeYap(Math.round((b + tutar) * 100) / 100.0); hareketleriYaz((listOf(Hareket(ad, tutar, System.currentTimeMillis())) + hareketler).take(60))
+    }
+    fun hareketGeriAl() { val h = hareketler.firstOrNull() ?: return; bakiye?.let { bakiyeYap(Math.round((it - h.tutar) * 100) / 100.0) }; hareketleriYaz(hareketler.drop(1)) }
+    private fun hareketleriYaz(l: List<Hareket>) { hareketler = l; yaz("hareketler", l) { JSONObject().put("ad", it.ad).put("t", it.tutar).put("z", it.zaman) } }
+    fun otoDusYap(b: Boolean) { otoDus = b; p.edit().putBoolean("otoDus", b).apply() }
+    fun abonmanYap(t: String) { abonmanSon = t; p.edit().putString("abonman", t).apply() }
     fun arkaYap(i: Int) { arka = i; p.edit().putInt("arka", i).apply() }
     fun harita3bYap(b: Boolean) { harita3b = b; p.edit().putBoolean("3b", b).apply() }
     fun uyariYap(i: Int) { uyariDurak = i; p.edit().putInt("uyari", i).apply() }
