@@ -50,22 +50,37 @@ fun CalcPage(key: String, ui: Ui, back: () -> Unit) {
     Page(title, onBack = back) {
         when (key) {
             "mesai" -> {
-                var hourly by remember { mutableStateOf(st.hourly) }; var w by remember { mutableDoubleStateOf(st.salary) }
-                // Bu dönemin takvimdeki saatleri hazır gelir
-                val now = remember { st.period(st.periodOf(today)).let { Sum(ui.days, st, it.first, it.second, null) } }
-                val h = remember { mutableStateListOf(*now.byType.map { it / 60.0 }.toTypedArray()) }
+                // Buraya yazılan maaş Ayarlar'a kaydolur; saatler seçili ayın takviminden gelir
+                val cur by rememberUpdatedState(st)
+                var ym by remember { mutableStateOf(st.periodOf(today)) }
+                var hourly by remember { mutableStateOf(st.hourly) }
+                val m = st.period(ym).let { Sum(ui.days, st, it.first, it.second, ym) }
                 Glass {
+                    Text("Maaşın", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp); Spacer(Modifier.height(10.dp))
                     Chips(listOf("Aylık maaş", "Saat ücreti"), if (hourly) 1 else 0) { hourly = it == 1 }
-                    NumField(if (hourly) "Saat ücreti (₺)" else "Aylık maaş (₺)", w) { w = it }
-                    TYPE_NAMES.forEachIndexed { i, n -> Spacer(Modifier.height(8.dp)); NumField("$n mesaisi (saat) ×${num(st.rates[i])}", h[i]) { h[i] = it } }
-                    val hour = if (hourly) w else if (st.hoursMonth > 0) w / st.hoursMonth else 0.0
-                    Spacer(Modifier.height(10.dp)); Info("Saat ücreti", money(hour))
-                    val pay = h.indices.sumOf { h[it] * hour * st.rates[it] }; val base = if (hourly) w * st.hoursMonth else w
-                    Info("Maaş", money(base)); Info("Mesai ücreti", "+ " + money(pay))
-                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    Info("Toplam alacağın", money(base + pay), Accent, true)
+                    Chips(listOf("Net", "Brüt"), if (st.net) 0 else 1) { ui.saveSt(cur.copy(net = it == 0)) }
+                    key(hourly) {
+                        NumField(if (hourly) "Saat ücreti (₺)" else "Aylık maaş (₺)", if (hourly == st.hourly) st.salary else 0.0) { ui.saveSt(cur.copy(salary = it, hourly = hourly)) }
+                    }
+                    Hint("Bir kere yaz, kayıtlı kalır.", Modifier.padding(top = 6.dp))
                 }
-                Hint("Saatler bu ayın takviminden gelir, değiştirebilirsin; izin kesintisi burada düşülmez. Maaş ${num(st.hoursMonth)} saate bölünür. Net maaş yazarsan sonuç da yaklaşık net olur. Çarpanlar Ayarlar'dan değişir.", Modifier.padding(24.dp))
+                Spacer(Modifier.height(12.dp))
+                Glass {
+                    MonthBar(ym, periodText(st, ym)) { ym = it }
+                    key(ym, ui.days) {
+                        val h = remember { mutableStateListOf(*m.byType.map { it / 60.0 }.toTypedArray()) }
+                        Hint(if (m.minutes > 0) "Takvimde ${hm(m.minutes)} mesai var. İstersen saatleri burada değiştirip dene; takvim değişmez." else "Bu ay takvimde mesai yok. Takvime girince burada kendiliğinden çıkar.", Modifier.padding(vertical = 10.dp))
+                        TYPE_NAMES.forEachIndexed { i, n -> NumField("$n mesaisi (saat) ×${num(st.rates[i])}", h[i]) { h[i] = it }; Spacer(Modifier.height(8.dp)) }
+                        if (st.monthly > 0) {
+                            val pay = h.indices.sumOf { h[it] * st.hour * st.rates[it] }
+                            Info("Saat ücreti", money(st.hour)); Info("Maaş", money(st.monthly)); Info("Mesai ücreti", "+ " + money(pay))
+                            if (m.cut > 0) Info("İzin kesintisi", "− " + money(m.cut), Danger)
+                            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                            Info("Toplam alacağın" + if (st.net) "" else " (brüt)", money(maxOf(0.0, st.monthly + pay - m.cut)), Accent, true)
+                        } else Text("Toplamı görmek için yukarıya maaşını yaz.", color = Danger, fontSize = 14.sp)
+                    }
+                }
+                Hint("Maaş ${num(st.hoursMonth)} saate bölünür. Net maaş yazarsan sonuç da yaklaşık net olur. Çarpanlar Ayarlar'dan değişir.", Modifier.padding(24.dp))
             }
             "zam" -> {
                 var w by remember { mutableDoubleStateOf(st.salary) }; var mode by remember { mutableIntStateOf(0) }; var v by remember { mutableDoubleStateOf(0.0) }

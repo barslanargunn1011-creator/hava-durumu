@@ -1,3 +1,4 @@
+Mesai ücreti hesabında maaşını bir kere yazman yeter, kayıtlı kalır; saatler takvimden kendiliğinden gelir, istediğin ayı seçebilirsin.
 Toplam alacağın artık hesaplanıyor: maaş + mesai, takvimde, raporda ve Mesai ücreti hesabında.
 Uygulamanın adı artık Mesailerim.
 İlk sürüm: mesai, izin, vardiya ve gider takibi, sayaç, PDF ve Excel rapor, maaş ve tazminat hesapları.
