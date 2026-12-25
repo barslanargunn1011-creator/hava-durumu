@@ -58,7 +58,7 @@ fun LeaveScreen(ui: Ui) {
         Section("Hakediş")
         Glass {
             DateRow("İşe giriş tarihi", st.start) { ui.saveSt(st.copy(start = it)) }
-            var left by remember { mutableDoubleStateOf(maxOf(0.0, st.leaveLeft)) }
+            var left by remember { mutableDoubleStateOf(maxOf(0.0, ls?.left ?: 0.0)) }
             NumField("Bugünkü kalan iznim (gün)", left) { left = it }
             Spacer(Modifier.height(8.dp))
             Row {
