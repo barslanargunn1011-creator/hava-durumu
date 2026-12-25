@@ -1349,7 +1349,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_large" />
         </receiver>
-        <receiver android:name=".MatchWidget" android:label="Sıradaki maç" android:exported="false">
+        <receiver android:name=".MatchWidget" android:label="BJK Fikstür (3×2)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_match" />
         </receiver>
@@ -1374,7 +1374,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini_today" />
         </receiver>
-        <receiver android:name=".MatchMiniWidget" android:label="Sıradaki maç (2×1)" android:exported="false">
+        <receiver android:name=".MatchMiniWidget" android:label="BJK Fikstür (2×1)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini_match" />
         </receiver>
