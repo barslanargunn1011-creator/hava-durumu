@@ -1,3 +1,4 @@
+2×1 adım widget'ı: büyük mavi ayak izi, kalın rakam ve kilometre; açık ve koyu temaya uyar.
 2×1 adım widget'ı yenilendi: mavi kart, büyük kalın rakam ve kilometre.
 2×1 adım widget'ı sadeleşti: halka yerine mavi adım ikonu geldi, yüzde kaldırıldı.
 Her akşam 21:00'de "Bugün su içtin mi?" diye sorar, cevabı bildirimden verebilirsin; 2×1 adım ve su widget'ları eklendi.
