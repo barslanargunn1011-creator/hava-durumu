@@ -55,6 +55,7 @@ class SmsWidgetBig : android.appwidget.AppWidgetProvider() {
 
 /** Okunmamışlar önce, sonra son sohbetler; satıra dokununca sohbet açılır. */
 fun refreshSmsWidgets(c: Context) {
+    Unread.refresh(c)
     val ids = widgetIds(c, SmsWidget::class.java, SmsWidgetWide::class.java, SmsWidgetTall::class.java, SmsWidgetBig::class.java)
     if (ids.isEmpty()) return
     val threads = runCatching { loadThreads(c).filter { !isSpamThread(c, it) } }.getOrDefault(emptyList())

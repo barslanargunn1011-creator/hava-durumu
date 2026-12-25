@@ -22,8 +22,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -94,6 +92,7 @@ class MainActivity : ComponentActivity() {
             ?: i.data?.takeIf { it.scheme in setOf("sms", "smsto", "mms", "mmsto") }?.schemeSpecificPart?.substringBefore('?')
         draft = i.getStringExtra("sms_body") ?: i.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
         if (i.getBooleanExtra("compose", false)) composeRequest.intValue++
+        if (i.getBooleanExtra("unread", false)) { i.removeExtra("unread"); unreadRequest.intValue++ }
         if (address != null) target = (if (thread > 0) thread else threadFor(this, address)) to address
     }
 
@@ -121,6 +120,12 @@ class MainActivity : ComponentActivity() {
 
 /** Widget'taki "+" düğmesi: yeni mesaj ekranını açar. */
 val composeRequest = androidx.compose.runtime.mutableIntStateOf(0)
+
+/** Sabit bildirime dokununca "Okunmayanlar" sekmesini açar. */
+private val unreadRequest = mutableIntStateOf(0)
+
+/** Ana listedeki sekme: 0 tümü, 1 okunmayanlar. Sohbetten dönünce aynı sekmede kalınır. */
+private val listTab = mutableIntStateOf(0)
 
 private val PERMS = arrayOf(
     Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS,
@@ -166,6 +171,12 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     LaunchedEffect(Unit) { if (PERMS.any { !has(context, it) }) ask.launch(PERMS) }
     LaunchedEffect(target) { if (target != null) { open = target; composing = false } }
     LaunchedEffect(composeRequest.intValue) { if (composeRequest.intValue > 0) { open = null; composing = true } }
+    LaunchedEffect(unreadRequest.intValue) {
+        if (unreadRequest.intValue > 0) {
+            open = null; composing = false; starredOpen = false; screen = Screen.MAIN; listTab.intValue = 1
+            onClear(); unreadRequest.intValue = 0
+        }
+    }
     var spamIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     LaunchedEffect(changes.intValue) {
         // Spam kontrolü (Spam Engel'e binder çağrısı dahil) arka planda, toplu yapılır; ana iş parçacığı beklemez
@@ -269,24 +280,13 @@ private fun ThreadList(
     var askDelete by remember { mutableStateOf<Thread?>(null) }
     val selecting = selected.isNotEmpty()
     BackHandler(enabled = selecting) { selected = emptySet() }
-    // Ad ve kategori arka planda, tek seferde hesaplanır (çizim sırasında rehber sorgusu yok)
-    val info by produceState<Map<Long, Pair<String, Int>>>(emptyMap(), threads) {
-        value = withContext(Dispatchers.IO) {
-            threads.associate { t ->
-                val nm = nameFor(context, t.address)
-                t.id to ((nm ?: t.address) to when {
-                    isPersonal(t.address) || nm != null -> 1
-                    isTransaction(t.address, t.snippet) -> 2
-                    else -> 3
-                })
-            }
-        }
+    // Adlar arka planda, tek seferde hesaplanır (çizim sırasında rehber sorgusu yok)
+    val names by produceState<Map<Long, String>>(emptyMap(), threads) {
+        value = withContext(Dispatchers.IO) { threads.associate { it.id to (nameFor(context, it.address) ?: it.address) } }
     }
-    val names = remember(info) { info.mapValues { it.value.first } }
-    val kinds = remember(info) { info.mapValues { it.value.second } }
-    var cat by remember { mutableIntStateOf(0) } // 0 tümü, 1 kişisel, 2 işlemler, 3 bildirimler
+    val onlyUnread = screen == Screen.MAIN && listTab.intValue == 1
     val shown = threads.filter { query.isBlank() || names[it.id].orEmpty().contains(query, true) || it.snippet.contains(query, true) }
-        .filter { cat == 0 || (cat == 4 && it.unread) || kinds[it.id] == cat }
+        .filter { !onlyUnread || it.unread }
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
@@ -357,14 +357,14 @@ private fun ThreadList(
             decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Mesajlarda ara", color = MUTED); inner() } } }
         )
         if (screen == Screen.MAIN && !selecting) {
-            // Kişisel ve bildirim mesajları hap sekmelerle ayrılır
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).horizontalScroll(rememberScrollState())
-                .glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
-                listOf(0 to "Tümü", 4 to "Okunmamış", 1 to "Kişisel", 2 to "İşlemler", 3 to "Bildirimler").forEach { (i, t) ->
-                    val unread = when (i) { 0 -> 0; 4 -> threads.count { it.unread }; else -> threads.count { it.unread && kinds[it.id] == i } }
-                    Text(t + if (unread > 0) "  $unread" else "", Modifier.clip(RoundedCornerShape(20.dp)).background(if (cat == i) ACCENT else Color.Transparent)
-                        .clickable { cat = i }.padding(horizontal = 16.dp, vertical = 8.dp),
-                        color = if (cat == i) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            // İki sekme: tüm sohbetler ve yalnızca okunmayanlar (yanında okunmamış mesaj sayısı)
+            val unreadTotal = threads.sumOf { it.unreadCount }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
+                listOf("Tümü", "Okunmayanlar" + if (unreadTotal > 0) "  $unreadTotal" else "").forEachIndexed { i, t ->
+                    Text(t, Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (listTab.intValue == i) ACCENT else Color.Transparent)
+                        .clickable { listTab.intValue = i }.padding(horizontal = 12.dp, vertical = 8.dp),
+                        color = if (listTab.intValue == i) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
         }
@@ -380,7 +380,7 @@ private fun ThreadList(
         val threadList = rememberLazyListState()
         LazyColumn(Modifier.weight(1f), state = threadList, contentPadding = PaddingValues(bottom = 100.dp)) {
             if (shown.isEmpty()) item {
-                Text(if (has(context, Manifest.permission.READ_SMS)) "Burada mesaj yok." else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED)
+                Text(if (has(context, Manifest.permission.READ_SMS)) (if (onlyUnread) "Okunmamış mesaj yok." else "Burada mesaj yok.") else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED)
             }
             items(shown, key = { it.id }) { t ->
                 val on = t.id in selected

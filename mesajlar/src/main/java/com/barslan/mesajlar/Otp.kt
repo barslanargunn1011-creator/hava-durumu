@@ -62,22 +62,3 @@ class CopyCodeReceiver : BroadcastReceiver() {
         if (id != 0) c.getSystemService(android.app.NotificationManager::class.java).cancel(id)
     }
 }
-
-/** Kişisel numara mı (yoksa firma / bildirim göndereni mi)? */
-fun isPersonal(address: String): Boolean = address.none { it.isLetter() } && address.count { it.isDigit() } >= 10
-
-
-// Banka, ödeme ve kargo gibi işlem mesajları ("İşlemler" sekmesi)
-private val TX_SENDERS = listOf("bank", "garanti", "enpara", "akbank", "isbank", "işbank", "yapikredi", "yapı kredi", "ziraat", "halkbank", "vakif",
-    "vakıf", "qnb", "deniz", "teb", "ing", "hsbc", "kuveyt", "albaraka", "fibabanka", "odea", "sekerbank", "şekerbank", "papara", "ininal", "param",
-    "troy", "bkm", "paycell", "tosla", "colendi", "midas", "getirfinans", "turkcellpay", "vodafonepay", "hepsipay", "iyzico", "kredi", "finans", "sigorta")
-private val TX_WORDS = listOf(" tl", "try ", "₺", "harcama", "ödeme", "odeme", "tahsil", "kartınız", "kartiniz", "hesabınız", "hesabiniz", "bakiye",
-    "eft", "havale", "fast ", "taksit", "fatura", "işlem", "islem", "sipariş", "siparis", "kargo", "iade", "doğrulama", "dogrulama", "şifre", "sifre")
-
-fun isTransaction(address: String, body: String): Boolean {
-    if (otpOf(body) != null) return true
-    val a = address.lowercase()
-    if (TX_SENDERS.any { a.contains(it) }) return true
-    val b = " " + body.lowercase() + " "
-    return TX_WORDS.count { b.contains(it) } >= 2
-}

@@ -59,15 +59,15 @@ object Mms {
     }
 
     /** Sohbet listesi için: her sohbetin son MMS'i (yalnızca MMS olan sohbetler de görünsün). */
-    fun latest(c: Context): Map<Long, Triple<Long, String, Boolean>> {
-        val out = HashMap<Long, Triple<Long, String, Boolean>>()
+    fun latest(c: Context): Map<Long, Pair<Long, String>> {
+        val out = HashMap<Long, Pair<Long, String>>()
         runCatching {
-            c.contentResolver.query(Telephony.Mms.CONTENT_URI, arrayOf("_id", "thread_id", "date", "read", "msg_box"), null, null, "date DESC")?.use { cur ->
+            c.contentResolver.query(Telephony.Mms.CONTENT_URI, arrayOf("_id", "thread_id", "date"), null, null, "date DESC")?.use { cur ->
                 while (cur.moveToNext()) {
                     val t = cur.getLong(1)
                     if (t in out) continue
                     val text = parts(c, cur.getLong(0)).let { p -> p.mapNotNull { it.text }.firstOrNull()?.takeIf { it.isNotBlank() } ?: if (p.any { it.uri != null }) "Fotoğraf" else "MMS" }
-                    out[t] = Triple(cur.getLong(2) * 1000, text, cur.getInt(3) == 0 && cur.getInt(4) == Telephony.Mms.MESSAGE_BOX_INBOX)
+                    out[t] = cur.getLong(2) * 1000 to text
                 }
             }
         }
@@ -171,6 +171,7 @@ object Mms {
         persist(c, from, text, img, Telephony.Mms.MESSAGE_BOX_INBOX, read = false)
         changes.intValue++
         runCatching { refreshSmsWidgets(c) }
+        runCatching { Unread.update(c) }
         notifyIncoming(c, from, text.ifBlank { "Fotoğraf" })
     }
 }
