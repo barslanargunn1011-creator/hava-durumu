@@ -1,1 +1,1 @@
-Listede aşağı yukarı kaydırırken yanlışlıkla silme ve arşivleme düzeltildi: satır ancak bilerek, neredeyse sonuna kadar yana çekilince işlem yapar.
+Aşağı yukarı kaydırırken yanlışlıkla silme ve arşivleme düzeltildi. HDI Fibaemeklilik logosu yenilendi.

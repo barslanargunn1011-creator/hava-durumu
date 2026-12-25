@@ -872,7 +872,7 @@ private fun Avatar(number: String, name: String, size: Int, hint: String? = null
         contentAlignment = Alignment.Center
     ) {
         val p = photo
-        if (p != null) Image(p.asImageBitmap(), name, if (logo) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
+        if (p != null) Image(p.asImageBitmap(), name, if (logo && !fillsAvatar(p)) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
             contentScale = if (logo) ContentScale.Fit else ContentScale.Crop)
         else Text(if (name.firstOrNull()?.isLetter() == true) initials(name) else "#", color = Color.White, fontSize = (size / 3).sp, fontWeight = FontWeight.SemiBold)
     }

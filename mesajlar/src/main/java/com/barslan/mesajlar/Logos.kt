@@ -316,6 +316,8 @@ private val BUNDLED = mapOf(
 )
 
 private val cache = HashMap<String, Bitmap?>()
+/** Zemini kendinde olan uygulama simgeleri yuvarlağı tam doldurur; küçültülünce yazısı okunmuyor. */
+fun fillsAvatar(b: Bitmap): Boolean = b === cache["hdifibaemeklilik.com.tr"]
 /** Logosu bulunamayan alan adları: bir dakika sonra otomatik yeniden denenir (kalıcı "yok" kaydı tutulmaz). */
 private val misses = HashMap<String, Long>()
 private const val RETRY_MS = 60_000L

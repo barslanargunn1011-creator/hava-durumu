@@ -124,6 +124,8 @@ private val BUNDLED = mapOf(
 )
 
 private val cache = HashMap<String, Bitmap?>()
+/** Zemini kendinde olan uygulama simgeleri yuvarlağı tam doldurur; küçültülünce yazısı okunmuyor. */
+fun fillsAvatar(b: Bitmap): Boolean = b === cache["hdifibaemeklilik.com.tr"]
 
 private fun download(url: String, file: File): Boolean = runCatching {
     val c = URL(url).openConnection() as HttpURLConnection

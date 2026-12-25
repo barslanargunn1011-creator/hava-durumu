@@ -188,7 +188,7 @@ private fun Avatar(name: String, size: Int = 42, id: Long = 0, number: String = 
     ) {
         val p = photo
         if (p != null) androidx.compose.foundation.Image(p.asImageBitmap(), name,
-            if (isLogo) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
+            if (isLogo && !fillsAvatar(p)) Modifier.fillMaxSize(0.62f) else Modifier.fillMaxSize(),
             contentScale = if (isLogo) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop)
         else if (initials(name).isNotEmpty()) Text(initials(name), color = Color.White, fontSize = (size / 2.6).sp, fontWeight = FontWeight.SemiBold)
         else PersonGlyph(Color.White, (size * 0.5f).dp)
