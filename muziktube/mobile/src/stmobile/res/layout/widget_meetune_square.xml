@@ -2,10 +2,11 @@
 <!-- MEETUNE(widgets): MeeTune's cover card (MeeTuneWidget.Square): the cover fills it, the song's name
      and the controls on a dark fade at its foot. Glass, cover and fade follow MeeTune's Widget transparency.
      The text is light in both themes: it always sits on the cover's dark fade. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<FrameLayout
     android:id="@+id/mt_widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="0dp" android:layout_weight="1"
     android:background="@drawable/bg_meetune_widget_square"
     android:clipToOutline="true">
 
@@ -117,3 +118,6 @@
         android:scaleType="fitXY"
         android:src="@drawable/bg_meetune_widget_rim" />
 </FrameLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="MüzikTube" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>

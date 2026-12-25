@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- MEETUBE(widget): the home screen's Now playing (NowPlayingWidget). -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<FrameLayout
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="0dp" android:layout_weight="1">
 
     <!-- The glass on its own view: its alpha is the Widget transparency setting (WidgetGlass). -->
     <ImageView
@@ -19,12 +20,13 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp">
 
         <ImageView
             android:id="@+id/widget_art"
             android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_height="50dp"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_meetube_mark_default" />
 
@@ -86,3 +88,6 @@
             android:tint="@color/mobile_color_on_surface" />
     </LinearLayout>
 </FrameLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="MüzikTube" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>
