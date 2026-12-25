@@ -63,7 +63,7 @@ private val BRANDS = mapOf(
     "saglik" to "saglik.gov.tr", "tcdd" to "tcdd.gov.tr", "hgs" to "hgs.com.tr", "ogs" to "kgm.gov.tr",
     "kgm" to "kgm.gov.tr", "toki" to "toki.gov.tr", "emlakkonut" to "emlakkonut.com.tr", "ibb" to "ibb.istanbul",
     "abb" to "ankara.bel.tr", "enerjisa" to "enerjisa.com.tr", "ck" to "ckenerji.com.tr", "ckbogazici" to "ckbogazicienerji.com.tr",
-    "igdas" to "igdas.istanbul", "iski" to "iski.istanbul", "baskentgaz" to "baskentdogalgaz.com.tr", "aski" to "aski.gov.tr",
+    "igdas" to "igdas.istanbul", "iski" to "iski.istanbul", "baskentgaz" to "baskentdogalgaz.com.tr", "baskentdogalgaz" to "baskentdogalgaz.com.tr", "baskentdogal" to "baskentdogalgaz.com.tr", "aski" to "aski.gov.tr",
     "izsu" to "izsu.gov.tr", "izmirgaz" to "izmirgaz.com.tr", "aksa" to "aksadogalgaz.com.tr", "bedas" to "bedas.com.tr",
     "ayedas" to "ayedas.com.tr", "toroslar" to "toroslaredas.com.tr", "iett" to "iett.istanbul", "istanbulkart" to "istanbulkart.istanbul",
     "havaist" to "hava.ist", "egoankara" to "ego.gov.tr", "ego" to "ego.gov.tr", "metro" to "metro.istanbul",
@@ -105,6 +105,9 @@ fun domainFor(name: String): String? {
     return BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.value
 }
 
+/** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
+private val BUNDLED = mapOf("baskentdogalgaz.com.tr" to R.drawable.logo_baskentgaz)
+
 private val cache = HashMap<String, Bitmap?>()
 /** Logosu bulunamayan alan adları: bir dakika sonra otomatik yeniden denenir (kalıcı "yok" kaydı tutulmaz). */
 private val misses = HashMap<String, Long>()
@@ -126,6 +129,9 @@ suspend fun brandLogo(context: Context, name: String, text: String? = null): Bit
     val domain = domainFor(name) ?: domainFor(trimmed) ?: guessDomain(context, name)
         ?: text?.let { domainFromText(it) } ?: return@withContext null
     if (cache.containsKey(domain)) return@withContext cache[domain]
+    BUNDLED[domain]?.let { id ->
+        return@withContext BitmapFactory.decodeResource(context.resources, id).also { cache[domain] = it }
+    }
     if (System.currentTimeMillis() - (misses[domain] ?: 0L) < RETRY_MS) return@withContext null
     val dir = File(context.cacheDir, "logos").apply { mkdirs() }
     val file = File(dir, "$domain.img")

@@ -1,2 +1,1 @@
-Mesajlar: önemli mesajlar yıldızlanır ve tüm sohbetlerdeki yıldızlı mesajlar tek listede görünür. Sohbetler tek tek ya da toplu sessize alınabilir, mesajlar okunmadı olarak işaretlenebilir, başka uygulamalara iletilebilir.
-Gönderen logoları arka planda, internet gelince önceden indirilir; uygulama açılınca hazır olur.
+Başkentgaz logosu eklendi; artık internet olmadan da görünür.

@@ -27,6 +27,10 @@ import kotlinx.coroutines.withContext
 
 /** Hizmetlerin kendi logoları: ilk seferde sitesinin simgesi indirilir, sonra telefonda saklanır. */
 object Brand {
+    private const val BASKENTGAZ = "baskentdogalgaz.com.tr"
+    /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
+    private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz)
+
     private val DOMAINS = mapOf(
         "netflix" to "netflix.com", "youtube premium" to "youtube.com", "youtube music" to "music.youtube.com", "youtube" to "youtube.com",
         "disney" to "disneyplus.com", "amazon prime" to "primevideo.com", "prime video" to "primevideo.com", "hbo" to "max.com", "max" to "max.com",
@@ -50,7 +54,8 @@ object Brand {
         "meski" to "meski.gov.tr", "saski" to "saski.gov.tr", "kaski" to "kaski.gov.tr", "gaski" to "gaski.gov.tr", "diski" to "diski.gov.tr",
         "tiski" to "tiski.gov.tr", "isu" to "isu.gov.tr", "deski" to "deski.gov.tr", "hatsu" to "hatsu.gov.tr", "muski" to "muski.gov.tr",
         "teski" to "teski.gov.tr", "suski" to "suski.gov.tr",
-        "igdaş" to "igdas.istanbul", "başkentgaz" to "baskentdogalgaz.com.tr", "izmirgaz" to "izmirgaz.com.tr", "bursagaz" to "bursagaz.com",
+        "igdaş" to "igdas.istanbul", "başkentgaz" to BASKENTGAZ, "baskentgaz" to BASKENTGAZ, "başkent gaz" to BASKENTGAZ, "baskent gaz" to BASKENTGAZ,
+        "başkent doğalgaz" to BASKENTGAZ, "başkent doğal gaz" to BASKENTGAZ, "baskent dogalgaz" to BASKENTGAZ, "izmirgaz" to "izmirgaz.com.tr", "bursagaz" to "bursagaz.com",
         "enerya" to "enerya.com.tr", "aksa doğalgaz" to "aksadogalgaz.com.tr", "kayserigaz" to "kayserigaz.com.tr", "esgaz" to "esgaz.com.tr",
         "gazdaş" to "gazdas.com.tr", "palen" to "palen.com.tr", "agdaş" to "agdas.com.tr", "sürmeli" to "surmeli.com.tr", "kargaz" to "kargaz.com.tr",
         "trakya gaz" to "trakyagaz.com", "torosgaz" to "torosgaz.com.tr", "akmercan" to "akmercan.com.tr", "naturelgaz" to "naturelgaz.com",
@@ -77,6 +82,9 @@ object Brand {
 
     suspend fun logo(c: Context, domain: String): Bitmap? = withContext(Dispatchers.IO) {
         mem[domain]?.let { return@withContext it }
+        BUNDLED[domain]?.let { id ->
+            return@withContext BitmapFactory.decodeResource(c.resources, id).also { mem[domain] = it }
+        }
         val dir = File(c.filesDir, "logos").apply { mkdirs() }
         val f = File(dir, "$domain.png")
         if (!f.exists() || f.length() == 0L) runCatching {
