@@ -373,7 +373,8 @@ private fun ThreadList(
             Text("Ayarla ›", color = ACCENT, fontWeight = FontWeight.Bold)
         }
         if (screen == Screen.SPAM) BlockedNumbers()
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 100.dp)) {
+        val threadList = rememberLazyListState()
+        LazyColumn(Modifier.weight(1f), state = threadList, contentPadding = PaddingValues(bottom = 100.dp)) {
             if (shown.isEmpty()) item {
                 Text(if (has(context, Manifest.permission.READ_SMS)) "Burada mesaj yok." else "İzin gerekiyor.", Modifier.padding(20.dp), color = MUTED)
             }
@@ -392,18 +393,12 @@ private fun ThreadList(
                         onLong = { selected = selected + t.id })
                 }
                 if (screen == Screen.MAIN && !selecting) {
-                    // Sağa kaydır: sorarak sil. Sola kaydır: arşive at. Telefon gibi satırın %80'i kaydırılmadan işlem yapılmaz.
-                    val state = rememberSwipeToDismissBoxState(confirmValueChange = {
-                        when (it) {
-                            SwipeToDismissBoxValue.StartToEnd -> { askDelete = t; false }
-                            SwipeToDismissBoxValue.EndToStart -> { Folders.archive(context, listOf(t.id), true); toast(context, "Arşive eklendi"); true }
-                            else -> false
-                        }
-                    }, positionalThreshold = { it * 0.8f })
-                    SwipeToDismissBox(state, backgroundContent = {
-                        val dir = state.dismissDirection
-                        if (dir != SwipeToDismissBoxValue.Settled) {
-                            val right = dir == SwipeToDismissBoxValue.StartToEnd
+                    // Sağa kaydır: sorarak sil. Sola kaydır: arşive at. Satırın %80'i çekilmeden işlem yapılmaz (bkz. SwipeRow).
+                    SwipeRow(
+                        listMoving = { threadList.isScrollInProgress },
+                        onRight = { askDelete = t },
+                        onLeft = { Folders.archive(context, listOf(t.id), true); toast(context, "Arşive eklendi") },
+                        background = { right ->
                             Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 5.dp).clip(RoundedCornerShape(26.dp)).background(if (right) RED else ACCENT)
                                 .padding(horizontal = 24.dp), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -412,7 +407,7 @@ private fun ThreadList(
                                 }
                             }
                         }
-                    }) { row() }
+                    ) { row() }
                 } else row()
             }
         }

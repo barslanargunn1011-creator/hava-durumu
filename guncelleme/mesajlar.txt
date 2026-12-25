@@ -1,1 +1,1 @@
-HDI Fibaemeklilik ve Fiba Emeklilik artık aynı, kendi logosuyla görünür.
+Listede aşağı yukarı kaydırırken yanlışlıkla silme ve arşivleme düzeltildi: satır ancak bilerek, neredeyse sonuna kadar yana çekilince işlem yapar.
