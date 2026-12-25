@@ -1,1 +1,1 @@
-Gelen onay kodu klavyede tek dokunuşluk öneri olarak çıkar (⋯ menüsünden kapatılabilir). Birden çok sayı olan mesajlarda doğru kod seçilir.
+Sekmeler sadeleşti: Tümü ve Okunmayanlar. Okunmamış mesaj sayısı sabit bildirimde durur; yeni mesajda artar, okudukça azalır.

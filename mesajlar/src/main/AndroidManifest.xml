@@ -62,6 +62,13 @@
         <receiver android:name=".CopyCodeReceiver" android:exported="false" />
         <receiver android:name=".ReplyReceiver" android:exported="false" />
         <receiver android:name=".MarkReadReceiver" android:exported="false" />
+        <!-- Sabit "okunmamış mesaj" bildirimi: açılışta, güncellemeden sonra ve silinirse yeniden konur -->
+        <receiver android:name=".UnreadReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <service android:name=".QuickReplyService" android:exported="true" android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE">
             <intent-filter>

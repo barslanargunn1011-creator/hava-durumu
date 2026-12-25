@@ -81,6 +81,9 @@ fun markAllRead(c: Context) {
         c.contentResolver.update(Telephony.Sms.CONTENT_URI, android.content.ContentValues().apply { put(Telephony.Sms.READ, 1) },
             "${Telephony.Sms.READ}=0", null)
     }
+    runCatching {
+        c.contentResolver.update(Telephony.Mms.CONTENT_URI, android.content.ContentValues().apply { put("read", 1) }, "read=0", null)
+    }
     changes.intValue++
 }
 

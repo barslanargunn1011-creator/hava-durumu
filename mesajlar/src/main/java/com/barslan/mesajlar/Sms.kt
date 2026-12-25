@@ -23,7 +23,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 
-data class Thread(val id: Long, val address: String, val snippet: String, val date: Long, val unread: Boolean, val lastIn: String = "")
+data class Thread(val id: Long, val address: String, val snippet: String, val date: Long, val unreadCount: Int, val lastIn: String = "") {
+    val unread get() = unreadCount > 0
+}
 data class Msg(val id: Long, val body: String, val date: Long, val mine: Boolean, val failed: Boolean, val image: Uri? = null)
 
 /** Yeni mesaj geldiğinde ekranların yenilenmesi için sayaç. */
@@ -36,31 +38,30 @@ fun isDefault(c: Context) = Telephony.Sms.getDefaultSmsPackage(c) == c.packageNa
 fun loadThreads(c: Context): List<Thread> {
     if (!has(c, Manifest.permission.READ_SMS)) return emptyList()
     val seen = LinkedHashMap<Long, Thread>()
-    val unread = HashSet<Long>()
+    val unread = Unread.counts(c)
     val lastIn = HashMap<Long, String>()
     c.contentResolver.query(
-        Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.READ, Telephony.Sms.TYPE),
+        Telephony.Sms.CONTENT_URI, arrayOf(Telephony.Sms.THREAD_ID, Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.TYPE),
         null, null, Telephony.Sms.DATE + " DESC"
     )?.use { cur ->
         while (cur.moveToNext()) {
             val id = cur.getLong(0)
-            if (cur.getInt(4) == 0 && cur.getInt(5) == Telephony.Sms.MESSAGE_TYPE_INBOX) unread.add(id)
-            if (cur.getInt(5) == Telephony.Sms.MESSAGE_TYPE_INBOX && id !in lastIn) lastIn[id] = cur.getString(2).orEmpty()
-            if (id !in seen) seen[id] = Thread(id, cur.getString(1).orEmpty(), cur.getString(2).orEmpty(), cur.getLong(3), false)
+            if (cur.getInt(4) == Telephony.Sms.MESSAGE_TYPE_INBOX && id !in lastIn) lastIn[id] = cur.getString(2).orEmpty()
+            if (id !in seen) seen[id] = Thread(id, cur.getString(1).orEmpty(), cur.getString(2).orEmpty(), cur.getLong(3), 0)
         }
     }
-    val sms = seen.values.map { it.copy(unread = it.id in unread, lastIn = lastIn[it.id].orEmpty()) }
+    val sms = seen.values.map { it.copy(unreadCount = unread[it.id] ?: 0, lastIn = lastIn[it.id].orEmpty()) }
     // MMS'ler: yalnızca MMS olan sohbetler de listelensin, daha yeni MMS varsa önizleme o olsun
     val mms = Mms.latest(c)
     if (mms.isEmpty()) return sms
     val byId = sms.associateBy { it.id }.toMutableMap()
     mms.forEach { (tid, v) ->
-        val (date, text, isUnread) = v
+        val (date, text) = v
         val old = byId[tid]
         byId[tid] = when {
-            old == null -> Thread(tid, Mms.address(c, tid).orEmpty(), text, date, isUnread)
-            date > old.date -> old.copy(snippet = text, date = date, unread = old.unread || isUnread)
-            else -> old.copy(unread = old.unread || isUnread)
+            old == null -> Thread(tid, Mms.address(c, tid).orEmpty(), text, date, unread[tid] ?: 0)
+            date > old.date -> old.copy(snippet = text, date = date)
+            else -> old
         }
     }
     return byId.values.filter { it.address.isNotBlank() }.sortedByDescending { it.date }
@@ -167,6 +168,7 @@ class SmsReceiver : BroadcastReceiver() {
         runCatching { LogoWork.now(c) }
         runCatching { refreshSmsWidgets(c) }
         if (nameFor(c, address) == null) SpamEngel.blocked(c, address, body, log = true) // engellenenler kaydı için
+        runCatching { Unread.update(c) }
         if (isSpam(c, address, body)) return // spam mesaj doğrudan Spam klasörüne düşer, bildirim göstermez
         offerCode(c, address, body)
         notifyIncoming(c, address, body)
@@ -193,7 +195,7 @@ fun notifyIncoming(c: Context, address: String, body: String) {
         style.addMessage(Notification.MessagingStyle.Message(body, System.currentTimeMillis(), sender))
         // Bildirimden doğrudan yanıt (satır içi yazı) ve okundu işaretleme
         val replyIntent = PendingIntent.getBroadcast(c, thread.toInt() + 11,
-            Intent(c, ReplyReceiver::class.java).putExtra("address", address).putExtra("id", thread.toInt()),
+            Intent(c, ReplyReceiver::class.java).putExtra("address", address).putExtra("id", thread.toInt()).putExtra("thread", thread),
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         // Simgeli ve anlamı belirtilmiş eylemler: HyperOS üstten açılan (heads-up) bildirimde de düğmeleri gösterir
         val reply = Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_reply), "Yanıtla", replyIntent)
@@ -250,6 +252,9 @@ class ReplyReceiver : BroadcastReceiver() {
         if (text.isEmpty() || address.isEmpty()) return
         runCatching { send(c, address, text) }.onSuccess {
             android.widget.Toast.makeText(c, "Yanıt gönderildi", android.widget.Toast.LENGTH_SHORT).show()
+            // Yanıtlanan sohbet okunmuş sayılır, okunmayan sayısı da düşer
+            markRead(c, intent.getLongExtra("thread", id.toLong()))
+            runCatching { Unread.update(c) }
             c.getSystemService(NotificationManager::class.java).cancel(id)
         }
     }
@@ -260,6 +265,7 @@ class MarkReadReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val thread = intent.getLongExtra("thread", 0L)
         markRead(c, thread)
+        runCatching { Unread.update(c) }
         c.getSystemService(NotificationManager::class.java).cancel(thread.toInt())
     }
 }
