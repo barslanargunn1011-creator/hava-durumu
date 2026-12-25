@@ -1,4 +1,4 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_steps_card">
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_steps_trail" android:scaleType="fitEnd" android:importantForAccessibility="no"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="11dp" android:paddingEnd="8dp" android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:layout_width="46dp" android:layout_height="46dp" android:src="@drawable/ic_steps" android:scaleType="fitCenter" android:importantForAccessibility="no"/>

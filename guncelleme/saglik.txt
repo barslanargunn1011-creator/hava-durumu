@@ -1,3 +1,4 @@
+2×1 adım widget'ının arkası artık saydam değil: koyu temada düz siyah, açık temada düz beyaz.
 2×1 adım widget'ı: büyük mavi ayak izi, kalın rakam ve kilometre; açık ve koyu temaya uyar.
 2×1 adım widget'ı yenilendi: mavi kart, büyük kalın rakam ve kilometre.
 2×1 adım widget'ı sadeleşti: halka yerine mavi adım ikonu geldi, yüzde kaldırıldı.

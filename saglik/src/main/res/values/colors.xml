@@ -5,4 +5,5 @@
     <color name="w_glow">#88FFFFFF</color>
     <color name="w_edge">#D9FFFFFF</color>
     <color name="w_chip">#14000000</color>
+    <color name="w_steps_bg">#FFF4F6FA</color>
 </resources>
