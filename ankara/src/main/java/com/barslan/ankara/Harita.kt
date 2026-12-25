@@ -1,8 +1,11 @@
 package com.barslan.ankara
 
+import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.view.Gravity
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,7 +15,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -39,7 +47,6 @@ import org.maplibre.android.style.layers.FillExtrusionLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
-import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -47,6 +54,7 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sin
 
@@ -77,6 +85,8 @@ fun Harita(
     var harita by remember { mutableStateOf<MapLibreMap?>(null) }
     var stil by remember { mutableStateOf<Style?>(null) }
     var zum by remember { mutableStateOf(14f) }
+    var kare by remember { mutableIntStateOf(0) }
+    var canliArac by remember { mutableStateOf<List<Arac>>(emptyList()) }
     val gorunum = remember {
         MapLibre.getInstance(c.applicationContext)
         MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(true).camera(CameraPosition.Builder().target(KIZILAY.ll()).zoom(13.0).build())).apply {
@@ -86,13 +96,15 @@ fun Harita(
                 m.setMinZoomPreference(8.0)
                 m.addOnMapLongClickListener { n -> uzun?.let { it(Nokta(n.latitude, n.longitude)); true } ?: false }
                 m.addOnMapClickListener { n ->
-                    val q: PointF = m.projection.toScreenLocation(n); val r = 14 * d.density
-                    val f = m.queryRenderedFeatures(RectF(q.x - r, q.y - r, q.x + r, q.y + r), "isaret").firstOrNull { it.hasProperty("i") }
-                    val t = f?.getNumberProperty("i")?.toInt()?.let { isaretS.getOrNull(it) }?.tikla
-                    t?.invoke(); t != null
+                    val q = m.projection.toScreenLocation(n)
+                    // İğnenin gövdesi, ucunun üstünde durur
+                    val t = isaretS.filter { it.tikla != null }.map { x -> val e = m.projection.toScreenLocation(x.nokta.ll()); x to hypot(e.x - q.x, (if (x.tur != null) e.y - 18 * d.density else e.y) - q.y) }
+                        .filter { it.second < 26 * d.density }.minByOrNull { it.second }?.first
+                    t?.tikla?.invoke(); t != null
                 }
+                m.addOnCameraMoveListener { kare++ }
                 m.addOnCameraIdleListener {
-                    val k = m.cameraPosition; zum = k.zoom.toFloat()
+                    kare++; val k = m.cameraPosition; zum = k.zoom.toFloat()
                     k.target?.let { t -> durduS?.invoke(Nokta(t.latitude, t.longitude), k.zoom) }
                 }
                 harita = m
@@ -122,7 +134,6 @@ fun Harita(
     LaunchedEffect(stil, Depo.harita3b) {
         val s = stil ?: return@LaunchedEffect; val m = harita ?: return@LaunchedEffect; val uc = Depo.harita3b
         listOf(BINA, "arac3").forEach { s.getLayer(it)?.setProperties(PropertyFactory.visibility(if (uc) Property.VISIBLE else Property.NONE)) }
-        s.getLayer("arac")?.maxZoom = if (uc) UC_ZUM else 24f
         if (etkilesim) m.easeCamera(CameraUpdateFactory.tiltTo(if (uc) 52.0 else 0.0), 500)
     }
     LaunchedEffect(stil, cizgiler) {
@@ -131,36 +142,18 @@ fun Harita(
             Feature.fromGeometry(LineString.fromLngLats(z.noktalar.map { it.p() })).apply { addStringProperty("renk", hex(z.renk)); addStringProperty("k", if (z.kesikli) "1" else "0") }
         }))
     }
-    LaunchedEffect(stil, isaretler, ben) {
-        val s = stil ?: return@LaunchedEffect
-        val l = isaretler.mapIndexed { i, x ->
-            val ad = if (x.tur != null) "igne-${x.tur}-${x.buyuk}" else "nokta-${hex(x.renk)}-${x.buyuk}"
-            if (s.getImage(ad) == null) s.addImage(ad, if (x.tur != null) igne(x.tur, x.buyuk, d, dpi) else noktaResmi(x.renk, x.buyuk, d, dpi))
-            Feature.fromGeometry(x.nokta.p()).apply {
-                addStringProperty("ikon", ad); addStringProperty("capa", if (x.tur != null) "bottom" else "center"); addStringProperty("yazi", x.yazi)
-                addNumberProperty("sira", if (x.buyuk) 0 else 1); if (x.tikla != null) addNumberProperty("i", i)
-            }
-        } + listOfNotNull(ben?.let {
-            if (s.getImage("ben") == null) s.addImage("ben", noktaResmi(Color(0xFF2F7BF6), true, d, dpi))
-            Feature.fromGeometry(it.p()).apply { addStringProperty("ikon", "ben"); addStringProperty("capa", "center"); addStringProperty("yazi", ""); addNumberProperty("sira", 0) }
-        })
-        (s.getSource("isaret") as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(l))
-    }
     // Araçlar yeni konumlarına kayarak gider
     val eski = remember { HashMap<String, Arac>() }
     val olcek = if (zum < UC_ZUM) 5f else (1.5 * 2.0.pow(17.0 - zum)).toFloat().coerceIn(1.3f, 5f)
     LaunchedEffect(stil, araclar, olcek) {
         val s = stil ?: return@LaunchedEffect
-        if (s.getImage("kus") == null) s.addImage("kus", kusbakisi(Tur.OTOBUS, d, dpi))
         val ilk = araclar.associate { a -> a.kimlik to (eski[a.kimlik]?.takeIf { it.nokta.metre(a.nokta) in 3..1500 } ?: a) }
         val adim = if (araclar.any { ilk[it.kimlik]!!.nokta != it.nokta }) 30 else 1
         for (n in 1..adim) {
             val t = n / adim.toFloat()
             val simdi = araclar.map { a -> val e = ilk[a.kimlik]!!.nokta; a.copy(nokta = Nokta(e.lat + (a.nokta.lat - e.lat) * t, e.lng + (a.nokta.lng - e.lng) * t)) }
             simdi.forEach { eski[it.kimlik] = it }
-            (s.getSource("arac") as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(simdi.map { a ->
-                Feature.fromGeometry(a.nokta.p()).apply { addNumberProperty("yon", a.yon); addStringProperty("yazi", a.hat) }
-            }))
+            canliArac = simdi
             (s.getSource("arac3") as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(if (zum >= UC_ZUM - 0.4f) simdi.flatMap { kutu(it, olcek) } else emptyList()))
             if (n < adim) delay(40)
         }
@@ -181,6 +174,37 @@ fun Harita(
     }
     Box(modifier.clipToBounds()) {
         AndroidView({ gorunum }, Modifier.matchParentSize())
+        val resimler = remember(d) { HashMap<String, ImageBitmap>() }
+        val boya = remember(d) { Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD; strokeJoin = Paint.Join.ROUND } }
+        // İğneler, adlar ve otobüsler haritanın üstüne çizilir; her karede ekrandaki yerleri yeniden bulunur
+        Canvas(Modifier.matchParentSize()) {
+            val m = harita; kare
+            if (m == null || stil == null) return@Canvas
+            val yer = ArrayList<RectF>(); val pr = m.projection; val kamera = m.cameraPosition; val b = d.density
+            fun icinde(q: PointF) = q.x > -60 * b && q.y > -60 * b && q.x < size.width + 60 * b && q.y < size.height + 80 * b
+            fun yaz(t: String, x: Float, y: Float, boy: Float, zorla: Boolean) {
+                if (t.isEmpty()) return
+                boya.textSize = boy * b; val w = boya.measureText(t) / 2 + 3 * b; val k = RectF(x - w, y - boy * b, x + w, y + 3 * b)
+                if (!zorla && yer.any { RectF.intersects(it, k) }) return
+                yer += k; val cv = drawContext.canvas.nativeCanvas
+                boya.style = Paint.Style.STROKE; boya.strokeWidth = 3.4f * b; boya.color = if (p.dark) 0xFF0E1015.toInt() else -1; cv.drawText(t, x, y, boya)
+                boya.style = Paint.Style.FILL; boya.color = if (p.dark) -1 else 0xFF111318.toInt(); cv.drawText(t, x, y, boya)
+            }
+            ben?.let { val q = pr.toScreenLocation(it.ll()); drawCircle(Color(0x332F7BF6), 22 * b, Offset(q.x, q.y)); drawCircle(Color.White, 11 * b, Offset(q.x, q.y)); drawCircle(Color(0xFF2F7BF6), 8 * b, Offset(q.x, q.y)) }
+            val l = isaretler.map { it to pr.toScreenLocation(it.nokta.ll()) }.filter { icinde(it.second) }.sortedWith(compareBy({ it.first.buyuk }, { it.second.y }))
+            for ((x, q) in l) {
+                if (x.tur != null) { val g = resimler.getOrPut("${x.tur}${x.buyuk}") { igne(x.tur, x.buyuk, d, dpi).asImageBitmap() }; drawImage(g, Offset(q.x - g.width / 2f, q.y - g.height)) }
+                else { val g = if (x.buyuk) 11 * b else 5.5f * b; drawCircle(Color.White, g, Offset(q.x, q.y)); drawCircle(x.renk, g * .68f, Offset(q.x, q.y)) }
+            }
+            for ((x, q) in l.asReversed()) yaz(x.yazi.let { if (it.length > 24) it.take(23).trim() + "…" else it }, q.x, q.y + (if (x.tur != null) 15 else 24) * b, if (x.buyuk) 14f else 12f, x.buyuk)
+            val kutulu = Depo.harita3b && kamera.zoom >= UC_ZUM
+            for (a in canliArac) {
+                val q = pr.toScreenLocation(a.nokta.ll()); if (!icinde(q)) continue
+                if (!kutulu) { val g = resimler.getOrPut("kus") { kusbakisi(Tur.OTOBUS, d, dpi).asImageBitmap() }
+                    withTransform({ scale(1f, cos(Math.toRadians(kamera.tilt)).toFloat().coerceAtLeast(.6f), Offset(q.x, q.y)); rotate((a.yon - kamera.bearing).toFloat(), Offset(q.x, q.y)) }) { drawImage(g, Offset(q.x - g.width / 2f, q.y - g.height / 2f)) } }
+                yaz(a.hat, q.x, q.y + 32 * b, 13f, true)
+            }
+        }
         Column(Modifier.align(Alignment.BottomEnd).padding(bottom = altBosluk).padding(10.dp), horizontalAlignment = Alignment.End) {
             if (etkilesim) Column(Modifier.glass(p, RoundedCornerShape(24.dp)).background(p.bg.copy(alpha = 0.7f)), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (bana != null) Box(Modifier.size(46.dp).clickable(onClick = bana), contentAlignment = Alignment.Center) { LineIcon(Line.LOCATION, p.ink, 21.dp) }
@@ -199,7 +223,7 @@ private fun katmanlar(s: Style, koyu: Boolean) {
     })
     // Dükkân adları kalabalık yapmasın
     listOf("poi_r20", "poi_r7").forEach { s.getLayer(it)?.setProperties(PropertyFactory.visibility(Property.NONE)) }
-    listOf("cizgi", "isaret", "arac", "arac3").forEach { s.addSource(GeoJsonSource(it)) }
+    listOf("cizgi", "arac3").forEach { s.addSource(GeoJsonSource(it)) }
     fun cizgi(ad: String, k: String, kalin: Float, renk: Expression) = LineLayer(ad, "cizgi").apply {
         setFilter(Expression.eq(Expression.get("k"), Expression.literal(k)))
         setProperties(PropertyFactory.lineColor(renk), PropertyFactory.lineWidth(kalin), PropertyFactory.lineCap(Property.LINE_CAP_ROUND), PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND))
@@ -210,20 +234,6 @@ private fun katmanlar(s: Style, koyu: Boolean) {
     s.addLayerBelow(cizgi("cizgi-yuru", "1", 5f, renk).apply { setProperties(PropertyFactory.lineDasharray(arrayOf(0.1f, 1.8f))) }, BINA)
     s.addLayer(FillExtrusionLayer("arac3", "arac3").apply {
         setProperties(PropertyFactory.fillExtrusionColor(renk), PropertyFactory.fillExtrusionHeight(Expression.toNumber(Expression.get("ust"))), PropertyFactory.fillExtrusionBase(Expression.toNumber(Expression.get("alt"))), PropertyFactory.fillExtrusionOpacity(1f))
-    })
-    val yazi = arrayOf(PropertyFactory.textFont(arrayOf(if (koyu) "Noto Sans Regular" else "Noto Sans Bold")), PropertyFactory.textField(Expression.get("yazi")),
-        PropertyFactory.textColor(if (koyu) "#FFFFFF" else "#111318"), PropertyFactory.textHaloColor(if (koyu) "#0E1015" else "#FFFFFF"), PropertyFactory.textHaloWidth(1.6f))
-    s.addLayer(SymbolLayer("isaret", "isaret").apply {
-        setProperties(*yazi, PropertyFactory.iconImage(Expression.get("ikon")), PropertyFactory.iconAnchor(Expression.get("capa")), PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true),
-            PropertyFactory.textSize(12f), PropertyFactory.textOffset(arrayOf(0f, .5f)), PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP), PropertyFactory.textOptional(true), PropertyFactory.textMaxWidth(9f),
-            PropertyFactory.symbolSortKey(Expression.toNumber(Expression.get("sira"))))
-    })
-    s.addLayer(SymbolLayer("arac", "arac").apply {
-        setProperties(PropertyFactory.iconImage("kus"), PropertyFactory.iconRotate(Expression.toNumber(Expression.get("yon"))), PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
-            PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_MAP), PropertyFactory.iconAllowOverlap(true), PropertyFactory.iconIgnorePlacement(true))
-    })
-    s.addLayer(SymbolLayer("arac-yazi", "arac").apply {
-        setProperties(*yazi, PropertyFactory.textSize(13f), PropertyFactory.textOffset(arrayOf(0f, 1.5f)), PropertyFactory.textAnchor(Property.TEXT_ANCHOR_TOP), PropertyFactory.textAllowOverlap(true))
     })
 }
 

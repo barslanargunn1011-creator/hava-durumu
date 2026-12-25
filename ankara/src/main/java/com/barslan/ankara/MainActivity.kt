@@ -28,7 +28,7 @@ fun hatRengi(h: String) = when { !rayli(h) -> RENK; h[0] == 'A' -> Color(0xFF2E9
 sealed interface Sayfa {
     data class DurakS(val d: Durak) : Sayfa
     data class HatS(val kod: String, val ad: String, val durak: String?) : Sayfa
-    data object HaritaS : Sayfa
+    data class HaritaS(val durak: String?) : Sayfa
     data object AyarS : Sayfa
     data class UcretS(val aktarma: Int) : Sayfa
     data class YolS(val s: Secenek, val bas: Yer, val son: Yer) : Sayfa
@@ -119,7 +119,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
                 yigin.clear()
                 if (u.host == "durak") yigin += Sayfa.DurakS(denet { Ego.durakGetir(k) } ?: Durak(k, "Durak $k"))
                 else if (u.host == "hat") yigin += Sayfa.HatS(k, "", null)
-                else if (u.host == "harita") yigin += Sayfa.HaritaS
+                else if (u.host == "harita") yigin += Sayfa.HaritaS(k.takeIf { it.length > 1 })
                 else if (u.host == "ayar") yigin += Sayfa.AyarS
                 else if (u.host == "ucret") yigin += Sayfa.UcretS(1)
                 else if (u.host == "hatlar") sekme = 1
@@ -137,7 +137,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
         is Sayfa.DurakS -> key(s.d.no) { DurakEkrani(s.d, geri, ac, ::git) }
         is Sayfa.HatS -> key(s.kod, s.durak) { HatEkrani(s, geri, ac) }
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
-        Sayfa.HaritaS -> HaritaEkrani(izin, geri, ac)
+        is Sayfa.HaritaS -> HaritaEkrani(s.durak, izin, geri, ac)
         Sayfa.AyarS -> AyarEkrani(geri, ac)
         is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {

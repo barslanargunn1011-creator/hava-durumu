@@ -16,7 +16,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 33, target: google_apis, arch: x86_64, profile: pixel_5, disable-animations: true, script: bash .github/v2.sh }
+        with: { api-level: 33, target: google_apis, arch: x86_64, profile: pixel_5, disable-animations: true, emulator-options: "-no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim", script: bash .github/v2.sh }
       - if: always()
         run: |
           mkdir -p /tmp/e && cp -r ekran/. /tmp/e/ && cd /tmp/e && git init -q -b ankara-ekran && git add -A

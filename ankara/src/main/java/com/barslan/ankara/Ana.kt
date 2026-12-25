@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,7 +43,7 @@ fun AnaSayfa(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit, sec: (Int) -> Unit, ye
         Box {
             Harita(Modifier.fillMaxWidth().height(330.dp).clip(RoundedCornerShape(bottomStart = 38.dp, bottomEnd = 38.dp)), isaretler, sigdir = sigdir, yakinlik = 15.2, ben = ben, etkilesim = false, altBosluk = 60.dp)
             // Kaydırma sayfada kalsın; dokununca tam harita açılır
-            Box(Modifier.matchParentSize().padding(bottom = 60.dp).clickable { ac(Sayfa.HaritaS) })
+            Box(Modifier.matchParentSize().padding(bottom = 60.dp).clickable { ac(Sayfa.HaritaS(null)) })
             Row(Modifier.statusBarsPadding().padding(16.dp)) { Spacer(Modifier.weight(1f)); RoundIcon(Line.GEAR) { ac(Sayfa.AyarS) } }
         }
         Column(Modifier.offset(y = (-56).dp).padding(horizontal = 18.dp)) {
@@ -67,12 +69,12 @@ fun AnaSayfa(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit, sec: (Int) -> Unit, ye
             }
             Row(Modifier.padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (ben == null && merkez != null) "Kızılay'daki duraklar" else "Yakınındaki duraklar", Modifier.weight(1f), color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Haritada gör", Modifier.clip(CircleShape).clickable { ac(Sayfa.HaritaS) }.padding(8.dp), color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Haritada gör", Modifier.clip(CircleShape).clickable { ac(Sayfa.HaritaS(null)) }.padding(8.dp), color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
             val x = l
             if (hata) BosKart("EGO'ya ulaşılamadı.", "Yeniden dene") { tur++ }
             else if (x == null) Bekle("Duraklar yükleniyor")
-            else if (x.isEmpty()) BosKart("700 metre içinde durak yok.", "Haritada bak") { ac(Sayfa.HaritaS) }
+            else if (x.isEmpty()) BosKart("700 metre içinde durak yok.", "Haritada bak") { ac(Sayfa.HaritaS(null)) }
             else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { x.take(8).forEach { DurakKarti(it, ac) } }
         }
     }
@@ -88,7 +90,7 @@ private fun Kisa(i: Line, ad: String, tikla: () -> Unit) {
 
 /** Tam ekran harita: duraklar, seçilen durağa gelen canlı otobüsler ve dakika çizgisi. */
 @Composable
-fun HaritaEkrani(izin: Boolean, geri: () -> Unit, ac: (Sayfa) -> Unit) {
+fun HaritaEkrani(durak: String?, izin: Boolean, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val c = LocalContext.current; val p = LocalPal.current
     var ben by remember { mutableStateOf<Nokta?>(null) }
     var odak by remember { mutableStateOf<List<Nokta>>(emptyList()) }
@@ -97,8 +99,12 @@ fun HaritaEkrani(izin: Boolean, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     var secili by remember { mutableStateOf<Durak?>(null) }
     var gelen by remember { mutableStateOf<List<Gelis>?>(null) }
     var rayli by remember { mutableStateOf<List<Pair<String, Int>>?>(null) }
-    var tur by remember { mutableIntStateOf(0) }
-    LaunchedEffect(izin, tur) { ben = Konum.al(c)?.takeIf { it.metre(KIZILAY) < 90_000 }; val m = ben ?: KIZILAY; odak = listOf(Nokta(m.lat + tur * 1e-9, m.lng)); if (orta == null) orta = m }
+    var tur by remember { mutableIntStateOf(0) }; var panel by remember { mutableStateOf(250.dp) }; val yog = LocalDensity.current
+    LaunchedEffect(izin, tur) {
+        ben = Konum.al(c)?.takeIf { it.metre(KIZILAY) < 90_000 }
+        val ilk = if (tur == 0 && durak != null) denet { Ego.durakGetir(durak) } else null
+        if (ilk != null) secili = ilk
+        val m = ilk?.nokta ?: ben ?: KIZILAY; odak = listOf(Nokta(m.lat + tur * 1e-9, m.lng)); if (orta == null) orta = m }
     LaunchedEffect(orta) { val m = orta ?: return@LaunchedEffect; denet { Ego.yakin(m, 900) }?.let { l -> duraklar = (if (duraklar.size > 500) emptyMap() else duraklar) + l.associateBy { it.no }; if (secili == null && l.isNotEmpty()) secili = l.first() } }
     val s = secili
     LaunchedEffect(s?.no) { gelen = null; rayli = null }
@@ -111,10 +117,10 @@ fun HaritaEkrani(izin: Boolean, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val isaretler = remember(duraklar, secili) { duraklar.values.filter { it.nokta != null }.map { d -> Isaret(d.nokta!!, RENK, if (d.no == secili?.no || d.istasyon) d.ad else "", d.no == secili?.no, durakTuru(d.no)) { secili = d } } }
     val aracL = remember(gelen) { araclar(gelen.orEmpty().flatMap { it.otobusler.take(2) }.distinctBy { it.plaka }, emptyList(), s?.nokta) }
     Box(Modifier.fillMaxSize()) {
-        Harita(Modifier.fillMaxSize(), isaretler, sigdir = odak, yakinlik = 16.2, araclar = aracL, ben = ben, altBosluk = if (s != null) 270.dp else 20.dp, bana = { tur++ },
+        Harita(Modifier.fillMaxSize(), isaretler, sigdir = odak, yakinlik = 16.2, araclar = aracL, ben = ben, altBosluk = if (s != null) panel else 20.dp, bana = { tur++ },
             durdu = { n, z -> if (z > 13.5 && (orta?.metre(n) ?: 9999) > 450) orta = n })
         Box(Modifier.statusBarsPadding().padding(16.dp)) { RoundIcon(Line.BACK, onClick = geri) }
-        if (s != null) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp).fillMaxWidth().glass(p, RoundedCornerShape(32.dp)).background(p.bg.copy(alpha = .82f)).padding(18.dp)) {
+        if (s != null) Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { panel = with(yog) { it.height.toDp() } }.navigationBarsPadding().padding(12.dp).fillMaxWidth().glass(p, RoundedCornerShape(32.dp)).background(p.bg.copy(alpha = .82f)).padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).clickable { ac(Sayfa.DurakS(s)) }) {
                     Text(s.ad, color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

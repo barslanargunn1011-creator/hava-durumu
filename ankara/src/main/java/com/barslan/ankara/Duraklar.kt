@@ -86,7 +86,7 @@ fun MiniEtiket(h: String) = Text(hatAdi(h), Modifier.clip(RoundedCornerShape(7.d
 /** Şimdi ile 20 dakika arasında gelecek araçlar; her etiket kendi dakikasında durur. */
 @Composable
 fun DakikaCizgisi(gelen: List<Pair<String, Int>>, canli: Boolean = true) {
-    val p = LocalPal.current; val l = gelen.filter { it.second in 0..20 }.sortedBy { it.second }.take(8)
+    val p = LocalPal.current; val l = gelen.distinct().filter { it.second in 0..20 }.sortedBy { it.second }.take(8)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val en = maxWidth; val etiket = 104.dp; val birim = (en - 8.dp) / 20
         // Üst üste binenler bir üst sıraya
@@ -158,7 +158,7 @@ fun DurakEkrani(d0: Durak, geri: () -> Unit, ac: (Sayfa) -> Unit, git: (Yer) -> 
             Text(d.ad, color = p.ink, fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold)
             Hint(listOf(if (d.istasyon) "" else "Durak ${d.no}", d.yer).filter { it.isNotBlank() }.joinToString(" · "))
         }
-        d.nokta?.let { n -> item { Btn("Buraya git", icon = Line.ROUTE, filled = false) { git(Yer(d.ad, n)) } } }
+        d.nokta?.let { n -> item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Btn("Buraya git", icon = Line.ROUTE, filled = false) { git(Yer(d.ad, n)) }; Btn("Haritada gör", icon = Line.LOCATION, filled = false) { ac(Sayfa.HaritaS(d.no)) } } } }
         val cizgi = if (d0.istasyon) rayliL?.flatMap { (k, _, x) -> x.take(3).map { k to it - Saat.simdi() } } else l?.flatMap { g -> g.otobusler.take(3).map { g.hat to it.saniye / 60 } }
         if (!cizgi.isNullOrEmpty()) item { Box(Modifier.fillMaxWidth().glass(p).padding(16.dp)) { DakikaCizgisi(cizgi, !d0.istasyon) } }
         if (hata) item { BosKart(if (l == null && rayliL.isNullOrEmpty()) "EGO'ya ulaşılamadı; birazdan yeniden denenecek." else "Bağlantı koptu, son bilinen süreler gösteriliyor.") }
