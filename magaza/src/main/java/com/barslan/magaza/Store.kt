@@ -104,6 +104,27 @@ object Store {
 
     fun updates(c: Context) = CATALOG.filter { state(c, it) == State.UPDATE }
 
+    /** Mağazaya sonradan eklenen, henüz kurulmamış ve sayfasına bakılmamış uygulamalar. */
+    fun newApps(c: Context): List<App> {
+        val seen = prefs(c).getStringSet("gorulen", null)
+        if (seen == null) { prefs(c).edit().putStringSet("gorulen", CATALOG.map { it.pkg }.toSet()).apply(); return emptyList() }
+        return CATALOG.filter { it.pkg !in seen && remote.containsKey(it.pkg) && installed(c, it.pkg) == null }
+    }
+
+    /** Sayfası açılan uygulama artık yeni sayılmaz. */
+    fun markSeen(c: Context, pkg: String) {
+        val seen = prefs(c).getStringSet("gorulen", null) ?: return
+        if (pkg in seen) return
+        prefs(c).edit().putStringSet("gorulen", seen + pkg).apply()
+        Pending.update(c)
+    }
+
+    /** Bir uygulamamız kuruldu, güncellendi ya da silindi. */
+    fun packageChanged(c: Context, pkg: String, present: Boolean) {
+        val version = if (present) external.remove(pkg) else null
+        if (version != null) finished(c, pkg, version, true) else { tick.value++; Pending.update(c) }
+    }
+
     // ---- Katalog ----
     fun fetch(c: Context): Boolean {
         val txt = get(BASE + "apps.json") ?: return false
@@ -116,6 +137,7 @@ object Store {
         }
         remote.clear(); remote.putAll(map)
         prefs(c).edit().putLong("checked", System.currentTimeMillis()).putString("cache", txt).apply()
+        Pending.update(c)
         return true
     }
 
@@ -388,6 +410,7 @@ object Store {
         busy.remove(pkg)
         if (ok && version > 0) prefs(c).edit().putLong("v_$pkg", version).apply()
         tick.value++
+        Pending.update(c)
     }
 
     fun uninstall(c: Context, pkg: String) {
@@ -398,25 +421,24 @@ object Store {
         c.packageManager.getLaunchIntentForPackage(pkg)?.let { runCatching { c.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     }
 
-    // ---- Altı saatte bir otomatik kontrol ----
-    fun schedule(c: Context) {
-        val js = c.getSystemService(JobScheduler::class.java)
-        if (!autoUpdate(c)) { js.cancel(1); return }
-        js.schedule(JobInfo.Builder(1, ComponentName(c, UpdateJob::class.java))
-            .setPeriodic(6 * 3600_000L, 1 * 3600_000L)
-            .setRequiredNetworkType(if (wifiOnly(c)) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY)
-            .setPersisted(true)
-            .build())
+    /** Kendiliğinden kurma: açıksa altı saatte bir ve (istenmişse) yalnızca Wi-Fi'da. */
+    fun autoInstallDue(c: Context): Boolean {
+        if (!autoUpdate(c) || !hasPermission(c)) return false
+        if (wifiOnly(c) && c.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered) return false
+        val now = System.currentTimeMillis()
+        if (now - prefs(c).getLong("autoAt", 0) in 0 until 6 * 3600_000L - 600_000L) return false
+        prefs(c).edit().putLong("autoAt", now).apply()
+        return true
     }
 
-    fun notify(c: Context, title: String, text: String) {
-        val nm = c.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("updates", "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).putExtra("tab", 1), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        runCatching {
-            nm.notify(7, Notification.Builder(c, "updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle(title).setContentText(text).setContentIntent(open).setAutoCancel(true).build())
-        }
+    // ---- Saatte bir kontrol (sabit bildirimdeki sayı için; otomatik güncelleme kapalıyken de) ----
+    fun schedule(c: Context) {
+        val js = c.getSystemService(JobScheduler::class.java)
+        js.schedule(JobInfo.Builder(1, ComponentName(c, UpdateJob::class.java))
+            .setPeriodic(3600_000L)
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setPersisted(true)
+            .build())
     }
 
     fun hasPermission(c: Context) = Build.VERSION.SDK_INT < 26 || c.packageManager.canRequestPackageInstalls()
@@ -452,17 +474,14 @@ class InstallReceiver : BroadcastReceiver() {
     }
 }
 
-/** Periyodik kontrol: güncellemeleri indirip kurar (Android 12+ Burak Store'un kurduklarında onaysız). */
+/** Periyodik kontrol: sabit bildirimi yeniler, güncellemeleri indirip kurar (Android 12+ Burak Store'un kurduklarında onaysız). */
 class UpdateJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         Thread {
             try {
                 if (Store.fetch(this)) {
                     val ups = Store.updates(this)
-                    if (ups.isNotEmpty()) {
-                        if (Store.hasPermission(this)) ups.forEach { Store.install(this, it, silent = true) }
-                        Store.notify(this, "${ups.size} güncelleme hazırlanıyor", ups.joinToString(", ") { it.name })
-                    }
+                    if (ups.isNotEmpty() && Store.autoInstallDue(this)) ups.forEach { Store.install(this, it, silent = true) }
                 }
             } finally { jobFinished(params, false) }
         }.start()
@@ -472,5 +491,5 @@ class UpdateJob : JobService() {
 }
 
 class BootReceiver : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) = Store.schedule(c)
+    override fun onReceive(c: Context, i: Intent) { Store.schedule(c); Pending.update(c) }
 }

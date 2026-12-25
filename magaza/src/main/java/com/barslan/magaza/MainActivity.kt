@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
         Store.screen = this
         Store.resumed(this)
         Store.tick.value++ // kurulum/kaldırma sonrası durumlar yenilensin
+        Pending.update(applicationContext)
     }
 }
 
@@ -158,7 +159,7 @@ private fun Root(startTab: MutableIntState) {
     var query by remember { mutableStateOf("") }
     val stack = remember { mutableStateListOf<Page>() }
     var refresh by remember { mutableIntStateOf(0) }
-    val open = { a: App -> stack.add(Page.Detail(a)); Unit }
+    val open = { a: App -> Store.markSeen(c.applicationContext, a.pkg); stack.add(Page.Detail(a)); Unit }
 
     LaunchedEffect(refresh) {
         Store.loading.value = true

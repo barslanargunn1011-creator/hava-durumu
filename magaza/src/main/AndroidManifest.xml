@@ -25,7 +25,7 @@
         <package android:name="com.barslan.anaekran" /><package android:name="com.barslan.yansitma" /><package android:name="com.barslan.tvtarayici" />
         <package android:name="com.barslan.ada" /><package android:name="com.barslan.ankara" /><package android:name="com.barslan.mesai" />
     </queries>
-    <application android:label="Burak Store" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
+    <application android:name=".StoreApp" android:label="Burak Store" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -45,6 +45,7 @@
         </provider>
         <service android:name=".DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
         <receiver android:name=".CancelReceiver" android:exported="false" />
+        <receiver android:name=".PendingReceiver" android:exported="false" />
         <service android:name=".UpdateJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
     </application>
 </manifest>
