@@ -94,7 +94,10 @@ jobs:
               return git("log", "-1", "--format=%s", "--", d)
           out = {}
           for apk, d in apks.items():
-              n = int(git("rev-list", "--count", "HEAD", "--", d) or 0)
+              # Store'un sürümü, içindeki uygulama simgeleri değişince de artar (build.gradle.kts ile aynı liste)
+              yol = os.path.join(d, "simge-yollari.txt")
+              yollar = [s.strip() for s in open(yol, encoding="utf-8") if s.strip()] if os.path.exists(yol) else [d]
+              n = int(git("rev-list", "--count", "HEAD", "--", *yollar) or 0)
               out[apk] = {"version": 1000 + n, "versionName": f"1.{n}",
                           "change": note(d),
                           "date": git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y %H:%M", "--", d),

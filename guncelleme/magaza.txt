@@ -1,3 +1,4 @@
+Uygulamaların simgesi artık telefonundakiyle birebir aynı: seçtiğin simge ve Takvim'in günü dahil.
 Yeni simge: gün batımı renklerinde cam çanta ve B harfi; çanta ve harf artık daha büyük.
 Yepyeni görünüm: şeffaf cam arayüz, Play Store düzeni, her uygulamanın gerçek simgesi, ekran görüntülü öne çıkanlar ve sade uygulama sayfaları.
 Yüklü uygulamalar artık doğru görünür (Telefon Yansıtma ve TV Tarayıcı dahil). Ana ekran yenilendi: istatistikler, öne çıkanlar, kategori kutuları.

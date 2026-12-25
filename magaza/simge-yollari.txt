@@ -1,0 +1,5 @@
+magaza
+:(glob)*/src/main/res/drawable*/ic_launcher_*
+tv/src/main/res/drawable/ic_arka.xml
+tv/src/main/res/drawable/ic_on.xml
+muziktube/mobile/src/stmobile/res/drawable-nodpi/ic_launcher_default.webp

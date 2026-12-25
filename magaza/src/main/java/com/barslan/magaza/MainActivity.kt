@@ -3,6 +3,8 @@ package com.barslan.magaza
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas as ACanvas
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -695,23 +697,42 @@ private fun updateAll(c: Context, list: List<App>) {
 }
 
 private val ICONS = ConcurrentHashMap<String, ImageBitmap>()
+private const val ICON_PX = 256
 
-/** Store'un içine derlenen gerçek simge (uyg_<ad>_background/foreground); uyarlanabilir simgenin görünen orta kısmı çizilir. */
-private fun icon(c: Context, app: App): ImageBitmap? = ICONS[app.pkg] ?: runCatching {
-    val ad = app.pkg.substringAfterLast('.')
+private fun draw(layers: List<Drawable>, adaptive: Boolean): ImageBitmap {
+    val b = android.graphics.Bitmap.createBitmap(ICON_PX, ICON_PX, android.graphics.Bitmap.Config.ARGB_8888)
+    val cv = ACanvas(b).apply { if (adaptive) drawColor(android.graphics.Color.BLACK) }
+    // Uyarlanabilir simgenin yalnızca görünen orta kısmı çizilir
+    val pad = if (adaptive) ICON_PX / 4 else 0
+    layers.forEach { it.setBounds(-pad, -pad, ICON_PX + pad, ICON_PX + pad); it.draw(cv) }
+    return b.asImageBitmap()
+}
+
+/** Kurulu uygulamanın ana ekranda görünen simgesi: seçilen simge (Ankara Ulaşım) ve günün simgesi (Takvim) dahil. */
+private fun installedIcon(c: Context, pkg: String): ImageBitmap? = runCatching {
+    val pm = c.packageManager
+    val info = pm.getPackageInfo(pkg, 0)
+    val launcher = pm.getLaunchIntentForPackage(pkg)?.component
+    val res = launcher?.let { runCatching { pm.getActivityInfo(it, 0).iconResource }.getOrNull() }?.takeIf { it != 0 } ?: info.applicationInfo!!.icon
+    ICONS.getOrPut("$pkg/$res/${info.lastUpdateTime}") {
+        val d = pm.getResourcesForApplication(pkg).getDrawable(res, null)
+        if (d is AdaptiveIconDrawable) draw(listOfNotNull(d.background, d.foreground), true) else draw(listOf(d), false)
+    }
+}.getOrNull()
+
+/** Kurulu değilse Store'un içine derlenen simge (uyg_<ad>_background/foreground). */
+private fun builtInIcon(c: Context, pkg: String): ImageBitmap? = runCatching {
+    val ad = pkg.substringAfterLast('.')
     fun d(k: String) = c.resources.getIdentifier("uyg_${ad}_$k", "drawable", c.packageName).takeIf { it != 0 }?.let { c.getDrawable(it) }
-    val px = 256; val pad = px / 4
-    val b = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
-    val cv = ACanvas(b).apply { drawColor(android.graphics.Color.BLACK) }
     val fg = d("foreground") ?: return@runCatching null
-    listOfNotNull(d("background"), fg).forEach { it.setBounds(-pad, -pad, px + pad, px + pad); it.draw(cv) }
-    b.asImageBitmap().also { ICONS[app.pkg] = it }
+    ICONS.getOrPut(pkg) { draw(listOfNotNull(d("background"), fg), true) }
 }.getOrNull()
 
 @Composable
 private fun AppIcon(app: App, size: Int) {
     val c = LocalContext.current
-    val img = remember(app.pkg) { icon(c, app) }
+    val t = Store.tick.value // kurulum, güncelleme ya da simge değişince yenilensin
+    val img = remember(app.pkg, t) { installedIcon(c, app.pkg) ?: builtInIcon(c, app.pkg) }
     val shape = RoundedCornerShape((size * 0.25f).dp)
     if (img != null) Image(img, null, Modifier.size(size.dp).iconEdge(shape))
     else Box(Modifier.size(size.dp).clip(shape).background(Color(app.color)).iconEdge(shape), contentAlignment = Alignment.Center) {
