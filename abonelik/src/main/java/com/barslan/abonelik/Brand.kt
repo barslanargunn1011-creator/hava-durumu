@@ -30,6 +30,9 @@ object Brand {
     private const val BASKENTGAZ = "baskentdogalgaz.com.tr"
     /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
     private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz, "denizbank.com" to R.drawable.logo_denizbank,
+        "hadi.com.tr" to R.drawable.logo_hadi,
+        "juzdan.com" to R.drawable.logo_juzdan,
+        "bonus.com.tr" to R.drawable.logo_bonusflas,
         "denizpay" to R.drawable.logo_denizpay,
         "dunyakatilim.com.tr" to R.drawable.logo_dunyakatilim,
         "emlakkatilim.com.tr" to R.drawable.logo_emlakkatilim,

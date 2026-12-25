@@ -23,7 +23,7 @@ private val BRANDS = mapOf(
     "axess" to "akbank.com", "wings" to "akbank.com", "yapikredi" to "yapikredi.com.tr", "world" to "yapikredi.com.tr",
     "ziraat" to "ziraatbank.com.tr", "ziraatbank" to "ziraatbank.com.tr", "bankkart" to "ziraatbank.com.tr", "isbank" to "isbank.com.tr",
     "isbankasi" to "isbank.com.tr", "maximum" to "isbank.com.tr", "qnb" to "qnb.com.tr", "finansbank" to "qnb.com.tr",
-    "cardfinans" to "qnb.com.tr", "denizbank" to "denizbank.com", "denizkart" to "denizbank.com", "denizbonus" to "denizbank.com", "mobildeniz" to "denizbank.com", "fastpay" to "denizbank.com", "halkbank" to "halkbank.com.tr",
+    "cardfinans" to "qnb.com.tr", "denizbank" to "denizbank.com", "denizkart" to "denizbank.com", "denizbonus" to "denizbank.com", "mobildeniz" to "denizbank.com", "hadi" to "hadi.com.tr", "hadibank" to "hadi.com.tr", "tombank" to "hadi.com.tr", "fastpay" to "denizbank.com", "halkbank" to "halkbank.com.tr",
     "paraf" to "halkbank.com.tr", "vakifbank" to "vakifbank.com.tr", "teb" to "teb.com.tr", "cepteteb" to "teb.com.tr",
     "ing" to "ing.com.tr", "ingbank" to "ing.com.tr", "kuveytturk" to "kuveytturk.com.tr", "albaraka" to "albaraka.com.tr",
     "turkiyefinans" to "turkiyefinans.com.tr", "vakifkatilim" to "vakifkatilim.com.tr", "ziraatkatilim" to "ziraatkatilim.com.tr", "emlakkatilim" to "emlakkatilim.com.tr",
@@ -108,7 +108,8 @@ fun domainFor(name: String): String? {
 /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
 private val BUNDLED = mapOf(
     "baskentdogalgaz.com.tr" to R.drawable.logo_baskentgaz,
-    "denizbank.com" to R.drawable.logo_denizbank
+    "denizbank.com" to R.drawable.logo_denizbank,
+    "hadi.com.tr" to R.drawable.logo_hadi
 )
 
 private val cache = HashMap<String, Bitmap?>()
