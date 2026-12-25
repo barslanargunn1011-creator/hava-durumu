@@ -12,7 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,12 +32,12 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun MonthBar(ym: YearMonth, sub: String?, onChange: (YearMonth) -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    Round(Icons.Rounded.ChevronLeft, "Önceki ay") { onChange(ym.minusMonths(1)) }
+    Round(Icons.Outlined.ChevronLeft, "Önceki ay") { onChange(ym.minusMonths(1)) }
     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(ymText(ym), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(ymText(ym), color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
         if (sub != null) Hint(sub)
     }
-    Round(Icons.Rounded.ChevronRight, "Sonraki ay") { onChange(ym.plusMonths(1)) }
+    Round(Icons.Outlined.ChevronRight, "Sonraki ay") { onChange(ym.plusMonths(1)) }
 }
 
 fun periodText(st: Settings, ym: YearMonth): String? = if (st.cutDay <= 1) null else st.period(ym).let { "${it.first.format(trShort)} – ${it.second.format(trShort)}" }
@@ -50,15 +50,15 @@ fun CalendarScreen(ui: Ui) {
     val (a, b) = st.period(ym); val s = Sum(ui.days, st, a, b, ym)
     Page("Mesailerim", today.format(trDay)) {
         Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().shadow(10.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(HeroBrush).padding(20.dp)) {
-            Text("${ymText(ym)} mesaisi", color = Color.White, fontSize = 13.sp)
-            Text(hm(s.minutes), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("${ymText(ym)} mesaisi", color = Color.White, fontSize = 15.sp)
+            Text(hm(s.minutes), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
             if (st.salary > 0) {
-                Text("+ ${money(s.pay)} mesai ücreti", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text("+ ${money(s.pay)} mesai ücreti", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 HorizontalDivider(Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.35f))
-                Text("Toplam alacağın" + if (st.net) "" else " (brüt)", color = Color.White, fontSize = 13.sp)
-                Text(money(s.total), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Maaş ${money(st.monthly)} + mesai ${money(s.pay)}" + if (s.cut > 0) " − kesinti ${money(s.cut)}" else "", color = Color.White, fontSize = 13.sp)
-                s.net?.let { Text("Eline geçecek yaklaşık net ${money(it)}", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                Text("Toplam alacağın" + if (st.net) "" else " (brüt)", color = Color.White, fontSize = 15.sp)
+                Text(money(s.total), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                Text("Maaş ${money(st.monthly)} + mesai ${money(s.pay)}" + if (s.cut > 0) " − kesinti ${money(s.cut)}" else "", color = Color.White, fontSize = 15.sp)
+                s.net?.let { Text("Eline geçecek yaklaşık net ${money(it)}", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
             } else {
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White).clickable { ui.tab(4) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -70,7 +70,7 @@ fun CalendarScreen(ui: Ui) {
         Glass(pad = 12) {
             MonthBar(ym, periodText(st, ym)) { ymKey = it.toString() }
             Spacer(Modifier.height(8.dp))
-            Row { listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz").forEach { Text(it, Modifier.weight(1f), color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold) } }
+            Row { listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz").forEach { Text(it, Modifier.weight(1f), color = Muted, fontSize = 14.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold) } }
             Spacer(Modifier.height(4.dp))
             // Dönem ayın 1'inde başlamıyorsa takvim de dönemi gösterir
             var d = a.minusDays((a.dayOfWeek.value - 1).toLong())
@@ -84,19 +84,19 @@ fun CalendarScreen(ui: Ui) {
         }
         Section("Dönem özeti")
         Glass {
-            TYPE_NAMES.forEachIndexed { i, n -> if (s.byType[i] > 0 || i == 0) Info("$n mesaisi (×${num(st.rates[i])})", hm(s.byType[i])) }
-            Info("Ücretli izin", "${s.leave(Leave.YILLIK) + s.leave(Leave.MAZERET)} gün")
-            Info("Ücretsiz izin", "${s.leave(Leave.UCRETSIZ)} gün")
-            Info("Rapor", "${s.leave(Leave.RAPOR)} gün")
-            Info("Saatlik izin", hm(s.hourlyLeave))
-            Info("Giderler", money(s.expense))
+            TYPE_NAMES.forEachIndexed { i, n -> if (s.byType[i] > 0 || i == 0) Info("$n mesaisi (×${num(st.rates[i])})", hm(s.byType[i]), icon = Icons.Outlined.MoreTime) }
+            Info("Ücretli izin", "${s.leave(Leave.YILLIK) + s.leave(Leave.MAZERET)} gün", icon = Icons.Outlined.BeachAccess, iconColor = Blue)
+            Info("Ücretsiz izin", "${s.leave(Leave.UCRETSIZ)} gün", icon = Icons.Outlined.EventBusy, iconColor = Danger)
+            Info("Rapor", "${s.leave(Leave.RAPOR)} gün", icon = Icons.Outlined.LocalHospital, iconColor = Violet)
+            Info("Saatlik izin", hm(s.hourlyLeave), icon = Icons.Outlined.HourglassBottom, iconColor = Color(0xFF8A6D1D))
+            Info("Giderler", money(s.expense), icon = Icons.Outlined.ReceiptLong, iconColor = Orange)
         }
         Spacer(Modifier.height(14.dp))
         Tiles(listOf(
-            Tile(Icons.Rounded.Timer, Accent, "Sayaç", if (Store.timer(LocalContext.current) != 0L) "Şu an çalışıyor" else "Mesaiyi başlat, bitir", "sayac"),
-            Tile(Icons.Rounded.Autorenew, Violet, "Vardiya düzeni", if (st.rota.isEmpty()) "Bir kez kur, takvim dolsun" else "${st.rota.length} günlük döngü", "vardiya"),
-            Tile(Icons.Rounded.ReceiptLong, Orange, "Giderler", "Yol, yemek, konaklama", "gider"),
-            Tile(Icons.Rounded.List, Blue, "Kayıt listesi", "Hepsini gör, toplu sil", "kayit")), ui.open)
+            Tile(Icons.Outlined.Timer, Accent, "Sayaç", if (Store.timer(LocalContext.current) != 0L) "Şu an çalışıyor" else "Mesaiyi başlat, bitir", "sayac"),
+            Tile(Icons.Outlined.Autorenew, Violet, "Vardiya düzeni", if (st.rota.isEmpty()) "Bir kez kur, takvim dolsun" else "${st.rota.length} günlük döngü", "vardiya"),
+            Tile(Icons.Outlined.ReceiptLong, Orange, "Giderler", "Yol, yemek, konaklama", "gider"),
+            Tile(Icons.Outlined.List, Blue, "Kayıt listesi", "Hepsini gör, toplu sil", "kayit")), ui.open)
     }
 }
 
@@ -104,16 +104,16 @@ fun CalendarScreen(ui: Ui) {
 private fun Cell(d: LocalDate, x: Day?, st: Settings, today: Boolean, onClick: () -> Unit) {
     val off = Holidays.on(d) != null || st.isRest(d, x)
     val shift = st.shiftOf(d, x)
-    Column(Modifier.fillMaxWidth().height(58.dp).padding(2.dp).clip(RoundedCornerShape(14.dp))
+    Column(Modifier.fillMaxWidth().height(66.dp).padding(2.dp).clip(RoundedCornerShape(14.dp))
         .background(when { x != null && x.leave.isNotEmpty() -> leaveColor(x.leave).copy(alpha = 0.15f); x != null && x.ot > 0 -> Accent.copy(alpha = 0.15f); else -> Color.Transparent })
         .then(if (today) Modifier.border(2.dp, Accent, RoundedCornerShape(14.dp)) else Modifier)
         .clickable(onClickLabel = d.format(trDay), onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(5.dp))
-        Text("${d.dayOfMonth}", color = if (off) Danger else Ink, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = if (today) FontWeight.Bold else FontWeight.Medium)
-        if (x != null && x.ot > 0) Text(if (x.ot % 60 == 0) "${x.ot / 60} sa" else "%d:%02d".format(x.ot / 60, x.ot % 60), color = Accent, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
-        else if (x != null && x.leave.isNotEmpty()) Text(if (x.leave == "R") "rapor" else "izin", color = leaveColor(x.leave), fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
+        Text("${d.dayOfMonth}", color = if (off) Danger else Ink, fontSize = 18.sp, lineHeight = 21.sp, fontWeight = if (today) FontWeight.Bold else FontWeight.Medium)
+        if (x != null && x.ot > 0) Text(if (x.ot % 60 == 0) "${x.ot / 60} sa" else "%d:%02d".format(x.ot / 60, x.ot % 60), color = Accent, fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
+        else if (x != null && x.leave.isNotEmpty()) Text(if (x.leave == "R") "rapor" else "izin", color = leaveColor(x.leave), fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (shift != null && shift != 'I') Text(SHIFT_NAMES[shift]!!.take(3), color = Violet, fontSize = 10.sp, lineHeight = 12.sp)
+            if (shift != null && shift != 'I') Text(SHIFT_NAMES[shift]!!.take(3), color = Violet, fontSize = 11.sp, lineHeight = 13.sp)
             if (x != null && (x.expenses.isNotEmpty() || x.note.isNotEmpty())) Box(Modifier.size(5.dp).clip(CircleShape).background(Orange))
         }
     }
@@ -181,7 +181,7 @@ fun DaySheet(key: Long, ui: Ui, onClose: () -> Unit) {
 fun ExpenseRow(title: String, value: String, onDelete: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
     Text(title, Modifier.weight(1f), color = Ink, fontSize = 14.sp)
     Text(value, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-    IconButton(onDelete) { Icon(Icons.Rounded.Close, "Sil", Modifier.size(18.dp), tint = Muted) }
+    IconButton(onDelete) { Icon(Icons.Outlined.Close, "Sil", Modifier.size(24.dp), tint = Muted) }
 }
 
 @Composable
@@ -209,9 +209,9 @@ fun TimerScreen(ui: Ui, back: () -> Unit, tick: Int) {
             val s = if (start == 0L) 0L else maxOf(0, (now - start) / 1000)
             Text("%02d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60), Modifier.fillMaxWidth(), color = Ink, fontSize = 48.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Spacer(Modifier.height(18.dp))
-            if (start == 0L) BigBtn("Mesaiyi başlat", modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.PlayArrow) { Store.setTimer(c, System.currentTimeMillis()); start = Store.timer(c); Reminders.showTimer(c) }
+            if (start == 0L) BigBtn("Mesaiyi başlat", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.PlayArrow) { Store.setTimer(c, System.currentTimeMillis()); start = Store.timer(c); Reminders.showTimer(c) }
             else {
-                BigBtn("Bitir ve kaydet", modifier = Modifier.fillMaxWidth(), icon = Icons.Rounded.Stop) {
+                BigBtn("Bitir ve kaydet", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Stop) {
                     val m = Store.stopTimer(c); start = 0L; Reminders.showTimer(c); ui.save(Store.days(c))
                     Toast.makeText(c, if (m > 0) "${hm(m)} mesai eklendi" else "1 dakikadan kısa, eklenmedi", Toast.LENGTH_SHORT).show()
                 }

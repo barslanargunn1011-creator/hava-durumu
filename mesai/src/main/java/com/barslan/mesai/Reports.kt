@@ -12,7 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,17 +67,17 @@ fun ReportScreen(ui: Ui) {
             if (sum.expense > 0) Info("Giderler", money(sum.expense))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BigBtn("PDF", Danger, Modifier.weight(1f), Icons.Rounded.PictureAsPdf) { Export.pdf(c, sum) }
-                BigBtn("Excel", Color(0xFF1D7A45), Modifier.weight(1f), Icons.Rounded.TableChart) { Export.csv(c, sum) }
-                BigBtn("Metin", Blue, Modifier.weight(1f), Icons.Rounded.Share) { Export.text(c, sum) }
+                BigBtn("PDF", Danger, Modifier.weight(1f), Icons.Outlined.PictureAsPdf) { Export.pdf(c, sum) }
+                BigBtn("Excel", Color(0xFF1D7A45), Modifier.weight(1f), Icons.Outlined.TableChart) { Export.csv(c, sum) }
+                BigBtn("Metin", Blue, Modifier.weight(1f), Icons.Outlined.Share) { Export.text(c, sum) }
             }
         }
         Section("Aylara göre")
         Glass {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Round(Icons.Rounded.ChevronLeft, "Önceki yıl") { year-- }
+                Round(Icons.Outlined.ChevronLeft, "Önceki yıl") { year-- }
                 Text("$year", Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Round(Icons.Rounded.ChevronRight, "Sonraki yıl") { year++ }
+                Round(Icons.Outlined.ChevronRight, "Sonraki yıl") { year++ }
             }
             val months = (1..12).map { m -> st.period(YearMonth.of(year, m)).let { Sum(ui.days, st, it.first, it.second, null) } }
             val top = maxOf(1, months.maxOf { it.minutes })
@@ -101,7 +101,7 @@ fun ReportScreen(ui: Ui) {
             LinearProgressIndicator({ (f / 16200f).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = if (f > 16200) Danger else Accent, trackColor = Color(0x1F14202B), drawStopIndicator = {})
         }
         Spacer(Modifier.height(14.dp))
-        Tiles(listOf(Tile(Icons.Rounded.List, Blue, "Kayıt listesi", "Bütün günler", "kayit"), Tile(Icons.Rounded.ReceiptLong, Orange, "Giderler", "Dönemlere göre", "gider")), ui.open)
+        Tiles(listOf(Tile(Icons.Outlined.List, Blue, "Kayıt listesi", "Bütün günler", "kayit"), Tile(Icons.Outlined.ReceiptLong, Orange, "Giderler", "Dönemlere göre", "gider")), ui.open)
     }
 }
 

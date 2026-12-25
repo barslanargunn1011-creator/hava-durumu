@@ -3,7 +3,7 @@ package com.barslan.mesai
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -14,19 +14,19 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 
 private val CALCS = listOf(
-    Tile(Icons.Rounded.MoreTime, Accent, "Mesai ücreti", "Maaş ya da saat ücretiyle", "mesai"),
-    Tile(Icons.Rounded.TrendingUp, Color2.green, "Zam hesabı", "Yüzde ya da tutarla", "zam"),
-    Tile(Icons.Rounded.ArrowDownward, Blue, "Brütten nete", "12 aylık döküm", "net"),
-    Tile(Icons.Rounded.ArrowUpward, Blue, "Netten brüte", "12 aylık döküm", "brut"),
-    Tile(Icons.Rounded.AccountBalance, Color2.green, "Kıdem ve ihbar", "Tazminat tutarları", "kidem"),
-    Tile(Icons.Rounded.Shield, Violet, "İşsizlik maaşı", "Tutar ve süre", "issizlik"),
-    Tile(Icons.Rounded.LocalHospital, Danger, "Rapor parası", "SGK'nın ödediği tutar", "rapor"),
-    Tile(Icons.Rounded.HourglassBottom, Orange, "Kısa çalışma", "Aylık ödenek", "kisa"))
+    Tile(Icons.Outlined.MoreTime, Accent, "Mesai ücreti", "Maaş ya da saat ücretiyle", "mesai"),
+    Tile(Icons.Outlined.TrendingUp, Color2.green, "Zam hesabı", "Yüzde ya da tutarla", "zam"),
+    Tile(Icons.Outlined.ArrowDownward, Blue, "Brütten nete", "12 aylık döküm", "net"),
+    Tile(Icons.Outlined.ArrowUpward, Blue, "Netten brüte", "12 aylık döküm", "brut"),
+    Tile(Icons.Outlined.AccountBalance, Color2.green, "Kıdem ve ihbar", "Tazminat tutarları", "kidem"),
+    Tile(Icons.Outlined.Shield, Violet, "İşsizlik maaşı", "Tutar ve süre", "issizlik"),
+    Tile(Icons.Outlined.LocalHospital, Danger, "Rapor parası", "SGK'nın ödediği tutar", "rapor"),
+    Tile(Icons.Outlined.HourglassBottom, Orange, "Kısa çalışma", "Aylık ödenek", "kisa"))
 private val INFOS = listOf(
-    Tile(Icons.Rounded.Payments, Accent, "Asgari ücret ve vergi", "Net, brüt, dilimler, tavanlar", "asgari"),
-    Tile(Icons.Rounded.Flag, Danger, "Resmî tatiller", "2026 ve 2027", "tatil"),
-    Tile(Icons.Rounded.BeachAccess, Blue, "İzin ve ihbar süreleri", "Çalışma yılına göre", "sureler"),
-    Tile(Icons.Rounded.HelpOutline, Violet, "Sorular", "İş hayatında sık sorulanlar", "soru"))
+    Tile(Icons.Outlined.Payments, Accent, "Asgari ücret ve vergi", "Net, brüt, dilimler, tavanlar", "asgari"),
+    Tile(Icons.Outlined.Flag, Danger, "Resmî tatiller", "2026 ve 2027", "tatil"),
+    Tile(Icons.Outlined.BeachAccess, Blue, "İzin ve ihbar süreleri", "Çalışma yılına göre", "sureler"),
+    Tile(Icons.Outlined.HelpOutline, Violet, "Sorular", "İş hayatında sık sorulanlar", "soru"))
 
 private object Color2 { val green = androidx.compose.ui.graphics.Color(0xFF2F7D46) }
 
