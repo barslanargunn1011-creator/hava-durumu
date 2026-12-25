@@ -1,7 +1,10 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:orientation="horizontal" android:gravity="center_vertical">
-    <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/ic_steps" android:scaleType="fitCenter"/>
-    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:orientation="vertical">
-        <TextView android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/w_ink" android:maxLines="1"/>
-        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:layout_marginTop="2dp" android:text="adım" android:textSize="11sp" android:textColor="@color/w_muted" android:maxLines="1"/>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_steps_blue">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_steps_trail" android:scaleType="fitEnd" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="11dp" android:paddingEnd="8dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_steps" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="7dp" android:orientation="vertical">
+            <TextView android:id="@+id/steps" android:layout_width="match_parent" android:layout_height="32dp" android:gravity="center_vertical" android:includeFontPadding="false" android:text="8.432" android:textSize="27sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="27sp" android:fontFamily="sans-serif-black" android:textColor="#FFFFFFFF" android:maxLines="1"/>
+            <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="adım · 5,9 km" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:textColor="#FFEAF4FF" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

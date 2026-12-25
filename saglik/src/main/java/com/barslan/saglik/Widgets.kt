@@ -90,6 +90,7 @@ object Widgets {
         ids(c, StepsMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
             val v = RemoteViews(c.packageName, R.layout.w_steps_mini)
             v.setTextViewText(R.id.steps, stepsTxt)
+            v.setTextViewText(R.id.sub, String.format(TR, "adım · %.1f km", Steps.km(c, steps)))
             v.setOnClickPendingIntent(R.id.root, open(c)); m.updateAppWidget(i, v)
         }
         // Geniş adım: halka + bilgi + 7 gün
