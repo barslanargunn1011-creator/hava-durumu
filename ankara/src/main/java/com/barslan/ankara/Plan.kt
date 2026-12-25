@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /** Tek araç yolculuğu. Saatler servis dakikası ([Saat]). */
-data class Bacak(val hat: String, val bin: Durak, val inis: Durak, val kalkis: Int, val canli: Boolean, val durakSayisi: Int, val sure: Int, val yon: String, val sonSefer: Int?) {
+data class Bacak(val hat: String, val bin: Durak, val inis: Durak, val kalkis: Int, val canli: Boolean, val durakSayisi: Int, val sure: Int, val yon: String, val sonSefer: Int?, val digerleri: List<String> = emptyList()) {
     val varis get() = kalkis + sure
 }
 
@@ -74,9 +74,14 @@ object Plan {
             if (x.aktarmaKesin) return@filter true
             val p = Ego.konum(x.bacaklar[0].inis.no); val q = Ego.konum(x.bacaklar[1].bin.no)
             p != null && q != null && p.metre(q) <= AYNI_AD_CAP
-        }.map { it.copy(girBas = girB[it.bacaklar.first().bin.no], cikSon = girS[it.bacaklar.last().inis.no]) }
+        }.map { x -> x.copy(bacaklar = x.bacaklar.map { b -> b.copy(digerleri = digerleri(b, rotalar)) }) }.map { it.copy(girBas = girB[it.bacaklar.first().bin.no], cikSon = girS[it.bacaklar.last().inis.no]) }
         return Sonuc(l, yuruyerek)
     }
+
+    /** Aynı iki durak arasında kullanılabilecek öbür hatlar, sıklığa göre. */
+    fun digerleri(b: Bacak, rotalar: Map<String, List<HatDurak>>): List<String> = rotalar.filter { (h, r) ->
+        h != b.hat && r.indexOfFirst { it.no == b.bin.no }.let { i -> i >= 0 && r.drop(i + 1).any { it.no == b.inis.no } && r[i].saatler.any { it in b.kalkis - 15..b.kalkis + 45 } }
+    }.entries.sortedByDescending { (_, r) -> r.first { it.no == b.bin.no }.saatler.size }.map { it.key }.take(3)
 
     private fun yurunur(d: Durak, genis: Boolean) = (d.mesafe ?: Int.MAX_VALUE) <=
         if (d.istasyon) (if (genis) GENIS_ISTASYON else ISTASYON_CAP) else if (genis) GENIS_DURAK else DURAK_CAP

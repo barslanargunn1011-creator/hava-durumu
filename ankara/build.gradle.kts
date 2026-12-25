@@ -13,6 +13,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        // Haritanın yerel kütüphaneleri: yalnızca telefon işlemcileri. Öykünücü için: -Px86
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a"); if (project.hasProperty("x86")) abiFilters += "x86_64" }
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
@@ -31,8 +33,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core:1.13.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    // OpenStreetMap haritası. Apache-2.0.
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // 3B vektör harita. BSD-2-Clause. (12+ sürümleri daha yeni Kotlin istiyor)
+    implementation("org.maplibre.gl:android-sdk:11.8.0")
     testImplementation("junit:junit:4.13.2")
 }
 

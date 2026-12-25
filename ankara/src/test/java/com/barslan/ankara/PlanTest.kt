@@ -65,6 +65,27 @@ class PlanTest {
         assertEquals(11, Plan.hesapla(g, emptyMap(), t("08:07")).single().bacaklar[0].sure)
     }
 
+    @Test fun ucret() {
+        fun u(k: Kart, vararg s: String) = Ucret.yolculuk(k, s.map { "1" to t(it) })
+        assertEquals(60.0, u(Kart.TAM, "12:00", "12:30"), 0.0); assertEquals(32.0, u(Kart.INDIRIMLI, "12:00", "12:30"), 0.0)
+        assertEquals(80.0, u(Kart.TAM, "12:00", "13:20"), 0.0)                    // 75 dk geçti
+        assertEquals(120.0, u(Kart.TAM, "12:00", "12:20", "12:40", "13:00"), 0.0) // üçüncü aktarma tam
+        assertEquals(92.0, u(Kart.KREDI, "12:00", "12:30"), 0.0); assertEquals(30.0, u(Kart.TAM, "06:20"), 0.0)
+        assertEquals(1760.0, Ucret.aylik(Kart.TAM, 2, 0, 22, false), 0.0); assertEquals(2640.0, Ucret.aylik(Kart.TAM, 2, 1, 22, false), 0.0)
+        assertEquals(33, Ucret.basabas(20.0)); assertEquals("1.760 TL", Ucret.yaz(1760.0)); assertEquals("17,50 TL", Ucret.yaz(17.5))
+    }
+
+    @Test fun paylasilanKonum() {
+        assertEquals(Nokta(39.9251, 32.8369), Paylas.nokta("https://www.google.com/maps/place/An%C4%B1t/@39.92,32.83,17z/data=!3d39.9251!4d32.8369"))
+        assertEquals(Nokta(39.9208, 32.8541), Paylas.nokta("https://maps.google.com/?q=39.9208%2C32.8541")); assertNull(Paylas.nokta("Kızılay, Ankara"))
+        assertEquals("Kuğulu Park", Paylas.ad("https://www.google.com/maps/place/Ku%C4%9Fulu+Park/data=x"))
+    }
+
+    @Test fun digerHatlar() {
+        val b = Bacak("A", d("1", 60), d("3", 60), t("08:00"), false, 2, 6, "", null)
+        assertEquals(listOf("C"), Plan.digerleri(b, mapOf("A" to r1, "B" to r2, "C" to r1, "D" to r1.reversed())))
+    }
+
     @Test fun adlar() {
         assertEquals("ODTÜ Metro İstasyonu", duzgun("ODTÜ METRO İSTASYONU")); assertEquals("15 Temmuz Kızılay", duzgun("15 TEMMUZ KIZILAY"))
         assertEquals("M1", hatAdi("M1-D")); assertEquals("220-7", hatAdi("220-7"))

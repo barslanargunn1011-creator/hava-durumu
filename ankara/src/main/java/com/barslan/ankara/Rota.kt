@@ -83,8 +83,10 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
         }
         return
     }
+    if (r.son == null) { AnaSayfa(r, izin, ac, sec = { sec = it }, yenile = ::yenile); return }
+    BackHandler { r.son = null; r.sonuc = null; r.hata = null }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Title("Ankara Ulaşım") }
+        item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK) { r.son = null; r.sonuc = null; r.hata = null }; Spacer(Modifier.width(12.dp)); Title("Rotalar") } }
         Takip.durum?.let { d -> item {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.accent).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -124,12 +126,6 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
         }
         val x = r.sonuc
         when {
-            r.son == null -> {
-                val l = listOfNotNull(Depo.ev?.let { Line.HOME to it.copy(ad = "Ev") }, Depo.isYeri?.let { Line.WORK to it.copy(ad = "İş") }) + Depo.sonlar.map { Line.CLOCK to it }
-                if (l.isNotEmpty()) item { Label("Hızlı seç") }
-                items(l) { (i, y) -> YerKarti(i, y.ad) { r.son = y; yenile() } }
-                if (l.isEmpty()) item { BosKart("Gideceğin yeri seç; otobüs, metro, Ankaray ve Başkentray birlikte aranır.") }
-            }
             r.araniyor -> item { Bekle("Seferler aranıyor") }
             r.hata != null -> item { BosKart(r.hata!!, "Yeniden dene") { yenile() } }
             x != null -> {
@@ -146,7 +142,7 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
 }
 
 @Composable
-private fun YerSatiri(i: Line, ust: String, ad: String, tikla: () -> Unit) {
+fun YerSatiri(i: Line, ust: String, ad: String, tikla: () -> Unit) {
     val p = LocalPal.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = tikla).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         LineIcon(i, p.accent, 20.dp); Spacer(Modifier.width(12.dp))
@@ -191,7 +187,10 @@ private fun SecenekKarti(s: Secenek, enHizli: Boolean, tikla: () -> Unit) {
             s.bacaklar.forEachIndexed { i, x -> if (i > 0 && s.aktarmaYuru > 0) Yuru(s.aktarmaYuru); HatEtiketi(x.hat) }
             Yuru(s.yuruSon)
         }
-        Text((if (b.canli) "" else "~") + "${Saat.yaz(b.kalkis)} · ${b.bin.ad}", color = if (b.canli) canliRenk() else p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text((if (b.canli) "" else "~") + "${Saat.yaz(b.kalkis)} · ${b.bin.ad}", Modifier.weight(1f), color = if (b.canli) canliRenk() else p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (Depo.kart != Kart.ABONMAN) Text(Ucret.yaz(Ucret.hesapla(s)), Modifier.padding(start = 10.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
         if (s.sonSefer == b.kalkis) Text("Bu son sefer", color = p.red, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
     }
 }
@@ -265,80 +264,3 @@ fun YerSec(baslik: String, konumVar: Boolean, kapat: () -> Unit, sec: (Yer?) -> 
     }
 }
 
-/** Seçilen yolculuğun adımları, haritası ve takibi. */
-@Composable
-fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
-    val c = LocalContext.current; val p = LocalPal.current; val s = y.s
-    var bacaklar by remember { mutableStateOf<List<TakipBacak>?>(null) }
-    LaunchedEffect(Unit) {
-        suspend fun kur() = s.bacaklar.map { b ->
-            val r = denet { Ego.rota(b.hat) }.orEmpty()
-            val j = r.indices.firstOrNull { it >= b.durakSayisi && r[it].no == b.inis.no && r[it - b.durakSayisi].no == b.bin.no }
-            val l = if (j == null) emptyList() else r.subList(j - b.durakSayisi, j + 1)
-            b to l
-        }
-        val k = kur()
-        fun yaz() { bacaklar = k.map { (b, l) ->
-            TakipBacak(b, if (l.isEmpty()) listOf(b.bin.ad to b.bin.nokta, b.inis.ad to b.inis.nokta) else l.map { it.ad to Ego.bilinenKonum(it.no) }) } }
-        yaz()
-        for ((_, l) in k) if (l.isNotEmpty()) Ego.konumlariTamamla(l, ::yaz)
-        yaz()
-    }
-    val b = bacaklar
-    val cizgiler = remember(b) {
-        val l = b.orEmpty().map { t -> Cizgi(t.duraklar.mapNotNull { it.second }, hatRengi(t.b.hat)) }
-        val u = listOf(y.bas.nokta) + l.flatMap { listOfNotNull(it.noktalar.firstOrNull(), it.noktalar.lastOrNull()) } + y.son.nokta
-        l + u.chunked(2).filter { it.size == 2 }.map { Cizgi(it, Color(0xFF8A94A6), kesikli = true) }
-    }
-    val isaretler = remember(b) {
-        listOf(Isaret(y.bas.nokta, Color(0xFF2F7BF6), buyuk = true), Isaret(y.son.nokta, Color(0xFF30B158), buyuk = true)) +
-            b.orEmpty().flatMap { t -> listOfNotNull(t.duraklar.first().second?.let { Isaret(it, hatRengi(t.b.hat), hatAdi(t.b.hat)) }, t.duraklar.last().second?.let { Isaret(it, hatRengi(t.b.hat)) }) }
-    }
-    val sinir = remember { listOf(y.bas.nokta, y.son.nokta) }
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(0.42f)) {
-            Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir)
-            Box(Modifier.statusBarsPadding().padding(16.dp)) { RoundIcon(Line.BACK, onClick = geri) }
-        }
-        Column(Modifier.weight(0.58f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Title(Saat.sure(s.sure), Modifier.weight(1f))
-                Text("${Saat.yaz(s.cikis)} – ~${Saat.yaz(s.varis)}", color = p.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Btn("Yolculuğu başlat", Modifier.fillMaxWidth(), Line.PLAY, enabled = b != null) {
-                if (!Konum.tamIzin(c)) Toast.makeText(c, "Yolculuk takibi için kesin konum izni gerekiyor", Toast.LENGTH_LONG).show()
-                else { Takip.basla(c, s, b!!); Toast.makeText(c, "Takip kilit ekranında; inmeden önce titreşir", Toast.LENGTH_LONG).show() }
-            }
-            s.sonSefer?.let { son ->
-                Btn("Son seferi hatırlat (${Saat.yaz(son)})", Modifier.fillMaxWidth(), Line.ALARM, filled = false) {
-                    val t = SonSefer.kur(c, s)
-                    Toast.makeText(c, if (t != null) "Saat $t'de hatırlatılacak" else "Son sefer için vakit çok az", Toast.LENGTH_LONG).show()
-                }
-            }
-            Column(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Adim(Line.WALK, "${s.yuruBas} dk yürü", s.bacaklar.first().bin.ad + giris(s.girBas, true))
-                s.bacaklar.forEachIndexed { i, x ->
-                    if (i > 0) Adim(if (s.aktarmaYuru > 0) Line.WALK else Line.CLOCK, if (s.aktarmaYuru > 0) "${s.aktarmaYuru} dk yürüyerek aktarma" else "Aynı durakta aktarma", "${x.bin.ad} · toplam ${s.bekleme} dk ara")
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { ac(Sayfa.HatS(x.hat, "", x.bin.no)) }) {
-                        HatEtiketi(x.hat, true); Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text((if (x.canli) "" else "~") + "${Saat.yaz(x.kalkis)} · ${x.yon} yönü", color = if (x.canli) canliRenk() else p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                            Text("${x.durakSayisi} durak, ~${x.sure} dk", color = p.muted, fontSize = 14.sp)
-                            Text("İn: ${x.inis.ad} · ~${Saat.yaz(x.varis)}", color = p.ink, fontSize = 14.sp)
-                        }
-                    }
-                }
-                Adim(Line.WALK, "${s.yuruSon} dk yürü", y.son.ad + giris(s.cikSon, false))
-            }
-        }
-    }
-}
-
-private fun giris(g: Giris?, gir: Boolean) = g?.ad?.let { " (${if (gir) "giriş" else "çıkış"}: $it)" } ?: ""
-
-@Composable
-private fun Adim(i: Line, ad: String, alt: String) = Row {
-    val p = LocalPal.current
-    LineIcon(i, p.muted, 22.dp); Spacer(Modifier.width(12.dp))
-    Column { Text(ad, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text(alt, color = p.muted, fontSize = 14.sp) }
-}
