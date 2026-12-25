@@ -348,7 +348,7 @@ fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
     val saved = subs.filter { !it.active && !it.bill }.sumOf { st.toTry(it.monthly, it.currency) }
 
     LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
-        item { Header("Abonelikler", today.format(trFmt)) }
+        item { Header("Ödemeler", today.format(trFmt)) }
         item {
             Hero(Modifier.padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

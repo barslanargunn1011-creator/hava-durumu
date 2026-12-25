@@ -607,7 +607,7 @@ fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit)
                 val text = Store.exportAll(c)
                 c.startActivity(Intent.createChooser(
                     Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Abonelikler yedeği").putExtra(Intent.EXTRA_TEXT, text),
+                        .putExtra(Intent.EXTRA_SUBJECT, "Ödemeler yedeği").putExtra(Intent.EXTRA_TEXT, text),
                     "Yedeği gönder"
                 ))
             }
