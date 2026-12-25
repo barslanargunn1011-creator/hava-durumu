@@ -105,6 +105,21 @@ fun domainFor(name: String): String? {
     return BRANDS.entries.filter { it.key.length >= 5 && whole.startsWith(it.key) }.maxByOrNull { it.key.length }?.value
 }
 
+private val BILLERS = setOf("vodafone", "turkcell", "superonline", "turknet", "millenicom", "enerjisa", "baskentgaz", "igdas", "izmirgaz", "aski", "iski", "izsu")
+
+/**
+ * "FATURA BILGI" gibi firma adı taşımayan fatura gönderenleri: firma, mesaj metninde ilk geçen fatura kurumudur.
+ * Metinde yoksa "Fatura Bilgi" adını kullanan Vodafone sayılır.
+ */
+private fun billerFor(name: String, text: String?): String? {
+    val whole = squash(name)
+    if (!whole.startsWith("fatura")) return null
+    val words = normalize(text.orEmpty()).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+    words.firstNotNullOfOrNull { w -> BILLERS.firstOrNull { w == it || (it.length >= 6 && w.startsWith(it)) } }?.let { return BRANDS[it] }
+    if (words.zipWithNext().any { (a, b) -> a == "turk" && b.startsWith("telekom") }) return BRANDS["turktelekom"]
+    return if (whole.startsWith("faturabilgi")) BRANDS["vodafone"] else null
+}
+
 /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
 private val BUNDLED = mapOf(
     "baskentdogalgaz.com.tr" to R.drawable.logo_baskentgaz,
@@ -128,9 +143,9 @@ private fun download(url: String, file: File): Boolean = runCatching {
 
 /** Kurumun güncel logosu; birkaç kaynak sırayla denenir, diskte 7 gün saklanır. */
 suspend fun brandLogo(context: Context, name: String, text: String? = null): Bitmap? = withContext(Dispatchers.IO) {
-    // Sıra: bilinen kurum listesi > adın sonundaki "TR" gibi ekler atılarak > adından site tahmini > mesajdaki site adresi
+    // Sıra: genel fatura göndereni > bilinen kurum listesi > adın sonundaki "TR" gibi ekler atılarak > adından site tahmini > mesajdaki site adresi
     val trimmed = squash(name).removeSuffix("tr").removeSuffix("bilgi").removeSuffix("info")
-    val domain = domainFor(name) ?: domainFor(trimmed) ?: guessDomain(context, name)
+    val domain = billerFor(name, text) ?: domainFor(name) ?: domainFor(trimmed) ?: guessDomain(context, name)
         ?: text?.let { domainFromText(it) } ?: return@withContext null
     if (cache.containsKey(domain)) return@withContext cache[domain]
     BUNDLED[domain]?.let { id ->
