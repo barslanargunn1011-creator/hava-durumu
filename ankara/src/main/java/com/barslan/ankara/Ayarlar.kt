@@ -21,6 +21,8 @@ fun AyarEkrani(geri: () -> Unit, ac: (Sayfa) -> Unit) {
         Label("Görünüm")
         Column(Modifier.fillMaxWidth().glass(p).padding(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Sistem", "Açık", "Koyu").forEachIndexed { i, a -> Hap(a, Depo.tema == i) { Depo.temaYap(i) } } }
+            Text("Arka plan", Modifier.padding(top = 14.dp, bottom = 8.dp), color = p.ink, fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { ARKALAR.forEachIndexed { i, a -> Hap(a, Depo.arka == i) { Depo.arkaYap(i) } } }
             Spacer(Modifier.height(8.dp)); Anahtar("3B harita", "Binalar ve otobüsler üç boyutlu", Depo.harita3b) { Depo.harita3bYap(it) }
         }
         Label("Uyarılar")

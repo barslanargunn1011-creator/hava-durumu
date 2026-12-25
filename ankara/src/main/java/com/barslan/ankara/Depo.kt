@@ -20,6 +20,7 @@ object Depo {
     var rotalar by mutableStateOf<List<FavRota>>(emptyList()); private set
     /** 0: sistem, 1: açık, 2: koyu */
     var tema by mutableStateOf(0); private set
+    var arka by mutableStateOf(0); private set
     var harita3b by mutableStateOf(true); private set
     var kart by mutableStateOf(Kart.TAM); private set
     /** Kullanıcının elle düzelttiği ücretler; yoksa null. */
@@ -36,7 +37,7 @@ object Depo {
         sonlar = liste("sonlar", ::yer)
         ev = tek("ev"); isYeri = tek("is")
         rotalar = liste("rotalar") { FavRota(it.optJSONObject("bas")?.let(::yer), yer(it.getJSONObject("son"))) }
-        tema = p.getInt("tema", 0); harita3b = p.getBoolean("3b", true); uyariDurak = p.getInt("uyari", 1); sonDk = p.getInt("sonDk", 20)
+        arka = p.getInt("arka", 0); tema = p.getInt("tema", 0); harita3b = p.getBoolean("3b", true); uyariDurak = p.getInt("uyari", 1); sonDk = p.getInt("sonDk", 20)
         kart = Kart.entries.firstOrNull { it.name == p.getString("kart", null) } ?: Kart.TAM
         ozelBinis = p.getString("binis", null)?.toDoubleOrNull(); ozelAktarma = p.getString("aktarma", null)?.toDoubleOrNull()
     }
@@ -56,6 +57,7 @@ object Depo {
         yaz("rotalar", rotalar) { JSONObject().put("bas", it.bas?.let(::json)).put("son", json(it.son)) }
     }
     fun temaYap(i: Int) { tema = i; p.edit().putInt("tema", i).apply() }
+    fun arkaYap(i: Int) { arka = i; p.edit().putInt("arka", i).apply() }
     fun harita3bYap(b: Boolean) { harita3b = b; p.edit().putBoolean("3b", b).apply() }
     fun uyariYap(i: Int) { uyariDurak = i; p.edit().putInt("uyari", i).apply() }
     fun sonDkYap(i: Int) { sonDk = i; p.edit().putInt("sonDk", i).apply() }

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 /** HyperOS 4 "Soft Light Glass" renkleri. Kumanda, Duvar Kâğıdı ve Paylaş'ta aynı dosya bulunur. */
 class Pal(val dark: Boolean, val accent: Color) {
     val bg = if (dark) Color(0xFF0E1015) else Color(0xFFF1F4FA)
-    val glass = if (dark) Color(0xB31C1F27) else Color(0xCCFFFFFF)
+    val glass = if (dark) Color(0xD11C1F27) else Color(0xE0FFFFFF)
     val ink = if (dark) Color.White else Color(0xFF111318)
     val muted = if (dark) Color(0xFF9CA3AF) else Color(0xFF5F6673)
     val rimTop = if (dark) Color(0x4DFFFFFF) else Color(0xFFFFFFFF)
@@ -42,7 +42,7 @@ fun AppTheme(accent: Color, dark: Boolean = isSystemInDarkTheme(), content: @Com
     val p = remember(dark, accent) { Pal(dark, accent) }
     CompositionLocalProvider(LocalPal provides p) {
         MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = accent) else lightColorScheme(primary = accent)) {
-            Box(Modifier.fillMaxSize().background(p.bg)) { Aurora(p); content() }
+            Box(Modifier.fillMaxSize().background(p.bg)) { if (Depo.arka == 2) Aurora(p) else AnkaraArka(p, Depo.arka); content() }
         }
     }
 }
