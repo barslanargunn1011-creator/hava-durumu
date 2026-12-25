@@ -85,11 +85,12 @@ fun Harita(
     val uzun by rememberUpdatedState(uzunBas); val durduS by rememberUpdatedState(durdu); val isaretS by rememberUpdatedState(isaretler)
     var harita by remember { mutableStateOf<MapLibreMap?>(null) }
     var stil by remember { mutableStateOf<Style?>(null) }
+    var egik by remember { mutableStateOf(Depo.harita3b) }
     var kare by remember { mutableIntStateOf(0) }
     var canliArac by remember { mutableStateOf<List<Arac>>(emptyList()) }
     val gorunum = remember {
         MapLibre.getInstance(c.applicationContext)
-        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(true).camera(CameraPosition.Builder().target(KIZILAY.ll()).zoom(13.0).build())).apply {
+        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(true).camera(CameraPosition.Builder().target(KIZILAY.ll()).zoom(13.0).tilt(if (etkilesim && Depo.harita3b) 52.0 else 0.0).build())).apply {
             onCreate(null)
             getMapAsync { m ->
                 m.uiSettings.apply { isLogoEnabled = false; isAttributionEnabled = false; compassGravity = Gravity.TOP or Gravity.START; isCompassEnabled = false; setAllGesturesEnabled(etkilesim) }
@@ -134,7 +135,8 @@ fun Harita(
     LaunchedEffect(stil, Depo.harita3b) {
         val s = stil ?: return@LaunchedEffect; val m = harita ?: return@LaunchedEffect; val uc = Depo.harita3b
         s.getLayer(BINA)?.setProperties(PropertyFactory.visibility(if (uc) Property.VISIBLE else Property.NONE))
-        if (etkilesim) m.easeCamera(CameraUpdateFactory.tiltTo(if (uc) 52.0 else 0.0), 500)
+        // Yalnızca düğmeyle değişince; açılışta sığdırma hareketini yarıda kesmesin
+        if (etkilesim && egik != uc) { egik = uc; m.easeCamera(CameraUpdateFactory.tiltTo(if (uc) 52.0 else 0.0), 500) }
     }
     LaunchedEffect(stil, cizgiler) {
         val s = stil ?: return@LaunchedEffect
