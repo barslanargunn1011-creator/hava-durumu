@@ -1,2 +1,2 @@
-Her akşam 21:00'de "Bugün su içtin mi?" diye sorar; cevabı bildirimden verebilirsin. Bildirim izni de artık isteniyor.
+Her akşam 21:00'de "Bugün su içtin mi?" diye sorar, cevabı bildirimden verebilirsin; 2×1 adım widget'ı eklendi.
 Yeni widget'lar: haftalık adım, adım çubuğu, su ve adım + su birlikte; widget'tan su eklenebiliyor.

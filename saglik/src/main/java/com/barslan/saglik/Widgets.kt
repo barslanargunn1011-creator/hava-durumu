@@ -86,6 +86,13 @@ object Widgets {
             v.setImageViewBitmap(R.id.ring, ring(frac, PINK)); v.setTextViewText(R.id.steps, stepsTxt); v.setTextViewText(R.id.sub, sub)
             v.setOnClickPendingIntent(R.id.root, open(c)); m.updateAppWidget(i, v)
         }
+        // Küçük adım (2×1)
+        ids(c, StepsMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
+            val v = RemoteViews(c.packageName, R.layout.w_steps_mini)
+            v.setImageViewBitmap(R.id.ring, ring(frac, PINK)); v.setTextViewText(R.id.steps, stepsTxt)
+            v.setTextViewText(R.id.sub, "adım · %${(frac * 100).toInt()}")
+            v.setOnClickPendingIntent(R.id.root, open(c)); m.updateAppWidget(i, v)
+        }
         // Geniş adım: halka + bilgi + 7 gün
         ids(c, StepsWideWidget::class.java, StepsMidWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
             val v = RemoteViews(c.packageName, R.layout.w_steps_wide)
@@ -141,3 +148,4 @@ class WaterWidget : HealthWidget()
 class ComboWidget : HealthWidget()
 class ComboMidWidget : HealthWidget()
 class ComboSmallWidget : HealthWidget()
+class StepsMiniWidget : HealthWidget()
