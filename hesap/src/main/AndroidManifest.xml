@@ -13,5 +13,9 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/calc_widget" />
         </receiver>
+        <receiver android:name=".CalcMiniWidget" android:label="Son hesap (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini" />
+        </receiver>
     </application>
 </manifest>

@@ -63,13 +63,15 @@ abstract class GalleryWidget(val style: String, val defaultSource: String) : App
 
 // Tek, tam ekran fotoğraf; zamanla değişir (öne çıkanlar ya da kendi seçtiğin 10 fotoğraf)
 class SquarePhotoWidget : GalleryWidget("photo", "featured")
+// 2×1: yer dar olduğu için yazısız
+class MiniPhotoWidget : GalleryWidget("mini", "featured")
 class TallPhotoWidget : GalleryWidget("photo", "featured")
 class LandscapePhotoWidget : GalleryWidget("photo", "featured")
 class WidePhotoWidget : GalleryWidget("photo", "featured")
 class LargePhotoWidget : GalleryWidget("photo", "featured")
 
 val ALL_WIDGETS: List<Class<out GalleryWidget>> = listOf(
-    SquarePhotoWidget::class.java, TallPhotoWidget::class.java, LandscapePhotoWidget::class.java,
+    MiniPhotoWidget::class.java, SquarePhotoWidget::class.java, TallPhotoWidget::class.java, LandscapePhotoWidget::class.java,
     WidePhotoWidget::class.java, LargePhotoWidget::class.java
 )
 
@@ -204,13 +206,14 @@ fun render(context: Context, id: Int, style: String, defaultSource: String): Rem
 
     when (style) {
         else -> { // photo, clock
-            val (w, h) = widgetPixels(options, 1f, 900)
+            val (w, h) = widgetPixels(options, if (style == "mini") 2f else 1f, 900)
             val bmp = decode(context, picks[0], 1000)
             if (bmp != null) {
                 val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                Canvas(out).cover(bmp, RectF(0f, 0f, w.toFloat(), h.toFloat()), radius * w / 400f)
+                Canvas(out).cover(bmp, RectF(0f, 0f, w.toFloat(), h.toFloat()), if (style == "mini") h * 0.3f else radius * w / 400f)
                 views.setImageViewBitmap(R.id.photo, out)
             }
+            if (style == "mini") views.setViewVisibility(R.id.shade, View.GONE)
             if (style == "photo") {
                 val p = picks[0]
                 val years = p.date.takeIf { it > 0 }?.let {

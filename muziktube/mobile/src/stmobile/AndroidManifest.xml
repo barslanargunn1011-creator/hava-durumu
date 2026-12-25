@@ -731,6 +731,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_meetune_pill_info" />
         </receiver>
+        <receiver
+            android:name="com.newtube.mobile.ui.meetune.MeeTuneWidget$Mini"
+            android:label="@string/meetune_widget_mini"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_meetune_mini_info" />
+        </receiver>
 
         <!--
           Cast-session foreground service (casting wave). While a Lounge session is active the

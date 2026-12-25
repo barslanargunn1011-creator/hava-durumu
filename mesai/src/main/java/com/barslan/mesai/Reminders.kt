@@ -82,6 +82,7 @@ class Widget : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) = draw(c, m, ids)
     companion object {
         fun refresh(c: Context) {
+            refreshMini(c)
             val m = AppWidgetManager.getInstance(c) ?: return
             val ids = m.getAppWidgetIds(ComponentName(c, Widget::class.java))
             if (ids.isNotEmpty()) draw(c, m, ids)
@@ -101,4 +102,32 @@ class Widget : AppWidgetProvider() {
             ids.forEach { m.updateAppWidget(it, v) }
         }
     }
+}
+
+// ---- 2×1 widget ----
+
+/** 2×1 widget'ın kimlikleri; ekranda yoksa boş. */
+private fun miniIds(c: Context, cls: Class<*>) =
+    android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
+
+/** Üstte küçük etiket, altta büyük değer; [btn] varsa sağdaki yuvarlak düğme. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?, btn: android.app.PendingIntent? = null) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    btn?.let { v.setOnClickPendingIntent(R.id.m_btn, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+}
+class MiniWidget : android.appwidget.AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = refreshMini(c)
+}
+
+/** Dönemin toplam mesaisi; + düğmesi bugüne 1 saat ekler. */
+fun refreshMini(c: Context) {
+    val ids = miniIds(c, MiniWidget::class.java)
+    if (ids.isEmpty()) return
+    val st = Store.settings(c); val ym = st.periodOf(LocalDate.now()); val (a, b) = st.period(ym)
+    mini(c, ids, R.layout.w_mini, ymText(ym).substringBefore(' ') + " mesai", hm(Sum(Store.days(c), st, a, b, ym).minutes),
+        PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), FLAGS), Reminders.addIntent(c))
 }

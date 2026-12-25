@@ -1,1 +1,2 @@
+Yeni 2×1 ana ekran widget'ı: dokununca duvar kâğıdını değiştirir.
 Duvar Kâğıdı: HyperOS tarzı Pastel ve Halka duvar kâğıtları eklendi; uygulama ikonu yenilendi.

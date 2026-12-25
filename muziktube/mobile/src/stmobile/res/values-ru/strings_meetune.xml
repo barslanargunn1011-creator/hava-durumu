@@ -218,6 +218,8 @@
     <string name="meetune_lyrics_coming">Текст загружается…</string>
     <string name="meetune_widget_square">Обложка MeeTune</string>
     <string name="meetune_widget_square_desc">Обложка песни с кнопками управления</string>
+    <string name="meetune_widget_mini">MeeTune мини (2×1)</string>
+    <string name="meetune_widget_mini_desc">Маленькая капсула с песней, паузой и следующей</string>
     <string name="meetune_widget_pill">Капсула MeeTune</string>
     <string name="meetune_widget_pill_desc">Узкая капсула с песней и перемешиванием</string>
     <string name="meetune_set_widgets">Виджеты</string>

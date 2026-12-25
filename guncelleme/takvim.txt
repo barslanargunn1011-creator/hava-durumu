@@ -1,1 +1,2 @@
+Yeni 2×1 ana ekran widget'ı: bugün ve sıradaki maç.
 Takvim: etkinlik türü olarak odak süresi ve çalışma dışı eklendi.

@@ -1,2 +1,3 @@
+Yeni 2×1 ana ekran widget'ı: son hesap.
 Ana ekrana Hesap widget'ı eklendi: son işlem ve sonuç görünür, dokununca uygulama açılır.
 Döviz çevirici eklendi.

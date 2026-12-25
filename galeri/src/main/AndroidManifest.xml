@@ -69,5 +69,9 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/galeri_dosya_yollari" />
         </provider>
+        <receiver android:name=".MiniPhotoWidget" android:label="Fotoğraflar (mini 2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_mini_photo_widget" />
+        </receiver>
     </application>
 </manifest>

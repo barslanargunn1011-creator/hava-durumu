@@ -1,1 +1,2 @@
+Yeni 2×1 ana ekran widget'ı: çalan şarkı, oynat ve sonraki.
 Uygulamadaki sürüm numarası artık Burak Store'dakiyle aynı.

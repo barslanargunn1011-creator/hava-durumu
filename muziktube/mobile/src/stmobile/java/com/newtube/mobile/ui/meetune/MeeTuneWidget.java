@@ -40,6 +40,10 @@ public class MeeTuneWidget extends AppWidgetProvider {
     public static class Pill extends MeeTuneWidget {
     }
 
+    /** The 2×1 pill: cover, song, play and next. */
+    public static class Mini extends MeeTuneWidget {
+    }
+
     private static final String ACTION_PREVIOUS = "io.yash.meetube.meetune.widget.PREVIOUS";
     private static final String ACTION_PLAY_PAUSE = "io.yash.meetube.meetune.widget.PLAY_PAUSE";
     private static final String ACTION_NEXT = "io.yash.meetube.meetune.widget.NEXT";
@@ -137,6 +141,7 @@ public class MeeTuneWidget extends AppWidgetProvider {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         push(context, manager, Square.class, R.layout.widget_meetune_square, state);
         push(context, manager, Pill.class, R.layout.widget_meetune_pill, state);
+        push(context, manager, Mini.class, R.layout.widget_meetune_mini, state);
     }
 
     private static void push(Context context, AppWidgetManager manager, Class<?> type, int layout, Object[] state) {
@@ -193,7 +198,8 @@ public class MeeTuneWidget extends AppWidgetProvider {
     private static boolean hasWidgets(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         return manager != null && (manager.getAppWidgetIds(new ComponentName(context, Square.class)).length > 0
-                || manager.getAppWidgetIds(new ComponentName(context, Pill.class)).length > 0);
+                || manager.getAppWidgetIds(new ComponentName(context, Pill.class)).length > 0
+                || manager.getAppWidgetIds(new ComponentName(context, Mini.class)).length > 0);
     }
 
     private static Bitmap scaled(Bitmap art, int size) {

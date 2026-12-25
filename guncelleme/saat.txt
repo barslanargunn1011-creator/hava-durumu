@@ -1,1 +1,2 @@
+Yeni 2×1 ana ekran widget'ı: dijital saat ve sonraki alarm.
 Saat: Uygulama bilgisi sayfasinda Bluetooth'ta eslesmis cihazlar listelenir (saatler ayrica isaretlenir); Android 12+ icin Bluetooth izni istenir.

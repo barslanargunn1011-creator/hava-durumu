@@ -58,7 +58,8 @@ class SysWidgetBig : android.appwidget.AppWidgetProvider() {
 /** Pil, RAM, depolama ve çalışma süresi (en geç 30 dakikada bir ve uygulama açılınca yenilenir). */
 fun refreshSysWidgets(c: Context) {
     val ids = widgetIds(c, SysWidget::class.java, SysWidgetWide::class.java, SysWidgetTall::class.java, SysWidgetBig::class.java)
-    if (ids.isEmpty()) return
+    val small = miniIds(c, SysMiniWidget::class.java)
+    if (ids.isEmpty() && small.isEmpty()) return
     val b = readBattery(c)
     val mi = ActivityManager.MemoryInfo(); c.getSystemService(ActivityManager::class.java)?.getMemoryInfo(mi)
     val st = StatFs(Environment.getDataDirectory().path)
@@ -72,6 +73,25 @@ fun refreshSysWidgets(c: Context) {
         WRow("Açık kalma", uptime(), "")
     )
     val now = java.text.SimpleDateFormat("HH:mm", java.util.Locale("tr")).format(java.util.Date())
-    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids,
+    if (small.isNotEmpty()) mini(c, small, R.layout.w_mini, "RAM ${rows[1].right} · Disk ${rows[2].right}", "Pil ${rows[0].right}", open)
+    if (ids.isNotEmpty()) android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids,
         listViews(c, "Sistem", "Güncellendi $now", "↻", open, open, rows, ""))
+}
+
+// ---- 2×1 widget ----
+
+/** 2×1 widget'ın kimlikleri; ekranda yoksa boş. */
+private fun miniIds(c: Context, cls: Class<*>) =
+    android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
+
+/** Üstte küçük etiket, altta büyük değer. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+}
+class SysMiniWidget : android.appwidget.AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = refreshSysWidgets(c)
 }

@@ -29,11 +29,33 @@ class KisiWidget : AppWidgetProvider() {
 
         /** Tüm kişi widget'larını yeniden çizer; kişi eklendiğinde, silindiğinde ya da yıldızlandığında çağrılır. */
         fun refresh(c: Context) {
+            refreshMini(c)
             val mgr = AppWidgetManager.getInstance(c)
             val ids = mgr.getAppWidgetIds(ComponentName(c, KisiWidget::class.java))
             if (ids.isEmpty()) return
             val favs = favorites(c)
             for (id in ids) mgr.updateAppWidget(id, views(c, favs))
+        }
+
+        /** 2×1: ilk iki favori; dokununca numara çeviricide açılır. */
+        fun refreshMini(c: Context) {
+            val mgr = AppWidgetManager.getInstance(c)
+            val ids = mgr.getAppWidgetIds(ComponentName(c, KisiMiniWidget::class.java))
+            if (ids.isEmpty()) return
+            val favs = favorites(c)
+            val v = RemoteViews(c.packageName, R.layout.w_mini)
+            v.setOnClickPendingIntent(R.id.m_root, PendingIntent.getActivity(c, 9000, Intent(c, MainActivity::class.java), FLAGS))
+            if (favs.isEmpty()) {
+                v.setTextViewText(R.id.m_a, if (canRead(c)) "Yıldızlı kişi yok" else "Kişi izni ver")
+                v.setOnClickPendingIntent(R.id.m_a, PendingIntent.getActivity(c, 9000, Intent(c, MainActivity::class.java), FLAGS))
+            }
+            v.setViewVisibility(R.id.m_b, if (favs.size > 1) View.VISIBLE else View.GONE)
+            listOf(R.id.m_a, R.id.m_b).forEachIndexed { i, id ->
+                val fav = favs.getOrNull(i) ?: return@forEachIndexed
+                v.setTextViewText(id, fav.name)
+                v.setOnClickPendingIntent(id, PendingIntent.getActivity(c, 9200 + i, Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", fav.number, null)), FLAGS))
+            }
+            mgr.updateAppWidget(ids, v)
         }
 
         private fun canRead(c: Context) =
@@ -86,4 +108,8 @@ class KisiWidget : AppWidgetProvider() {
             return v
         }
     }
+}
+
+class KisiMiniWidget : android.appwidget.AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = KisiWidget.refreshMini(c)
 }

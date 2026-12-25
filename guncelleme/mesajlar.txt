@@ -1,1 +1,2 @@
+Yeni 2×1 ana ekran widget'ı: okunmamış sayısı ve yeni mesaj düğmesi.
 Sekmeler sadeleşti: Tümü ve Okunmayanlar. Okunmamış mesaj sayısı sabit bildirimde durur; yeni mesajda artar, okudukça azalır.

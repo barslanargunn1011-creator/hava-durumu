@@ -75,5 +75,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_timer" />
         </receiver>
+        <receiver android:name=".ClockMiniWidget" android:label="Dijital saat (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini_clock" />
+        </receiver>
+        <receiver android:name=".AlarmMiniWidget" android:label="Sonraki alarm (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini_alarm" />
+        </receiver>
     </application>
 </manifest>

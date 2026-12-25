@@ -29,6 +29,8 @@
     <string name="meetune_shuffle">Losowo</string>
     <string name="meetune_widget_square">Okładka MeeTune</string>
     <string name="meetune_widget_square_desc">Okładka utworu z przyciskami odtwarzania</string>
+    <string name="meetune_widget_mini">MeeTune mini (2×1)</string>
+    <string name="meetune_widget_mini_desc">Mały pasek z utworem, odtwarzaniem i następnym</string>
     <string name="meetune_widget_pill">Pasek MeeTune</string>
     <string name="meetune_widget_pill_desc">Wąski pasek z tytułem utworu i przyciskiem odtwarzania losowego</string>
     <string name="meetune_set_widgets">Widżety</string>

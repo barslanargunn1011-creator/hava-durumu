@@ -34,6 +34,8 @@ abstract class BaseWidget : AppWidgetProvider() {
 }
 
 class TodayWidget : BaseWidget()
+class TodayMiniWidget : BaseWidget()
+class MatchMiniWidget : BaseWidget()
 class MonthWidget : BaseWidget()
 class UpNextWidget : BaseWidget()
 class LargeWidget : BaseWidget()
@@ -65,6 +67,28 @@ fun refreshWidgets(c: Context) {
     val today = LocalDate.now()
     val logo = Fixtures.logo(c, 96)
 
+    ids(c, TodayMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+        val v = RemoteViews(c.packageName, R.layout.w_mini_today)
+        val up = Agenda.upcoming(c, LocalDateTime.now(), days = 2, limit = 1).firstOrNull()
+        v.setTextViewText(R.id.m_label, today.format(dayFmt) + (up?.let { (d, x) ->
+            (if (d == today) "" else " · Yarın") + (x.start?.let { s -> " · %02d:%02d".format(s.hour, s.minute) } ?: "")
+        } ?: ""))
+        v.setTextViewText(R.id.m_main, up?.second?.title ?: "Etkinlik yok")
+        v.setOnClickPendingIntent(R.id.m_root, openApp(c, "day/$today"))
+        m.updateAppWidget(list, v)
+    }
+    ids(c, MatchMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+        val v = RemoteViews(c.packageName, R.layout.w_mini_match)
+        val nm = Agenda.nextMatch(c)
+        v.setTextViewText(R.id.m_label, when {
+            nm == null -> "Beşiktaş"
+            nm.date == today -> "BJK · Bugün" + (if (nm.timeKnown) " ${nm.timeText}" else "")
+            else -> "BJK · ${nm.date.format(dayFmt)}" + (if (nm.timeKnown) " ${nm.timeText}" else "")
+        })
+        v.setTextViewText(R.id.m_main, nm?.let { pretty(it.opponent) } ?: "Fikstür bekleniyor")
+        v.setOnClickPendingIntent(R.id.m_root, openApp(c, "matches"))
+        m.updateAppWidget(list, v)
+    }
     ids(c, TodayWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val v = RemoteViews(c.packageName, R.layout.w_today)
         header(c, v, today, logo)

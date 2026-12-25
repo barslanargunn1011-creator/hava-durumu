@@ -124,6 +124,8 @@ open class MarketWidget : AppWidgetProvider() {
 }
 class GoldWidget : MarketWidget()
 class GoldSmallWidget : MarketWidget()
+class GoldMiniWidget : MarketWidget()
+class FxMiniWidget : MarketWidget()
 class FxWidget : MarketWidget()
 class FxSmallWidget : MarketWidget()
 
@@ -138,6 +140,12 @@ fun draw(context: Context) {
     val (quotes, at) = load(context)
     val time = if (at > 0) SimpleDateFormat("HH:mm", Locale("tr", "TR")).format(Date(at)) else "—"
     val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    listOf(Triple(GoldMiniWidget::class.java, R.layout.w_mini_gold, GOLD[0]), Triple(FxMiniWidget::class.java, R.layout.w_mini_fx, FX[0])).forEach { (type, layout, item) ->
+        val ids = miniIds(context, type)
+        val q = quotes[item.name]
+        if (ids.isNotEmpty()) mini(context, ids, layout, item.name + (q?.let { " " + changeText(it.change) } ?: ""),
+            q?.let { money(it.sell, it.usd) } ?: "—", open)
+    }
     val specs = listOf(
         Triple(GoldWidget::class.java, R.layout.widget_gold, GOLD.take(6)),
         Triple(GoldSmallWidget::class.java, R.layout.widget_gold_small, listOf(GOLD[0], GOLD[1], GOLD[5])),
@@ -176,4 +184,19 @@ fun refreshNow(context: Context) {
     wm.enqueueUniqueWork("now", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<MarketWorker>().setConstraints(netRule).build())
     wm.enqueueUniquePeriodicWork("periodic", ExistingPeriodicWorkPolicy.KEEP,
         PeriodicWorkRequestBuilder<MarketWorker>(15, TimeUnit.MINUTES).setConstraints(netRule).build())
+}
+
+// ---- 2×1 widget ----
+
+/** 2×1 widget'ın kimlikleri; ekranda yoksa boş. */
+private fun miniIds(c: Context, cls: Class<*>) =
+    android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
+
+/** Üstte küçük etiket, altta büyük değer. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
 }

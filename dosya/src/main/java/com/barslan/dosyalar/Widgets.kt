@@ -41,3 +41,28 @@ open class StorageWidget : AppWidgetProvider() {
 class StorageSquareWidget : StorageWidget()
 class StorageTallWidget : StorageWidget()
 class StorageWideWidget : StorageWidget()
+
+// ---- 2×1 widget ----
+
+/** Üstte küçük etiket, altta büyük değer. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+}
+class StorageMiniWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val stat = StatFs(Environment.getExternalStorageDirectory().path)
+        val total = stat.totalBytes.coerceAtLeast(1)
+        val open = PendingIntent.getActivity(
+            context, "home".hashCode(),
+            Intent(context, MainActivity::class.java).putExtra("open", "home").setData(Uri.parse("dosyalar://home"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        mini(context, ids, R.layout.w_mini, "Depolama · ${Formatter.formatShortFileSize(context, stat.availableBytes)} boş",
+            "%${(total - stat.availableBytes) * 100 / total} dolu", open)
+    }
+}

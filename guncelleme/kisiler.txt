@@ -1,1 +1,2 @@
+Yeni 2×1 ana ekran widget'ı: iki favori kişi.
 Kişiler: en çok aranan kişiler "Sık kullanılanlar" bölümünde görünür; tüm kişiler .vcf dosyası olarak dışa aktarılabilir. Ana ekranda favori kişi widget'ı eklendi.

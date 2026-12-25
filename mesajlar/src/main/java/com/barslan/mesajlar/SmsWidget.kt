@@ -56,8 +56,9 @@ class SmsWidgetBig : android.appwidget.AppWidgetProvider() {
 /** Okunmamışlar önce, sonra son sohbetler; satıra dokununca sohbet açılır. */
 fun refreshSmsWidgets(c: Context) {
     Unread.refresh(c)
+    val small = miniIds(c, SmsMiniWidget::class.java)
     val ids = widgetIds(c, SmsWidget::class.java, SmsWidgetWide::class.java, SmsWidgetTall::class.java, SmsWidgetBig::class.java)
-    if (ids.isEmpty()) return
+    if (ids.isEmpty() && small.isEmpty()) return
     val threads = runCatching { loadThreads(c).filter { !isSpamThread(c, it) } }.getOrDefault(emptyList())
         .sortedWith(compareByDescending<Thread> { it.unread }.thenByDescending { it.date })
     val unread = threads.count { it.unread }
@@ -72,6 +73,28 @@ fun refreshSmsWidgets(c: Context) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val compose = PendingIntent.getActivity(c, 4, Intent(c, MainActivity::class.java).putExtra("compose", true)
         .setData(Uri.parse("mesajlar://new")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids,
+    if (small.isNotEmpty()) mini(c, small, R.layout.w_mini,
+        threads.firstOrNull()?.takeIf { it.unread }?.let { nameFor(c, it.address) ?: it.address } ?: "Mesajlar",
+        if (unread > 0) "$unread yeni" else "Yeni yok", open, compose)
+    if (ids.isNotEmpty()) android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids,
         listViews(c, "Mesajlar", if (unread > 0) "$unread okunmamış" else "Hepsi okundu", "+", compose, open, rows, "Mesaj yok."))
+}
+
+// ---- 2×1 widget ----
+
+/** 2×1 widget'ın kimlikleri; ekranda yoksa boş. */
+private fun miniIds(c: Context, cls: Class<*>) =
+    android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
+
+/** Üstte küçük etiket, altta büyük değer; [btn] varsa sağdaki yuvarlak düğme. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?, btn: android.app.PendingIntent? = null) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    btn?.let { v.setOnClickPendingIntent(R.id.m_btn, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+}
+class SmsMiniWidget : android.appwidget.AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = refreshSmsWidgets(c)
 }

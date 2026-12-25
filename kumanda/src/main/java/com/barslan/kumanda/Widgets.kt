@@ -31,6 +31,7 @@ abstract class KeyWidget(private val layout: Int, private val keys: Map<Int, Int
     }
 }
 class KareWidget : KeyWidget(R.layout.widget_kare, mapOf(R.id.k_power to 26, R.id.k_play to 85, R.id.k_voldown to 25, R.id.k_volup to 24))
+class MiniWidget : KeyWidget(R.layout.widget_mini, mapOf(R.id.k_power to 26, R.id.k_voldown to 25, R.id.k_volup to 24))
 class UzunWidget : KeyWidget(R.layout.widget_uzun, mapOf(R.id.k_back to 4, R.id.k_up to 19, R.id.k_home to 3, R.id.k_left to 21, R.id.k_ok to 23, R.id.k_right to 22, R.id.k_voldown to 25, R.id.k_down to 20, R.id.k_volup to 24))
 class GenisWidget : KeyWidget(R.layout.widget_genis, mapOf(R.id.k_power to 26, R.id.k_home to 3, R.id.k_back to 4, R.id.k_play to 85, R.id.k_voldown to 25, R.id.k_mute to 164, R.id.k_volup to 24, R.id.k_ok to 23))
 

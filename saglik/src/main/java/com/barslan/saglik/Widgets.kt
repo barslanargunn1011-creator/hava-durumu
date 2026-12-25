@@ -108,6 +108,12 @@ object Widgets {
             v.setImageViewBitmap(R.id.bar, bar(frac)); v.setTextViewText(R.id.sub, sub)
             v.setOnClickPendingIntent(R.id.root, open(c)); m.updateAppWidget(i, v)
         }
+        // Küçük su (2×1)
+        ids(c, WaterMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
+            val v = RemoteViews(c.packageName, R.layout.w_water_mini)
+            v.setTextViewText(R.id.m_label, String.format(TR, "Su · %.2f L", cups * 0.25)); v.setTextViewText(R.id.m_main, "$cups/$wgoal")
+            v.setOnClickPendingIntent(R.id.m_root, open(c)); v.setOnClickPendingIntent(R.id.m_btn, addCup(c)); m.updateAppWidget(i, v)
+        }
         // Su
         ids(c, WaterWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
             val v = RemoteViews(c.packageName, R.layout.w_water)
@@ -144,6 +150,7 @@ abstract class HealthWidget : AppWidgetProvider() {
 class StepsWideWidget : HealthWidget()
 class StepsMidWidget : HealthWidget()
 class StepsBarWidget : HealthWidget()
+class WaterMiniWidget : HealthWidget()
 class WaterWidget : HealthWidget()
 class ComboWidget : HealthWidget()
 class ComboMidWidget : HealthWidget()

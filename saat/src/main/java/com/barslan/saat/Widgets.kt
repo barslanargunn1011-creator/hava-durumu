@@ -21,6 +21,8 @@ abstract class BaseWidget : AppWidgetProvider() {
 
 class AnalogWidget : BaseWidget()
 class DigitalWidget : BaseWidget()
+class ClockMiniWidget : BaseWidget()
+class AlarmMiniWidget : BaseWidget()
 class WorldWidget : BaseWidget()
 class AlarmWidget : BaseWidget()
 class TimerWidget : BaseWidget()
@@ -48,6 +50,18 @@ fun refreshWidgets(c: Context) { runCatching {
     val m = AppWidgetManager.getInstance(c)
     val next = nextAlarm(c)
 
+    ids(c, ClockMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+        val v = RemoteViews(c.packageName, R.layout.w_mini_clock)
+        v.setOnClickPendingIntent(R.id.m_root, open(c, 1))
+        m.updateAppWidget(list, v)
+    }
+    ids(c, AlarmMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
+        val v = RemoteViews(c.packageName, R.layout.w_mini_alarm)
+        v.setTextViewText(R.id.m_label, next?.let { "⏰ " + whenText(it.second) } ?: "⏰ Alarm")
+        v.setTextViewText(R.id.m_main, next?.second?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "Alarm yok")
+        v.setOnClickPendingIntent(R.id.m_root, open(c, 1))
+        m.updateAppWidget(list, v)
+    }
     ids(c, AnalogWidget::class.java).takeIf { it.isNotEmpty() }?.let { list ->
         val v = RemoteViews(c.packageName, R.layout.w_analog)
         v.setOnClickPendingIntent(R.id.root, open(c, 0))

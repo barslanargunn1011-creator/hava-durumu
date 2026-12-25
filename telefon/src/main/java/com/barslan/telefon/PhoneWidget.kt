@@ -57,7 +57,8 @@ class PhoneWidgetBig : android.appwidget.AppWidgetProvider() {
 /** Favoriler önce, sonra son aranan / arayan farklı numaralar; satıra dokununca doğrudan arar. */
 fun refreshPhoneWidgets(c: Context) {
     val ids = widgetIds(c, PhoneWidget::class.java, PhoneWidgetWide::class.java, PhoneWidgetTall::class.java, PhoneWidgetBig::class.java)
-    if (ids.isEmpty()) return
+    val small = miniIds(c, PhoneMiniWidget::class.java)
+    if (ids.isEmpty() && small.isEmpty()) return
     fun dial(n: String) = PendingIntent.getActivity(c, n.hashCode(), Intent(Intent.ACTION_CALL, Uri.fromParts("tel", n, null))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     fun key(n: String) = n.filter(Char::isDigit).takeLast(10)
@@ -77,6 +78,26 @@ fun refreshPhoneWidgets(c: Context) {
     val pad = PendingIntent.getActivity(c, 8, Intent(Intent.ACTION_DIAL).setPackage(c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val missed = runCatching { loadCalls(c) }.getOrDefault(emptyList()).count { it.type == CallLog.Calls.MISSED_TYPE && android.text.format.DateUtils.isToday(it.date) }
-    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids,
+    if (small.isNotEmpty()) mini(c, small, R.layout.w_mini, "Cevapsız · bugün", if (missed > 0) "$missed arama" else "Yok", open, pad)
+    if (ids.isNotEmpty()) android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids,
         listViews(c, "Telefon", if (missed > 0) "Bugün $missed cevapsız" else "Dokun ve ara", "#", pad, open, rows.take(4), "Henüz arama yok."))
+}
+
+// ---- 2×1 widget ----
+
+/** 2×1 widget'ın kimlikleri; ekranda yoksa boş. */
+private fun miniIds(c: Context, cls: Class<*>) =
+    android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
+
+/** Üstte küçük etiket, altta büyük değer; [btn] varsa sağdaki yuvarlak düğme. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?, btn: android.app.PendingIntent? = null) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    btn?.let { v.setOnClickPendingIntent(R.id.m_btn, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+}
+class PhoneMiniWidget : android.appwidget.AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = refreshPhoneWidgets(c)
 }

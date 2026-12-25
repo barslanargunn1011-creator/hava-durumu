@@ -25,5 +25,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/fx_small" />
         </receiver>
+        <receiver android:name=".GoldMiniWidget" android:label="Gram altın (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/gold_mini" />
+        </receiver>
+        <receiver android:name=".FxMiniWidget" android:label="Dolar (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/fx_mini" />
+        </receiver>
     </application>
 </manifest>

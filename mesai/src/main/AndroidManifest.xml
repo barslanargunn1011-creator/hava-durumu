@@ -23,5 +23,9 @@
         <provider android:name="androidx.core.content.FileProvider" android:authorities="com.barslan.mesai.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths" />
         </provider>
+        <receiver android:name=".MiniWidget" android:label="Mesailerim (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini" />
+        </receiver>
     </application>
 </manifest>

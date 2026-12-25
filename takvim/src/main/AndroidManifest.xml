@@ -1370,5 +1370,13 @@
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/shade_link" />
         </service>
+        <receiver android:name=".TodayMiniWidget" android:label="Bugün (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini_today" />
+        </receiver>
+        <receiver android:name=".MatchMiniWidget" android:label="Sıradaki maç (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini_match" />
+        </receiver>
     </application>
 </manifest>

@@ -15,6 +15,7 @@ class Widget : AppWidgetProvider() {
 
     companion object {
         fun refresh(c: Context) {
+            refreshMini(c)
             val m = AppWidgetManager.getInstance(c) ?: return
             val ids = m.getAppWidgetIds(ComponentName(c, Widget::class.java))
             if (ids.isNotEmpty()) draw(c, m, ids)
@@ -42,4 +43,39 @@ class Widget : AppWidgetProvider() {
             }
         }
     }
+}
+
+// ---- 2×1 widget ----
+
+/** 2×1 widget'ın kimlikleri; ekranda yoksa boş. */
+private fun miniIds(c: Context, cls: Class<*>) =
+    android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(android.content.ComponentName(c, cls))
+
+/** Üstte küçük etiket, altta büyük değer. */
+private fun mini(c: Context, ids: IntArray, layout: Int, label: CharSequence, main: CharSequence,
+                 open: android.app.PendingIntent?) {
+    val v = android.widget.RemoteViews(c.packageName, layout)
+    v.setTextViewText(R.id.m_label, label); v.setTextViewText(R.id.m_main, main)
+    open?.let { v.setOnClickPendingIntent(R.id.m_root, it) }
+    android.appwidget.AppWidgetManager.getInstance(c).updateAppWidget(ids, v)
+}
+class MiniWidget : android.appwidget.AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: android.appwidget.AppWidgetManager, ids: IntArray) = refreshMini(c)
+}
+
+/** Sıradaki ödeme; geciken varsa onu, hiç ödeme yoksa aylık toplamı gösterir. */
+fun refreshMini(c: Context) {
+    val ids = miniIds(c, MiniWidget::class.java)
+    if (ids.isEmpty()) return
+    val st = Store.settings(c)
+    val subs = Store.subs(c).filter { it.active }
+    val today = LocalDate.now()
+    val late = subs.sumOf { it.overdue(today).size }
+    val next = subs.mapNotNull { s -> s.nextDue(today)?.let { s to it } }.minByOrNull { it.second }
+    val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    if (next == null) mini(c, ids, R.layout.w_mini, if (late > 0) "$late geciken ödeme" else "Aylık toplam",
+        money(subs.sumOf { st.toTry(it.monthly, it.currency) }), open)
+    else mini(c, ids, R.layout.w_mini,
+        if (late > 0) "$late geciken ödeme" else if (next.second == today) "Bugün ödenecek" else "Sıradaki · ${next.second.format(trShort)}",
+        "${next.first.name} · ${money(next.first.amount, next.first.currency)}", open)
 }
