@@ -1,2 +1,3 @@
+Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: güç ve ses tuşları.
 Kumanda: aynı Wi-Fi'daki tüm cihazlar listelenir (SSDP ve port taraması). Android TV'ler eşleştirilir; diğerleri görünür ama kontrol edilemez.

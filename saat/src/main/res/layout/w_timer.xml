@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card" android:padding="14dp" android:orientation="vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/w_card" android:padding="14dp" android:orientation="vertical">
     <TextView android:id="@+id/title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⏱  ZAMANLAYICI" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/w_accent"/>
     <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
     <Chronometer android:id="@+id/cd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="36sp" android:textColor="@color/w_ink" android:fontFamily="sans-serif-light" android:visibility="gone"/>
@@ -9,4 +10,7 @@
         <TextView android:id="@+id/p15" android:layout_width="0dp" android:layout_weight="1" android:layout_height="36dp" android:background="@drawable/chip" android:gravity="center" android:text="15" android:textSize="13sp" android:textStyle="bold" android:textColor="@color/w_ink"/>
     </LinearLayout>
     <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="1" android:text="Başlatmak için dokun"/>
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Zamanlayıcı" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/gold_bg" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:orientation="vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/gold_bg" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="8dp" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="4dp">
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="●  Altın" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFD36B" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
         <TextView android:id="@+id/stamp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#99FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
@@ -45,4 +46,7 @@
             <TextView android:id="@+id/c5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:textSize="9sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
         </LinearLayout>
     </LinearLayout>
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Altın" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

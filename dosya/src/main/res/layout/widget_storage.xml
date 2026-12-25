@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card" android:padding="16dp" android:orientation="vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/w_card" android:padding="16dp" android:orientation="vertical">
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Depolama" android:textSize="14sp" android:textColor="#CCFFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
     <TextView android:id="@+id/percent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="38sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
     <ProgressBar android:id="@+id/bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="8dp" android:max="100" android:progressDrawable="@drawable/w_bar" />
@@ -14,4 +15,7 @@
             <TextView android:id="@+id/lan" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:background="@drawable/w_pill" android:gravity="center" android:text="📡 Aktar" android:textSize="13sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
         </LinearLayout>
     </LinearLayout>
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Dosya Yöneticisi" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

@@ -1,1 +1,2 @@
+Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni görünüm: üstte özet, kurulum adımları tek kartta, kayıtlı kulaklıklar ikonlu kartlarda, eylemler ikon olarak.

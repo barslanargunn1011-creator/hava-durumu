@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_card" android:padding="14dp" android:gravity="center_vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/w_card" android:padding="14dp" android:gravity="center_vertical">
     <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
         <ImageView android:id="@+id/ring" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"/>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center">
@@ -11,4 +12,7 @@
         <TextView android:id="@+id/sub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/w_muted" android:maxLines="2"/>
         <ImageView android:id="@+id/bars" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:scaleType="fitXY"/>
     </LinearLayout>
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Adımlar" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

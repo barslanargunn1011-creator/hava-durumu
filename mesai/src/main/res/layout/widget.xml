@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/wRoot" android:layout_width="match_parent" android:layout_height="match_parent"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout
+    android:id="@+id/wRoot" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
     android:orientation="vertical" android:padding="14dp" android:background="@drawable/widget_bg">
     <TextView android:id="@+id/wTop" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Bu ay mesai" android:textColor="#66708A" android:textSize="12sp" android:maxLines="1" />
@@ -12,4 +13,7 @@
         android:textColor="#2A2F45" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="center_vertical" />
     <TextView android:id="@+id/wAdd" android:layout_width="match_parent" android:layout_height="32dp" android:gravity="center"
         android:background="@drawable/widget_btn" android:text="Bugüne +1 saat" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Mesailerim" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

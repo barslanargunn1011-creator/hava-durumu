@@ -1,2 +1,3 @@
+Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Ev, iş yeri ve favori yerler: ana ekrandan tek dokunuşla geç, her birinin sıcaklığını yan yana gör.
 Hava Durumu: öne çıkanlar, saatlik sekmeler (koşullar, yağış, rüzgâr), yatay düzen ve tam sayfa widget.

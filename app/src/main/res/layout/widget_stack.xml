@@ -1,5 +1,9 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<FrameLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
     <StackView android:id="@+id/stack" android:layout_width="match_parent" android:layout_height="match_parent" android:loopViews="true" />
     <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/widget_bg"
         android:text="Hava durumu yükleniyor…" android:textColor="#FFFFFF" android:textSize="13sp" />
 </FrameLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Hava Durumu" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>

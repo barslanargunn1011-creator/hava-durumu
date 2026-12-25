@@ -1,1 +1,2 @@
+Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Notlar: şablonlar, başlık ve kalın/italik biçimi, ayırıcı çizgi, not bağlantıları, çizim ve şekil düzeltme, görselden metin yakalama.

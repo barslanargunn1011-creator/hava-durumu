@@ -1,4 +1,5 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/card" android:padding="6dp" android:orientation="horizontal">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/card" android:padding="6dp" android:orientation="horizontal">
     <LinearLayout android:id="@+id/note" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/pill" android:gravity="center" android:layout_margin="4dp">
         <TextView android:layout_width="26dp" android:layout_height="26dp" android:background="@drawable/plus" android:gravity="center" android:text="✎" android:textColor="#FFFFFF" android:textSize="14sp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Not" android:textColor="#1C1B1A" android:textStyle="bold" android:textSize="15sp" />
@@ -7,4 +8,7 @@
         <TextView android:layout_width="26dp" android:layout_height="26dp" android:background="@drawable/plus" android:gravity="center" android:text="✓" android:textColor="#FFFFFF" android:textSize="14sp" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="Görev" android:textColor="#1C1B1A" android:textStyle="bold" android:textSize="15sp" />
     </LinearLayout>
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Notlar" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

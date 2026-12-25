@@ -1,6 +1,10 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/m_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/m_bg" android:paddingStart="14dp" android:paddingEnd="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:orientation="horizontal" android:gravity="center_vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<LinearLayout android:id="@+id/m_root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/m_bg" android:paddingStart="14dp" android:paddingEnd="10dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:orientation="horizontal" android:gravity="center_vertical">
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
         <TextView android:id="@+id/m_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Duvar Kâğıdı" android:textSize="11sp" android:textColor="#FF9AA0B4" android:maxLines="1" android:ellipsize="end"/>
         <TextView android:id="@+id/m_main" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:includeFontPadding="false" android:text="Değiştir" android:textSize="17sp" android:textColor="#FFFFFFFF" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
+</LinearLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Duvar Kâğıdı" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>

@@ -70,7 +70,7 @@ open class BatteryWidget : AppWidgetProvider() {
             for (id in ids) {
                 val o = m.getAppWidgetOptions(id)
                 val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160).coerceAtLeast(100)
-                val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 160).coerceAtLeast(100)
+                val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 160).coerceAtLeast(100) - 18 // alttaki 18 dp widget adına ayrılır
                 val v = RemoteViews(c.packageName, R.layout.w_battery)
                 v.setImageViewBitmap(R.id.img, draw(c, wDp, hDp))
                 val pi = PendingIntent.getBroadcast(c, 1, Intent(c, BatteryWidget::class.java).setAction(REFRESH),
@@ -112,7 +112,7 @@ open class BatteryWidget : AppWidgetProvider() {
             v.single = st.single
             // Boyuta göre düzen: 1×1 mini halka, 1 satır yükseklikte tek sıra, diğerleri tam kart
             val aspect = wDp.toFloat() / hDp
-            v.mode = when { wDp < 130 && hDp < 130 -> 2; hDp < 150 -> 1; else -> 0 }
+            v.mode = when { wDp < 130 && hDp < 112 -> 2; hDp < 132 -> 1; else -> 0 }
             val base = if (v.mode == 0) 330f else 150f
             val cardW = maxOf(if (v.mode == 2) 150f else 250f, base * aspect)
             val cardH = cardW / aspect

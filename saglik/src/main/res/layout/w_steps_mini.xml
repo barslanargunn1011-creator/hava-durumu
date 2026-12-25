@@ -1,4 +1,5 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_steps_card">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+<FrameLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/w_steps_card">
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_steps_trail" android:scaleType="fitEnd" android:importantForAccessibility="no"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="11dp" android:paddingEnd="8dp" android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:layout_width="46dp" android:layout_height="46dp" android:src="@drawable/ic_steps" android:scaleType="fitCenter" android:importantForAccessibility="no"/>
@@ -8,3 +9,6 @@
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
+<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
+<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Adımlar" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>

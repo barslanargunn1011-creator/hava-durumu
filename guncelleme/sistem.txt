@@ -1,2 +1,3 @@
+Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: pil, RAM ve depolama.
 Yeni Canlı ekran: ibreli işlemci göstergesi, dolan RAM modülü, depolama yongası, dalgalı pil ve ağ grafiği. Ayrıca ölçekli ekran çizimi, grafik işlemci, kamera, ses, kodek, güvenlik ve SIM bilgileri; raporu metin olarak paylaşma.

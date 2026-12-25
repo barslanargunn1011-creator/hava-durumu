@@ -143,7 +143,8 @@ private fun decode(context: Context, p: Pick, longest: Int): Bitmap? = runCatchi
 /** Widget'ın ekrandaki oranına göre piksel boyutu; en uzun kenar [longest] pikseli geçmez. */
 fun widgetPixels(options: Bundle?, fallback: Float, longest: Int): Pair<Int, Int> {
     val wDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-    val hDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+    // Alttaki 18 dp widget adına ayrılır
+    val hDp = (options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0) - 18
     val ratio = if (wDp > 0 && hDp > 0) wDp.toFloat() / hDp else fallback
     return if (ratio >= 1f) longest to (longest / ratio).toInt().coerceAtLeast(1)
     else (longest * ratio).toInt().coerceAtLeast(1) to longest

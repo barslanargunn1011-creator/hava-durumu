@@ -1,2 +1,3 @@
+Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: gram altın ve dolar.
 Altın ve Döviz yeni görünüm: ikonlu kartlar, altın özet kartı, sekme çubuğu; cüzdan da aynı görünümde.
