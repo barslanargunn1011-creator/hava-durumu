@@ -119,7 +119,9 @@ private fun App(openTarget: String?, crash: String?) {
     // Açılışta fikstürü bir kez çek
     LaunchedEffect(Unit) {
         val since = System.currentTimeMillis() - Store.long(context, "synced")
-        if (since > 6 * 3600_000L || since > 20 * 60_000L && Agenda.scoreMissing(context)) {
+        // Uygulama güncellendiyse de bir kez çek
+        val build = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        if (since > 6 * 3600_000L || build > Store.long(context, "synced") || since > 20 * 60_000L && Agenda.scoreMissing(context)) {
             SYNC.execute { Fixtures.sync(context); Changes.notify(context) }
         }
     }
@@ -571,7 +573,7 @@ private fun MatchesScreen() {
                     Image(logo, null, Modifier.size(34.dp))
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(m.label, fontWeight = FontWeight.SemiBold, color = if (m.date == today) Color.White else MaterialTheme.colorScheme.onSurface)
-                        Text("${m.date.dayOfMonth} ${monthName(m.date.monthValue)} ${dayName(m.date.dayOfWeek)} · ${m.timeText} · ${m.competition}",
+                        Text("${m.whenText} · ${m.competition}",
                             fontSize = 12.sp, color = Color(0xFF8E8E93))
                     }
                     if (m.score.isNotEmpty()) Text(m.score, fontWeight = FontWeight.Bold)

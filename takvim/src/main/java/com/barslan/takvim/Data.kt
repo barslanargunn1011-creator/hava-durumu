@@ -99,24 +99,28 @@ data class Match(
     val bjkHome: Boolean,
     val competition: String,
     val score: String = "",
-    val source: String = ""
+    val source: String = "",
+    /** Günü kesinleşmediyse aralık: "12–14 Oca". Boşsa [date] kesindir. */
+    val range: String = ""
 ) {
     val date: LocalDate get() = Instant.ofEpochMilli(kickoff).atZone(zone).toLocalDate()
     val time: LocalTime get() = Instant.ofEpochMilli(kickoff).atZone(zone).toLocalTime()
     val opponent get() = if (bjkHome) away else home
-    val timeText get() = if (timeKnown) "%02d:%02d".format(time.hour, time.minute) else "Saat belli değil"
+    val timeText get() = if (timeKnown) "%02d:%02d".format(time.hour, time.minute) else if (range.isNotEmpty()) "$range, günü belli değil" else "Saat belli değil"
+    /** "17 Ocak Pazar · 19:00" ya da "12–14 Oca, günü belli değil" */
+    val whenText get() = if (range.isNotEmpty()) timeText else "${date.dayOfMonth} ${monthName(date.monthValue)} ${dayName(date.dayOfWeek)} · $timeText"
     val label get() = if (bjkHome) "BJK – ${pretty(away)}" else "${pretty(home)} – BJK"
 
     /** Oynandıysa skoruyla: "BJK 3-0 Rizespor". */
     val title get() = if (score.isEmpty()) label else if (bjkHome) "BJK $score ${pretty(away)}" else "${pretty(home)} $score BJK"
 
     fun toJson() = JSONObject().put("k", kickoff).put("t", timeKnown).put("h", home).put("a", away)
-        .put("bh", bjkHome).put("c", competition).put("s", score).put("src", source)
+        .put("bh", bjkHome).put("c", competition).put("s", score).put("src", source).put("r", range)
 
     companion object {
         fun from(o: JSONObject) = Match(
             o.getLong("k"), o.optBoolean("t", true), o.optString("h"), o.optString("a"),
-            o.optBoolean("bh"), o.optString("c"), o.optString("s"), o.optString("src")
+            o.optBoolean("bh"), o.optString("c"), o.optString("s"), o.optString("src"), o.optString("r")
         )
     }
 }

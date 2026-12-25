@@ -138,7 +138,7 @@ fun refreshWidgets(c: Context) {
             v.setTextViewText(R.id.comp, nm.competition.uppercase(TR))
             v.setTextViewText(R.id.vs, if (nm.bjkHome) "Beşiktaş – (iç saha)" else "(deplasman) – Beşiktaş")
             v.setTextViewText(R.id.opp, pretty(nm.opponent))
-            v.setTextViewText(R.id.whenText, "${dayName(nm.date.dayOfWeek)}, ${nm.date.dayOfMonth} ${monthName(nm.date.monthValue)} · ${nm.timeText}")
+            v.setTextViewText(R.id.whenText, nm.whenText)
             val days = java.time.temporal.ChronoUnit.DAYS.between(today, nm.date)
             v.setTextViewText(R.id.count, when {
                 days <= 0L -> "BUGÜN ⚽"
@@ -295,6 +295,7 @@ class MacKartlari : android.widget.RemoteViewsService() {
         override fun kart(i: Int): RemoteViews {
             val x = maclar[i]
             val day = when {
+                x.range.isNotEmpty() -> x.range
                 x.date == LocalDate.now() -> "Bugün"
                 x.date == LocalDate.now().plusDays(1) -> "Yarın"
                 else -> x.date.format(if (x.timeKnown) shortFmt else dayFmt) // yer dar: saat varsa gün adı yazılmaz

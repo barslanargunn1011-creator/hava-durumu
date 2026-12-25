@@ -1,0 +1,6 @@
+{
+ "aciklama": "Resmî fikstürlere henüz girmemiş BJK maçları. Takvim uygulaması okur; aynı maç resmî kaynakta çıkınca buradaki kendiliğinden yok sayılır.",
+ "maclar": [
+  {"ilkGun": "2027-01-12", "sonGun": "2027-01-14", "ev": "Kasımpaşa", "deplasman": "Beşiktaş", "turnuva": "Türkiye Kupası"}
+ ]
+}

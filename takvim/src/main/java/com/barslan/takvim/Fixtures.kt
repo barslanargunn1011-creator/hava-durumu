@@ -158,6 +158,30 @@ object Fixtures {
         Match(kick, known, rest[0], rest[1], bjk(rest[0]), trComp(competition), score, "BJK")
     }
 
+    // ---------------- Elle eklenenler ----------------
+    /** Kurası çekilmiş ama resmî fikstüre girmemiş maçlar (depodaki veri/bjk-ek-maclar.json). */
+    private fun fetchExtra(): List<Match> {
+        val a = JSONObject(get("https://raw.githubusercontent.com/barslanargunn1011-creator/hava-durumu/main/veri/bjk-ek-maclar.json")).getJSONArray("maclar")
+        val fmt = DateTimeFormatter.ofPattern("d MMM", TR)
+        return (0 until a.length()).mapNotNull { i ->
+            runCatching {
+                val o = a.getJSONObject(i)
+                val first = LocalDate.parse(o.getString("ilkGun")); val last = LocalDate.parse(o.optString("sonGun", o.getString("ilkGun")))
+                if (last.isBefore(LocalDate.now())) return@mapNotNull null
+                // Aralığın içindeyken geçmişe düşmesin
+                val day = maxOf(first, minOf(LocalDate.now(), last))
+                val range = when {
+                    first == last -> ""
+                    first.month == last.month -> "${first.dayOfMonth}–${last.format(fmt)}"
+                    else -> "${first.format(fmt)} – ${last.format(fmt)}"
+                }
+                val home = o.getString("ev")
+                Match(day.atStartOfDay(istanbul).toInstant().toEpochMilli(), false, home, o.getString("deplasman"),
+                    home.contains("Beşiktaş"), o.optString("turnuva"), "", "EK", range)
+            }.getOrNull()
+        }
+    }
+
     // ---------------- UEFA ----------------
     private fun fetchUefa(): List<Match> {
         val out = mutableListOf<Match>()
@@ -244,7 +268,7 @@ object Fixtures {
         return wa.any { x -> wb.any { y -> x == y || (x.length >= 5 && y.startsWith(x.take(5))) } }
     }
 
-    fun merge(bjk: List<Match>, tff: List<Match>, uefa: List<Match>, fifa: List<Match>): List<Match> {
+    fun merge(bjk: List<Match>, tff: List<Match>, uefa: List<Match>, fifa: List<Match>, extra: List<Match> = emptyList()): List<Match> {
         val out = tff.toMutableList()
         fun absorb(list: List<Match>) {
             for (m in list) {
@@ -263,6 +287,8 @@ object Fixtures {
         absorb(bjk)
         absorb(uefa)
         absorb(fifa)
+        // Aynı rakiple yakın günde resmî maç varsa elle eklenen düşer
+        extra.forEach { e -> if (out.none { it.date == e.date || (abs(it.kickoff - e.kickoff) < 5L * 86400_000 && sameOpponent(it, e)) }) out += e }
         return out.sortedBy { it.kickoff }.distinctBy { it.date }
     }
 
@@ -272,7 +298,8 @@ object Fixtures {
         val tff = runCatching { fetchTff() }.onFailure { err = "TFF: ${it.message}" }.getOrDefault(emptyList())
         val uefa = runCatching { fetchUefa() }.onFailure { err = "UEFA: ${it.message}" }.getOrDefault(emptyList())
         val fifa = runCatching { fetchFifa() }.onFailure { err = "FIFA: ${it.message}" }.getOrDefault(emptyList())
-        val merged = merge(bjk, tff, uefa, fifa)
+        val extra = runCatching { fetchExtra() }.getOrElse { Store.matches(c).filter { it.source == "EK" && !it.date.isBefore(LocalDate.now()) } }
+        val merged = merge(bjk, tff, uefa, fifa, extra)
         if (merged.isNotEmpty()) {
             Store.saveMatches(c, merged)
             Store.setLong(c, "synced", System.currentTimeMillis())

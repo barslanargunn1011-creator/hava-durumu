@@ -50,6 +50,12 @@ class SyncJob : JobService() {
     override fun onStopJob(params: JobParameters) = true
 
     companion object {
+        /** Uygulama güncellenince fikstürü hemen yenile. */
+        fun now(c: Context) {
+            c.getSystemService(JobScheduler::class.java)?.schedule(
+                JobInfo.Builder(9, ComponentName(c, SyncJob::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).build())
+        }
+
         /** Maç bitince (başlangıçtan ~2 saat sonra) skoru al; gelmediyse 20 dakikada bir yeniden dene. */
         fun afterMatch(c: Context) {
             val js = c.getSystemService(JobScheduler::class.java) ?: return
@@ -92,6 +98,7 @@ class Ticker : BroadcastReceiver() {
                     CalendarIcon.ACTION -> CalendarIcon.sync(app)
                     else -> {
                         SyncJob.schedule(app)
+                        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) SyncJob.now(app)
                         CalendarIcon.sync(app)
                         CalendarIcon.schedule(app)
                     }
@@ -141,7 +148,7 @@ object Alerts {
                 out += Due(at, "e${e.id}-$day", e.title.ifBlank { "Etkinlik" }, text, false)
             }
             if (Store.showMatches(c) && Store.matchNotify(c)) {
-                Agenda.matchOn(c, day)?.let { m ->
+                Agenda.matchOn(c, day)?.takeIf { it.range.isEmpty() }?.let { m ->
                     var at = LocalDateTime.of(day, LocalTime.of(10, 0))
                     if (m.timeKnown) {
                         val early = LocalDateTime.of(day, m.time).minusHours(3)
