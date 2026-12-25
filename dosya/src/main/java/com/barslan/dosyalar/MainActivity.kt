@@ -27,7 +27,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -153,6 +156,9 @@ private fun dayTitle(millis: Long): String {
     }
 }
 
+private val HOME_PAGES = listOf("Özet", "Araçlar", "Klasörler")
+private const val PAGE_FOLDERS = 2
+
 @Composable
 private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Unit)? = null, onHandled: () -> Unit) {
     val context = LocalContext.current
@@ -161,6 +167,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     var allowed by remember { mutableStateOf(Environment.isExternalStorageManager()) }
     var tab by remember { mutableIntStateOf(1) }
     var dir by remember { mutableStateOf(root) }
+    // Depolama ana ekranı: yana kaydırmalı üç sayfa. Dosya seçerken doğrudan klasörler açılır.
+    val pager = rememberPagerState(initialPage = if (onPick != null) PAGE_FOLDERS else 0) { HOME_PAGES.size }
     var kind by remember { mutableStateOf<Kind?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -264,7 +272,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     val openAny: (File) -> Unit = { f ->
         if (isArchive(f)) { if (!openWithZArchiver(context, f)) archive = f } else if (viewerKind(f) != null) openInApp(f) else openFile(context, f)
     }
-    val showIn: (File) -> Unit = { d -> collections = false; collection = null; searching = false; query = ""; kind = null; tab = 1; items = emptyList(); dir = d }
+    val showIn: (File) -> Unit = { d -> collections = false; collection = null; searching = false; query = ""; kind = null; tab = 1; items = emptyList(); dir = d
+        if (d == root) scope.launch { pager.scrollToPage(PAGE_FOLDERS) } }
     vault?.let { list -> VaultScreen(list, resumes, onPendingDone = { vault = emptyList(); picked = emptySet() }) { vault = null; reload++ }; return }
     if (archive == null) {
         tools?.let { list -> ToolsScreen(root, list, openAny) { tools = null; picked = emptySet(); reload++ }; return }
@@ -326,6 +335,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     val selecting = picked.isNotEmpty()
     LaunchedEffect(dir, kind, tab, searching) { picked = emptySet() }
     BackHandler(enabled = selecting) { picked = emptySet() }
+    BackHandler(enabled = atHome && !selecting && onPick == null && pager.currentPage != 0) { scope.launch { pager.animateScrollToPage(0) } }
+    // Görünüm, gizli dosyalar ve yeni klasör düğmeleri yalnız dosya listesi görünürken işe yarar
+    val listing = !atHome || pager.currentPage == PAGE_FOLDERS
     BackHandler(enabled = !atHome && !selecting) {
         when {
             searching -> { searching = false; query = "" }
@@ -375,7 +387,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 }
                 Spacer(Modifier.weight(1f))
                 IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
-                if (tab != 3) Box {
+                if (tab != 3 && listing) Box {
                     var choosing by remember { mutableStateOf(false) }
                     IconBox({ choosing = true }) { LineIcon(view.icon, Color.White, 24.dp) }
                     DropdownMenu(choosing, { choosing = false }, shape = RoundedCornerShape(24.dp), containerColor = Color(0xF0262A33), border = BorderStroke(0.8.dp, Color(0x2EFFFFFF))) {
@@ -396,12 +408,12 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                         LineIcon(if (fav) Line.STAR_ON else Line.STAR, if (fav) Color(0xFFFFCC00) else Color.White, 24.dp)
                     }
                 }
-                if (tab == 1) {
+                if (tab == 1 && listing) {
                     IconBox({ showHidden = !showHidden; hiddenOn = showHidden; reload++ }) {
                         Text(if (hiddenOn) "Gizli✓" else "Gizli", fontSize = 11.sp, color = Color.White, maxLines = 1)
                     }
                 }
-                if (tab == 1 && kind == null) {
+                if (tab == 1 && kind == null && listing) {
                     IconBox({ creating = true }) { Text("+", fontSize = 28.sp, color = Color.White) }
                 }
             }
@@ -455,6 +467,18 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 fontSize = if (atHome) 38.sp else 30.sp, fontWeight = FontWeight.Bold,
                 color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+            if (atHome) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(4.dp)) {
+                HOME_PAGES.forEachIndexed { i, name ->
+                    val on = pager.currentPage == i
+                    Text(
+                        name, Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                            .background(if (on) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                            .clickable { scope.launch { pager.animateScrollToPage(i) } }.padding(vertical = 9.dp),
+                        color = if (on) Color.White else MUTED, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1
+                    )
+                }
+            }
             if (tab == 2) {
                 Text(
                     "Öğeler $TRASH_DAYS gün sonra kalıcı olarak silinir.",
@@ -480,7 +504,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         if (searching) IndexStatus()
         if (busy || loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 6.dp))
 
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = 110.dp)) {
+        // page: ana ekranın sayfası (0 özet, 1 araçlar, 2 klasörler); diğer ekranlarda null
+        val content: LazyListScope.(Int?) -> Unit = { page ->
             if (tab == 3 && !searching) item {
                 // Kategoriler: bütün türler, Temizle ve Silinenler
                 Kind.entries.chunked(2).forEach { pair ->
@@ -510,7 +535,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     }
                 }
             }
-            if (atHome) {
+            if (page == 0) {
                 item {
                     StorageCard(root, sizes, resumes + reload, context.contentResolver.persistedUriPermissions.count { android.provider.DocumentsContract.isTreeUri(it.uri) })
                     // Yer açma önerisi: eski sohbet dosyaları, çöp kutusu ve kurulum dosyaları
@@ -569,8 +594,12 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
+                }
+            }
+            if (page == 1) {
+                item {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
                             .glass(RoundedCornerShape(22.dp), elevation = 6.dp).clickable { cleaning = true }
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -606,6 +635,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     }
                 }
             }
+            if (page == null || page == PAGE_FOLDERS) {
             if (!loading && items.isEmpty()) item {
                 Text(
                     if (searching && query.isBlank()) "Aramak için bir ad yaz." else if (tab == 0) "Henüz açtığın bir dosya yok." else "Burada bir şey yok.",
@@ -682,7 +712,12 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     }
                 }
             }
+            }
         }
+        val listPadding = PaddingValues(top = 8.dp, bottom = 110.dp)
+        if (atHome) HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = 1, userScrollEnabled = !selecting) { page ->
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding) { content(page) }
+        } else LazyColumn(Modifier.weight(1f), contentPadding = listPadding) { content(null) }
 
         // Kopyalama / taşıma çubuğu
         val board = clipboard
@@ -762,7 +797,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
             NavItem("Depolama", tab == 1 && kind == null, Modifier.weight(1f), {
                 PhoneIcon(it, 24.dp, Color(0xFF26262C))
             }) {
-                if (tab == 1 && kind == null) go(root)
+                if (atHome) scope.launch { pager.animateScrollToPage(0) } else if (tab == 1 && kind == null) go(root)
                 tab = 1; kind = null; searching = false; query = ""
             }
             NavItem("Kategoriler", tab == 3 || tab == 2 || kind != null, Modifier.weight(1f), {

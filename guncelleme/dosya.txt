@@ -1,1 +1,1 @@
-Dosya Yöneticisi: klasörlerde görünüm seçimi (liste, sık liste, ızgara, büyük ızgara).
+Dosya Yöneticisi: Depolama artık yana kaydırmalı üç sayfa: Özet, Araçlar ve Klasörler.
