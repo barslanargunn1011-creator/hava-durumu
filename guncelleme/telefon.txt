@@ -1,1 +1,1 @@
-Cevapsız aramalar bildirim olarak gösterilir; Geri ara ve Mesaj düğmeleriyle hemen dönebilirsin.
+Denizbank ve Başkentgaz logoları eklendi; internet olmadan da görünür.

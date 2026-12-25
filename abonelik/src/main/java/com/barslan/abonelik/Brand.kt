@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
 object Brand {
     private const val BASKENTGAZ = "baskentdogalgaz.com.tr"
     /** Sitesinden simge alınamayan kurumların uygulamayla gelen logoları. */
-    private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz)
+    private val BUNDLED = mapOf(BASKENTGAZ to R.drawable.logo_baskentgaz, "denizbank.com" to R.drawable.logo_denizbank)
 
     private val DOMAINS = mapOf(
         "netflix" to "netflix.com", "youtube premium" to "youtube.com", "youtube music" to "music.youtube.com", "youtube" to "youtube.com",
@@ -61,7 +61,7 @@ object Brand {
         "trakya gaz" to "trakyagaz.com", "torosgaz" to "torosgaz.com.tr", "akmercan" to "akmercan.com.tr", "naturelgaz" to "naturelgaz.com",
         "ziraat" to "ziraatbank.com.tr", "iş bankası" to "isbank.com.tr", "garanti" to "garantibbva.com.tr", "akbank" to "akbank.com",
         "yapı kredi" to "yapikredi.com.tr", "halkbank" to "halkbank.com.tr", "vakıfbank" to "vakifbank.com.tr", "qnb" to "qnb.com.tr",
-        "denizbank" to "denizbank.com", "enpara" to "enpara.com", "teb" to "teb.com.tr", "ing" to "ing.com.tr", "kuveyt türk" to "kuveytturk.com.tr",
+        "denizbank" to "denizbank.com", "denizkart" to "denizbank.com", "denizbonus" to "denizbank.com", "enpara" to "enpara.com", "teb" to "teb.com.tr", "ing" to "ing.com.tr", "kuveyt türk" to "kuveytturk.com.tr",
         "albaraka" to "albaraka.com.tr", "şekerbank" to "sekerbank.com.tr", "fibabanka" to "fibabanka.com.tr", "papara" to "papara.com",
         "allianz" to "allianz.com.tr", "axa" to "axasigorta.com.tr", "anadolu sigorta" to "anadolusigorta.com.tr", "sompo" to "somposigorta.com.tr",
         "hdi" to "hdisigorta.com.tr", "mapfre" to "mapfre.com.tr", "türkiye sigorta" to "turkiyesigorta.com.tr", "aksigorta" to "aksigorta.com.tr",
