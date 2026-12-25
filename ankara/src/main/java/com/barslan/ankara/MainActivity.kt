@@ -10,6 +10,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.lifecycle.ViewModel
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -49,8 +51,17 @@ class Rota {
     var gercekBas by mutableStateOf<Yer?>(null)
 }
 
+/** Açık sayfalar; tema değişimi gibi ekranın yeniden kurulduğu durumlarda kaybolmaz. */
+class Durum : ViewModel() {
+    val gelen = mutableStateOf<Uri?>(null)
+    var sekme by mutableIntStateOf(0)
+    val yigin = mutableStateListOf<Sayfa>()
+    val rota = Rota()
+}
+
 class MainActivity : ComponentActivity() {
-    private val gelen = mutableStateOf<Uri?>(null)
+    private val durum by viewModels<Durum>()
+    private val gelen get() = durum.gelen
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +72,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val koyu = when (Depo.tema) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
             LaunchedEffect(koyu) { WindowCompat.getInsetsController(window, window.decorView).run { isAppearanceLightStatusBars = !koyu; isAppearanceLightNavigationBars = !koyu } }
-            AppTheme(RENK, koyu) { Uygulama(gelen) }
+            AppTheme(RENK, koyu) { Uygulama(durum) }
         }
     }
 
@@ -83,11 +94,10 @@ fun geoOku(u: Uri): Pair<Nokta?, String?> {
 }
 
 @Composable
-private fun Uygulama(gelen: MutableState<Uri?>) {
+private fun Uygulama(d: Durum) {
     val c = LocalContext.current
-    var sekme by remember { mutableIntStateOf(0) }
-    val yigin = remember { mutableStateListOf<Sayfa>() }
-    val rota = remember { Rota() }
+    val gelen = d.gelen; val yigin = d.yigin; val rota = d.rota
+    var sekme by d::sekme
     var izin by remember { mutableStateOf(Konum.izin(c)) }
     val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { izin = Konum.izin(c) }
 
