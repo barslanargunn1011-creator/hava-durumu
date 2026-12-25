@@ -185,7 +185,13 @@ val BANKS = listOf(
     Issuer("Getirfinans", 0x5D3EBC, emptyList(), "getirfinans.com"),
     Issuer("TOM Bank (Hadi)", 0x6C2BD9, emptyList(), "hadi.com.tr"),
     Issuer("Hayat Finans", 0x00A19A, emptyList(), "hayatfinans.com.tr"),
-    Issuer("Colendi Bank", 0x2B2B40, emptyList(), "colendibank.com")
+    Issuer("Colendi Bank", 0x2B2B40, emptyList(), "colendibank.com"),
+    Issuer("Ziraat Dinamik", 0x7A1FA2, emptyList(), "ziraatdinamik"),
+    Issuer("Türk Ticaret Bankası", 0xC8102E, emptyList(), "turkticaret"),
+    Issuer("Misyon Bank", 0xFF5A00, emptyList(), "misyon"),
+    Issuer("Citibank", 0x255BE3, emptyList(), "citi"),
+    Issuer("A&T Bank", 0x00539B, emptyList(), "atbank"),
+    Issuer("ON Dijital (Burgan)", 0x2B2624, emptyList(), "ondijital")
 )
 
 val DIGITALS = listOf(
@@ -216,7 +222,29 @@ val DIGITALS = listOf(
     Issuer("Multinet", 0xE4002B, emptyList(), "multinet.com.tr"),
     Issuer("Setcard", 0x0095D9, emptyList(), "setcard.com.tr"),
     Issuer("MetropolCard", 0xC4161C, emptyList(), "metropolcard.com"),
-    Issuer("Tokenflex", 0x00A88F, emptyList(), "tokenflex.com.tr")
+    Issuer("Tokenflex", 0x00A88F, emptyList(), "tokenflex.com.tr"),
+    Issuer("ZiraatPay", 0xE30613, emptyList(), "ziraatpay"),
+    Issuer("Maximum Mobil", 0xFF0A78, emptyList(), "maximummobil"),
+    Issuer("Paraf Mobil", 0x00A9CE, emptyList(), "parafmobil"),
+    Issuer("Bankkart Mobil", 0xC8102E, emptyList(), "bankkartmobil"),
+    Issuer("iyzico", 0x1E64FF, emptyList(), "iyzico"),
+    Issuer("Trendyol", 0xF27A1A, emptyList(), "trendyol"),
+    Issuer("PeP", 0x44307A, emptyList(), "pep"),
+    Issuer("Parolapara", 0x5E9E1E, emptyList(), "parolapara"),
+    Issuer("Vepara", 0x111827, emptyList(), "vepara"),
+    Issuer("kuikpara (PayPorter)", 0xC2264B, emptyList(), "kuikpara"),
+    Issuer("Midas", 0x3D4EFF, emptyList(), "midas"),
+    Issuer("Trumore (Togg)", 0x2F6FD0, emptyList(), "trumore"),
+    Issuer("Hopi", 0xE6007E, emptyList(), "hopi"),
+    Issuer("Samsung Wallet", 0x3A3AE0, emptyList(), "samsungwallet"),
+    Issuer("İstanbulkart", 0x0A8FC0, emptyList(), "istanbulkart"),
+    Issuer("Başkent Kart", 0xD2232A, emptyList(), "baskentkart"),
+    Issuer("İzmirim Kart", 0x1546B8, emptyList(), "izmirimkart"),
+    Issuer("BursaKart", 0x2A2F55, emptyList(), "bursakart"),
+    Issuer("Passo (Passolig)", 0xD0103A, emptyList(), "passo"),
+    Issuer("Opet", 0xD9A400, emptyList(), "opet"),
+    Issuer("Shell", 0xD9291C, emptyList(), "shell"),
+    Issuer("Google Cüzdan", 0x3C78E6, emptyList(), "pay.google.com")
 )
 
 private val ISSUERS = (BANKS + DIGITALS).associateBy { it.name }
