@@ -45,10 +45,11 @@ fun AnkaraArka(p: Pal, secim: Int) {
 
 /** Ana sayfadaki renkli Ankara silüeti. */
 @Composable
-fun SiluetBandi(modifier: Modifier = Modifier) {
+fun SiluetBandi(modifier: Modifier = Modifier, tek: Color? = null) {
     val p = LocalPal.current; val y = yollar()
     Canvas(modifier.fillMaxWidth().aspectRatio(100f / 40f)) {
         val k = size.width / 100f; val zemin = 34 * k
+        if (tek != null) { siluet(y, size.height, k) { tek }; return@Canvas }
         siluet(y, zemin, k) { if (p.dark) it.copy(alpha = it.alpha * .6f) else it }
         drawRect(Brush.verticalGradient(listOf(Color(0xFF7FA8E3).copy(alpha = if (p.dark) .16f else .36f), Color.Transparent), zemin, size.height), Offset(0f, zemin), Size(size.width, size.height - zemin))
         for ((x, en, b) in listOf(Triple(6f, 20f, 1.6f), Triple(38f, 26f, 2.4f), Triple(72f, 18f, 1.8f), Triple(18f, 16f, 4f), Triple(56f, 22f, 4.4f)))

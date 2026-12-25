@@ -86,6 +86,11 @@ class PlanTest {
         assertEquals(listOf("C"), Plan.digerleri(b, mapOf("A" to r1, "B" to r2, "C" to r1, "D" to r1.reversed())))
     }
 
+    @Test fun kartBakiyesi() {
+        assertEquals(3, KartIsleri.kacBinis(120.0, 40.0)); assertEquals(2, KartIsleri.kacBinis(119.0, 40.0)); assertEquals(0, KartIsleri.kacBinis(50.0, 0.0))
+        assertTrue(KartIsleri.az(79.0, 40.0)); assertFalse(KartIsleri.az(80.0, 40.0)); assertFalse(KartIsleri.bakiyeli(Kart.ABONMAN))
+    }
+
     @Test fun adlar() {
         assertEquals("ODTÜ Metro İstasyonu", duzgun("ODTÜ METRO İSTASYONU")); assertEquals("15 Temmuz Kızılay", duzgun("15 TEMMUZ KIZILAY"))
         assertEquals("M1", hatAdi("M1-D")); assertEquals("220-7", hatAdi("220-7"))

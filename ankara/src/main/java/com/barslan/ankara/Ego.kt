@@ -117,6 +117,13 @@ object Ego {
             o.metin("hatlar")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList(), duzgun(o.metin("konum") ?: ""))
     }
 
+    /** Kart satış ve yükleme noktaları; aynı yerdeki gişeler tek satır. */
+    suspend fun bayiler(n: Nokta, metre: Int): List<Bayi> =
+        satirlar(HIBRIT, "AnkaraKartBayilerYakin", "LAT" to n.lat.toString(), "LNG" to n.lng.toString(), "MSF" to metre.toString()).mapNotNull { o ->
+            val y = nokta(o) ?: return@mapNotNull null
+            Bayi(duzgun(o.metin("ad") ?: return@mapNotNull null), duzgun(o.metin("adres") ?: ""), y, o.metin("mesafe")?.toDoubleOrNull()?.toInt() ?: y.metre(n))
+        }.sortedBy { it.mesafe }.distinctBy { it.nokta }
+
     private fun nokta(o: JSONObject): Nokta? {
         val a = o.metin("lat")?.replace(',', '.')?.toDoubleOrNull(); val b = o.metin("lng")?.replace(',', '.')?.toDoubleOrNull()
         return if (a != null && b != null && a > 1 && b > 1) Nokta(a, b) else null

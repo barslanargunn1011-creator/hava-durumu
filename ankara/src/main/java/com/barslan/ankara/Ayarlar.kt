@@ -17,7 +17,8 @@ fun AyarEkrani(geri: () -> Unit, ac: (Sayfa) -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.width(12.dp)); Title("Ayarlar") }
         Label("Kartın"); KartSecici()
-        Spacer(Modifier.height(6.dp)); YerKarti(Line.CHART, "Ücret hesabı", "Günlük ve aylık yol paran") { ac(Sayfa.UcretS(0)) }
+        Spacer(Modifier.height(6.dp)); YerKarti(Line.CARD, "Başkent Kart", "Bakiye takibi, yükleme ve yükleme noktaları") { ac(Sayfa.KartS) }
+        Spacer(Modifier.height(4.dp)); YerKarti(Line.CHART, "Ücret hesabı", "Günlük ve aylık yol paran") { ac(Sayfa.UcretS(0)) }
         Label("Görünüm")
         Column(Modifier.fillMaxWidth().glass(p).padding(16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Sistem", "Açık", "Koyu").forEachIndexed { i, a -> Hap(a, Depo.tema == i) { Depo.temaYap(i) } } }

@@ -148,6 +148,11 @@ class Takip : Service(), LocationListener {
     private fun vardi() {
         val y = son?.yuruSon ?: 0
         uyar(this, 2, "Son durağındasın", if (y > 0) "Hedefine yaklaşık $y dk yürüyüş kaldı." else "Vardın.")
+        val s = son; val b = Depo.bakiye
+        if (s != null && b != null && Depo.otoDus && KartIsleri.bakiyeli(Depo.kart)) {
+            Depo.hareketEkle(s.bacaklar.joinToString(" + ") { hatAdi(it.hat) } + " yolculuğu", -Ucret.hesapla(s))
+            Depo.bakiye?.let { if (KartIsleri.az(it, KartIsleri.binis())) uyar(this, 4, "Kart bakiyen azaldı", "Tahminen ${Ucret.yaz(it)} kaldı. Yüklemeyi unutma.") }
+        }
         el.removeCallbacks(tik); stopSelf()
     }
 

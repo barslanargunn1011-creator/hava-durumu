@@ -61,6 +61,7 @@ fun AnaSayfa(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit, sec: (Int) -> Unit, ye
                     Text("Durdur", Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.22f)).clickable { Takip.bitir(c) }.padding(horizontal = 14.dp, vertical = 9.dp), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 }
             }
+            KartSeridi(Modifier.padding(top = 12.dp)) { ac(Sayfa.KartS) }
             Title("Nereye gidiyorsun?", Modifier.padding(top = 22.dp)); Hint("Yerini seç; otobüs, metro, Ankaray ve Başkentray birlikte aranır.", Modifier.padding(top = 4.dp))
             val hizli = listOfNotNull(Depo.ev?.let { Line.HOME to it.copy(ad = "Ev") }, Depo.isYeri?.let { Line.WORK to it.copy(ad = "İş") }) + Depo.sonlar.take(5).map { Line.CLOCK to it }
             if (Depo.rotalar.isNotEmpty() || hizli.isNotEmpty()) Row(Modifier.padding(top = 14.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

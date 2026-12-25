@@ -30,6 +30,7 @@ sealed interface Sayfa {
     data class HatS(val kod: String, val ad: String, val durak: String?) : Sayfa
     data class HaritaS(val durak: String?) : Sayfa
     data object AyarS : Sayfa
+    data object KartS : Sayfa
     data class UcretS(val aktarma: Int) : Sayfa
     data class YolS(val s: Secenek, val bas: Yer, val son: Yer) : Sayfa
 }
@@ -121,6 +122,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
                 else if (u.host == "hat") yigin += Sayfa.HatS(k, "", null)
                 else if (u.host == "harita") yigin += Sayfa.HaritaS(k.takeIf { it.length > 1 })
                 else if (u.host == "ayar") yigin += Sayfa.AyarS
+                else if (u.host == "kart") yigin += Sayfa.KartS
                 else if (u.host == "ucret") yigin += Sayfa.UcretS(1)
                 else if (u.host == "hatlar") sekme = 1
                 else if (u.host == "rota") geoOku(Uri.parse("geo:$k")).first?.let { n -> rota.zaman = u.getQueryParameter("saat")?.let(Saat::oku); git(Yer(Konum.adi(c, n), n)) }
@@ -139,6 +141,7 @@ private fun Uygulama(gelen: MutableState<Uri?>) {
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
         is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
         Sayfa.AyarS -> AyarEkrani(geri, ac)
+        Sayfa.KartS -> KartEkrani(izin, geri, ac, ::git)
         is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {
             when (sekme) {
