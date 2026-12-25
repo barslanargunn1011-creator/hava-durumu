@@ -39,6 +39,6 @@ open("m.xml","w").write(f'<?xml version="1.0" encoding="utf-8"?><map><string nam
 sh(f"am force-stop {P}"); S.run("adb push m.xml /data/local/tmp/m.xml",shell=True); sh("chmod 644 /data/local/tmp/m.xml")
 sh(f"run-as {P} mkdir -p shared_prefs"); sh(f"run-as {P} cp /data/local/tmp/m.xml shared_prefs/mesai.xml")
 sh(f"am start -W -n {P}/.MainActivity"); time.sleep(4); shot("takvim"); down(); shot("takvim-alt")
-sh("input swipe 500 500 500 2000 200"); time.sleep(1); down(); down(); tap("Giderler"); shot("gider"); tap("Tutar (₺)"); sh("input text 250"); sh("input keyevent 4"); tap("Ekle"); shot("gider-eklendi"); tap("Geri"); nav("İzin"); down(); shot("izin")
+sh("input swipe 500 500 500 2000 200"); time.sleep(1); down(); down(); tap("Yol, yemek, konaklama"); shot("gider"); tap("Tutar (₺)"); sh("input text 250"); time.sleep(1); tap("Ekle"); sh("input keyevent 4") if "mInputShown=true" in sh("dumpsys input_method") else None; shot("gider-eklendi"); tap("Geri"); nav("İzin"); down(); shot("izin")
 nav("Ayarlar"); down(); down(); tap("Akşam mesaimi sor"); shot("hatirlat")
 open("shots/log.txt","w").write(sh("logcat -d -s AndroidRuntime:E")); print(open("shots/log.txt").read())
