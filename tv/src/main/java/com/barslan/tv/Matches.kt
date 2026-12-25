@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -293,12 +294,13 @@ fun MatchPill(s: LauncherState, height: Dp, modifier: Modifier = Modifier) {
         modifier.height(height), shape = RoundedCornerShape(24.dp), focusScale = 1.03f,
         onClick = {},
     ) { focused ->
-        Row(Modifier.fillMaxSize().padding(start = if (m.national) 10.dp else 13.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Logo ve yazı tek parça olarak kutunun ortasında durur.
+        Row(Modifier.fillMaxSize().padding(horizontal = 11.dp), Arrangement.Center, Alignment.CenterVertically) {
             if (!m.national) {
-                Image(painterResource(R.drawable.bjk), "Beşiktaş", Modifier.height(height - 9.dp))
-                Spacer(Modifier.width(7.dp))
+                Image(painterResource(R.drawable.bjk), "Beşiktaş", Modifier.height(36.dp).offset(y = (-1).dp))
+                Spacer(Modifier.width(9.dp))
             }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
                 FitText("${Matches.shortName(m.home)} – ${Matches.shortName(m.away)}", 13f, FontWeight.SemiBold, Color.White)
                 FitText("${Matches.whenText(m, now, short = true)} · ${Matches.shortCompetition(m.competition)}", 11f, FontWeight.Normal, Dim)
             }
