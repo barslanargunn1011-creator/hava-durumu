@@ -18,7 +18,10 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -52,10 +55,8 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
-import org.maplibre.geojson.Polygon
 import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.pow
 import kotlin.math.sin
 
 /** [tur] varsa araç simgeli iğne, yoksa düz nokta. [yazi] altında görünür. */
@@ -84,7 +85,6 @@ fun Harita(
     val uzun by rememberUpdatedState(uzunBas); val durduS by rememberUpdatedState(durdu); val isaretS by rememberUpdatedState(isaretler)
     var harita by remember { mutableStateOf<MapLibreMap?>(null) }
     var stil by remember { mutableStateOf<Style?>(null) }
-    var zum by remember { mutableStateOf(14f) }
     var kare by remember { mutableIntStateOf(0) }
     var canliArac by remember { mutableStateOf<List<Arac>>(emptyList()) }
     val gorunum = remember {
@@ -104,7 +104,7 @@ fun Harita(
                 }
                 m.addOnCameraMoveListener { kare++ }
                 m.addOnCameraIdleListener {
-                    kare++; val k = m.cameraPosition; zum = k.zoom.toFloat()
+                    kare++; val k = m.cameraPosition
                     k.target?.let { t -> durduS?.invoke(Nokta(t.latitude, t.longitude), k.zoom) }
                 }
                 harita = m
@@ -133,7 +133,7 @@ fun Harita(
     }
     LaunchedEffect(stil, Depo.harita3b) {
         val s = stil ?: return@LaunchedEffect; val m = harita ?: return@LaunchedEffect; val uc = Depo.harita3b
-        listOf(BINA, "arac3").forEach { s.getLayer(it)?.setProperties(PropertyFactory.visibility(if (uc) Property.VISIBLE else Property.NONE)) }
+        s.getLayer(BINA)?.setProperties(PropertyFactory.visibility(if (uc) Property.VISIBLE else Property.NONE))
         if (etkilesim) m.easeCamera(CameraUpdateFactory.tiltTo(if (uc) 52.0 else 0.0), 500)
     }
     LaunchedEffect(stil, cizgiler) {
@@ -144,9 +144,7 @@ fun Harita(
     }
     // Araçlar yeni konumlarına kayarak gider
     val eski = remember { HashMap<String, Arac>() }
-    val olcek = if (zum < UC_ZUM) 5f else (1.5 * 2.0.pow(17.0 - zum)).toFloat().coerceIn(1.3f, 5f)
-    LaunchedEffect(stil, araclar, olcek) {
-        val s = stil ?: return@LaunchedEffect
+    LaunchedEffect(araclar) {
         val ilk = araclar.associate { a -> a.kimlik to (eski[a.kimlik]?.takeIf { it.nokta.metre(a.nokta) in 3..1500 } ?: a) }
         val adim = if (araclar.any { ilk[it.kimlik]!!.nokta != it.nokta }) 30 else 1
         for (n in 1..adim) {
@@ -154,7 +152,6 @@ fun Harita(
             val simdi = araclar.map { a -> val e = ilk[a.kimlik]!!.nokta; a.copy(nokta = Nokta(e.lat + (a.nokta.lat - e.lat) * t, e.lng + (a.nokta.lng - e.lng) * t)) }
             simdi.forEach { eski[it.kimlik] = it }
             canliArac = simdi
-            (s.getSource("arac3") as? GeoJsonSource)?.setGeoJson(FeatureCollection.fromFeatures(if (zum >= UC_ZUM - 0.4f) simdi.flatMap { kutu(it, olcek) } else emptyList()))
             if (n < adim) delay(40)
         }
     }
@@ -203,7 +200,12 @@ fun Harita(
             val kutulu = Depo.harita3b && kamera.zoom >= UC_ZUM
             for (a in canliArac) {
                 val q = pr.toScreenLocation(a.nokta.ll()); if (!icinde(q)) continue
-                if (!kutulu) { val g = resimler.getOrPut("kus") { kusbakisi(Tur.OTOBUS, d, dpi).asImageBitmap() }
+                if (kutulu) {
+                    fun birim(o: Nokta) = pr.toScreenLocation(o.ll()).let { Offset(it.x - q.x, it.y - q.y) / 20f }
+                    val dogu = birim(Nokta(a.nokta.lat, a.nokta.lng + 20 / (111_320 * cos(Math.toRadians(a.nokta.lat))))); val kuzey = birim(Nokta(a.nokta.lat + 20 / 111_320.0, a.nokta.lng))
+                    val metre = maxOf(dogu.getDistance(), kuzey.getDistance())
+                    otobus3(q, a.yon, dogu, kuzey, metre * sin(Math.toRadians(kamera.tilt)).toFloat(), maxOf(1.1f, 50 * b / (12 * metre)))
+                } else { val g = resimler.getOrPut("kus") { kusbakisi(Tur.OTOBUS, d, dpi).asImageBitmap() }
                     withTransform({ scale(1f, cos(Math.toRadians(kamera.tilt)).toFloat().coerceAtLeast(.6f), Offset(q.x, q.y)); rotate((a.yon - kamera.bearing).toFloat(), Offset(q.x, q.y)) }) { drawImage(g, Offset(q.x - g.width / 2f, q.y - g.height / 2f)) } }
                 yaz(a.hat, q.x, q.y + 32 * b, 13f, true)
             }
@@ -226,7 +228,7 @@ private fun katmanlar(s: Style, koyu: Boolean) {
     })
     // Dükkân adları kalabalık yapmasın
     listOf("poi_r20", "poi_r7").forEach { s.getLayer(it)?.setProperties(PropertyFactory.visibility(Property.NONE)) }
-    listOf("cizgi", "arac3").forEach { s.addSource(GeoJsonSource(it)) }
+    s.addSource(GeoJsonSource("cizgi"))
     fun cizgi(ad: String, k: String, kalin: Float, renk: Expression) = LineLayer(ad, "cizgi").apply {
         setFilter(Expression.eq(Expression.get("k"), Expression.literal(k)))
         setProperties(PropertyFactory.lineColor(renk), PropertyFactory.lineWidth(kalin), PropertyFactory.lineCap(Property.LINE_CAP_ROUND), PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND))
@@ -235,23 +237,31 @@ private fun katmanlar(s: Style, koyu: Boolean) {
     s.addLayerBelow(cizgi("cizgi-kenar", "0", 9f, Expression.color(if (koyu) 0xFF14171E.toInt() else -1)), BINA)
     s.addLayerBelow(cizgi("cizgi", "0", 5.5f, renk), BINA)
     s.addLayerBelow(cizgi("cizgi-yuru", "1", 5f, renk).apply { setProperties(PropertyFactory.lineDasharray(arrayOf(0.1f, 1.8f))) }, BINA)
-    s.addLayer(FillExtrusionLayer("arac3", "arac3").apply {
-        setProperties(PropertyFactory.fillExtrusionColor(renk), PropertyFactory.fillExtrusionHeight(Expression.toNumber(Expression.get("ust"))), PropertyFactory.fillExtrusionBase(Expression.toNumber(Expression.get("alt"))), PropertyFactory.fillExtrusionOpacity(1f))
-    })
 }
 
-/** Aracın 3B gövdesi: alt gövde, camlar ve tavan üst üste üç kutu. */
-private fun kutu(a: Arac, k: Float): List<Feature> {
-    val y = Math.toRadians(a.yon.toDouble()); val dLat = 1 / 111_320.0; val dLng = dLat / cos(Math.toRadians(a.nokta.lat))
-    fun taban(boy: Double, en: Double, kay: Double = 0.0): Polygon {
-        val h = boy / 2; val w = en / 2
-        val l = listOf(-w to kay - h, w to kay - h, w to kay + h, -w to kay + h, -w to kay - h).map { (sag, ileri) ->
-            Point.fromLngLat(a.nokta.lng + (sag * cos(y) + ileri * sin(y)) * k * dLng, a.nokta.lat + (ileri * cos(y) - sag * sin(y)) * k * dLat)
+/**
+ * 3B otobüs. Harita motoruna değil üstüne çizilir: binanın arkasında kaybolmaz.
+ * [dogu], [kuzey]: yerde bir metrenin ekrandaki karşılığı; [dik]: bir metre yüksekliğin.
+ */
+private fun DrawScope.otobus3(q: PointF, yon: Float, dogu: Offset, kuzey: Offset, dik: Float, k: Float) {
+    val y = Math.toRadians(yon.toDouble()); val c = cos(y).toFloat(); val n = sin(y).toFloat()
+    fun taban(boy: Float, en: Float, kay: Float = 0f): List<Offset> = listOf(-en / 2 to kay - boy / 2, en / 2 to kay - boy / 2, en / 2 to kay + boy / 2, -en / 2 to kay + boy / 2)
+        .map { (sag, ileri) -> Offset(q.x, q.y) + dogu * ((sag * c + ileri * n) * k) + kuzey * ((ileri * c - sag * n) * k) }
+    fun Path.cokgen(l: List<Offset>) = apply { moveTo(l[0].x, l[0].y); l.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+    fun kat(t: List<Offset>, alt: Float, ust: Float, renk: Color, tavan: Boolean) {
+        val a = Offset(0f, -alt * dik * k); val u = Offset(0f, -ust * dik * k); val oy = t.map { it.y }.average().toFloat()
+        for (i in 0..3) {
+            val p1 = t[i]; val p2 = t[(i + 1) % 4]
+            // Yalnızca bize bakan yüzler
+            if ((p1.y + p2.y) / 2 <= oy) continue
+            drawPath(Path().cokgen(listOf(p1 + a, p2 + a, p2 + u, p1 + u)), lerp(renk, Color.Black, if (i % 2 == 0) .16f else .04f))
         }
-        return Polygon.fromLngLats(listOf(l))
+        if (tavan) drawPath(Path().cokgen(t.map { it + u }), renk)
     }
-    fun kat(p: Polygon, renk: String, alt: Double, ust: Double) = Feature.fromGeometry(p).apply { addStringProperty("renk", renk); addNumberProperty("alt", alt * k); addNumberProperty("ust", ust * k) }
-    return listOf(kat(taban(12.0, 2.7), "#E0304E", 0.3, 1.5), kat(taban(11.9, 2.6), "#1B2540", 1.5, 2.6), kat(taban(12.0, 2.7), "#F7F8FC", 2.6, 3.0), kat(taban(3.0, 1.6, -2.0), "#CDD4E2", 3.0, 3.35))
+    val g = taban(12f, 3f)
+    drawPath(Path().cokgen(taban(12.8f, 3.8f)), Color(0x38000000))
+    kat(g, .25f, 1.5f, Color(0xFFE0304E), false); kat(g, 1.5f, 2.7f, Color(0xFF1B2540), false); kat(g, 2.7f, 3.2f, Color(0xFFF7F8FC), true)
+    kat(taban(3.2f, 1.8f, -2.2f), 3.2f, 3.6f, Color(0xFFCDD4E2), true)
 }
 
 /** Otobüsün yönü: hattın en yakın parçasından; hat bilinmiyorsa [hedef]e doğru. */

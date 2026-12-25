@@ -67,7 +67,8 @@ fun AnaSayfa(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit, sec: (Int) -> Unit, ye
                 Depo.rotalar.forEach { f -> Kisa(Line.HEART_ON, f.son.ad) { r.bas = f.bas; r.son = f.son; yenile() } }
                 hizli.forEach { (i, y) -> Kisa(i, y.ad) { r.son = y; yenile() } }
             }
-            Row(Modifier.padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (Depo.arka != 2) SiluetBandi(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(24.dp)))
+            Row(Modifier.padding(top = if (Depo.arka != 2) 8.dp else 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (ben == null && merkez != null) "Kızılay'daki duraklar" else "Yakınındaki duraklar", Modifier.weight(1f), color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("Haritada gör", Modifier.clip(CircleShape).clickable { ac(Sayfa.HaritaS(null)) }.padding(8.dp), color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }

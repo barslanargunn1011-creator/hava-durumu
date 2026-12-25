@@ -125,7 +125,7 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
 private fun SiradakiArac(b: Bacak, canli: Otobus?) {
     val p = LocalPal.current; val t = turu(b.hat); val simdi = Saat.simdi()
     val an = canli?.let { simdi + it.saniye / 60 } ?: b.kalkis; val var_ = canli != null || b.canli; val kalan = an - simdi
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(t.c.copy(alpha = if (p.dark) .24f else .13f)).padding(18.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(if (p.dark) Color(0xFF14171E) else Color.White).background(t.c.copy(alpha = if (p.dark) .24f else .13f)).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Sıradaki ${if (t == Tur.OTOBUS) "otobüs" else "tren"} · " + if (var_) "Canlı" else "Tarifeye göre", color = p.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
