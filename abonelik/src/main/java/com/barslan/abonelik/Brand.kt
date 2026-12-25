@@ -71,6 +71,9 @@ object Brand {
     )
 
     fun domain(name: String): String? {
+        issuerOf(name)?.let { return it.site }
+        // Kart faturaları "Kurum Kart ••1234" biçimindedir
+        if ("••" in name) (BANKS + DIGITALS).filter { name.startsWith(it.name) }.maxByOrNull { it.name.length }?.let { return it.site }
         val n = name.lowercase(Locale("tr"))
         val words = n.split(' ', '·', '(', ')', '-', '/').filter { it.isNotBlank() }
         // Önce baştan eşleşen, sonra herhangi bir yerde geçen en uzun ad (kısa adlar yalnızca tam kelime olarak)
@@ -87,12 +90,18 @@ object Brand {
         }
         val dir = File(c.filesDir, "logos").apply { mkdirs() }
         val f = File(dir, "$domain.png")
-        if (!f.exists() || f.length() == 0L) runCatching {
-            val con = URL("https://www.google.com/s2/favicons?domain=$domain&sz=128").openConnection() as HttpURLConnection
-            con.connectTimeout = 8000; con.readTimeout = 8000
-            try { if (con.responseCode == 200) con.inputStream.use { inp -> f.outputStream().use { inp.copyTo(it) } } } finally { con.disconnect() }
+        fun read() = runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull()?.takeIf { it.width >= 32 }
+        var b = read()
+        // Birinde simge yoksa ya da çok küçükse diğer kaynak denenir
+        for (u in listOf("https://www.google.com/s2/favicons?domain=$domain&sz=128", "https://icons.duckduckgo.com/ip3/$domain.ico")) {
+            if (b != null) break
+            runCatching {
+                val con = URL(u).openConnection() as HttpURLConnection
+                con.connectTimeout = 8000; con.readTimeout = 8000
+                try { if (con.responseCode == 200) con.inputStream.use { inp -> f.outputStream().use { inp.copyTo(it) } } } finally { con.disconnect() }
+            }
+            b = read()
         }
-        val b = runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull()?.takeIf { it.width >= 32 }
         mem[domain] = b
         b
     }

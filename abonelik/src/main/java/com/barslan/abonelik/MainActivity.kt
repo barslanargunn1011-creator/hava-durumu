@@ -85,11 +85,29 @@ fun App(openId: Long, consumed: () -> Unit) {
     var detailId by remember { mutableStateOf<Long?>(null) }
     var exps by remember { mutableStateOf(Store.expenses(c)) }
     var expEdit by remember { mutableStateOf<Expense?>(null) }
+    var cards by remember { mutableStateOf(CardStore.all(c)) }
+    var cardEdit by remember { mutableStateOf<PayCardInfo?>(null) }
+    var cardId by remember { mutableStateOf<Long?>(null) }
 
     LaunchedEffect(openId) { if (openId != 0L) { detailId = openId; consumed() } }
 
     fun save(list: List<Sub>) { Store.saveSubs(c, list); subs = Store.subs(c) }
     fun saveSt(s: Settings) { Store.saveSettings(c, s); st = Store.settings(c); Reminders.schedule(c) }
+    fun saveCards(list: List<PayCardInfo>) { CardStore.save(c, list); cards = CardStore.all(c) }
+    fun saveCard(k: PayCardInfo, debt: Double, remind: Int) {
+        val prev = cards.firstOrNull { it.id == k.id }
+        val old = if (k.subId == 0L) null else subs.firstOrNull { it.id == k.subId }
+        val done = if (k.kind == CardKind.KREDI) {
+            val s = billFor(k, old, prev?.dueDay != k.dueDay, debt, remind, System.currentTimeMillis())
+            save(if (old == null) subs + s else subs.map { if (it.id == s.id) s else it })
+            k.copy(subId = s.id)
+        } else {
+            // Kredi kartı değilse ödeme takibi de olmaz
+            if (old != null) save(subs.filter { it.id != old.id })
+            k.copy(subId = 0L)
+        }
+        saveCards(if (prev == null) cards + done else cards.map { if (it.id == done.id) done else it })
+    }
     val ops = Ops(
         paid = { s, d, amt -> save(subs.map { if (it.id == s.id) it.copy(paid = it.paid + (d.toEpochDay() to (amt ?: it.amount))) else it }) },
         unpaid = { s, d -> save(subs.map { if (it.id == s.id) it.copy(paid = it.paid - d.toEpochDay()) else it }) },
@@ -100,7 +118,12 @@ fun App(openId: Long, consumed: () -> Unit) {
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE6ECFF), Color(0xFFF3EEFF), Color(0xFFF7F8FC))))
     ) {
         val detail = detailId?.let { id -> subs.firstOrNull { it.id == id } }
+        val card = cardId?.let { id -> cards.firstOrNull { it.id == id } }
+        fun billOf(k: PayCardInfo) = if (k.subId == 0L) null else subs.firstOrNull { it.id == k.subId }
         when {
+            cardEdit != null -> CardEditor(cardEdit!!, billOf(cardEdit!!), st, onCancel = { cardEdit = null }) { k, debt, remind ->
+                saveCard(k, debt, remind); cardEdit = null
+            }
             expEdit != null -> {
                 val e = expEdit!!
                 val isNew = exps.none { it.id == e.id }
@@ -119,31 +142,42 @@ fun App(openId: Long, consumed: () -> Unit) {
                 onEdit = { editing = detail },
                 onSave = { s -> save(subs.map { if (it.id == s.id) s else it }) },
                 onDelete = { save(subs.filter { it.id != detail.id }); detailId = null })
+            card != null -> CardDetail(card, billOf(card), ops,
+                onBack = { cardId = null },
+                onEdit = { cardEdit = card },
+                onDebt = { d -> save(subs.map { if (it.id == card.subId) it.copy(amount = d) else it }) },
+                onDelete = {
+                    if (card.subId != 0L) save(subs.filter { it.id != card.subId })
+                    saveCards(cards.filter { it.id != card.id }); cardId = null
+                })
             else -> {
                 when (tab) {
                     0 -> Summary(subs, st, ops, monthSpend(exps, st, YearMonth.now()))
                     1 -> SubList(subs.filter { !it.bill }, st, ops, "Abonelikler", onAdd = { editing = newSub(bill = false, st) })
                     2 -> BillScreen(subs.filter { it.bill }, st, ops) { editing = newSub(bill = true, st) }
-                    3 -> Payments(subs, st, ops)
-                    4 -> ExpensesScreen(exps, subs, st) { expEdit = it }
-                    else -> SettingsScreen(st, ::saveSt) { subs = Store.subs(c); st = Store.settings(c); exps = Store.expenses(c) }
+                    3 -> CardsScreen(cards, subs, st, onOpen = { cardId = it.id }) { cardEdit = newCard(st) }
+                    4 -> Payments(subs, st, ops)
+                    5 -> ExpensesScreen(exps, subs, st) { expEdit = it }
+                    else -> SettingsScreen(st, ::saveSt) { subs = Store.subs(c); st = Store.settings(c); exps = Store.expenses(c); cards = CardStore.all(c) }
                 }
-                if (tab in 0..2 || tab == 4) {
+                if (tab in 0..3 || tab == 5) {
                     Box(
                         Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 92.dp)
                             .size(58.dp).shadow(10.dp, CircleShape).clip(CircleShape).background(Accent)
-                            .clickable { if (tab == 4) expEdit = newExpense(st) else editing = newSub(bill = tab == 2, st) },
+                            .clickable { if (tab == 5) expEdit = newExpense(st) else if (tab == 3) cardEdit = newCard(st) else editing = newSub(bill = tab == 2, st) },
                         contentAlignment = Alignment.Center
                     ) { Text("+", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Light) }
                 }
                 PillNav(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
             }
         }
-        BackHandler(enabled = expEdit != null || editing != null || detailId != null || tab != 0) {
+        BackHandler(enabled = cardEdit != null || cardId != null || expEdit != null || editing != null || detailId != null || tab != 0) {
             when {
+                cardEdit != null -> cardEdit = null
                 expEdit != null -> expEdit = null
                 editing != null -> editing = null
                 detailId != null -> detailId = null
+                cardId != null -> cardId = null
                 else -> tab = 0
             }
         }
@@ -156,6 +190,8 @@ fun newSub(bill: Boolean, st: Settings) = Sub(
     id = System.currentTimeMillis(), name = "", amount = 0.0, start = LocalDate.now().toEpochDay(),
     bill = bill, category = if (bill) "Fatura" else "Diğer", owner = st.members.first(), color = (0..7).random()
 )
+
+fun newCard(st: Settings) = PayCardInfo(id = System.currentTimeMillis(), owner = st.members.first())
 
 // ---------- ortak parçalar ----------
 
@@ -231,7 +267,7 @@ fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, tra
 
 @Composable
 fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
-    val items = listOf("Özet", "Abonelik", "Fatura", "Ödemeler", "Harcama", "Ayarlar")
+    val items = listOf("Özet", "Abonelik", "Fatura", "Kartlar", "Ödemeler", "Harcama", "Ayarlar")
     val grad = Brush.horizontalGradient(listOf(Accent, Color(0xFF8B5CF6)))
     Row(
         modifier.navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 14.dp).shadow(16.dp, RoundedCornerShape(50))
@@ -242,7 +278,7 @@ fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
             val sel = i == tab
             Row(
                 Modifier.clip(RoundedCornerShape(50)).then(if (sel) Modifier.background(grad) else Modifier)
-                    .clickable { onTab(i) }.padding(horizontal = if (sel) 12.dp else 10.dp, vertical = 9.dp),
+                    .clickable { onTab(i) }.padding(horizontal = if (sel) 11.dp else 8.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(NAV_ICONS[i], t, Modifier.size(20.dp), tint = if (sel) Color.White else Muted)

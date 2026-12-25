@@ -603,7 +603,7 @@ fun SettingsScreen(st: Settings, save: (Settings) -> Unit, reloaded: () -> Unit)
         }
 
         SettingsGroup("Yedek ve veri", Icons.Rounded.Backup, Accent) {
-            ActionRow(Icons.Rounded.Share, Accent, "Yedeği paylaş", "JSON metni olarak gönder") {
+            ActionRow(Icons.Rounded.Share, Accent, "Yedeği paylaş", "JSON metni; kartların yalnız son 4 hanesi gider") {
                 val text = Store.exportAll(c)
                 c.startActivity(Intent.createChooser(
                     Intent(Intent.ACTION_SEND).setType("text/plain")

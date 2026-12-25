@@ -229,6 +229,7 @@ object Store {
     fun exportAll(c: Context): String = JSONObject()
         .put("subs", JSONArray(subs(c).map { toJson(it) }))
         .put("expenses", JSONArray(expenses(c).map { expToJson(it) }))
+        .put("cards", CardStore.export(c))
         .put("settings", runCatching { JSONObject(f(c, "settings.json").readText()) }.getOrDefault(JSONObject()))
         .toString(2)
 
@@ -238,6 +239,7 @@ object Store {
         val list = (0 until a.length()).map { fromJson(a.getJSONObject(it)) }
         saveSubs(c, list)
         o.optJSONArray("expenses")?.let { e -> saveExpenses(c, (0 until e.length()).map { expFromJson(e.getJSONObject(it)) }) }
+        o.optJSONArray("cards")?.let { CardStore.import(c, it) }
         o.optJSONObject("settings")?.let { write(c, "settings.json", it.toString()) }
         true
     }.getOrDefault(false)

@@ -38,20 +38,21 @@ object Reminders {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Ödeme hatırlatıcıları", NotificationManager.IMPORTANCE_HIGH))
         val today = LocalDate.now()
         Store.subs(c).filter { it.active }.forEach { s ->
+            val tutar = if (s.amount > 0) money(s.amount, s.currency) else "Tutar girilmedi"
             val base = (s.id % 100000).toInt() * 10
             // Geciken
             val late = s.overdue(today)
             if (late.isNotEmpty()) {
                 notify(c, nm, base + 1, s, late.first(), "Ödeme gecikti: ${s.name}",
-                    "${late.first().format(trFmt)} vadeli ${money(s.amount, s.currency)} ödendi olarak işaretlenmedi.")
+                    "${late.first().format(trFmt)} vadeli ödeme ($tutar) ödendi olarak işaretlenmedi.")
                 return@forEach
             }
             // Yaklaşan / bugün
             val next = s.nextDue(today) ?: return@forEach
             val days = next.toEpochDay() - today.toEpochDay()
             if (!s.isPaid(next) && (days == 0L || days == s.remindDays.toLong())) {
-                val text = if (days == 0L) "Bugün ödenecek: ${money(s.amount, s.currency)}"
-                else "$days gün sonra (${next.format(trShort)}): ${money(s.amount, s.currency)}"
+                val text = if (days == 0L) "Bugün ödenecek: $tutar"
+                else "$days gün sonra (${next.format(trShort)}): $tutar"
                 notify(c, nm, base + 2, s, next, s.name, text)
             }
             // Ücretsiz deneme

@@ -16,10 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
-/** Alt menü sekmelerinin ikonları: Özet, Abonelik, Fatura, Ödemeler, Harcama, Ayarlar. */
+/** Alt menü sekmelerinin ikonları: Özet, Abonelik, Fatura, Kartlar, Ödemeler, Harcama, Ayarlar. */
 val NAV_ICONS: List<ImageVector> = listOf(
     Icons.Rounded.Dashboard, Icons.Rounded.Subscriptions, Icons.Rounded.Receipt,
-    Icons.Rounded.Payments, Icons.Rounded.ShoppingCart, Icons.Rounded.Settings
+    Icons.Rounded.CreditCard, Icons.Rounded.Payments, Icons.Rounded.ShoppingCart, Icons.Rounded.Settings
 )
 
 /** Abonelik ya da faturanın ikonu: önce fatura türü, yoksa kategori. */
@@ -45,6 +45,7 @@ fun subIcon(s: Sub): ImageVector = when (s.name) {
         "Spor" -> Icons.Rounded.FitnessCenter
         "Alışveriş" -> Icons.Rounded.ShoppingBag
         "Telefon/İnternet" -> Icons.Rounded.Wifi
+        "Kredi kartı" -> Icons.Rounded.CreditCard
         "Fatura" -> Icons.Rounded.Receipt
         "Eğitim" -> Icons.Rounded.School
         else -> Icons.Rounded.Subscriptions
