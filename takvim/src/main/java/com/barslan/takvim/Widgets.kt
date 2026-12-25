@@ -282,6 +282,14 @@ private fun fitName(name: String, width: Float): Pair<String, Float> {
 
 
 /** Sıradaki maç widget'ının kartları: kaydırdıkça bir sonraki maç. */
+/** Turnuvanın resmî adı, iki satır: üstte sponsor/kurum, altta ad (2026-27 sezonu). */
+private fun tamAd(n: String) = when (n) {
+    "Türkiye Kupası" -> "Ziraat\nTürkiye Kupası"
+    "Süper Lig" -> "Trendyol\nSüper Lig"
+    "Avrupa Ligi", "Şampiyonlar Ligi", "Konferans Ligi" -> "UEFA\n$n"
+    else -> n
+}
+
 class MacKartlari : android.widget.RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
         private val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
@@ -297,7 +305,7 @@ class MacKartlari : android.widget.RemoteViewsService() {
             }
             return RemoteViews(c.packageName, R.layout.w_kart_mac).apply {
                 setTextViewText(R.id.k_label, day + if (x.timeKnown) " ${x.timeText}" else "")
-                setTextViewText(R.id.k_comp, if (x.competition.contains("Kupa")) "Kupa" else x.competition)
+                setTextViewText(R.id.k_comp, tamAd(x.competition))
                 // 54 dp: ev/uçak ikonu, noktalar ve boşluklar
                 val w = AppWidgetManager.getInstance(c).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 138
                 val (name, size) = fitName(pretty(x.opponent), (w - 54f).coerceAtLeast(40f))
