@@ -48,14 +48,35 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         continue-on-error: true
+        timeout-minutes: 8
+        env:
+          D: /tmp/ekran/a
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect
+          script: python3 .github/deneme/ekran.py klavye/build/outputs/apk/release/klavye-release.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          D: /tmp/ekran/b
         with:
           api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_5
+          ram-size: 4096M
           disable-animations: true
-          script: python3 .github/deneme/ekran.py klavye/build/outputs/apk/release/klavye-release.apk $(cat .github/deneme/yer.txt)
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu guest
+          script: python3 .github/deneme/ekran.py klavye/build/outputs/apk/release/klavye-release.apk
       - if: always()
         run: |
+          (sudo dmesg | tail -40; ls -la /tmp/android* ; free -m) > /tmp/ekran/ana.txt 2>&1 || true
+          tail -c 400000 /tmp/ekran/a/gunluk.txt > /tmp/ekran/a/g.txt; tail -c 400000 /tmp/ekran/b/gunluk.txt > /tmp/ekran/b/g.txt; rm -f /tmp/ekran/*/gunluk.txt
           cd /tmp/ekran && git init -q -b klavye-ekran && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add -A && git commit -qm ekran && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" klavye-ekran

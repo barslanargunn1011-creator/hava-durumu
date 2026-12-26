@@ -1,10 +1,12 @@
+import os
+D=os.environ.get("D","/tmp/ekran")
 import subprocess, time, re, sys, os
-P="com.barslan.klavye"; os.makedirs("/tmp/ekran",exist_ok=True); n=0
+P="com.barslan.klavye"; os.makedirs(D,exist_ok=True); n=0
 def sh(*a, **k): return subprocess.run(["adb","shell",*a],capture_output=True,text=True,**k).stdout
 def cek(ad):
     global n; n+=1
-    open("/tmp/ekran/cokme.txt","w").write(sh("logcat","-d","-s","AndroidRuntime:E","ExpressiveKeyboard:*","DEBUG:*")[-30000:])
-    open(f"/tmp/ekran/{n:02d}-{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    open(D+"/cokme.txt","w").write(sh("logcat","-d","-s","AndroidRuntime:E","ExpressiveKeyboard:*","DEBUG:*")[-30000:])
+    open(fD+"/{n:02d}-{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
 def dok():
     for _ in range(4):
         sh("uiautomator","dump","/sdcard/u.xml"); t=sh("cat","/sdcard/u.xml")
@@ -32,7 +34,7 @@ subprocess.run(["adb","install","-r",sys.argv[1]],check=True)
 sh("settings","put","secure","show_ime_with_hard_keyboard","1")
 sh("locale"); 
 IME=P+"/com.expressive.keyboard.ComposeKeyboardService"
-sh("logcat","-c")
+sh("logcat","-c"); G=subprocess.Popen(["adb","logcat","-v","time"],stdout=open(D+"/gunluk.txt","w"))
 sh("am","start","-n",P+"/com.expressive.keyboard.MainActivity"); time.sleep(6); cek("karsilama")
 W,H=map(int,re.search(r"(\d+)x(\d+)",sh("wm","size")).groups())
 tikla("Geç"); time.sleep(2); cek("ayarlar")
