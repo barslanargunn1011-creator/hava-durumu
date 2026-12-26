@@ -39,6 +39,10 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Kenar Işığı** (`kenar/`): Bildirim gelince ekranın çevresinde uygulamaya özel renkli ışık (bildirim erişimi ve üstte gösterme izni ister; bildirimler kaydedilmez).
 
+**Kestirmeler** (`kestirme/`): iOS Kestirmeler benzeri otomatik işler (`Calistir.kt`). Saat, Bluetooth, şarj, pil ve kulaklık tetikleyicileri. Android izin vermediği için Wi-Fi ve Bluetooth'u açıp kapatamaz.
+
+**TV Bakımı** (`tvbakim/`): Android TV için depolama ve bellek durumu, belleği boşaltma, büyük uygulamaları kaldırma.
+
 **Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
 
 **Klavye** (`klavye/`): Gboard tarzı Türkçe klavye. [Expressive Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) (MIT, `klavye/LICENSE`) temelli; Türkçe arayüz ve çevrimdışı Türkçe sözlük, Türkçe–İngilizce birlikte yazma, kısayollar, hazır yanıtlar, çevrimdışı mod ve düzenlenebilir 4 kare paneli eklendi. Kendi Gradle projesidir (`klavye/settings.gradle.kts`).

@@ -254,6 +254,7 @@ class Updater private constructor(context: Context) {
         val CATALOG = listOf(
             Item("com.barslan.anaekran", "ana-ekran-tv.apk", "BuGök"),
             Item("com.barslan.tvtarayici", "tv-tarayici.apk", "TV Tarayıcı"),
+            Item("com.barslan.tvbakim", "tv-bakimi.apk", "TV Bakımı"),
         )
         @Volatile private var instance: Updater? = null
         fun get(c: Context) = instance ?: synchronized(this) { instance ?: Updater(c).also { instance = it } }
