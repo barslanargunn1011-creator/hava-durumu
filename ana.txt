@@ -1,0 +1,48 @@
+[   11.103244] audit: type=1400 audit(1798287983.053:186): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1216 comm="apparmor_parser"
+[   11.287031] audit: type=1400 audit(1798287983.237:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1313 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.287162] audit: type=1400 audit(1798287983.237:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1313 comm="systemd-detect-" capability=38  capname="perfmon"
+[   11.287309] audit: type=1400 audit(1798287983.237:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1313 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   11.292606] hv_netvsc 3833c5ed-d13f-3833-c5ed-d13f3833c5ed eth0: VF slot 1 added
+[   11.294561] hv_pci b0f07e05-9e43-4625-a9c5-7bfec1d8109e: PCI VMBus probing: Using version 0x10004
+[   11.296187] hv_pci b0f07e05-9e43-4625-a9c5-7bfec1d8109e: PCI host bridge to bus 9e43:00
+[   11.296193] pci_bus 9e43:00: root bus resource [mem 0xfc0000000-0xfc00fffff window]
+[   11.296201] pci_bus 9e43:00: No busn resource found for root bus, will use [bus 00-ff]
+[   11.299490] pci 9e43:00:02.0: [15b3:1016] type 00 class 0x020000 PCIe Endpoint
+[   11.304882] pci 9e43:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]
+[   11.305858] pci 9e43:00:02.0: enabling Extended Tags
+[   11.321195] pci 9e43:00:02.0: 0.000 Gb/s available PCIe bandwidth, limited by Unknown x0 link at 9e43:00:02.0 (capable of 63.008 Gb/s with 8.0 GT/s PCIe x8 link)
+[   11.330618] pci_bus 9e43:00: busn_res: [bus 00-ff] end is updated to 00
+[   11.330633] pci 9e43:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   11.583754] loop0: detected capacity change from 0 to 8
+[   11.999427] NET: Registered PF_QIPCRTR protocol family
+[   12.012464] mlx5_core 9e43:00:02.0: enabling device (0000 -> 0002)
+[   12.015663] mlx5_core 9e43:00:02.0: firmware version: 14.30.5032
+[   12.107246] audit: type=1400 audit(1798287984.057:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1484 comm="apparmor_parser"
+[   12.156480] mlx5_core 9e43:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   12.256380] hv_netvsc 3833c5ed-d13f-3833-c5ed-d13f3833c5ed eth0: VF registering: eth1
+[   12.256435] mlx5_core 9e43:00:02.0 eth1: joined to eth0
+[   12.257104] mlx5_core 9e43:00:02.0 eth1: Disabling LRO, not supported in legacy RQ
+[   12.258387] mlx5_core 9e43:00:02.0 eth1: Disabling LRO, not supported in legacy RQ
+[   12.258475] mlx5_core 9e43:00:02.0 eth1: Disabling LRO, not supported in legacy RQ
+[   12.258484] mlx5_core 9e43:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   12.281162] mlx5_core 9e43:00:02.0 enP40515s1: renamed from eth1
+[   12.383321] MACsec IEEE 802.1AE
+[   12.419737] mlx5_core 9e43:00:02.0 enP40515s1: Link up
+[   12.445188] hv_netvsc 3833c5ed-d13f-3833-c5ed-d13f3833c5ed eth0: Data path switched to VF: enP40515s1
+[   12.761261] systemd-fstab-generator[1715]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.866444] audit: type=1400 audit(1798287984.816:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1748 comm="apparmor_parser"
+[   13.192599] Initializing XFRM netlink socket
+[   13.215984] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   13.736611] systemd-fstab-generator[2070]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.086133] Adding 3145724k swap on /swapfile.  Priority:-1 extents:15 across:152854528k 
+[   49.059079] hv_balloon: Max. dynamic memory size: 16384 MB
+[   78.323243] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  508.151708] kvm: kvm [3708]: vcpu0, guest rIP: 0xffffffffb1cc0474 Unhandled WRMSR(0xc0010007) = 0xffff
+total 24
+drwxr--r--  4 runner runner  4096 Dec 26 12:34 .
+drwxrwxrwt 14 root   root   12288 Dec 26 12:36 ..
+drwx------  6 runner runner  4096 Dec 26 12:34 emu-crash-37.3.10.db
+drwxr-xr-x  2 runner runner  4096 Dec 26 12:37 netsimd
+               total        used        free      shared  buff/cache   available
+Mem:           15983        7810        5334          37        3220        8172
+Swap:           3071        1935        1136
