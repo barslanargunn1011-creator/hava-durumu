@@ -82,6 +82,8 @@ private val turkish = Locale("tr", "TR")
 
 class MainActivity : ComponentActivity() {
     override fun onResume() { super.onResume(); clearContactCaches() }
+    /** Xiaomi uygulama açılınca simgedeki sayıyı siler; çıkarken okunmamış kaldıysa yeniden konur. */
+    override fun onStop() { super.onStop(); Unread.refresh(this) }
     private var target by mutableStateOf<Pair<Long, String>?>(null)
     private var draft by mutableStateOf("")
 
@@ -121,7 +123,7 @@ class MainActivity : ComponentActivity() {
 /** Widget'taki "+" düğmesi: yeni mesaj ekranını açar. */
 val composeRequest = androidx.compose.runtime.mutableIntStateOf(0)
 
-/** Sabit bildirime dokununca "Okunmayanlar" sekmesini açar. */
+/** Okunmamış sayısı bildirimine dokununca "Okunmayanlar" sekmesini açar. */
 private val unreadRequest = mutableIntStateOf(0)
 
 /** Ana listedeki sekme: 0 tümü, 1 okunmayanlar. Sohbetten dönünce aynı sekmede kalınır. */

@@ -42,7 +42,7 @@ object Remind {
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setContentIntent(pi)
             .setAutoCancel(true)
-            .build())
+            .build().badge(0))
     }
 }
 

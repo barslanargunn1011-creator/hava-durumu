@@ -237,7 +237,7 @@ fun notifyIncoming(c: Context, address: String, body: String) {
                     setSubText("Doğrulama kodu")
                 }
             }
-            .setContentIntent(open).setAutoCancel(true).build())
+            .setContentIntent(open).setAutoCancel(true).build().badge(0))
     }
 }
 

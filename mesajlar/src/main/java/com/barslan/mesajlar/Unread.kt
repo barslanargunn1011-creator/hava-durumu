@@ -13,12 +13,14 @@ import android.provider.Telephony
 import java.util.concurrent.Executors
 
 /**
- * Okunmamış mesaj sayısı ve sabit bildirimi: "5 okunmamış mesaj".
- * Yeni mesajda artar, okundukça azalır, hepsi okununca kalkar. Sessizdir; gelen mesajın kendi bildirimi ayrıca çıkar.
+ * Okunmamış mesaj sayısı: uygulama simgesinin üstünde kırmızı rozet (iOS gibi 1, 2, 3…).
+ * Android rozeti ancak bir bildirim varken gösterir. Bu yüzden en düşük önemde, sessiz bir bildirim taşıyıcı olarak durur:
+ * durum çubuğunda simgesi çıkmaz, panelin en altında kalır. Yeni mesajda artar, okundukça azalır, hepsi okununca kalkar.
  */
 object Unread {
     private const val ID = -77 // sohbet bildirimleri artı sayı kullanır
-    private const val CHANNEL = "okunmayan"
+    private const val CHANNEL = "rozet"
+    private const val OLD_CHANNEL = "okunmayan" // durum çubuğunda görünen eski sabit bildirim
     private val worker = Executors.newSingleThreadExecutor()
 
     private class Row(val thread: Long, val address: String, val body: String, val date: Long)
@@ -58,6 +60,7 @@ object Unread {
     @Synchronized
     fun update(c: Context) {
         val manager = c.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL)
         // Varsayılan SMS uygulaması değilken okundu bilgisi yazılamaz; sayı takılı kalmasın
         if (!isDefault(c) || !has(c, Manifest.permission.POST_NOTIFICATIONS) && android.os.Build.VERSION.SDK_INT >= 33) { manager.cancel(ID); return }
         val trash = Folders.trashedThreads(c)
@@ -76,11 +79,11 @@ object Unread {
         val total = threads.sumOf { it.second }
         if (total == 0) { manager.cancel(ID); return }
 
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Okunmamış mesaj sayısı", NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Simge üstündeki sayı", NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(true) })
         val open = PendingIntent.getActivity(c, 5, Intent(c, MainActivity::class.java).putExtra("unread", true)
             .setData(Uri.parse("mesajlar://unread")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        // Android 14+ sabit bildirimi de kaydırıp silmeye izin verir; silinirse yeniden konur
+        // Bildirim silinirse rozet de gider; yeniden konur
         val again = PendingIntent.getBroadcast(c, 6, Intent(c, UnreadReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val who = threads.take(4).joinToString(", ") { (name, n) -> if (n > 1) "$name ($n)" else name } +
             if (threads.size > 4) " ve ${threads.size - 4} kişi daha" else ""
@@ -90,15 +93,27 @@ object Unread {
             .setContentTitle("$total okunmamış mesaj")
             .setContentText(who)
             .setStyle(Notification.BigTextStyle().bigText(who))
-            .setNumber(total)
             .setGroup("okunmayan") // gelen mesaj bildirimleriyle tek grupta toplanmasın
-            .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+            // setOngoing yok: Xiaomi silinemeyen bildirimleri rozette saymaz
+            .setOnlyAlertOnce(true).setShowWhen(false)
             .setContentIntent(open).setDeleteIntent(again)
-            .build())
+            .setNumber(total).setBadgeIconType(Notification.BADGE_ICON_SMALL)
+            .build().badge(total))
     }
 }
 
-/** Telefon açılınca, uygulama güncellenince ya da bildirim silinince sabit bildirimi yeniden koyar. */
+/**
+ * Bildirimin simge rozetine kattığı sayı. Xiaomi (MIUI/HyperOS) normalde her bildirimi 1 sayar; kendi alanıyla değiştirilir.
+ * Sayıyı yalnızca [Unread] verir, öteki bildirimler 0 katar; yoksa aynı mesaj iki kez sayılırdı.
+ */
+fun Notification.badge(count: Int): Notification = apply {
+    runCatching {
+        val extra = javaClass.getDeclaredField("extraNotification").apply { isAccessible = true }.get(this)
+        extra?.javaClass?.getDeclaredMethod("setMessageCount", Int::class.javaPrimitiveType)?.apply { isAccessible = true }?.invoke(extra, count)
+    }
+}
+
+/** Telefon açılınca, uygulama güncellenince ya da bildirim silinince simgedeki sayıyı yeniden koyar. */
 class UnreadReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val pending = goAsync()

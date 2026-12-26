@@ -1,3 +1,4 @@
+Okunmamış mesaj sayısı artık iOS gibi uygulama simgesinin üstünde; durum çubuğundaki sabit bildirim kalktı.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: okunmamış sayısı ve yeni mesaj düğmesi.

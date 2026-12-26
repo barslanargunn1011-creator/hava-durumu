@@ -62,7 +62,7 @@
         <receiver android:name=".CopyCodeReceiver" android:exported="false" />
         <receiver android:name=".ReplyReceiver" android:exported="false" />
         <receiver android:name=".MarkReadReceiver" android:exported="false" />
-        <!-- Sabit "okunmamış mesaj" bildirimi: açılışta, güncellemeden sonra ve silinirse yeniden konur -->
+        <!-- Simge üstündeki okunmamış sayısı: açılışta, güncellemeden sonra ve silinirse yeniden konur -->
         <receiver android:name=".UnreadReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
