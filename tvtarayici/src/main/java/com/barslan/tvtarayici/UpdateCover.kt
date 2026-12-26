@@ -59,6 +59,8 @@ class UpdateCover : Activity() {
             addView(TextView(context).apply {
                 text = "BuGök güncelleniyor…"
                 textSize = 22f
+                // Dikey LinearLayout yazıyı tam genişlikte tutar; ortalamak için yazının kendi hizası gerekir
+                gravity = Gravity.CENTER
                 setTextColor(Color.WHITE)
                 setPadding(0, (18 * dp).toInt(), 0, 0)
             })
