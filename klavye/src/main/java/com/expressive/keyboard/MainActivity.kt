@@ -144,10 +144,16 @@ import kotlin.math.sqrt
 // ============================================================================
 
 class MainActivity : ComponentActivity() {
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        Getir.paylasilan(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashLog.install(this)
         super.onCreate(savedInstanceState)
         KeyboardPrefs.ensureInit(this)
+        Getir.paylasilan(intent)
         IconStore.ensureLoaded(this)
         PluginRepository.ensureLoaded(this)
         EmojiCatalog.warmUp(this)

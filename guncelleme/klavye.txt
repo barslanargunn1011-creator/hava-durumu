@@ -1,1 +1,1 @@
-Boyu ve görünümü Gboard ile aynı ölçüye geldi, en iyi öneri artık ortada, ayarlar Gboard sırasına yakın.
+Gboard kelimelerini alır: Gboard'da Kişisel sözlük → Dışa aktar → Klavye. WhatsApp sohbetinden ve kişi adlarından da öğrenir.

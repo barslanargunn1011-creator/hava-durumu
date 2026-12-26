@@ -55,6 +55,15 @@ object Kisayollar {
     fun duzelt(ham: String): String? = ham.trim().replace('I', 'ı').replace('İ', 'i').lowercase()
         .takeIf { k -> k.length in 1..24 && k.none { it.isWhitespace() } }
 
+    /** Var olan kısayollar korunur; eklenen sayısını döndürür. */
+    fun topluEkle(context: Context, yeni: Map<String, String>): Int {
+        val m = LinkedHashMap(oku(context))
+        val once = m.size
+        for ((k, v) in yeni) duzelt(k)?.let { if (v.isNotBlank()) m.putIfAbsent(it, v) }
+        if (m.size > once) yaz(context, m)
+        return m.size - once
+    }
+
     fun ekle(context: Context, kisa: String, uzun: String) {
         val k = duzelt(kisa) ?: return
         if (uzun.isBlank()) return
