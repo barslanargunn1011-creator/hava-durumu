@@ -34,6 +34,7 @@ sealed interface Sayfa {
     data object AyarS : Sayfa
     data object KartS : Sayfa
     data object DuyuruS : Sayfa
+    data object WidgetS : Sayfa
     data class UcretS(val aktarma: Int) : Sayfa
     data class YolS(val s: Secenek, val bas: Yer, val son: Yer) : Sayfa
 }
@@ -78,6 +79,8 @@ class MainActivity : ComponentActivity() {
             AppTheme(RENK, koyu) { Uygulama(durum) }
         }
     }
+
+    override fun onStop() { super.onStop(); W.tazele(this, null, zorla = true) }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); gelen.value = adres(intent) }
 
@@ -137,6 +140,9 @@ private fun Uygulama(d: Durum) {
                 else if (u.host == "ayar") yigin += Sayfa.AyarS
                 else if (u.host == "kart") yigin += Sayfa.KartS
                 else if (u.host == "ucret") yigin += Sayfa.UcretS(1)
+                else if (u.host == "widget") yigin += Sayfa.WidgetS
+                else if (u.host == "ana" || u.host == "yakin") { sekme = 0; rota.son = null; rota.sonuc = null }
+                else if (u.host == "yer") (if (k == "is") Depo.isYeri?.copy(ad = "İş") else Depo.ev?.copy(ad = "Ev"))?.let(::git) ?: run { sekme = 1 }
                 else if (u.host == "duyuru") yigin += Sayfa.DuyuruS
                 else if (u.host == "hatlar") d.hatlar = true
                 else if (u.host == "rota") geoOku(Uri.parse("geo:$k")).first?.let { n -> rota.zaman = u.getQueryParameter("saat")?.let(Saat::oku); git(Yer(Konum.adi(c, n), n)) }
@@ -156,6 +162,7 @@ private fun Uygulama(d: Durum) {
         is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
         Sayfa.AyarS -> AyarEkrani(geri, ac)
         Sayfa.DuyuruS -> DuyuruEkrani(geri)
+        Sayfa.WidgetS -> WidgetEkrani(geri)
         Sayfa.KartS -> KartEkrani(izin, geri, ac, ::git)
         is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {

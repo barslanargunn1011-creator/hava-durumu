@@ -30,7 +30,7 @@ import java.util.Locale
 @Composable
 fun HatlarPaneli(kapat: () -> Unit, ac: (Sayfa) -> Unit) {
     val p = LocalPal.current
-    ModalBottomSheet(kapat, sheetState = rememberModalBottomSheetState(), shape = PANEL_SEKLI, containerColor = p.bg.copy(alpha = .96f), contentColor = p.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = .22f), dragHandle = { Tutamac() }) {
+    ModalBottomSheet(kapat, sheetState = rememberModalBottomSheetState(), shape = PANEL_SEKLI, containerColor = p.bg, contentWindowInsets = { WindowInsets(0) }, contentColor = p.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = .22f), dragHandle = { Tutamac() }) {
         CompositionLocalProvider(LocalPal provides p) { HatlarEkrani(ac) }
     }
 }
@@ -53,7 +53,7 @@ private fun HatlarEkrani(ac: (Sayfa) -> Unit) {
         val t = q.trim().lowercase(tr)
         hatlar.orEmpty().filter { (tur == null || turu(it.kod) == tur) && (t.isEmpty() || it.kod.lowercase(tr).startsWith(t) || it.ad.lowercase(tr).contains(t)) }.distinctBy { hatAdi(it.kod) }
     }
-    LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(.94f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(.94f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 70.dp)) {
         item { Text("Hatlar", Modifier.fillMaxWidth().padding(bottom = 8.dp), color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {

@@ -152,7 +152,7 @@ fun HaritaEkrani(durak: String?, izin: Boolean, geri: () -> Unit, ac: (Sayfa) ->
         Harita(Modifier.fillMaxSize(), isaretler, sigdir = odak, yakinlik = 16.2, araclar = aracL, ben = ben, altBosluk = if (s != null) panel else 20.dp, bana = { tur++ },
             durdu = { n, z -> if (z > 13.5 && (orta?.metre(n) ?: 9999) > 450) orta = n })
         Row(Modifier.statusBarsPadding().padding(16.dp)) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f)); RoundIcon(Line.GEAR) { ac(Sayfa.AyarS) } }
-        if (s != null && komsular.isNotEmpty()) Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { panel = with(yog) { it.height.toDp() } }.fillMaxWidth().shadow(14.dp, PANEL_SEKLI).clip(PANEL_SEKLI).background(p.bg.copy(alpha = .94f))
+        if (s != null && komsular.isNotEmpty()) Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { panel = with(yog) { it.height.toDp() } }.fillMaxWidth().shadow(14.dp, PANEL_SEKLI).clip(PANEL_SEKLI).background(p.bg.copy(alpha = .97f))
             .pointerInput(s.no) { var t = 0f; detectVerticalDragGestures(onDragStart = { t = 0f }, onDragEnd = { if (t < -50.dp.toPx()) ac(Sayfa.DurakS(s)) }) { _, dy -> t += dy } }.navigationBarsPadding().padding(bottom = 12.dp)) {
             Tutamac()
             HorizontalPager(sayfa, key = { komsular.getOrNull(it)?.no ?: it }, verticalAlignment = Alignment.Bottom) { i ->

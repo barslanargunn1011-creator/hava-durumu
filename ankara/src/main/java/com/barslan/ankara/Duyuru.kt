@@ -20,9 +20,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.LocalDate
 
 /** EGO'nun yayınladığı duyuru; metni olduğu gibi gösterilir. */
-data class Duyuru(val id: String, val baslik: String, val tarih: String, val metin: String)
+data class Duyuru(val id: String, val baslik: String, val tarih: String, val metin: String) {
+    /** Kısıtlamanın kalktığını bildiren duyuru. */
+    val bitti get() = Regex("normal g[üu]zerg|sona er|yeniden (?:hizmet|sefer)", RegexOption.IGNORE_CASE).containsMatchIn(baslik)
+    val gun: LocalDate? get() = Regex("(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})").find(tarih)?.destructured?.let { (g, a, y) -> runCatching { LocalDate.of(y.toInt(), a.toInt(), g.toInt()) }.getOrNull() }
+}
 
 /** Duyuruda adı geçen hatlar. Sayılar yalnızca gerçek hat listesinde varsa ve metin hatlardan söz ediyorsa sayılır. */
 fun duyuruHatlari(t: String, bilinen: Set<String>): List<String> {
@@ -48,7 +53,11 @@ object Duyurular {
         liste = x.map { it to duyuruHatlari(it.baslik + " " + it.metin, h) }; zaman = System.currentTimeMillis()
     }
 
-    fun hattin(kod: String) = liste.orEmpty().filter { hatAdi(kod) in it.second }.map { it.first }
+    /** Hattı ilgilendiren, hâlâ geçerli görünen duyurular: son iki hafta ve "normal güzergâhına döndü" haberinden sonrası. */
+    fun hattin(kod: String): List<Duyuru> {
+        val sinir = LocalDate.now().minusDays(14)
+        return liste.orEmpty().filter { hatAdi(kod) in it.second }.map { it.first }.takeWhile { !it.bitti }.filter { d -> d.gun?.let { it >= sinir } ?: true }
+    }
     /** Önce favori hatları ilgilendirenler; EGO'nun sırası korunur. */
     fun sirali() = Depo.hatlar.map { hatAdi(it.first) }.toSet().let { f -> liste.orEmpty().sortedBy { x -> if (x.second.any { it in f }) 0 else 1 } }
 }
@@ -64,12 +73,13 @@ private fun Etiketler(l: List<String>) = Row(horizontalArrangement = Arrangement
 fun DuyuruSeridi(modifier: Modifier = Modifier, ac: () -> Unit) {
     val p = LocalPal.current
     LaunchedEffect(Unit) { Duyurular.yenile() }
-    val (d, h) = Duyurular.sirali().firstOrNull() ?: return
+    val fav = Depo.hatlar.map { hatAdi(it.first) }.toSet()
+    val (d, h) = Duyurular.sirali().firstOrNull { (d, h) -> h.any { k -> Duyurular.hattin(k).any { it.id == d.id } } && (fav.isEmpty() || h.any { it in fav } || h.any { it[0].isLetter() }) } ?: return
     Row(modifier.fillMaxWidth().glass(p, RoundedCornerShape(24.dp)).clickable(onClick = ac).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFFFFB52E).copy(alpha = .22f)), contentAlignment = Alignment.Center) { LineIcon(Line.WARNING, if (p.dark) Color(0xFFFFB52E) else Color(0xFFB36B00), 20.dp) }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(d.baslik, color = p.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (h.isNotEmpty()) Box(Modifier.padding(top = 6.dp)) { Etiketler(h) } else Hint("Hat durumu ve duyurular")
+            Box(Modifier.padding(top = 6.dp)) { Etiketler(h) }
         }
         LineIcon(Line.NEXT, p.muted, 16.dp)
     }
@@ -79,13 +89,15 @@ fun DuyuruSeridi(modifier: Modifier = Modifier, ac: () -> Unit) {
 fun DuyuruKarti(d: Duyuru, hatlar: List<String>, acikBasla: Boolean = false) {
     val p = LocalPal.current; var acik by remember(d.id) { mutableStateOf(acikBasla) }
     val ray = hatlar.firstOrNull()?.get(0)?.isLetter() ?: d.baslik.contains("metro", true)
+    var metin by remember(d.id) { mutableStateOf(d.metin) }; var alindi by remember(d.id) { mutableStateOf(d.metin.isNotEmpty()) }
+    LaunchedEffect(acik) { if (acik && !alindi) { metin = denet { Ego.duyuruMetni(d) }.orEmpty(); alindi = true } }
     Column(Modifier.fillMaxWidth().glass(p).clickable { acik = !acik }) {
-        Image(painterResource(if (ray) R.drawable.duyuru_ray else R.drawable.duyuru_yol), null, Modifier.fillMaxWidth().height(if (acik) 118.dp else 84.dp), contentScale = ContentScale.Crop, alignment = Alignment.BottomCenter)
+        if (hatlar.isNotEmpty()) Image(painterResource(if (ray) R.drawable.duyuru_ray else R.drawable.duyuru_yol), null, Modifier.fillMaxWidth().height(if (acik) 118.dp else 84.dp), contentScale = ContentScale.Crop, alignment = Alignment.BottomCenter)
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (hatlar.isNotEmpty()) Etiketler(hatlar)
             Text(d.baslik, color = p.ink, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
-            if (acik && d.metin.isNotEmpty()) Text(d.metin, color = p.ink, fontSize = 15.sp, lineHeight = 21.sp)
-            Row { Hint("EGO duyurusu" + if (d.tarih.isNotEmpty()) " · ${d.tarih}" else "", Modifier.weight(1f)); if (d.metin.isNotEmpty()) Text(if (acik) "Kapat" else "Devamı", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+            if (acik && !alindi) Hint("Yükleniyor") else if (acik) Text(metin.ifEmpty { "EGO bu duyuru için ayrıntı vermiyor." }, color = p.ink, fontSize = 15.sp, lineHeight = 21.sp)
+            Row { Hint("EGO duyurusu" + if (d.tarih.isNotEmpty()) " · ${d.tarih}" else "", Modifier.weight(1f)); Text(if (acik) "Kapat" else "Devamı", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }

@@ -46,5 +46,60 @@
         </activity-alias>
         <service android:name=".Takip" android:exported="false" android:foregroundServiceType="location" />
         <receiver android:name=".SonSefer" android:exported="false" />
+        <receiver android:name=".WSaat" android:exported="false" />
+        <!-- Widget'lar (Widgetlar.kt) -->
+        <activity android:name=".WidgetSec" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter></activity>
+        <receiver android:name=".DurakK" android:label="Favori durak 2×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_durak_k" />
+        </receiver>
+        <receiver android:name=".DurakO" android:label="Favori durak 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_durak_o" />
+        </receiver>
+        <receiver android:name=".DurakB" android:label="Favori durak 4×4" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_durak_b" />
+        </receiver>
+        <receiver android:name=".DurakSerit" android:label="Favori durak 2×1" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_durak_s" />
+        </receiver>
+        <receiver android:name=".HatK" android:label="Favori hat 2×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_hat_k" />
+        </receiver>
+        <receiver android:name=".HatO" android:label="Favori hat 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_hat_o" />
+        </receiver>
+        <receiver android:name=".RayliK" android:label="Raylı sefer 2×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rayli_k" />
+        </receiver>
+        <receiver android:name=".RayliO" android:label="Raylı sefer 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rayli_o" />
+        </receiver>
+        <receiver android:name=".RotaK" android:label="Hızlı rota 2×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rota_k" />
+        </receiver>
+        <receiver android:name=".RotaO" android:label="Hızlı rota 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_rota_o" />
+        </receiver>
+        <receiver android:name=".DurumK" android:label="Hat durumu 2×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_durum_k" />
+        </receiver>
+        <receiver android:name=".DurumO" android:label="Hat durumu 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_durum_o" />
+        </receiver>
+        <receiver android:name=".YakinO" android:label="Yakındaki duraklar 4×2" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_yakin_o" />
+        </receiver>
     </application>
 </manifest>

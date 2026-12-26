@@ -31,7 +31,7 @@ fun PanelliHarita(oran: Float, harita: @Composable (Dp) -> Unit, ust: @Composabl
     val p = LocalPal.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val boy = maxHeight; val kapali = boy * oran
-        BottomSheetScaffold(scaffoldState = rememberBottomSheetScaffoldState(), sheetPeekHeight = kapali, sheetShape = PANEL_SEKLI, sheetContainerColor = p.bg.copy(alpha = .92f), sheetContentColor = p.ink,
+        BottomSheetScaffold(scaffoldState = rememberBottomSheetScaffoldState(), sheetPeekHeight = kapali, sheetShape = PANEL_SEKLI, sheetContainerColor = p.bg.copy(alpha = .97f), sheetContentColor = p.ink,
             sheetTonalElevation = 0.dp, sheetShadowElevation = 14.dp, containerColor = Color.Transparent, sheetDragHandle = { Tutamac() },
             sheetContent = { Column(Modifier.fillMaxWidth().height(boy * .88f), content = panel) }) {
             Box(Modifier.fillMaxSize()) { harita(kapali); ust() }
