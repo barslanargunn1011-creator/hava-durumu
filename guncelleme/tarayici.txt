@@ -1,4 +1,4 @@
-Yeni: video indirme düğmesi. Sayfada video bulununca adres çubuğunda çıkar, kalite seçip MP4 olarak indirirsin.
+Yeni: video indirme düğmesi, yapay zekâya sorma, gizli yer imleri, veri tasarrufu ve takip kodsuz link kopyalama.
 Yeni: arama önerileri, kapatılan sekmeyi geri açma, PDF kaydetme, sesli okuma, gizli sekme kilidi, linklerden takip kodu silme, ana ekrana ekleme. Google JavaScript sayfası düzeltildi.
 Google aramasında çıkan "JavaScript etkinleştirin" sayfası düzeltildi. Scriptler kapalıysa altta uyarı ve Aç düğmesi çıkar.
 İlk sürüm: reklam ve izleyici engeli, çerezleri kendiliğinden reddetme, gizli sekme, okuma modu, karanlık sayfa, çeviri özel DNS ve Tor ile gizli bağlantı.

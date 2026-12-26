@@ -17,6 +17,7 @@
     <queries>
         <package android:name="org.torproject.android" />
         <package android:name="com.barslan.sifre" />
+        <package android:name="com.barslan.reklamengel" />
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
     </queries>
     <!-- Tarayıcı olduğu için HTTPS desteklemeyen siteler de açılabilmeli -->

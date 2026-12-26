@@ -2,8 +2,6 @@ package com.barslan.tarayici
 
 import android.app.DownloadManager
 import android.app.role.RoleManager
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -57,13 +55,13 @@ private fun Alttan(kapat: () -> Unit, ic: @Composable ColumnScope.() -> Unit) = 
 
 @Composable
 fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
-    val act = m.act; val im = m.veri.imler.firstOrNull { it.url == s.url }
+    val act = m.act; val im = m.imler(s.gizli).firstOrNull { it.url == s.url }; var zeka by remember { mutableStateOf(false) }
     Alttan(kapat) {
         if (!s.ev) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Dugme(Icons.Outlined.ArrowForward, "İleri", acik = s.ileri) { s.web?.goForward(); kapat() }
-            Dugme(if (im == null) Icons.Outlined.StarBorder else Icons.Outlined.Star, "Yer imi", if (im == null) Yazi else Color(0xFFE09A00)) { m.degis { v -> if (im == null) v.copy(imler = listOf(Yer(s.baslik.ifBlank { s.host }, s.url)) + v.imler) else v.copy(imler = v.imler - im) }; m.mesaj(if (im == null) "Yer imlerine eklendi" else "Yer imi silindi"); kapat() }
+            Dugme(if (im == null) Icons.Outlined.StarBorder else Icons.Outlined.Star, "Yer imi", if (im == null) Yazi else Color(0xFFE09A00)) { m.imDegis(s.gizli) { v -> if (im == null) listOf(Yer(s.baslik.ifBlank { s.host }, Temiz.link(s.url))) + v else v - im }; m.mesaj(if (im == null) (if (s.gizli) "Gizli yer imlerine eklendi" else "Yer imlerine eklendi") else "Yer imi silindi"); kapat() }
             Dugme(Icons.Outlined.Shield, "Koruma") { ac("kalkan") }
-            Dugme(Icons.Outlined.Share, "Paylaş") { kapat(); act.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s.url), null)) }
+            Dugme(Icons.Outlined.Share, "Paylaş") { kapat(); act.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Temiz.link(s.url)), null)) }
             Dugme(Icons.Outlined.Refresh, "Yenile") { m.yenile(); kapat() }
         }
         Satir(Icons.Outlined.Add, "Yeni sekme") { m.yeni(); kapat() }
@@ -75,6 +73,10 @@ fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
         Satir(Icons.Outlined.StarBorder, "Yer imleri") { ac("imler") }
         if (!s.ev) {
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
+            Satir(Icons.Outlined.AutoAwesome, "Yapay zekâya sor") { zeka = !zeka }
+            if (zeka) Column(Modifier.padding(start = 28.dp)) { listOf("Sayfayı özetle" to "Bu sayfayı Türkçe, kısa ve anlaşılır özetle.", "Basitçe anlat" to "Bu sayfada anlatılanı hiç bilmeyen birine anlatır gibi Türkçe açıkla.", "Doğru mu, kontrol et" to "Bu sayfadaki iddiaları kontrol et; hangileri doğru, hangileri şüpheli, Türkçe yaz.").forEach { (ad, i) -> Satir(Icons.Outlined.ChevronRight, ad) { kapat(); m.zekaya(i) } }
+                Text("Sayfanın yazısı, seçtiğin yapay zekâ uygulamasına gönderilir.", Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp), color = Soluk, fontSize = 13.sp) }
+            Satir(Icons.Outlined.ContentCopy, "Linki kopyala") { m.kopyala(s.url); kapat() }
             Satir(Icons.Outlined.Search, "Sayfada bul") { ac("bul") }
             Satir(Icons.Outlined.MenuBook, "Okuma modu") { ac("oku") }
             Satir(Icons.Outlined.Translate, "Türkçeye çevir") { kapat(); m.git("https://translate.google.com/translate?sl=auto&tl=tr&u=" + URLEncoder.encode(s.url, "UTF-8"), s) }
@@ -148,14 +150,14 @@ fun Videolar(m: Motor, s: Sekme, kapat: () -> Unit) {
 
 @Composable
 fun UzunBas(m: Motor, s: Sekme, u: Uzun) {
-    val kapat = { m.uzun = null }; val pano = m.act.getSystemService(ClipboardManager::class.java)
+    val kapat = { m.uzun = null }
     Alttan(kapat) {
         (u.link ?: u.resim)?.let { Text(it, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = Soluk, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         u.link?.let { l ->
             Satir(Icons.Outlined.Add, "Yeni sekmede aç") { kapat(); m.yeni(l, s.gizli, false, s.id); m.mesaj("Arka planda açıldı") }
             if (!s.gizli) Satir(Icons.Outlined.VisibilityOff, "Gizli sekmede aç") { kapat(); m.yeni(l, true) }
-            Satir(Icons.Outlined.ContentCopy, "Bağlantıyı kopyala") { pano.setPrimaryClip(ClipData.newPlainText("Bağlantı", l)); m.mesaj("Kopyalandı"); kapat() }
-            Satir(Icons.Outlined.Share, "Bağlantıyı paylaş") { kapat(); m.act.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, l), null)) }
+            Satir(Icons.Outlined.ContentCopy, "Bağlantıyı kopyala") { m.kopyala(l); kapat() }
+            Satir(Icons.Outlined.Share, "Bağlantıyı paylaş") { kapat(); m.act.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Temiz.link(l)), null)) }
             Satir(Icons.Outlined.Download, "Bağlantıyı indir") { kapat(); m.indir(s, l) }
         }
         u.resim?.let { r ->
@@ -190,6 +192,10 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
             Bolum("Sosyal medya engeli") {
                 Text("Başka sitelerdeki bu düğme ve gömülü içerikler yüklenmez.", color = Soluk, fontSize = 13.sp)
                 listOf("facebook" to "Facebook ve Instagram", "x" to "X (Twitter)", "linkedin" to "LinkedIn", "google" to "Google ile giriş düğmeleri").forEach { (k, ad) -> Anahtar(ad, "", k in a.sosyal) { v -> d { it.copy(sosyal = if (v) it.sosyal + k else it.sosyal - k) } } }
+            }
+            Bolum("Güvenlik duvarı") {
+                Text("Bütün uygulamalarda reklam ve izleyici engeli için Reklam Engel uygulaman kullanılır.", color = Soluk, fontSize = 13.sp)
+                TextButton({ val i = act.packageManager.getLaunchIntentForPackage("com.barslan.reklamengel"); if (i != null) act.startActivity(i) else m.mesaj("Reklam Engel kurulu değil. Burak Store'dan yükle.") }) { Text("Reklam Engel'i aç") }
             }
             Bolum("VPN") {
                 Secenek("Bağlantı", listOf("Yok", "Tor (Orbot)", "Kendi sunucum"), a.vpn) { i -> d { it.copy(vpn = i) }; if (i == 0) { m.vpnKapat(); m.vpnDurum = "" } else m.vpnAc() }
@@ -228,6 +234,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
             }
             Bolum("Görünüm") {
                 Secenek("Adres çubuğu", listOf("Altta", "Üstte"), if (a.altta) 0 else 1) { i -> d { it.copy(altta = i == 0) } }
+                Anahtar("Veri ve pil tasarrufu", "Resimler ve kendiliğinden başlayan videolar yüklenmez.", a.tasarruf) { v -> d { it.copy(tasarruf = v) } }
                 Anahtar("Karanlık sayfa", "Açık renkli siteleri koyulaştırır.", a.karanlik) { v -> d { it.copy(karanlik = v) } }
                 Anahtar("Her sitede yakınlaştırabil", "Yakınlaştırmayı engelleyen sitelerde de.", a.zum) { v -> d { it.copy(zum = v) } }
                 Anahtar("Masaüstü sitesi", "", a.masaustu) { v -> d { it.copy(masaustu = v) } }

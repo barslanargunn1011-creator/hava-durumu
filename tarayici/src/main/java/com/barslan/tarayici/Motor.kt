@@ -88,6 +88,19 @@ class Motor(val act: MainActivity) {
         if (once.engel != ayar.engel && ayar.engel != Koruma.KAPALI) thread { Koruma.guncelle(act.applicationContext, ayar) }
         if (once.karanlik != ayar.karanlik) sekmeler.forEach { it.web?.reload() }
     }
+    /** Bulunulan moda göre yer imleri: gizli sekmede gizli olanlar. */
+    fun imler(gizli: Boolean) = if (gizli) veri.gizliIm else veri.imler
+    fun imDegis(gizli: Boolean, f: (List<Yer>) -> List<Yer>) = degis { if (gizli) it.copy(gizliIm = f(it.gizliIm)) else it.copy(imler = f(it.imler)) }
+    fun kopyala(u: String) { act.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Bağlantı", Temiz.link(u))); mesaj("Kopyalandı") }
+    /** Sayfanın yazısını telefondaki yapay zekâ uygulamasına gönderir; seçimi kullanıcı yapar. */
+    fun zekaya(istek: String) {
+        val s = sekme; val w = s.web ?: return
+        w.evaluateJavascript(OKU_JS) { r ->
+            val y = runCatching { val o = org.json.JSONObject(org.json.JSONTokener(r).nextValue() as String); val a = o.getJSONArray("m"); o.getString("b") + "\n\n" + (0 until a.length()).joinToString("\n") { a.getJSONArray(it).getString(1) } }.getOrDefault("")
+            val t = istek + "\n\nSayfa: " + Temiz.link(s.url) + if (y.length > 100) "\n\n" + y.take(12_000) else ""
+            runCatching { act.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Hangi yapay zekâya sorulsun?")) }.onFailure { mesaj("Açılamadı") }
+        }
+    }
     fun mesaj(t: String) = Toast.makeText(act, t, Toast.LENGTH_LONG).show()
 
     // ---- Sekmeler ----
@@ -174,7 +187,7 @@ class Motor(val act: MainActivity) {
     private fun js(w: WebView, h: String) { val v = ayar.jsVar(h); if (w.settings.javaScriptEnabled != v) w.settings.javaScriptEnabled = v }
     private fun uygula(s: Sekme, w: WebView) {
         w.settings.apply {
-            textZoom = ayar.yazi; mediaPlaybackRequiresUserGesture = !ayar.otoOynat; safeBrowsingEnabled = ayar.guvenli
+            textZoom = ayar.yazi; mediaPlaybackRequiresUserGesture = !ayar.otoOynat || ayar.tasarruf; blockNetworkImage = ayar.tasarruf; safeBrowsingEnabled = ayar.guvenli
             val ua = WebSettings.getDefaultUserAgent(act).replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+ "), "")
             userAgentString = if (ayar.masaustu) ua.replace(Regex("\\(Linux; Android[^)]*\\)"), "(X11; Linux x86_64)").replace(" Mobile ", " ") else ua
         }

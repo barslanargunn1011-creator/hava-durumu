@@ -90,6 +90,7 @@ fun Ekran(m: Motor) {
             if (!s.ev && s.hata == null && !a.jsVar(s.host)) Row(Modifier.fillMaxWidth().background(Color(0xFFFFE9C7)).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Scriptler kapalı, sayfa düzgün çalışmayabilir", Modifier.weight(1f), color = Yazi, fontSize = 14.sp); TextButton({ m.scriptAc() }) { Text("Aç") }
             }
+            if (!s.ev && a.tasarruf) Row(Modifier.fillMaxWidth().background(AcikMavi).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text("Veri tasarrufu açık, resimler yüklenmiyor", Modifier.weight(1f), color = Yazi, fontSize = 14.sp); TextButton({ m.ayarla { it.copy(tasarruf = false) }; m.yenile() }) { Text("Kapat") } }
             if (pano == "bul") Bul(m, s) { pano = "" }
             if (a.altta && !s.ev) AdresCubugu(m, s, renk, { pano = "adres" }, { pano = "video" }) { pano = "kalkan" }
             // Klavye açıkken sayfaya yer kalsın
@@ -108,7 +109,7 @@ fun Ekran(m: Motor) {
         when (pano) {
             "adres" -> AdresYaz(m, s, kapat)
             "sekmeler" -> Sekmeler(m, kapat)
-            "imler" -> Liste(m, "Yer imleri", m.veri.imler, kapat, { x -> m.degis { it.copy(imler = it.imler - x) } }, null)
+            "imler" -> Liste(m, if (s.gizli) "Gizli yer imleri" else "Yer imleri", m.imler(s.gizli), kapat, { x -> m.imDegis(s.gizli) { it - x } }, null)
             "gecmis" -> Liste(m, "Geçmiş", m.veri.gecmis, kapat, { x -> m.degis { it.copy(gecmis = it.gecmis - x) } }) { m.degis { it.copy(gecmis = emptyList()) } }
             "ayar" -> Ayarlar(m, kapat)
             "oku" -> Oku(m, s, kapat)
@@ -230,7 +231,7 @@ private fun AdresYaz(m: Motor, s: Sekme, kapat: () -> Unit) {
     LaunchedEffect(Unit) { odak.requestFocus() }
     val oneri = remember(t.text) {
         val q = t.text.trim(); if (q.isEmpty() || q == s.url) m.veri.gecmis.distinctBy { it.url }.take(12)
-        else (m.veri.imler + m.veri.gecmis).filter { it.ad.contains(q, true) || it.url.contains(q, true) }.distinctBy { it.url }.take(20)
+        else (m.imler(s.gizli) + m.veri.gecmis).filter { it.ad.contains(q, true) || it.url.contains(q, true) }.distinctBy { it.url }.take(20)
     }
     var gelen by remember { mutableStateOf<List<String>>(emptyList()) }
     LaunchedEffect(t.text) {
@@ -255,7 +256,7 @@ private fun AdresYaz(m: Motor, s: Sekme, kapat: () -> Unit) {
         LazyColumn(Modifier.weight(1f), reverseLayout = alt) {
             if (t.text.isNotBlank() && t.text != s.url) item { Oneri(Icons.Outlined.Search, t.text.trim(), MOTORLAR[if (s.gizli) m.veri.ayar.gizliMotor else m.veri.ayar.motor].first + " ile ara") { kapat(); m.git(m.ayar.ara(t.text.trim(), s.gizli)) } }
             items(gelen) { x -> Oneri(Icons.Outlined.Search, x, "Arama önerisi") { kapat(); m.git(m.ayar.ara(x, false)) } }
-            items(oneri) { y -> Oneri(if (y in m.veri.imler) Icons.Outlined.StarBorder else Icons.Outlined.History, y.ad, y.url.removePrefix("https://")) { git(y.url) } }
+            items(oneri) { y -> Oneri(if (y in m.imler(s.gizli)) Icons.Outlined.StarBorder else Icons.Outlined.History, y.ad, y.url.removePrefix("https://")) { git(y.url) } }
         }
         if (alt) cubuk()
     }
@@ -327,7 +328,7 @@ private fun Bul(m: Motor, s: Sekme, kapat: () -> Unit) {
     BackHandler(onBack = bitir)
 }
 
-private const val OKU_JS = """(function(){var a=[].slice.call(document.querySelectorAll('article,main,[itemprop=articleBody],[role=main],section,div')),e=null,p=0;
+internal const val OKU_JS = """(function(){var a=[].slice.call(document.querySelectorAll('article,main,[itemprop=articleBody],[role=main],section,div')),e=null,p=0;
 a.forEach(function(x){var n=0;[].forEach.call(x.children,function(c){if(/^(P|H2|H3|UL|OL|BLOCKQUOTE)$/.test(c.tagName))n+=(c.innerText||'').length});if(/^(ARTICLE)$/.test(x.tagName))n=n*1.3+[].reduce.call(x.querySelectorAll('p'),function(t,c){return t+(c.innerText||'').length},0)*0.9;if(n>p){p=n;e=x}});
 if(!e||p<250)return '';var o=[];e.querySelectorAll('h2,h3,p,li,blockquote').forEach(function(x){if(x.closest('nav,aside,footer,form,figure')||(x.tagName=='P'&&x.closest('li,blockquote')))return;var t=(x.innerText||'').replace(/\s+/g,' ').trim();if(t.length>1)o.push([x.tagName,t])});
 var h=document.querySelector('h1');return JSON.stringify({b:(h&&h.innerText||document.title).trim(),m:o.slice(0,900)})})()"""
