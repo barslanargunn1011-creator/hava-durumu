@@ -1,0 +1,1 @@
+İlk sürüm: büyük düğmeli harita, müzik, arama, hız ve sesli komut; AUX ve şarj takılınca kendiliğinden açılabilir.

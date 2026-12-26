@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><solid android:color="#F01D66E0" /><stroke android:width="2dp" android:color="#FFFFFFFF" /></shape></item>
+    <item android:drawable="@drawable/ic_bildirim" android:left="17dp" android:top="17dp" android:right="17dp" android:bottom="17dp" />
+</layer-list>

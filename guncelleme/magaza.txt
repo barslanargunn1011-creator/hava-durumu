@@ -1,3 +1,4 @@
+Yeni uygulama eklendi: Sürüş Ekranı. Pil Bakımı, Kenar Işığı ve Kestirmeler kaldırıldı.
 Pil Bakımı, Kenar Işığı ve Kestirmeler listeden kaldırıldı.
 Yeni uygulama eklendi: Ne İzlesem.
 Yeni uygulamalar eklendi: Kestirmeler ve TV Bakımı.
