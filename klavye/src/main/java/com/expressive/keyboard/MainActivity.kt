@@ -300,6 +300,9 @@ private fun SettingsNavigation(settings: KeyboardSettings) {
     var history by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(arrayListOf<SettingsPage>()) }
     val page = history.lastOrNull() ?: SettingsPage.HOME
     var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(SettingsTab.APPEARANCE) }
+    LaunchedEffect(AyarAc.sayfa) {
+        AyarAc.sayfa?.let { history = arrayListOf(it); AyarAc.sayfa = null }
+    }
     var searchFocus by remember { mutableStateOf<SearchFocusTarget?>(null) }
     var focusNonce by remember { mutableIntStateOf(0) }
     val back: () -> Unit = {

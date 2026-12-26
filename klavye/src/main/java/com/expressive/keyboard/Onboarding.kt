@@ -172,11 +172,6 @@ fun OnboardingScreen(settings: KeyboardSettings, onFinish: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     fun go(d: Int) { step = steps[(step.ordinal + d).coerceIn(0, steps.lastIndex)] }
     androidx.activity.compose.BackHandler(enabled = step != OnbStep.WELCOME) { go(-1) }
-    // новичкам — спокойная панель: ИИ, переводчик, GIF и плагины выключены, пока их не включат
-    LaunchedEffect(Unit) {
-        val sp = KeyboardPrefs.prefs(context)
-        if (!sp.contains("toolbar_hidden")) KeyboardPrefs.edit(context) { putString("toolbar_hidden", ONB_EXTRAS.joinToString(",") { it.first }) }
-    }
     Scaffold(containerColor = cs.surfaceContainer) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.fillMaxSize().widthIn(max = 720.dp).padding(horizontal = 20.dp)) {
@@ -345,12 +340,6 @@ private fun ShapesStep(settings: KeyboardSettings) {
     ShapeAmountPicker(settings)
 }
 
-/** Функции на панели над клавиатурой, которые новичку не нужны с первого дня. */
-internal val ONB_EXTRAS = listOf(
-    "translate" to "Переводчик",
-    "gif" to "GIF"
-)
-
 @Composable
 private fun FeaturesStep(settings: KeyboardSettings) {
     val context = LocalContext.current
@@ -378,19 +367,6 @@ private fun FeaturesStep(settings: KeyboardSettings) {
         }
         ToggleItem(Icons.AutoMirrored.Rounded.VolumeUp, "Звук клавиш", null, settings.soundEnabled) { v ->
             KeyboardPrefs.edit(context) { putBoolean("sound_enabled", v) }
-        }
-    }
-    SettingsSection("Дополнительно на панели") {
-        val hidden = settings.toolbarHiddenSet
-        val icons = mapOf(
-            "ai_fix" to Icons.Rounded.AutoFixHigh, "translate" to Icons.Rounded.Translate,
-            "gif" to Icons.Rounded.GifBox, "plugins" to Icons.Rounded.Extension
-        )
-        ONB_EXTRAS.forEach { (id, title) ->
-            ToggleItem(icons[id] ?: Icons.Rounded.Extension, title, null, id !in hidden) { on ->
-                val next = if (on) hidden - id else hidden + id
-                KeyboardPrefs.edit(context) { putString("toolbar_hidden", next.joinToString(",")) }
-            }
         }
     }
 }

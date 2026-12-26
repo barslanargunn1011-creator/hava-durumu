@@ -172,7 +172,7 @@ data class KeyboardSettings(
     val shapePreset: String = ExpressiveShapePreset.CIRCLE.id,
     val waveCount: Int = 12,
     val waveAmplitudePercent: Float = 6f,
-    val showNumberRow: Boolean = false,
+    val showNumberRow: Boolean = true,
     val showKeyBorders: Boolean = false,
     val keyPreview: Boolean = true,
     val autoCapitalize: Boolean = true,
@@ -224,7 +224,7 @@ data class KeyboardSettings(
     // --- клавиши ---
     val keyLabelScale: Float = 1f,
     val fontWeight: Int = 500,
-    val showHints: Boolean = true,
+    val showHints: Boolean = false,
     val sidePaddingDp: Float = 6f,
     val oneHanded: String = "OFF",                // OFF | LEFT | RIGHT
     val oneHandedWidth: Float = 0.7f,
@@ -265,7 +265,7 @@ data class KeyboardSettings(
     /** Пока есть подсказки слов, кнопки меню и микрофона прячутся — подсказкам вся ширина. */
     val suggestionsFullWidth: Boolean = false,
     val showEmojiKey: Boolean = true,
-    val showGlobeKey: Boolean = true,
+    val showGlobeKey: Boolean = false,
     val pressAnimation: Float = 1f,               // 0 = без анимации нажатия
     val panelAnimations: Boolean = true,
     val animOpen: String = "NONE",
@@ -653,7 +653,7 @@ object KeyboardPrefs {
                 ?: ExpressiveShapePreset.CIRCLE.id,
             waveCount = p.getInt("wave_count", 12).coerceIn(4, 18),
             waveAmplitudePercent = p.getFloat("wave_amplitude_percent", 6f).coerceIn(0f, 14f),
-            showNumberRow = p.getBoolean("show_number_row", false),
+            showNumberRow = p.getBoolean("show_number_row", true),
             showKeyBorders = p.getBoolean("show_key_borders", false),
             keyPreview = p.getBoolean("key_preview", true),
             autoCapitalize = p.getBoolean("auto_capitalize", true),
@@ -706,7 +706,7 @@ object KeyboardPrefs {
             dynamicShadows = p.getBoolean("dynamic_shadows", false),
             keyLabelScale = p.getFloat("key_label_scale", 1f).coerceIn(0.7f, 1.4f),
             fontWeight = p.getInt("font_weight", 500).coerceIn(300, 900),
-            showHints = p.getBoolean("show_hints", true),
+            showHints = p.getBoolean("show_hints", false),
             sidePaddingDp = p.getFloat("side_padding_dp", 6f).coerceIn(0f, 32f),
             oneHanded = p.getString("one_handed", "OFF") ?: "OFF",
             oneHandedWidth = p.getFloat("one_handed_w", 0.7f).coerceIn(0.55f, 0.9f),
@@ -732,7 +732,7 @@ object KeyboardPrefs {
             keyVariants = (p.getString(UserVariants.PREF, "") ?: "").also { UserVariants.update(it) },
             suggestionsFullWidth = p.getBoolean("suggestions_full_width", false),
             showEmojiKey = p.getBoolean("show_emoji_key", true),
-            showGlobeKey = p.getBoolean("show_globe_key", true),
+            showGlobeKey = p.getBoolean("show_globe_key", false),
             pressAnimation = p.getFloat("press_animation", 1f).coerceIn(0f, 2f),
             panelAnimations = p.getBoolean("panel_animations", true),
             animOpen = p.getString("anim_open", "NONE") ?: "NONE",

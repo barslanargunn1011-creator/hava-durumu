@@ -3447,9 +3447,8 @@ class ComposeKeyboardService : InputMethodService(),
     private var toolsAfterPanel = false
 
     private fun showToolsAfterPanel() {
-        toolsAfterPanel = true
-        kb.toolbarOpen = true
-        kb.toolsDismissed = false
+        toolsAfterPanel = false
+        kb.toolbarOpen = false
     }
 
     override fun headerMenu() {
@@ -3473,11 +3472,11 @@ class ComposeKeyboardService : InputMethodService(),
             KeyboardPrefs.edit(this) { putBoolean("pinned_tools", false) }
             kb.toolbarOpen = false
             if (kb.fieldEmpty) kb.toolsDismissed = true
-        } else if (kb.toolbarOpen || (kb.fieldEmpty && !kb.toolsDismissed)) {
-            // панель открыта сама (поле пустое) или вручную — убираем, на пустом поле остаются подсказки
+        } else {
             kb.toolbarOpen = false
-            if (kb.fieldEmpty) kb.toolsDismissed = true
-        } else kb.toolbarOpen = true
+            currentInputConnection?.let { finishComposing(it) }
+            kb.panel = ActivePanel.MENU
+        }
     }
 
     override fun togglePanel(panel: ActivePanel) {

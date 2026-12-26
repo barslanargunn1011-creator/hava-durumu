@@ -1179,7 +1179,7 @@ internal fun KeyboardScreen(
             CompositionLocalProvider(LocalGlassMerge provides merge) {
                 Box(Modifier.fillMaxWidth().height(bodyHeight)) {
                     val bodyPanel = when (panel) {
-                        ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS -> panel
+                        ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS, ActivePanel.MENU -> panel
                         else -> ActivePanel.KEYBOARD
                     }
                     val targetBody = if (bodyPanel == ActivePanel.KEYBOARD) {
@@ -1366,7 +1366,8 @@ private fun PanelBody(
         target.panel == ActivePanel.GIF ||
         target.panel == ActivePanel.CLIPBOARD ||
         target.panel == ActivePanel.VOICE ||
-        target.panel == ActivePanel.PLUGINS
+        target.panel == ActivePanel.PLUGINS ||
+        target.panel == ActivePanel.MENU
     if (isPanel) {
         if (studioBounds != null && active) {
             DisposableEffect(studioBounds, target.panel) {
@@ -1384,6 +1385,7 @@ private fun PanelBody(
                 ActivePanel.GIF -> GifPanel(state, actions, settings, palette, font)
                 ActivePanel.CLIPBOARD -> ClipboardPanel(state, actions, settings, palette, font)
                 ActivePanel.VOICE -> VoicePanel(state, actions, voice, palette, font, spec)
+                ActivePanel.MENU -> AracMenuPanel(state, actions, settings, palette, font)
                 ActivePanel.PLUGINS -> PluginsPanel(state, actions, palette, font)
                 else -> Unit
             }

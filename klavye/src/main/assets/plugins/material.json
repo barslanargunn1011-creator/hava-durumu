@@ -1,7 +1,7 @@
 {
   "id": "builtin.material",
   "name": "Material 3 · Google",
-  "version": "2.1",
+  "version": "2.2",
   "author": "Expressive Keyboard",
   "description": "Клавиатура по гайдлайнам Material 3 от Google, как в Gboard: цвета Material You, клавиши-прямоугольники со скруглением, тональные служебные клавиши, подсказки текстом.",
   "icon": "🟣",
@@ -29,7 +29,8 @@
       },
       "mode": {
         "fontWeight": 500,
-        "fontScale": 0.9
+        "fontScale": 0.9,
+        "shape": "pill"
       }
     },
     "popup": {

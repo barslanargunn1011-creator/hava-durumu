@@ -214,7 +214,7 @@ internal fun HeaderBar(
     // в переводчике — подсказки для набираемого там слова
     val translating = panel == ActivePanel.TRANSLATE && settings.showSuggestions
     val tools = hasToolbarItems && !showCandidates && offer == null && inline == null &&
-        (state.toolbarOpen || (!translating && (panel != ActivePanel.KEYBOARD || !settings.showSuggestions || (state.fieldEmpty && !state.toolsDismissed && !settings.pinnedTools))))
+        state.toolbarOpen && !translating
     val headerH = (if (settings.landscape) settings.headerHeightDp - 8f else settings.headerHeightDp).dp
     val button = (headerH - 6.dp).coerceAtLeast(32.dp)
     val gapV = if (settings.landscape) 4.dp else 8.dp
@@ -274,7 +274,7 @@ internal fun HeaderBar(
     val hasWords by remember(state) { derivedStateOf { state.suggestions.any { !it.isEmpty } } }
     val sideHidden = settings.suggestionsFullWidth && panel == ActivePanel.KEYBOARD && !tools && !showAiHeader && !showLightVoiceHeader &&
         !showCandidates && inline == null && offer == null && hasWords
-    val showLeftButton = (panel != ActivePanel.KEYBOARD || (settings.toolsButton && hasToolbarItems)) && !sideHidden
+    val showLeftButton = (panel != ActivePanel.KEYBOARD || settings.toolsButton) && !sideHidden
     val showRightButton = settings.showMicButton && !sideHidden
     if (studioBounds != null) {
         SideEffect {
@@ -309,6 +309,7 @@ internal fun HeaderBar(
                 ) {
                     when {
                         leftCancelsVoice -> Icon(Icons.Rounded.Close, contentDescription = tr("Отмена"), tint = btnFg, modifier = Modifier.size(21.dp))
+                        panel == ActivePanel.MENU -> Icon(Icons.Rounded.Close, "Kapat", tint = btnFg, modifier = Modifier.size(22.dp))
                         panel != ActivePanel.KEYBOARD -> SlotIcon("back", btnFg, 22.dp) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = btnFg, modifier = Modifier.size(22.dp)) }
                         else -> SlotIcon("menu", btnFg, 22.dp) { GlyphIcon(Glyph.GRID, btnFg, 22.dp) }
                     }
@@ -400,7 +401,7 @@ internal fun HeaderBar(
                     HeaderMode.CALCULATION -> state.calculation?.let {
                         SuggestionStrip(listOf(SuggestionChipModel.EMPTY, it, SuggestionChipModel.EMPTY), actions, palette, font)
                     }
-                    HeaderMode.SUGGESTIONS -> SuggestionStrip(state.suggestions, actions, palette, font)
+                    HeaderMode.SUGGESTIONS -> if (panel == ActivePanel.KEYBOARD && settings.showSuggestions || translating || panel == ActivePanel.EMOJI_SEARCH || panel == ActivePanel.GIF_SEARCH) SuggestionStrip(state.suggestions, actions, palette, font)
                 }
             }
             if (settings.panelAnimations && mode != HeaderMode.INLINE) {
@@ -2645,16 +2646,20 @@ object Toolbar {
             }
         }
         for (b in ScriptHost.buttons) if (b.toolbar) add(ToolDef("btn:${b.pluginId}:${b.id}", tr(b.title), null, null, b.icon))
-        add(ToolDef("translate", tr("Переводчик"), "translate", Icons.Rounded.Translate, null))
-        add(ToolDef("gif", "GIF", "gif", Icons.Rounded.GifBox, null))
-        add(ToolDef("clipboard", tr("Буфер обмена"), "clipboard", Icons.Rounded.ContentPaste, null))
-        add(ToolDef("undo", tr("Отменить"), "undo", Icons.AutoMirrored.Rounded.Undo, null))
-        add(ToolDef("redo", tr("Повторить действие"), "redo", Icons.AutoMirrored.Rounded.Redo, null))
+        add(ToolDef("theme", tr("Тема"), null, Icons.Rounded.Palette, null))
+        add(ToolDef("clipboard", "Pano", "clipboard", Icons.Rounded.ContentPaste, null))
         add(ToolDef("emoji", tr("Эмодзи"), "emoji", Icons.Rounded.EmojiEmotions, null))
+        add(ToolDef("gif", "GIF", "gif", Icons.Rounded.GifBox, null))
+        add(ToolDef("translate", tr("Переводчик"), "translate", Icons.Rounded.Translate, null))
+        add(ToolDef("settings", tr("Настройки"), "settings", Icons.Rounded.Settings, null))
+        add(ToolDef("edit_bar", "Metin düzenleme", null, Icons.Rounded.EditNote, null))
+        add(ToolDef("kisayol", "Kısayollar", null, Icons.Rounded.ShortText, null))
         add(ToolDef("one_handed", tr("Одна рука"), "one_handed", Icons.Rounded.SwapHoriz, null))
         add(ToolDef("floating", tr("Плавающая клавиатура"), "floating", Icons.Rounded.PictureInPictureAlt, null))
+        add(ToolDef("size", "Boyut", null, Icons.Rounded.Straighten, null))
         add(ToolDef("incognito", tr("Инкогнито"), "incognito", Icons.Rounded.VisibilityOff, null))
-        add(ToolDef("settings", tr("Настройки"), "settings", Icons.Rounded.Settings, null))
+        add(ToolDef("undo", tr("Отменить"), "undo", Icons.AutoMirrored.Rounded.Undo, null))
+        add(ToolDef("redo", tr("Повторить действие"), "redo", Icons.AutoMirrored.Rounded.Redo, null))
         add(ToolDef("hide", tr("Скрыть клавиатуру"), "hide", Icons.Rounded.KeyboardHide, null))
     }
 
@@ -2670,9 +2675,13 @@ object Toolbar {
         return if (includeHidden) result else result.filter { it !in hidden }
     }
 
+    /** Kaldırılanlar; çevrimdışı modda internet isteyenler de gizlenir. */
+    fun gizli(settings: KeyboardSettings): Set<String> =
+        if (settings.cevrimdisi) settings.toolbarHiddenSet + setOf("translate", "gif") else settings.toolbarHiddenSet
+
     fun visibleIds(settings: KeyboardSettings): List<String> {
         val available = catalog().map { it.id }
-        val hidden = if (settings.cevrimdisi) settings.toolbarHiddenSet + setOf("translate", "gif") else settings.toolbarHiddenSet
+        val hidden = gizli(settings)
         val toolbarLayout = PluginRepository.toolbarArranger?.toolbarLayout
         return toolbarLayout?.arrange(available, settings.toolbarOrderList, hidden)
             ?: arrange(available, settings.toolbarOrderList, hidden)
@@ -2740,43 +2749,7 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
 
     fun click(id: String) {
         if (dragging != null || SystemClock.uptimeMillis() - dragEndedAt < 400L) return
-        when {
-            id == "plugins" -> actions.togglePanel(ActivePanel.PLUGINS)
-            id == "kumo_fix" -> actions.aiFix()
-            id == "translate" -> actions.togglePanel(ActivePanel.TRANSLATE)
-            id == "ai_fix" -> actions.togglePanel(ActivePanel.AI_WRITE)
-            id == "gif" -> actions.togglePanel(ActivePanel.GIF)
-            id == "clipboard" -> {
-                if (settings.clipboardQuickPaste && state.panel != ActivePanel.CLIPBOARD) actions.quickPasteClipboard()
-                else actions.togglePanel(ActivePanel.CLIPBOARD)
-            }
-            id == "undo" -> actions.editKey("undo")
-            id == "redo" -> actions.editKey("redo")
-            id == "emoji" -> actions.togglePanel(ActivePanel.EMOJI)
-            id == "one_handed" -> if (!isolated) {
-                actions.keyTick()
-                KeyboardPrefs.edit(context) { putString("one_handed", if (settings.oneHanded == "OFF") "RIGHT" else "OFF") }
-            }
-            id == "floating" -> if (!isolated) {
-                actions.keyTick()
-                KeyboardPrefs.edit(context) { putBoolean("floating_keyboard", !settings.floating) }
-            }
-            id == "incognito" -> if (!isolated) {
-                actions.keyTick()
-                KeyboardPrefs.edit(context) { putBoolean("incognito", !settings.incognito) }
-                Toast.makeText(context, tr(if (settings.incognito) "Инкогнито выключено" else "Инкогнито: слова и буфер не запоминаются"), Toast.LENGTH_SHORT).show()
-            }
-            id == "settings" -> actions.openSettings()
-            id == "hide" -> actions.hideKeyboard()
-            id.startsWith("pin:") -> {
-                val rest = id.removePrefix("pin:")
-                actions.runPluginAction(rest.substringBeforeLast('#'), rest.substringAfterLast('#').toIntOrNull() ?: return)
-            }
-            id.startsWith("btn:") -> {
-                val rest = id.removePrefix("btn:")
-                actions.runScriptButton(rest.substringBefore(':'), rest.substringAfter(':'))
-            }
-        }
+        aracCalistir(id, state, actions, settings, context, isolated)
     }
 
     val scrollState = rememberScrollState()
@@ -2899,8 +2872,7 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
                     "emoji" -> state.panel == ActivePanel.EMOJI || state.panel == ActivePanel.EMOJI_SEARCH
                     "one_handed" -> settings.oneHanded != "OFF"
                     "floating" -> settings.floating
-                    "incognito" -> settings.incognito
-                    else -> false
+                    else -> aracAcik(id, settings)
                 }
                 val isDrag = dragging == id
                 Box(
