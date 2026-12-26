@@ -1,3 +1,4 @@
+Araç Takip simgesi yenilendi.
 Yeni uygulama eklendi: Araç Takip.
 Bekleyen güncellemeler ve yeni uygulamalar sabit bildirimde sayıyla görünür; güncelledikçe azalır, kaydırsan da geri gelir.
 İndirmeler artık başka uygulamadayken de sürer; ilerleme çubuğu hem Store içinde hem bildirim çubuğunda. Kur önerisi hangi uygulamadaysan orada çıkar.
