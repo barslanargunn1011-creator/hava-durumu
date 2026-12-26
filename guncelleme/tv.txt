@@ -1,3 +1,4 @@
+Maç kartında takım adları Türkçe harfleriyle yazılıyor (Kasimpasa yerine Kasımpaşa).
 Güncelleme bitince BuGök kendiliğinden ana ekrana döner (gerekirse izni: Ayarlar › Güncelleme).
 Maç kartı: büyük Beşiktaş logosu, ev ya da deplasman işareti ve rakibin adı; altında tarih ve turnuva.
 Yazılar artık gerçek kalınlığında (saat, selamlama, başlıklar); hava durumu tam görünür ve üstüne gelince de okunur.

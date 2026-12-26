@@ -250,12 +250,27 @@ object Matches {
     fun shortCompetition(c: String) =
         listOf("Süper Lig", "Türkiye Kupası", "Süper Kupa", "Şampiyonlar Ligi", "Avrupa Ligi", "Konferans Ligi").firstOrNull { it in c } ?: c
 
+    /** UEFA ve FIFA adları Türkçe harfsiz veriyor ("Kasimpasa"); kulüp adları doğru yazılışına çevrilir. */
+    private val TURKISH = ("Beşiktaş Kasımpaşa Başakşehir İstanbul İstanbulspor Göztepe Fenerbahçe Gençlerbirliği Karagümrük Eyüpspor Çorum Çorumspor " +
+        "Çaykur Ümraniyespor Bandırmaspor Eskişehirspor Keçiörengücü Keçiören Iğdır Iğdırspor Sarıyer Muşspor Diyarbakır Diyarbakırspor " +
+        "Şanlıurfaspor Şanlıurfa Kırklarelispor Kahramanmaraşspor Balıkesirspor Altınordu Ankaragücü Yeşilyurt Yeşilyurtspor Karşıyaka " +
+        "Gümüşhanespor İskenderunspor İnegölspor Elazığspor Elazığ Beyoğlu Ağrı Çankaya Kırıkkalespor Kırşehir Kırşehirspor Uşakspor " +
+        "Muğlaspor Aydınspor Kütahyaspor Tekirdağspor Çanakkalespor Çankırı Niğde Nevşehir Karabükspor Bartınspor Adıyaman Büyükşehir " +
+        "Belediyespor Kulübü").split(" ").associateBy { plainKey(it) }
+
+    private fun plainKey(s: String) = java.text.Normalizer.normalize(s.lowercase(TR).replace('ı', 'i'), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}"), "")
+
+    private fun turkish(name: String) = name.split(" ").joinToString(" ") { TURKISH[plainKey(it)] ?: it }
+
     /** Sponsorsuz takım adı: "Çaykur Rizespor" → "Rizespor". Takvim uygulamasındaki kuralla aynı. */
     fun shortName(full: String): String {
-        val n = full.replace(Regex("\\s+(A\\.Ş\\.|AŞ|A\\.S\\.)$", RegexOption.IGNORE_CASE), "").trim()
+        val n = full.replace(Regex("\\s+(A\\.Ş\\.|AŞ|A\\.S\\.)$", RegexOption.IGNORE_CASE), "").trim().let { turkish(it) }
         if (n.contains("Başakşehir")) return "Başakşehir"
         if (n.startsWith("Amed ")) return "Amedspor"
         if (n.startsWith("Gaziantep F")) return "Gaziantep FK"
+        if (n.contains("Çorum")) return "Çorum FK"
+        listOf("Kasımpaşa", "Göztepe", "Gençlerbirliği", "Karagümrük", "Fenerbahçe", "Galatasaray", "Keçiörengücü", "Ankaragücü").firstOrNull { n.contains(it) }?.let { return it }
         val words = n.split(" ")
         // "...spor" ile biten sözcüğün önündekiler sponsor ya da şehirdir; "Yeni" adın parçası
         val i = words.indexOfFirst { it.length > 5 && it.endsWith("spor") }

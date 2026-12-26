@@ -125,14 +125,29 @@ data class Match(
     }
 }
 
-/** TFF büyük harfli isimleri ("ÇAYKUR RİZESPOR A.Ş.") okunur hale getirir. */
 /** Ekranda görünen takım adı: düzgün büyük harf, sponsorsuz ("Corendon Alanyaspor" -> "Alanyaspor"). */
-fun pretty(name: String): String = withoutSponsor(capitals(name))
+fun pretty(name: String): String = withoutSponsor(turkish(capitals(name)))
+
+/** UEFA ve FIFA adları Türkçe harfsiz veriyor ("Kasimpasa"); kulüp adları doğru yazılışına çevrilir. */
+private val TURKISH = ("Beşiktaş Kasımpaşa Başakşehir İstanbul İstanbulspor Göztepe Fenerbahçe Gençlerbirliği Karagümrük Eyüpspor Çorum Çorumspor " +
+    "Çaykur Ümraniyespor Bandırmaspor Eskişehirspor Keçiörengücü Keçiören Iğdır Iğdırspor Sarıyer Muşspor Diyarbakır Diyarbakırspor " +
+    "Şanlıurfaspor Şanlıurfa Kırklarelispor Kahramanmaraşspor Balıkesirspor Altınordu Ankaragücü Yeşilyurt Yeşilyurtspor Karşıyaka " +
+    "Gümüşhanespor İskenderunspor İnegölspor Elazığspor Elazığ Beyoğlu Ağrı Çankaya Kırıkkalespor Kırşehir Kırşehirspor Uşakspor " +
+    "Muğlaspor Aydınspor Kütahyaspor Tekirdağspor Çanakkalespor Çankırı Niğde Nevşehir Karabükspor Bartınspor Adıyaman Büyükşehir " +
+    "Belediyespor Kulübü").split(" ").associateBy(::plainKey)
+
+private fun plainKey(s: String) = java.text.Normalizer.normalize(s.lowercase(TR).replace('ı', 'i'), java.text.Normalizer.Form.NFD)
+    .replace(Regex("\\p{M}"), "")
+
+private fun turkish(name: String) = name.split(" ").joinToString(" ") { TURKISH[plainKey(it)] ?: it }
 
 private fun withoutSponsor(name: String): String {
     if (name.contains("Başakşehir")) return "Başakşehir"
     if (name.startsWith("Amed ")) return "Amedspor"
     if (name.startsWith("Gaziantep F")) return "Gaziantep FK"
+    if (name.contains("Çorum")) return "Çorum FK"
+    // Adı "...spor" ile bitmeyen kulüpler: önündeki sponsor atılır
+    listOf("Kasımpaşa", "Göztepe", "Gençlerbirliği", "Karagümrük", "Fenerbahçe", "Galatasaray", "Keçiörengücü", "Ankaragücü").firstOrNull { name.contains(it) }?.let { return it }
     val words = name.split(" ")
     // Kulüp adı "...spor" ile bitiyorsa önündekiler sponsor ya da şehirdir; "Yeni" adın parçası
     val i = words.indexOfFirst { it.length > 5 && it.endsWith("spor") }
