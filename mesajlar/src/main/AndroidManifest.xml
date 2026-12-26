@@ -96,10 +96,6 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/smswidgetbig" />
         </receiver>
-        <receiver android:name=".BadgeWidget" android:label="Mesajlar simgesi (1×1)" android:exported="false">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_simge" />
-        </receiver>
         <receiver android:name=".SmsMiniWidget" android:label="Mesajlar (2×1)" android:exported="false">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_mini" />

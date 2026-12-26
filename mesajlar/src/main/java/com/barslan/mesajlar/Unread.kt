@@ -73,14 +73,6 @@ object Unread {
         }
     }
 
-    /** Bildirim ayarları: Xiaomi'nin simge rozeti anahtarı burada. */
-    fun openSettings(c: Context) {
-        runCatching {
-            c.startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-    }
-
     /** "Okunmayanlar" sekmesiyle aynı mesajları sayar: spam, silinen ve arşivlenen sohbetler hariç. */
     @Synchronized
     fun update(c: Context) {
@@ -99,9 +91,8 @@ object Unread {
         })
     }
 
-    /** Sayıyı 1×1 simge widget'ına ve eski Xiaomi rozet yayınına verir (yayını yeni sürümler dinlemeyebilir). */
+    /** Eski Xiaomi rozet yayını; yeni sürümler dinlemeyebilir. */
     private fun tellHome(c: Context, total: Int) {
-        BadgeWidget.show(c, total)
         runCatching {
             c.sendBroadcast(Intent("android.intent.action.APPLICATION_MESSAGE_UPDATE")
                 .putExtra("android.intent.extra.update_application_component_name", c.packageName + "/" + MainActivity::class.java.name)
