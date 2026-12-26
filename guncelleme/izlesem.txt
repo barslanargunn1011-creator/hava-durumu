@@ -1,1 +1,0 @@
-İlk sürüm: film ve dizi önerileri, hangi platformda olduğu, telefon ve TV arasında ortak izleme listesi.

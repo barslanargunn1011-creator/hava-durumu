@@ -1,3 +1,4 @@
+Ne İzlesem uygulama listesinden kaldırıldı.
 Uygulama listesine Ne İzlesem eklendi.
 Uygulama listesine TV Bakımı eklendi.
 Güncellemeden sonra ana ekrana dönüşü denemek için küçük sürüm.

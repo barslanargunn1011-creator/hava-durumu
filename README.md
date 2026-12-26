@@ -37,8 +37,6 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **TV Bakımı** (`tvbakim/`): Android TV için depolama ve bellek durumu, belleği boşaltma, büyük uygulamaları kaldırma.
 
-**Ne İzlesem** (`izlesem/`): Telefon ve TV için film ve dizi önerisi. Bilgiler TMDB, platformlar JustWatch (TMDB üzerinden). Liste aynı ağda, iki uygulama da açıkken UDP ile eşitlenir. `TMDB_TOKEN` sırrı yoksa anahtarı uygulama sorar.
-
 **Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
 
 **Klavye** (`klavye/`): Gboard tarzı Türkçe klavye. [Expressive Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) (MIT, `klavye/LICENSE`) temelli; Türkçe arayüz ve çevrimdışı Türkçe sözlük, Türkçe–İngilizce birlikte yazma, kısayollar, hazır yanıtlar, çevrimdışı mod ve düzenlenebilir 4 kare paneli eklendi. Kendi Gradle projesidir (`klavye/settings.gradle.kts`).
