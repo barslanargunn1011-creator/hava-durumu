@@ -395,7 +395,7 @@ private fun ShortcutFor(s: LauncherState, key: String) {
         }
         "update" -> Shortcut(Icons.Rounded.SystemUpdate, label, onLongClick = menu) {
             // Ayarları açmadan doğrudan denetler ve bekleyen güncellemeleri kurar.
-            Updater.get(ctx).updateNow { msg -> s.toast(msg) }
+            if (!Comeback.askFirst(s, ctx)) Updater.get(ctx).updateNow { msg -> s.toast(msg) }
         }
         "closeall" -> Shortcut(Icons.Rounded.Close, label, onLongClick = menu) { s.closeBackgroundApps() }
         "settings" -> Shortcut(Icons.Rounded.Settings, label, onLongClick = menu) { s.screen = Screen.Settings }

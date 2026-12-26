@@ -454,11 +454,8 @@ private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
         item {
             if (canReturn) InfoLine("Güncelleme bitince", "ana ekrana döner")
             else Column {
-                Action("Ana ekrana dön iznini aç") {
-                    val uri = android.net.Uri.parse("package:${ctx.packageName}")
-                    s.start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, uri), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-                }
-                Info("Güncelleme bitince BuGök'ün kendiliğinden açılması için bir kez gerekli. Açılan ekranda BuGök'e izin ver.")
+                Action("Ana ekrana dön iznini aç") { Comeback.openPermission(s, ctx) }
+                Info("İzin yokken güncelleme bitince TV en son açık uygulamaya döner. Açılan ekranda BuGök'e izin ver. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
             }
         }
         item {

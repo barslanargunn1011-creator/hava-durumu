@@ -138,6 +138,11 @@ class Prefs(ctx: Context) {
         p.edit().putLong("comeback", at).commit()
     }
 
+    /** Ana ekrana dönme izni en son ne zaman istendi. */
+    var comebackAsked: Long
+        get() = p.getLong("comeback_asked", 0)
+        set(v) = p.edit().putLong("comeback_asked", v).apply()
+
     var toldVersion: Long
         get() = p.getLong("told", 0)
         set(v) = p.edit().putLong("told", v).apply()

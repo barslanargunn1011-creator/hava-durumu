@@ -1,3 +1,4 @@
+Güncelleme bitince ana ekrana dönmek için gereken izni BuGök güncellemeden önce kendisi ister.
 Üst çubukta saat ve derece en kalın; tarih, konum, hava durumu ve selamlama yazıları da daha kalın.
 Maç kartında takım adları Türkçe harfleriyle yazılıyor (Kasimpasa yerine Kasımpaşa).
 Güncelleme bitince BuGök kendiliğinden ana ekrana döner (gerekirse izni: Ayarlar › Güncelleme).

@@ -56,4 +56,22 @@ object Comeback {
     }
 
     fun allowed(c: Context) = Settings.canDrawOverlays(c)
+
+    fun openPermission(s: LauncherState, c: Context) {
+        val uri = android.net.Uri.parse("package:${c.packageName}")
+        s.start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, uri), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+    }
+
+    /**
+     * Güncelleme başlamadan önce: izin yoksa izin ekranını açar ve true döner; güncelleme bir sonraki basışta başlar.
+     * İzin ekranı olmayan ya da izin verilmeyen TV'de güncelleme engellenmesin diye günde en çok bir kez sorar.
+     */
+    fun askFirst(s: LauncherState, c: Context): Boolean {
+        val prefs = Prefs(c)
+        if (allowed(c) || System.currentTimeMillis() - prefs.comebackAsked < 86_400_000L) return false
+        prefs.comebackAsked = System.currentTimeMillis()
+        Toast.makeText(c, "Güncelleme bitince ana ekrana dönmek için BuGök'e izin ver, sonra Güncelleme'ye yeniden bas", Toast.LENGTH_LONG).show()
+        openPermission(s, c)
+        return true
+    }
 }
