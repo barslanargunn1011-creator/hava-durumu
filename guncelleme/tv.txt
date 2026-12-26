@@ -1,3 +1,4 @@
+Uygulama listesine Ne İzlesem eklendi.
 Uygulama listesine TV Bakımı eklendi.
 Güncellemeden sonra ana ekrana dönüşü denemek için küçük sürüm.
 Güncellemeden sonra her zaman ana ekran açılır; güncellenirken YouTube yerine "BuGök güncelleniyor" ekranı durur.

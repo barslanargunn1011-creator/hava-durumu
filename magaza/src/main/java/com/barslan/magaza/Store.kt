@@ -66,6 +66,7 @@ val CATALOG = listOf(
     App("com.barslan.kenar", "kenar-isigi.apk", "Kenar Işığı", "Bildirim gelince ekranın çevresinde renkli ışık; her uygulamaya ayrı renk", 0xFF5B3FD6, "Araçlar"),
     App("com.barslan.kestirme", "kestirmeler.apk", "Kestirmeler", "Tek dokunuşla ya da kendiliğinden çalışan işler: ses, parlaklık, müzik, uygulama, yol tarifi", 0xFF1F5FD0, "Araçlar"),
     App("com.barslan.tvbakim", "tv-bakimi.apk", "TV Bakımı", "TV belleğini boşaltır, yer kaplayan ve kullanılmayan uygulamaları gösterir", 0xFF0A6A75, "TV"),
+    App("com.barslan.izlesem", "ne-izlesem.apk", "Ne İzlesem", "Film ve dizi önerileri, hangi platformda olduğu; izleme listen telefonda ve TV'de ortak", 0xFF3A4FBE, "Medya"),
     App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı Türkçe klavye: kaydırarak yazma, öneriler, kısayollar, pano, temalar", 0xFF2B5BE0, "Araçlar"),
     App("com.barslan.belge", "belge.apk", "Belge Görüntüleyici", "PDF, Word, Excel, PowerPoint ve metin dosyalarını açar", 0xFF5AC8FA, "Araçlar"),
     App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),
