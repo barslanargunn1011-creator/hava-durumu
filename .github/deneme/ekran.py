@@ -6,7 +6,7 @@ def sh(*a, **k): return subprocess.run(["adb","shell",*a],capture_output=True,te
 def cek(ad):
     global n; n+=1
     open(D+"/cokme.txt","w").write(sh("logcat","-d","-s","AndroidRuntime:E","ExpressiveKeyboard:*","DEBUG:*")[-30000:])
-    open(fD+"/{n:02d}-{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    open(f"{D}/{n:02d}-{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
 def dok():
     for _ in range(4):
         sh("uiautomator","dump","/sdcard/u.xml"); t=sh("cat","/sdcard/u.xml")
