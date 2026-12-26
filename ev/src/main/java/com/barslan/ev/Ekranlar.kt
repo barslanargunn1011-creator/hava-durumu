@@ -50,8 +50,8 @@ fun Ilk(bitti: (String, String) -> Unit) {
     Page("Ev Masrafları", "Evin harcamaları tek yerde") {
         Glass {
             Field("Adın", ad, number = false) { ad = it }; Hint("Masrafı kimin ödediğini göstermek için.")
-            SwitchRow("Eşimin kodu var", var_) { var_ = it }
-            if (var_) { Field("Aile kodu", kod, number = false) { kod = it }; Hint("Onun telefonunda Ayarlar › Eşleştir'de yazar. WhatsApp'tan gelen kodu yapıştırabilirsin.") }
+            SwitchRow("Aile kodum var", var_) { var_ = it }
+            if (var_) { Field("Aile kodu", kod, number = false) { kod = it }; Hint("İlk kuran telefonda Ayarlar › Eşleştir'de yazar. WhatsApp'tan gelen kodu yapıştırabilirsin.") }
         }
         ErrorText(err)
         SaveRow(text = "Başla") { val k = kodBul(kod); err = if (ad.isBlank()) "Adını yaz." else if (var_ && k == null) "Kod 12 harf ve rakamdan oluşur, eksik görünüyor." else null; if (err == null) bitti(ad.trim(), if (var_) k!! else "") }
@@ -216,12 +216,12 @@ fun Butce(ui: Ui, geri: () -> Unit) {
 fun Esle(ui: Ui, geri: () -> Unit) {
     val c = LocalContext.current; var kod by remember { mutableStateOf(Depo.kod(c)) }; var yaz by remember { mutableStateOf("") }; var err by remember { mutableStateOf<String?>(null) }; var ayir by remember { mutableStateOf(false) }
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { u ->
-        if (u != null) toast(c, runCatching { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Depo.kat(c, Kilit(kod).ac(b)); ui.yaz(Depo.oku(c)); "Eşinin kayıtları eklendi" }.getOrDefault("Dosya açılamadı. İki telefonda da aynı aile kodu olmalı."))
+        if (u != null) toast(c, runCatching { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Depo.kat(c, Kilit(kod).ac(b)); ui.yaz(Depo.oku(c)); "Kayıtlar eklendi" }.getOrDefault("Dosya açılamadı. Bütün telefonlarda aynı aile kodu olmalı."))
     }
     fun mesaj(t: String) = c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null))
-    Page("Eşinle eşleştir", onBack = geri) {
+    Page("Ailenle eşleştir", onBack = geri) {
         if (kod.isEmpty()) {
-            Glass { Text("İlk telefon bu mu?", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp); Hint("Bir aile kodu oluştur ve eşine gönder.", Modifier.padding(vertical = 8.dp)); BigBtn("Kod oluştur", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Key) { kod = Kilit.yeniKod(); Depo.kodYaz(c, kod); ui.agYenile() } }
+            Glass { Text("İlk telefon bu mu?", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp); Hint("Bir aile kodu oluştur ve evdekilere gönder.", Modifier.padding(vertical = 8.dp)); BigBtn("Kod oluştur", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Key) { kod = Kilit.yeniKod(); Depo.kodYaz(c, kod); ui.agYenile() } }
             Spacer(Modifier.height(12.dp))
             Glass { Text("Kodum var", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp); Field("Aile kodu", yaz, number = false) { yaz = it }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { SmallBtn("Yapıştır", Blue) { yaz = c.getSystemService(ClipboardManager::class.java).primaryClip?.getItemAt(0)?.coerceToText(c)?.toString().orEmpty().take(400) }
@@ -230,17 +230,17 @@ fun Esle(ui: Ui, geri: () -> Unit) {
         } else {
             Glass {
                 Hint("Aile kodunuz"); Text(kod, color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
-                BigBtn("Eşine gönder", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Share) { mesaj("Ev Masrafları uygulamasını kur:\n$LINK\n\nAçınca adını yaz, “Eşimin kodu var”ı aç ve bu kodu yapıştır:\n$kod") }
+                BigBtn("Aileye gönder", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Share) { mesaj("Ev Masrafları uygulamasını kur:\n$LINK\n\nAçınca adını yaz, “Aile kodum var”ı aç ve bu kodu yapıştır:\n$kod") }
                 Hint("Mesajda indirme linki de var. Kodu başkasıyla paylaşma.", Modifier.padding(top = 8.dp))
             }
             Spacer(Modifier.height(12.dp))
             Glass {
                 val son = Depo.son(c); Line(Icons.Outlined.Sync, Accent, "Aynı Wi-Fi'da", if (son == 0L) "Henüz eşitlenmedi" else "Son eşitleme: " + java.text.SimpleDateFormat("d MMMM HH:mm", TR).format(java.util.Date(son)))
-                Hint("İki telefonda da uygulama açıkken kayıtlar kendiliğinden birleşir." + if (ui.durum.isNotEmpty()) " Durum: ${ui.durum}" else ""); Spacer(Modifier.height(8.dp)); SmallBtn("Şimdi dene") { ui.agYenile() }
+                Hint("Kaç kişi olursanız olun, telefonlarda uygulama açıkken kayıtlar kendiliğinden birleşir." + if (ui.durum.isNotEmpty()) " Durum: ${ui.durum}" else ""); Spacer(Modifier.height(8.dp)); SmallBtn("Şimdi dene") { ui.agYenile() }
             }
             Spacer(Modifier.height(12.dp))
             Glass {
-                Line(Icons.Outlined.Send, Orange, "Uzaktayken", "Kilitli dosyayı WhatsApp'tan gönder; o da “Dosyadan al” ile ekler."); Spacer(Modifier.height(8.dp))
+                Line(Icons.Outlined.Send, Orange, "Uzaktayken", "Kilitli dosyayı WhatsApp'tan gönder; alan “Dosyadan al” ile ekler."); Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SmallBtn("Dosya gönder", Orange) { runCatching { File(File(c.cacheDir, "rapor").apply { mkdirs() }, "ev-masraflari.evm").apply { writeBytes(Kilit(kod).kapa(Depo.json(Depo.oku(c)).toByteArray())) } }.onSuccess { share(c, it, "application/octet-stream") }.onFailure { toast(c, "Hazırlanamadı") } }
                     SmallBtn("Dosyadan al", Blue) { sec.launch("*/*") }
@@ -256,7 +256,7 @@ fun Esle(ui: Ui, geri: () -> Unit) {
 fun Ayarlar(ui: Ui, benDegis: (String) -> Unit) {
     val c = LocalContext.current; var od by remember { mutableStateOf(Depo.odemeler(c)) }; var ad by remember { mutableStateOf(ui.ben) }
     Page("Ayarlar") {
-        Tiles(listOf(Tile(Icons.Outlined.Savings, Accent, "Bütçe", if (ui.d.o.butce > 0) money(ui.d.o.butce) else "Henüz yok", "butce"), Tile(Icons.Outlined.People, Violet, "Eşleştir", if (Depo.kod(c).isEmpty()) "Eşinle ortak kullan" else "Kod oluşturuldu", "esle"),
+        Tiles(listOf(Tile(Icons.Outlined.Savings, Accent, "Bütçe", if (ui.d.o.butce > 0) money(ui.d.o.butce) else "Henüz yok", "butce"), Tile(Icons.Outlined.People, Violet, "Eşleştir", if (Depo.kod(c).isEmpty()) "Ailece ortak kullan" else "Kod oluşturuldu", "esle"),
             Tile(Icons.Outlined.Repeat, Orange, "Her ay tekrarlanan", "${ui.d.t.values.count { !it.sil }} gider", "tekrarlar")), ui.ac)
         Spacer(Modifier.height(14.dp))
         Glass { SwitchRow("Faturaları Ödemeler'den al", od) { od = it; Depo.odemelerYaz(c, it) }; Hint("Ödemeler'de bu ay “ödendi” dediğin faturalar kendiliğinden yazılır. Ödemeler bu telefonda kurulu olmalı.") }

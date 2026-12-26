@@ -64,7 +64,7 @@ object Depo {
 class Ag(private val c: Context, private val durum: (String) -> Unit, private val degisti: () -> Unit) {
     private val nsd = c.getSystemService(NsdManager::class.java); private val ana = Handler(Looper.getMainLooper())
     private var al: Alisveris? = null; private var kayit: NsdManager.RegistrationListener? = null; private var arama: NsdManager.DiscoveryListener? = null
-    @Volatile private var canli = false; private val benim = "ev" + (100000..999999).random(); private var sonGonderim = ""; @Volatile private var hedef: Pair<java.net.InetAddress, Int>? = null
+    @Volatile private var canli = false; private val benim = "ev" + (100000..999999).random(); private val hedefler = java.util.concurrent.ConcurrentHashMap<String, Pair<java.net.InetAddress, Int>>(); private val sonGonderim = java.util.concurrent.ConcurrentHashMap<String, String>()
     private var kilit: Kilit? = null
 
     fun baslat() {
@@ -79,7 +79,7 @@ class Ag(private val c: Context, private val durum: (String) -> Unit, private va
                 kayit = kl; nsd.registerService(NsdServiceInfo().apply { serviceName = "${k.iz}-$benim"; serviceType = TUR; setPort(port) }, NsdManager.PROTOCOL_DNS_SD, kl)
                 val al2 = object : NsdManager.DiscoveryListener {
                     override fun onDiscoveryStarted(t: String) {}; override fun onDiscoveryStopped(t: String) {}; override fun onStartDiscoveryFailed(t: String, e: Int) {}; override fun onStopDiscoveryFailed(t: String, e: Int) {}
-                    override fun onServiceLost(i: NsdServiceInfo) { if (i.serviceName.startsWith(k.iz)) hedef = null }
+                    override fun onServiceLost(i: NsdServiceInfo) { hedefler.remove(i.serviceName) }
                     override fun onServiceFound(i: NsdServiceInfo) { if (i.serviceName.startsWith(k.iz) && !i.serviceName.contains(benim)) cozumle(i, 0) }
                 }
                 arama = al2; nsd.discoverServices(TUR, NsdManager.PROTOCOL_DNS_SD, al2)
@@ -91,17 +91,17 @@ class Ag(private val c: Context, private val durum: (String) -> Unit, private va
         if (!canli) return
         runCatching { nsd.resolveService(i, object : NsdManager.ResolveListener {
             override fun onResolveFailed(x: NsdServiceInfo, e: Int) { if (n < 4) ana.postDelayed({ cozumle(i, n + 1) }, 1200) }
-            override fun onServiceResolved(x: NsdServiceInfo) { val h = x.host ?: return; hedef = h to x.port; gonder(true) }
+            override fun onServiceResolved(x: NsdServiceInfo) { val h = x.host ?: return; hedefler[x.serviceName] = h to x.port; gonder(true, x.serviceName) }
         }) }
     }
     /** Bulunan telefona defteri yollar. Değişiklik yoksa sessiz kalır. */
-    fun gonder(zorla: Boolean = false) {
-        val (h, p) = hedef ?: return; val a = al ?: return
-        thread { runCatching {
-            val b = Depo.json(Depo.oku(c)); if (!zorla && b == sonGonderim) return@thread
-            a.git(h, p, b.toByteArray()); sonGonderim = Depo.json(Depo.oku(c)); ana.post { durum("Eşitlendi"); degisti() }
-        }.onFailure { ana.post { durum("Öteki telefona ulaşılamadı") } } }
+    fun gonder(zorla: Boolean = false, yalniz: String? = null) {
+        val a = al ?: return; val l = hedefler.filterKeys { yalniz == null || it == yalniz }.toList(); if (l.isEmpty()) return
+        thread { l.forEach { (ad, y) -> runCatching {
+            val b = Depo.json(Depo.oku(c)); if (!zorla && b == sonGonderim[ad]) return@runCatching
+            a.git(y.first, y.second, b.toByteArray()); sonGonderim[ad] = Depo.json(Depo.oku(c)); ana.post { durum("Eşitlendi"); degisti() }
+        }.onFailure { ana.post { durum("Bir telefona ulaşılamadı") } } } }
     }
-    fun bitir() { canli = false; kayit?.let { runCatching { nsd.unregisterService(it) } }; arama?.let { runCatching { nsd.stopServiceDiscovery(it) } }; kayit = null; arama = null; hedef = null; al?.kapat(); al = null }
+    fun bitir() { canli = false; kayit?.let { runCatching { nsd.unregisterService(it) } }; arama?.let { runCatching { nsd.stopServiceDiscovery(it) } }; kayit = null; arama = null; hedefler.clear(); al?.kapat(); al = null }
     private companion object { const val TUR = "_evmasraf._tcp." }
 }
