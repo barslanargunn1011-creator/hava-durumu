@@ -125,7 +125,6 @@ val composeRequest = androidx.compose.runtime.mutableIntStateOf(0)
 
 /** Okunmamış sayısı bildirimine dokununca "Okunmayanlar" sekmesini açar. */
 private val unreadRequest = mutableIntStateOf(0)
-private val badgeDialog = mutableStateOf(false)
 
 /** Ana listedeki sekme: 0 tümü, 1 okunmayanlar. Sohbetten dönünce aynı sekmede kalınır. */
 private val listTab = mutableIntStateOf(0)
@@ -211,18 +210,6 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
         Screen.TRASH -> threads.filter { deleted(it) }
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
-
-    if (badgeDialog.value) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { badgeDialog.value = false },
-        title = { Text("Simgede mesaj sayısı") },
-        text = { Text("Mesajlar simgesinin aynısı, üstünde okunmamış sayısıyla ana ekrana eklenir. Bildirimi kaydırsan da sayı kalır, okudukça azalır.\n\nEkledikten sonra eski Mesajlar simgesini ana ekrandan kaldırabilirsin.") },
-        confirmButton = { androidx.compose.material3.TextButton({
-            badgeDialog.value = false
-            if (!BadgeWidget.pin(context)) toast(context, "Ana ekrana uzun bas, Widget'lardan Mesajlar simgesi (1×1)'i ekle")
-        }) { Text("Ana ekrana ekle", color = ACCENT) } },
-        dismissButton = { androidx.compose.material3.TextButton({ badgeDialog.value = false }) { Text("Vazgeç", color = MUTED) } },
-        containerColor = SURFACE, titleContentColor = INK, textContentColor = INK
-    )
 
     if (starredOpen) { StarredList(onBack = { starredOpen = false }, onOpen = { s -> starredOpen = false; open = s.threadId to s.address }); return }
 
@@ -350,12 +337,11 @@ private fun ThreadList(
                                 val on = !autoCodeOn(context); setAutoCode(context, on)
                                 toast(context, if (on) "Gelen onay kodu klavyede önerilecek" else "Onay kodu önerisi kapatıldı")
                             },
-                            "Simgede mesaj sayısı" to { badgeDialog.value = true },
                             "Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
                             val ic = when { label == "Arşivlenenler" -> Line.M_ARCHIVE; label == "Silinenler" -> Line.M_TRASH; label.startsWith("Tümünü") -> Line.M_DONE_ALL
-                                label.startsWith("Yıldız") -> Line.STAR; label.startsWith("Onay") || label.startsWith("Simgede") -> Line.CHECK; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
+                                label.startsWith("Yıldız") -> Line.STAR; label.startsWith("Onay") -> Line.CHECK; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
                             DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() },
                                 leadingIcon = { LineIcon(ic, ACCENT, 22.dp) })
                         }

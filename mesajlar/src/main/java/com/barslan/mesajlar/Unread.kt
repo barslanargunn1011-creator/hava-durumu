@@ -91,9 +91,8 @@ object Unread {
         })
     }
 
-    /** Sayıyı 1×1 simge widget'ına ve eski Xiaomi rozet yayınına verir (yayını yeni sürümler dinlemeyebilir). */
+    /** Eski Xiaomi rozet yayını; yeni sürümler dinlemeyebilir. */
     private fun tellHome(c: Context, total: Int) {
-        BadgeWidget.show(c, total)
         runCatching {
             c.sendBroadcast(Intent("android.intent.action.APPLICATION_MESSAGE_UPDATE")
                 .putExtra("android.intent.extra.update_application_component_name", c.packageName + "/" + MainActivity::class.java.name)
