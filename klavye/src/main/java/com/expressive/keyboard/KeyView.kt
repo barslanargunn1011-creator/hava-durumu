@@ -71,6 +71,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
+import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -1207,7 +1208,7 @@ internal fun KeyView(
             } else SlotIcon("shift", iconTint, (22f * scale * iconScale).dp) { GlyphIcon(Glyph.SHIFT, iconTint, (22f * scale * iconScale).dp) }
             key.type == KeyType.BACKSPACE -> SlotIcon("backspace", iconTint, (22f * scale * iconScale).dp) { GlyphIcon(Glyph.BACKSPACE, iconTint, (22f * scale * iconScale).dp) }
             key.type == KeyType.GLOBE -> SlotIcon("globe", iconTint, (24f * scale * iconScale).dp) { GlyphIcon(Glyph.GLOBE, iconTint, (24f * scale * iconScale).dp) }
-            key.type == KeyType.STICKERS -> SlotIcon("emoji_key", iconTint, (26f * scale * iconScale).dp) { GlyphIcon(Glyph.EMOJI, iconTint, (26f * scale * iconScale).dp) }
+            key.type == KeyType.STICKERS -> SlotIcon("emoji_key", iconTint, (20f * scale * iconScale).dp) { Icon(Icons.Outlined.EmojiEmotions, null, tint = iconTint, modifier = Modifier.size((20f * scale * iconScale).dp)) } // boy Gboard ekranından ölçüldü
             key.type == KeyType.ENTER -> when (enterAction) {
                 EditorInfo.IME_ACTION_SEARCH -> SlotIcon("search", iconTint, (26f * scale * iconScale).dp) { Icon(Icons.Rounded.Search, null, tint = iconTint, modifier = Modifier.size((26f * scale * iconScale).dp)) }
                 EditorInfo.IME_ACTION_SEND -> SlotIcon("send", iconTint, (24f * scale * iconScale).dp) { Icon(Icons.AutoMirrored.Rounded.Send, null, tint = iconTint, modifier = Modifier.size((24f * scale * iconScale).dp)) }

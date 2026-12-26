@@ -1,1 +1,1 @@
-Emojiler büyüdü ve Gboard'daki çizimlerle geldi; emoji paneli Gboard düzeninde: üstte arama ve kategoriler, altta ABC, GIF ve pano.
+Emojiler büyüdü ve Gboard'daki çizimlerle geldi; emoji tuşu ve paneli Gboard düzeninde: üstte arama ve kategoriler, altta ABC, GIF ve pano.

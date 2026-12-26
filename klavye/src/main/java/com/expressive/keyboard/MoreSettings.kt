@@ -67,6 +67,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
+import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -352,7 +353,7 @@ internal fun DefaultSlotIcon(slot: String, tint: Color, size: Dp) {
         v != null -> Icon(v, null, tint = tint, modifier = Modifier.size(size))
         slot == "menu" -> GlyphIcon(Glyph.GRID, tint, size)
         slot == "globe" -> GlyphIcon(Glyph.GLOBE, tint, size)
-        slot == "emoji_key" -> GlyphIcon(Glyph.EMOJI, tint, size)
+        slot == "emoji_key" -> Icon(Icons.Outlined.EmojiEmotions, null, tint = tint, modifier = Modifier.size(size))
         slot == "shift" -> GlyphIcon(Glyph.SHIFT, tint, size)
         slot == "caps" -> GlyphIcon(Glyph.CAPS, tint, size)
         slot == "backspace" -> GlyphIcon(Glyph.BACKSPACE, tint, size)
