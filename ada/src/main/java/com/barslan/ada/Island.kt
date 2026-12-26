@@ -114,7 +114,6 @@ class IslandOverlay(base: Context) {
     private enum class Mode { HIDDEN, COMPACT, CARD }
 
     private val c = base
-    private val font = runCatching { base.resources.getFont(R.font.montserrat) }.getOrDefault(Typeface.DEFAULT)
     private val regular = weight(400)
     private val semi = weight(600)
     private val wm = c.getSystemService(WindowManager::class.java)!!
@@ -533,8 +532,8 @@ class IslandOverlay(base: Context) {
     }
 
     private fun weight(w: Int): Typeface = runCatching {
-        Typeface.Builder(c.resources, R.font.montserrat).setFontVariationSettings("'wght' $w").build()
-    }.getOrNull() ?: font
+        Typeface.Builder(c.assets, "montserrat.ttf").setFontVariationSettings("'wght' $w").build()
+    }.getOrNull() ?: Typeface.DEFAULT
 
     private fun round(v: ImageView, r: Int) {
         v.scaleType = ImageView.ScaleType.CENTER_CROP
