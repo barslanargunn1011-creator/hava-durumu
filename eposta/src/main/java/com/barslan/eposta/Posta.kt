@@ -1,0 +1,328 @@
+package com.barslan.eposta
+
+import android.content.Context
+import android.util.Base64
+import com.sun.mail.imap.IMAPFolder
+import com.sun.mail.imap.IMAPStore
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.Date
+import java.util.Properties
+import java.util.concurrent.ConcurrentHashMap
+import javax.activation.CommandMap
+import javax.activation.DataHandler
+import javax.activation.FileDataSource
+import javax.activation.MailcapCommandMap
+import javax.mail.AuthenticationFailedException
+import javax.mail.FetchProfile
+import javax.mail.Flags
+import javax.mail.Folder
+import javax.mail.Message
+import javax.mail.MessagingException
+import javax.mail.Multipart
+import javax.mail.Part
+import javax.mail.Session
+import javax.mail.UIDFolder
+import javax.mail.internet.InternetAddress
+import javax.mail.internet.MimeBodyPart
+import javax.mail.internet.MimeMessage
+import javax.mail.internet.MimeMultipart
+import javax.mail.internet.MimeUtility
+import javax.mail.search.BodyTerm
+import javax.mail.search.FlagTerm
+import javax.mail.search.FromStringTerm
+import javax.mail.search.OrTerm
+import javax.mail.search.SearchTerm
+import javax.mail.search.SubjectTerm
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class Kutu(val ad: String, val ozellik: String, val adlar: List<String>) {
+    GELEN("Gelen kutusu", "", listOf("INBOX")),
+    YILDIZLI("Yıldızlı", "\\Flagged", emptyList()),
+    GONDERILEN("Gönderilenler", "\\Sent", listOf("Sent", "Sent Messages", "Sent Items", "INBOX.Sent", "Gönderilmiş Öğeler")),
+    ARSIV("Arşiv", "\\Archive", listOf("Archive", "INBOX.Archive", "Arşiv")),
+    SPAM("Spam", "\\Junk", listOf("Spam", "Junk", "Bulk Mail", "Junk Email", "INBOX.Junk", "INBOX.spam")),
+    COP("Çöp kutusu", "\\Trash", listOf("Trash", "Deleted Messages", "Deleted Items", "INBOX.Trash", "Çöp Kutusu"))
+}
+
+data class Ileti(
+    val hesap: String, val klasor: String, val uid: Long, val kimden: String, val kimdenAdres: String, val kime: String,
+    val konu: String, val tarih: Long, val okundu: Boolean, val yildiz: Boolean, val ek: Boolean
+) { val anahtar get() = "$hesap|$klasor|$uid" }
+
+data class Ek(val ad: String, val tur: String, val boyut: Long, val yol: String)
+class Govde(val html: String?, val duz: String, val ekler: List<Ek>, val kime: List<String>, val bilgi: List<String>, val yanit: List<String>,
+    val mesajId: String, val referans: String)
+class Gonderi(val kime: String, val bilgi: String, val gizli: String, val konu: String, val metin: String, val ekler: List<File>,
+    val yanitId: String = "", val referans: String = "")
+
+/** Bütün IMAP ve SMTP işleri. Hepsi arka plan iş parçacığında çağrılmalı. */
+object Posta {
+    private val baglantilar = ConcurrentHashMap<String, IMAPStore>()
+    private val kilitler = ConcurrentHashMap<String, Any>()
+    private val klasorler = ConcurrentHashMap<String, String>()
+
+    init {
+        // Android'de ekli iletiyi yazabilmek için içerik işleyicileri elle tanıtılır
+        val m = MailcapCommandMap()
+        m.addMailcap("text/html;; x-java-content-handler=com.sun.mail.handlers.text_html")
+        m.addMailcap("text/xml;; x-java-content-handler=com.sun.mail.handlers.text_xml")
+        m.addMailcap("text/plain;; x-java-content-handler=com.sun.mail.handlers.text_plain")
+        m.addMailcap("multipart/*;; x-java-content-handler=com.sun.mail.handlers.multipart_mixed")
+        m.addMailcap("message/rfc822;; x-java-content-handler=com.sun.mail.handlers.message_rfc822")
+        CommandMap.setDefaultCommandMap(m)
+    }
+
+    fun hata(e: Throwable): String = when {
+        e is SifreYok -> "Bu hesabın şifresini yeniden gir (Ayarlar)."
+        e is AuthenticationFailedException -> "Şifre kabul edilmedi. Uygulama şifresini kontrol et."
+        e is MessagingException && (e.cause is java.net.UnknownHostException || e.cause is java.net.ConnectException || e.cause is java.net.SocketTimeoutException) -> "Sunucuya ulaşılamadı. İnternetini kontrol et."
+        else -> "İşlem olmadı: ${e.message.orEmpty().take(120)}"
+    }
+
+    class SifreYok : Exception()
+
+    private fun sifre(h: Hesap) = Kilit.ac(h.sifre) ?: throw SifreYok()
+
+    private fun baglan(h: Hesap): IMAPStore {
+        baglantilar[h.id]?.let { if (it.isConnected) return it }
+        val p = Properties()
+        p["mail.imaps.connectiontimeout"] = "15000"; p["mail.imaps.timeout"] = "30000"; p["mail.imaps.writetimeout"] = "30000"
+        p["mail.imaps.ssl.checkserveridentity"] = "true"; p["mail.imaps.fetchsize"] = "262144"
+        val s = Session.getInstance(p).getStore("imaps") as IMAPStore
+        s.connect(h.imap, h.imapPort, h.adres, sifre(h))
+        baglantilar[h.id] = s
+        return s
+    }
+
+    fun kopar(id: String) {
+        baglantilar.remove(id)?.let { runCatching { it.close() } }
+        klasorler.keys.filter { it.startsWith("$id|") }.forEach { klasorler.remove(it) }
+    }
+
+    /** Hesap başına tek iş; bağlantı düşmüşse bir kez yeniden bağlanır. */
+    private fun <T> calis(h: Hesap, is_: (IMAPStore) -> T): T = synchronized(kilitler.getOrPut(h.id) { Any() }) {
+        try { is_(baglan(h)) } catch (e: Exception) {
+            if (e is AuthenticationFailedException || e is SifreYok) throw e
+            runCatching { baglantilar.remove(h.id)?.close() }
+            is_(baglan(h))
+        }
+    }
+
+    /** Hesap eklerken gelen ve giden sunucuyu dener. */
+    fun dene(h: Hesap) {
+        try { calis(h) { it.getFolder("INBOX").exists() } } finally { kopar(h.id) }
+        val (oturum, tur) = smtp(h)
+        val t = oturum.getTransport(tur)
+        try { t.connect(h.smtp, h.smtpPort, h.adres, sifre(h)) } finally { runCatching { t.close() } }
+    }
+
+    private fun smtp(h: Hesap): Pair<Session, String> {
+        val tur = if (h.smtpPort == 465) "smtps" else "smtp"
+        val p = Properties()
+        p["mail.$tur.auth"] = "true"; p["mail.$tur.connectiontimeout"] = "15000"; p["mail.$tur.timeout"] = "60000"; p["mail.$tur.writetimeout"] = "120000"
+        p["mail.$tur.ssl.checkserveridentity"] = "true"
+        if (tur == "smtp") { p["mail.smtp.starttls.enable"] = "true"; p["mail.smtp.starttls.required"] = "true" }
+        return Session.getInstance(p) to tur
+    }
+
+    private fun bul(s: IMAPStore, h: Hesap, k: Kutu): String? {
+        if (k == Kutu.GELEN) return "INBOX"
+        klasorler["${h.id}|$k"]?.let { return it.ifEmpty { null } }
+        val hepsi = s.defaultFolder.list("*").mapNotNull { it as? IMAPFolder }
+        val ozellikler = hepsi.associateWith { f -> runCatching { f.attributes.toList() }.getOrDefault(emptyList()) }
+        fun ozellikle(o: String) = hepsi.firstOrNull { f -> ozellikler[f].orEmpty().any { it.equals(o, true) } }?.fullName
+        val ad = ozellikle(k.ozellik)
+            ?: (if (k == Kutu.ARSIV) ozellikle("\\All") else null)   // Gmail: Tüm Postalar
+            ?: k.adlar.firstNotNullOfOrNull { n -> hepsi.firstOrNull { it.fullName.equals(n, true) }?.fullName }
+        klasorler["${h.id}|$k"] = ad.orEmpty()
+        return ad
+    }
+
+    private fun <T> ac(s: IMAPStore, ad: String, yaz: Boolean, is_: (IMAPFolder) -> T): T {
+        val f = s.getFolder(ad) as IMAPFolder
+        f.open(if (yaz) Folder.READ_WRITE else Folder.READ_ONLY)
+        try { return is_(f) } finally { runCatching { f.close(false) } }
+    }
+
+    private fun adres(a: InternetAddress) = a.personal?.takeIf { it.isNotBlank() } ?: a.address.orEmpty()
+    private fun adresler(m: Message, t: Message.RecipientType) =
+        runCatching { m.getRecipients(t)?.mapNotNull { (it as? InternetAddress)?.address } }.getOrNull().orEmpty()
+
+    private fun cevir(h: Hesap, f: IMAPFolder, ms: Array<Message>): List<Ileti> {
+        f.fetch(ms, FetchProfile().apply { add(FetchProfile.Item.ENVELOPE); add(FetchProfile.Item.FLAGS); add(FetchProfile.Item.CONTENT_INFO); add(UIDFolder.FetchProfileItem.UID) })
+        return ms.mapNotNull { m ->
+            runCatching {
+                val k = runCatching { m.from?.firstOrNull() as? InternetAddress }.getOrNull()
+                val kime = runCatching { m.getRecipients(Message.RecipientType.TO)?.mapNotNull { (it as? InternetAddress)?.let(::adres) } }.getOrNull().orEmpty()
+                Ileti(h.id, f.fullName, f.getUID(m), k?.let(::adres) ?: "(bilinmiyor)", k?.address.orEmpty(), kime.joinToString(", "),
+                    m.subject?.takeIf { it.isNotBlank() } ?: "(konu yok)", (m.receivedDate ?: m.sentDate ?: Date(0)).time,
+                    m.isSet(Flags.Flag.SEEN), m.isSet(Flags.Flag.FLAGGED), runCatching { m.isMimeType("multipart/mixed") }.getOrDefault(false))
+            }.getOrNull()
+        }.sortedByDescending { it.tarih }
+    }
+
+    fun liste(h: Hesap, k: Kutu, adet: Int): List<Ileti> = calis(h) { s ->
+        val ad = bul(s, h, k)
+        when {
+            ad != null -> ac(s, ad, false) { f ->
+                val n = f.messageCount
+                if (n <= 0) emptyList() else cevir(h, f, f.getMessages(maxOf(1, n - adet + 1), n))
+            }
+            k == Kutu.YILDIZLI -> ac(s, "INBOX", false) { f ->
+                cevir(h, f, f.search(FlagTerm(Flags(Flags.Flag.FLAGGED), true)).toList().takeLast(adet).toTypedArray())
+            }
+            else -> emptyList()
+        }
+    }
+
+    fun ara(h: Hesap, k: Kutu, soz: String): List<Ileti> = calis(h) { s ->
+        // Gelen kutusundan aranırken arşivdekiler de bulunsun (Gmail'de Tüm Postalar)
+        val ad = (if (k == Kutu.GELEN && h.gmail) bul(s, h, Kutu.ARSIV) else bul(s, h, k)) ?: "INBOX"
+        ac(s, ad, false) { f ->
+            val t: SearchTerm = OrTerm(arrayOf(SubjectTerm(soz), FromStringTerm(soz), BodyTerm(soz)))
+            cevir(h, f, f.search(t).toList().takeLast(60).toTypedArray())
+        }
+    }
+
+    /** Bildirim için: [sonUid] değerinden yeni, okunmamış iletiler ve klasördeki en büyük numara. */
+    fun yeniler(h: Hesap, sonUid: Long): Pair<Long, List<Ileti>> = calis(h) { s ->
+        ac(s, "INBOX", false) { f ->
+            val n = f.messageCount
+            if (n <= 0) sonUid to emptyList() else {
+                val l = cevir(h, f, f.getMessages(maxOf(1, n - 24), n))
+                (l.maxOfOrNull { it.uid } ?: sonUid) to l.filter { it.uid > sonUid && !it.okundu }
+            }
+        }
+    }
+
+    fun oku(h: Hesap, i: Ileti): Govde = calis(h) { s ->
+        ac(s, i.klasor, true) { f ->
+            val m = f.getMessageByUID(i.uid) as? MimeMessage ?: throw MessagingException("ileti artık bu klasörde değil")
+            var html: String? = null
+            val duz = StringBuilder()
+            val ekler = ArrayList<Ek>()
+            val resimler = HashMap<String, String>()
+            fun gez(p: Part, yol: String) {
+                val ek = Part.ATTACHMENT.equals(runCatching { p.disposition }.getOrNull(), true)
+                val dosya = runCatching { p.fileName?.let { MimeUtility.decodeText(it) } }.getOrNull()
+                when {
+                    p.isMimeType("multipart/*") -> { val c = p.content as Multipart; for (n in 0 until c.count) gez(c.getBodyPart(n), if (yol.isEmpty()) "$n" else "$yol.$n") }
+                    !ek && dosya == null && p.isMimeType("text/html") -> html = (html ?: "") + metin(p)
+                    !ek && dosya == null && p.isMimeType("text/plain") -> duz.append(metin(p)).append('\n')
+                    else -> {
+                        val tur = p.contentType.substringBefore(';').trim().lowercase()
+                        val cid = (p as? MimeBodyPart)?.contentID?.trim('<', '>')
+                        if (cid != null && !ek && tur.startsWith("image/") && p.size < 4_000_000) runCatching {
+                            resimler[cid] = "data:$tur;base64," + Base64.encodeToString(p.inputStream.use { it.readBytes() }, Base64.NO_WRAP)
+                        } else {
+                            // Kodlanmış boyut gerçek boyuttan yaklaşık üçte bir büyüktür
+                            ekler += Ek(dosya ?: "ek-${ekler.size + 1}" + if (tur == "message/rfc822") ".eml" else "", tur, p.size.toLong() * 3 / 4, yol)
+                        }
+                    }
+                }
+            }
+            gez(m, "")
+            m.setFlag(Flags.Flag.SEEN, true)
+            resimler.forEach { (cid, veri) -> html = html?.replace("cid:$cid", veri) }
+            Govde(html, duz.toString().trim(), ekler, adresler(m, Message.RecipientType.TO), adresler(m, Message.RecipientType.CC),
+                runCatching { m.replyTo?.mapNotNull { (it as? InternetAddress)?.address } }.getOrNull().orEmpty().ifEmpty { listOf(i.kimdenAdres) },
+                m.messageID.orEmpty(), m.getHeader("References")?.firstOrNull().orEmpty().replace(Regex("\\s+"), " "))
+        }
+    }
+
+    private fun metin(p: Part): String = try { p.content as? String ?: p.inputStream.use { String(it.readBytes()) } }
+        catch (e: java.io.IOException) { p.inputStream.use { String(it.readBytes()) } }  // tanınmayan karakter kümesi
+
+    fun ekIndir(h: Hesap, i: Ileti, e: Ek, hedef: File): File = calis(h) { s ->
+        ac(s, i.klasor, false) { f ->
+            var p: Part = f.getMessageByUID(i.uid) ?: throw MessagingException("ileti artık bu klasörde değil")
+            if (e.yol.isNotEmpty()) e.yol.split('.').forEach { p = (p.content as Multipart).getBodyPart(it.toInt()) }
+            hedef.parentFile?.mkdirs()
+            hedef.outputStream().use { o -> p.inputStream.use { it.copyTo(o) } }
+            hedef
+        }
+    }
+
+    fun isaretle(h: Hesap, i: Ileti, bayrak: Flags.Flag, acik: Boolean) = calis(h) { s ->
+        ac(s, i.klasor, true) { f -> f.getMessageByUID(i.uid)?.setFlag(bayrak, acik); Unit }
+    }
+
+    /** İletiyi başka kutuya taşır. Çöp kutusundakini silmek kalıcıdır ([kalici]). */
+    fun tasi(h: Hesap, i: Ileti, hedef: Kutu) = calis(h) { s ->
+        var ad = bul(s, h, hedef)
+        if (ad == null) {
+            val yeni = s.getFolder(hedef.adlar.first())
+            if (!yeni.exists() && !yeni.create(Folder.HOLDS_MESSAGES)) throw MessagingException("${hedef.ad} klasörü açılamadı")
+            ad = yeni.fullName; klasorler["${h.id}|$hedef"] = ad!!
+        }
+        if (ad == i.klasor) return@calis
+        ac(s, i.klasor, true) { f ->
+            val m = f.getMessageByUID(i.uid) ?: return@ac
+            val d = s.getFolder(ad)
+            if (s.hasCapability("MOVE")) f.moveMessages(arrayOf(m), d)
+            else { f.copyMessages(arrayOf(m), d); m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)) }
+        }
+    }
+
+    fun kaliciSil(h: Hesap, i: Ileti) = calis(h) { s ->
+        ac(s, i.klasor, true) { f ->
+            val m = f.getMessageByUID(i.uid) ?: return@ac
+            m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)); Unit
+        }
+    }
+
+    fun gonder(h: Hesap, g: Gonderi) {
+        val (oturum, tur) = smtp(h)
+        val m = MimeMessage(oturum)
+        m.setFrom(InternetAddress(h.adres, h.ad, "UTF-8"))
+        fun coz(s: String) = InternetAddress.parse(s.replace(';', ',').trim().trim(','), false)
+        m.setRecipients(Message.RecipientType.TO, coz(g.kime))
+        if (g.bilgi.isNotBlank()) m.setRecipients(Message.RecipientType.CC, coz(g.bilgi))
+        if (g.gizli.isNotBlank()) m.setRecipients(Message.RecipientType.BCC, coz(g.gizli))
+        m.setSubject(g.konu, "UTF-8")
+        m.sentDate = Date()
+        if (g.yanitId.isNotEmpty()) {
+            m.setHeader("In-Reply-To", g.yanitId)
+            m.setHeader("References", MimeUtility.fold(12, "${g.referans} ${g.yanitId}".trim()))
+        }
+        if (g.ekler.isEmpty()) m.setText(g.metin, "UTF-8") else {
+            val c = MimeMultipart()
+            c.addBodyPart(MimeBodyPart().apply { setText(g.metin, "UTF-8") })
+            g.ekler.forEach { f ->
+                c.addBodyPart(MimeBodyPart().apply {
+                    dataHandler = DataHandler(object : FileDataSource(f) { override fun getContentType() = turBul(f.name) })
+                    fileName = MimeUtility.encodeText(f.name, "UTF-8", null); disposition = Part.ATTACHMENT
+                })
+            }
+            m.setContent(c)
+        }
+        m.saveChanges()
+        val t = oturum.getTransport(tur)
+        try { t.connect(h.smtp, h.smtpPort, h.adres, sifre(h)); t.sendMessage(m, m.allRecipients) } finally { runCatching { t.close() } }
+        // Gmail gönderileni kendisi saklar; ötekilerde Gönderilenler'e biz koyarız. Posta gitti: burada hata olsa da tekrar gönderilmez.
+        if (!h.gmail) runCatching {
+            calis(h) { s -> bul(s, h, Kutu.GONDERILEN)?.let { ad -> m.setFlag(Flags.Flag.SEEN, true); s.getFolder(ad).appendMessages(arrayOf(m)) } }
+        }
+    }
+
+    fun turBul(ad: String) = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ad.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+}
+
+/** Son açılan listeler: internet yokken de son hâli görünsün. Yedeğe girmez. */
+object Onbellek {
+    private fun dosya(c: Context, h: String, k: Kutu) = File(c.cacheDir, "liste-$h-$k.json")
+    fun yaz(c: Context, h: String, k: Kutu, l: List<Ileti>) { runCatching {
+        val a = JSONArray()
+        l.take(50).forEach { i -> a.put(JSONObject().put("f", i.klasor).put("u", i.uid).put("k", i.kimden).put("a", i.kimdenAdres).put("t", i.kime)
+            .put("s", i.konu).put("d", i.tarih).put("o", i.okundu).put("y", i.yildiz).put("e", i.ek)) }
+        dosya(c, h, k).writeText(a.toString())
+    } }
+    fun oku(c: Context, h: String, k: Kutu): List<Ileti> = runCatching {
+        val a = JSONArray(dosya(c, h, k).readText())
+        (0 until a.length()).map { a.getJSONObject(it) }.map { o -> Ileti(h, o.getString("f"), o.getLong("u"), o.getString("k"), o.getString("a"), o.getString("t"),
+            o.getString("s"), o.getLong("d"), o.getBoolean("o"), o.getBoolean("y"), o.getBoolean("e")) }
+    }.getOrDefault(emptyList())
+    fun sil(c: Context, h: String) = Kutu.entries.forEach { dosya(c, h, it).delete() }
+}

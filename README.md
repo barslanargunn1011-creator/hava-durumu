@@ -37,4 +37,6 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
 
+**E-posta** (`eposta/`): Gmail, Yahoo, iCloud, Yandex ve diğer IMAP hesapları için reklamsız e-posta. Doğrudan IMAP/SMTP (TLS) ile bağlanır, arada sunucu yoktur; uygulama şifresi Android Keystore ile kilitlenir. İleti içinde JavaScript kapalı, uzak resimler izinle açılır. Yeni posta 15 dakikada bir denetlenir (`Kontrol.kt`).
+
 **Klavye** (`klavye/`): Gboard tarzı Türkçe klavye. [Expressive Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) (MIT, `klavye/LICENSE`) temelli; Türkçe arayüz ve çevrimdışı Türkçe sözlük, Türkçe–İngilizce birlikte yazma, kısayollar, hazır yanıtlar, çevrimdışı mod ve düzenlenebilir 4 kare paneli eklendi. Kendi Gradle projesidir (`klavye/settings.gradle.kts`).

@@ -1,3 +1,4 @@
+Yeni uygulama eklendi: E-posta. Reklam Engel, Ada, Sürüş Ekranı ve Ne İzlesem kaldırıldı.
 Reklam Engel, Ada, Sürüş Ekranı ve Ne İzlesem kaldırıldı.
 Yeni uygulama eklendi: Sürüş Ekranı. Pil Bakımı, Kenar Işığı ve Kestirmeler kaldırıldı.
 Pil Bakımı, Kenar Işığı ve Kestirmeler listeden kaldırıldı.

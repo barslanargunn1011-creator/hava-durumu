@@ -1,3 +1,4 @@
+E-posta'nın hesap ve imza ayarları da yedekleniyor.
 Reklam Engel yedek listesinden çıkarıldı.
 Ev Masrafları'nın kayıtları da artık yedekleniyor.
 Tarayıcı'nın yer imleri ve ayarları da artık yedekleniyor.
