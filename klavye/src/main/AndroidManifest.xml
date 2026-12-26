@@ -64,7 +64,8 @@
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- INFO: ana ekranda simge yok (Gboard gibi), Burak Store'daki "Aç" yine çalışır -->
+                <category android:name="android.intent.category.INFO" />
             </intent-filter>
         </activity-alias>
 
