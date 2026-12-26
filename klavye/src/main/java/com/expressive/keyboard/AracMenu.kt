@@ -172,7 +172,7 @@ private fun Dugme(
     val yazi = if (acik) palette.onAccent else palette.onLetter
     Row(
         modifier.clip(CircleShape).background(zemin).then(if (tikla != null) Modifier.clickable(onClick = tikla) else Modifier)
-            .padding(start = 18.dp, end = 12.dp),
+            .padding(start = 18.dp, end = if (tikla == null) 42.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Simge(def, yazi)

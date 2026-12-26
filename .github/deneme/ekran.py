@@ -34,46 +34,11 @@ sh("locale");
 IME=P+"/com.expressive.keyboard.ComposeKeyboardService"
 sh("logcat","-c")
 sh("am","start","-n",P+"/com.expressive.keyboard.MainActivity"); time.sleep(6); cek("karsilama")
-tikla("Başla"); cek("ac")
-sh("pm","disable-user","--user","0","com.google.android.inputmethod.latin")
-for _ in range(5):
-    print(sh("ime","enable",IME),sh("ime","set",IME)); time.sleep(2)
-    s=sh("settings","get","secure","default_input_method").strip(); print("IME",s)
-    if "klavye" in s: break
-for ad in ("tema","ozellik","bitti"):
-    tikla("İleri"); time.sleep(1); cek(ad)
-tikla("Bir şey yaz"); time.sleep(3); cek("klavye")
-def tuslar():  # klavye alanı: erişilebilirlikten tuş yeri alınamazsa QWERTY oranlarıyla
-    w,h=map(int,re.search(r'(\d+)x(\d+)',sh("wm","size")).groups()); return w,h
-W,H=tuslar(); open("/tmp/ekran/boyut.txt","w").write(f"{W}x{H}\n"+sh("dumpsys","window","InputMethod")[:4000]+dok()[:20000])
-SAT=[("qwertyuıopğü",0),("asdfghjklşi",1),("zxcvbnmöç",2)]
-def yer(c,alt,sy):
-    for s,r in SAT:
-        if c in s:
-            k=len(s); i=s.index(c)
-            tw=W/12 if r<2 else W/12
-            x0=(W-tw*k)/2; return int(x0+tw*(i+.5)),int(alt+sy*(r+.5))
-if len(sys.argv)>2:
-    alt,sy=float(sys.argv[2])*H,float(sys.argv[3])*H
-    def yaz(s):
-        for c in s:
-            if c==" ": sh("input","tap",str(int(W*.58)),str(int(alt+sy*3.5)))
-            else: sh("input","tap",*map(str,yer(c,alt,sy)))
-            time.sleep(.12)
-    yaz("mer"); time.sleep(1); cek("oneri"); yaz("haba"); yaz(" "); yaz("nasilsin"); time.sleep(1); cek("duzelt"); yaz(" "); time.sleep(1); cek("sonraki")
-    yaz("meet"); time.sleep(1); cek("cokludil"); yaz(" ")
-sh("cmd","uimode","night","yes"); time.sleep(4); sh("input","tap",str(W//2),str(int(.521*H))); time.sleep(3); cek("koyu")
-def dok2(x,y): sh("input","tap",str(int(x*W)),str(int(y*H))); time.sleep(1.5)
-dok2(.082,.566); cek("menu")
-sh("input","swipe","900","1700","150","1700","200"); time.sleep(1); cek("menu2")
-dok2(.872,.916); cek("duzenle")
-sh("input","draganddrop",str(int(.25*W)),str(int(.62*H)),str(int(.75*W)),str(int(.68*H)),"2500"); time.sleep(1); cek("tasindi")
-dok2(.45,.62); cek("kaldirildi"); dok2(.872,.916); cek("menu3")
-sh("cmd","uimode","night","no"); time.sleep(3)
-for c in ("theme","KISAYOL"): pass
-sh("am","force-stop",P); time.sleep(1); sh("am","start","-n",P+"/com.expressive.keyboard.MainActivity"); time.sleep(5)
+W,H=map(int,re.search(r"(\d+)x(\d+)",sh("wm","size")).groups())
 tikla("Geç"); time.sleep(2); cek("ayarlar")
 sh("input","tap",str(int(W*.56)),str(int(H*.925))); time.sleep(1); cek("klavye-sekmesi")
 tikla("Kısayollar ve"); time.sleep(1); cek("kisayollar"); sh("input","keyevent","4"); time.sleep(1)
 tikla("Öneriler ve düzeltme"); time.sleep(1); cek("oneriler"); sh("input","keyevent","4"); time.sleep(1)
 tikla("Diller"); time.sleep(1); cek("diller")
+sh("input","keyevent","4"); time.sleep(1)
+sh("input","tap",str(int(W*.3)),str(int(H*.925))); time.sleep(1); tikla("Temalar"); time.sleep(2); cek("temalar")
