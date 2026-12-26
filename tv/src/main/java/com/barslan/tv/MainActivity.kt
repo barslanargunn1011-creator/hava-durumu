@@ -137,6 +137,12 @@ class MainActivity : ComponentActivity() {
     }
 
 
+    /** Yalnızca kullanıcı başka uygulama açınca çağrılır; TV kendisi değiştirirse çağrılmaz. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        Comeback.userLeft(this)
+    }
+
     override fun onStop() {
         visible = false
         // Ekran kapandığı için durduysa ana ekran hâlâ en öndedir.
@@ -148,7 +154,6 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         visible = true
         front = true
-        Comeback.shown(this)
     }
 
     companion object {

@@ -28,31 +28,59 @@ object Comeback {
         return at > 0 && System.currentTimeMillis() - at in 0..WINDOW
     }
 
-    /** Kurulum bitti. TV'nin "yüklendi" ekranı üstte kalabildiği için birkaç kez denenir; BuGök görünür olunca durur. */
+    /** Kurulumdan sonra bu anlarda bakılır (ms). */
+    private val CHECKS = listOf(0L, 700L, 1500L, 2500L, 4000L, 6000L, 8500L, 12_000L)
+    private var running = false
+
+    /**
+     * Kurulum bitti. BuGök'ün kapanması sürerken TV altta kalan uygulamayı (YouTube gibi) sonradan öne getirebiliyor;
+     * bu yüzden ilk görünmede bırakılmaz, 12 saniye boyunca arkada kaldıkça yeniden öne alınır.
+     */
     fun afterUpdate(c: Context, force: Boolean = false) {
         val ctx = c.applicationContext
+        if (running) return
         if (force && !waiting(ctx)) mark(ctx)
-        if (!waiting(ctx)) return
-        for (delay in listOf(0L, 1500L, 4000L)) main.postDelayed({
-            if (waiting(ctx) && !MainActivity.visible) runCatching {
-                ctx.startActivity(
-                    Intent(ctx, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                )
-            }.onFailure { Log.w("Comeback", "Ana ekran açılamadı", it) }
+        if (!waiting(ctx)) {
+            log(ctx, "kuruldu; önde başka uygulama olduğu için dönülmedi")
+            return
+        }
+        running = true
+        var tries = 0
+        for (delay in CHECKS) main.postDelayed({
+            if (running && !MainActivity.visible) {
+                tries++
+                open(ctx)
+            }
+            if (running && delay == CHECKS.last()) main.postDelayed({
+                log(ctx, "$tries deneme, " + (if (MainActivity.visible) "ana ekran açıldı" else "ana ekran öne gelmedi") + if (allowed(ctx)) "" else ", izin kapalı")
+                stop(ctx)
+            }, 1000)
         }, delay)
     }
 
-    /** Ana ekran göründü: güncelleme gerçekten bittiyse iş tamam; izin yoksa bir kez nereden açılacağını söyler. */
-    fun shown(c: Context) {
-        val at = Prefs(c).comeback
-        if (at == 0L) return
-        val updated = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime }.getOrDefault(0L)
-        if (updated < at && System.currentTimeMillis() - at < WINDOW) return
-        Prefs(c).setComeback(0)
-        if (updated >= at && !allowed(c)) {
-            Toast.makeText(c, "Güncellemeden sonra burada kalmak için: Ayarlar › Güncelleme › Ana ekrana dön iznini aç", Toast.LENGTH_LONG).show()
+    private fun open(ctx: Context) {
+        val i = Intent(ctx, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        runCatching { ctx.startActivity(i) }.onFailure { Log.w("Comeback", "Ana ekran açılamadı", it) }
+    }
+
+    /** Kullanıcı kendisi başka yere geçti (uygulama açtı): artık önüne çıkılmaz. */
+    fun userLeft(c: Context) {
+        if (running) {
+            log(c, "ana ekran açıldı, sonra uygulama değiştirildi")
+            stop(c)
         }
+    }
+
+    private fun stop(c: Context) {
+        running = false
+        Prefs(c).setComeback(0)
+    }
+
+    /** Ayarlar › Güncelleme'de görünür: TV'de ne olduğunu anlamak için. */
+    private fun log(c: Context, text: String) {
+        val time = java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale("tr", "TR")).format(java.util.Date())
+        Prefs(c).comebackLog = "$time · $text"
     }
 
     fun allowed(c: Context) = Settings.canDrawOverlays(c)

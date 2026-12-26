@@ -1,3 +1,4 @@
+Güncelleme bitince YouTube gibi son uygulama öne gelirse BuGök yeniden ana ekrana döner; sonucu Ayarlar › Güncelleme'de yazar.
 Güncelleme bitince ana ekrana dönmek için gereken izni BuGök güncellemeden önce kendisi ister.
 Üst çubukta saat ve derece en kalın; tarih, konum, hava durumu ve selamlama yazıları da daha kalın.
 Maç kartında takım adları Türkçe harfleriyle yazılıyor (Kasimpasa yerine Kasımpaşa).

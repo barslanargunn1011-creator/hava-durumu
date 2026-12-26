@@ -452,7 +452,10 @@ private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
         }
         item { Action("Kendiliğinden güncelle: " + if (auto) "Açık" else "Kapalı") { auto = !auto; s.prefs.autoUpdate = auto } }
         item {
-            if (canReturn) InfoLine("Güncelleme bitince", "ana ekrana döner")
+            if (canReturn) Column {
+                InfoLine("Güncelleme bitince", "ana ekrana döner")
+                s.prefs.comebackLog.takeIf { it.isNotEmpty() }?.let { InfoLine("Son güncelleme", it) }
+            }
             else Column {
                 Action("Ana ekrana dön iznini aç") { Comeback.openPermission(s, ctx) }
                 Info("İzin yokken güncelleme bitince TV en son açık uygulamaya döner. Açılan ekranda BuGök'e izin ver. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
