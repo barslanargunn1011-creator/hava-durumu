@@ -56,6 +56,21 @@ object Demo {
                 }
                 v.show(item(), what == "muzik")
             }
+            "indirme", "indirme-hap" -> v.show(
+                Show("demo-indirme", c.packageName, "Tatil videosu.mp4", "İndiriliyor", progress = 0.64f), what == "indirme"
+            )
+            "sayac", "sayac-hap" -> v.show(
+                Show(
+                    "demo-sayac", c.packageName, "Zamanlayıcı", "Çay demleniyor",
+                    timer = System.currentTimeMillis() + 300000L, countDown = true
+                ), what == "sayac"
+            )
+            "suren", "suren-hap" -> v.show(
+                Show(
+                    "demo-suren", c.packageName, "Örnek Kişi", "Süren arama", call = true,
+                    timer = System.currentTimeMillis() - 83000L, acts = listOf(Act("Kapat", IslandOverlay.RED) { stop() })
+                ), what == "suren"
+            )
             "arama" -> v.show(
                 Show(
                     "demo-arama", c.packageName, "Örnek Kişi", "Gelen arama", call = true,

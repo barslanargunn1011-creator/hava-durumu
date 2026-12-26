@@ -37,12 +37,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme { AdaScreen() }
         }
-        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 25000L) }
+        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 60000L) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 25000L) }
+        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 60000L) }
     }
 }
 
@@ -114,9 +114,14 @@ private fun AdaScreen() {
         Spacer(Modifier.height(8.dp))
         Text("Dene", color = Color.White, fontSize = 20.sp)
         Text("Hapın alt kenarına dokun: kart açılır. Yukarı kaydır: toplanır.", color = Color(0xFF9CA3AF), fontSize = 14.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("muzik" to "Müzik", "bildirim" to "Bildirim", "arama" to "Arama").forEach { (id, name) ->
-                Button(onClick = { Demo.play(c.applicationContext, id) }, enabled = overlay) { Text(name) }
+        listOf(
+            listOf("muzik" to "Müzik", "bildirim" to "Bildirim", "arama" to "Arama"),
+            listOf("indirme" to "İndirme", "sayac" to "Sayaç")
+        ).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (id, name) ->
+                    Button(onClick = { Demo.play(c.applicationContext, id) }, enabled = overlay) { Text(name) }
+                }
             }
         }
         Spacer(Modifier.height(8.dp))

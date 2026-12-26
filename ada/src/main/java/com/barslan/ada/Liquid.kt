@@ -236,6 +236,7 @@ class LiquidView(c: Context) : FrameLayout(c) {
     }
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+        android.util.Log.d("AdaDokunus", "i ${e.actionMasked} ${e.x} ${e.y} raw ${e.rawY} w$width h$height")
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downY = e.rawY

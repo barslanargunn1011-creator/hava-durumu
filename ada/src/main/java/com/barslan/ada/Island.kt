@@ -258,6 +258,7 @@ class IslandOverlay(base: Context) {
     }
 
     private fun press(what: String) {
+        android.util.Log.d("AdaDokunus", "press $what")
         keepOpen()
         onControl?.invoke(what)
     }
