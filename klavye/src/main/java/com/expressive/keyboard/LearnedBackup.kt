@@ -19,7 +19,7 @@ import org.json.JSONObject
 
 object LearnedBackup {
     const val FORMAT = "expressive-keyboard-backup"
-    const val FILE_NAME = "ExpressiveKeyboard-backup.json"
+    const val FILE_NAME = "Klavye-yedek.json"
 
     /** Локальное, не попадает ни в копию, ни в экспорт: доступ к папке после переустановки всё равно пропадает. */
     private const val LOCAL_PREFS = "expressive_keyboard_local"
