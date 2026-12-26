@@ -12,6 +12,8 @@
         <package android:name="com.google.android.apps.bard" />
         <package android:name="com.openai.chatgpt" />
         <package android:name="com.anthropic.claude" />
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
     <application android:label="Galeri" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">
@@ -73,6 +75,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/g_mini_photo_widget" />
         </receiver>
+        <provider android:name=".CikartmaProvider" android:authorities="${applicationId}.cikartma" android:exported="true" android:readPermission="com.whatsapp.sticker.READ" />
         <service android:name=".FotoKartlari" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>
 </manifest>

@@ -32,6 +32,9 @@ dependencies {
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.core:core:1.13.1")
     implementation("com.google.mlkit:image-labeling:17.0.9")
+    // Arka planı ayırma: telefonda çalışır, modeli Play Hizmetleri indirir
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+    implementation("com.google.android.gms:play-services-base:18.5.0")
 }
 
 dependencies { implementation(project(":yedekbag")) }
