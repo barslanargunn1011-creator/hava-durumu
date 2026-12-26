@@ -68,6 +68,7 @@ fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
         }
         Satir(Icons.Outlined.Add, "Yeni sekme") { m.yeni(); kapat() }
         Satir(Icons.Outlined.VisibilityOff, "Yeni gizli sekme") { m.yeni(gizli = true); kapat() }
+        if (m.kapanan.isNotEmpty()) Satir(Icons.Outlined.Restore, "Kapatılan sekmeyi geri aç") { m.geriAc(); kapat() }
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
         Satir(Icons.Outlined.History, "Geçmiş") { ac("gecmis") }
         Satir(Icons.Outlined.Download, "İndirilenler") { kapat(); runCatching { act.startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)) }.onFailure { m.mesaj("Dosya Yöneticisi'nde Download klasörüne bak") } }
@@ -77,6 +78,8 @@ fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
             Satir(Icons.Outlined.Search, "Sayfada bul") { ac("bul") }
             Satir(Icons.Outlined.MenuBook, "Okuma modu") { ac("oku") }
             Satir(Icons.Outlined.Translate, "Türkçeye çevir") { kapat(); m.git("https://translate.google.com/translate?sl=auto&tl=tr&u=" + URLEncoder.encode(s.url, "UTF-8"), s) }
+            Satir(Icons.Outlined.PictureAsPdf, "PDF kaydet ya da yazdır") { kapat(); m.pdf() }
+            Satir(Icons.Outlined.AddToHomeScreen, "Telefonun ana ekranına ekle") { kapat(); if (!anaEkrana(act, s.baslik.ifBlank { s.host }, s.url)) m.mesaj("Ana ekran buna izin vermedi") }
             Satir(Icons.Outlined.Home, "Ana sayfaya kısayol ekle") { m.degis { it.copy(kisa = it.kisa + Yer(s.baslik.ifBlank { s.host }.take(24), s.url)) }; m.mesaj("Ana sayfaya eklendi"); kapat() }
         }
         Satir(Icons.Outlined.DesktopWindows, if (m.veri.ayar.masaustu) "Mobil siteye dön" else "Masaüstü sitesi") { m.ayarla { it.copy(masaustu = !it.masaustu) }; if (!s.ev) m.yenile(); kapat() }
@@ -142,6 +145,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 Anahtar("Üçüncü taraf çerezlerini engelle", "Siteler arası izlemeyi keser.", a.ucuncu) { v -> d { it.copy(ucuncu = v) } }
                 Anahtar("Bağlantıları HTTPS'e yükselt", "Desteklemeyen siteler HTTP ile açılır.", a.https) { v -> d { it.copy(https = v, sadeceHttps = v && it.sadeceHttps) } }
                 if (a.https) Anahtar("Yalnızca HTTPS", "Şifresiz siteler hiç açılmaz.", a.sadeceHttps) { v -> d { it.copy(sadeceHttps = v) } }
+                Anahtar("Linklerdeki takip kodlarını sil", "utm, fbclid, gclid gibi ekler.", a.takip) { v -> d { it.copy(takip = v) } }
                 Anahtar("Scriptleri engelle", "Bütün sitelerde. Çoğu site düzgün çalışmaz.", a.script) { v -> if (!v) d { it.copy(script = false) } else m.soru = Soru("Scriptler kapanınca çoğu site bozulur: girişler, videolar ve menüler çalışmaz. Yine de engellensin mi?", "Engelle") { e -> if (e) d { it.copy(script = true) } } }
                 Anahtar("Sitelere \"beni izleme\" de", "GPC isteği. Uymak sitenin elindedir.", a.gpc) { v -> d { it.copy(gpc = v) } }
                 Anahtar("Zararlı siteleri uyar", "Google Güvenli Tarama.", a.guvenli) { v -> d { it.copy(guvenli = v) } }
@@ -186,11 +190,13 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
             }
             Bolum("Arama") {
                 Secenek("Arama motoru", MOTORLAR.map { it.first }, a.motor) { i -> d { it.copy(motor = i) } }
+                Anahtar("Yazarken öneri göster", "Yazdıkların arama motoruna gider. Gizli sekmede ve VPN açıkken kapalıdır.", a.oneri) { v -> d { it.copy(oneri = v) } }
                 Secenek("Gizli sekmede", MOTORLAR.map { it.first }, a.gizliMotor) { i -> d { it.copy(gizliMotor = i) } }
             }
             Bolum("Görünüm") {
                 Secenek("Adres çubuğu", listOf("Altta", "Üstte"), if (a.altta) 0 else 1) { i -> d { it.copy(altta = i == 0) } }
                 Anahtar("Karanlık sayfa", "Açık renkli siteleri koyulaştırır.", a.karanlik) { v -> d { it.copy(karanlik = v) } }
+                Anahtar("Her sitede yakınlaştırabil", "Yakınlaştırmayı engelleyen sitelerde de.", a.zum) { v -> d { it.copy(zum = v) } }
                 Anahtar("Masaüstü sitesi", "", a.masaustu) { v -> d { it.copy(masaustu = v) } }
                 Text("Yazı boyutu: %${a.yazi}", Modifier.padding(top = 8.dp), color = Yazi, fontSize = 16.sp)
                 Slider(a.yazi.toFloat(), { v -> d { it.copy(yazi = (v / 10).toInt() * 10) } }, valueRange = 70f..200f, steps = 12)
@@ -202,11 +208,14 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 if (a.kapali.isNotEmpty()) { Text("Korumanın kapalı olduğu siteler", Modifier.padding(top = 8.dp), color = Soluk, fontSize = 14.sp); a.kapali.forEach { k -> Row(verticalAlignment = Alignment.CenterVertically) { Text(k, Modifier.weight(1f), color = Yazi); TextButton({ d { it.copy(kapali = it.kapali - k) } }) { Text("Aç") } } } }
             }
             Bolum("Gizlilik") {
+                Anahtar("Gizli sekmeleri kilitle", "Uygulamadan çıkınca parmak izi ya da ekran kilidi ister.", a.kilit) { v -> d { it.copy(kilit = v) }; if (v) m.gizliAcik = true }
                 Anahtar("Geçmişi tut", "", a.gecmisTut) { v -> d { it.copy(gecmisTut = v) } }
                 Anahtar("Çıkınca temizle", "Uygulama yeniden açılınca geçmiş, çerezler ve sekmeler silinmiş olur. Sitelerdeki oturumların kapanır.", a.cikinca) { v -> d { it.copy(cikinca = v) } }
                 TextButton({ temiz = true }) { Text("Tarama verilerini sil", color = Color(0xFFC4341C)) }
             }
             Bolum("Uygulama") {
+                TextButton({ act.imAc.launch("*/*") }) { Text("Yer imlerini dosyadan al (Chrome, Brave, Firefox)") }
+                if (m.veri.imler.isNotEmpty()) TextButton({ val ok = indirilenlereYaz(act, "yer-imleri.html", "text/html", ImDosya.yaz(m.veri.imler).toByteArray()); m.mesaj(if (ok) "Download klasörüne kaydedildi: yer-imleri.html" else "Kaydedilemedi") }) { Text("Yer imlerini dosyaya kaydet") }
                 val rol = act.getSystemService(RoleManager::class.java)
                 TextButton({ runCatching { if (rol.isRoleAvailable(RoleManager.ROLE_BROWSER) && !rol.isRoleHeld(RoleManager.ROLE_BROWSER)) @Suppress("DEPRECATION") act.startActivityForResult(rol.createRequestRoleIntent(RoleManager.ROLE_BROWSER), 7) else act.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }) { Text("Varsayılan tarayıcı yap") }
                 TextButton({ runCatching { act.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:com.barslan.sifre"))) }.onFailure { m.mesaj("Ayarlardan otomatik doldurma hizmetini Şifreler yap") } }) { Text("Şifreleri Şifreler uygulaması doldursun") }

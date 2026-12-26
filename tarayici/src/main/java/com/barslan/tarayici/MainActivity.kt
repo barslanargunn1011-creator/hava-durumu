@@ -50,6 +50,11 @@ class MainActivity : ComponentActivity() {
         if (!t.isNullOrBlank()) { if (motor.sekme.ev && !motor.sekme.gizli) motor.git(t) else motor.yeni(t) }
     }
     override fun onPause() { super.onPause(); motor.cikis() }
+    override fun onStop() { super.onStop(); motor.gizliAcik = false }
+    val imAc = registerForActivityResult(ActivityResultContracts.GetContent()) { u ->
+        if (u != null) motor.mesaj(runCatching { val l = ImDosya.oku(contentResolver.openInputStream(u)!!.use { it.readBytes() }.toString(Charsets.UTF_8)); val yeni = l.filter { y -> motor.veri.imler.none { it.url == y.url } }
+            motor.degis { it.copy(imler = it.imler + yeni) }; if (l.isEmpty()) "Bu dosyada yer imi yok" else "${yeni.size} yer imi eklendi" }.getOrDefault("Dosya okunamadı"))
+    }
     override fun onDestroy() { motor.yikil(); super.onDestroy() }
 
     fun dosyaSec(cb: ValueCallback<Array<Uri>>, p: WebChromeClient.FileChooserParams): Boolean {

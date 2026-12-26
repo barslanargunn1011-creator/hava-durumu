@@ -27,7 +27,7 @@ class Sekme(val id: Long, val gizli: Boolean, url: String = "", baslik: String =
     var ilerleme by mutableIntStateOf(100); var engel by mutableIntStateOf(0); var cerez by mutableStateOf(false)
     var geri by mutableStateOf(false); var ileri by mutableStateOf(false); var hata by mutableStateOf<String?>(null)
     var web by mutableStateOf<WebView?>(null); var resim by mutableStateOf<Bitmap?>(null)
-    var durum: Bundle? = null; var son = 0L; var sonArama = ""; var sonDeneme = 0L; var belge: ScriptHandler? = null; var gpc: ScriptHandler? = null
+    var durum: Bundle? = null; var son = 0L; var sonArama = ""; var sonDeneme = 0L; var belge: ScriptHandler? = null; var gpc: ScriptHandler? = null; var zum: ScriptHandler? = null
     @Volatile var host = ""
     val ev get() = url.isEmpty()
 }
@@ -46,6 +46,9 @@ class Motor(val act: MainActivity) {
     val sekme: Sekme get() = sekmeler.firstOrNull { it.id == secili } ?: sekmeler.first()
     var soru by mutableStateOf<Soru?>(null); var uzun by mutableStateOf<Uzun?>(null)
     var tam by mutableStateOf<View?>(null); private var tamKapat: WebChromeClient.CustomViewCallback? = null
+    /** Son kapatılan sekmeler (gizliler hariç). */
+    val kapanan = mutableStateListOf<Yer>(); var kapandi by mutableStateOf<Yer?>(null)
+    var gizliAcik by mutableStateOf(false); private val bekleyen = HashMap<String, Pair<String, String>>()
     var bulunan by mutableStateOf(""); var vpnDurum by mutableStateOf("")
     private var no = System.currentTimeMillis()
     private val yukseltilen = HashMap<String, Long>(); private val httpKalan = HashSet<String>()
@@ -100,19 +103,21 @@ class Motor(val act: MainActivity) {
     fun kapat(s: Sekme) {
         val i = sekmeler.indexOf(s); if (i < 0) return
         val oncekiSecili = s.id == secili
+        if (!s.gizli && s.url.startsWith("http")) { val y = Yer(s.baslik.ifBlank { s.host }, s.url, System.currentTimeMillis()); kapanan.add(0, y); while (kapanan.size > 25) kapanan.removeAt(kapanan.lastIndex); kapandi = y; ana.postDelayed({ if (kapandi === y) kapandi = null }, 5000) }
         yokEt(s, false); sekmeler.removeAt(i)
         if (s.gizli && sekmeler.none { it.gizli }) gizliyiSil()
         if (sekmeler.isEmpty()) sekmeler += Sekme(++no, false)
         if (oncekiSecili) { val h = sekmeler.firstOrNull { it.id == s.anne } ?: sekmeler[(i - 1).coerceIn(sekmeler.indices)]; secili = h.id; sec(h) }
         kaydet()
     }
+    fun geriAc(y: Yer? = kapanan.firstOrNull()) { if (y == null) return; kapanan.remove(y); kapandi = null; yeni(y.url) }
     fun hepsiniKapat(gizli: Boolean) = sekmeler.filter { it.gizli == gizli }.forEach { kapat(it) }
     private fun gizliyiSil() { if (cokProfil) runCatching { ProfileStore.getInstance().getProfile("gizli")?.let { it.cookieManager.removeAllCookies(null); it.webStorage.deleteAllData(); it.geolocationPermissions.clearAll() } } }
     private fun yokEt(s: Sekme, sakla: Boolean) {
         val w = s.web ?: return
         s.durum = if (sakla) Bundle().also { w.saveState(it) } else null
         if (s.gizli && !sakla) w.clearCache(true)
-        s.web = null; s.belge = null; s.gpc = null; (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy()
+        s.web = null; s.belge = null; s.gpc = null; s.zum = null; (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy()
     }
     /** En çok 6 sayfa bellekte durur; eskiler kapatılır, dönünce yeniden açılır. */
     private fun ayikla() { val canli = sekmeler.filter { it.web != null && it.id != secili }.sortedBy { it.son }; canli.take(maxOf(0, canli.size - 5)).forEach { yokEt(it, true) } }
@@ -131,7 +136,7 @@ class Motor(val act: MainActivity) {
     }
     private fun yerel(h: String) = h == "localhost" || h.endsWith(".local") || Regex("^(10|127|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\..*").matches(h)
     fun git(t: String, s: Sekme = sekme) {
-        val u = yukselt(adres(t, s.gizli)); val h = Uri.parse(u).host?.lowercase() ?: ""
+        val u = yukselt(adres(t, s.gizli).let { if (ayar.takip) Temiz.link(it) else it }); val h = Uri.parse(u).host?.lowercase() ?: ""
         s.hata = null; s.url = u; s.host = h; s.durum = null
         if (vpnEngel) { s.hata = vpnYok(); return }
         if (dnsBekle) return
@@ -174,8 +179,9 @@ class Motor(val act: MainActivity) {
         js(w, s.host)
         cerezci(s, w).setAcceptThirdPartyCookies(w, !ayar.ucuncu)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            s.belge?.remove(); s.gpc?.remove(); s.belge = null; s.gpc = null
+            s.belge?.remove(); s.gpc?.remove(); s.zum?.remove(); s.belge = null; s.gpc = null; s.zum = null
             if (ayar.cerez) s.belge = WebViewCompat.addDocumentStartJavaScript(w, betik(), setOf("*"))
+            if (ayar.zum) s.zum = WebViewCompat.addDocumentStartJavaScript(w, "document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('meta[name=viewport]').forEach(function(m){var c=m.content||'',y=c.replace(/,?\\s*(user-scalable|maximum-scale)\\s*=\\s*[^,;]+/gi,'');if(y!==c)m.content=y})})", setOf("*"))
             if (ayar.gpc) s.gpc = WebViewCompat.addDocumentStartJavaScript(w, "try{Object.defineProperty(Navigator.prototype,'globalPrivacyControl',{get:function(){return true},configurable:true})}catch(e){}", setOf("*"))
         }
     }
@@ -192,7 +198,7 @@ class Motor(val act: MainActivity) {
             if (s.gizli) cacheMode = WebSettings.LOAD_NO_CACHE
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
-            WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, _, _, _, _ -> if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
+            WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, mesaj, _, _, _ -> val t = mesaj.data ?: ""; if (t.startsWith("D:")) dosyaGeldi(t) else if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
         w.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         uygula(s, w)
         w.webViewClient = istemci(s); w.webChromeClient = krom(s)
@@ -221,7 +227,7 @@ class Motor(val act: MainActivity) {
             val u = r.url.toString(); val sema = r.url.scheme?.lowercase() ?: return true
             if (sema == "http" || sema == "https") {
                 if (!r.isForMainFrame) return false
-                val y = yukselt(u); val h = r.url.host?.lowercase() ?: ""; val jsDegisti = v.settings.javaScriptEnabled != ayar.jsVar(h)
+                val y = yukselt(if (ayar.takip && !r.isRedirect && r.method == "GET") Temiz.link(u) else u); val h = r.url.host?.lowercase() ?: ""; val jsDegisti = v.settings.javaScriptEnabled != ayar.jsVar(h)
                 if (y != u || jsDegisti) { js(v, h); v.loadUrl(y); return true }
                 return false
             }
@@ -258,7 +264,7 @@ class Motor(val act: MainActivity) {
             } + if (vpnDurum == "Açık") " VPN açık; Orbot'un ya da sunucunun çalıştığını kontrol et." else if (vekil != null) " Özel DNS açık: site bulunamamış, engellenmiş ya da DNS yanıt vermemiş olabilir." else ""
         }
         override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) { h.cancel(); if (e.url == v.url || Uri.parse(e.url).host == s.host) s.hata = "Bu sitenin güvenlik sertifikası geçersiz. Bilgilerin çalınabileceği için açılmadı." }
-        override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { if (s.web === v) { s.web = null; s.belge = null; s.gpc = null; s.hata = "Sayfa beklenmedik şekilde kapandı." }; (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy(); return true }
+        override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { if (s.web === v) { s.web = null; s.belge = null; s.gpc = null; s.zum = null; s.hata = "Sayfa beklenmedik şekilde kapandı." }; (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy(); return true }
     }
 
     private fun krom(s: Sekme) = object : WebChromeClient() {
@@ -306,7 +312,8 @@ class Motor(val act: MainActivity) {
 
     // ---- İndirme ----
     fun indir(s: Sekme, u: String, ua: String? = null, cd: String? = null, mime: String? = null, boy: Long = 0) {
-        if (!u.startsWith("http")) { mesaj("Bu dosya doğrudan indirilemiyor"); return }
+        if (u.startsWith("blob:") || u.startsWith("data:")) { icerden(s, u, cd, mime); return }
+        if (!u.startsWith("http")) { mesaj("Bu dosya indirilemiyor"); return }
         val ad = URLUtil.guessFileName(u, cd, mime).replace(Regex("[\\\\/:*?\"<>|]"), "_")
         soru = Soru("$ad${if (boy > 0) " (${android.text.format.Formatter.formatShortFileSize(act, boy)})" else ""}\n${Uri.parse(u).host} sitesinden indirilsin mi?", "İndir") { e ->
             if (e) runCatching {
@@ -317,6 +324,27 @@ class Motor(val act: MainActivity) {
             }.onFailure { mesaj("İndirilemedi") }
         }
     }
+
+    /** Sayfanın kendi ürettiği dosya: sayfadan okunur, yalnızca burada istenen numarayla gelen yanıt kabul edilir. */
+    private fun icerden(s: Sekme, u: String, cd: String?, mime: String?) {
+        val w = s.web ?: return; val tur = mime?.ifBlank { null } ?: "application/octet-stream"
+        val uz = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(tur) ?: "bin"
+        val ad = Regex("filename=\"?([^\";]+)").find(cd ?: "")?.groupValues?.get(1)?.replace(Regex("[\\\\/:*?\"<>|]"), "_") ?: "${s.host.removePrefix("www.").ifEmpty { "dosya" }}-${System.currentTimeMillis() / 1000}.$uz"
+        soru = Soru("$ad\nindirilsin mi?", "İndir") { e -> if (e) {
+            val no = java.util.UUID.randomUUID().toString(); bekleyen[no] = ad to tur
+            w.evaluateJavascript("fetch(${org.json.JSONObject.quote(u)}).then(function(r){return r.blob()}).then(function(b){if(b.size>60000000)throw 0;var o=new FileReader();o.onload=function(){bkoruma.postMessage('D:$no:'+o.result.split(',')[1])};o.readAsDataURL(b)}).catch(function(){bkoruma.postMessage('D:$no:')})", null)
+        } }
+    }
+    private fun dosyaGeldi(t: String) {
+        val p = t.split(':', limit = 3); val (ad, tur) = bekleyen.remove(p.getOrNull(1) ?: "") ?: return; val c = act.applicationContext
+        thread { val ok = runCatching { android.util.Base64.decode(p[2], android.util.Base64.DEFAULT) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { indirilenlereYaz(c, ad, tur, it) } ?: false; ana.post { mesaj(if (ok) "İndirildi: $ad" else "İndirilemedi") } }
+    }
+    fun pdf() { val w = sekme.web ?: return; val ad = sekme.baslik.ifBlank { sekme.host }.replace(Regex("[\\\\/:*?\"<>|]"), " ").take(60)
+        runCatching { (act.getSystemService(Context.PRINT_SERVICE) as android.print.PrintManager).print(ad, w.createPrintDocumentAdapter(ad), android.print.PrintAttributes.Builder().build()) }.onFailure { mesaj("Açılamadı") } }
+
+    // ---- Gizli sekme kilidi ----
+    val kilitli get() = ayar.kilit && sekme.gizli && !gizliAcik
+    fun kilitAc() = kilitSor(act) { r -> when (r) { true -> gizliAcik = true; null -> { gizliAcik = true; mesaj("Telefonunda ekran kilidi yok, gizli sekmeler korunamıyor") }; else -> {} } }
 
     // ---- Veri temizleme ----
     fun temizle(gecmis: Boolean, cerez: Boolean, onbellek: Boolean) {

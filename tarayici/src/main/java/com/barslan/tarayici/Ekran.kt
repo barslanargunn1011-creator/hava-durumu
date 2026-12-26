@@ -68,6 +68,8 @@ fun Ekran(m: Motor) {
     val s = m.sekme; val a = m.veri.ayar
     var pano by remember { mutableStateOf("") }
     LaunchedEffect(m.secili) { m.hazirla() }
+    // Gizli sekmede ekran görüntüsü alınamaz, son uygulamalarda görünmez
+    LaunchedEffect(s.gizli) { m.act.window.run { if (s.gizli) addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
     val koyu = s.gizli; val zemin = if (koyu) Mor else Zemin; val renk = if (koyu) Color.White else Yazi
     val kapat = { pano = "" }
 
@@ -112,6 +114,13 @@ fun Ekran(m: Motor) {
             "oku" -> Oku(m, s, kapat)
             "menu" -> Menu(m, s, { pano = it }, kapat)
             "kalkan" -> Kalkan(m, s, { pano = it }, kapat)
+        }
+        m.kapandi?.let { y -> Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 120.dp, start = 16.dp, end = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Yazi).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Kapatıldı: ${y.ad}", Modifier.weight(1f), color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); TextButton({ m.geriAc(y); pano = "" }) { Text("Geri aç", color = Color(0xFF9CC2FF)) } } }
+        if (m.kilitli) Column(Modifier.fillMaxSize().background(Mor).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Outlined.Lock, null, Modifier.size(56.dp), tint = Color.White); Text("Gizli sekmeler kilitli", Modifier.padding(16.dp), color = Color.White, fontSize = 20.sp)
+            Button({ m.kilitAc() }) { Text("Kilidi aç") }; TextButton({ val n = m.sekmeler.firstOrNull { !it.gizli }; if (n != null) m.sec(n) else m.yeni() }) { Text("Normal sekmelere dön", color = Color(0xFF9CC2FF)) }
+            LaunchedEffect(Unit) { m.kilitAc() }
         }
         m.tam?.let { v -> AndroidView({ v }, Modifier.fillMaxSize().background(Color.Black)); BackHandler { m.geri() } }
         m.soru?.let { q -> AlertDialog({ m.soru = null; q.yanit(false) }, { TextButton({ m.soru = null; q.yanit(true) }) { Text(q.evet) } }, dismissButton = { TextButton({ m.soru = null; q.yanit(false) }) { Text("Vazgeç") } }, text = { Text(q.metin, fontSize = 16.sp) }) }
@@ -221,6 +230,13 @@ private fun AdresYaz(m: Motor, s: Sekme, kapat: () -> Unit) {
         val q = t.text.trim(); if (q.isEmpty() || q == s.url) m.veri.gecmis.distinctBy { it.url }.take(12)
         else (m.veri.imler + m.veri.gecmis).filter { it.ad.contains(q, true) || it.url.contains(q, true) }.distinctBy { it.url }.take(20)
     }
+    var gelen by remember { mutableStateOf<List<String>>(emptyList()) }
+    LaunchedEffect(t.text) {
+        val q = t.text.trim(); val a = m.veri.ayar
+        // Gizli sekmede, VPN açıkken ve adres yazarken dışarı bir şey sorulmaz
+        if (!a.oneri || s.gizli || a.vpn != 0 || q.length < 2 || q == s.url || q.contains("://")) { gelen = emptyList(); return@LaunchedEffect }
+        kotlinx.coroutines.delay(220); gelen = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Oneriler.al(q, a.motor) }
+    }
     val cubuk: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth().padding(10.dp).height(54.dp).clip(RoundedCornerShape(27.dp)).background(Kutu).padding(start = 18.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
@@ -236,6 +252,7 @@ private fun AdresYaz(m: Motor, s: Sekme, kapat: () -> Unit) {
         if (!alt) cubuk()
         LazyColumn(Modifier.weight(1f), reverseLayout = alt) {
             if (t.text.isNotBlank() && t.text != s.url) item { Oneri(Icons.Outlined.Search, t.text.trim(), MOTORLAR[if (s.gizli) m.veri.ayar.gizliMotor else m.veri.ayar.motor].first + " ile ara") { kapat(); m.git(m.ayar.ara(t.text.trim(), s.gizli)) } }
+            items(gelen) { x -> Oneri(Icons.Outlined.Search, x, "Arama önerisi") { kapat(); m.git(m.ayar.ara(x, false)) } }
             items(oneri) { y -> Oneri(if (y in m.veri.imler) Icons.Outlined.StarBorder else Icons.Outlined.History, y.ad, y.url.removePrefix("https://")) { git(y.url) } }
         }
         if (alt) cubuk()
@@ -249,13 +266,13 @@ private fun Oneri(ic: ImageVector, ust: String, alt: String, tik: () -> Unit) = 
 
 @Composable
 private fun Sekmeler(m: Motor, kapat: () -> Unit) {
-    var gizli by remember { mutableStateOf(m.sekme.gizli) }; val l = m.sekmeler.filter { it.gizli == gizli }
+    var gizli by remember { mutableStateOf(m.sekme.gizli) }; val sakla = gizli && m.ayar.kilit && !m.gizliAcik; val l = m.sekmeler.filter { it.gizli == gizli && !sakla }
     Sayfa(if (gizli) "Gizli sekmeler" else "Sekmeler", kapat, {
         Dugme(if (gizli) Icons.Outlined.Tab else Icons.Outlined.VisibilityOff, if (gizli) "Normal sekmeler" else "Gizli sekmeler") { gizli = !gizli }
         if (l.isNotEmpty()) Dugme(Icons.Outlined.DeleteSweep, "Hepsini kapat") { m.soru = Soru("${l.size} sekme kapatılsın mı?", "Kapat") { if (it) m.hepsiniKapat(gizli) } }
     }) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            if (l.isEmpty()) Text("Açık ${if (gizli) "gizli " else ""}sekme yok", Modifier.align(Alignment.Center), color = Soluk)
+            if (l.isEmpty()) { if (sakla) Button({ m.kilitAc() }, Modifier.align(Alignment.Center)) { Text("Gizli sekmelerin kilidini aç") } else Text("Açık ${if (gizli) "gizli " else ""}sekme yok", Modifier.align(Alignment.Center), color = Soluk) }
             LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp, 4.dp, 12.dp, 96.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(l, key = { it.id }) { s ->
                     val sec = s.id == m.secili
@@ -322,7 +339,9 @@ private fun Oku(m: Motor, s: Sekme, kapat: () -> Unit) {
         else w.evaluateJavascript(OKU_JS) { r ->
             l = runCatching { val o = org.json.JSONObject(org.json.JSONTokener(r).nextValue() as String); baslik = o.getString("b"); o.getJSONArray("m").let { a -> (0 until a.length()).map { a.getJSONArray(it).let { x -> x.getString(0) to x.getString(1) } } } }.getOrDefault(emptyList()) }
     }
-    Sayfa("Okuma", kapat, { TextButton({ boy = maxOf(14, boy - 2) }) { Text("A", fontSize = 15.sp) }; TextButton({ boy = minOf(32, boy + 2) }) { Text("A", fontSize = 23.sp) } }) {
+    var sesli by remember { mutableStateOf(false) }; val ses = remember { mutableStateOf<Okuyucu?>(null) }
+    DisposableEffect(Unit) { onDispose { ses.value?.kapat() } }
+    Sayfa("Okuma", kapat, { if (!l.isNullOrEmpty()) Dugme(if (sesli) Icons.Outlined.Stop else Icons.Outlined.VolumeUp, if (sesli) "Durdur" else "Sesli oku") { if (sesli) ses.value?.dur() else (ses.value ?: Okuyucu(m.act, { sesli = it }) { m.mesaj(it) }.also { ses.value = it }).oku(listOf(baslik) + l.orEmpty().map { it.second }) }; TextButton({ boy = maxOf(14, boy - 2) }) { Text("A", fontSize = 15.sp) }; TextButton({ boy = minOf(32, boy + 2) }) { Text("A", fontSize = 23.sp) } }) {
         val x = l
         if (x == null) Text("Hazırlanıyor…", Modifier.padding(28.dp), color = Soluk) else if (x.isEmpty()) Text("Bu sayfada okunacak bir yazı bulunamadı.", Modifier.padding(28.dp), color = Soluk)
         else SelectionContainer(Modifier.weight(1f)) {
