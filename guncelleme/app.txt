@@ -1,4 +1,4 @@
-2×1 widget'ta uyarı varken konum adı artık kaybolmuyor; uyarı adın yanında sarı yazıyla durur.
+2×1 widget'ta konum adı hep tam görünür; uyarı varsa yanında sarı yazıyla durur, sığmazsa yazı küçülür.
 Yeni: Hava kalitesi ve polen sayfası. Saatlik hava kalitesi, havadaki maddeler ve dört günlük ağaç, çimen, yabani ot poleni.
 Hava Durumu widget'ı eski cam ve büyük haline döndü, adı altında.
 2×1 widget'ta don, sis gibi uyarılar artık tam görünür: uyarı varken konum adının yerinde sarı yazıyla durur.
