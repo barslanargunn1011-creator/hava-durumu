@@ -204,6 +204,14 @@ private fun CallScreen(call: Call?) {
     val photo by produceState<android.graphics.Bitmap?>(null, number) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { photoFor(context, number) }
     }
+    // Kişiye özel seçim > rehber fotoğrafı > herkes için tema
+    val secim = remember(number) { AramaTemasi.oku(context, number) }
+    val ozel by produceState<android.graphics.Bitmap?>(null, secim) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AramaTemasi.resim(context, secim) }
+    }
+    val zemin = ozel ?: if (secim == null) photo else null
+    val tema = remember(secim) { AramaTemasi.tema(secim) ?: AramaTemasi.tema(AramaTemasi.genel(context)) ?: TEMALAR.last() }
+    val kaydir = remember { AramaTemasi.kaydir(context) }
     val state = Calls.state
     var keypad by remember { mutableStateOf(false) }
     var replies by remember { mutableStateOf(false) }
@@ -225,35 +233,32 @@ private fun CallScreen(call: Call?) {
         else -> ""
     }
     // Kişinin fotoğrafı varsa tam ekran arka plan olur
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1F2A3A), Color(0xFF0B0F16))))) {
-        photo?.let {
+    Box(Modifier.fillMaxSize().background(tema.brush)) {
+        zemin?.let {
             // Fotoğraf bulanıksız, tam ekran
             androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             // Yazılar okunsun diye yalnızca üst ve alt kenarlar hafifçe karartılır; fotoğraf ortada açık kalır
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0x00000000), Color(0x99000000)))))
+            Box(Modifier.fillMaxSize().background(PERDE))
         }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         val ringing = state == Call.STATE_RINGING
-        Spacer(Modifier.height(if (ringing) (if (photo != null) 24.dp else 48.dp) else 12.dp))
+        Spacer(Modifier.height(if (ringing) 40.dp else 12.dp))
         if (ringing) {
-            // Fotoğraf yoksa Google Phone gibi büyük baş harfli daire; isim büyük ve kalın yazılır
-            if (photo == null) {
-                Box(Modifier.size(132.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
-                    if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Medium)
-                    else PersonGlyph(Color.White, 60.dp)
+            Text("Gelen arama", Modifier.fillMaxWidth(), color = Color.White, fontSize = 18.sp, textAlign = TextAlign.Center, maxLines = 1)
+            Text(name ?: fallbackTitle, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color.White, fontSize = 42.sp, lineHeight = 47.sp,
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (number.isNotBlank()) PhoneNumber(number, Color(0xFFE6E9EE), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 6.dp), center = true)
+            if (zemin == null) {
+                Spacer(Modifier.height(36.dp))
+                Box(Modifier.size(148.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+                    if (photo != null) photo?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    else if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 52.sp, fontWeight = FontWeight.Medium)
+                    else PersonGlyph(Color.White, 66.dp)
                 }
-                Spacer(Modifier.height(20.dp))
             }
-            // Fotoğraf varsa isim ince kalır (fotoğraf üstünde); yoksa büyük ve kalın
-            Text(name ?: fallbackTitle, Modifier.fillMaxWidth().padding(horizontal = 8.dp), color = Color.White,
-                fontSize = if (photo == null) 30.sp else 34.sp,
-                fontWeight = if (photo == null) FontWeight.SemiBold else FontWeight.Light,
-                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 17.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
-            Text(status, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFD0D5DC), fontSize = 17.sp, textAlign = TextAlign.Center, maxLines = 1)
         } else {
             // Görüşme: sol üstte kişi kartı, altında süre ve durum
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -277,14 +282,17 @@ private fun CallScreen(call: Call?) {
         Spacer(Modifier.weight(1f))
         if (state == Call.STATE_RINGING) {
             val done = { context.getSystemService(NotificationManager::class.java).cancel(1) }
-            Row(Modifier.fillMaxWidth().padding(bottom = 28.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                SmallAction(Line.ALARM, "Hatırlat") {
-                    remindLater(context, number, name); call?.reject(false, null); done()
-                }
-                SmallAction(Line.CHAT, "Mesaj") { replies = true }
-                SmallAction(Line.CLOSE, "Reddet", Color(0xFFEB4D4B)) { call?.reject(false, null); done() }
+            Row(Modifier.fillMaxWidth().padding(bottom = 32.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Hap("Mesajla yanıtla", Modifier.weight(1f)) { replies = true }
+                Hap("Sonra hatırlat", Modifier.weight(1f)) { remindLater(context, number, name); call?.reject(false, null); done() }
             }
-            SlideToAnswer { call?.answer(VideoProfile.STATE_AUDIO_ONLY); done() }
+            if (kaydir) {
+                SlideToAnswer { call?.answer(VideoProfile.STATE_AUDIO_ONLY); done() }
+                Hap("Reddet", Modifier.padding(top = 14.dp).fillMaxWidth(), Color(0xFFD9363C)) { call?.reject(false, null); done() }
+            } else Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                RoundButton("Reddet", Color(0xFFE0383E), "✆") { call?.reject(false, null); done() }
+                RoundButton("Aç", Color(0xFF1F9D57), "✆") { call?.answer(VideoProfile.STATE_AUDIO_ONLY); done() }
+            }
             if (replies) QuickReplies(number, onPick = { text ->
                 replies = false
                 call?.reject(false, null); done()
@@ -434,12 +442,10 @@ fun PhoneChips(raw: String, color: Color, box: Color, modifier: Modifier = Modif
 }
 
 @Composable
-private fun SmallAction(icon: Line, label: String, color: Color = Color(0x33FFFFFF), onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(color).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-            LineIcon(icon, Color.White, 24.dp)
-        }
-        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp)
+private fun Hap(text: String, modifier: Modifier, color: Color = Color(0x80140C23), onClick: () -> Unit) {
+    val sekil = androidx.compose.foundation.shape.RoundedCornerShape(27.dp)
+    Box(modifier.height(54.dp).clip(sekil).background(color).border(1.dp, Color(0x40FFFFFF), sekil).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

@@ -143,6 +143,12 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
 
     var showHistory by remember { mutableStateOf(false) }
     if (showHistory) { CallHistoryScreen(contact.name, history.ifEmpty { emptyList() }, calls.filter { it.number.filter(Char::isDigit).takeLast(10) in keys }) { showHistory = false }; return }
+    var showLook by remember { mutableStateOf(false) }
+    if (showLook) {
+        val foto by produceState<android.graphics.Bitmap?>(null, contact.id) { value = withContext(Dispatchers.IO) { photoForId(context, contact.id, true) } }
+        AramaEkraniSec(contact.name, numbers.map { it.first }, foto) { showLook = false }
+        return
+    }
     val tint = Color(0xFF5F6E74)
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tint, 0.55f to if (Look.dark) Color(0xFF3B4448) else tint.copy(alpha = 0.55f), 1f to if (Look.dark) Color(0xFF22272A) else Look.bg))) {
         // Üst çubuk: yuvarlak geri, favori ve Düzenle
@@ -193,6 +199,11 @@ fun ContactCard(contact: Contact, calls: List<CallEntry>, onBack: () -> Unit) {
                 HorizontalDivider(Modifier.padding(start = 16.dp), color = cardLine)
                 Row(Modifier.fillMaxWidth().clickable { showHistory = true }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Arama geçmişi", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp)
+                    LineIcon(Line.NEXT, Look.muted, 18.dp)
+                }
+                HorizontalDivider(Modifier.padding(start = 16.dp), color = cardLine)
+                Row(Modifier.fillMaxWidth().clickable { showLook = true }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Arama ekranı", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp)
                     LineIcon(Line.NEXT, Look.muted, 18.dp)
                 }
             }
