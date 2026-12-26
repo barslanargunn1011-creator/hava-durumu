@@ -359,7 +359,7 @@ private fun placeIcon(m: Match) = if (m.atHome) R.drawable.ic_ev else R.drawable
 
 /** Hep tam okunan tek satır: sığmazsa üç nokta koymak yerine yazı biraz küçülür. */
 @Composable
-private fun FitText(text: String, max: Float, weight: FontWeight, color: Color) {
+fun FitText(text: String, max: Float, weight: FontWeight, color: Color) {
     var fit by remember(text) { mutableStateOf(max) }
     Text(
         text, fontSize = fit.sp, lineHeight = (max + 3).sp, fontWeight = weight, color = color, maxLines = 1, softWrap = false,

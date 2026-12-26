@@ -187,7 +187,7 @@ private fun TopBar(s: LauncherState) {
                 Avatar(34.dp)
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text(greeting(now), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xE6FFFFFF))
+                    Text(greeting(now), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Text(s.name.ifBlank { "Profil" }, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -211,11 +211,11 @@ private fun WeatherPill(s: LauncherState) {
                 Text("${w.temp.roundToInt()}°", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.widthIn(max = 158.dp)) {
-                    Text(s.place?.let { shortAddress(it.address) } ?: "", fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    FitText(s.place?.let { shortAddress(it.address) } ?: "", 12f, FontWeight.Bold, Color.White)
                     val today = w.days.firstOrNull()
-                    Text(
+                    FitText(
                         weatherLabel(w.code) + (today?.let { " · ${it.max.roundToInt()}° / ${it.min.roundToInt()}°" } ?: ""),
-                        fontSize = 11.sp, fontWeight = FontWeight.Medium, color = Color(0xE6FFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        11f, FontWeight.SemiBold, Color.White,
                     )
                 }
             }
