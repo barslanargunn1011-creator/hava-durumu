@@ -1,0 +1,39 @@
+12-26 12:00:38.877  5718  5718 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:38.992  5739  5739 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:39.092  5756  5756 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:39.232  5773  5773 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:40.652  4881  4881 D AdaDokunus: i 0 188.0 160.0 raw 160.0 w375 h204
+12-26 12:00:45.101  5855  5855 I AdaDokunus: dokun1
+12-26 12:00:45.262  4881  4881 D AdaDokunus: i 0 540.0 614.0 raw 614.0 w1080 h830
+12-26 12:00:45.276  4881  4881 D AdaDokunus: i 1 540.0 614.0 raw 614.0 w1080 h830
+12-26 12:00:45.301  4881  4881 D AdaDokunus: press toggle
+12-26 12:00:47.898  5874  5874 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:47.962  5891  5891 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:48.003  5908  5908 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:49.231  5945  5945 I AdaDokunus: dokun2
+12-26 12:00:49.255  4881  4881 D AdaDokunus: i 0 540.0 614.0 raw 614.0 w1080 h830
+12-26 12:00:49.258  4881  4881 D AdaDokunus: i 1 540.0 614.0 raw 614.0 w1080 h830
+12-26 12:00:49.259  4881  4881 D AdaDokunus: press toggle
+12-26 12:00:49.922  5966  5966 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:50.082  5989  5989 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:50.238  6020  6020 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:50.475  6040  6040 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:52.688  6106  6106 I AdaDokunus: ileri
+12-26 12:00:52.703  4881  4881 D AdaDokunus: i 0 780.0 614.0 raw 614.0 w1080 h830
+12-26 12:00:52.703  4881  4881 D AdaDokunus: i 1 780.0 614.0 raw 614.0 w1080 h830
+12-26 12:00:52.707  4881  4881 D AdaDokunus: press next
+12-26 12:00:53.624  6122  6122 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:53.769  6140  6140 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:54.081  6163  6163 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:55.103  6181  6181 I AdaDokunus: sar
+12-26 12:00:55.148  4881  4881 D AdaDokunus: i 0 1000.0 482.0 raw 482.0 w1080 h830
+12-26 12:00:55.929  6200  6200 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:56.024  6232  6232 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:56.116  6250  6250 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:56.185  6267  6267 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:00:56.281  6287  6287 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:01:17.939  6955  6955 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:01:18.181  6981  6981 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:01:18.266  7000  7000 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:01:18.390  7017  7017 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 12:01:18.494  7034  7034 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
