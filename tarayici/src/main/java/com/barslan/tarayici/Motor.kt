@@ -258,6 +258,10 @@ class Motor(val act: MainActivity) {
             // Google'ın "JavaScript'i etkinleştirin" sayfası: scriptler açıksa aramaya kendiliğinden geri dön
             if (u.contains("google.") && u.contains("/enablejs")) {
                 if (ayar.jsVar(s.host) && System.currentTimeMillis() - s.sonDeneme > 20_000) { s.sonDeneme = System.currentTimeMillis(); val hedef = s.sonArama.ifEmpty { "https://${s.host}/" }; ana.post { js(v, s.host); v.loadUrl(hedef) } }
+            } else if (s.host.contains("google.") && u.contains("/sorry/")) {
+                // Google robot doğrulaması isteyince doğrulamaya dokunulmaz, aynı arama başka motorda açılır
+                val q = runCatching { Uri.parse(Uri.parse(u).getQueryParameter("continue") ?: s.sonArama).getQueryParameter("q") }.getOrNull()
+                if (ayar.gecis && !q.isNullOrBlank()) { mesaj("Google doğrulama istedi, arama DuckDuckGo'da açılıyor"); ana.post { git(MOTORLAR[1].second + java.net.URLEncoder.encode(q, "UTF-8"), s) } }
             } else if (u.startsWith("http") && Uri.parse(u).path == "/search") s.sonArama = u
         }
         override fun onPageCommitVisible(v: WebView, u: String) { karart(v) }

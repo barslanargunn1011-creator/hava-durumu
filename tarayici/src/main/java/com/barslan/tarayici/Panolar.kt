@@ -229,6 +229,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
             }
             Bolum("Arama") {
                 Secenek("Arama motoru", MOTORLAR.map { it.first }, a.motor) { i -> d { it.copy(motor = i) } }
+                Anahtar("Google doğrulama isterse DuckDuckGo'da aç", "Resim seçme sayfası çıkınca arama kendiliğinden oraya geçer.", a.gecis) { v -> d { it.copy(gecis = v) } }
                 Anahtar("Yazarken öneri göster", "Yazdıkların arama motoruna gider. Gizli sekmede ve VPN açıkken kapalıdır.", a.oneri) { v -> d { it.copy(oneri = v) } }
                 Secenek("Gizli sekmede", MOTORLAR.map { it.first }, a.gizliMotor) { i -> d { it.copy(gizliMotor = i) } }
             }
