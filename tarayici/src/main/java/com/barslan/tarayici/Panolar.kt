@@ -215,17 +215,22 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 }
             }
             Bolum("DNS") {
-                val hazir = listOf("Telefonun DNS'i" to "", "Cloudflare" to "https://cloudflare-dns.com/dns-query", "AdGuard (reklam engeller)" to "https://dns.adguard-dns.com/dns-query", "Google" to "https://dns.google/dns-query", "Quad9" to "https://dns.quad9.net/dns-query")
-                var t by remember { mutableStateOf(a.dns) }; var sonuc by remember { mutableStateOf("") }
-                Secenek("DNS sunucusu", hazir.map { it.first }, hazir.indexOfFirst { it.second == a.dns }) { i -> t = hazir[i].second; sonuc = ""; m.dnsSec(t) }
-                OutlinedTextField(t, { t = it; sonuc = "" }, Modifier.fillMaxWidth(), label = { Text("Kendi DNS adresin") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+                var t by remember { mutableStateOf(a.dnsKendi) }; var sonuc by remember { mutableStateOf("") }; var sil by remember { mutableStateOf(false) }
+                val hazir = if (a.dnsKendi.isEmpty()) HAZIR_DNS else listOf("Kendi DNS'im" to a.dnsKendi) + HAZIR_DNS
+                Anahtar("Özel DNS", if (a.dnsAcik) "Açık: " + (hazir.firstOrNull { it.second == a.dns }?.first ?: a.dns) else "Kapalı, telefonun DNS'i kullanılıyor", a.dnsAcik) { v ->
+                    m.dnsAyar { x -> x.copy(dnsAcik = v, dns = if (v && x.dns.isEmpty()) x.dnsKendi.ifEmpty { HAZIR_DNS[0].second } else x.dns) } }
+                if (a.dnsAcik) Secenek("DNS sunucusu", hazir.map { it.first }, hazir.indexOfFirst { it.second == a.dns }) { i -> sonuc = ""; m.dnsAyar { it.copy(dns = hazir[i].second) } }
+                OutlinedTextField(t, { t = it; sonuc = "" }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("Kendi DNS adresin") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
                 Text("Örnek: 1.1.1.1, dns.adguard-dns.com ya da https://dns.google/dns-query", Modifier.padding(top = 6.dp), color = Soluk, fontSize = 13.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ sonuc = "Deneniyor…"; m.dnsDene(t) { sonuc = it } }, enabled = t.isNotBlank()) { Text("Dene") }
-                    TextButton({ if (t.isBlank() || Cozucu.gecerli(t.trim())) { m.dnsSec(t); sonuc = if (t.isBlank()) "Telefonun DNS'i kullanılıyor" else "Kaydedildi" } else sonuc = "Adres yanlış yazılmış" }) { Text("Kaydet") }
-                    Text(sonuc, color = Yazi, fontSize = 14.sp)
+                    TextButton({ val y = t.trim(); if (Cozucu.gecerli(y)) { m.dnsAyar { it.copy(dnsAcik = true, dns = y, dnsKendi = y) }; t = y; sonuc = "Kaydedildi ve açıldı" } else sonuc = "Adres yanlış yazılmış" }, enabled = t.isNotBlank()) { Text("Kaydet") }
+                    if (a.dnsKendi.isNotEmpty()) TextButton({ sil = true }) { Text("Sil", color = Color(0xFFC4341C)) }
                 }
+                if (sonuc.isNotEmpty()) Text(sonuc, color = Yazi, fontSize = 14.sp)
                 Text("Yalnızca bu tarayıcıda geçerlidir. VPN açıkken DNS'i VPN belirler.", color = Soluk, fontSize = 13.sp)
+                if (sil) AlertDialog({ sil = false }, { TextButton({ m.dnsAyar { x -> if (x.dns == x.dnsKendi) x.copy(dnsAcik = false, dns = "", dnsKendi = "") else x.copy(dnsKendi = "") }; t = ""; sonuc = ""; sil = false }) { Text("Sil", color = Color(0xFFC4341C)) } },
+                    dismissButton = { TextButton({ sil = false }) { Text("Vazgeç") } }, text = { Text("Kayıtlı DNS adresin silinsin mi?\n${a.dnsKendi}") })
             }
             Bolum("Arama") {
                 Secenek("Arama motoru", MOTORLAR.map { it.first }, a.motor) { i -> d { it.copy(motor = i) } }

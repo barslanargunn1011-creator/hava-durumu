@@ -409,7 +409,7 @@ class Motor(val act: MainActivity) {
     fun dnsKur() {
         vekil?.kapat(); vekil = null
         val bitti = { dnsBekle = false; if (!sekme.ev) yenile() }
-        val a = ayar.dns.trim()
+        val a = if (ayar.dnsAcik) ayar.dns.trim() else ""
         if (a.isNotEmpty() && Cozucu.gecerli(a) && WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) runCatching {
             val v = DnsVekil(a); vekil = v; dnsBekle = true; vekilVar = true
             ProxyController.getInstance().setProxyOverride(ProxyConfig.Builder().addProxyRule("http://127.0.0.1:${v.port}").build(), { ana.post(it) }) { bitti() }
@@ -417,7 +417,7 @@ class Motor(val act: MainActivity) {
         else if (vekilVar) { vekilVar = false; runCatching { ProxyController.getInstance().clearProxyOverride({ ana.post(it) }) { bitti() } } }
         else dnsBekle = false
     }
-    fun dnsSec(a: String) { ayarla { it.copy(dns = a.trim()) }; if (vpnDurum != "Açık" && vpnDurum != "Bağlanıyor") dnsKur() }
+    fun dnsAyar(f: (Ayar) -> Ayar) { ayarla(f); if (vpnDurum != "Açık" && vpnDurum != "Bağlanıyor") dnsKur() }
     /** Yazılan DNS çalışıyor mu; sonucu ana iş parçacığında verir. */
     fun dnsDene(a: String, son: (String) -> Unit) = thread {
         val t = System.currentTimeMillis()

@@ -11,6 +11,8 @@ data class Yer(val ad: String, val url: String, val zaman: Long = 0)
 val MOTORLAR = listOf("Google" to "https://www.google.com/search?q=", "DuckDuckGo" to "https://duckduckgo.com/?q=", "Brave Arama" to "https://search.brave.com/search?q=",
     "Bing" to "https://www.bing.com/search?q=", "Yandex" to "https://yandex.com.tr/search/?text=", "Startpage" to "https://www.startpage.com/do/search?q=")
 
+val HAZIR_DNS = listOf("Cloudflare" to "https://cloudflare-dns.com/dns-query", "AdGuard (reklam engeller)" to "https://dns.adguard-dns.com/dns-query", "Google" to "https://dns.google/dns-query", "Quad9" to "https://dns.quad9.net/dns-query")
+
 data class Ayar(
     val engel: Int = Koruma.STANDART, val cerez: Boolean = true, val ucuncu: Boolean = true, val https: Boolean = true, val sadeceHttps: Boolean = false,
     val script: Boolean = false, val gpc: Boolean = true, val pencere: Boolean = true, val sosyal: Set<String> = emptySet(), val guvenli: Boolean = true,
@@ -18,8 +20,8 @@ data class Ayar(
     val cikinca: Boolean = false, val gecmisTut: Boolean = true, val uygulama: Boolean = true,
     /** 0 kapalı, 1 Tor (Orbot), 2 kendi sunucum */
     val vpn: Int = 0, val vpnOto: Boolean = true, val sunucu: String = "",
-    /** Boşsa telefonun DNS'i */
-    val dns: String = "",
+    /** [dns] seçili sunucu, [dnsKendi] kullanıcının yazdığı; ikincisi yalnızca kullanıcı silince silinir */
+    val dnsAcik: Boolean = false, val dns: String = "", val dnsKendi: String = "",
     val oneri: Boolean = true, val takip: Boolean = true, val kilit: Boolean = false, val zum: Boolean = true, val tasarruf: Boolean = false, val gecis: Boolean = true,
     /** Korumanın kapatıldığı ve scriptin engellendiği siteler */
     val kapali: Set<String> = emptySet(), val scriptsiz: Set<String> = emptySet()
@@ -30,7 +32,7 @@ data class Ayar(
     fun ara(q: String, gizli: Boolean) = MOTORLAR[(if (gizli) gizliMotor else motor).coerceIn(MOTORLAR.indices)].second + URLEncoder.encode(q, "UTF-8")
     fun json() = JSONObject().put("engel", engel).put("cerez", cerez).put("ucuncu", ucuncu).put("https", https).put("sadeceHttps", sadeceHttps).put("script", script).put("gpc", gpc).put("pencere", pencere)
         .put("sosyal", JSONArray(sosyal.toList())).put("guvenli", guvenli).put("motor", motor).put("gizliMotor", gizliMotor).put("altta", altta).put("karanlik", karanlik).put("yazi", yazi).put("masaustu", masaustu)
-        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu).put("dns", dns).put("oneri", oneri).put("takip", takip).put("kilit", kilit).put("zum", zum).put("tasarruf", tasarruf).put("gecis", gecis)
+        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu).put("dns", dns).put("dnsAcik", dnsAcik).put("dnsKendi", dnsKendi).put("oneri", oneri).put("takip", takip).put("kilit", kilit).put("zum", zum).put("tasarruf", tasarruf).put("gecis", gecis)
         .put("kapali", JSONArray(kapali.toList())).put("scriptsiz", JSONArray(scriptsiz.toList()))
     companion object {
         fun aramaMi(h: String) = Regex("(www\\.)?google\\.[a-z.]{2,6}").matches(h) || h in setOf("duckduckgo.com", "search.brave.com", "www.bing.com", "yandex.com.tr", "www.startpage.com", "translate.google.com", "consent.google.com")
@@ -38,7 +40,7 @@ data class Ayar(
         fun oku(o: JSONObject) = Ayar(o.optInt("engel", 1), o.optBoolean("cerez", true), o.optBoolean("ucuncu", true), o.optBoolean("https", true), o.optBoolean("sadeceHttps"), o.optBoolean("script"),
             o.optBoolean("gpc", true), o.optBoolean("pencere", true), o.set("sosyal"), o.optBoolean("guvenli", true), o.optInt("motor"), o.optInt("gizliMotor", 1), o.optBoolean("altta", true), o.optBoolean("karanlik"),
             o.optInt("yazi", 100), o.optBoolean("masaustu"), o.optBoolean("otoOynat"), o.optBoolean("cikinca"), o.optBoolean("gecmisTut", true), o.optBoolean("uygulama", true), o.optInt("vpn"), o.optBoolean("vpnOto", true),
-            o.optString("sunucu"), o.optString("dns"), o.optBoolean("oneri", true), o.optBoolean("takip", true), o.optBoolean("kilit"), o.optBoolean("zum", true), o.optBoolean("tasarruf"), o.optBoolean("gecis", true), o.set("kapali"), o.set("scriptsiz"))
+            o.optString("sunucu"), o.optBoolean("dnsAcik", o.optString("dns").isNotEmpty()), o.optString("dns"), o.optString("dnsKendi", o.optString("dns").let { d -> if (HAZIR_DNS.any { it.second == d }) "" else d }), o.optBoolean("oneri", true), o.optBoolean("takip", true), o.optBoolean("kilit"), o.optBoolean("zum", true), o.optBoolean("tasarruf"), o.optBoolean("gecis", true), o.set("kapali"), o.set("scriptsiz"))
     }
 }
 
