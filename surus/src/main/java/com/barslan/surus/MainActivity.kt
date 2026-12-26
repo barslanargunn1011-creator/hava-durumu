@@ -150,11 +150,11 @@ private fun Surus(m: Muzik, hiz: Int?, tik: Int, kilitAc: (() -> Unit) -> Unit, 
 @Composable
 private fun Buton(i: ImageVector, ad: String, alt: String, zemin: Color, renk: Color, m: Modifier, tikla: () -> Unit) =
     BoxWithConstraints(m.clip(RoundedCornerShape(28.dp)).background(zemin).border(1.dp, Color(0x38FFFFFF), RoundedCornerShape(28.dp)).clickable(onClick = tikla)) {
-        val kisa = maxHeight < 104.dp
+        val kisa = maxHeight < 104.dp; val yuksek = maxHeight
         if (kisa) Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Icon(i, null, Modifier.size(36.dp), tint = renk); Text(ad, Modifier.padding(start = 12.dp), color = Beyaz, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         else Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Icon(i, null, Modifier.size(if (maxHeight > 170.dp) 58.dp else 42.dp), tint = renk)
-            Column { Text(ad, color = Beyaz, fontSize = if (maxHeight > 170.dp) 30.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 1); if (alt.isNotBlank() && maxHeight > 150.dp) Text(alt, color = Beyaz, fontSize = 17.sp, maxLines = 1) }
+            Icon(i, null, Modifier.size(if (yuksek > 170.dp) 58.dp else 42.dp), tint = renk)
+            Column { Text(ad, color = Beyaz, fontSize = if (yuksek > 170.dp) 30.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 1); if (alt.isNotBlank() && yuksek > 150.dp) Text(alt, color = Beyaz, fontSize = 17.sp, maxLines = 1) }
         }
     }
 
