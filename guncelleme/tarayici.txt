@@ -1,1 +1,1 @@
-İlk sürüm: reklam ve izleyici engeli, çerezleri kendiliğinden reddetme, gizli sekme, okuma modu, karanlık sayfa, çeviri ve Tor ile gizli bağlantı.
+İlk sürüm: reklam ve izleyici engeli, çerezleri kendiliğinden reddetme, gizli sekme, okuma modu, karanlık sayfa, çeviri özel DNS ve Tor ile gizli bağlantı.

@@ -52,6 +52,7 @@ class Motor(val act: MainActivity) {
     private val js: String by lazy { act.assets.open("cerez.js").bufferedReader().readText() }
     private val cokProfil = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
 
+    private var vekil: DnsVekil? = null; private var dnsBekle = false; private var vekilVar = false
     private val yazici = Runnable { kaydet() }
 
     init {
@@ -62,7 +63,7 @@ class Motor(val act: MainActivity) {
         if (sekmeler.isEmpty()) sekmeler += Sekme(++no, false)
         secili = sekmeler[veri.secili.coerceIn(sekmeler.indices)].id
         Koruma.baslat(act.applicationContext, ayar)
-        if (ayar.vpn != 0 && ayar.vpnOto) vpnAc() else if (ayar.vpn != 0) vpnDurum = "Kapalı"
+        if (ayar.vpn != 0 && ayar.vpnOto) vpnAc() else { if (ayar.vpn != 0) vpnDurum = "Kapalı"; dnsKur() }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST))
             ServiceWorkerControllerCompat.getInstance().setServiceWorkerClient(object : ServiceWorkerClientCompat() {
                 override fun shouldInterceptRequest(r: WebResourceRequest): WebResourceResponse? = Koruma.karar(r, runCatching { Uri.parse(r.requestHeaders["Referer"] ?: "").host }.getOrNull() ?: "", ayar)
@@ -133,6 +134,7 @@ class Motor(val act: MainActivity) {
         val u = yukselt(adres(t, s.gizli)); val h = Uri.parse(u).host?.lowercase() ?: ""
         s.hata = null; s.url = u; s.host = h; s.durum = null
         if (vpnEngel) { s.hata = vpnYok(); return }
+        if (dnsBekle) return
         val w = s.web ?: kur(s)
         js(w, h); w.loadUrl(u)
     }
@@ -144,7 +146,7 @@ class Motor(val act: MainActivity) {
     /** VPN isteniyor ama bağlı değilse sayfa açılmaz; IP adresi yanlışlıkla görünmesin. */
     val vpnEngel get() = ayar.vpn != 0 && vpnDurum != "Açık" && vpnDurum != "Kapalı"
     private fun vpnYok() = "VPN bağlı değil: ${vpnDurum.ifEmpty { "Bağlanıyor" }}. IP adresin görünmesin diye sayfa açılmadı."
-    private fun ac(s: Sekme) { if (vpnEngel) { s.hata = vpnYok(); return }; val u = s.url; s.host = Uri.parse(u).host ?: ""; val w = kur(s); js(w, s.host); val d = s.durum; if (d == null || w.restoreState(d) == null) w.loadUrl(u) }
+    private fun ac(s: Sekme) { if (vpnEngel) { s.hata = vpnYok(); return }; if (dnsBekle) return; val u = s.url; s.host = Uri.parse(u).host ?: ""; val w = kur(s); js(w, s.host); val d = s.durum; if (d == null || w.restoreState(d) == null) w.loadUrl(u) }
     fun hazirla() { val s = sekme; if (!s.ev && s.web == null) ac(s) }
     fun eve(s: Sekme = sekme) { yokEt(s, false); s.url = ""; s.baslik = ""; s.host = ""; s.hata = null; s.geri = false; s.ileri = false; s.ilerleme = 100; s.engel = 0; s.resim = null; kaydet() }
     /** Geri tuşu; yapacak bir şey yoksa false. */
@@ -247,7 +249,7 @@ class Motor(val act: MainActivity) {
             s.hata = when (e.errorCode) {
                 ERROR_HOST_LOOKUP -> "Site bulunamadı. Adresi ya da internet bağlantını kontrol et."; ERROR_CONNECT, ERROR_TIMEOUT -> "Siteye bağlanılamadı."
                 ERROR_PROXY_AUTHENTICATION -> "VPN sunucusu kabul etmedi."; ERROR_UNSUPPORTED_SCHEME -> "Bu adres açılamıyor."; else -> "Sayfa açılamadı (${e.description})."
-            } + if (vpnDurum == "Açık") " VPN açık; Orbot'un ya da sunucunun çalıştığını kontrol et." else ""
+            } + if (vpnDurum == "Açık") " VPN açık; Orbot'un ya da sunucunun çalıştığını kontrol et." else if (vekil != null) " Özel DNS açık: site bulunamamış, engellenmiş ya da DNS yanıt vermemiş olabilir." else ""
         }
         override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) { h.cancel(); if (e.url == v.url || Uri.parse(e.url).host == s.host) s.hata = "Bu sitenin güvenlik sertifikası geçersiz. Bilgilerin çalınabileceği için açılmadı." }
         override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { if (s.web === v) { s.web = null; s.belge = null; s.gpc = null; s.hata = "Sayfa beklenmedik şekilde kapandı." }; (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy(); return true }
@@ -325,11 +327,31 @@ class Motor(val act: MainActivity) {
         if (ayar.vpn == 1 && !orbot) { vpnDurum = "Orbot kurulu değil"; return }
         if (!Regex("^(https?|socks)://[^\\s/:]+:\\d{2,5}$").matches(adres)) { vpnDurum = "Sunucu adresi yanlış"; return }
         if (ayar.vpn == 1) runCatching { act.sendBroadcast(Intent("org.torproject.android.intent.action.START").setPackage("org.torproject.android").putExtra("org.torproject.android.intent.extra.PACKAGE_NAME", act.packageName)) }
-        vpnDurum = "Bağlanıyor"
+        vpnDurum = "Bağlanıyor"; vekil?.kapat(); vekil = null; vekilVar = true; dnsBekle = false
         runCatching { ProxyController.getInstance().setProxyOverride(ProxyConfig.Builder().addProxyRule(adres).build(), { ana.post(it) }) { vpnDurum = "Açık"; if (!sekme.ev) yenile() } }.onFailure { vpnDurum = "Açılamadı" }
     }
-    fun vpnKapat() { runCatching { ProxyController.getInstance().clearProxyOverride({ ana.post(it) }) { vpnDurum = "Kapalı"; if (!sekme.ev) yenile() } }.onFailure { vpnDurum = "Kapalı" } }
+    fun vpnKapat() { vpnDurum = if (ayar.vpn == 0) "" else "Kapalı"; dnsKur() }
+
+    // ---- Özel DNS: VPN kapalıyken adlar seçilen sunucudan çözülür (VPN açıkken adları VPN çözer) ----
+    fun dnsKur() {
+        vekil?.kapat(); vekil = null
+        val bitti = { dnsBekle = false; if (!sekme.ev) yenile() }
+        val a = ayar.dns.trim()
+        if (a.isNotEmpty() && Cozucu.gecerli(a) && WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) runCatching {
+            val v = DnsVekil(a); vekil = v; dnsBekle = true; vekilVar = true
+            ProxyController.getInstance().setProxyOverride(ProxyConfig.Builder().addProxyRule("http://127.0.0.1:${v.port}").build(), { ana.post(it) }) { bitti() }
+        }.onFailure { dnsBekle = false; mesaj("Özel DNS açılamadı") }
+        else if (vekilVar) { vekilVar = false; runCatching { ProxyController.getInstance().clearProxyOverride({ ana.post(it) }) { bitti() } } }
+        else dnsBekle = false
+    }
+    fun dnsSec(a: String) { ayarla { it.copy(dns = a.trim()) }; if (vpnDurum != "Açık" && vpnDurum != "Bağlanıyor") dnsKur() }
+    /** Yazılan DNS çalışıyor mu; sonucu ana iş parçacığında verir. */
+    fun dnsDene(a: String, son: (String) -> Unit) = thread {
+        val t = System.currentTimeMillis()
+        val r = if (!Cozucu.gecerli(a.trim())) "Adres yanlış yazılmış" else runCatching { Cozucu(a).coz("www.google.com"); "Çalışıyor (${System.currentTimeMillis() - t} ms)" }.getOrElse { "Yanıt vermedi. Adresi kontrol et." }
+        ana.post { son(r) }
+    }.let { }
 
     fun cikis() { CookieManager.getInstance().flush(); kaydet() }
-    fun yikil() { sekmeler.forEach { yokEt(it, false) }; gizliyiSil() }
+    fun yikil() { vekil?.kapat(); sekmeler.forEach { yokEt(it, false) }; gizliyiSil() }
 }

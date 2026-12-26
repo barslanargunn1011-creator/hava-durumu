@@ -18,6 +18,8 @@ data class Ayar(
     val cikinca: Boolean = false, val gecmisTut: Boolean = true, val uygulama: Boolean = true,
     /** 0 kapalı, 1 Tor (Orbot), 2 kendi sunucum */
     val vpn: Int = 0, val vpnOto: Boolean = true, val sunucu: String = "",
+    /** Boşsa telefonun DNS'i */
+    val dns: String = "",
     /** Korumanın kapatıldığı ve scriptin engellendiği siteler */
     val kapali: Set<String> = emptySet(), val scriptsiz: Set<String> = emptySet()
 ) {
@@ -26,14 +28,14 @@ data class Ayar(
     fun ara(q: String, gizli: Boolean) = MOTORLAR[(if (gizli) gizliMotor else motor).coerceIn(MOTORLAR.indices)].second + URLEncoder.encode(q, "UTF-8")
     fun json() = JSONObject().put("engel", engel).put("cerez", cerez).put("ucuncu", ucuncu).put("https", https).put("sadeceHttps", sadeceHttps).put("script", script).put("gpc", gpc).put("pencere", pencere)
         .put("sosyal", JSONArray(sosyal.toList())).put("guvenli", guvenli).put("motor", motor).put("gizliMotor", gizliMotor).put("altta", altta).put("karanlik", karanlik).put("yazi", yazi).put("masaustu", masaustu)
-        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu)
+        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu).put("dns", dns)
         .put("kapali", JSONArray(kapali.toList())).put("scriptsiz", JSONArray(scriptsiz.toList()))
     companion object {
         private fun JSONObject.set(k: String) = optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
         fun oku(o: JSONObject) = Ayar(o.optInt("engel", 1), o.optBoolean("cerez", true), o.optBoolean("ucuncu", true), o.optBoolean("https", true), o.optBoolean("sadeceHttps"), o.optBoolean("script"),
             o.optBoolean("gpc", true), o.optBoolean("pencere", true), o.set("sosyal"), o.optBoolean("guvenli", true), o.optInt("motor"), o.optInt("gizliMotor", 1), o.optBoolean("altta", true), o.optBoolean("karanlik"),
             o.optInt("yazi", 100), o.optBoolean("masaustu"), o.optBoolean("otoOynat"), o.optBoolean("cikinca"), o.optBoolean("gecmisTut", true), o.optBoolean("uygulama", true), o.optInt("vpn"), o.optBoolean("vpnOto", true),
-            o.optString("sunucu"), o.set("kapali"), o.set("scriptsiz"))
+            o.optString("sunucu"), o.optString("dns"), o.set("kapali"), o.set("scriptsiz"))
     }
 }
 
