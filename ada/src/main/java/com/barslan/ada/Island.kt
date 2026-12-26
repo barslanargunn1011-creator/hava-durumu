@@ -114,7 +114,7 @@ class IslandOverlay(base: Context) {
     private enum class Mode { HIDDEN, COMPACT, CARD }
 
     private val c = base
-    private val font = runCatching { base.resources.getFont(R.font.lexend) }.getOrDefault(Typeface.DEFAULT)
+    private val font = runCatching { base.resources.getFont(R.font.montserrat) }.getOrDefault(Typeface.DEFAULT)
     private val regular = weight(400)
     private val semi = weight(600)
     private val wm = c.getSystemService(WindowManager::class.java)!!
@@ -528,11 +528,12 @@ class IslandOverlay(base: Context) {
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         includeFontPadding = false
+        fontFeatureSettings = "tnum"
         typeface = if (bold) semi else regular
     }
 
     private fun weight(w: Int): Typeface = runCatching {
-        Typeface.Builder(c.resources, R.font.lexend).setFontVariationSettings("'wght' $w").build()
+        Typeface.Builder(c.resources, R.font.montserrat).setFontVariationSettings("'wght' $w").build()
     }.getOrNull() ?: font
 
     private fun round(v: ImageView, r: Int) {
