@@ -1,3 +1,4 @@
+Yeni uygulama eklendi: Şarj Ekranı.
 Tarayıcı simgesi yenilendi: mavi zeminde beyaz dünya.
 Tarayıcı simgesi katlı mavi imleç oldu.
 Tarayıcı simgesi yenilendi.
