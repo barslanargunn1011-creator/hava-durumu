@@ -6,10 +6,10 @@
         <ImageView android:id="@+id/icon" android:layout_width="35dp" android:layout_height="35dp"
             android:contentDescription="Hava durumu" />
         <TextView android:id="@+id/temp" android:layout_gravity="center_horizontal" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:includeFontPadding="false" android:textSize="31sp" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" />
+            android:textColor="#FFFFFF" android:includeFontPadding="false" android:textSize="30sp" android:maxLines="1" android:ellipsize="end" android:layout_marginStart="8dp" />
     </LinearLayout>
     <TextView android:id="@+id/place" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textColor="#FFFFFF" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:includeFontPadding="false" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+            android:textColor="#FFFFFF" android:includeFontPadding="false" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
     <TextView android:id="@+id/alert" android:layout_gravity="center_horizontal" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textColor="#FFD54F" android:textStyle="bold" android:shadowColor="#E6000000" android:shadowDy="1" android:shadowRadius="4" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
 </LinearLayout>
