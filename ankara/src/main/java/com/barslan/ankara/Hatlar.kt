@@ -1,5 +1,9 @@
 package com.barslan.ankara
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,9 +25,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 
+/** Ana sayfanın üstüne açılan hat listesi; aşağı çekince kapanır. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HatlarPaneli(kapat: () -> Unit, ac: (Sayfa) -> Unit) {
+    val p = LocalPal.current
+    ModalBottomSheet(kapat, sheetState = rememberModalBottomSheetState(), shape = PANEL_SEKLI, containerColor = p.bg.copy(alpha = .96f), contentColor = p.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = .22f), dragHandle = { Tutamac() }) {
+        CompositionLocalProvider(LocalPal provides p) { HatlarEkrani(ac) }
+    }
+}
+
 /** Bütün hatlar, türüne göre. Raylı hatların iki yönü tek satırda. */
 @Composable
-fun HatlarEkrani(ac: (Sayfa) -> Unit) {
+private fun HatlarEkrani(ac: (Sayfa) -> Unit) {
     val p = LocalPal.current; val tr = remember { Locale("tr", "TR") }
     var hatlar by remember { mutableStateOf<List<HatBilgi>?>(null) }
     var rota by remember { mutableStateOf<Map<String, List<HatDurak>>>(emptyMap()) }
@@ -39,12 +53,12 @@ fun HatlarEkrani(ac: (Sayfa) -> Unit) {
         val t = q.trim().lowercase(tr)
         hatlar.orEmpty().filter { (tur == null || turu(it.kod) == tur) && (t.isEmpty() || it.kod.lowercase(tr).startsWith(t) || it.ad.lowercase(tr).contains(t)) }.distinctBy { hatAdi(it.kod) }
     }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Title("Hatlar") }
+    LazyColumn(Modifier.fillMaxWidth().fillMaxHeight(.94f), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, bottom = 40.dp)) {
+        item { Text("Hatlar", Modifier.fillMaxWidth().padding(bottom = 8.dp), color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Kategori("Tümü", tur == null, { LineIcon(Line.GRID, if (tur == null) Color.White else p.ink, 26.dp) }) { tur = null }
-                Tur.entries.forEach { t -> Kategori(t.ad, tur == t, { AracResmi(t, Modifier.width(50.dp)) }, t.c) { tur = t } }
+                Tur.entries.forEach { t -> Kategori(t.ad, tur == t, { AracResmi(t, Modifier.width(56.dp)) }, t.c) { tur = t } }
             }
         }
         item { AramaKutusu(q, "Hat no ya da yer adı") { q = it } }
@@ -53,7 +67,7 @@ fun HatlarEkrani(ac: (Sayfa) -> Unit) {
             val l = liste.filter { turu(it.kod) == t }; if (l.isEmpty()) continue
             item(key = t.name) { Label("${t.ad} · ${l.size} hat") }
             items(l, key = { it.kod }) { h ->
-                Row(Modifier.fillMaxWidth().glass(p, RoundedCornerShape(20.dp)).clickable { ac(Sayfa.HatS(h.kod, h.ad, null)) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { ac(Sayfa.HatS(h.kod, h.ad, null)) }.padding(horizontal = 4.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(78.dp)) { HatEtiketi(h.kod) }
                     Column(Modifier.weight(1f)) {
                         Text(h.ad.removePrefix("(Öta) ").removePrefix("(Öho) ").replace("-", " – ").replace(Regex(" +"), " "), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -66,6 +80,7 @@ fun HatlarEkrani(ac: (Sayfa) -> Unit) {
                     }
                     LineIcon(Line.NEXT, p.muted, 16.dp)
                 }
+                Ayirici()
             }
         }
         if (hatlar != null && liste.isEmpty()) item { Hint("Sonuç yok.") }

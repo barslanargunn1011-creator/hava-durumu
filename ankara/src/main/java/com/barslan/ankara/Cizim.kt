@@ -2,6 +2,7 @@ package com.barslan.ankara
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -25,35 +28,6 @@ import kotlin.math.min
 /** Uygulamanın kendi araç çizimleri; işletmelerin logoları kullanılmaz. */
 val Tur.c get() = Color(renk)
 private val CAM = Color(0xFF1B2540)
-private val CAM2 = Color(0xFF3D4F7C)
-private val BEYAZ = Color(0xFFFBFCFF)
-
-/** Yandan görünüş, 100x30 birim; sağa bakar. */
-fun DrawScope.aracYan(t: Tur) {
-    val k = size.width / 100f
-    fun rr(x: Float, y: Float, w: Float, h: Float, r: Float, b: Brush) = drawRoundRect(b, Offset(x * k, y * k), Size(w * k, h * k), CornerRadius(r * k))
-    fun rr(x: Float, y: Float, w: Float, h: Float, r: Float, c: Color) = rr(x, y, w, h, r, SolidColor(c))
-    val cam = Brush.verticalGradient(listOf(CAM2, CAM), 5 * k, 15 * k)
-    drawOval(Color(0x26000000), Offset(3 * k, 27 * k), Size(94 * k, 3 * k))
-    if (t == Tur.OTOBUS) {
-        rr(2f, 2f, 96f, 23f, 4f, BEYAZ); rr(20f, .6f, 26f, 2.4f, 1f, Color(0xFFD4DAE6))
-        rr(2f, 16f, 96f, 9f, 3f, t.c); drawRect(t.c, Offset(2 * k, 16 * k), Size(96 * k, 4 * k))
-        for (i in 0..4) rr(5f + i * 14.6f, 5f, 13.2f, 9.5f, 1.4f, cam)
-        rr(79f, 5f, 17f, 11f, 2.4f, cam)
-        rr(48.6f, 5f, 13.6f, 18.6f, 1.2f, CAM); drawLine(BEYAZ, Offset(55.4f * k, 5 * k), Offset(55.4f * k, 23.4f * k), .8f * k)
-        rr(94.6f, 18.5f, 3f, 2.6f, 1f, Color(0xFFFFD75E)); rr(2f, 18.5f, 1.6f, 3f, .6f, Color(0xFF8E0F26))
-        for (x in listOf(20f, 77f)) { drawCircle(Color(0xFF20242E), 4.6f * k, Offset(x * k, 25 * k)); drawCircle(Color(0xFFC5CCDA), 2.2f * k, Offset(x * k, 25 * k)) }
-    } else {
-        val g = Path().apply { moveTo(2 * k, 3 * k); lineTo(80 * k, 3 * k); cubicTo(91 * k, 3 * k, 97 * k, 13 * k, 98 * k, 21 * k); quadraticTo(98 * k, 25 * k, 94 * k, 25 * k); lineTo(2 * k, 25 * k); close() }
-        drawPath(g, BEYAZ)
-        rr(2f, 17.5f, 95.4f, 3.6f, 0f, t.c)
-        for (i in 0..4) rr(5f + i * 14.4f, 6f, 11.6f, 8.6f, 1.6f, cam)
-        val on = Path().apply { moveTo(80 * k, 6 * k); lineTo(82 * k, 6 * k); cubicTo(88 * k, 6.6f * k, 92 * k, 11 * k, 93.6f * k, 15 * k); lineTo(80 * k, 15 * k); close() }
-        drawPath(on, cam)
-        rr(32.6f, 5.4f, 1f, 19f, .4f, Color(0xFFC5CCDA)); rr(61.4f, 5.4f, 1f, 19f, .4f, Color(0xFFC5CCDA))
-        rr(2f, 25f, 92f, 1.8f, .8f, Color(0xFF596074)); rr(94f, 21.6f, 3f, 1.6f, .8f, Color(0xFFFFD75E))
-    }
-}
 
 /** Önden görünüş, 24x24 birim. */
 fun DrawScope.aracOn(t: Tur, govde: Color = t.c, cam: Color = Color.White) {
@@ -71,7 +45,7 @@ fun DrawScope.aracOn(t: Tur, govde: Color = t.c, cam: Color = Color.White) {
 }
 
 @Composable
-fun AracResmi(t: Tur, modifier: Modifier = Modifier) = Canvas(modifier.aspectRatio(100f / 30f)) { aracYan(t) }
+fun AracResmi(t: Tur, modifier: Modifier = Modifier) = Image(painterResource(when (t) { Tur.OTOBUS -> R.drawable.arac_otobus; Tur.METRO -> R.drawable.arac_metro; Tur.ANKARAY -> R.drawable.arac_ankaray; Tur.BASKENTRAY -> R.drawable.arac_baskentray }), null, modifier, contentScale = ContentScale.FillWidth)
 
 /** Liste satırlarındaki tür simgesi. */
 @Composable

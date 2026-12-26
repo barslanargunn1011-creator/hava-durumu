@@ -1,5 +1,12 @@
 package com.barslan.ankara
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -33,9 +40,15 @@ fun Yinele(vararg anahtar: Any?, ms: Long = 20_000, is_: suspend () -> Unit) {
 }
 
 @Composable
-fun DurakKarti(d: Durak, ac: (Sayfa) -> Unit) {
+fun DurakKarti(d: Durak, ac: (Sayfa) -> Unit) = Box(Modifier.fillMaxWidth().glass(LocalPal.current, RoundedCornerShape(20.dp))) { DurakSatiri(d, ac) }
+
+@Composable
+fun Ayirici(bas: androidx.compose.ui.unit.Dp = 0.dp) = Box(Modifier.fillMaxWidth().padding(start = bas).height(1.dp).background(LocalPal.current.muted.copy(alpha = .16f)))
+
+@Composable
+fun DurakSatiri(d: Durak, ac: (Sayfa) -> Unit) {
     val p = LocalPal.current
-    Row(Modifier.fillMaxWidth().glass(p, RoundedCornerShape(20.dp)).clickable { ac(Sayfa.DurakS(d)) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable { ac(Sayfa.DurakS(d)) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         TurSimge(durakTuru(d.no)); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(d.ad, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -44,7 +57,7 @@ fun DurakKarti(d: Durak, ac: (Sayfa) -> Unit) {
                 h.take(4).forEach { MiniEtiket(it) }; if (h.size > 4) Text("+${h.size - 4}", color = p.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             } else if (alt.isNotEmpty()) Text(alt, color = p.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(d.mesafe?.let { "$it m" } ?: if (d.istasyon) "" else d.no, Modifier.padding(start = 10.dp), color = p.muted, fontSize = 13.sp)
+        Text(d.mesafe?.let(::uzaklik) ?: if (d.istasyon) "" else d.no, Modifier.padding(start = 10.dp), color = p.muted, fontSize = 13.sp)
     }
 }
 
@@ -208,21 +221,37 @@ fun HatEkrani(s: Sayfa.HatS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val aracL = remember(otobusler, noktalar) { araclar(otobusler, noktalar.map { it.second }, null) }
     val cizgi = remember(noktalar) { listOf(Cizgi(noktalar.map { it.second }, renk.copy(alpha = 0.7f))) }
     val sigdir = remember(noktalar.size / 20, r != null) { noktalar.map { it.second } }
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(0.42f)) {
-            Harita(Modifier.fillMaxSize(), isaretler, cizgi, sigdir, araclar = aracL)
+    // Durakta aktarma yapılabilen raylı hatlar
+    var aktarma by remember { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
+    LaunchedEffect(r) {
+        val x = r ?: return@LaunchedEffect; val d = HashMap<String, MutableSet<String>>()
+        denet { Ego.rotalar(Ego.hatlar().map { it.kod }.filter(::rayli)) }.orEmpty().forEach { (k, l) -> l.forEach { h -> d.getOrPut(h.no) { mutableSetOf() } += k; d.getOrPut(h.ad) { mutableSetOf() } += k } }
+        aktarma = x.associate { h -> h.no to (d[h.no].orEmpty() + (if (rayli(s.kod)) d[h.ad].orEmpty() else emptySet()) + Ego.baglar[h.no].orEmpty().filter(::istasyonMu).flatMap { d[it].orEmpty() }).distinctBy(::hatAdi).filter { hatAdi(it) != hatAdi(s.kod) } }
+    }
+    // Her otobüs, geçtiği son durakla sıradaki durak arasında gösterilir
+    val yolda = remember(otobusler, r, noktalar) {
+        val x = r.orEmpty()
+        if (x.size < 2) emptyMap() else otobusler.groupBy { o ->
+            val i = o.sira?.let { n -> x.indexOfLast { it.sira <= n } } ?: noktalar.minByOrNull { it.second.metre(o.nokta!!) }?.let { x.indexOf(it.first) } ?: 0
+            i.coerceIn(0, x.lastIndex - 1)
+        }
+    }
+    val dens = LocalDensity.current; val kus = remember(dens) { kusbakisi(Tur.OTOBUS, dens, 0).asImageBitmap() }
+    LaunchedEffect(Unit) { Duyurular.yenile() }
+    PanelliHarita(.6f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgi, sigdir, araclar = aracL, altBosluk = bos) }, {
             Row(Modifier.statusBarsPadding().padding(16.dp)) {
                 RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f))
                 val fav = Depo.hatlar.any { it.first == s.kod }
                 RoundIcon(if (fav) Line.STAR_ON else Line.STAR, tint = if (fav) Color(0xFFFFB800) else p.ink) { Depo.hatDegistir(s.kod, ad) }
             }
-        }
+    }) {
         val x = r; val d = x?.firstOrNull { it.no == secili }
-        LazyColumn(Modifier.weight(0.58f).navigationBarsPadding(), contentPadding = PaddingValues(18.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 40.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) { HatEtiketi(s.kod, true); Spacer(Modifier.width(12.dp)); Text(ad, color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 if (!rayli(s.kod) && x != null) Hint(if (otobusler.isEmpty()) "Şu anda yolda görünen otobüs yok" else "Yolda ${otobusler.size} otobüs", Modifier.padding(top = 8.dp))
             }
+            Duyurular.hattin(s.kod).take(2).forEach { n -> item(key = "n" + n.id) { Box(Modifier.padding(top = 12.dp)) { DuyuruKarti(n, listOf(hatAdi(s.kod))) } } }
             if (hata) item { Spacer(Modifier.height(12.dp)); BosKart("Hat bilgisi alınamadı.", "Yeniden dene") { tur++ } }
             else if (x == null) item { Bekle("Hat yükleniyor") }
             else if (x.isEmpty()) item { Spacer(Modifier.height(12.dp)); BosKart("Bu hattın bugün seferi yok.") }
@@ -240,12 +269,36 @@ fun HatEkrani(s: Sayfa.HatS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
             }
             itemsIndexed(x.orEmpty()) { i, h ->
                 val on = h.no == secili
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (on) p.accent.copy(alpha = 0.14f) else Color.Transparent).clickable { if (on) ac(Sayfa.DurakS(Durak(h.no, h.ad))) else secili = h.no }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(if (i == 0 || i == x!!.lastIndex) 12.dp else 8.dp).clip(CircleShape).background(renk)); Spacer(Modifier.width(14.dp))
-                    Text(h.ad, Modifier.weight(1f), color = p.ink, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (on) Text("Durağı aç", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) else if (!istasyonMu(h.no)) Text(h.no, color = p.muted, fontSize = 12.sp)
-                }
+                YolSatiri(h, i == 0, i == x!!.lastIndex, on, renk, rayli(s.kod), yolda[i].orEmpty(), x.getOrNull(i + 1)?.ad.orEmpty(), hatAdi(s.kod), aktarma[h.no].orEmpty(), kus) { if (on) ac(Sayfa.DurakS(Durak(h.no, h.ad))) else secili = h.no }
             }
+        }
+    }
+}
+
+/** Hattın yolunda bir durak ve sonrasındaki parça; o parçadaki otobüsler yolun üstünde durur. */
+@Composable
+private fun YolSatiri(h: HatDurak, ilk: Boolean, son: Boolean, on: Boolean, renk: Color, ray: Boolean, otobusler: List<Otobus>, sonraki: String, hat: String, aktarma: List<String>, kus: ImageBitmap, tikla: () -> Unit) {
+    val p = LocalPal.current; val asfalt = if (p.dark) Color(0xFF3A3F4C) else Color(0xFF9AA1B0)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Canvas(Modifier.width(44.dp).fillMaxHeight()) {
+            val x = size.width / 2; val dy = 27.dp.toPx(); val ust = if (ilk) dy else 0f; val alt = if (son) dy else size.height; val en = (if (ray) 10 else 26).dp.toPx()
+            if (ilk || son) drawCircle(if (ray) renk else asfalt, en / 2, Offset(x, dy))
+            drawRect(if (ray) renk else asfalt, Offset(x - en / 2, ust), Size(en, alt - ust))
+            if (!ray) {
+                drawLine(renk, Offset(x - en / 2, ust), Offset(x - en / 2, alt), 2.5.dp.toPx()); drawLine(renk, Offset(x + en / 2, ust), Offset(x + en / 2, alt), 2.5.dp.toPx())
+                var y = ust; while (y < alt) { drawLine(Color.White.copy(alpha = .8f), Offset(x, y), Offset(x, minOf(y + 6.dp.toPx(), alt)), 1.5.dp.toPx()); y += 13.5.dp.toPx() }
+            }
+            val r = (if (ilk || son || on) 8 else 6).dp.toPx()
+            drawCircle(if (on) renk else p.ink, r, Offset(x, dy)); drawCircle(Color.White, r * .55f, Offset(x, dy))
+            otobusler.forEachIndexed { i, _ -> val y = 54.dp.toPx() + i * 44.dp.toPx() + 22.dp.toPx(); rotate(180f, Offset(x, y)) { drawImage(kus, Offset(x - kus.width / 2f, y - kus.height / 2f)) } }
+        }
+        Column(Modifier.weight(1f).padding(start = 6.dp)) {
+            Row(Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(16.dp)).background(if (on) p.accent.copy(alpha = .12f) else Color.Transparent).clickable(onClick = tikla).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(h.ad, Modifier.weight(1f), color = p.ink, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = if (on || ilk || son) FontWeight.Bold else FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { aktarma.take(3).forEach { MiniEtiket(it) } }
+                if (on) Text("Aç", Modifier.padding(start = 10.dp), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            otobusler.forEach { _ -> Box(Modifier.height(44.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) { Text("$hat · $sonraki durağına yaklaşıyor", color = canliRenk(), fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) } }
         }
     }
 }

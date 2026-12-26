@@ -77,21 +77,20 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val favMi = Depo.rotalar.any { it.ayni(fav) }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxWidth().weight(0.44f)) {
-                Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir, araclar = aracL, ben = y.bas.nokta)
+        PanelliHarita(.58f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir, araclar = aracL, ben = y.bas.nokta, altBosluk = bos) }, {
                 Row(Modifier.statusBarsPadding().padding(16.dp)) {
                     RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f))
                     RoundIcon(if (favMi) Line.HEART_ON else Line.HEART, tint = if (favMi) p.red else p.ink) { Depo.rotaDegistir(fav); Toast.makeText(c, if (favMi) "Favorilerden çıkarıldı" else "Rota favorilere eklendi", Toast.LENGTH_SHORT).show() }
+                    Spacer(Modifier.width(10.dp)); RoundIcon(Line.GEAR) { ac(Sayfa.AyarS) }
                 }
-            }
-            Column(Modifier.weight(0.56f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        }) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Title(Saat.sure(s.sure), Modifier.weight(1f)); Text("Varış ~${Saat.yaz(s.varis)}", color = p.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 SiradakiArac(ilk, bizim)
                 Column(Modifier.fillMaxWidth().glass(p).padding(horizontal = 14.dp, vertical = 18.dp)) {
-                    Cizelge(y.bas.ad, "~${Saat.yaz(s.cikis)}", YURU_RENK, true) { YuruAdim(s.yuruBas, yuru[0], s.girBas?.ad?.let { "Giriş: $it" }) }
+                    Cizelge(y.bas.ad, if (s.cikis <= Saat.simdi() + 1) "Şimdi" else "~${Saat.yaz(s.cikis)}", YURU_RENK, true) { YuruAdim(s.yuruBas, yuru[0], s.girBas?.ad?.let { "Giriş: $it" }) }
                     s.bacaklar.forEachIndexed { i, x ->
                         BinisAdimi(x, b?.getOrNull(i)?.duraklar.orEmpty().map { it.first }, ac)
                         if (i < s.bacaklar.lastIndex) Cizelge(x.inis.ad, "~${Saat.yaz(x.varis)}", YURU_RENK, true) {
@@ -100,7 +99,7 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
                     }
                     Cizelge(y.son.ad, "~${Saat.yaz(s.varis)}", null, false) {}
                 }
-                UcretSatiri(s) { ac(Sayfa.UcretS(s.bacaklar.size - 1)) }
+                UcretBolumu(s) { ac(Sayfa.UcretS(s.bacaklar.size - 1)) }
                 s.sonSefer?.let { son ->
                     Btn("Son seferi hatırlat (${Saat.yaz(son)})", Modifier.fillMaxWidth(), Line.ALARM, filled = false) {
                         val t = SonSefer.kur(c, s)
@@ -110,13 +109,13 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
             }
         }
         val suruyor = Takip.durum != null
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 18.dp).clip(CircleShape).background(if (suruyor) Color(0xFFE5483F) else p.accent.copy(alpha = if (b == null) .5f else 1f)).clickable(enabled = suruyor || b != null) {
+        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 18.dp, vertical = 14.dp).then(if (suruyor) Modifier else Modifier.fillMaxWidth()).clip(CircleShape).background(if (suruyor) Color(0xFFE5483F) else p.accent.copy(alpha = if (b == null) .5f else 1f)).clickable(enabled = suruyor || b != null) {
             if (suruyor) Takip.bitir(c)
             else if (!Konum.tamIzin(c)) Toast.makeText(c, "Yolculuk takibi için kesin konum izni gerekiyor", Toast.LENGTH_LONG).show()
             else { Takip.basla(c, s, b!!); Toast.makeText(c, "Takip kilit ekranında; inmeden önce titreşir", Toast.LENGTH_LONG).show() }
-        }.padding(horizontal = 34.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        }.padding(horizontal = 34.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (suruyor) Box(Modifier.size(15.dp).clip(RoundedCornerShape(3.dp)).background(Color.White)) else LineIcon(Line.PLAY, Color.White, 18.dp)
-            Spacer(Modifier.width(12.dp)); Text(if (suruyor) "Durdur" else "Yolculuğu başlat", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(12.dp)); Text(if (suruyor) "Durdur" else "Başlat", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -134,10 +133,10 @@ private fun SiradakiArac(b: Bacak, canli: Otobus?) {
                     if (kalan in 0..180) Text(if (kalan == 0) "şimdi" else Saat.sure(kalan), Modifier.padding(start = 10.dp, bottom = 5.dp), color = if (var_) canliRenk() else t.c, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            AracResmi(t, Modifier.width(124.dp))
+            AracResmi(t, Modifier.width(if (t == Tur.OTOBUS) 128.dp else 150.dp))
         }
         Text("${b.bin.ad} · ${b.yon} yönü", Modifier.padding(top = 4.dp), color = p.ink, fontSize = 14.sp)
-        b.sonSefer?.let { Text("Son sefer ${Saat.yaz(it)}", Modifier.padding(top = 6.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        b.sonSefer?.let { Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.MOON, p.muted, 16.dp); Text("Son sefer ${Saat.yaz(it)}", Modifier.padding(start = 7.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) } }
     }
 }
 
@@ -152,7 +151,7 @@ private fun Cizelge(ad: String, saat: String, renk: Color?, noktali: Boolean, al
             drawCircle(p.ink, 6.5.dp.toPx(), Offset(x, y0)); drawCircle(if (p.dark) Color(0xFF1C1F27) else Color.White, 3.5.dp.toPx(), Offset(x, y0))
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Row { Text(ad, Modifier.weight(1f), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis); Text(saat, Modifier.padding(start = 8.dp), color = p.muted, fontSize = 14.sp) }
+            Row { Text(ad, Modifier.weight(1f), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis); if (saat == "Şimdi") Text(saat, Modifier.padding(start = 8.dp).clip(CircleShape).background(p.accent.copy(alpha = .15f)).padding(horizontal = 11.dp, vertical = 3.dp), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold) else Text(saat, Modifier.padding(start = 8.dp), color = p.muted, fontSize = 14.sp) }
             alt()
         }
     }

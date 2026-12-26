@@ -1,5 +1,10 @@
 package com.barslan.ankara
 
+import kotlin.math.abs
+import android.hardware.SensorManager
+import android.hardware.SensorEventListener
+import android.hardware.SensorEvent
+import android.hardware.Sensor
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.RectF
@@ -87,6 +92,8 @@ fun Harita(
     var stil by remember { mutableStateOf<Style?>(null) }
     var egik by remember { mutableStateOf(Depo.harita3b) }
     var kare by remember { mutableIntStateOf(0) }
+    /** Harita telefonun baktığı yöne döner ve bulunduğun yerde kalır; parmakla oynayınca kapanır. */
+    var pusula by remember { mutableStateOf(false) }
     var canliArac by remember { mutableStateOf<List<Arac>>(emptyList()) }
     val gorunum = remember {
         MapLibre.getInstance(c.applicationContext)
@@ -104,6 +111,7 @@ fun Harita(
                     t?.tikla?.invoke(); t != null
                 }
                 m.addOnCameraMoveListener { kare++ }
+                m.addOnCameraMoveStartedListener { n -> if (n == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) pusula = false }
                 m.addOnCameraIdleListener {
                     kare++; val k = m.cameraPosition
                     k.target?.let { t -> durduS?.invoke(Nokta(t.latitude, t.longitude), k.zoom) }
@@ -171,6 +179,23 @@ fun Harita(
             }
         }
     }
+    DisposableEffect(pusula, harita, ben) {
+        val m = harita; val sm = c.getSystemService(SensorManager::class.java); val alici = sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (!pusula || m == null || alici == null) return@DisposableEffect onDispose {}
+        val dinle = object : SensorEventListener {
+            var son = -999f; var an = 0L; val donus = FloatArray(9); val acilar = FloatArray(3)
+            override fun onAccuracyChanged(s: Sensor?, d: Int) {}
+            override fun onSensorChanged(e: SensorEvent) {
+                val t = System.currentTimeMillis(); if (t - an < 90) return
+                SensorManager.getRotationMatrixFromVector(donus, e.values.copyOf(minOf(4, e.values.size))); SensorManager.getOrientation(donus, acilar)
+                val a = Math.toDegrees(acilar[0].toDouble()).toFloat(); if (abs((a - son + 540) % 360 - 180) < 2f) return
+                son = a; an = t
+                m.moveCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder(m.cameraPosition).apply { ben?.let { target(it.ll()) } }.bearing((a + 360.0) % 360).build()))
+            }
+        }
+        sm.registerListener(dinle, alici, SensorManager.SENSOR_DELAY_UI)
+        onDispose { sm.unregisterListener(dinle) }
+    }
     Box(modifier.clipToBounds()) {
         AndroidView({ gorunum }, Modifier.matchParentSize())
         val resimler = remember(d) { HashMap<String, ImageBitmap>() }
@@ -215,6 +240,7 @@ fun Harita(
         Column(Modifier.align(Alignment.BottomEnd).padding(bottom = altBosluk).padding(10.dp), horizontalAlignment = Alignment.End) {
             if (etkilesim) Column(Modifier.glass(p, RoundedCornerShape(24.dp)).background(p.bg.copy(alpha = 0.7f)), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (bana != null) Box(Modifier.size(46.dp).clickable(onClick = bana), contentAlignment = Alignment.Center) { LineIcon(Line.LOCATION, p.ink, 21.dp) }
+                if (bana != null) Box(Modifier.size(46.dp).background(if (pusula) p.accent.copy(alpha = .18f) else Color.Transparent).clickable { pusula = !pusula; if (!pusula) harita?.easeCamera(CameraUpdateFactory.bearingTo(0.0), 400) }, contentAlignment = Alignment.Center) { LineIcon(Line.COMPASS, if (pusula) p.accent else p.ink, 21.dp) }
                 Box(Modifier.size(46.dp).clickable { Depo.harita3bYap(!Depo.harita3b) }, contentAlignment = Alignment.Center) { Text(if (Depo.harita3b) "2B" else "3B", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
             Text("OpenFreeMap © OpenMapTiles © OpenStreetMap", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 8.sp)
@@ -260,10 +286,28 @@ private fun DrawScope.otobus3(q: PointF, yon: Float, dogu: Offset, kuzey: Offset
         }
         if (tavan) drawPath(Path().cokgen(t.map { it + u }), renk)
     }
-    val g = taban(12f, 3f)
-    drawPath(Path().cokgen(taban(12.8f, 3.8f)), Color(0x38000000))
-    kat(g, .25f, 1.5f, Color(0xFFE0304E), false); kat(g, 1.5f, 2.7f, Color(0xFF1B2540), false); kat(g, 2.7f, 3.2f, Color(0xFFF7F8FC), true)
-    kat(taban(3.2f, 1.8f, -2.2f), 3.2f, 3.6f, Color(0xFFCDD4E2), true)
+    val g = taban(12f, 2.9f); val oy = g.map { it.y }.average().toFloat()
+    /** Yan yüze yapışık parça. Yüzler: 0 arka, 1 sağ, 2 ön, 3 sol; [u0]-[u1] yüz boyunca, yükseklik metre. */
+    fun parca(yuz: Int, u0: Float, u1: Float, alt: Float, ust: Float, renk: Color) {
+        val p1 = g[yuz]; val p2 = g[(yuz + 1) % 4]; if ((p1.y + p2.y) / 2 <= oy) return
+        val a = p1 + (p2 - p1) * u0; val b = p1 + (p2 - p1) * u1; val h0 = Offset(0f, -alt * dik * k); val h1 = Offset(0f, -ust * dik * k)
+        drawPath(Path().cokgen(listOf(a + h0, b + h0, b + h1, a + h1)), renk)
+    }
+    val beyaz = Color(0xFFF7F8FC); val cam = Color(0xFF1B2540); val kirmizi = Color(0xFFE0304E)
+    drawPath(Path().cokgen(taban(13f, 4f)), Color(0x38000000))
+    kat(g, .3f, 1.35f, kirmizi, false); kat(g, 1.35f, 3.1f, beyaz, true)
+    for (yuz in listOf(1, 3)) {
+        fun u(x: Float) = if (yuz == 1) x else 1 - x   // x: arkadan öne
+        fun yan(a: Float, b: Float, alt: Float, ust: Float, c: Color) = parca(yuz, u(a), u(b), alt, ust, c)
+        for ((a, b) in listOf(.03f to .14f, .155f to .265f, .39f to .5f, .515f to .625f, .75f to .86f)) yan(a, b, 1.55f, 2.7f, cam)
+        // Kapılar yalnızca sağda
+        for ((a, b) in listOf(.28f to .375f, .64f to .735f)) if (yuz == 1) { yan(a, b, .45f, 2.75f, cam); yan((a + b) / 2 - .003f, (a + b) / 2 + .003f, .45f, 2.75f, beyaz) } else yan(a, b, 1.55f, 2.7f, cam)
+        yan(.88f, .99f, 1.4f, 2.7f, cam)
+        for (x in listOf(.18f, .8f)) { yan(x - .045f, x + .045f, 0f, .95f, Color(0xFF14171F)); yan(x - .02f, x + .02f, .28f, .7f, Color(0xFFB9C1D2)) }
+    }
+    parca(2, .06f, .94f, 1.3f, 2.65f, cam); parca(2, .2f, .8f, 2.72f, 3f, Color(0xFFFFB52E)); parca(2, .06f, .26f, .7f, 1f, Color(0xFFFFF3C4)); parca(2, .74f, .94f, .7f, 1f, Color(0xFFFFF3C4))
+    parca(0, .12f, .88f, 1.7f, 2.6f, cam); parca(0, .05f, .17f, .75f, 1.15f, Color(0xFFFF5B4A)); parca(0, .83f, .95f, .75f, 1.15f, Color(0xFFFF5B4A))
+    kat(taban(3f, 1.7f, -2.4f), 3.1f, 3.5f, Color(0xFFCDD4E2), true); kat(taban(1.6f, 1.5f, 2.6f), 3.1f, 3.4f, Color(0xFFDDE2EC), true)
 }
 
 /** Otobüsün yönü: hattın en yakın parçasından; hat bilinmiyorsa [hedef]e doğru. */

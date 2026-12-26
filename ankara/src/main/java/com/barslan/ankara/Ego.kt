@@ -129,6 +129,14 @@ object Ego {
         return if (a != null && b != null && a > 1 && b > 1) Nokta(a, b) else null
     }
 
+    /** Alan adları servisin sürümüne göre değişebildiği için birkaç ad denenir. */
+    suspend fun duyurular(): List<Duyuru> = satirlar(HIBRIT, "Duyurular").mapIndexedNotNull { i, o ->
+        if (i < 3) android.util.Log.d("DUYURU", o.toString().take(1500))
+        fun ilk(vararg k: String) = k.firstNotNullOfOrNull { o.metin(it) }?.let(::duzMetin)?.takeIf { it.isNotEmpty() }
+        val b = ilk("baslik", "duyuru_baslik", "konu", "ad", "title") ?: return@mapIndexedNotNull null
+        Duyuru(ilk("id", "kod", "duyuru_id", "no") ?: "$i", b, ilk("tarih", "duyuru_tarih", "yayin_tarihi", "date").orEmpty(), ilk("icerik", "metin", "duyuru", "aciklama", "detay", "ozet").orEmpty().takeIf { it != b }.orEmpty())
+    }.distinctBy { it.id }
+
     // ---- Hatlar ----
 
     suspend fun hatlar(): List<HatBilgi> = satirlar(HIBRIT, "HatAra", "QUERY" to "", gunluk = true).mapNotNull(::hat).distinctBy { it.kod }
@@ -235,3 +243,8 @@ object Ego {
 }
 
 private fun JSONObject.metin(k: String): String? = if (isNull(k)) null else opt(k)?.takeIf { it is String || it is Number }?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+
+/** HTML duyuru metnini düz yazıya çevirir. */
+fun duzMetin(s: String): String = s.replace(Regex("(?i)<br\\s*/?>|</p>|</div>|</li>"), "\n").replace(Regex("<[^>]+>"), "")
+    .replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">")
+    .lines().joinToString("\n") { it.trim() }.replace(Regex("\n{3,}"), "\n\n").trim()

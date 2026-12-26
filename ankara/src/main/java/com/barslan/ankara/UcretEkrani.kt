@@ -25,16 +25,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Rota ayrıntısındaki ücret özeti. */
+/** Rota ayrıntısındaki ücret; dokununca binişlere ayrılır. */
 @Composable
-fun UcretSatiri(s: Secenek, tikla: () -> Unit) {
-    val p = LocalPal.current; val k = Depo.kart; val t = Ucret.hesapla(s)
-    Row(Modifier.fillMaxWidth().glass(p).clickable(onClick = tikla).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(if (k == Kart.ABONMAN) "Abonmana dahil" else Ucret.yaz(t), color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Hint(k.ad + if (s.bacaklar.size > 1) if (k.aktarma == null) " · aktarma indirimi yok" else if (k.aktarma > 0) " · aktarma dahil" else "" else "")
+fun UcretBolumu(s: Secenek, aylik: () -> Unit) {
+    val p = LocalPal.current; val k = Depo.kart; val l = Ucret.parcalar(s); val t = l.sumOf { it.tutar }
+    var acik by remember { mutableStateOf(true) }; var kartlar by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().glass(p)) {
+        Row(Modifier.fillMaxWidth().clickable { acik = !acik }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Ücret", Modifier.weight(1f), color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            LineIcon(Line.CARD, p.muted, 20.dp); Text(if (k == Kart.ABONMAN) "Abonmana dahil" else Ucret.yaz(t), Modifier.padding(horizontal = 8.dp), color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold); LineIcon(if (acik) Line.UP else Line.DOWN, p.muted, 16.dp)
         }
-        Text("Aylık hesapla", color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        if (acik) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
+            if (k != Kart.ABONMAN) l.forEach { x ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HatEtiketi(x.hat); Text(if (x.aktarma > 0) "${x.aktarma}. aktarma" else "Binişte çekilir", Modifier.weight(1f).padding(start = 12.dp), color = p.muted, fontSize = 14.sp); Text(Ucret.yaz(x.tutar), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (k in listOf(Kart.TAM, Kart.INDIRIMLI, Kart.OGRETMEN)) Text("Kartında en az ${Ucret.yaz(t)} olsun" + (Depo.bakiye?.let { " · tahmini bakiyen ${Ucret.yaz(it)}" } ?: ""), Modifier.padding(vertical = 8.dp), color = if ((Depo.bakiye ?: t) < t) p.red else p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Ayirici()
+            Row(Modifier.fillMaxWidth().clickable { kartlar = !kartlar }.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) { Text("Kart türüm", Modifier.weight(1f), color = p.ink, fontSize = 15.sp); Text(k.ad, Modifier.padding(end = 6.dp), color = p.muted, fontSize = 15.sp); LineIcon(if (kartlar) Line.UP else Line.NEXT, p.muted, 14.dp) }
+            if (kartlar) { KartSecici(); Spacer(Modifier.height(12.dp)) }
+            Ayirici()
+            Row(Modifier.fillMaxWidth().clickable(onClick = aylik).padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) { Text("Aylık yol parasını hesapla", Modifier.weight(1f), color = p.ink, fontSize = 15.sp); LineIcon(Line.NEXT, p.muted, 14.dp) }
+            Hint("${Ucret.TARIFE} tarifesi")
+        }
     }
 }
 
