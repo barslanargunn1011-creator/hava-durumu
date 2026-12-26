@@ -18,7 +18,10 @@ import java.util.concurrent.Executors
  * durum çubuğunda simgesi çıkmaz, panelin en altında kalır. Yeni mesajda artar, okundukça azalır, hepsi okununca kalkar.
  */
 object Unread {
-    private const val ID = -77 // sohbet bildirimleri artı sayı kullanır
+    // Sohbet bildirimleri artı sayı kullanır; bu bildirim -77'den aşağı döner (bkz. update/fresh)
+    private const val FIRST_ID = -77
+    private const val LAST_ID = -9000
+    private fun prefs(c: Context) = c.getSharedPreferences("rozet", Context.MODE_PRIVATE)
     private const val CHANNEL = "rozet"
     private const val OLD_CHANNEL = "okunmayan" // durum çubuğunda görünen eski sabit bildirim
     private val worker = Executors.newSingleThreadExecutor()
@@ -56,13 +59,33 @@ object Unread {
         worker.execute { runCatching { update(app) } }
     }
 
-    /** "Okunmayanlar" sekmesiyle aynı mesajları sayar: spam, silinen ve arşivlenen sohbetler hariç. */
+    /** Uygulamadan çıkınca: Xiaomi simgeye dokununca sayıyı gizler; ana ekrana dönülünce yeniden konur. */
+    fun leave(c: Context) {
+        val app = c.applicationContext
+        worker.execute { runCatching { java.lang.Thread.sleep(500); update(app, fresh = true) } }
+    }
+
+    /** Bildirim ayarları: Xiaomi'de "simge rozetini göster" anahtarı burada ve çoğu uygulamada kapalı gelir. */
+    fun openSettings(c: Context) {
+        runCatching {
+            c.startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    /** Rozet izni hatırlatması Xiaomi telefonlarda bir kez çıkar. */
+    fun shouldAsk(c: Context) = android.os.Build.MANUFACTURER.equals("Xiaomi", true) && !prefs(c).getBoolean("soruldu", false)
+    fun asked(c: Context) = prefs(c).edit().putBoolean("soruldu", true).apply()
+
+    /** "Okunmayanlar" sekmesiyle aynı mesajları sayar: spam, silinen ve arşivlenen sohbetler hariç.
+     *  [fresh]: gizlenen rozet aynı kimlik ve aynı sayıyla geri gelmez, bu yüzden yeni kimlikle konur. */
     @Synchronized
-    fun update(c: Context) {
+    fun update(c: Context, fresh: Boolean = false) {
         val manager = c.getSystemService(NotificationManager::class.java)
         manager.deleteNotificationChannel(OLD_CHANNEL)
+        val old = prefs(c).getInt("id", FIRST_ID)
         // Varsayılan SMS uygulaması değilken okundu bilgisi yazılamaz; sayı takılı kalmasın
-        if (!isDefault(c) || !has(c, Manifest.permission.POST_NOTIFICATIONS) && android.os.Build.VERSION.SDK_INT >= 33) { manager.cancel(ID); return }
+        if (!isDefault(c) || !has(c, Manifest.permission.POST_NOTIFICATIONS) && android.os.Build.VERSION.SDK_INT >= 33) { manager.cancel(old); return }
         val trash = Folders.trashedThreads(c)
         val archive = Folders.archived(c)
         val threads = rows(c).groupBy { it.thread }.mapNotNull { (id, list) ->
@@ -77,7 +100,7 @@ object Unread {
             }
         }.sortedByDescending { it.third }
         val total = threads.sumOf { it.second }
-        if (total == 0) { manager.cancel(ID); return }
+        if (total == 0) { manager.cancel(old); return }
 
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Simge üstündeki sayı", NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(true) })
         val open = PendingIntent.getActivity(c, 5, Intent(c, MainActivity::class.java).putExtra("unread", true)
@@ -87,7 +110,10 @@ object Unread {
         val again = PendingIntent.getBroadcast(c, 6, Intent(c, UnreadReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val who = threads.take(4).joinToString(", ") { (name, n) -> if (n > 1) "$name ($n)" else name } +
             if (threads.size > 4) " ve ${threads.size - 4} kişi daha" else ""
-        manager.notify(ID, Notification.Builder(c, CHANNEL)
+        val id = if (!fresh) old else (if (old <= LAST_ID) FIRST_ID else old - 1).also {
+            manager.cancel(old); prefs(c).edit().putInt("id", it).apply()
+        }
+        manager.notify(id, Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_msg)
             .setColor(0xFF2F7BF6.toInt())
             .setContentTitle("$total okunmamış mesaj")
@@ -117,6 +143,6 @@ fun Notification.badge(count: Int): Notification = apply {
 class UnreadReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val pending = goAsync()
-        Thread { try { runCatching { Unread.update(c.applicationContext) } } finally { pending.finish() } }.start()
+        Thread { try { runCatching { Unread.update(c.applicationContext, fresh = true) } } finally { pending.finish() } }.start()
     }
 }

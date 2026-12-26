@@ -83,7 +83,7 @@ private val turkish = Locale("tr", "TR")
 class MainActivity : ComponentActivity() {
     override fun onResume() { super.onResume(); clearContactCaches() }
     /** Xiaomi uygulama açılınca simgedeki sayıyı siler; çıkarken okunmamış kaldıysa yeniden konur. */
-    override fun onStop() { super.onStop(); Unread.refresh(this) }
+    override fun onStop() { super.onStop(); Unread.leave(this) }
     private var target by mutableStateOf<Pair<Long, String>?>(null)
     private var draft by mutableStateOf("")
 
@@ -211,6 +211,16 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
 
+    var badgeAsk by remember { mutableStateOf(Unread.shouldAsk(context)) }
+    if (badgeAsk && isDef) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { badgeAsk = false; Unread.asked(context) },
+        title = { Text("Simgede mesaj sayısı") },
+        text = { Text("Okunmamış sayısının simgenin üstünde görünmesi için açılan sayfada simge rozeti (uygulama simgesi rozetlerini göster) anahtarını aç.") },
+        confirmButton = { androidx.compose.material3.TextButton({ badgeAsk = false; Unread.asked(context); Unread.openSettings(context) }) { Text("Ayarı aç", color = ACCENT) } },
+        dismissButton = { androidx.compose.material3.TextButton({ badgeAsk = false; Unread.asked(context) }) { Text("Sonra", color = MUTED) } },
+        containerColor = SURFACE, titleContentColor = INK, textContentColor = INK
+    )
+
     if (starredOpen) { StarredList(onBack = { starredOpen = false }, onOpen = { s -> starredOpen = false; open = s.threadId to s.address }); return }
 
     ThreadList(
@@ -337,11 +347,12 @@ private fun ThreadList(
                                 val on = !autoCodeOn(context); setAutoCode(context, on)
                                 toast(context, if (on) "Gelen onay kodu klavyede önerilecek" else "Onay kodu önerisi kapatıldı")
                             },
+                            "Simgede mesaj sayısı" to { Unread.openSettings(context) },
                             "Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)
                             val ic = when { label == "Arşivlenenler" -> Line.M_ARCHIVE; label == "Silinenler" -> Line.M_TRASH; label.startsWith("Tümünü") -> Line.M_DONE_ALL
-                                label.startsWith("Yıldız") -> Line.STAR; label.startsWith("Onay") -> Line.CHECK; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
+                                label.startsWith("Yıldız") -> Line.STAR; label.startsWith("Onay") || label.startsWith("Simgede") -> Line.CHECK; label == "Görünüm" -> Line.M_CONTRAST; label.startsWith("Otomatik") -> Line.M_SHIELD_CHECK; else -> Line.M_REPORT }
                             DropdownMenuItem(text = { Text(label, fontSize = 16.sp, modifier = Modifier.padding(vertical = 6.dp)) }, onClick = { menu = false; action() },
                                 leadingIcon = { LineIcon(ic, ACCENT, 22.dp) })
                         }

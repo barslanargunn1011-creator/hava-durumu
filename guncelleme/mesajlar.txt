@@ -1,3 +1,4 @@
+Simgedeki okunmamış sayısı düzeltildi: rozet ayarı uygulamadan açılıyor, uygulamadan çıkınca sayı geri geliyor.
 Okunmamış mesaj sayısı artık iOS gibi uygulama simgesinin üstünde; durum çubuğundaki sabit bildirim kalktı.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
