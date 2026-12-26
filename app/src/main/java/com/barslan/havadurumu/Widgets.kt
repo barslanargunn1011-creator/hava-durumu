@@ -174,8 +174,17 @@ private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wid
     if (alerts.size > shown) text += " +${alerts.size - shown}"
     views.setTextViewText(R.id.alert, text)
     views.setViewVisibility(R.id.alert, if (alerts.isEmpty()) View.GONE else View.VISIBLE)
-    // 2×1 kart alçak: üçüncü satır sığmaz, uyarı varken konum adının yerinde uyarı durur
-    if (small) views.setViewVisibility(R.id.place, if (alerts.isEmpty()) View.VISIBLE else View.GONE)
+    // 2×1 kart alçak: üçüncü satır sığmaz. Konum adı her zaman kalır, uyarı aynı satırda sarı yazıyla yanına gelir
+    if (small) {
+        val satir = android.text.SpannableStringBuilder(place.name)
+        if (alerts.isNotEmpty()) {
+            satir.append(" · ").append(text)
+            satir.setSpan(android.text.style.ForegroundColorSpan(0xFFFFD54F.toInt()), place.name.length, satir.length, 0)
+        }
+        views.setTextViewText(R.id.place, satir)
+        views.setViewVisibility(R.id.place, View.VISIBLE)
+        views.setViewVisibility(R.id.alert, View.GONE)
+    }
 }
 
 private val hourIds = listOf(
