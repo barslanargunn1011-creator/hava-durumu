@@ -209,7 +209,11 @@ private fun CallScreen(call: Call?) {
     val ozel by produceState<android.graphics.Bitmap?>(null, secim) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AramaTemasi.resim(context, secim) }
     }
-    val zemin = ozel ?: if (secim == null) photo else null
+    // Fotoğrafı olmayanlarda "herkes için" seçilen fotoğraf
+    val herkes by produceState<android.graphics.Bitmap?>(null, Unit) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AramaTemasi.resim(context, AramaTemasi.genel(context)) }
+    }
+    val zemin = ozel ?: if (secim == null) photo ?: herkes else null
     val tema = remember(secim) { AramaTemasi.tema(secim) ?: AramaTemasi.tema(AramaTemasi.genel(context)) ?: TEMALAR.last() }
     val kaydir = remember { AramaTemasi.kaydir(context) }
     val state = Calls.state

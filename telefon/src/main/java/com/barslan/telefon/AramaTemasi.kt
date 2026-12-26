@@ -95,12 +95,12 @@ object AramaTemasi {
 
 /** Kişi kartından açılan seçim ekranı: canlı önizleme, temalar, fotoğraf ve cevaplama biçimi. */
 @Composable
-fun AramaEkraniSec(ad: String, numaralar: List<String>, kisiFoto: Bitmap?, onClose: () -> Unit) {
+fun AramaEkraniSec(ad: String, numaralar: List<String>, kisiFoto: Bitmap?, herkes: Boolean = false, onClose: () -> Unit) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
     BackHandler(onBack = onClose)
-    val anahtarlar = remember(numaralar) { numaralar.map { canonNumber(it) }.filter { it.isNotBlank() }.distinct() }
-    var secili by remember { mutableStateOf(numaralar.firstNotNullOfOrNull { AramaTemasi.oku(c, it) }) }
+    val anahtarlar = remember(numaralar) { if (herkes) listOf(AramaTemasi.GENEL) else numaralar.map { canonNumber(it) }.filter { it.isNotBlank() }.distinct() }
+    var secili by remember { mutableStateOf(if (herkes) AramaTemasi.genel(c) else numaralar.firstNotNullOfOrNull { AramaTemasi.oku(c, it) }) }
     var genel by remember { mutableStateOf(AramaTemasi.genel(c)) }
     var kaydir by remember { mutableStateOf(AramaTemasi.kaydir(c)) }
     val ozel by produceState<Bitmap?>(null, secili) { value = withContext(Dispatchers.IO) { AramaTemasi.resim(c, secili) } }
@@ -131,7 +131,7 @@ fun AramaEkraniSec(ad: String, numaralar: List<String>, kisiFoto: Bitmap?, onClo
                 Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF1F9D57)))
             }
         }
-        Baslik("$ad için")
+        Baslik(if (herkes) "Fotoğrafı olmayan herkes için" else "$ad için")
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Dugme(if (kisiFoto != null) "Rehber fotoğrafı" else "Varsayılan", secili == null, Modifier.weight(1f)) { sec(null) }
             Dugme("Başka fotoğraf", secili?.startsWith("f:") == true, Modifier.weight(1f)) {
@@ -150,8 +150,8 @@ fun AramaEkraniSec(ad: String, numaralar: List<String>, kisiFoto: Bitmap?, onClo
                 }
             }
         }
-        Baslik("Herkes için")
-        AramaTemasi.tema(secili)?.let { t ->
+        Baslik(if (herkes) "Aramayı açma" else "Herkes için")
+        if (!herkes) AramaTemasi.tema(secili)?.let { t ->
             Dugme(if (genel == secili) "${t.ad}, fotoğrafı olmayan herkeste" else "Bu temayı fotoğrafı olmayan herkeste kullan", genel == secili, Modifier.fillMaxWidth()) {
                 genel = if (genel == secili) null else secili
                 AramaTemasi.yaz(c, listOf(AramaTemasi.GENEL), genel)
@@ -163,6 +163,48 @@ fun AramaEkraniSec(ad: String, numaralar: List<String>, kisiFoto: Bitmap?, onClo
             Dugme("Kaydırarak aç", kaydir, Modifier.weight(1f)) { kaydir = true; AramaTemasi.kaydirYaz(c, true) }
         }
         Spacer(Modifier.height(32.dp))
+    }
+}
+
+/** Kimin arama ekranının değişeceği: herkes ya da rehberden biri. */
+@Composable
+fun AramaEkraniListe(kisiler: List<Contact>, onClose: () -> Unit) {
+    val c = LocalContext.current
+    var ara by remember { mutableStateOf("") }
+    var herkes by remember { mutableStateOf(false) }
+    var kisi by remember { mutableStateOf<Contact?>(null) }
+    if (herkes) { AramaEkraniSec("Arayan kişi", emptyList(), null, true) { herkes = false }; return }
+    kisi?.let { k ->
+        val veri by produceState<Pair<List<String>, Bitmap?>?>(null, k.id) {
+            value = withContext(Dispatchers.IO) { (contactInfo(c, k.id).numbers.map { it.first } + k.number).distinct() to photoForId(c, k.id, true) }
+        }
+        val v = veri
+        if (v == null) Box(Modifier.fillMaxSize().background(Look.bg)) else AramaEkraniSec(k.name, v.first, v.second) { kisi = null }
+        return
+    }
+    BackHandler(onBack = onClose)
+    val liste = remember(kisiler, ara) { kisiler.distinctBy { it.id }.filter { ara.isBlank() || it.name.contains(ara.trim(), true) } }
+    Column(Modifier.fillMaxSize().background(Look.bg).padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Look.field).clickable(onClickLabel = "Geri", onClick = onClose), contentAlignment = Alignment.Center) { LineIcon(Line.BACK, Look.ink, 22.dp) }
+            Text("Arama ekranı", Modifier.padding(start = 14.dp), color = Look.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(16.dp))
+        Dugme("Fotoğrafı olmayan herkes için seç", true, Modifier.fillMaxWidth()) { herkes = true }
+        Baslik("Ya da bir kişi seç")
+        androidx.compose.material3.OutlinedTextField(ara, { ara = it }, Modifier.fillMaxWidth(), placeholder = { Text("Kişi ara") }, singleLine = true, shape = RoundedCornerShape(16.dp))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
+            items(liste.size, key = { liste[it].id }) { i ->
+                val k = liste[i]
+                Row(Modifier.fillMaxWidth().clickable { kisi = k }.padding(vertical = 13.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(avatarColor(k.name)), contentAlignment = Alignment.Center) { Text(initials(k.name), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                    Text(k.name, Modifier.weight(1f).padding(horizontal = 14.dp), color = Look.ink, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (AramaTemasi.oku(c, k.number) != null) Text("Seçili", Modifier.padding(end = 10.dp), color = Look.muted, fontSize = 14.sp)
+                    LineIcon(Line.NEXT, Look.muted, 18.dp)
+                }
+            }
+        }
+        if (kisiler.isEmpty()) Text("Kişiler görünmüyorsa Telefon'a rehber izni ver.", Modifier.padding(bottom = 24.dp), color = Look.muted, fontSize = 15.sp)
     }
 }
 

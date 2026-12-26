@@ -122,6 +122,8 @@ private fun Phone(dialNumber: String?) {
         withContext(Dispatchers.IO) { runCatching { refreshPhoneWidgets(context) } }
     }
 
+    var aramaEkrani by remember { mutableStateOf(false) }
+    if (aramaEkrani) { AramaEkraniListe(contacts) { aramaEkrani = false }; return }
     card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
     Box(Modifier.fillMaxSize()) {
     Aurora()
@@ -139,7 +141,7 @@ private fun Phone(dialNumber: String?) {
         Box(Modifier.weight(1f).padding(bottom = 84.dp)) {
             when (tab) {
                 0 -> Favorites(contacts.filter { it.starred }) { card = it }
-                1 -> Recents(calls) { reload++ }
+                1 -> Recents(calls, { aramaEkrani = true }) { reload++ }
                 else -> Dialer(number, { number = it }, contacts)
             }
         }
@@ -235,7 +237,7 @@ private fun whenText(millis: Long): String {
 }
 
 @Composable
-private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
+private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> Unit) {
     val context = LocalContext.current
     var filter by remember { mutableIntStateOf(0) }
     var info by remember { mutableStateOf<CallEntry?>(null) }
@@ -288,6 +290,12 @@ private fun Recents(all: List<CallEntry>, onChanged: () -> Unit) {
             Text(if (selecting) "Bitti" else "Seç", Modifier.padding(start = 14.dp).clickable { selecting = !selecting; picked = emptySet(); expanded = null }.padding(vertical = 8.dp),
                 color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             if (look) LookDialog { look = false }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(18.dp)).background(GREEN.copy(alpha = 0.14f)).clickable(onClick = onLook)
+            .padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            LineIcon(Line.PHOTO, GREEN, 24.dp)
+            Text("Arama ekranı: fotoğraf ve tema seç", Modifier.weight(1f).padding(start = 12.dp), color = INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            LineIcon(Line.NEXT, MUTED, 18.dp)
         }
         Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
         if (filter == 2) Text(
