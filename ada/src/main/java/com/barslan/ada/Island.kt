@@ -101,7 +101,7 @@ object AdaPrefs {
 
 /**
  * Sıvı cam ada: kapalıyken kamerayı saran küçük siyah hap, açılınca kameradan damla gibi süzülen cam kart.
- * Hapa dokununca ya da aşağı çekince kart açılır; yukarı kaydırınca, dışarı dokununca ya da bir süre sonra toplanır.
+ * Hapa dokununca kart açılır; yukarı kaydırınca, dışarı dokununca ya da bir süre sonra toplanır.
  * Yatay ekranda (video, oyun) gizlenir.
  */
 class IslandOverlay(base: Context) {

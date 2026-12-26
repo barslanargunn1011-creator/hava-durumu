@@ -1,1 +1,2 @@
+Ada baştan yazıldı: kameradan damla gibi süzülen, rengini albüm kapağından alan cam kart; müzikte ileri sarma, aramada yanıtla/reddet düğmeleri, canlı sayaç.
 Ada: Super Island tarzı hap; uygulama bazlı aç/kapa, müzik hapına dokununca kontroller, indirme/yükleme ilerleme çubuğu ve +N gruplama.

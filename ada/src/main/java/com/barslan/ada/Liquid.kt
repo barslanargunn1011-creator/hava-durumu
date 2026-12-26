@@ -104,7 +104,8 @@ object Glass {
             val a = (238 * t * t * (3 - 2 * t)).toInt()
             Color.colorToHSV(px[i], hsv)
             hsv[1] = min(1f, hsv[1] * 1.2f)
-            val p = Color.HSVToColor(hsv)
+            // Koyu kapaklarda da kartın altı canlı kalsın: aşağı indikçe vurgu rengi karışır
+            val p = mix(Color.HSVToColor(hsv), color, 0.55f * t)
             // Yalnızca çok açık yerler koyultulur ki beyaz yazı okunsun
             val luma = (Color.red(p) * 0.3f + Color.green(p) * 0.59f + Color.blue(p) * 0.11f) / 255f
             px[i] = alpha(if (luma > 0.52f) mix(p, Color.BLACK, 1f - 0.52f / luma) else p, a)

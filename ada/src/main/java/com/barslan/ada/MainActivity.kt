@@ -113,7 +113,7 @@ private fun AdaScreen() {
         }
         Spacer(Modifier.height(8.dp))
         Text("Dene", color = Color.White, fontSize = 20.sp)
-        Text("Hapa dokun ya da aşağı çek: kart açılır. Yukarı kaydır: toplanır.", color = Color(0xFF9CA3AF), fontSize = 14.sp)
+        Text("Hapın alt kenarına dokun: kart açılır. Yukarı kaydır: toplanır.", color = Color(0xFF9CA3AF), fontSize = 14.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("muzik" to "Müzik", "bildirim" to "Bildirim", "arama" to "Arama").forEach { (id, name) ->
                 Button(onClick = { Demo.play(c.applicationContext, id) }, enabled = overlay) { Text(name) }
