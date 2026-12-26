@@ -52,6 +52,14 @@ for ad in ("PersonalDictionary.zip","sohbet.zip"):
     r=sh("content","query","--uri","content://media/external/file","--projection","_id:_display_name","--where","\"_display_name='"+ad+"'\""); print(r)
     k=re.search(r"_id=(\d+)",r)
     if not k: print("YOK dosya",ad); continue
-    print(sh("am","start","-a","android.intent.action.SEND","-t","application/zip","--eu","android.intent.extra.STREAM","content://media/external/file/"+k.group(1),"--grant-read-uri-permission","-n",P+"/com.expressive.keyboard.MainActivity")); time.sleep(4); cek("getir")
-    if ad=="sohbet.zip": tikla("Burak \\("); time.sleep(3); cek("ogrendi")
+    print(sh("am","start","-a","android.intent.action.SEND","-d","content://media/external/file/"+k.group(1),"-t","application/zip","--eu","android.intent.extra.STREAM","content://media/external/file/"+k.group(1),"--grant-read-uri-permission","-n",P+"/com.expressive.keyboard.MainActivity")); time.sleep(2); cek("getir")
+    if ad=="sohbet.zip": tikla("Burak \\("); time.sleep(.3); cek("ogrendi")
 sh("input","swipe","540","1700","540","700","400"); time.sleep(1); cek("kelimeler")
+
+print("DENEME launcher:",sh("cmd","package","query-activities","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER").count(P))
+print("DENEME info:",sh("cmd","package","query-activities","--brief","-a","android.intent.action.MAIN","-c","android.intent.category.INFO").count(P))
+sh("input","keyevent","3"); time.sleep(2); sh("input","swipe","540","1900","540","500","250"); time.sleep(3); cek("cekmece"); print("DENEME cekmecede Klavye:",tam("Klavye"))
+sh("am","start","-a","android.settings.APP_SEARCH_SETTINGS"); time.sleep(5); cek("arama")
+v=(str(int(.169*W)),str(int(.921*H)))
+sh("input","tap",*v); time.sleep(1); cek("virgul")
+sh("input","swipe",*v,*v,"900"); time.sleep(4); cek("ayarlar")
