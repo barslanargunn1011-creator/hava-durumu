@@ -125,6 +125,7 @@ val composeRequest = androidx.compose.runtime.mutableIntStateOf(0)
 
 /** Okunmamış sayısı bildirimine dokununca "Okunmayanlar" sekmesini açar. */
 private val unreadRequest = mutableIntStateOf(0)
+private val badgeDialog = mutableStateOf(false)
 
 /** Ana listedeki sekme: 0 tümü, 1 okunmayanlar. Sohbetten dönünce aynı sekmede kalınır. */
 private val listTab = mutableIntStateOf(0)
@@ -211,15 +212,22 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
 
-    var badgeAsk by remember { mutableStateOf(Unread.shouldAsk(context)) }
-    if (badgeAsk && isDef) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { badgeAsk = false; Unread.asked(context) },
-        title = { Text("Simgede mesaj sayısı") },
-        text = { Text("Okunmamış sayısının simgenin üstünde görünmesi için açılan sayfada simge rozeti (uygulama simgesi rozetlerini göster) anahtarını aç.") },
-        confirmButton = { androidx.compose.material3.TextButton({ badgeAsk = false; Unread.asked(context); Unread.openSettings(context) }) { Text("Ayarı aç", color = ACCENT) } },
-        dismissButton = { androidx.compose.material3.TextButton({ badgeAsk = false; Unread.asked(context) }) { Text("Sonra", color = MUTED) } },
-        containerColor = SURFACE, titleContentColor = INK, textContentColor = INK
-    )
+    LaunchedEffect(Unit) { if (isDef && Unread.shouldAsk(context)) badgeDialog.value = true }
+    if (badgeDialog.value) {
+        val close = { badgeDialog.value = false; Unread.asked(context) }
+        val report by androidx.compose.runtime.produceState("Bakılıyor…") { value = withContext(Dispatchers.IO) { Unread.report(context) } }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = close,
+            title = { Text("Simgede mesaj sayısı") },
+            text = { Text("$report\n\nDene'ye basınca ana ekrana dönülür; 5 saniye sonra simgede 3 görünmeli.", fontSize = 14.sp) },
+            confirmButton = { androidx.compose.material3.TextButton({
+                close(); Unread.test(context)
+                context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }) { Text("Dene", color = ACCENT) } },
+            dismissButton = { androidx.compose.material3.TextButton({ close(); Unread.openSettings(context) }) { Text("Ayarı aç", color = ACCENT) } },
+            containerColor = SURFACE, titleContentColor = INK, textContentColor = INK
+        )
+    }
 
     if (starredOpen) { StarredList(onBack = { starredOpen = false }, onOpen = { s -> starredOpen = false; open = s.threadId to s.address }); return }
 
@@ -347,7 +355,7 @@ private fun ThreadList(
                                 val on = !autoCodeOn(context); setAutoCode(context, on)
                                 toast(context, if (on) "Gelen onay kodu klavyede önerilecek" else "Onay kodu önerisi kapatıldı")
                             },
-                            "Simgede mesaj sayısı" to { Unread.openSettings(context) },
+                            "Simgede mesaj sayısı" to { badgeDialog.value = true },
                             "Görünüm" to { look = true }
                         ).forEachIndexed { i, (label, action) ->
                             if (i > 0) HorizontalDivider(color = LINE)

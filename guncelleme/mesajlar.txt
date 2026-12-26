@@ -1,3 +1,4 @@
+Simgedeki sayı için Dene ekranı: hangi ayarın kapalı olduğunu gösterir ve deneme sayısı çıkarır.
 Bildirim panelinde sürekli duran “okunmamış mesaj” satırı kaldırıldı; kaydırılan bildirim artık geri gelmiyor.
 Simgedeki okunmamış sayısı düzeltildi: rozet ayarı uygulamadan açılıyor, uygulamadan çıkınca sayı geri geliyor.
 Okunmamış mesaj sayısı artık iOS gibi uygulama simgesinin üstünde; durum çubuğundaki sabit bildirim kalktı.
