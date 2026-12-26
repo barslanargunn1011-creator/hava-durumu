@@ -44,7 +44,7 @@ object Comeback {
         if (!MainActivity.visible) open(c.applicationContext)
     }
 
-    /** Kurulumdan sonra bu anlarda bakılır (ms). */
+    /** Kurulumdan sonra bu anlarda bakılır (ms); örtü ekranı açılamazsa yedek yol budur. */
     private val CHECKS = listOf(0L, 700L, 1500L, 2500L, 4000L, 6000L, 8500L, 12_000L)
     private var running = false
 
