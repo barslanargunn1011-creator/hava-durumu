@@ -1,3 +1,4 @@
+Yeni uygulamalar eklendi: Pil Bakımı ve Kenar Işığı.
 Tarayıcı simgesi yenilendi: turkuaz zeminde Türkiye haritası.
 Yeni uygulama eklendi: Şarj Ekranı.
 Tarayıcı simgesi yenilendi: mavi zeminde beyaz dünya.

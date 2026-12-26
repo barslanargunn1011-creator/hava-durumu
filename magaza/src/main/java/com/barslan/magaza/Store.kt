@@ -62,6 +62,8 @@ val CATALOG = listOf(
     App("com.barslan.ev", "ev-masraflari.apk", "Ev Masrafları", "Evin bütçesi ve harcamaları; eşinle ortak, fişten okuma", 0xFF1F66C9, "Finans"),
     App("com.barslan.tarayici", "tarayici.apk", "Tarayıcı", "Reklamsız internet tarayıcısı: çerezleri kendiliğinden reddeder, izleyicileri engeller", 0xFF1F6FEB, "Araçlar"),
     App("com.barslan.sarj", "sarj-ekrani.apk", "Şarj Ekranı", "Şarja takınca ışıldayan halka, yüzde ve dolma süresi; yatayda büyük saat", 0xFF0B7F5C, "Araçlar"),
+    App("com.barslan.pil", "pil-bakimi.apk", "Pil Bakımı", "Kalan süre, pil sağlığı, %80 uyarısı, ekran süresi ve 2×1 widget", 0xFF0A7A86, "Araçlar"),
+    App("com.barslan.kenar", "kenar-isigi.apk", "Kenar Işığı", "Bildirim gelince ekranın çevresinde renkli ışık; her uygulamaya ayrı renk", 0xFF5B3FD6, "Araçlar"),
     App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı Türkçe klavye: kaydırarak yazma, öneriler, kısayollar, pano, temalar", 0xFF2B5BE0, "Araçlar"),
     App("com.barslan.belge", "belge.apk", "Belge Görüntüleyici", "PDF, Word, Excel, PowerPoint ve metin dosyalarını açar", 0xFF5AC8FA, "Araçlar"),
     App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),

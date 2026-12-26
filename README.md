@@ -35,6 +35,10 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Şarj Ekranı** (`sarj/`): Şarja takınca açılan tam ekran halka, yüzde ve kalan süre; yatayda büyük saat. Şarjı dinlemek için sessiz bir servis açık kalır (`SarjServis.kt`).
 
+**Pil Bakımı** (`pil/`): Kalan süre, sıcaklık, tahmini pil sağlığı, şarj sınırı uyarısı, ekran süresi ve 2×1 widget.
+
+**Kenar Işığı** (`kenar/`): Bildirim gelince ekranın çevresinde uygulamaya özel renkli ışık (bildirim erişimi ve üstte gösterme izni ister; bildirimler kaydedilmez).
+
 **Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
 
 **Klavye** (`klavye/`): Gboard tarzı Türkçe klavye. [Expressive Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) (MIT, `klavye/LICENSE`) temelli; Türkçe arayüz ve çevrimdışı Türkçe sözlük, Türkçe–İngilizce birlikte yazma, kısayollar, hazır yanıtlar, çevrimdışı mod ve düzenlenebilir 4 kare paneli eklendi. Kendi Gradle projesidir (`klavye/settings.gradle.kts`).
