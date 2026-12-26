@@ -163,11 +163,11 @@ class LiquidView(c: Context) : FrameLayout(c) {
         canvas.translate(-origin, 0f)
         val top = body.top
         val bottom = body.bottom
-        val low = (242 - 122 * open).toInt()
+        val low = (242 - 92 * open).toInt()
         fill.shader = LinearGradient(
             0f, top, 0f, bottom,
-            intArrayOf(Color.BLACK, Color.argb((low + 255) / 2, 0, 0, 0), Color.argb(low, 0, 0, 0)),
-            floatArrayOf(0.12f, 0.5f, 1f), Shader.TileMode.CLAMP
+            intArrayOf(Color.BLACK, Color.argb((low + 255 * 2) / 3, 0, 0, 0), Color.argb(low, 0, 0, 0)),
+            floatArrayOf(0.35f, 0.65f, 1f), Shader.TileMode.CLAMP
         )
         canvas.drawPath(shape, fill)
 
@@ -187,10 +187,11 @@ class LiquidView(c: Context) : FrameLayout(c) {
         val mid = top + body.height() * 0.25f
         canvas.save()
         canvas.clipPath(shape)
-        for ((w, a) in GLOW) {
-            line.strokeWidth = w * dp
+        for (i in 1..GLOW) {
+            // Çok sayıda ince katman: ışık içe doğru basamaksız söner
+            line.strokeWidth = 30f * dp * i * i / (GLOW * GLOW)
             line.shader = LinearGradient(
-                0f, mid, 0f, bottom, Glass.alpha(glow, 0), Glass.alpha(glow, (a * open).toInt()), Shader.TileMode.CLAMP
+                0f, mid, 0f, bottom, Glass.alpha(glow, 0), Glass.alpha(glow, (11 * open).toInt()), Shader.TileMode.CLAMP
             )
             canvas.drawPath(shape, line)
         }
@@ -237,7 +238,7 @@ class LiquidView(c: Context) : FrameLayout(c) {
     }
 
     private companion object {
-        val GLOW = listOf(26f to 22, 15f to 34, 7f to 60)
+        const val GLOW = 14
     }
 }
 

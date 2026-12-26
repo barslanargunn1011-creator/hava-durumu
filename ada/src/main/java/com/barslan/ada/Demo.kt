@@ -14,16 +14,27 @@ import android.os.SystemClock
 object Demo {
     private val handler = Handler(Looper.getMainLooper())
     private var island: IslandOverlay? = null
-    private val end = Runnable { island?.hide() }
+    var running = false
+        private set
+    private val end = Runnable { stop() }
     private var at = 0L
     private var from = 0L
     private var playing = true
 
-    fun play(c: Context, what: String) {
-        val v = island ?: IslandOverlay(c).also { island = it }
-        v.onDismiss = { v.hide() }
+    private fun stop() {
         handler.removeCallbacks(end)
-        handler.postDelayed(end, 9000)
+        island?.hide()
+        running = false
+        IslandListener.live?.render()
+    }
+
+    fun play(c: Context, what: String, ms: Long = 9000L) {
+        running = true
+        IslandListener.live?.render()
+        val v = island ?: IslandOverlay(c).also { island = it }
+        v.onDismiss = { stop() }
+        handler.removeCallbacks(end)
+        handler.postDelayed(end, ms)
         when (what) {
             "muzik", "hap" -> {
                 val art = cover()
@@ -47,13 +58,13 @@ object Demo {
             "arama" -> v.show(
                 Show(
                     "demo-arama", c.packageName, "Örnek Kişi", "Gelen arama", call = true,
-                    acts = listOf(Act("Reddet", IslandOverlay.RED) { v.hide() }, Act("Yanıtla", IslandOverlay.GREEN) { v.hide() })
+                    acts = listOf(Act("Reddet", IslandOverlay.RED) { stop() }, Act("Yanıtla", IslandOverlay.GREEN) { stop() })
                 ), true
             )
             else -> v.show(
                 Show(
                     "demo-bildirim", c.packageName, "Örnek Kişi", "Akşam 8'de sahilde buluşuyoruz, geç kalma!",
-                    brief = true, acts = listOf(Act("Okundu işaretle") { v.hide() })
+                    brief = true, acts = listOf(Act("Okundu işaretle") { stop() })
                 ), true
             )
         }

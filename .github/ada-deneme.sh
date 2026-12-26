@@ -1,19 +1,18 @@
 P=com.barslan.ada; mkdir -p sonuc
 s(){ adb exec-out screencap -p > sonuc/$1.png; }
-d(){ adb shell am start -n $P/.MainActivity --es dene $1 >/dev/null; }
+h(){ adb shell input keyevent HOME; }
+d(){ adb shell am start -W -n $P/.MainActivity --es dene $1 >/dev/null; sleep 2; h; sleep 3; }
 adb install -r ada/build/outputs/apk/debug/ada-debug.apk
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow
-adb shell cmd notification allow_listener $P/$P.IslandListener
 adb shell cmd overlay enable com.android.internal.display.cutout.emulation.tall
-sleep 4; adb logcat -c
-d muzik; sleep 5; s ayar; sleep 7
-adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; d hap; sleep 1
-adb shell input keyevent HOME; sleep 2; s hap
-adb shell input swipe 540 120 540 420 120; sleep 1; s muzik
-adb shell input swipe 540 500 540 150 120; sleep 1; s toplandi; sleep 8
-d arama; sleep 1; adb shell input keyevent HOME; sleep 2; s arama; sleep 9
-adb shell input keyevent HOME; sleep 1
-adb shell cmd notification post -S bigtext -t "Ayse" t1 "Aksam 8de sahilde bulusuyoruz"; sleep 2; s bildirim
-sleep 6; s bos
-adb shell dumpsys window windows | grep -A3 "$P" > sonuc/pencere.txt
-adb logcat -d | grep -E "AndroidRuntime|FATAL|$P" | tail -80 > sonuc/log.txt
+sleep 15; h; sleep 5
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 5; h; sleep 5; adb logcat -c
+d hap; s hap
+adb shell input swipe 540 100 540 420 150; sleep 2; s muzik
+adb shell input tap 540 620; sleep 1; s durdu
+adb shell input swipe 540 330 540 160 150; sleep 2; s toplandi; sleep 26; s bos
+d arama; s arama; sleep 26
+adb shell cmd notification allow_listener $P/$P.IslandListener; sleep 12
+adb shell "cmd notification post -S bigtext -t 'Ayse' t1 'Aksam 8de sahilde bulusuyoruz, gec kalma'"; sleep 2; s bildirim
+sleep 9; s bos2
+adb logcat -d | grep -E "AndroidRuntime|FATAL|at com.barslan" | tail -60 > sonuc/log.txt

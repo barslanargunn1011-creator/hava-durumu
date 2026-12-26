@@ -42,6 +42,7 @@ class IslandListener : NotificationListenerService() {
     private val ongoing = LinkedHashMap<String, Show>()
     private var transient: Show? = null
     private var transientN = 0
+    private var transientLoud = false
     private var media: Show? = null
     /** Bildirimlerin son gösterilen içeriği: aynısı ya da sessiz güncellemesi kartı yeniden açmasın. */
     private val shown = HashMap<String, String>()
@@ -61,6 +62,7 @@ class IslandListener : NotificationListenerService() {
     }
 
     override fun onListenerConnected() {
+        live = this
         val m = getSystemService(MediaSessionManager::class.java)
         msm = m
         val who = ComponentName(this, IslandListener::class.java)
@@ -71,6 +73,7 @@ class IslandListener : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        live = null
         runCatching { msm?.removeOnActiveSessionsChangedListener(sessionsListener) }
         handler.removeCallbacks(expire)
         calls.clear()
@@ -158,6 +161,10 @@ class IslandListener : NotificationListenerService() {
         val ranked = runCatching { currentRanking.getRanking(sbn.key, rank) }.getOrDefault(false)
         if (ranked && !rank.matchesInterruptionFilter()) return
         val loud = !ranked || rank.importance >= NotificationManager.IMPORTANCE_DEFAULT
+
+        // Açık duran bir mesaj kartının yerine sessiz bildirim geçmesin
+        if (!loud && transient != null && transientLoud) return
+        transientLoud = loud
 
         // Kısa sürede gelenler gruplanır: "+N" ile gösterilir.
         transientN = if (transient != null) transientN + 1 else 1
@@ -303,8 +310,8 @@ class IslandListener : NotificationListenerService() {
         }
     }
 
-    private fun render() {
-        if (!AdaPrefs.on(this)) {
+    fun render() {
+        if (!AdaPrefs.on(this) || Demo.running) {
             island.hide()
             return
         }
@@ -322,8 +329,10 @@ class IslandListener : NotificationListenerService() {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
     }.getOrDefault(pkg)
 
-    private companion object {
-        val ACTIVE = setOf(
+    companion object {
+        /** Çalışan dinleyici: "Dene" sırasında gerçek ada gizlensin diye. */
+        var live: IslandListener? = null
+        private val ACTIVE = setOf(
             PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING,
             PlaybackState.STATE_SKIPPING_TO_NEXT, PlaybackState.STATE_SKIPPING_TO_PREVIOUS
         )

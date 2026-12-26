@@ -37,12 +37,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme { AdaScreen() }
         }
-        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it) }
+        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 25000L) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it) }
+        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 25000L) }
     }
 }
 

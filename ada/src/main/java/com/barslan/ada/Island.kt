@@ -286,6 +286,7 @@ class IslandOverlay(base: Context) {
 
     /** Elle kapatma: kısa bildirim tamamen gider, diğerleri hapa döner. */
     private fun close() {
+        if (mode == Mode.HIDDEN) return
         if (item?.brief == true) onDismiss?.invoke() else go(Mode.COMPACT)
     }
 
