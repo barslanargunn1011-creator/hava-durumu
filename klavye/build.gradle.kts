@@ -1,7 +1,7 @@
 import java.io.File
 
 buildscript {
-    repositories { google(); mavenCentral() }
+    repositories { google(); maven("https://maven-central.storage-download.googleapis.com/maven2/"); mavenCentral() }
     // AGP 8.7.3 içindeki R8, KeyboardSettings'in büyük kurucusunu bozuyor (telefonda VerifyError)
     dependencies { classpath("com.android.tools:r8:8.9.35") }
 }
