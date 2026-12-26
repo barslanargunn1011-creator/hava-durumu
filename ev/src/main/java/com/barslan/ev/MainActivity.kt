@@ -63,7 +63,7 @@ fun App(d: Defter, durum: String, yaz: (Defter) -> Unit, agYenile: () -> Unit) {
             val id = page.substringAfter(':', "")
             when (page.substringBefore(':')) {
                 "" -> when (tab) { 0 -> Ozet(ui); 1 -> Kayitlar(ui); 2 -> Aylar(ui); else -> Ayarlar(ui) { ben = it } }
-                "masraf" -> MasrafForm(ui, id, geri); "tekrar" -> TekrarForm(ui, id, geri); "tekrarlar" -> Tekrarlar(ui, geri); "esle" -> Esle(ui, geri); "butce" -> Butce(ui, geri)
+                "masraf" -> MasrafForm(ui, id, geri); "tekrar" -> TekrarForm(ui, id, geri); "tekrarlar" -> Tekrarlar(ui, geri); "esle" -> Esle(ui, geri); "butce" -> Butce(ui, geri); "bebek" -> Bebek(ui, geri)
                 else -> LaunchedEffect(Unit) { page = "" }
             }
         }

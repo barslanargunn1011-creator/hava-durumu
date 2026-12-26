@@ -77,6 +77,8 @@ fun Ozet(ui: Ui) {
                 if (t < b) Text("Günde en çok ${money(Math.floor((b - t) / kalanGun))} harcayabilirsiniz", Modifier.padding(top = 6.dp), color = ak, fontSize = 14.sp)
             } else { Text("Bu ay harcanan", color = ak, fontSize = 15.sp); Text(money(t), color = ak, fontSize = 36.sp, fontWeight = FontWeight.Bold); Text("Bütçe koymak için dokun, ne kadar kaldığını göstereyim", color = ak, fontSize = 14.sp) }
         }
+        Spacer(Modifier.height(12.dp))
+        Glass(pad = 12) { Line(Icons.Outlined.ChildFriendly, turRenk("Bebek"), "Bebek", "Bez, mama, sağlık…", money(l.filter { it.tur == "Bebek" }.sumOf { it.tutar }), "bu ay") { ui.ac("bebek") } }
         val kim = l.groupBy { it.kim }.mapValues { g -> g.value.sumOf { it.tutar } }.entries.sortedByDescending { it.value }
         if (kim.size > 1) kim.chunked(2).forEach { r -> Row(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { r.forEach { (k, v) ->
             Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = 0.76f)).padding(14.dp)) { Hint("$k ödedi"); Text(money(v), color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold) } }; if (r.size == 1) Spacer(Modifier.weight(1f)) } }
@@ -157,8 +159,9 @@ private fun csv(c: Context, ym: YearMonth, l: List<Harcama>): File {
 @Composable
 fun MasrafForm(ui: Ui, id: String, geri: () -> Unit) {
     val c = LocalContext.current; val old = ui.d.h[id]
-    var tur by rememberSaveable { mutableStateOf(old?.tur ?: "Market") }; var tutar by rememberSaveable { mutableStateOf(num(old?.tutar ?: 0.0)) }; var tarih by rememberSaveable { mutableLongStateOf(old?.tarih ?: LocalDate.now().toEpochDay()) }
-    var kim by rememberSaveable { mutableStateOf(old?.kim ?: ui.ben) }; var not by rememberSaveable { mutableStateOf(old?.not ?: "") }; var ay by rememberSaveable { mutableStateOf(false) }
+    val hazir = id.takeIf { it.startsWith("+") }?.drop(1)
+    var tur by rememberSaveable { mutableStateOf(old?.tur ?: if (hazir != null) "Bebek" else "Market") }; var tutar by rememberSaveable { mutableStateOf(num(old?.tutar ?: 0.0)) }; var tarih by rememberSaveable { mutableLongStateOf(old?.tarih ?: LocalDate.now().toEpochDay()) }
+    var kim by rememberSaveable { mutableStateOf(old?.kim ?: ui.ben) }; var not by rememberSaveable { mutableStateOf(old?.not ?: hazir ?: "") }; var ay by rememberSaveable { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }; var okuyor by remember { mutableStateOf(false) }; var bilgi by remember { mutableStateOf("") }
     fun oku(u: Uri) {
         okuyor = true; val yok = { okuyor = false; bilgi = "Fiş okunamadı. Elle yazabilirsin." }
@@ -184,6 +187,22 @@ fun MasrafForm(ui: Ui, id: String, geri: () -> Unit) {
                 if (ay && old == null) ui.tekrar(Tekrar(yeniId(), tur, t, kim, not.trim(), g.dayOfMonth, YearMonth.from(g).toString())) else ui.harcama(Harcama(old?.id ?: yeniId(), tarih, tur, t, kim, not.trim()))
                 geri() }
         }
+    }
+}
+
+private val BEBEK = listOf("Bez" to Icons.Outlined.BabyChangingStation, "Mama" to Icons.Outlined.Restaurant, "Islak mendil" to Icons.Outlined.CleaningServices, "Doktor ve ilaç" to Icons.Outlined.LocalHospital, "Kıyafet" to Icons.Outlined.Checkroom, "Oyuncak" to Icons.Outlined.Toys, "Eşya" to Icons.Outlined.Stroller, "Diğer" to Icons.Outlined.MoreHoriz)
+
+/** Bebeğin masrafları: tek dokunuşla ekleme, aylık ve toplam döküm. */
+@Composable
+fun Bebek(ui: Ui, geri: () -> Unit) {
+    val l = ui.d.acik.filter { it.tur == "Bebek" }; val ym = YearMonth.now(); fun ay(m: YearMonth) = l.filter { YearMonth.from(LocalDate.ofEpochDay(it.tarih)) == m }
+    fun cins(h: Harcama) = BEBEK.firstOrNull { h.not.startsWith(it.first, true) }?.first ?: "Diğer"
+    val bu = ay(ym); val top = bu.sumOf { it.tutar }; val gecen = ay(ym.minusMonths(1)).sumOf { it.tutar }
+    Page("Bebek", onBack = geri) {
+        Glass { Info("Bu ay", money(top), turRenk("Bebek"), true); Info("Geçen ay", money(gecen)); Info("Bugüne kadar", money(l.sumOf { it.tutar })); ui.d.o.turButce["Bebek"]?.let { b -> Info("Bütçeden kalan", money(b - top), if (top > b) Danger else Ink) } }
+        Section("Hızlı ekle"); Tiles(BEBEK.map { (ad, ic) -> Tile(ic, turRenk("Bebek"), ad, l.firstOrNull { cins(it) == ad }?.let { "Son: ${money(it.tutar)}" } ?: "Dokun, tutarı yaz", "masraf:+$ad") }, ui.ac)
+        if (bu.isNotEmpty()) { Section("Bu ay"); Glass { bu.groupBy { cins(it) }.mapValues { g -> g.value.sumOf { it.tutar } }.entries.sortedByDescending { it.value }.forEach { Info(it.key, money(it.value)) } } }
+        if (l.isNotEmpty()) { Section("Son kayıtlar"); Glass { l.take(20).forEach { SatirH(it, ui) } } }
     }
 }
 
