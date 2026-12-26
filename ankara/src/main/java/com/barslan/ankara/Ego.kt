@@ -129,6 +129,21 @@ object Ego {
         return if (a != null && b != null && a > 1 && b > 1) Nokta(a, b) else null
     }
 
+    /** Alan adları servisin sürümüne göre değişebildiği için birkaç ad denenir. */
+    suspend fun duyurular(): List<Duyuru> = satirlar(HIBRIT, "Duyurular").mapIndexedNotNull { i, o ->
+        fun ilk(vararg k: String) = k.firstNotNullOfOrNull { o.metin(it) }?.let(::duzMetin)?.takeIf { it.isNotEmpty() }
+        val b = ilk("baslik", "duyuru_baslik", "konu", "ad", "title") ?: return@mapIndexedNotNull null
+        Duyuru(ilk("id", "kod", "duyuru_id", "no") ?: "$i", cumle(b), ilk("tarih", "duyuru_tarih", "yayin_tarihi", "date").orEmpty().dropWhile { !it.isDigit() }, ilk("icerik", "metin", "duyuru", "aciklama", "detay", "ozet").orEmpty().takeIf { it != b }.orEmpty())
+    }.distinctBy { it.id }
+
+    /** Duyurunun ayrıntı sayfası; başlık ve biçim atılıp düz yazı kalır. */
+    suspend fun duyuruMetni(d: Duyuru): String = withContext(Dispatchers.IO) {
+        val h = kapi.withPermit { indir("$ANA/hibrit/duyuru.asp?FNC=Duyuru&ID=${URLEncoder.encode(d.id, "UTF-8")}") }
+        val ham = runCatching { ayikla(h).firstOrNull()?.let { o -> listOf("icerik", "metin", "duyuru", "aciklama", "detay").firstNotNullOfOrNull { o.metin(it) } } }.getOrNull()
+            ?: h.substringAfter("class=\"icerik\">").replace(Regex("(?is)<(script|style|head)[^>]*>.*?</\\1>"), "").takeIf { !it.trimStart('\uFEFF', ' ', '\n', '\r').startsWith("{") }.orEmpty()
+        duzMetin(ham).lines().filter { !it.equals(d.baslik, true) && cumle(it) != d.baslik }.joinToString("\n").trim()
+    }
+
     // ---- Hatlar ----
 
     suspend fun hatlar(): List<HatBilgi> = satirlar(HIBRIT, "HatAra", "QUERY" to "", gunluk = true).mapNotNull(::hat).distinctBy { it.kod }
@@ -235,3 +250,18 @@ object Ego {
 }
 
 private fun JSONObject.metin(k: String): String? = if (isNull(k)) null else opt(k)?.takeIf { it is String || it is Number }?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Baştan sona BÜYÜK yazılmış başlığı cümle düzenine çevirir. */
+fun cumle(s: String): String {
+    val t = s.trim().trimEnd('.'); val tr = java.util.Locale("tr", "TR")
+    if (t.any { it.isLowerCase() }) return t
+    val ozel = setOf("EGO", "AŞTİ", "OSB", "ODTÜ", "AKM", "TCDD", "YHT", "TBMM", "GOP", "NFC", "ABB"); var ilk = true
+    return Regex("[\\p{L}\\d]+").replace(t) { m -> val w = m.value; val k = w.lowercase(tr)
+        val c = if (w in ozel || Regex("[MAB]\\d+").matches(w)) w else if (ilk || k in setOf("ankaray", "başkentray", "ankara", "başkent", "kızılay", "ulus")) k.replaceFirstChar { it.uppercase(tr) } else k
+        ilk = false; c }
+}
+
+/** HTML duyuru metnini düz yazıya çevirir. */
+fun duzMetin(s: String): String = s.replace(Regex("(?i)<br\\s*/?>|</p>|</div>|</li>"), "\n").replace(Regex("<[^>]+>"), "")
+    .replace("\u200B", "").replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">")
+    .lines().joinToString("\n") { it.trim() }.replace(Regex("\n{3,}"), "\n\n").trim()

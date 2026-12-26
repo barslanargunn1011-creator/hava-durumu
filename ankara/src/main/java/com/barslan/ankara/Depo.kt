@@ -34,6 +34,11 @@ object Depo {
     var uyariDurak by mutableStateOf(1); private set
     var sonDk by mutableStateOf(20); private set
 
+    /** Uygulamanın gördüğü son yer; widget'lar arka planda konum isteyemediği için bunu kullanır. */
+    val sonKonum: Nokta? get() = p.getString("sonKonum", null)?.split(' ')?.mapNotNull { it.toDoubleOrNull() }?.takeIf { it.size == 2 }?.let { Nokta(it[0], it[1]) }
+    fun sonKonumYap(n: Nokta) { if (::p.isInitialized) p.edit().putString("sonKonum", "${n.lat} ${n.lng}").apply() }
+
+    @Synchronized
     fun hazirla(c: Context) {
         if (::p.isInitialized) return
         p = c.applicationContext.getSharedPreferences("ankara", Context.MODE_PRIVATE)

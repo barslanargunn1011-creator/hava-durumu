@@ -1,1 +1,1 @@
-Başkent Kart ekranı: bakiye takibi, resmî siteden yükleme, yakındaki yükleme noktaları ve abonman bitiş tarihi.
+Ana ekran widget'ları (durak, hat, raylı sefer, hızlı rota, hat durumu, yakındaki duraklar), yenilenen ekranlar, otobüslerin yol üstünde göründüğü hat sayfası ve EGO duyuruları.

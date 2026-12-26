@@ -33,6 +33,8 @@ sealed interface Sayfa {
     data class HaritaS(val durak: String?) : Sayfa
     data object AyarS : Sayfa
     data object KartS : Sayfa
+    data object DuyuruS : Sayfa
+    data object WidgetS : Sayfa
     data class UcretS(val aktarma: Int) : Sayfa
     data class YolS(val s: Secenek, val bas: Yer, val son: Yer) : Sayfa
 }
@@ -54,7 +56,9 @@ class Rota {
 /** Açık sayfalar; tema değişimi gibi ekranın yeniden kurulduğu durumlarda kaybolmaz. */
 class Durum : ViewModel() {
     val gelen = mutableStateOf<Uri?>(null)
+    /** 0: ana sayfa, 1: favoriler, 2: ara */
     var sekme by mutableIntStateOf(0)
+    var hatlar by mutableStateOf(false)
     val yigin = mutableStateListOf<Sayfa>()
     val rota = Rota()
 }
@@ -75,6 +79,8 @@ class MainActivity : ComponentActivity() {
             AppTheme(RENK, koyu) { Uygulama(durum) }
         }
     }
+
+    override fun onStop() { super.onStop(); W.tazele(this, null, zorla = true) }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); gelen.value = adres(intent) }
 
@@ -101,7 +107,7 @@ private fun Uygulama(d: Durum) {
     var izin by remember { mutableStateOf(Konum.izin(c)) }
     val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { izin = Konum.izin(c) }
 
-    fun git(y: Yer) { rota.son = y; rota.sonuc = null; Depo.sonEkle(y); rota.tur++; yigin.clear(); sekme = 0 }
+    fun git(y: Yer) { rota.son = y; rota.sonuc = null; Depo.sonEkle(y); rota.tur++; yigin.clear(); sekme = 0; d.hatlar = false }
 
     fun rotayaGit(r: FavRota) { rota.bas = r.bas; git(r.son) }
 
@@ -127,14 +133,18 @@ private fun Uygulama(d: Durum) {
             }
             "ankara" -> {
                 val k = u.lastPathSegment.orEmpty()
-                yigin.clear()
+                yigin.clear(); d.hatlar = false
                 if (u.host == "durak") yigin += Sayfa.DurakS(denet { Ego.durakGetir(k) } ?: Durak(k, "Durak $k"))
                 else if (u.host == "hat") yigin += Sayfa.HatS(k, "", null)
                 else if (u.host == "harita") yigin += Sayfa.HaritaS(k.takeIf { it.length > 1 })
                 else if (u.host == "ayar") yigin += Sayfa.AyarS
                 else if (u.host == "kart") yigin += Sayfa.KartS
                 else if (u.host == "ucret") yigin += Sayfa.UcretS(1)
-                else if (u.host == "hatlar") sekme = 1
+                else if (u.host == "widget") yigin += Sayfa.WidgetS
+                else if (u.host == "ana" || u.host == "yakin") { sekme = 0; rota.son = null; rota.sonuc = null }
+                else if (u.host == "yer") (if (k == "is") Depo.isYeri?.copy(ad = "İş") else Depo.ev?.copy(ad = "Ev"))?.let(::git) ?: run { sekme = 1 }
+                else if (u.host == "duyuru") yigin += Sayfa.DuyuruS
+                else if (u.host == "hatlar") d.hatlar = true
                 else if (u.host == "rota") geoOku(Uri.parse("geo:$k")).first?.let { n -> rota.zaman = u.getQueryParameter("saat")?.let(Saat::oku); git(Yer(Konum.adi(c, n), n)) }
             }
         }
@@ -151,16 +161,19 @@ private fun Uygulama(d: Durum) {
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
         is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
         Sayfa.AyarS -> AyarEkrani(geri, ac)
+        Sayfa.DuyuruS -> DuyuruEkrani(geri)
+        Sayfa.WidgetS -> WidgetEkrani(geri)
         Sayfa.KartS -> KartEkrani(izin, geri, ac, ::git)
         is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
         null -> Box(Modifier.fillMaxSize()) {
             when (sekme) {
                 0 -> RotaEkrani(rota, izin, ac)
-                1 -> HatlarEkrani(ac)
-                2 -> AraEkrani(ac)
-                else -> FavoriEkrani(ac, ::git, ::rotayaGit)
+                1 -> FavoriEkrani(ac, ::git, ::rotayaGit)
+                else -> AraEkrani(ac)
             }
-            PillNav(listOf(Line.HOME to "Ana sayfa", Line.BUS to "Hatlar", Line.SEARCH to "Ara", Line.HEART to "Favoriler"), sekme, Modifier.align(Alignment.BottomCenter)) { sekme = it }
+            AltCubuk(sekme, Modifier.align(Alignment.BottomCenter), hatlar = { d.hatlar = true }) { sekme = it }
+            // Bir hat açılıp geri gelince liste yerinde durur
+            if (d.hatlar) HatlarPaneli({ d.hatlar = false }, ac)
         }
     }
 }

@@ -22,8 +22,10 @@ object Konum {
     fun izin(c: Context) = ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
     fun tamIzin(c: Context) = ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    suspend fun al(c: Context): Nokta? = bul(c)?.also { if (it.metre(KIZILAY) < 90_000) Depo.sonKonumYap(it) }
+
     @SuppressLint("MissingPermission")
-    suspend fun al(c: Context): Nokta? {
+    private suspend fun bul(c: Context): Nokta? {
         if (!izin(c)) return null
         val lm = c.getSystemService(LocationManager::class.java)
         val kaynak = lm.getProviders(true).filter { it != LocationManager.PASSIVE_PROVIDER }

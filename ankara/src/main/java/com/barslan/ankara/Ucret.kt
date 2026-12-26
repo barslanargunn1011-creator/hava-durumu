@@ -28,23 +28,29 @@ object Ucret {
     const val AKTARMA_DK = 75
     const val AKTARMA_EN_COK = 2
 
+    fun yolculuk(kart: Kart, binisler: List<Pair<String, Int>>, ozelBinis: Double? = null, ozelAktarma: Double? = null): Double = cekimler(kart, binisler, ozelBinis, ozelAktarma).sumOf { it.tutar }
+
+    /** Karttan çekilen bir tutar; [aktarma] 0 ise tam biniş. */
+    data class Cekim(val hat: String, val tutar: Double, val aktarma: Int)
+
     /** [binisler]: hat ve biniş dakikası, sırayla. İlk binişten sonraki 75 dakikada en çok iki indirimli aktarma. */
-    fun yolculuk(kart: Kart, binisler: List<Pair<String, Int>>, ozelBinis: Double? = null, ozelAktarma: Double? = null): Double {
+    fun cekimler(kart: Kart, binisler: List<Pair<String, Int>>, ozelBinis: Double? = null, ozelAktarma: Double? = null): List<Cekim> {
         val aktarma = if (kart.aktarma == null) null else ozelAktarma ?: kart.aktarma
-        var toplam = 0.0; var ilk = Int.MIN_VALUE / 2; var n = 0
+        val l = ArrayList<Cekim>(); var ilk = Int.MIN_VALUE / 2; var n = 0
         for ((hat, dk) in binisler) {
-            if (kart == Kart.UCRETSIZ) continue
-            if (hat == "442") { toplam += HAVALIMANI; continue }
-            if (aktarma != null && dk - ilk <= AKTARMA_DK && n < AKTARMA_EN_COK) { toplam += aktarma; n++ }
-            else { toplam += binis(kart, dk, ozelBinis); ilk = dk; n = 0 }
+            if (kart == Kart.UCRETSIZ) { l += Cekim(hat, 0.0, 0); continue }
+            if (hat == "442") { l += Cekim(hat, HAVALIMANI, 0); continue }
+            if (aktarma != null && dk - ilk <= AKTARMA_DK && n < AKTARMA_EN_COK) { n++; l += Cekim(hat, aktarma, n) }
+            else { l += Cekim(hat, binis(kart, dk, ozelBinis), 0); ilk = dk; n = 0 }
         }
-        return toplam
+        return l
     }
 
     /** Tam kartla 06.00-07.00 arası şehir içi biniş indirimli. */
     fun binis(kart: Kart, dk: Int, ozel: Double? = null): Double =
         if (ozel != null) ozel else if (kart == Kart.TAM && dk % 1440 in 360 until 420) SABAH_TAM else kart.binis
 
+    fun parcalar(s: Secenek) = cekimler(Depo.kart, s.bacaklar.map { it.hat to it.kalkis }, Depo.ozelBinis, Depo.ozelAktarma)
     fun hesapla(s: Secenek) = yolculuk(Depo.kart, s.bacaklar.map { it.hat to it.kalkis }, Depo.ozelBinis, Depo.ozelAktarma)
 
     /** Aylık tutar: günde [yolculuk] yolculuk, her birinde [aktarma] aktarma, ayda [gun] gün; [sabah] ise günün ilki 07.00'den önce. */

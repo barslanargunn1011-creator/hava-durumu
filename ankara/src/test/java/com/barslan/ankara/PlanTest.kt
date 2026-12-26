@@ -75,6 +75,27 @@ class PlanTest {
         assertEquals(33, Ucret.basabas(20.0)); assertEquals("1.760 TL", Ucret.yaz(1760.0)); assertEquals("17,50 TL", Ucret.yaz(17.5))
     }
 
+    @Test fun geceGunduz() {
+        assertTrue(WCiz.gece(360, 17.8)); assertFalse(WCiz.gece(360, 17.0)); assertFalse(WCiz.gece(172, 20.0)); assertTrue(WCiz.gece(172, 21.0)); assertTrue(WCiz.gece(360, 7.5))
+    }
+
+    @Test fun duyurudakiHatlar() {
+        val b = setOf("413", "297", "100", "221-3")
+        assertEquals(listOf("413", "221-3"), duyuruHatlari("413 ve 221-3 numaralı hatlar 100 metre ilerideki durağı kullanacak. Tel: 0312 507 10 00", b))
+        assertEquals(listOf("M1"), duyuruHatlari("M1 metrosunda 297 kişi", b))
+        assertEquals("a\nb & c", duzMetin("<p>a</p><b>b</b> &amp; c"))
+    }
+
+    @Test fun duyuruBasligi() {
+        assertEquals("373 numaralı otobüs hattında geçici güzergâh değişikliği", cumle("373 NUMARALI OTOBÜS HATTINDA GEÇİCİ GÜZERGÂH DEĞİŞİKLİĞİ."))
+        assertEquals("EGO genel müdürlüğünde yangın", cumle("EGO GENEL MÜDÜRLÜĞÜNDE YANGIN"))
+        assertTrue(Duyuru("1", "373 numaralı otobüs hattımız normal güzergâhına dönmüştür", "", "").bitti)
+    }
+
+    @Test fun cekimler() {
+        val l = Ucret.cekimler(Kart.TAM, listOf("413" to 600, "M1-D" to 630, "442" to 660)); assertEquals(listOf(40.0, 20.0, 150.0), l.map { it.tutar }); assertEquals(listOf(0, 1, 0), l.map { it.aktarma })
+    }
+
     @Test fun paylasilanKonum() {
         assertEquals(Nokta(39.9251, 32.8369), Paylas.nokta("https://www.google.com/maps/place/An%C4%B1t/@39.92,32.83,17z/data=!3d39.9251!4d32.8369"))
         assertEquals(Nokta(39.9208, 32.8541), Paylas.nokta("https://maps.google.com/?q=39.9208%2C32.8541")); assertNull(Paylas.nokta("Kızılay, Ankara"))

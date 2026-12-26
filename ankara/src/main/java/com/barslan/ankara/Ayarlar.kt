@@ -31,6 +31,7 @@ fun AyarEkrani(geri: () -> Unit, ac: (Sayfa) -> Unit) {
             Sayac("İnmeden önce uyar", Depo.uyariDurak, 1..4, { "$it durak" }) { Depo.uyariYap(it) }
             Sayac("Son seferden önce çıkış", Depo.sonDk / 5, 1..12, { "${it * 5} dk" }) { Depo.sonDkYap(it * 5) }
         }
+        Label("Ana ekran"); YerKarti(Line.GRID, "Widget'lar", "Durak, hat, rota ve yakındaki duraklar ana ekranında") { ac(Sayfa.WidgetS) }
         Label("Uygulama simgesi"); SimgeSecici()
         Label("Gizlilik ve kaynaklar")
         Column(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
