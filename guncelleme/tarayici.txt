@@ -1,3 +1,4 @@
+Ayarlardan Reklam Engel bağlantısı kaldırıldı; tarayıcının kendi reklam engeli aynen çalışır.
 Yeni simge: turkuaz zeminde Türk mavisi Türkiye haritası.
 Yeni simge: mavi zeminde beyaz dünya.
 Yeni simge: katlı mavi imleç.

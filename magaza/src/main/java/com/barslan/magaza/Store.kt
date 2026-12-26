@@ -48,7 +48,6 @@ val CATALOG = listOf(
     App("com.barslan.abonelik", "abonelikler.apk", "Ödemeler", "Abonelik ve fatura takibi, hatırlatma", 0xFF5E5CE6, "Finans"),
     App("com.barslan.saglik", "saglik.apk", "Sağlık", "Adım sayar ve su takibi, widget'lar", 0xFFFF2D55, "Sağlık"),
     App("com.barslan.kulaklik", "kulaklik.apk", "Kulaklık", "Bağlanınca kulaklık ve pil penceresi", 0xFF0A84FF, "Araçlar"),
-    App("com.barslan.reklamengel", "reklam-engel.apk", "Reklam Engel", "Tüm uygulamalarda reklam engelleme", 0xFF30D158, "Güvenlik"),
     App("com.barslan.spamengel", "spam-engel.apk", "Spam Engel", "Spam SMS filtreleri", 0xFFFF453A, "Güvenlik"),
     App("com.barslan.sistem", "sistem-bilgisi.apk", "Sistem Bilgisi", "Pil, RAM, depolama ve cihaz bilgisi", 0xFF8E5CF6, "Araçlar"),
     App("com.barslan.yedek", "yedekle.apk", "Yedekle", "Uygulama verilerini yedekle ve geri yükle", 0xFF64D2FF, "Araçlar"),

@@ -193,10 +193,6 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 Text("Başka sitelerdeki bu düğme ve gömülü içerikler yüklenmez.", color = Soluk, fontSize = 13.sp)
                 listOf("facebook" to "Facebook ve Instagram", "x" to "X (Twitter)", "linkedin" to "LinkedIn", "google" to "Google ile giriş düğmeleri").forEach { (k, ad) -> Anahtar(ad, "", k in a.sosyal) { v -> d { it.copy(sosyal = if (v) it.sosyal + k else it.sosyal - k) } } }
             }
-            Bolum("Güvenlik duvarı") {
-                Text("Bütün uygulamalarda reklam ve izleyici engeli için Reklam Engel uygulaman kullanılır.", color = Soluk, fontSize = 13.sp)
-                TextButton({ val i = act.packageManager.getLaunchIntentForPackage("com.barslan.reklamengel"); if (i != null) act.startActivity(i) else m.mesaj("Reklam Engel kurulu değil. Burak Store'dan yükle.") }) { Text("Reklam Engel'i aç") }
-            }
             Bolum("VPN") {
                 Secenek("Bağlantı", listOf("Yok", "Tor (Orbot)", "Kendi sunucum"), a.vpn) { i -> d { it.copy(vpn = i) }; if (i == 0) { m.vpnKapat(); m.vpnDurum = "" } else m.vpnAc() }
                 if (a.vpn != 0) {

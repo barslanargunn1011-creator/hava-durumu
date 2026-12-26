@@ -43,7 +43,7 @@ val simgeler = mapOf(
     "havadurumu" to "app", "galeri" to "galeri", "dosyalar" to "dosya", "notlar" to "notlar", "video" to "video",
     "telefon" to "telefon", "kisiler" to "kisiler", "mesajlar" to "mesajlar", "takvim" to "takvim", "saat" to "saat",
     "yansitma" to "yansitma", "tvtarayici" to "tvtarayici", "hesap" to "hesap", "piyasa" to "piyasa",
-    "abonelik" to "abonelik", "saglik" to "saglik", "kulaklik" to "kulaklik", "reklamengel" to "reklamengel",
+    "abonelik" to "abonelik", "saglik" to "saglik", "kulaklik" to "kulaklik",
     "spamengel" to "spamengel", "sistem" to "sistem", "yedek" to "yedek", "kumanda" to "kumanda", "duvar" to "duvar",
     "sifre" to "sifre", "ankara" to "ankara", "mesai" to "mesai", "arac" to "arac", "tarayici" to "tarayici", "ev" to "ev", "sarj" to "sarj", "tvbakim" to "tvbakim", "klavye" to "klavye", "belge" to "belge", "magaza" to "magaza",
 )

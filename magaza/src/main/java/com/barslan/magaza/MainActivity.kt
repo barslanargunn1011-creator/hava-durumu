@@ -113,7 +113,7 @@ private sealed interface Page {
 }
 
 // ---- Raflar ----
-private val FEATURED = listOf("com.barslan.havadurumu", "com.barslan.muziktube", "com.barslan.galeri", "com.barslan.reklamengel", "com.barslan.sifre", "com.barslan.saat")
+private val FEATURED = listOf("com.barslan.havadurumu", "com.barslan.muziktube", "com.barslan.galeri", "com.barslan.notlar", "com.barslan.sifre", "com.barslan.saat")
     .mapNotNull { k -> CATALOG.firstOrNull { it.pkg == k } }
 
 /** Az uygulamalı kategoriler tek rafta toplanır; yeni bir kategori eklenirse kendi rafı kendiliğinden oluşur. */

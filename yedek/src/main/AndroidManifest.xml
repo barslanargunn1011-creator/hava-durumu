@@ -15,7 +15,6 @@
         <package android:name="com.barslan.takvim" />
         <package android:name="com.barslan.anaekran" />
         <package android:name="com.barslan.kulaklik" />
-        <package android:name="com.barslan.reklamengel" />
         <package android:name="com.barslan.abonelik" />
         <package android:name="com.barslan.spamengel" />
         <package android:name="com.barslan.saat" />
