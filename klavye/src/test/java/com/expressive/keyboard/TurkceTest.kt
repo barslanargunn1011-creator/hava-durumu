@@ -63,6 +63,23 @@ class TurkceTest {
         println("DENEME gel -> ${WordPredictorEngine.predict("gel", "", null, tr, false, "NORMAL")!!.chips.map { it.displayText }}")
     }
 
+    @Test fun gboardZip() {
+        val b = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(b).use { z ->
+            z.putNextEntry(java.util.zip.ZipEntry("dictionary.txt"))
+            z.write("# Gboard Dictionary version:1\n# Gboard Dictionary format:shortcut\tword\tlanguage_tag\nslm\tSelamün aleyküm\ttr-TR\n\tkuzum\ttr-TR\n".toByteArray())
+        }
+        val i = Getir.coz(Getir.metin(b.toByteArray().inputStream())) as Getir.Icerik.Gboard
+        assertEquals(listOf(Getir.Kayit("slm", "Selamün aleyküm", "tr-TR"), Getir.Kayit("", "kuzum", "tr-TR")), i.kayitlar)
+    }
+
+    @Test fun whatsappSohbeti() {
+        val s = "26.12.2026 15:12 - Mesajlar uçtan uca şifrelidir.\n26.12.2026 15:12 - Burak: naber la\nikinci satır\n26.12.2026 15:13 - Ali: iyiyim\n[26.12.2026 15:14:05] Burak: <Medya dahil edilmedi>\n26.12.2026 15:15 - Burak: bak https://a.com olur"
+        val i = Getir.coz(s) as Getir.Icerik.Sohbet
+        assertEquals(setOf("Burak", "Ali"), i.kisiler.keys)
+        assertEquals(listOf("naber la", "ikinci satır", "bak .  olur"), i.kisiler["Burak"])
+    }
+
     @Test fun kisayolAnahtari() {
         assertEquals("iban", Kisayollar.duzelt(" İBAN "))
         assertEquals(null, Kisayollar.duzelt("iki kelime"))

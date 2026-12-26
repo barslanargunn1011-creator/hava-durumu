@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- нужно SpeechRecognizer: без него системная служба распознавания не принимает запрос от клавиатуры -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- İsteğe bağlı: kişi adlarını sözlüğe ekleme -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Yalnızca aynı imzalı (bizim) uygulamalar erişebilir: Yedekle -->
     <permission android:name="com.barslan.YEDEK" android:protectionLevel="signature" />
 
@@ -39,7 +41,18 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <!-- Gboard'ın dışa aktardığı sözlük ve WhatsApp sohbeti "Paylaş → Klavye" ile gelir -->
+            <intent-filter android:label="Klavye: kelimeleri al">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/*" />
+            </intent-filter>
+        </activity>
 
         <activity-alias
             android:name=".LauncherDefault"

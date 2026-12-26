@@ -1236,6 +1236,46 @@ object WordPredictorEngine {
         return added
     }
 
+    /**
+     * Kullanıcının kendi metinlerinden kelime ve kelime çifti sıklığı. Sözlükte olmayan kelime en az 3 kez geçmeli
+     * (tek seferlik yazım hataları öğrenilmesin). Döner: kelime sayısı, çift sayısı.
+     */
+    fun metindenOgren(context: Context, lang: KeyboardLanguage, satirlar: List<String>): Pair<Int, Int> {
+        val kelime = HashMap<String, Int>()
+        val cift = HashMap<String, Int>()
+        val sozluk = HashSet<String>()
+        Dictionaries.read(context, lang.dict ?: lang.id)?.let { sozluk.addAll(it) }
+        Dictionaries.readRare(context, lang.dict ?: lang.id)?.forEach { sozluk.add(it.first) }
+        val yazim = Dictionaries.readTypos(context, lang.dict ?: lang.id)
+        for (s in satirlar) {
+            var once = ""
+            var i = 0
+            while (i < s.length) {
+                val b = i
+                while (i < s.length && isWordChar(s[i])) i++
+                if (i == b) {
+                    if (!s[i].isWhitespace()) once = "" // noktalama cümleyi böler
+                    i++
+                    continue
+                }
+                val ham = lookupForm(s.substring(b, i).trim('\''), lang)
+                val w = yazim[ham] ?: ham
+                if (w.length !in 1..30 || !w.all(::isWordChar)) { once = ""; continue }
+                if (w.length > 1) kelime.merge(w, 1, Int::plus)
+                if (once.isNotEmpty() && w.length > 1) cift.merge("$once|$w", 1, Int::plus)
+                once = w
+            }
+        }
+        val k = kelime.entries.filter { (w, n) -> n >= 2 && (n >= 3 || w in sozluk) }.sortedByDescending { it.value }.take(4000)
+        val tutulan = k.mapTo(HashSet()) { it.key }
+        val c = cift.entries.filter { (p, n) -> n >= 2 && p.substringAfter('|') in tutulan }.sortedByDescending { it.value }.take(8000)
+        mergeUserData(context, mapOf(
+            KEY_WORDS to JSONObject(k.associate { "${lang.id}:${it.key}" to it.value.coerceIn(LEARNED, 60) }).toString(),
+            KEY_BIGRAMS to JSONObject(c.associate { "${lang.id}:${it.key}" to it.value.coerceAtMost(30) }).toString()
+        ))
+        return k.size to c.size
+    }
+
     /** Сырые данные выученного (для резервной копии): слова, пары слов, «Мой словарь». */
     fun exportUserData(context: Context): Map<String, String> {
         val data = context.applicationContext.getSharedPreferences(DATA_PREFS, Context.MODE_PRIVATE)

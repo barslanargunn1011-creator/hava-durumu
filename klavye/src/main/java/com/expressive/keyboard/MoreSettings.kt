@@ -806,6 +806,7 @@ internal fun MyWordsPage(settings: KeyboardSettings) {
         }
     }
 
+    GetirBolumu { all = WordPredictorEngine.readMyWords(context) }
     InfoCard(
         Icons.Rounded.MenuBook,
         when (lang.composer) {
