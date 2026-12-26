@@ -71,13 +71,18 @@ open class BatteryWidget : AppWidgetProvider() {
             val m = AppWidgetManager.getInstance(c)
             val ids = SIZES.flatMap { m.getAppWidgetIds(ComponentName(c, it)).toList() }
             val rings = m.getAppWidgetIds(ComponentName(c, BatteryWidget2x1::class.java)).toSet()
+            val bars = m.getAppWidgetIds(ComponentName(c, BatteryWidget::class.java)).toSet()
             for (id in ids) {
                 val o = m.getAppWidgetOptions(id)
                 val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160).coerceAtLeast(100)
                 val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 160).coerceAtLeast(100) - 35 // alttaki 35 dp widget adına ayrılır
                 val v = RemoteViews(c.packageName, R.layout.w_battery)
-                // 2×1 büyütülürse tam karta döner
-                v.setImageViewBitmap(R.id.img, if (id in rings && hDp < 115) drawRings(c, wDp, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 90) - 35) else draw(c, wDp, hDp))
+                // Büyütülürse ikisi de tam karta döner
+                v.setImageViewBitmap(R.id.img, when {
+                    id in rings && hDp < 115 -> drawRings(c, wDp, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 90) - 35)
+                    id in bars && hDp in 115..260 && wDp < 230 -> drawBars(c, wDp, hDp)
+                    else -> draw(c, wDp, hDp)
+                })
                 val pi = PendingIntent.getBroadcast(c, 1, Intent(c, BatteryWidget::class.java).setAction(REFRESH),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 v.setOnClickPendingIntent(R.id.root, pi)
@@ -104,7 +109,53 @@ open class BatteryWidget : AppWidgetProvider() {
             h.postDelayed({ end() }, if (s.style == 2 || s.style == 3) 9000 else 1500)
         }
 
-        /** 2×1: koyu kartta Sol, Sağ ve Kutu için birer pil halkası; tek pilli kulaklıkta halka ve ad. */
+        private const val INK = 0xFF1C1C1E.toInt()
+        private const val WHITE = 0xFFFFFFFF.toInt()
+        private val BOLD get() = Typeface.create("sans-serif", Typeface.BOLD)
+        private val MEDIUM get() = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+
+        private fun levelColor(level: Int, charging: Boolean) = when {
+            charging -> 0xFF34C759; level <= 15 -> 0xFFFF3B30; level <= 30 -> 0xFFFFCC00; else -> 0xFF34C759
+        }.toInt()
+        private fun percent(level: Int, charging: Boolean) = if (level < 0) "–" else (if (charging) "⚡" else "") + "%$level"
+
+        /** Tek kulaklık resmi; [size] kenarlı kareye, [right] ise aynalı. */
+        private fun bud(cv: Canvas, p: Paint, cx: Float, cy: Float, size: Float, color: Int, right: Boolean) {
+            val k = size / 24f
+            cv.save(); cv.translate(cx, cy); cv.scale(if (right) -k else k, k); cv.translate(-10.5f, -11.5f)
+            p.style = Paint.Style.FILL
+            p.color = 0xFF8E8E93.toInt(); cv.drawOval(RectF(2f, 5.2f, 7.2f, 12f), p)
+            p.color = color
+            cv.drawOval(RectF(5f, 2.2f, 17f, 13.8f), p)
+            cv.drawRoundRect(RectF(12f, 5f, 17.2f, 21.5f), 2.6f, 2.6f, p)
+            cv.restore()
+        }
+
+        /** Şarj kutusu resmi. */
+        private fun case(cv: Canvas, p: Paint, cx: Float, cy: Float, size: Float, color: Int, line: Int) {
+            val k = size / 24f
+            cv.save(); cv.translate(cx, cy); cv.scale(k, k); cv.translate(-12f, -12f)
+            p.style = Paint.Style.FILL
+            p.color = color; cv.drawRoundRect(RectF(2f, 4.5f, 22f, 20f), 6.5f, 6.5f, p)
+            p.color = line; cv.drawRect(2f, 10f, 22f, 11.3f, p); cv.drawCircle(12f, 14.2f, 1.2f, p)
+            cv.restore()
+        }
+
+        private fun text(cv: Canvas, p: Paint, t: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, align: Paint.Align, max: Float = 0f) {
+            p.style = Paint.Style.FILL; p.typeface = face; p.textSize = size; p.textAlign = align; p.color = color
+            val n = if (max > 0) p.breakText(t, true, max, null) else t.length
+            cv.drawText(if (n < t.length) t.take((n - 1).coerceAtLeast(1)) + "…" else t, x, y, p)
+        }
+
+        /** Bağlı değilken son bilinen değerler soluk görünsün diye içerik ayrı katmana çizilir. */
+        private inline fun faded(cv: Canvas, st: Last.State, w: Float, h: Float, body: () -> Unit) {
+            val n = cv.saveLayerAlpha(0f, 0f, w, h, if (st.connected) 255 else 115)
+            body(); cv.restoreToCount(n)
+        }
+
+        private fun onlySingle(st: Last.State) = st.left < 0 && st.right < 0 && st.case < 0 && st.single >= 0
+
+        /** 2×1: koyu kartta kulaklık ve kutu resimli üç pil halkası; tek pilli kulaklıkta halka ve ad. */
         private fun drawRings(c: Context, wDp: Int, hRaw: Int): Bitmap {
             val d = c.resources.displayMetrics.density
             val hDp = hRaw.coerceAtLeast(50)
@@ -112,45 +163,63 @@ open class BatteryWidget : AppWidgetProvider() {
             val cv = Canvas(b); cv.scale(d, d)
             val w = wDp.toFloat(); val h = hDp.toFloat()
             val st = Last.get(c)
-            val dim = if (st.connected) 255 else 115 // bağlı değilken son bilinen değerler soluk
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            val bold = Typeface.create("sans-serif", Typeface.BOLD); val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            p.color = 0xFF1C1C1E.toInt()
-            cv.drawRoundRect(RectF(0f, 0f, w, h), 24f, 24f, p)
-
-            val k = (h / 62f).coerceAtMost(w / 160f).coerceIn(0.8f, 1.3f)
-            val rad = 14f * k; val cy = h / 2 - 5f * k
+            p.color = INK; cv.drawRoundRect(RectF(0f, 0f, w, h), 24f, 24f, p)
+            val k = min(w / 138f, h / 57f).coerceIn(0.7f, 1.4f)
+            val rad = 14f * k
             fun ring(x: Float, y: Float, level: Int, charging: Boolean) {
-                p.style = Paint.Style.STROKE; p.strokeWidth = 4f * k; p.strokeCap = Paint.Cap.ROUND
-                p.color = 0xFFFFFFFF.toInt(); p.alpha = 46
-                cv.drawCircle(x, y, rad, p)
+                p.style = Paint.Style.STROKE; p.strokeWidth = 3.4f * k; p.strokeCap = Paint.Cap.ROUND
+                p.color = 0xFF48484A.toInt(); cv.drawCircle(x, y, rad, p)
                 if (level > 0) {
-                    p.color = when { charging -> 0xFF34C759; level <= 15 -> 0xFFFF3B30; level <= 30 -> 0xFFFFCC00; else -> 0xFF34C759 }.toInt()
-                    p.alpha = dim
+                    p.color = levelColor(level, charging)
                     cv.drawArc(RectF(x - rad, y - rad, x + rad, y + rad), -90f, 3.6f * level.coerceAtMost(100), false, p)
                 }
-                p.style = Paint.Style.FILL; p.color = 0xFFFFFFFF.toInt(); p.alpha = dim
-                p.typeface = bold; p.textAlign = Paint.Align.CENTER; p.textSize = (if (level >= 100) 8.5f else 10f) * k
-                cv.drawText(if (level < 0) "–" else "$level", x, y + 3.5f * k, p)
+                p.style = Paint.Style.FILL
             }
-            if (st.left < 0 && st.right < 0 && st.case < 0 && st.single >= 0) {
-                val x = 16f + rad; ring(x, h / 2, st.single, false)
-                val tx = x + rad + 12f
-                fun line(t: String, y: Float, size: Float, face: Typeface, col: Int) {
-                    p.typeface = face; p.textSize = size * k; p.textAlign = Paint.Align.LEFT; p.color = col
-                    val n = p.breakText(t, true, w - tx - 10f, null)
-                    cv.drawText(if (n < t.length) t.take((n - 1).coerceAtLeast(1)) + "…" else t, tx, y, p)
+            faded(cv, st, w, h) {
+                if (onlySingle(st)) {
+                    val x = 14f * k + rad; val tx = x + rad + 11f * k
+                    ring(x, h / 2, st.single, false)
+                    bud(cv, p, x, h / 2, 15f * k, WHITE, false)
+                    text(cv, p, "%${st.single}", tx, h / 2 + 1f * k, 18f * k, WHITE, BOLD, Paint.Align.LEFT)
+                    text(cv, p, st.name.ifBlank { "Kulaklık" }, tx, h / 2 + 15f * k, 10.5f * k, 0xFFA0A0A8.toInt(), MEDIUM, Paint.Align.LEFT, w - tx - 10f)
+                } else listOf(st.left to st.chL, st.right to st.chR, st.case to st.chCase).forEachIndexed { i, (level, charging) ->
+                    val x = w / 2 + (i - 1) * w * 0.29f; val y = h / 2 - 6f * k
+                    ring(x, y, level, charging)
+                    if (i == 2) case(cv, p, x, y, 15f * k, WHITE, INK) else bud(cv, p, x, y, 15f * k, WHITE, i == 1)
+                    text(cv, p, percent(level, charging), x, y + 28f * k, 10.5f * k, WHITE, BOLD, Paint.Align.CENTER)
                 }
-                line(st.name.ifBlank { "Kulaklık" }, h / 2 - 1f, 14f, bold, 0xFFFFFFFF.toInt())
-                line(if (st.connected) "Bağlı" else "Bağlı değil", h / 2 + 14f * k, 11f, medium, 0xFFA0A0A8.toInt())
-            } else {
-                val cols = listOf(Triple("Sol", st.left, st.chL), Triple("Sağ", st.right, st.chR), Triple("Kutu", st.case, st.chCase))
-                cols.forEachIndexed { i, (label, level, charging) ->
-                    val x = w / 2 + (i - 1) * w * 0.29f
-                    ring(x, cy, level, charging)
-                    p.typeface = medium; p.textSize = 9.5f * k; p.textAlign = Paint.Align.CENTER
-                    p.color = (if (charging) 0xFF34C759 else 0xFFA0A0A8).toInt()
-                    cv.drawText(if (charging) "⚡$label" else label, x, cy + rad + 14f * k, p)
+            }
+            return b
+        }
+
+        /** 2×2: açık kartta kulaklık resmi, altında Sol, Sağ ve Kutu için pil çubukları. */
+        private fun drawBars(c: Context, wDp: Int, hDp: Int): Bitmap {
+            val d = c.resources.displayMetrics.density
+            val b = Bitmap.createBitmap((wDp * d).toInt(), (hDp * d).toInt(), Bitmap.Config.ARGB_8888)
+            val cv = Canvas(b); cv.scale(d, d)
+            val w = wDp.toFloat(); val h = hDp.toFloat()
+            val st = Last.get(c)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            p.color = 0xFFF4F6FA.toInt(); cv.drawRoundRect(RectF(0f, 0f, w, h), 26f, 26f, p)
+            val k = min(w / 138f, h / 170f).coerceIn(0.6f, 1.5f)
+            val top = (h - 170f * k) / 2; val x0 = 14f * k; val x1 = w - 14f * k
+            faded(cv, st, w, h) {
+                bud(cv, p, w / 2 - 19f * k, top + 42f * k, 58f * k, INK, false)
+                bud(cv, p, w / 2 + 19f * k, top + 42f * k, 58f * k, INK, true)
+                val rows = if (onlySingle(st)) listOf(Triple("Pil", st.single, false))
+                    else listOf(Triple("Sol", st.left, st.chL), Triple("Sağ", st.right, st.chR), Triple("Kutu", st.case, st.chCase))
+                rows.forEachIndexed { i, (label, level, charging) ->
+                    val y = top + (86f + (if (rows.size == 1) 1 else i) * 26f) * k
+                    text(cv, p, label, x0, y + 9f * k, 11f * k, 0xFF000000.toInt(), MEDIUM, Paint.Align.LEFT)
+                    text(cv, p, percent(level, charging), x1, y + 9f * k, 11f * k, 0xFF000000.toInt(), BOLD, Paint.Align.RIGHT)
+                    val bar = RectF(x0, y + 13.5f * k, x1, y + 19.5f * k)
+                    p.color = 0xFFD9DCE3.toInt(); cv.drawRoundRect(bar, 3f * k, 3f * k, p)
+                    if (level > 0) {
+                        p.color = levelColor(level, charging)
+                        bar.right = x0 + ((x1 - x0) * level.coerceAtMost(100) / 100f).coerceAtLeast(6f * k)
+                        cv.drawRoundRect(bar, 3f * k, 3f * k, p)
+                    }
                 }
             }
             return b

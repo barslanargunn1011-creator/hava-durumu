@@ -1,3 +1,4 @@
+Widget'lar yenilendi: 2×1'de kulaklık ve kutu resimli halkalar, 2×2'de kulaklık resmi ve pil çubukları.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
 2×1 pil widget'ı yenilendi: Sol, Sağ ve Kutu için ayrı pil halkaları.
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
