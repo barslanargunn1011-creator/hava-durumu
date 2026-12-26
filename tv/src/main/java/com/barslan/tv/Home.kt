@@ -140,7 +140,7 @@ private fun TopBar(s: LauncherState) {
         ) {
             Text(SimpleDateFormat("HH:mm", TR).format(now), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(10.dp))
-            Text(SimpleDateFormat("d MMMM EEEE", TR).format(now), fontSize = 13.sp, color = Dim, maxLines = 1)
+            Text(SimpleDateFormat("d MMMM EEEE", TR).format(now), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
             Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(20.dp).background(Color(0x40FFFFFF)))
             TvBox(
                 Modifier.size(38.dp), shape = CircleShape, glass = false,
