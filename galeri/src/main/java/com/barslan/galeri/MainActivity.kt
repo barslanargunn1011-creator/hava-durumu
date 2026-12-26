@@ -191,6 +191,8 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     LaunchedEffect(loaded, media.size) { if (loaded && media.isNotEmpty()) runCatching { AiIndex.run(context, media) } }
     var viewMenu by remember { mutableStateOf(false) }
     var anilar by remember { mutableStateOf(false) }
+    var kolaj by remember { mutableStateOf<List<Media>?>(null) }
+    var olustur by remember { mutableStateOf(false) }
     // Kamera ya da başka bir uygulama bir dosya açtırdıysa
     if (incoming != null && !handled) {
         val id = if (incoming.authority == "media") incoming.lastPathSegment?.toLongOrNull() else null
@@ -221,6 +223,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
 
     val live = media.filter { !it.trashed && !Vault.hides(it) }
     if (anilar) { AnilarEkrani(live) { anilar = false; reload++ }; return }
+    kolaj?.let { l -> KolajEkrani(l) { ok -> kolaj = null; if (ok) { selected = emptySet(); reload++ } }; return }
     val shown = album?.let { listFor(it, media) } ?: live
     if (open != null && shown.isEmpty()) open = null
     val index = open
@@ -369,9 +372,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         context.startActivity(Intent.createChooser(send, "Gönder"))
                     }
-                    ActionItem("PDF", Modifier.weight(1f), { LineIcon(Line.FILE, it, 24.dp) }) {
-                        pdfPaylas(context, chosen.filter { !it.video }.map { it.uri })
-                    }
+                    ActionItem("Oluştur", Modifier.weight(1f), { LineIcon(Line.GRID, it, 24.dp) }) { olustur = true }
                     val allFav = chosen.isNotEmpty() && chosen.all { it.favorite }
                     ActionItem(if (allFav) "Favoriden çıkar" else "Favori", Modifier.weight(1f), { HeartIcon(it, allFav) }) {
                         run(MediaStore.createFavoriteRequest(resolver, chosen.map { it.uri }, !allFav))
@@ -389,6 +390,24 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
             Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(250.dp).glass(RoundedCornerShape(32.dp)).padding(6.dp)) {
                 NavItem("Fotoğraflar", tab == 0, Modifier.weight(1f), { PictureIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(0) } }
                 NavItem("Albümler", tab == 1, Modifier.weight(1f), { StackIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(1) } }
+            }
+        }
+    }
+
+    if (olustur) {
+        val fotolar = chosen.filter { !it.video }
+        androidx.compose.ui.window.Dialog(onDismissRequest = { olustur = false }) {
+            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(30.dp), strong = true).padding(20.dp)) {
+                Text("Oluştur", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                listOf(Triple(Line.GRID, "Kolaj", "2–$KOLAJ_EN_COK fotoğrafı tek karede birleştir"), Triple(Line.FILE, "PDF", "Her fotoğraf bir sayfa")).forEachIndexed { i, (simge, ad, alt) ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable {
+                        if (i == 0 && fotolar.size !in 2..KOLAJ_EN_COK) android.widget.Toast.makeText(context, "Kolaj için 2 ile $KOLAJ_EN_COK arasında fotoğraf seç", android.widget.Toast.LENGTH_SHORT).show()
+                        else { olustur = false; if (i == 0) kolaj = fotolar else pdfPaylas(context, fotolar.map { it.uri }) }
+                    }.padding(vertical = 14.dp, horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LineIcon(simge, Color.White, 26.dp)
+                        Column(Modifier.padding(start = 14.dp)) { Text(ad, fontSize = 17.sp, fontWeight = FontWeight.SemiBold); Text(alt, color = MUTED, fontSize = 13.sp) }
+                    }
+                }
             }
         }
     }

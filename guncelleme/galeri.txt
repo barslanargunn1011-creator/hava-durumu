@@ -1,3 +1,4 @@
+Yeni: Kolaj. 2–9 fotoğraf seçip Oluştur'a dokun; düzen, oran, boşluk, köşe ve zemin rengini ayarla. PDF de artık Oluştur'un içinde.
 Yeni: Anılar. Geçen yıl bugünün ve mevsimlerin fotoğraflarından müzikli kısa video yapar; Fotoğraflar sayfasının başında durur.
 Fotoğraf Stüdyosu: arka planı sil ya da değiştir, WhatsApp çıkartması yap, kırp ve yazı ekle. Fotoğrafı açıp Düzenle'ye dokun.
 Kaydırmalı widget'larda kartların üst üste görünmesi düzeltildi; widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
