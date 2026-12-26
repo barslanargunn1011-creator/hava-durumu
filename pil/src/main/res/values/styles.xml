@@ -1,5 +1,0 @@
-<resources>
-    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:colorAccent">#0B7F5C</item>
-    </style>
-</resources>

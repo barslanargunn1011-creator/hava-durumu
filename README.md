@@ -35,12 +35,6 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Şarj Ekranı** (`sarj/`): Şarja takınca açılan tam ekran halka, yüzde ve kalan süre; yatayda büyük saat. Şarjı dinlemek için sessiz bir servis açık kalır (`SarjServis.kt`).
 
-**Pil Bakımı** (`pil/`): Kalan süre, sıcaklık, tahmini pil sağlığı, şarj sınırı uyarısı, ekran süresi ve 2×1 widget.
-
-**Kenar Işığı** (`kenar/`): Bildirim gelince ekranın çevresinde uygulamaya özel renkli ışık (bildirim erişimi ve üstte gösterme izni ister; bildirimler kaydedilmez).
-
-**Kestirmeler** (`kestirme/`): iOS Kestirmeler benzeri otomatik işler (`Calistir.kt`). Saat, Bluetooth, şarj, pil ve kulaklık tetikleyicileri. Android izin vermediği için Wi-Fi ve Bluetooth'u açıp kapatamaz.
-
 **TV Bakımı** (`tvbakim/`): Android TV için depolama ve bellek durumu, belleği boşaltma, büyük uygulamaları kaldırma.
 
 **Ne İzlesem** (`izlesem/`): Telefon ve TV için film ve dizi önerisi. Bilgiler TMDB, platformlar JustWatch (TMDB üzerinden). Liste aynı ağda, iki uygulama da açıkken UDP ile eşitlenir. `TMDB_TOKEN` sırrı yoksa anahtarı uygulama sorar.

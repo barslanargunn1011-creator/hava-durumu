@@ -1,1 +1,0 @@
-İlk sürüm: kalan süre, sıcaklık, pil sağlığı tahmini, %80 uyarısı, ekran süresi ve 2×1 widget.
