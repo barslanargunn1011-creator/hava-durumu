@@ -3,6 +3,7 @@ P="com.barslan.klavye"; os.makedirs("/tmp/ekran",exist_ok=True); n=0
 def sh(*a, **k): return subprocess.run(["adb","shell",*a],capture_output=True,text=True,**k).stdout
 def cek(ad):
     global n; n+=1
+    open("/tmp/ekran/cokme.txt","w").write(sh("logcat","-d","-s","AndroidRuntime:E","ExpressiveKeyboard:*","DEBUG:*")[-30000:])
     open(f"/tmp/ekran/{n:02d}-{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
 def dok():
     for _ in range(4):
@@ -34,7 +35,11 @@ IME=P+"/com.expressive.keyboard.ComposeKeyboardService"
 sh("logcat","-c")
 sh("am","start","-n",P+"/com.expressive.keyboard.MainActivity"); time.sleep(6); cek("karsilama")
 tikla("Başla"); cek("ac")
-sh("ime","enable",IME); sh("ime","set",IME); time.sleep(1)
+sh("pm","disable-user","--user","0","com.google.android.inputmethod.latin")
+for _ in range(5):
+    print(sh("ime","enable",IME),sh("ime","set",IME)); time.sleep(2)
+    s=sh("settings","get","secure","default_input_method").strip(); print("IME",s)
+    if "klavye" in s: break
 for ad in ("tema","ozellik","bitti"):
     tikla("İleri"); time.sleep(1); cek(ad)
 tikla("Bir şey yaz"); time.sleep(3); cek("klavye")
@@ -57,18 +62,18 @@ if len(sys.argv)>2:
             time.sleep(.12)
     yaz("mer"); time.sleep(1); cek("oneri"); yaz("haba"); yaz(" "); yaz("nasilsin"); time.sleep(1); cek("duzelt"); yaz(" "); time.sleep(1); cek("sonraki")
     yaz("meet"); time.sleep(1); cek("cokludil"); yaz(" ")
-sh("cmd","uimode","night","yes"); time.sleep(3); cek("koyu")
+sh("cmd","uimode","night","yes"); time.sleep(4); sh("input","tap",str(W//2),str(int(.521*H))); time.sleep(3); cek("koyu")
 def dok2(x,y): sh("input","tap",str(int(x*W)),str(int(y*H))); time.sleep(1.5)
 dok2(.082,.566); cek("menu")
 sh("input","swipe","900","1700","150","1700","200"); time.sleep(1); cek("menu2")
 dok2(.872,.916); cek("duzenle")
 sh("input","draganddrop",str(int(.25*W)),str(int(.62*H)),str(int(.75*W)),str(int(.68*H)),"2500"); time.sleep(1); cek("tasindi")
 dok2(.45,.62); cek("kaldirildi"); dok2(.872,.916); cek("menu3")
-sh("cmd","uimode","night","no"); time.sleep(2)
-dok2(.082,.566)
+sh("cmd","uimode","night","no"); time.sleep(3)
+print("IME",sh("settings","get","secure","default_input_method"))
 sh("input","keyevent","4"); time.sleep(1)
 tikla("Bitti"); time.sleep(2); cek("ayarlar")
 sh("input","tap",str(int(W*.56)),str(int(H*.925))); time.sleep(1); cek("klavye-sekmesi")
 tikla("Kısayollar ve"); time.sleep(1); cek("kisayollar"); sh("input","keyevent","4"); time.sleep(1)
 tikla("Öneriler ve düzeltme"); time.sleep(1); cek("oneriler"); sh("input","keyevent","4")
-open("/tmp/ekran/cokme.txt","w").write(sh("logcat","-d","-s","AndroidRuntime:E","NeuralSwipe:*"))
+

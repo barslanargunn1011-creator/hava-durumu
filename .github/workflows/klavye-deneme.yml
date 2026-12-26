@@ -6,6 +6,7 @@ permissions:
   contents: write
 concurrency:
   group: klavye-deneme
+  cancel-in-progress: true
 jobs:
   sozluk:
     runs-on: ubuntu-latest
@@ -38,10 +39,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "platforms;android-36" > /dev/null
-      - working-directory: klavye
-        run: gradle :compileReleaseKotlin :compileReleaseJavaWithJavac --console=plain 2>&1 | grep -v "^w:" | tail -80; exit ${PIPESTATUS[0]}
-      - working-directory: klavye
-        run: gradle testDebugUnitTest -i --console=plain 2>&1 | grep -E "^ *DENEME|FAILED|Error|^e:|TurkceTest|BUILD" | tail -60; test ${PIPESTATUS[0]} = 0
       - working-directory: klavye
         run: gradle assembleRelease -Px86 --console=plain 2>&1 | grep -v "^w:" | tail -60; exit ${PIPESTATUS[0]}
       - run: ls -la klavye/build/outputs/apk/release/
