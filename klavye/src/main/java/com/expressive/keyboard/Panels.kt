@@ -160,9 +160,9 @@ import kotlin.math.sqrt
 internal val PanelShape = RoundedCornerShape(24.dp)
 
 @Composable
-internal fun PillButton(text: String, bg: Color, fg: Color, font: FontFamily, onClick: () -> Unit) {
+internal fun PillButton(text: String, bg: Color, fg: Color, font: FontFamily, boy: Dp = 44.dp, onClick: () -> Unit) {
     Box(
-        modifier = Modifier.height(44.dp).clip(CircleShape).background(bg).clickable(onClick = onClick).padding(horizontal = 20.dp),
+        modifier = Modifier.height(boy).clip(CircleShape).background(bg).clickable(onClick = onClick).padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(text, color = fg, fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
@@ -176,6 +176,7 @@ internal fun RepeatingBackspace(
     onTick: () -> Unit = {},
     /** Есть ли что стирать: в пустом поле повтор не вибрирует и не шлёт пустые удаления. */
     canDelete: () -> Boolean = { true },
+    boy: Dp = 44.dp,
     onDelete: () -> Unit
 ) {
     val cb by rememberUpdatedState(onDelete)
@@ -184,7 +185,7 @@ internal fun RepeatingBackspace(
     val cCanDelete by rememberUpdatedState(canDelete)
     Box(
         modifier = Modifier
-            .size(width = 64.dp, height = 44.dp)
+            .size(width = 64.dp, height = boy)
             .clip(CircleShape)
             .background(palette.func)
             .pointerInput(Unit) {
@@ -477,11 +478,11 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
                 val slot = if (section.id == "recent") "emoji_recent" else "emoji_cat_${cats.indexOfFirst { it.id == section.id }}"
                 val sel = tab == i
                 Box(
-                    Modifier.weight(1f).height(38.dp).clip(CircleShape).clickable { openSection(i) },
+                    Modifier.weight(1f).height(34.dp).clip(CircleShape).clickable { openSection(i) },
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        Modifier.size(32.dp).clip(CircleShape).background(if (sel) palette.accentSoft else Color.Transparent),
+                        Modifier.size(30.dp).clip(CircleShape).background(if (sel) palette.accentSoft else Color.Transparent),
                         contentAlignment = Alignment.Center
                     ) {
                         val renk = if (sel) palette.onAccentSoft else palette.muted
@@ -531,11 +532,11 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
                 modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(emojiGap),
                 verticalArrangement = Arrangement.spacedBy(emojiGap),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 6.dp)
+                contentPadding = PaddingValues(top = 0.dp, bottom = 4.dp)
             ) {
                 sections.forEach { section ->
                     item(key = section.id, span = { GridItemSpan(maxLineSpan) }, contentType = "heading") {
-                        Text(section.title, Modifier.padding(start = 8.dp, top = 6.dp, bottom = 2.dp),
+                        Text(section.title, Modifier.padding(start = 8.dp, top = 2.dp, bottom = 0.dp),
                             color = palette.muted, fontFamily = font, fontWeight = FontWeight.Medium, fontSize = 13.sp)
                     }
                     if (section.emojis.isEmpty()) {
@@ -574,11 +575,11 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp, top = 2.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 4.dp, top = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PillButton("ABC", palette.func, palette.onFunc, font) { actions.togglePanel(ActivePanel.KEYBOARD) }
+            PillButton("ABC", palette.func, palette.onFunc, font, 36.dp) { actions.togglePanel(ActivePanel.KEYBOARD) }
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
                 AltSekme(Icons.Outlined.EmojiEmotions, "Emoji", true, palette) { openSection(0) }
                 AltSekme(Icons.Outlined.Gif, "GIF", false, palette) { actions.togglePanel(ActivePanel.GIF) }
@@ -588,7 +589,8 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
                 palette,
                 onDown = { actions.keyDown(KeyModel("", KeyType.BACKSPACE)) },
                 onTick = { actions.keyTick() },
-                canDelete = { actions.canDeleteBackward() }
+                canDelete = { actions.canDeleteBackward() },
+                boy = 36.dp
             ) { actions.deleteBackward() }
         }
     }
@@ -610,7 +612,7 @@ private fun kategoriSimgesi(id: String): ImageVector = when (id) {
 @Composable
 private fun AltSekme(simge: ImageVector, ad: String, sel: Boolean, palette: KeyPalette, onClick: () -> Unit) {
     Box(
-        Modifier.size(width = 60.dp, height = 44.dp).clip(CircleShape).clickable(onClick = onClick),
+        Modifier.size(width = 60.dp, height = 36.dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Box(
