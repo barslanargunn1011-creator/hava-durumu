@@ -1,0 +1,6 @@
+<!-- Widget seçicideki örnek; gerçek bardak Widgets.kt'de doluluğa göre çizilir -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="28dp" android:height="38dp" android:viewportWidth="28" android:viewportHeight="38">
+    <path android:fillColor="#339FB4CC" android:pathData="M1,1L4.5,34Q4.8,37 7.5,37H20.5Q23.2,37 23.5,34L27,1Z" />
+    <path android:fillColor="#0A84FF" android:pathData="M2.5,15Q8,12.5 14,15T25.5,15L23.5,34Q23.2,37 20.5,37H7.5Q4.8,37 4.5,34Z" />
+    <path android:strokeColor="#9FB4CC" android:strokeWidth="1.6" android:strokeLineJoin="round" android:pathData="M1,1L4.5,34Q4.8,37 7.5,37H20.5Q23.2,37 23.5,34L27,1Z" />
+</vector>

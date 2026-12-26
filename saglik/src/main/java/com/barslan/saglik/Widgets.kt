@@ -45,6 +45,28 @@ object Widgets {
         return b
     }
 
+    /** [frac] kadar dolu su bardağı (28×38 oranında). */
+    private fun glass(frac: Float): Bitmap {
+        val k = 6f; val b = Bitmap.createBitmap((28 * k).toInt(), (38 * k).toInt(), Bitmap.Config.ARGB_8888)
+        val cv = Canvas(b); cv.scale(k, k)
+        val cup = android.graphics.Path().apply {
+            moveTo(1f, 1f); lineTo(4.5f, 34f); quadTo(4.8f, 37f, 7.5f, 37f); lineTo(20.5f, 37f); quadTo(23.2f, 37f, 23.5f, 34f); lineTo(27f, 1f); close()
+        }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.color = 0x339FB4CC; cv.drawPath(cup, p)
+        if (frac > 0f) {
+            val y = 37f - 32f * frac.coerceIn(0f, 1f)
+            val water = android.graphics.Path().apply {
+                moveTo(0f, y); quadTo(7f, y - 2f, 14f, y); quadTo(21f, y + 2f, 28f, y); lineTo(28f, 38f); lineTo(0f, 38f); close()
+                op(cup, android.graphics.Path.Op.INTERSECT)
+            }
+            p.color = 0xFF0A84FF.toInt(); cv.drawPath(water, p)
+        }
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.6f; p.strokeJoin = Paint.Join.ROUND; p.color = 0xFF9FB4CC.toInt()
+        cv.drawPath(cup, p)
+        return b
+    }
+
     private fun bar(frac: Float): Bitmap {
         val w = 600; val h = 20; val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val cv = Canvas(b)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -111,7 +133,8 @@ object Widgets {
         // Küçük su (2×1)
         ids(c, WaterMiniWidget::class.java).takeIf { it.isNotEmpty() }?.let { i ->
             val v = RemoteViews(c.packageName, R.layout.w_water_mini)
-            v.setTextViewText(R.id.m_label, String.format(TR, "Su · %.2f L", cups * 0.25)); v.setTextViewText(R.id.m_main, "$cups/$wgoal")
+            v.setImageViewBitmap(R.id.m_bardak, glass(wfrac))
+            v.setTextViewText(R.id.m_label, String.format(TR, "%.2f L", cups * 0.25)); v.setTextViewText(R.id.m_main, "$cups/$wgoal")
             v.setOnClickPendingIntent(R.id.m_root, open(c)); v.setOnClickPendingIntent(R.id.m_btn, addCup(c)); m.updateAppWidget(i, v)
         }
         // Su
