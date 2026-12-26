@@ -1,0 +1,68 @@
+name: Klavye deneme
+on:
+  push:
+    branches: [klavye-boy]
+permissions:
+  contents: write
+concurrency:
+  group: klavye-deneme
+  cancel-in-progress: true
+jobs:
+  sozluk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: test -f klavye/src/main/assets/dict/tr.txt && echo var=1 >> "$GITHUB_OUTPUT" || true
+      - if: steps.v.outputs.var != '1'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq hunspell hunspell-tr
+          curl -fsSL --retry 3 -o /tmp/tr.gz https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/tr.txt.gz
+          python3 klavye/sozluk/uret.py /tmp/tr.gz klavye/src/main/assets/dict
+          head -60 klavye/src/main/assets/dict/tr.txt | paste -sd' '
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add klavye/src/main/assets/dict
+          git commit -m "Klavye: Türkçe sözlük"
+          git pull --rebase
+          git push
+  derle:
+    needs: sozluk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: klavye-boy
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "platforms;android-36" > /dev/null
+      - working-directory: klavye
+        run: gradle testDebugUnitTest assembleRelease -Px86 --console=plain 2>&1 | grep -v "^w:" | tail -60; exit ${PIPESTATUS[0]}
+      - run: ls -la klavye/build/outputs/apk/release/
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          D: /tmp/ekran/a
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader_indirect
+          script: python3 .github/deneme/ekran.py klavye/build/outputs/apk/release/klavye-release.apk
+      - if: always()
+        run: |
+          (sudo dmesg | tail -40; ls -la /tmp/android* ; free -m) > /tmp/ekran/ana.txt 2>&1 || true
+          tail -c 400000 /tmp/ekran/a/gunluk.txt > /tmp/ekran/a/g.txt; rm -f /tmp/ekran/*/gunluk.txt
+          cd /tmp/ekran && git init -q -b klavye-ekran && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm ekran && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" klavye-ekran
