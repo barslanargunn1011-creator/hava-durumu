@@ -40,8 +40,8 @@ fun yeniSurum(c: Context): String? = runCatching {
 fun guncelle(c: Context) = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LINK))) }.onFailure { toast(c, "Tarayıcı açılamadı") }.let { }
 
 fun turIkon(t: String) = when (t) { "Market" -> Icons.Outlined.ShoppingCart; "Kira ve aidat" -> Icons.Outlined.Home; "Faturalar" -> Icons.Outlined.ReceiptLong; "Tamirat ve eşya" -> Icons.Outlined.Build; "Yemek" -> Icons.Outlined.Restaurant
-    "Çocuk" -> Icons.Outlined.ChildCare; "Sağlık" -> Icons.Outlined.LocalHospital; "Giyim" -> Icons.Outlined.Checkroom; "Ulaşım" -> Icons.Outlined.DirectionsBus; "Eğlence" -> Icons.Outlined.Movie; else -> Icons.Outlined.MoreHoriz }
-private val RENK = listOf(Color(0xFF1F66C9), Color(0xFF5A49C9), Color(0xFFE07A12), Color(0xFF0F8A7B), Color(0xFFD9423B), Color(0xFFC2459B), Color(0xFF2E9A55), Color(0xFF8A6D1D), Color(0xFF3B82A8), Color(0xFF7A5AE0), Color(0xFF5F6E80))
+    "Bebek" -> Icons.Outlined.ChildFriendly; "Çocuk" -> Icons.Outlined.ChildCare; "Sağlık" -> Icons.Outlined.LocalHospital; "Giyim" -> Icons.Outlined.Checkroom; "Ulaşım" -> Icons.Outlined.DirectionsBus; "Eğlence" -> Icons.Outlined.Movie; else -> Icons.Outlined.MoreHoriz }
+private val RENK = listOf(Color(0xFF1F66C9), Color(0xFF5A49C9), Color(0xFFE07A12), Color(0xFF0F8A7B), Color(0xFFE0609A), Color(0xFFD9423B), Color(0xFFC2459B), Color(0xFF2E9A55), Color(0xFF8A6D1D), Color(0xFF3B82A8), Color(0xFF7A5AE0), Color(0xFF5F6E80))
 fun turRenk(t: String) = RENK[TURLER.indexOf(t).let { if (it < 0) RENK.lastIndex else it }]
 
 @Composable

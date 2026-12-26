@@ -3,7 +3,7 @@ package com.barslan.ev
 import java.time.LocalDate
 import java.time.YearMonth
 
-val TURLER = listOf("Market", "Kira ve aidat", "Faturalar", "Tamirat ve eşya", "Yemek", "Çocuk", "Sağlık", "Giyim", "Ulaşım", "Eğlence", "Diğer")
+val TURLER = listOf("Market", "Kira ve aidat", "Faturalar", "Tamirat ve eşya", "Bebek", "Yemek", "Çocuk", "Sağlık", "Giyim", "Ulaşım", "Eğlence", "Diğer")
 
 /** Bir harcama. İki telefon birleşirken [degisti] zamanı yeni olan kazanır; silinen kayıt [sil] işaretiyle durur ki öteki telefondan geri gelmesin. */
 data class Harcama(val id: String, val tarih: Long, val tur: String, val tutar: Double, val kim: String, val not: String = "", val degisti: Long = 0, val sil: Boolean = false)
