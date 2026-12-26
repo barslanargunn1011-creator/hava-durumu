@@ -15,9 +15,14 @@ def bul(m):
         g=x.group(0)
         if re.search(r'(text|content-desc)="[^"]*'+m+'[^"]*"',g):
             b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',g).group(1)))); return (b[0]+b[2])//2,(b[1]+b[3])//2
+def tam(m):
+    for x in re.finditer(r'<node [^>]*>',dok()):
+        g=x.group(0)
+        if f'text="{m}"' in g:
+            b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',g).group(1)))); return (b[0]+b[2])//2,(b[1]+b[3])//2
 def tikla(m,dene=6):
     for i in range(dene):
-        c=bul(m)
+        c=tam(m) or (None if m in ("Bitti","İleri","Klavye") else bul(m))
         if c: sh("input","tap",*map(str,c)); time.sleep(1.5); return True
         if i>1: sh("input","swipe","540","1500","540","800","300")
         time.sleep(1)
@@ -47,14 +52,14 @@ if len(sys.argv)>2:
     alt,sy=float(sys.argv[2])*H,float(sys.argv[3])*H
     def yaz(s):
         for c in s:
-            if c==" ": sh("input","tap",str(W//2),str(int(alt+sy*3.5)))
+            if c==" ": sh("input","tap",str(int(W*.58)),str(int(alt+sy*3.5)))
             else: sh("input","tap",*map(str,yer(c,alt,sy)))
             time.sleep(.12)
     yaz("mer"); time.sleep(1); cek("oneri"); yaz("haba"); yaz(" "); yaz("nasilsin"); time.sleep(1); cek("duzelt"); yaz(" "); time.sleep(1); cek("sonraki")
     yaz("meet"); time.sleep(1); cek("cokludil"); yaz(" ")
 sh("input","keyevent","4"); time.sleep(1)
 tikla("Bitti"); time.sleep(2); cek("ayarlar")
-tikla("Klavye"); time.sleep(1); cek("klavye-sekmesi")
+sh("input","tap",str(int(W*.56)),str(int(H*.925))); time.sleep(1); cek("klavye-sekmesi")
 tikla("Kısayollar ve"); time.sleep(1); cek("kisayollar"); sh("input","keyevent","4"); time.sleep(1)
 tikla("Öneriler ve düzeltme"); time.sleep(1); cek("oneriler"); sh("input","keyevent","4")
 open("/tmp/ekran/cokme.txt","w").write(sh("logcat","-d","-s","AndroidRuntime:E","NeuralSwipe:*"))

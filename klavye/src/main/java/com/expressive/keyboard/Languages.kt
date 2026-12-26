@@ -196,7 +196,7 @@ object Languages {
         L("sq", "SQ", "Shqip", "Албанский", "sq-AL", listOf("qwertzuiopç", "asdfghjklë", "yxcvbnm"), dict = "sq"),
         L("hu", "HU", "Magyar", "Венгерский", "hu-HU", listOf("qwertzuiopőú", "asdfghjkléáű", "yxcvbnmöüó"), "aá eé ií oóöő uúüű", dict = "hu"),
         L("ro", "RO", "Română", "Румынский", "ro-RO", QWERTY, "aăâ iî sș tț", dict = "ro"),
-        L("tr", "TR", "Türkçe", "Турецкий", "tr-TR", listOf("qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"), "aâ cç gğ iîı oöô sş uüû", shift = "iİ ıI", dict = "tr"),
+        L("tr", "TR", "Türkçe", "Турецкий", "tr-TR", listOf("qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"), "a@â s#ş d₺$ f_ g&ğ h- j+ k( l) ş/ i;îı oöô uüû z* x\" c'ç v: b„“ n! m? ö… ç«»", shift = "iİ ıI", dict = "tr"),
         L("az", "AZ", "Azərbaycan", "Азербайджанский", "az-AZ", listOf("qüertyuiopöğ", "asdfghjklıə", "zxcvbnmçş"), "üw uü iİ ıI", shift = "iİ ıI", dict = null),
         L("uz", "UZ", "Oʻzbek", "Узбекский", "uz-UZ", listOf("qwertyuiopʻ", "asdfghjkl", "zxcvbnm"), "oʻ gʻ", dict = null),
         L("sv", "SV", "Svenska", "Шведский", "sv-SE", listOf("qwertyuiopå", "asdfghjklöä", "zxcvbnm"), "eé aá", dict = "sv"),

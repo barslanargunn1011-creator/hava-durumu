@@ -719,9 +719,9 @@ object PluginTransforms {
     )
 
     fun apply(a: PluginAction, input: String): String = when (a.transform) {
-        "upper" -> input.uppercase()
-        "lower" -> input.lowercase()
-        "title" -> input.split(" ").joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } }
+        "upper" -> input.buyut()
+        "lower" -> input.kucult()
+        "title" -> input.split(" ").joinToString(" ") { w -> w.kucult().replaceFirstChar { it.buyut() } }
         "sentence" -> input.lowercase().replaceFirstChar { it.uppercase() }
         "reverse" -> input.reversed()
         "mock" -> {
