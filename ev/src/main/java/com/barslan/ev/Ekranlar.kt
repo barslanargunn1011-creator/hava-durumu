@@ -32,6 +32,13 @@ import java.time.YearMonth
 
 const val LINK = "https://github.com/barslanargunn1011-creator/hava-durumu/releases/latest/download/ev-masraflari.apk"
 
+/** Yeni sürüm var mı diye bakar (yalnızca sürüm listesi indirilir). Arka planda çağrılır. */
+fun yeniSurum(c: Context): String? = runCatching {
+    val b = java.net.URL(LINK.replace("ev-masraflari.apk", "apps.json")).openConnection().apply { connectTimeout = 8000; readTimeout = 8000 }.getInputStream().bufferedReader().use { it.readText() }
+    val o = org.json.JSONObject(b).getJSONObject("ev-masraflari.apk"); if (o.getLong("version") > c.packageManager.getPackageInfo(c.packageName, 0).longVersionCode) o.optString("versionName") else null
+}.getOrNull()
+fun guncelle(c: Context) = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LINK))) }.onFailure { toast(c, "Tarayıcı açılamadı") }.let { }
+
 fun turIkon(t: String) = when (t) { "Market" -> Icons.Outlined.ShoppingCart; "Kira ve aidat" -> Icons.Outlined.Home; "Faturalar" -> Icons.Outlined.ReceiptLong; "Tamirat ve eşya" -> Icons.Outlined.Build; "Yemek" -> Icons.Outlined.Restaurant
     "Çocuk" -> Icons.Outlined.ChildCare; "Sağlık" -> Icons.Outlined.LocalHospital; "Giyim" -> Icons.Outlined.Checkroom; "Ulaşım" -> Icons.Outlined.DirectionsBus; "Eğlence" -> Icons.Outlined.Movie; else -> Icons.Outlined.MoreHoriz }
 private val RENK = listOf(Color(0xFF1F66C9), Color(0xFF5A49C9), Color(0xFFE07A12), Color(0xFF0F8A7B), Color(0xFFD9423B), Color(0xFFC2459B), Color(0xFF2E9A55), Color(0xFF8A6D1D), Color(0xFF3B82A8), Color(0xFF7A5AE0), Color(0xFF5F6E80))
@@ -57,7 +64,9 @@ private fun duz(k: String) = Kilit.sade(k).chunked(4).joinToString("-")
 @Composable
 fun Ozet(ui: Ui) {
     val ym = YearMonth.now(); val l = ui.d.ay(ym); val t = l.sumOf { it.tutar }; val b = ui.d.o.butce
+    val c = LocalContext.current; val yeni by produceState<String?>(null) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { yeniSurum(c) } }
     Page("Evimiz", ymText(ym) + if (ui.durum.isNotEmpty()) " · ${ui.durum}" else "", trailing = { Round(Icons.Outlined.People, "Eşleştir") { ui.ac("esle") } }) {
+        if (yeni != null) { Glass { Line(Icons.Outlined.SystemUpdate, Accent, "Yeni sürüm var ($yeni)", "İndir, açılan dosyaya dokunup kur. Kayıtların silinmez."); SmallBtn("Güncelle") { guncelle(c) } }; Spacer(Modifier.height(12.dp)) }
         Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(HeroBrush).clickable { ui.ac("butce") }.padding(20.dp)) {
             val ak = Color.White
             if (b > 0) {
@@ -254,6 +263,7 @@ fun Ayarlar(ui: Ui, benDegis: (String) -> Unit) {
         Spacer(Modifier.height(12.dp))
         Glass { Field("Adın", ad, number = false) { ad = it }; SmallBtn("Adı kaydet") { val y = ad.trim(); val e = ui.ben; if (y.isNotEmpty() && y != e) { Depo.benYaz(c, y); val z = simdi()
             ui.yaz(ui.d.copy(h = ui.d.h.mapValues { (_, h) -> if (h.kim == e) h.copy(kim = y, degisti = z) else h }, t = ui.d.t.mapValues { (_, t) -> if (t.kim == e) t.copy(kim = y, degisti = z) else t }, o = ui.d.o.copy(kisiler = ui.d.o.kisiler - e + y, degisti = z))); benDegis(y); toast(c, "Kaydedildi") } } }
+        Box(Modifier.padding(start = 16.dp, top = 14.dp)) { SmallBtn("Güncellemeyi denetle") { kotlin.concurrent.thread { val y = yeniSurum(c); android.os.Handler(android.os.Looper.getMainLooper()).post { if (y != null) guncelle(c) else toast(c, "Son sürüm kurulu ya da internet yok") } } } }
         Hint("Kayıtlar yalnızca sizin telefonlarınızda durur, hiçbir sunucuya gitmez.", Modifier.padding(24.dp))
     }
 }
