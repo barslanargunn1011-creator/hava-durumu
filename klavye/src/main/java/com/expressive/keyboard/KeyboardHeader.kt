@@ -401,7 +401,8 @@ internal fun HeaderBar(
                     HeaderMode.CALCULATION -> state.calculation?.let {
                         SuggestionStrip(listOf(SuggestionChipModel.EMPTY, it, SuggestionChipModel.EMPTY), actions, palette, font)
                     }
-                    HeaderMode.SUGGESTIONS -> if (panel == ActivePanel.KEYBOARD && settings.showSuggestions || translating || panel == ActivePanel.EMOJI_SEARCH || panel == ActivePanel.GIF_SEARCH) SuggestionStrip(state.suggestions, actions, palette, font)
+                    HeaderMode.SUGGESTIONS -> if (panel == ActivePanel.EMOJI) EmojiAramaKutusu(actions, palette, font)
+                    else if (panel == ActivePanel.KEYBOARD && settings.showSuggestions || translating || panel == ActivePanel.EMOJI_SEARCH || panel == ActivePanel.GIF_SEARCH) SuggestionStrip(state.suggestions, actions, palette, font)
                 }
             }
             if (settings.panelAnimations && mode != HeaderMode.INLINE) {
@@ -2598,8 +2599,9 @@ internal fun PlainSuggestionStrip(
                     FitText(
                         text = chip.displayText,
                         color = if (primary) primaryFg else fg.copy(alpha = if (textGlow != null) 0.94f else 0.82f),
-                        font = font,
-                        maxSize = if (chip.isEmoji) 22f else 16f,
+                        font = if (chip.isEmoji && KeyboardPrefs.current(LocalContext.current).emojiStyle == EmojiStyles.NOTO && EmojiStyles.notoda(chip.displayText))
+                            FontRepository.noto(LocalContext.current) else font,
+                        maxSize = if (chip.isEmoji) 24f else 16f,
                         weight = if (primary) FontWeight.Medium else FontWeight.Normal,
                         shadow = textGlow?.let { Shadow(it, Offset.Zero, 14f) }
                     )

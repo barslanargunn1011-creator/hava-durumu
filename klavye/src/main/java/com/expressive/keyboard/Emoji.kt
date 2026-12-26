@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -348,10 +350,16 @@ object EmojiStyles {
     /** id → (название, лицензия). */
     val builtIn: List<Triple<String, String, String>> = listOf(
         Triple("twemoji", "Twemoji (Discord, X)", "CC-BY 4.0"),
-        Triple("noto", "Noto (Google, Android)", "Apache 2.0")
+        Triple("noto", "Gboard (Google Noto)", "OFL")
     )
 
-    fun isImageStyle(style: String) = builtIn.any { it.first == style }
+    const val NOTO = "noto"
+
+    /** Yazı tipinin yayımından sonra eklenen emojiler: yalnızca telefonda varsa gösterilir. */
+    private val NOTO_YOK = setOf(0x1FAEB, 0x1FAEA, 0x1FAEF, 0x1FAF9, 0x1FAFA, 0x1FAC8, 0x1FACD, 0x1FACC, 0x1FADD, 0x1F6D8, 0x1F6D9, 0x1FA8B, 0x1FA8A, 0x1FA8E, 0x1FA8C, 0x1FA8D)
+    fun notoda(emoji: String) = emoji.codePointAt(0) !in NOTO_YOK
+
+    fun isImageStyle(style: String) = style != NOTO && builtIn.any { it.first == style }
 
     private val have = ConcurrentHashMap<String, BitSet>()
     private val sheets = LruCache<String, ImageBitmap>(4)
@@ -410,7 +418,14 @@ fun EmojiGlyph(emoji: String, size: Dp, style: String, font: FontFamily?, modifi
             return
         }
     }
+    val aile = when {
+        style == EmojiStyles.CUSTOM -> font
+        style == EmojiStyles.NOTO && EmojiStyles.notoda(emoji) -> remember(context) { FontRepository.noto(context) }
+        else -> null
+    }
+    // boy yalnızca ayardan gelir: telefonun yazı ölçeği küçükse emoji de küçülüyordu
+    val boy = with(LocalDensity.current) { (size * 0.78f).toSp() }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Text(emoji, fontSize = (size.value * 0.78f).sp, fontFamily = if (style == EmojiStyles.CUSTOM) font else null, maxLines = 1)
+        Text(emoji, fontSize = boy, fontFamily = aile, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible)
     }
 }

@@ -61,7 +61,7 @@ android {
         freeCompilerArgs += "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi"
     }
     buildFeatures { compose = true; buildConfig = true }
-    androidResources { noCompress += "bin" }
+    androidResources { noCompress += listOf("bin", "ttf") }
     testOptions { unitTests.isReturnDefaultValues = true }
     lint { checkReleaseBuilds = false; abortOnError = false }
     packaging {

@@ -225,6 +225,13 @@ object FontRepository {
         )
     }
 
+    private var noto: FontFamily? = null
+
+    /** Google'ın renkli emoji yazı tipi (Gboard'daki çizimler); telefonun kendi emojilerinden bağımsız. */
+    fun noto(context: Context): FontFamily = noto ?: runCatching {
+        FontFamily(AndroidTypeface.createFromAsset(context.applicationContext.assets, "emoji/noto.ttf"))
+    }.getOrDefault(FontFamily.Default).also { noto = it }
+
     private var emojiVersion = -1L
     private var emoji: FontFamily? = null
 

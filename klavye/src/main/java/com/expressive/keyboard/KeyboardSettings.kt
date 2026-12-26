@@ -426,10 +426,10 @@ data class KeyboardSettings(
     // --- эмодзи ---
     val emojiFontVersion: Long = 0L,
     /** SYSTEM, CUSTOM (свой шрифт) или встроенный набор: twemoji, noto, blob, openmoji. */
-    val emojiStyle: String = "SYSTEM",
-    val emojiSizeDp: Float = 32f,
+    val emojiStyle: String = "noto",
+    val emojiSizeDp: Float = 38f,
     /** Отступ между эмодзи в сетке (dp): меньше — больше эмодзи на экране. */
-    val emojiSpacingDp: Float = 2f,
+    val emojiSpacingDp: Float = 0f,
     /** После вставки эмодзи клавиатура сразу возвращается к буквам, как в Gboard. */
     val emojiReturnToKeyboard: Boolean = false,
     /** После пробела или апострофа на странице «?123» / «=\<» автоматически возвращаться к буквам. */
@@ -540,6 +540,10 @@ object KeyboardPrefs {
             .remove("skin_plugin").remove("design_style").remove("corner_radius_dp").remove("font_style").remove("font_weight")
             .remove("accent_shape_preset").remove("long_press_ms").remove("clipboard_keep").remove("classic_settings_ui")
             .remove("side_padding_dp").remove("float_key_height_dp").apply()
+        // Emoji paneli Gboard'a benzetildi: eski boy ve çizim seçimi bir kez sıfırlanır (kendi yazı tipi kalır)
+        if (!sp.getBoolean("gboard_emoji", false)) sp.edit().putBoolean("gboard_emoji", true)
+            .remove("emoji_size_dp").remove("emoji_spacing_dp")
+            .apply { if (sp.getString("emoji_style", null) != "CUSTOM") remove("emoji_style") }.apply()
         if (!sp.contains("float_key_height_dp") && sp.contains("key_height_dp")) {
             val previousHeight = runCatching { sp.getFloat("key_height_dp", 54f) }.getOrDefault(54f)
             sp.edit().putFloat("float_key_height_dp", (previousHeight * 0.86f).coerceIn(28f, 88f)).apply()
@@ -849,9 +853,9 @@ object KeyboardPrefs {
             toolbarHidden = p.getString("toolbar_hidden", "") ?: "",
             userLayouts = p.getString("user_layouts", "") ?: "",
             emojiFontVersion = p.getLong("emoji_font_version", 0L),
-            emojiStyle = p.getString("emoji_style", null) ?: if (p.getLong("emoji_font_version", 0L) != 0L) "CUSTOM" else "SYSTEM",
-            emojiSizeDp = p.getFloat("emoji_size_dp", 32f).takeIf { it.isFinite() }?.coerceIn(24f, 56f) ?: 32f,
-            emojiSpacingDp = p.getFloat("emoji_spacing_dp", 2f).takeIf { it.isFinite() }?.coerceIn(0f, 10f) ?: 2f,
+            emojiStyle = p.getString("emoji_style", null) ?: if (p.getLong("emoji_font_version", 0L) != 0L) "CUSTOM" else "noto",
+            emojiSizeDp = p.getFloat("emoji_size_dp", 38f).takeIf { it.isFinite() }?.coerceIn(24f, 56f) ?: 38f,
+            emojiSpacingDp = p.getFloat("emoji_spacing_dp", 0f).takeIf { it.isFinite() }?.coerceIn(0f, 10f) ?: 0f,
             emojiReturnToKeyboard = p.getBoolean("emoji_return_keyboard", false),
             symbolsReturnToKeyboard = p.getBoolean("symbols_return_keyboard", false),
             appLanguage = p.getString("app_language", null).let { if (it == "ru" || it == "en") it else "SYSTEM" },
@@ -871,7 +875,7 @@ object KeyboardPrefs {
         File(context.filesDir, EMOJI_FONT_FILENAME).delete()
         edit(context) {
             putLong("emoji_font_version", 0L)
-            putString("emoji_style", "SYSTEM")
+            putString("emoji_style", "noto")
         }
     }
 
@@ -1037,7 +1041,7 @@ object KeyboardPrefs {
             }
             // файлы шрифта эмодзи и звука из копии не переносятся — без локального файла не оставляем сломанный CUSTOM
             if (values.optJSONObject("emoji_style")?.optString("v") == "CUSTOM" && !hasEmojiFont) {
-                putString("emoji_style", "SYSTEM")
+                putString("emoji_style", "noto")
             }
             if (values.optJSONObject("sound_style")?.optString("v") == "CUSTOM" && !hasCustomSound) {
                 putString("sound_style", "SYSTEM")

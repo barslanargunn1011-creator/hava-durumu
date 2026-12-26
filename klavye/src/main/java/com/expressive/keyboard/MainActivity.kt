@@ -1179,7 +1179,7 @@ internal fun AboutContent(
                 "Expressive Keyboard © kotlalipopus, PythonEather — MIT\n" +
                     "Türkçe kelimeler: OpenSubtitles 2018 (OPUS, opus.nlpl.eu, P. Lison & J. Tiedemann)\n" +
                     "Twemoji © Twitter / jdecked — CC-BY 4.0\n" +
-                    "Noto Emoji © Google — Apache 2.0\n" +
+                    "Noto Color Emoji © Google — SIL OFL 1.1\n" +
                     "Emoji names: Unicode CLDR — Unicode License\n" +
                     "Word frequencies: hermitdave/FrequencyWords — MIT\n" +
                     "English word pairs: Peter Norvig, count_1w / count_2w (from Google Web 1T)\n" +

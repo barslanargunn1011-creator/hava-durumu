@@ -70,6 +70,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.EmojiFlags
+import androidx.compose.material.icons.outlined.EmojiFoodBeverage
+import androidx.compose.material.icons.outlined.EmojiNature
+import androidx.compose.material.icons.outlined.EmojiObjects
+import androidx.compose.material.icons.outlined.EmojiPeople
+import androidx.compose.material.icons.outlined.EmojiSymbols
+import androidx.compose.material.icons.outlined.EmojiTransportation
+import androidx.compose.material.icons.outlined.Gif
 import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.PushPin
@@ -425,13 +437,13 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
     val style = settings.emojiStyle
     val glyphSize = settings.emojiSizeDp.dp
     val emojiGap = settings.emojiSpacingDp.dp
-    val cellHeight = (settings.emojiSizeDp + 4f + settings.emojiSpacingDp * 2f).dp
+    val cellHeight = (settings.emojiSizeDp + 6f + settings.emojiSpacingDp * 2f).dp
     val emojiFont = remember(settings.emojiFontVersion) { FontRepository.emoji(context, settings.emojiFontVersion) }
     val imageStyle = EmojiStyles.isImageStyle(style)
     val categorized = remember(cats, style, context) {
         cats.mapNotNull { category ->
             val emojis = category.items.filter {
-                it.system || (imageStyle && EmojiStyles.has(context, style, it.index)) || style == EmojiStyles.CUSTOM
+                it.system || (style == EmojiStyles.NOTO && EmojiStyles.notoda(it.emoji)) || (imageStyle && EmojiStyles.has(context, style, it.index)) || style == EmojiStyles.CUSTOM
             }.map { it.emoji }
             if (emojis.isEmpty()) null else EmojiSection(category.id, category.title, category.icon, emojis)
         }
@@ -447,7 +459,6 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
         }
     }
     val grid = rememberLazyGridState()
-    val tabsRow = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val tab by remember(starts, grid) {
         derivedStateOf {
@@ -455,16 +466,30 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
             else starts.indexOfLast { it <= grid.firstVisibleItemIndex }.coerceAtLeast(0)
         }
     }
-    LaunchedEffect(tab) {
-        if (tab + 1 !in tabsRow.layoutInfo.visibleItemsInfo.map { it.index }) {
-            tabsRow.animateScrollToItem((tab - 1).coerceAtLeast(0))
-        }
-    }
     fun openSection(index: Int) {
         variantsOf = null
         starts.getOrNull(index)?.let { start -> scope.launch { grid.scrollToItem(start) } }
     }
     Column(Modifier.fillMaxSize().panelSurface(palette)) {
+        // Gboard düzeni: üstte tek renk kategori simgeleri, altta ABC, emoji/GIF/pano ve silme
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            sections.forEachIndexed { i, section ->
+                val slot = if (section.id == "recent") "emoji_recent" else "emoji_cat_${cats.indexOfFirst { it.id == section.id }}"
+                val sel = tab == i
+                Box(
+                    Modifier.weight(1f).height(38.dp).clip(CircleShape).clickable { openSection(i) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape).background(if (sel) palette.accentSoft else Color.Transparent),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val renk = if (sel) palette.onAccentSoft else palette.muted
+                        SlotIcon(slot, renk, 22.dp) { Icon(kategoriSimgesi(section.id), section.title, tint = renk, modifier = Modifier.size(22.dp)) }
+                    }
+                }
+            }
+        }
         val itemWithVariants = variantsOf
         if (itemWithVariants != null) {
             Row(
@@ -501,7 +526,7 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
             ) { change, d -> change.consume(); dx += d }
         }) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive((settings.emojiSizeDp + 4f + settings.emojiSpacingDp * 2f).dp),
+                columns = GridCells.Adaptive(cellHeight),
                 state = grid,
                 modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(emojiGap),
@@ -510,8 +535,8 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
             ) {
                 sections.forEach { section ->
                     item(key = section.id, span = { GridItemSpan(maxLineSpan) }, contentType = "heading") {
-                        Text(section.title, Modifier.padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
-                            color = palette.onLetter, fontFamily = font, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(section.title, Modifier.padding(start = 8.dp, top = 6.dp, bottom = 2.dp),
+                            color = palette.muted, fontFamily = font, fontWeight = FontWeight.Medium, fontSize = 13.sp)
                     }
                     if (section.emojis.isEmpty()) {
                         item(key = "${section.id}:empty", span = { GridItemSpan(maxLineSpan) }) {
@@ -554,24 +579,10 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
             verticalAlignment = Alignment.CenterVertically
         ) {
             PillButton("ABC", palette.func, palette.onFunc, font) { actions.togglePanel(ActivePanel.KEYBOARD) }
-            LazyRow(
-                modifier = Modifier.weight(1f),
-                state = tabsRow,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                item {
-                    Box(
-                        Modifier.size(width = 40.dp, height = 36.dp).clip(CircleShape)
-                            .clickable { actions.togglePanel(ActivePanel.EMOJI_SEARCH) },
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Rounded.Search, tr("Поиск эмодзи"), tint = palette.onLetter, modifier = Modifier.size(22.dp)) }
-                }
-                itemsIndexed(sections, key = { _, section -> section.id }) { i, section ->
-                    val slot = if (section.id == "recent") "emoji_recent" else
-                        "emoji_cat_${cats.indexOfFirst { it.id == section.id }}"
-                    EmojiTab(tab == i, palette, slot, section.icon, style, emojiFont) { openSection(i) }
-                }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
+                AltSekme(Icons.Outlined.EmojiEmotions, "Emoji", true, palette) { openSection(0) }
+                AltSekme(Icons.Outlined.Gif, "GIF", false, palette) { actions.togglePanel(ActivePanel.GIF) }
+                AltSekme(Icons.Outlined.ContentPaste, "Pano", false, palette) { actions.togglePanel(ActivePanel.CLIPBOARD) }
             }
             RepeatingBackspace(
                 palette,
@@ -583,14 +594,42 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
     }
 }
 
+private fun kategoriSimgesi(id: String): ImageVector = when (id) {
+    "recent" -> Icons.Outlined.AccessTime
+    "smileys" -> Icons.Outlined.EmojiEmotions
+    "people" -> Icons.Outlined.EmojiPeople
+    "nature" -> Icons.Outlined.EmojiNature
+    "food" -> Icons.Outlined.EmojiFoodBeverage
+    "travel" -> Icons.Outlined.EmojiTransportation
+    "activities" -> Icons.Outlined.EmojiEvents
+    "objects" -> Icons.Outlined.EmojiObjects
+    "symbols" -> Icons.Outlined.EmojiSymbols
+    else -> Icons.Outlined.EmojiFlags
+}
+
 @Composable
-private fun EmojiTab(sel: Boolean, palette: KeyPalette, slot: String, icon: String, style: String, font: FontFamily?, onClick: () -> Unit) {
+private fun AltSekme(simge: ImageVector, ad: String, sel: Boolean, palette: KeyPalette, onClick: () -> Unit) {
     Box(
-        Modifier.size(width = 40.dp, height = 36.dp).clip(CircleShape)
-            .background(if (sel) palette.accentSoft else Color.Transparent).clickable(onClick = onClick),
+        Modifier.size(width = 60.dp, height = 44.dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        SlotIcon(slot, if (sel) palette.onAccentSoft else palette.onLetter, 22.dp) { EmojiGlyph(icon, 24.dp, style, font) }
+        Box(
+            Modifier.size(width = 52.dp, height = 32.dp).clip(CircleShape).background(if (sel) palette.accentSoft else Color.Transparent),
+            contentAlignment = Alignment.Center
+        ) { Icon(simge, ad, tint = if (sel) palette.onAccentSoft else palette.onLetter, modifier = Modifier.size(if (ad == "GIF") 32.dp else 22.dp)) }
+    }
+}
+
+/** Emoji paneli açıkken üst satırdaki arama kutusu. */
+@Composable
+internal fun EmojiAramaKutusu(actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
+    Row(
+        Modifier.fillMaxWidth().height(36.dp).clip(CircleShape).background(palette.letter)
+            .clickable { actions.togglePanel(ActivePanel.EMOJI_SEARCH) }.padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(Icons.Rounded.Search, null, tint = palette.muted, modifier = Modifier.size(20.dp))
+        Text(tr("Поиск эмодзи"), color = palette.muted, fontFamily = font, fontSize = 15.sp, maxLines = 1)
     }
 }
 
