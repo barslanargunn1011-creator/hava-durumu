@@ -1,3 +1,4 @@
+1×1 Mesajlar simgesinde kesilen sayı düzeltildi, simge yandaki simgelerle hizalandı.
 Yeni 1×1 Mesajlar simgesi: üstünde iOS gibi kırmızı okunmamış sayısı; bildirimi kaydırsan da kalır, okudukça azalır.
 Simgedeki sayı için Dene ekranı: hangi ayarın kapalı olduğunu gösterir ve deneme sayısı çıkarır.
 Bildirim panelinde sürekli duran “okunmamış mesaj” satırı kaldırıldı; kaydırılan bildirim artık geri gelmiyor.
