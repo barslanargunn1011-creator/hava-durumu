@@ -1,3 +1,4 @@
+Hava Durumu widget'ı eski cam ve büyük haline döndü, adı altında.
 2×1 widget'ta don, sis gibi uyarılar artık tam görünür: uyarı varken konum adının yerinde sarı yazıyla durur.
 Hava Durumu widget'ı ilk günkü mavi görünümüne döndü, adı altında.
 Hava Durumu widget'larında ad yine altta; 2×1'de ikon ve derece büyütüldü.
