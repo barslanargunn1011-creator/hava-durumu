@@ -138,7 +138,7 @@ private fun TopBar(s: LauncherState) {
             Modifier.height(BAR_H).glass(RoundedCornerShape(24.dp)).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(SimpleDateFormat("HH:mm", TR).format(now), fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(SimpleDateFormat("HH:mm", TR).format(now), fontSize = 24.sp, fontWeight = FontWeight.Black)
             Spacer(Modifier.width(10.dp))
             Text(SimpleDateFormat("d MMMM EEEE", TR).format(now), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
             Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(20.dp).background(Color(0x40FFFFFF)))
