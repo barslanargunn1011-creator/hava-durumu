@@ -7,7 +7,7 @@ d = os.path.dirname(os.path.abspath(__file__))
 subprocess.run(["g++", "-O3", "-std=c++17", "-o", "/tmp/say", d + "/say.cpp"], check=True)
 oku = f"set +o pipefail; zcat {metin} | head -n {SATIR}"
 subprocess.run(["bash", "-c", f"{oku} | /tmp/say kelime > /tmp/aday.txt"], check=True)
-aday = [(int(a), b) for a, b in (l.split() for l in open("/tmp/aday.txt", encoding="utf8"))]
+aday = [(int(b), a) for a, b in (l.split() for l in open("/tmp/aday.txt", encoding="utf8"))]
 
 def buyut(w): return ("İ" if w[0] == "i" else w[0].upper()) + w[1:]
 def yanlis(ws):

@@ -177,9 +177,9 @@ object EmojiCatalog {
         "over", "under", "hand", "hands", "man", "woman", "boy", "girl", "open", "closed", "light", "dark", "medium",
         "skin", "tone", "flag", "small", "large", "big", "little", "white", "black", "red", "blue", "green", "yellow",
         "orange", "purple", "brown", "right", "left", "down", "back", "next", "very", "just", "that", "this", "what",
-        "лицо", "человек", "люди", "знак", "кнопка", "символ", "для", "без", "под", "над", "или", "при", "про", "это",
-        "как", "что", "где", "кто", "все", "всё", "еще", "ещё", "очень", "просто", "рука", "руки", "глаз", "глаза",
-        "рот", "белый", "черный", "чёрный", "красный", "синий", "зеленый", "зелёный", "желтый", "жёлтый", "флаг"
+        "yüz", "yüzü", "kişi", "insan", "insanlar", "işaret", "işareti", "simge", "sembol", "düğme", "düğmesi", "ile", "için", "ama", "bir", "bu", "ne", "nasıl", "kim", "her",
+        "çok", "daha", "sadece", "var", "yok", "olan", "gibi", "ve", "veya", "göz", "gözler", "gözlü", "ağız", "açık", "kapalı", "beyaz", "siyah", "kırmızı", "mavi", "yeşil", "sarı",
+        "sağ", "sol", "aşağı", "yukarı", "ten", "orta", "koyu", "erkek", "kadın", "kız", "oğlan", "bayrak", "bayrağı", "küçük", "büyük", "yan", "iki", "üç", "yeni", "eski", "geri", "ileri", "el", "eller"
     )
 
     /** Самые частые слова (EN + RU) → эталонный эмодзи; работают мгновенно, ещё до полной загрузки каталога. */
@@ -223,30 +223,32 @@ object EmojiCatalog {
         "movie" to "🎬", "film" to "🎬", "game" to "🎮", "gaming" to "🎮", "book" to "📖", "books" to "📚",
         "time" to "⏰", "clock" to "🕒", "alarm" to "⏰", "calendar" to "📅", "idea" to "💡", "lock" to "🔒", "key" to "🔑",
         "football" to "⚽", "soccer" to "⚽", "basketball" to "🏀", "tennis" to "🎾", "trophy" to "🏆", "medal" to "🏅",
-        // эмоции и частые слова (RU)
-        "люблю" to "❤️", "любовь" to "❤️", "сердце" to "❤️", "сердечко" to "❤️", "сердечки" to "💕",
-        "огонь" to "🔥", "пожар" to "🔥", "жарко" to "🥵", "холодно" to "🥶", "мороз" to "🥶",
-        "хаха" to "😂", "хахах" to "😂", "хахаха" to "😂", "смех" to "😂", "смешно" to "😂", "ржу" to "🤣", "лол" to "😂", "угар" to "🤣",
-        "улыбка" to "😊", "радость" to "😊", "рад" to "😊", "рада" to "😊", "счастье" to "😊", "счастлив" to "😊",
-        "грустно" to "😢", "грусть" to "😢", "печаль" to "😢", "плачу" to "😭", "слезы" to "😭", "слёзы" to "😭",
-        "злость" to "😠", "злой" to "😠", "злюсь" to "😡", "бесит" to "🤬",
-        "круто" to "😎", "класс" to "😎", "супер" to "🤩", "вау" to "😮", "ого" to "😮", "шок" to "😱", "страшно" to "😨",
-        "целую" to "😘", "поцелуй" to "😘", "чмок" to "😘", "обнимаю" to "🤗", "обнимашки" to "🤗", "подмигиваю" to "😉",
-        "ангел" to "😇", "черт" to "😈", "чёрт" to "😈", "спать" to "😴", "сплю" to "😴", "сон" to "😴", "устал" to "🥱", "устала" to "🥱",
-        "думаю" to "🤔", "хм" to "🤔", "хз" to "🤷", "болею" to "🤒", "клоун" to "🤡", "призрак" to "👻", "череп" to "💀",
-        "праздник" to "🎉", "ура" to "🎉", "поздравляю" to "🥳", "др" to "🎂", "торт" to "🍰", "подарок" to "🎁",
-        "ок" to "👌", "окей" to "👌", "да" to "👍", "нет" to "👎", "спасибо" to "🙏", "пожалуйста" to "🙏", "извини" to "🙏", "прости" to "🙏",
-        "привет" to "👋", "приветик" to "👋", "здравствуйте" to "👋", "пока" to "👋", "браво" to "👏", "сила" to "💪", "спорт" to "💪",
-        "пицца" to "🍕", "бургер" to "🍔", "суши" to "🍣", "кофе" to "☕", "чай" to "🍵", "пиво" to "🍺", "вино" to "🍷", "вода" to "💧",
-        "яблоко" to "🍎", "банан" to "🍌", "клубника" to "🍓", "арбуз" to "🍉", "шоколад" to "🍫", "мороженое" to "🍦", "еда" to "🍽️",
-        "кот" to "🐱", "котик" to "🐱", "кошка" to "🐱", "собака" to "🐶", "пес" to "🐶", "пёс" to "🐶", "щенок" to "🐶",
-        "медведь" to "🐻", "мишка" to "🐻", "панда" to "🐼", "лиса" to "🦊", "лягушка" to "🐸", "птица" to "🐦", "бабочка" to "🦋", "рыба" to "🐟",
-        "солнце" to "☀️", "луна" to "🌙", "звезда" to "⭐", "звезды" to "✨", "дождь" to "🌧️", "снег" to "❄️", "радуга" to "🌈", "молния" to "⚡",
-        "цветок" to "🌸", "цветы" to "💐", "роза" to "🌹", "дерево" to "🌳", "мир" to "🌍", "земля" to "🌍",
-        "музыка" to "🎵", "песня" to "🎶", "машина" to "🚗", "авто" to "🚗", "самолет" to "✈️", "самолёт" to "✈️", "ракета" to "🚀",
-        "дом" to "🏠", "домой" to "🏠", "работа" to "💼", "деньги" to "💸", "алмаз" to "💎", "корона" to "👑", "король" to "👑",
-        "телефон" to "📱", "комп" to "💻", "ноут" to "💻", "фото" to "📸", "кино" to "🎬", "фильм" to "🎬", "игра" to "🎮", "книга" to "📖",
-        "время" to "⏰", "часы" to "🕒", "идея" to "💡", "замок" to "🔒", "ключ" to "🔑", "футбол" to "⚽", "кубок" to "🏆", "готово" to "✅"
+        // Türkçe sık kelimeler
+        "seviyorum" to "❤️", "aşk" to "❤️", "aşkım" to "❤️", "kalp" to "❤️", "canım" to "❤️", "sevgi" to "❤️", "sevgilim" to "😍", "özledim" to "🥺",
+        "ateş" to "🔥", "yangın" to "🔥", "sıcak" to "🥵", "soğuk" to "🥶", "üşüdüm" to "🥶", "haha" to "😂", "hahaha" to "😂", "ahaha" to "😂",
+        "komik" to "😂", "gülmek" to "😂", "güldüm" to "😂", "öldüm" to "🤣", "mutlu" to "😊", "mutluyum" to "😊", "gülümse" to "😊", "sevindim" to "😊",
+        "üzgün" to "😢", "üzgünüm" to "😢", "üzüldüm" to "😢", "ağlıyorum" to "😭", "ağladım" to "😭", "kızgın" to "😠", "sinir" to "😡", "sinirli" to "😡",
+        "süper" to "🤩", "harika" to "🤩", "mükemmel" to "🤩", "muhteşem" to "🤩", "havalı" to "😎", "vay" to "😮", "şok" to "😱", "korktum" to "😨",
+        "öpüyorum" to "😘", "öptüm" to "😘", "öpücük" to "😘", "sarılmak" to "🤗", "sarılıyorum" to "🤗", "melek" to "😇", "şeytan" to "😈", "uyku" to "😴",
+        "uyuyorum" to "😴", "uykum" to "😴", "yorgun" to "🥱", "yorgunum" to "🥱", "yoruldum" to "🥱", "düşünüyorum" to "🤔", "acaba" to "🤔", "hasta" to "🤒",
+        "hastayım" to "🤒", "palyaço" to "🤡", "hayalet" to "👻", "kutlu" to "🎉", "kutlama" to "🎉", "tebrikler" to "🎉", "tebrik" to "🎉", "yaşasın" to "🥳",
+        "doğumgünü" to "🎂", "doğum" to "🎂", "pasta" to "🎂", "hediye" to "🎁", "tamam" to "👌", "tamamdır" to "👌", "evet" to "👍", "olur" to "👍",
+        "hayır" to "👎", "olmaz" to "👎", "teşekkürler" to "🙏", "teşekkür" to "🙏", "sağol" to "🙏", "sağolun" to "🙏", "lütfen" to "🙏", "amin" to "🤲",
+        "inşallah" to "🤲", "dua" to "🤲", "merhaba" to "👋", "selam" to "👋", "selamlar" to "👋", "görüşürüz" to "👋", "hoşçakal" to "👋", "günaydın" to "☀️",
+        "geceler" to "🌙", "gece" to "🌙", "bravo" to "👏", "alkış" to "👏", "helal" to "👏", "güç" to "💪", "spor" to "💪", "bak" to "👀",
+        "gördüm" to "👀", "dikkat" to "⚠️", "bitti" to "✅", "hazır" to "✅", "hamburger" to "🍔", "kahve" to "☕", "çay" to "🍵", "bira" to "🍺",
+        "rakı" to "🥂", "şarap" to "🍷", "su" to "💧", "elma" to "🍎", "muz" to "🍌", "çilek" to "🍓", "karpuz" to "🍉", "çikolata" to "🍫",
+        "dondurma" to "🍦", "yemek" to "🍽️", "kahvaltı" to "🍳", "ekmek" to "🍞", "döner" to "🌯", "dürüm" to "🌯", "balık" to "🐟", "kedi" to "🐱",
+        "köpek" to "🐶", "ayı" to "🐻", "tilki" to "🦊", "aslan" to "🦁", "kaplan" to "🐯", "maymun" to "🐵", "kurbağa" to "🐸", "tavuk" to "🐔",
+        "kuş" to "🐦", "kartal" to "🦅", "kelebek" to "🦋", "arı" to "🐝", "yılan" to "🐍", "güneş" to "☀️", "ay" to "🌙", "yıldız" to "⭐",
+        "yağmur" to "🌧️", "kar" to "❄️", "bulut" to "☁️", "gökkuşağı" to "🌈", "şimşek" to "⚡", "çiçek" to "🌸", "çiçekler" to "💐", "gül" to "🌹",
+        "ağaç" to "🌳", "dünya" to "🌍", "deniz" to "🌊", "plaj" to "🏖️", "tatil" to "🏖️", "müzik" to "🎵", "şarkı" to "🎶", "gitar" to "🎸",
+        "araba" to "🚗", "otobüs" to "🚌", "metro" to "🚇", "tren" to "🚆", "uçak" to "✈️", "roket" to "🚀", "bisiklet" to "🚲", "taksi" to "🚕",
+        "ev" to "🏠", "evde" to "🏠", "evdeyim" to "🏠", "iş" to "💼", "işteyim" to "💼", "okul" to "🏫", "hastane" to "🏥", "cami" to "🕌",
+        "para" to "💸", "zengin" to "🤑", "elmas" to "💎", "taç" to "👑", "kral" to "👑", "telefon" to "📱", "bilgisayar" to "💻", "fotoğraf" to "📸",
+        "film" to "🎬", "oyun" to "🎮", "kitap" to "📖", "saat" to "⏰", "takvim" to "📅", "fikir" to "💡", "kilit" to "🔒", "anahtar" to "🔑",
+        "futbol" to "⚽", "maç" to "⚽", "gol" to "⚽", "basketbol" to "🏀", "kupa" to "🏆", "türkiye" to "🇹🇷", "ankara" to "🇹🇷", "beşiktaş" to "🦅",
+        "bayram" to "🍬", "kına" to "💃", "düğün" to "💍", "nişan" to "💍", "bebek" to "👶"
     )
 
     private fun buildWordIndex(flat: List<EmojiItem>): Map<String, String> {
@@ -274,7 +276,7 @@ object EmojiCatalog {
 
     /** Подходящий эмодзи для набранного слова (как на клавиатуре Apple). */
     fun suggestForWord(rawWord: String): String? {
-        val w = rawWord.trim().lowercase().replace('ё', 'е')
+        val w = rawWord.trim().kucult()
         if (w.length < 2) return null
         CURATED_EMOJI_WORDS[w]?.let { return it }
         if (w.length < 3) return null
@@ -309,7 +311,7 @@ object EmojiCatalog {
 
     /** Поиск по названиям и ключевым словам на английском и русском: «кот», «heart», «смех». */
     fun search(query: String, limit: Int = 120): List<EmojiItem> {
-        val tokens = words(query.trim().lowercase())
+        val tokens = words(query.trim().kucult())
         val list = allItems
         if (tokens.isEmpty() || list.isEmpty()) return emptyList()
         val key = "$limit|${tokens.joinToString(" ")}"
