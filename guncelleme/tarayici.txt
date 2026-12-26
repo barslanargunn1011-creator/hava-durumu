@@ -1,3 +1,4 @@
+Yeni simge: katlı mavi imleç.
 Uygulama simgesi yenilendi.
 DNS'e aç/kapa geldi, yazdığın DNS sen silmedikçe kayıtlı kalır. Google robot doğrulaması isteyince arama DuckDuckGo'da açılır.
 Google robot doğrulaması isteyince arama kendiliğinden DuckDuckGo'da açılır. Doğrulamanın sık çıkması için de düzeltme yapıldı.
