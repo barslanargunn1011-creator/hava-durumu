@@ -2,28 +2,22 @@ package com.barslan.mesajlar
 
 import android.Manifest
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Telephony
 import java.util.concurrent.Executors
 
 /**
- * Okunmamış mesaj sayısı: uygulama simgesinin üstünde kırmızı rozet (iOS gibi 1, 2, 3…).
- * Android rozeti ancak bir bildirim varken gösterir. Bu yüzden en düşük önemde, sessiz bir bildirim taşıyıcı olarak durur:
- * durum çubuğunda simgesi çıkmaz, panelin en altında kalır. Yeni mesajda artar, okundukça azalır, hepsi okununca kalkar.
+ * Okunmamış mesaj sayısı: uygulama simgesinin üstünde rozet (iOS gibi 1, 2, 3…).
+ * Bunun için ayrı ve kalıcı bir bildirim YOK: kullanıcı panelde istemiyor. Sayı gelen mesajların kendi bildirimlerinden çıkar
+ * (her biri sohbetindeki okunmamış sayısını taşır); kaydırılan bildirim bir daha konmaz.
+ * Ayrıca toplam sayı ana ekrana doğrudan da bildirilir; bunu dinlemeyen ana ekranlarda etkisizdir.
  */
 object Unread {
-    // Sohbet bildirimleri artı sayı kullanır; bu bildirim -77'den aşağı döner (bkz. update/fresh)
-    private const val FIRST_ID = -77
-    private const val LAST_ID = -9000
+    private val OLD_CHANNELS = listOf("okunmayan", "rozet") // eski kalıcı bildirimler; kanal silinince bildirim de kalkar
     private fun prefs(c: Context) = c.getSharedPreferences("rozet", Context.MODE_PRIVATE)
-    private const val CHANNEL = "rozet"
-    private const val OLD_CHANNEL = "okunmayan" // durum çubuğunda görünen eski sabit bildirim
     private val worker = Executors.newSingleThreadExecutor()
 
     private class Row(val thread: Long, val address: String, val body: String, val date: Long)
@@ -53,16 +47,31 @@ object Unread {
     /** Sohbet başına okunmamış mesaj sayısı. */
     fun counts(c: Context): Map<Long, Int> = rows(c).groupingBy { it.thread }.eachCount()
 
-    /** Bildirimi arka planda günceller (ana iş parçacığından çağrılabilir). */
+    /** Simgedeki sayıyı arka planda günceller (ana iş parçacığından çağrılabilir). */
     fun refresh(c: Context) {
         val app = c.applicationContext
         worker.execute { runCatching { update(app) } }
     }
 
-    /** Uygulamadan çıkınca: Xiaomi simgeye dokununca sayıyı gizler; ana ekrana dönülünce yeniden konur. */
+    /** Uygulamadan çıkınca: Xiaomi simgeye dokununca sayıyı gizler; panelde duran mesaj bildirimlerinin sayısı tazelenir. */
     fun leave(c: Context) {
         val app = c.applicationContext
-        worker.execute { runCatching { java.lang.Thread.sleep(500); update(app, fresh = true) } }
+        worker.execute { runCatching { java.lang.Thread.sleep(500); renew(app); update(app) } }
+    }
+
+    /** Yalnızca hâlâ panelde duran mesaj bildirimlerine dokunur, sessizce; silinmiş olanı geri getirmez. */
+    private fun renew(c: Context) {
+        val manager = c.getSystemService(NotificationManager::class.java)
+        val counts = counts(c)
+        // Gizlenen rozet ancak sayı değişince geri gelir: önce 0, sonra gerçek sayı
+        for (zero in listOf(true, false)) {
+            manager.activeNotifications.filter { it.notification.channelId == "sms" }.forEach { sbn ->
+                val n = counts.entries.firstOrNull { it.key.toInt() == sbn.id }?.value ?: return@forEach
+                sbn.notification.flags = sbn.notification.flags or Notification.FLAG_ONLY_ALERT_ONCE
+                manager.notify(sbn.id, sbn.notification.badge(if (zero) 0 else n))
+            }
+            if (zero) java.lang.Thread.sleep(300)
+        }
     }
 
     /** Bildirim ayarları: Xiaomi'de "simge rozetini göster" anahtarı burada ve çoğu uygulamada kapalı gelir. */
@@ -77,60 +86,37 @@ object Unread {
     fun shouldAsk(c: Context) = android.os.Build.MANUFACTURER.equals("Xiaomi", true) && !prefs(c).getBoolean("soruldu", false)
     fun asked(c: Context) = prefs(c).edit().putBoolean("soruldu", true).apply()
 
-    /** "Okunmayanlar" sekmesiyle aynı mesajları sayar: spam, silinen ve arşivlenen sohbetler hariç.
-     *  [fresh]: gizlenen rozet aynı kimlik ve aynı sayıyla geri gelmez, bu yüzden yeni kimlikle konur. */
+    /** "Okunmayanlar" sekmesiyle aynı mesajları sayar: spam, silinen ve arşivlenen sohbetler hariç. */
     @Synchronized
-    fun update(c: Context, fresh: Boolean = false) {
+    fun update(c: Context) {
         val manager = c.getSystemService(NotificationManager::class.java)
-        manager.deleteNotificationChannel(OLD_CHANNEL)
-        val old = prefs(c).getInt("id", FIRST_ID)
+        OLD_CHANNELS.forEach { manager.deleteNotificationChannel(it) }
         // Varsayılan SMS uygulaması değilken okundu bilgisi yazılamaz; sayı takılı kalmasın
-        if (!isDefault(c) || !has(c, Manifest.permission.POST_NOTIFICATIONS) && android.os.Build.VERSION.SDK_INT >= 33) { manager.cancel(old); return }
+        if (!isDefault(c)) { tellHome(c, 0); return }
         val trash = Folders.trashedThreads(c)
         val archive = Folders.archived(c)
-        val threads = rows(c).groupBy { it.thread }.mapNotNull { (id, list) ->
-            val newest = list.maxBy { it.date }
+        tellHome(c, rows(c).groupBy { it.thread }.entries.sumOf { (id, list) ->
             val address = list.firstOrNull { it.address.isNotBlank() }?.address ?: Mms.address(c, id).orEmpty()
             val body = list.firstOrNull { it.body.isNotBlank() }?.body.orEmpty()
-            when {
-                address.isBlank() || archive.containsKey(id.toString()) -> null
-                (trash[id.toString()] ?: -1L) >= newest.date -> null
-                isSpam(c, address, body) -> null
-                else -> Triple(nameFor(c, address) ?: address, list.size, newest.date)
-            }
-        }.sortedByDescending { it.third }
-        val total = threads.sumOf { it.second }
-        if (total == 0) { manager.cancel(old); return }
+            val hidden = address.isBlank() || archive.containsKey(id.toString()) ||
+                (trash[id.toString()] ?: -1L) >= list.maxOf { it.date } || isSpam(c, address, body)
+            if (hidden) 0 else list.size
+        })
+    }
 
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, "Simge üstündeki sayı", NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(true) })
-        val open = PendingIntent.getActivity(c, 5, Intent(c, MainActivity::class.java).putExtra("unread", true)
-            .setData(Uri.parse("mesajlar://unread")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        // Bildirim silinirse rozet de gider; yeniden konur
-        val again = PendingIntent.getBroadcast(c, 6, Intent(c, UnreadReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val who = threads.take(4).joinToString(", ") { (name, n) -> if (n > 1) "$name ($n)" else name } +
-            if (threads.size > 4) " ve ${threads.size - 4} kişi daha" else ""
-        val id = if (!fresh) old else (if (old <= LAST_ID) FIRST_ID else old - 1).also {
-            manager.cancel(old); prefs(c).edit().putInt("id", it).apply()
+    /** Xiaomi ana ekranının rozet yayını: bildirim gerektirmez. Yeni sürümlerde dinlenmeyebilir. */
+    private fun tellHome(c: Context, total: Int) {
+        runCatching {
+            c.sendBroadcast(Intent("android.intent.action.APPLICATION_MESSAGE_UPDATE")
+                .putExtra("android.intent.extra.update_application_component_name", c.packageName + "/" + MainActivity::class.java.name)
+                .putExtra("android.intent.extra.update_application_message_text", if (total == 0) "" else total.toString()))
         }
-        manager.notify(id, Notification.Builder(c, CHANNEL)
-            .setSmallIcon(R.drawable.ic_msg)
-            .setColor(0xFF2F7BF6.toInt())
-            .setContentTitle("$total okunmamış mesaj")
-            .setContentText(who)
-            .setStyle(Notification.BigTextStyle().bigText(who))
-            .setGroup("okunmayan") // gelen mesaj bildirimleriyle tek grupta toplanmasın
-            // setOngoing yok: Xiaomi silinemeyen bildirimleri rozette saymaz
-            .setOnlyAlertOnce(true).setShowWhen(false)
-            .setContentIntent(open).setDeleteIntent(again)
-            .setNumber(total).setBadgeIconType(Notification.BADGE_ICON_SMALL)
-            .build().badge(total))
     }
 }
 
 /**
  * Bildirimin simge rozetine kattığı sayı. Xiaomi (MIUI/HyperOS) normalde her bildirimi 1 sayar; kendi alanıyla değiştirilir.
- * Sayıyı yalnızca [Unread] verir, öteki bildirimler 0 katar; yoksa aynı mesaj iki kez sayılırdı.
+ * Mesaj bildirimi sohbetindeki okunmamış sayısını, hatırlatıcı 0 verir.
  */
 fun Notification.badge(count: Int): Notification = apply {
     runCatching {
@@ -139,10 +125,10 @@ fun Notification.badge(count: Int): Notification = apply {
     }
 }
 
-/** Telefon açılınca, uygulama güncellenince ya da bildirim silinince simgedeki sayıyı yeniden koyar. */
+/** Telefon açılınca ve uygulama güncellenince simgedeki sayıyı günceller, eski kalıcı bildirimi kaldırır. */
 class UnreadReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val pending = goAsync()
-        Thread { try { runCatching { Unread.update(c.applicationContext, fresh = true) } } finally { pending.finish() } }.start()
+        Thread { try { runCatching { Unread.update(c.applicationContext) } } finally { pending.finish() } }.start()
     }
 }
