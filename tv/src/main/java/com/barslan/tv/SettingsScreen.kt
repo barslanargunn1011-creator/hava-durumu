@@ -447,7 +447,7 @@ private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
             Action(if (pending.isEmpty()) "Yeniden denetle" else "Hepsini güncelle", first) { if (pending.isEmpty()) up.check() else up.install(pending) }
         }
         items(list, key = { it.apk }) { a ->
-            Action("${a.name}: " + when { !a.installed -> "kurulu değil · kur"; a.newer -> "güncelle"; else -> "güncel" }) { if (!a.installed || a.newer) up.install(listOf(a)) else s.toast("${a.name} güncel") }
+            Action("${a.name} " + when { !a.installed -> "${a.latest} · kurulu değil, kur"; a.newer -> "${a.current} → ${a.latest} · güncelle"; else -> "${a.current} · güncel" }) { if (!a.installed || a.newer) up.install(listOf(a)) else s.toast("${a.name} güncel") }
             if (a.newer && a.change.isNotEmpty()) Info(a.change)
         }
         item { Action("Kendiliğinden güncelle: " + if (auto) "Açık" else "Kapalı") { auto = !auto; s.prefs.autoUpdate = auto } }

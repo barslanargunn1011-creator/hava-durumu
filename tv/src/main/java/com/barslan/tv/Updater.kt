@@ -33,6 +33,8 @@ class Updater private constructor(context: Context) {
     data class Item(
         val pkg: String, val apk: String, val name: String,
         val version: Long = 0, val size: Long = 0, val change: String = "", val installed: Boolean = false, val newer: Boolean = false,
+        /** Görünen sürüm adları: kurulu olan ve yayındaki. */
+        val current: String = "", val latest: String = "",
     )
 
     private val ctx = context.applicationContext
@@ -71,6 +73,8 @@ class Updater private constructor(context: Context) {
         if (Build.VERSION.SDK_INT >= 28) i.longVersionCode else @Suppress("DEPRECATION") i.versionCode.toLong()
     }.getOrDefault(-1)
 
+    private fun installedName(pkg: String): String = runCatching { ctx.packageManager.getPackageInfo(pkg, 0).versionName }.getOrNull().orEmpty()
+
     private fun fetch(): Boolean = runCatching {
         val o = JSONObject(open(BASE + "apps.json").run { try { inputStream.bufferedReader().readText() } finally { disconnect() } })
         items.value = CATALOG.mapNotNull { a ->
@@ -79,7 +83,8 @@ class Updater private constructor(context: Context) {
             val version = j.getLong("version")
             // Sürüm kodu CI'da 1000 + commit sayısı olarak yazılır; kurulu sürümü doğrudan okuruz (kayıtlı sürüm yanlış kalabiliyordu).
             val have = code
-            a.copy(version = version, size = j.optLong("size"), change = j.optString("change"), installed = code >= 0, newer = code >= 0 && version > have)
+            a.copy(version = version, size = j.optLong("size"), change = j.optString("change"), installed = code >= 0, newer = code >= 0 && version > have,
+                current = installedName(a.pkg), latest = j.optString("versionName"))
         }
         true
     }.onFailure { Log.w(TAG, "Denetim başarısız", it) }.getOrDefault(false)
