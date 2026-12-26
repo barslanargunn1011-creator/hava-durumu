@@ -55,7 +55,6 @@ val CATALOG = listOf(
     App("com.barslan.kumanda", "tv-kumandasi.apk", "TV Kumandası", "Android TV ve Google TV'yi telefondan yönet, TV'ye yazı yaz", 0xFF2563EB, "Araçlar"),
     App("com.barslan.duvar", "duvar-kagidi.apk", "Duvar Kâğıdı", "Çizimler ve fotoğraflar, kendiliğinden değişen duvar kâğıdı", 0xFF7C5CFF, "Medya"),
     App("com.barslan.sifre", "sifreler.apk", "Şifreler", "Şifrelerin telefonunda, Google'a bağlı kalmadan; sitelerde ve uygulamalarda kendiliğinden doldurur", 0xFF1F3B73, "Güvenlik"),
-    App("com.barslan.ada", "ada.apk", "Ada", "Kamera çentiğinde bildirimler, oynayan müzik ve aramalar", 0xFF30B0C7, "Araçlar"),
     App("com.barslan.ankara", "ankara-ulasim.apk", "Ankara Ulaşım", "Ankara'da otobüs, metro ve Ankaray ile yol tarifi, canlı otobüsler, inme uyarısı", 0xFFE0304E, "Araçlar"),
     App("com.barslan.mesai", "mesai.apk", "Mesailerim", "Mesai, izin, vardiya ve gider takibi; maaş, tazminat ve rapor parası hesapları", 0xFF0B8A7B, "Finans"),
     App("com.barslan.arac", "arac-takip.apk", "Araç Takip", "Yakıt tüketimi, bakım, muayene, sigorta, masraf ve park yeri", 0xFF0F7A55, "Araçlar"),
