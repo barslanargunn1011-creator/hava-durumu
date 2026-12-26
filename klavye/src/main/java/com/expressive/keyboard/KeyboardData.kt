@@ -166,6 +166,10 @@ data class KeyModel(
     /** Клавиша добавлена в редакторе раскладки: она дополняет ряд, а не занимает чужое место. */
     val added: Boolean = false
 ) {
+    /** Virgül: uzun basınca ayarlar. Kullanıcı bu tuşa kendi sembollerini koyduysa onlar geçerli. */
+    val ayarTusu: Boolean
+        get() = (label == "," || label == "،") && action == null && UserVariants.variants(label, false) == null
+
     fun variants(upper: Boolean): List<String> {
         // свои символы пользователя важнее всего остального (настройка «Символы при удержании»)
         if (type == KeyType.CHARACTER || customVariants != null) UserVariants.variants(label, upper)?.let { return it }

@@ -246,6 +246,9 @@ internal suspend fun AwaitPointerEventScope.awaitPressEnd(id: PointerId): Boolea
 internal val VARIANT_KEY = KeyModel("")
 internal const val DELETE_WORD = "\u0000word"
 
+/** Virgülün köşesindeki küçük dişli. */
+private const val AYAR_ISARETI = "⚙\uFE0E"
+
 internal fun hintFor(label: String, variants: List<String>): String? {
     if (variants.size <= 1) return null
     return variants.firstOrNull { it.length == 1 && it[0].isDigit() }
@@ -383,6 +386,7 @@ internal fun KeyView(
     val skinCache = remember { SkinKeyCache() }
     val isChar = key.type == KeyType.CHARACTER
     val hintsPair = if (isChar) remember(key, variantsPair, hold, userSet) {
+        if (key.ayarTusu) return@remember AYAR_ISARETI to AYAR_ISARETI
         val baseHint = hold ?: (if (userSet) UserVariants.primary(key.label) else null)
         val lo = baseHint ?: hintFor(key.shownLabel(false), variantsPair.first)
         val hi = baseHint ?: hintFor(key.shownLabel(true), variantsPair.second)
@@ -764,7 +768,7 @@ internal fun KeyView(
                                     out.all { it.isLetterOrDigit() } && !(glideOn && act.glidePending())
                                 val rawHint = if (letterKey) (if (keyUpper) cHintsPair?.second else cHintsPair?.first) else null
                                 val hintShown = cHintAllowed && rawHint != null && !(cNumberRow && rawHint.length == 1 && rawHint[0].isDigit())
-                                var upSymbol = if (letterKey && cSettings.swipeUpHint && hintShown) rawHint else null
+                                var upSymbol = if (letterKey && !k.ayarTusu && cSettings.swipeUpHint && hintShown) rawHint else null
                                 val a0 = anchor()
                                 // точка касания внутри клавиши (-0.5…0.5) — автоисправление учитывает, куда попал палец
                                 var touchX = (down.position.x - inset.x) / iw - 0.5f
@@ -812,11 +816,14 @@ internal fun KeyView(
                                 val upDist = max(26.dp.toPx(), ih * (1.22f - 0.44f * sensitivity))
                                 val slideDist = max((28f - 12f * sensitivity).dp.toPx(), iw * 0.5f)
                                 // удержание кнопки языка может делать своё действие (настройка), а не открывать список языков
-                                val globeAction = k.type == KeyType.GLOBE && cSettings.globeLongPress != "LANGUAGES"
+                                // virgüle uzun basınca Gboard gibi ayarlar açılır
+                                val ayarTusu = k.ayarTusu
+                                val globeAction = ayarTusu || (k.type == KeyType.GLOBE && cSettings.globeLongPress != "LANGUAGES")
                                 val holdable = vars.size > 1 || (vars.size == 1 && vars[0] != out)
                                 val downWall = SystemClock.uptimeMillis()
-                                var holdAt = if ((holdable && !globeAction) || (globeAction && cSettings.globeLongPress != "OFF")) {
-                                    downWall + cSettings.longPressMs.toLong()
+                                var holdAt = if ((holdable && !globeAction) || (globeAction && (ayarTusu || cSettings.globeLongPress != "OFF"))) {
+                                    // ayarlar yanlışlıkla açılmasın diye biraz daha uzun basış ister
+                                    downWall + cSettings.longPressMs.toLong() + (if (ayarTusu) 150L else 0L)
                                 } else Long.MAX_VALUE
                                 var gesture = KeyGesture.CANCELED
                                 var last = down.position
@@ -937,7 +944,7 @@ internal fun KeyView(
                                     }
                                     KeyGesture.HOLD, KeyGesture.SLIDE -> if (globeAction) {
                                         act.keyTick()
-                                        act.globeHold()
+                                        if (ayarTusu) act.openSettings() else act.globeHold()
                                         // дождаться отпускания, чтобы оно не сработало как нажатие
                                         while (true) {
                                             val ch = awaitPointerEvent().changes.firstOrNull { it.id == id } ?: break

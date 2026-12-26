@@ -177,6 +177,7 @@ internal fun GetirBolumu(bitti: () -> Unit) {
             val r = withContext(Dispatchers.IO) {
                 runCatching { Getir.coz(context.contentResolver.openInputStream(uri)!!.use { Getir.metin(it) }) }
             }
+            r.exceptionOrNull()?.let { android.util.Log.w("ExpressiveKeyboard", "getir", it) }
             when (val i = r.getOrNull()) {
                 null -> Toast.makeText(context, "Alınamadı: ${r.exceptionOrNull()?.message ?: "dosya okunamadı"}", Toast.LENGTH_LONG).show()
                 is Getir.Icerik.Gboard -> calistir { Getir.gboard(context, i.kayitlar) }
