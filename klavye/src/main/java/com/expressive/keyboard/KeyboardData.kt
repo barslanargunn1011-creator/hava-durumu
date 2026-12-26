@@ -382,9 +382,9 @@ object KeyboardLayouts {
             buildList {
                 add(KeyModel(mode, KeyType.MODE_SYMBOLS, modeW, if (letters && !withPunct) (if (arabicRtl) rtlArabicPunctuation else punctuation) else emptyList()))
                 if (globe) add(KeyModel("globe", KeyType.GLOBE, sideW, if (languages.size > 1) languages else emptyList()))
+                left?.let { add(it.copy(weight = sideW)) }
                 if (emoji) add(KeyModel("emoji", KeyType.STICKERS, sideW))
                 if (withPunct) add(KeyModel(if (arabicRtl) "،" else ",", weight = sideW, customVariants = if (arabicRtl) RTL_COMMA_VARIANTS else COMMA_VARIANTS))
-                left?.let { add(it.copy(weight = sideW)) }
                 add(KeyModel(space, KeyType.SPACE, spaceWeight))
                 right?.let { add(it.copy(weight = sideW)) }
                 if (withPunct) add(KeyModel(".", weight = sideW, customVariants = if (arabicRtl) RTL_PERIOD_VARIANTS else PERIOD_VARIANTS))

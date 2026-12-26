@@ -1761,8 +1761,8 @@ class ComposeKeyboardService : InputMethodService(),
                     }
                 }
             }
-            // çoklu dil: üçüncü öneri boşsa ya da asıl dilde bu harflerle az kelime varsa öbür dilden
-            if (s.cokluDil && word.length >= 3 && extra.isEmpty() && !chips[2].isEmoji) {
+            // çoklu dil: asıl dilde bu harflerle yeterli kelime yoksa üçüncü öneri öbür dilden
+            if (s.cokluDil && word.length >= 3 && extra.isEmpty() && chips[2].isEmpty) {
                 val yabanci = withContext(Dispatchers.Default) { WordPredictorEngine.ekDilOnerisi(word, lang) }
                 if (yabanci != null && chips.none { it.commitWord.equals(yabanci, true) }) chips[2] = SuggestionChipModel(yabanci, yabanci)
             }

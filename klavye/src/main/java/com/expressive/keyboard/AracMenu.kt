@@ -247,7 +247,7 @@ private fun DuzenleIzgara(
 
     LazyVerticalGrid(
         GridCells.Fixed(2),
-        modifier.pointerInput(Unit) {
+        modifier.pointerInput(gorunen) {
             detectDragGesturesAfterLongPress(
                 onDragStart = { p ->
                     altinda(p)?.let { id ->
@@ -287,6 +287,8 @@ private fun DuzenleIzgara(
             )
         },
         state = izgara,
+        // taşırken liste parmağı kapmasın; kenardaki kaymayı yukarısı yapıyor
+        userScrollEnabled = tasinan == null,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -335,6 +337,18 @@ private fun Isaret(ikon: androidx.compose.ui.graphics.vector.ImageVector, ad: St
     Box(modifier.size(46.dp).clip(CircleShape).clickable(onClick = tikla), contentAlignment = Alignment.Center) {
         Box(Modifier.size(24.dp).clip(CircleShape).background(palette.accent), contentAlignment = Alignment.Center) {
             Icon(ikon, ad, tint = palette.onAccent, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+/** Üst çubuktaki dört kare. */
+@Composable
+internal fun DortKare(renk: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        repeat(2) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(2) { Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.5.dp)).background(renk)) }
+            }
         }
     }
 }

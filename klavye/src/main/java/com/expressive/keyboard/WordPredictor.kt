@@ -3430,7 +3430,7 @@ object WordPredictorEngine {
 
         val chips = when {
             fix != null -> listOf(
-                SuggestionChipModel("«$clean»", clean, isKeepExact = true),
+                SuggestionChipModel("“$clean”", clean, isKeepExact = true),
                 SuggestionChipModel(fix, fix, isPrimary = true),
                 (sysAlt.firstOrNull() ?: comps.firstOrNull() ?: alternativeTo(fix, lower, lang, previous, touches, cap, allCaps))
                     ?.let { SuggestionChipModel(it, it) } ?: SuggestionChipModel.EMPTY
@@ -3446,7 +3446,7 @@ object WordPredictorEngine {
                 comps.getOrNull(1)?.let { SuggestionChipModel(it, it) } ?: SuggestionChipModel.EMPTY
             )
             comps.isNotEmpty() -> listOf(
-                SuggestionChipModel("«$clean»", clean, isKeepExact = true),
+                SuggestionChipModel("“$clean”", clean, isKeepExact = true),
                 SuggestionChipModel(comps[0], comps[0], isPrimary = true),
                 comps.getOrNull(1)?.let { SuggestionChipModel(it, it) } ?: SuggestionChipModel.EMPTY
             )

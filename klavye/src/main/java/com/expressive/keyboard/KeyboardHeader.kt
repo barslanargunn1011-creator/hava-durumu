@@ -311,7 +311,7 @@ internal fun HeaderBar(
                         leftCancelsVoice -> Icon(Icons.Rounded.Close, contentDescription = tr("Отмена"), tint = btnFg, modifier = Modifier.size(21.dp))
                         panel == ActivePanel.MENU -> Icon(Icons.Rounded.Close, "Kapat", tint = btnFg, modifier = Modifier.size(22.dp))
                         panel != ActivePanel.KEYBOARD -> SlotIcon("back", btnFg, 22.dp) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = btnFg, modifier = Modifier.size(22.dp)) }
-                        else -> SlotIcon("menu", btnFg, 22.dp) { GlyphIcon(Glyph.GRID, btnFg, 22.dp) }
+                        else -> SlotIcon("menu", btnFg, 22.dp) { DortKare(btnFg) }
                     }
                 }
             }
