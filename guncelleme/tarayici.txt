@@ -1,3 +1,4 @@
+Uygulama simgesi yenilendi.
 DNS'e aç/kapa geldi, yazdığın DNS sen silmedikçe kayıtlı kalır. Google robot doğrulaması isteyince arama DuckDuckGo'da açılır.
 Google robot doğrulaması isteyince arama kendiliğinden DuckDuckGo'da açılır. Doğrulamanın sık çıkması için de düzeltme yapıldı.
 Yeni: video indirme düğmesi, yapay zekâya sorma, gizli yer imleri, veri tasarrufu ve takip kodsuz link kopyalama.
