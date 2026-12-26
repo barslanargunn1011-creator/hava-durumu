@@ -114,6 +114,9 @@ class IslandOverlay(base: Context) {
     private enum class Mode { HIDDEN, COMPACT, CARD }
 
     private val c = base
+    private val font = runCatching { base.resources.getFont(R.font.lexend) }.getOrDefault(Typeface.DEFAULT)
+    private val regular = weight(400)
+    private val semi = weight(600)
     private val wm = c.getSystemService(WindowManager::class.java)!!
     private val handler = Handler(Looper.getMainLooper())
     private val dens = c.resources.displayMetrics.density
@@ -213,14 +216,14 @@ class IslandOverlay(base: Context) {
 
     private fun buildCard() {
         card.orientation = LinearLayout.VERTICAL
-        card.setPadding(dp(20), dp(12), dp(20), dp(18))
+        card.setPadding(dp(20), dp(13), dp(20), dp(22))
         head.setTextColor(SOFT)
         card.addView(head)
 
         val row = LinearLayout(c)
         row.gravity = Gravity.CENTER_VERTICAL
-        round(image, 15)
-        row.addView(image, LinearLayout.LayoutParams(dp(64), dp(64)).apply { rightMargin = dp(14) })
+        round(image, 17)
+        row.addView(image, LinearLayout.LayoutParams(dp(68), dp(68)).apply { rightMargin = dp(15) })
         val texts = LinearLayout(c)
         texts.orientation = LinearLayout.VERTICAL
         sub.setTextColor(SOFT)
@@ -246,8 +249,8 @@ class IslandOverlay(base: Context) {
         toggle.setOnClickListener { press("toggle") }
         toggle.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x26FFFFFF); setStroke(dp(1), 0x59FFFFFF) }
         for (b in listOf(prev, toggle, next)) {
-            val size = if (b === toggle) 56 else 48
-            val pad = if (b === toggle) 13 else 11
+            val size = if (b === toggle) 60 else 50
+            val pad = if (b === toggle) 14 else 11
             b.setPadding(dp(pad), dp(pad), dp(pad), dp(pad))
             controls.addView(b, LinearLayout.LayoutParams(dp(size), dp(size)).apply { leftMargin = dp(16); rightMargin = dp(16) })
         }
@@ -412,11 +415,11 @@ class IslandOverlay(base: Context) {
         root.camR = (min(hole?.width() ?: 0, hole?.height() ?: 0) / 2f).coerceIn(dp(9).toFloat(), dp(14).toFloat())
 
         // Durum çubuğuna yapılan dokunuşlar bize gelmez; hap bu yüzden çubuğun biraz altına sarkar
-        val half = dp(if (item?.media == true) 66 else 78).toFloat()
+        val half = dp(if (item?.media == true) 62 else 72).toFloat()
         pillRect.set(x - half, max(dp(2).toFloat(), y - dp(21)), x + half, max(y + dp(21), status + dp(12).toFloat()))
 
         val w = min(screenW - dp(16), dp(440))
-        val top = max(status.toFloat(), y + root.camR + dp(5)) + dp(12)
+        val top = max(status - dp(8).toFloat(), y + root.camR + dp(5) + dp(3))
         card.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -429,7 +432,7 @@ class IslandOverlay(base: Context) {
         val key = if (i.call) "call" else if (i.media) i.id + i.title + i.text + (i.image != null) else i.pkg
         if (key != tintKey) {
             tintKey = key
-            root.tint = Glass.tint(img, if (i.call) GREEN else null)
+            root.tint = Glass.tint(img, i.image != null)
         }
         val color = root.tint?.color ?: Color.WHITE
 
@@ -440,7 +443,7 @@ class IslandOverlay(base: Context) {
         pillText.visibility = if (i.media) View.GONE else View.VISIBLE
         pillText.setTextColor(if (i.call) GREEN else Color.WHITE)
 
-        head.text = appName(i.pkg) + if (i.more > 0) "  +${i.more}" else ""
+        head.text = (if (i.media) "Müzik" else appName(i.pkg)) + if (i.more > 0) "  +${i.more}" else ""
         image.setImageBitmap(img)
         title.text = i.title
         title.maxLines = 1
@@ -525,8 +528,12 @@ class IslandOverlay(base: Context) {
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         includeFontPadding = false
-        if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = if (bold) semi else regular
     }
+
+    private fun weight(w: Int): Typeface = runCatching {
+        Typeface.Builder(c.resources, R.font.lexend).setFontVariationSettings("'wght' $w").build()
+    }.getOrNull() ?: font
 
     private fun round(v: ImageView, r: Int) {
         v.scaleType = ImageView.ScaleType.CENTER_CROP

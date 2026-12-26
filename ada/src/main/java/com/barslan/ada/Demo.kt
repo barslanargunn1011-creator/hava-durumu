@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Shader
 import android.os.Handler
 import android.os.Looper
@@ -70,21 +71,34 @@ object Demo {
         }
     }
 
-    /** Örnek albüm kapağı: gece denizinde ay ışığı halkaları. */
+    /** Örnek albüm kapağı: alacakaranlıkta tepeler ve hilal. */
     private fun cover(): Bitmap {
         val b = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = LinearGradient(
-            0f, 0f, 256f, 256f,
-            intArrayOf(0xFF1B1464.toInt(), 0xFF6A2FD0.toInt(), 0xFF18B6C9.toInt()), null, Shader.TileMode.CLAMP
+            0f, 0f, 0f, 256f,
+            intArrayOf(0xFF3A1C71.toInt(), 0xFFD7467A.toInt(), 0xFFFF8A4C.toInt(), 0xFFFFC371.toInt()),
+            floatArrayOf(0f, 0.4f, 0.72f, 1f), Shader.TileMode.CLAMP
         )
         cv.drawRect(0f, 0f, 256f, 256f, p)
         p.shader = null
-        for (i in 5 downTo 1) {
-            p.color = Glass.alpha(0xFFFFFFFF.toInt(), 22 + (5 - i) * 14)
-            cv.drawCircle(176f, 86f, i * 24f, p)
-        }
+        p.color = 0xFFFFF1D6.toInt()
+        cv.drawCircle(178f, 74f, 26f, p)
+        p.color = 0xFF7A2E78.toInt()
+        cv.drawCircle(166f, 66f, 24f, p)
+        p.color = 0xFFB5406F.toInt()
+        cv.drawPath(hill(196f, 158f), p)
+        p.color = 0xFF5A235E.toInt()
+        cv.drawPath(hill(168f, 214f), p)
         return b
+    }
+
+    private fun hill(left: Float, right: Float) = Path().apply {
+        moveTo(0f, left)
+        cubicTo(80f, left - 50f, 150f, right + 50f, 256f, right)
+        lineTo(256f, 256f)
+        lineTo(0f, 256f)
+        close()
     }
 }
