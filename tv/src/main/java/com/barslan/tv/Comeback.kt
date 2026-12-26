@@ -28,6 +28,22 @@ object Comeback {
         return at > 0 && System.currentTimeMillis() - at in 0..WINDOW
     }
 
+    /** Kurulumdan hemen önce TV Tarayıcı'daki "BuGök güncelleniyor" ekranını öne getirir (arka plan iş parçacığında çağrılır). */
+    fun cover(c: Context) {
+        val before = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        val i = Intent().setClassName("com.barslan.tvtarayici", "com.barslan.tvtarayici.UpdateCover")
+            .putExtra("before", before).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (c.packageManager.resolveActivity(i, 0) == null) return
+        // Ekran çizilmeden kurulum başlarsa altta kalan uygulama yine görünür
+        if (runCatching { c.startActivity(i) }.isSuccess) Thread.sleep(1500)
+    }
+
+    /** Kurulum olmadı: örtü ekranında kalınmasın. */
+    fun failed(c: Context) {
+        Prefs(c).setComeback(0)
+        if (!MainActivity.visible) open(c.applicationContext)
+    }
+
     /** Kurulumdan sonra bu anlarda bakılır (ms). */
     private val CHECKS = listOf(0L, 700L, 1500L, 2500L, 4000L, 6000L, 8500L, 12_000L)
     private var running = false
@@ -41,7 +57,6 @@ object Comeback {
         if (running) return
         if (force && !waiting(ctx)) mark(ctx)
         if (!waiting(ctx)) {
-            log(ctx, "kuruldu; önde başka uygulama olduğu için dönülmedi")
             return
         }
         running = true

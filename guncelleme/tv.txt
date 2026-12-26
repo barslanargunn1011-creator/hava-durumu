@@ -1,3 +1,4 @@
+Güncellemeden sonra her zaman ana ekran açılır; güncellenirken YouTube yerine "BuGök güncelleniyor" ekranı durur.
 Güncelleme ekranında sürüm numarası yazar. Güncelleme bitince YouTube gibi son uygulama öne gelirse BuGök yeniden ana ekrana döner.
 Güncelleme bitince ana ekrana dönmek için gereken izni BuGök güncellemeden önce kendisi ister.
 Üst çubukta saat ve derece en kalın; tarih, konum, hava durumu ve selamlama yazıları da daha kalın.

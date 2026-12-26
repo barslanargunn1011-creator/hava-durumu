@@ -1,1 +1,2 @@
+BuGök güncellenirken önde duran ekran eklendi; bitince ana ekranı açar.
 TV Tarayıcı: sitelerdeki çerez onay pencereleri otomatik gizlenir; hızlı erişimden BJK ve Kartal Yuvası kaldırıldı.

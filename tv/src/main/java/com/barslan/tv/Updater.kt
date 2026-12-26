@@ -142,9 +142,17 @@ class Updater private constructor(context: Context) {
             runCatching {
                 val f = download(a)
                 status.value = "${a.name} kuruluyor…"
+                if (a.pkg == ctx.packageName) awaitOthers(list)
                 commit(a, f, silent = false)
             }.onFailure { Log.w(TAG, "Kurulamadı", it); status.value = "${a.name}: kurulamadı (${it.message})" }
         }
+    }
+
+    /** Örtü ekranı TV Tarayıcı'da olduğu için önce onun güncellemesi bitsin (en çok 25 sn). */
+    private fun awaitOthers(list: List<Item>) {
+        val others = list.filter { it.pkg != ctx.packageName }
+        val end = System.currentTimeMillis() + 25_000
+        while (System.currentTimeMillis() < end && others.any { installedCode(it.pkg) < it.version }) Thread.sleep(500)
     }
 
     /** Günlük iş: yeni sürümü indirir; ekran kapalıysa sessizce kurar, açıksa bir kez haber verir. */
@@ -166,6 +174,8 @@ class Updater private constructor(context: Context) {
 
     private fun quiet() {
         if (!prefs.autoUpdate || interactive() || Build.VERSION.SDK_INT < 31 || !ctx.packageManager.canRequestPackageInstalls()) return
+        // Ekran kapalıyken müzik dinleniyorsa bölünmesin; sonraki kapanışta kurulur.
+        if (ctx.getSystemService(android.media.AudioManager::class.java)?.isMusicActive == true) return
         for (a in items.value.filter { it.installed && it.newer }.sortedBy { it.pkg == ctx.packageName }) {
             val f = File(dir, "${a.version}-${a.apk}")
             if (f.exists() && f.length() == a.size) runCatching { commit(a, f, silent = true) }.onFailure { Log.w(TAG, "Sessiz kurulum olmadı", it) }
@@ -178,10 +188,13 @@ class Updater private constructor(context: Context) {
             setAppPackageName(a.pkg)
             if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
-        if (a.pkg == ctx.packageName && (!silent || MainActivity.front)) Comeback.mark(ctx)
+        val self = a.pkg == ctx.packageName
+        if (self) Comeback.mark(ctx)
         val id = installer.createSession(params)
         installer.openSession(id).use { s ->
             s.openWrite("apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
+            // Dosya hazır; BuGök kapanmadan hemen önce örtü ekranı öne gelsin.
+            if (self) Comeback.cover(ctx)
             val i = Intent(ctx, InstallReceiver::class.java).putExtra("apk", a.apk).putExtra("version", a.version).putExtra("silent", silent)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             s.commit(PendingIntent.getBroadcast(ctx, id, i, flags).intentSender)
@@ -204,14 +217,18 @@ class Updater private constructor(context: Context) {
                 runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { system(apk, version) }
             }
             PackageInstaller.STATUS_SUCCESS -> {
-                if (a.pkg == ctx.packageName) Comeback.afterUpdate(ctx, force = !silent)
+                if (a.pkg == ctx.packageName) Comeback.afterUpdate(ctx, force = true)
                 prefs.setInstalledVersion(apk, version)
                 dir.listFiles()?.filter { it.name.endsWith("-$apk") }?.forEach { it.delete() }
                 status.value = "${a.name} güncellendi"
                 pool.execute { fetch() }
             }
-            PackageInstaller.STATUS_FAILURE_ABORTED -> if (!silent) status.value = "${a.name}: kurulum iptal edildi"
+            PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                if (a.pkg == ctx.packageName) Comeback.failed(ctx)
+                if (!silent) status.value = "${a.name}: kurulum iptal edildi"
+            }
             else -> {
+                if (a.pkg == ctx.packageName) Comeback.failed(ctx)
                 Log.w(TAG, "Kurulum sonucu $code: ${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}")
                 if (!silent && !system(apk, version)) status.value = "${a.name}: kurulamadı (${i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)})"
             }
