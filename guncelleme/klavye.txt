@@ -1,1 +1,1 @@
-Gboard kelimelerini alır: Gboard'da Kişisel sözlük → Dışa aktar → Klavye. WhatsApp sohbetinden ve kişi adlarından da öğrenir.
+Ana ekranda simgesi yok; virgüle uzun basınca ayarlar açılır. Gboard sözlüğünden, WhatsApp sohbetinden ve kişi adlarından kelime alır.
