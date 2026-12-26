@@ -16,8 +16,9 @@ class TurkceTest {
         WordPredictorEngine.installDictionary(
             tr, oku("tr"), RareWords.parse(oku("tr_more")),
             oku("tr_typos").map { it.split(' ') }.associate { it[0] to it[1] },
-            BigramModel(java.nio.ByteBuffer.wrap(File("src/main/assets/dict/tr_bi.txt").readBytes()), false),
-            BigramModel(java.nio.ByteBuffer.wrap(File("src/main/assets/dict/tr_tri.txt").readBytes()), true)
+            bigrams = BigramModel(java.nio.ByteBuffer.wrap(File("src/main/assets/dict/tr_bi.txt").readBytes()), false),
+            trigrams = BigramModel(java.nio.ByteBuffer.wrap(File("src/main/assets/dict/tr_tri.txt").readBytes()), true),
+            names = oku("tr_names").toSet()
         )
     }
 
