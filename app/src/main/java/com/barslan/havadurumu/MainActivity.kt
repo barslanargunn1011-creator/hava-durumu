@@ -97,16 +97,6 @@ private fun sky(w: Weather?) = Brush.verticalGradient(
 
 private fun deg(v: Double) = "${v.roundToInt()}°"
 
-// ABD AQI ölçeği (Open-Meteo us_aqi) için Türkçe sınıflandırma
-private fun aqiLabel(v: Int) = when {
-    v <= 50 -> "İyi"
-    v <= 100 -> "Orta"
-    v <= 150 -> "Hassas gruplara zararlı"
-    v <= 200 -> "Sağlıksız"
-    v <= 300 -> "Çok sağlıksız"
-    else -> "Tehlikeli"
-}
-
 @Composable
 fun App() {
     val context = LocalContext.current
@@ -258,6 +248,9 @@ fun App() {
             } else if (picking) {
                 BackHandler { picking = false; target = "" }
                 Picker(target, saved, ::select, ::useLocation, { target = it }, ::toggleFav, ::removeSaved)
+            } else if (havaAcik.value) {
+                BackHandler { havaAcik.value = false }
+                HavaSayfasi(place) { havaAcik.value = false }
             } else if (settingsOpen) {
                 BackHandler { settingsOpen = false }
                 AlertSettings(prefs) { settingsOpen = false }
@@ -435,12 +428,13 @@ private fun LazyListScope.dailySection(w: Weather, tab: Int) {
 }
 
 private fun LazyListScope.detailSection(w: Weather, onSettings: () -> Unit) {
+    item { HavaKarti(w.aqi) }
     item {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Pair2("HİSSEDİLEN", deg(w.feels), "NEM", "%${w.humidity}")
             Pair2("RÜZGAR", "${w.wind.roundToInt()} km/sa", "UV İNDEKSİ", "${w.uv.roundToInt()}")
             Pair2("BASINÇ", "${w.pressure.roundToInt()} hPa", "YAĞIŞ OLASILIĞI", "%${w.days[0].rain}")
-            Pair2("HAVA KALİTESİ", w.aqi?.let { "$it · ${aqiLabel(it)}" } ?: "Veri yok", "ŞU AN YAĞIŞ", "%${w.hours.firstOrNull()?.rain ?: 0}")
+            Pair2("BUGÜNKÜ YAĞIŞ", "${w.days[0].mm.roundToInt()} mm", "ŞU AN YAĞIŞ", "%${w.hours.firstOrNull()?.rain ?: 0}")
         }
     }
     item {
