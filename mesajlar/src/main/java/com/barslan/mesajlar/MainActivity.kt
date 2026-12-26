@@ -212,22 +212,17 @@ private fun App(target: Pair<Long, String>?, draft: String, onClear: () -> Unit)
     }
     if (screen != Screen.MAIN) BackHandler { screen = Screen.MAIN }
 
-    LaunchedEffect(Unit) { if (isDef && Unread.shouldAsk(context)) badgeDialog.value = true }
-    if (badgeDialog.value) {
-        val close = { badgeDialog.value = false; Unread.asked(context) }
-        val report by androidx.compose.runtime.produceState("Bakılıyor…") { value = withContext(Dispatchers.IO) { Unread.report(context) } }
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = close,
-            title = { Text("Simgede mesaj sayısı") },
-            text = { Text("$report\n\nDene'ye basınca ana ekrana dönülür; 5 saniye sonra simgede 3 görünmeli.", fontSize = 14.sp) },
-            confirmButton = { androidx.compose.material3.TextButton({
-                close(); Unread.test(context)
-                context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }) { Text("Dene", color = ACCENT) } },
-            dismissButton = { androidx.compose.material3.TextButton({ close(); Unread.openSettings(context) }) { Text("Ayarı aç", color = ACCENT) } },
-            containerColor = SURFACE, titleContentColor = INK, textContentColor = INK
-        )
-    }
+    if (badgeDialog.value) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { badgeDialog.value = false },
+        title = { Text("Simgede mesaj sayısı") },
+        text = { Text("Mesajlar simgesinin aynısı, üstünde okunmamış sayısıyla ana ekrana eklenir. Bildirimi kaydırsan da sayı kalır, okudukça azalır.\n\nEkledikten sonra eski Mesajlar simgesini ana ekrandan kaldırabilirsin.") },
+        confirmButton = { androidx.compose.material3.TextButton({
+            badgeDialog.value = false
+            if (!BadgeWidget.pin(context)) toast(context, "Ana ekrana uzun bas, Widget'lardan Mesajlar simgesi (1×1)'i ekle")
+        }) { Text("Ana ekrana ekle", color = ACCENT) } },
+        dismissButton = { androidx.compose.material3.TextButton({ badgeDialog.value = false }) { Text("Vazgeç", color = MUTED) } },
+        containerColor = SURFACE, titleContentColor = INK, textContentColor = INK
+    )
 
     if (starredOpen) { StarredList(onBack = { starredOpen = false }, onOpen = { s -> starredOpen = false; open = s.threadId to s.address }); return }
 

@@ -17,7 +17,6 @@ import java.util.concurrent.Executors
  */
 object Unread {
     private val OLD_CHANNELS = listOf("okunmayan", "rozet") // eski kalıcı bildirimler; kanal silinince bildirim de kalkar
-    private fun prefs(c: Context) = c.getSharedPreferences("rozet", Context.MODE_PRIVATE)
     private val worker = Executors.newSingleThreadExecutor()
 
     private class Row(val thread: Long, val address: String, val body: String, val date: Long)
@@ -74,63 +73,6 @@ object Unread {
         }
     }
 
-    /** Bildirim ayarları: Xiaomi'de "simge rozetini göster" anahtarı burada ve çoğu uygulamada kapalı gelir. */
-    fun openSettings(c: Context) {
-        runCatching {
-            c.startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-    }
-
-    /** Simgedeki sayı neden çıkmıyor: telefonun bu uygulama için bildirdiği durum (ekran görüntüsüyle paylaşılır). */
-    fun report(c: Context): String {
-        val m = c.getSystemService(NotificationManager::class.java)
-        fun yes(b: Boolean?) = when (b) { true -> "açık"; false -> "KAPALI"; null -> "bilinmiyor" }
-        val home = c.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName
-        // Xiaomi'nin uygulamaya özel rozet anahtarı
-        val xiaomi = runCatching {
-            val r = c.contentResolver.call(android.net.Uri.parse("content://statusbar.notification"), "canShowBadge", null,
-                android.os.Bundle().apply { putString("package", c.packageName) })
-            if (r != null && r.containsKey("canShowBadge")) yes(r.getBoolean("canShowBadge")) else "bilinmiyor"
-        }.getOrElse { "okunamadı (${it.javaClass.simpleName})" }
-        val count = runCatching {
-            val n = Notification.Builder(c, "sms").setSmallIcon(R.drawable.ic_msg).build()
-            val extra = n.javaClass.getDeclaredField("extraNotification").apply { isAccessible = true }.get(n)
-            extra!!.javaClass.getDeclaredMethod("setMessageCount", Int::class.javaPrimitiveType).invoke(extra, 3)
-            "çalışıyor"
-        }.getOrElse { "çalışmıyor (${it.javaClass.simpleName})" }
-        val dots = runCatching { android.provider.Settings.Secure.getInt(c.contentResolver, "notification_badging") == 1 }.getOrNull()
-        return listOf(
-            "Bildirim izni: ${yes(m.areNotificationsEnabled())}",
-            "Mesajlar rozet anahtarı: $xiaomi",
-            "Mesaj kanalı rozeti: ${yes(m.getNotificationChannel("sms")?.canShowBadge())}",
-            "Telefonun genel rozeti: ${yes(dots)}",
-            "Xiaomi sayı yöntemi: $count",
-            "Paneldeki mesaj bildirimi: ${m.activeNotifications.size}",
-            "Okunmamış mesaj: ${runCatching { counts(c).values.sum() }.getOrDefault(-1)}",
-            "Varsayılan SMS uygulaması: ${if (isDefault(c)) "evet" else "HAYIR"}",
-            "Ana ekran: $home",
-            "Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.VERSION.INCREMENTAL}"
-        ).joinToString("\n")
-    }
-
-    /** 5 saniye sonra 3 sayılı bir deneme bildirimi; bir dakika sonra kendiliğinden kalkar. */
-    fun test(c: Context) {
-        val app = c.applicationContext
-        worker.execute { runCatching {
-            java.lang.Thread.sleep(5000)
-            val m = app.getSystemService(NotificationManager::class.java)
-            m.createNotificationChannel(android.app.NotificationChannel("sms", "Mesajlar", NotificationManager.IMPORTANCE_HIGH))
-            m.notify(-5, Notification.Builder(app, "sms").setSmallIcon(R.drawable.ic_msg)
-                .setContentTitle("Deneme").setContentText("Mesajlar simgesinde 3 görünmeli")
-                .setNumber(3).setAutoCancel(true).setTimeoutAfter(60_000).build().badge(3))
-        } }
-    }
-
-    /** Rozet izni hatırlatması Xiaomi telefonlarda bir kez çıkar. */
-    fun shouldAsk(c: Context) = android.os.Build.MANUFACTURER.equals("Xiaomi", true) && !prefs(c).getBoolean("soruldu", false)
-    fun asked(c: Context) = prefs(c).edit().putBoolean("soruldu", true).apply()
-
     /** "Okunmayanlar" sekmesiyle aynı mesajları sayar: spam, silinen ve arşivlenen sohbetler hariç. */
     @Synchronized
     fun update(c: Context) {
@@ -149,8 +91,9 @@ object Unread {
         })
     }
 
-    /** Xiaomi ana ekranının rozet yayını: bildirim gerektirmez. Yeni sürümlerde dinlenmeyebilir. */
+    /** Sayıyı 1×1 simge widget'ına ve eski Xiaomi rozet yayınına verir (yayını yeni sürümler dinlemeyebilir). */
     private fun tellHome(c: Context, total: Int) {
+        BadgeWidget.show(c, total)
         runCatching {
             c.sendBroadcast(Intent("android.intent.action.APPLICATION_MESSAGE_UPDATE")
                 .putExtra("android.intent.extra.update_application_component_name", c.packageName + "/" + MainActivity::class.java.name)

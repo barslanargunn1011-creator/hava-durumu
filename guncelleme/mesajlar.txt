@@ -1,3 +1,4 @@
+Yeni 1×1 Mesajlar simgesi: üstünde iOS gibi kırmızı okunmamış sayısı; bildirimi kaydırsan da kalır, okudukça azalır.
 Simgedeki sayı için Dene ekranı: hangi ayarın kapalı olduğunu gösterir ve deneme sayısı çıkarır.
 Bildirim panelinde sürekli duran “okunmamış mesaj” satırı kaldırıldı; kaydırılan bildirim artık geri gelmiyor.
 Simgedeki okunmamış sayısı düzeltildi: rozet ayarı uygulamadan açılıyor, uygulamadan çıkınca sayı geri geliyor.
