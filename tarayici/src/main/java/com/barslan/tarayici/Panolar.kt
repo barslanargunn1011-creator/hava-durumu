@@ -78,6 +78,7 @@ fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
             Satir(Icons.Outlined.Search, "Sayfada bul") { ac("bul") }
             Satir(Icons.Outlined.MenuBook, "Okuma modu") { ac("oku") }
             Satir(Icons.Outlined.Translate, "Türkçeye çevir") { kapat(); m.git("https://translate.google.com/translate?sl=auto&tl=tr&u=" + URLEncoder.encode(s.url, "UTF-8"), s) }
+            Satir(Icons.Outlined.VideoFile, "Bu sayfadaki videoyu indir") { m.videoTara(s); ac("video") }
             Satir(Icons.Outlined.PictureAsPdf, "PDF kaydet ya da yazdır") { kapat(); m.pdf() }
             Satir(Icons.Outlined.AddToHomeScreen, "Telefonun ana ekranına ekle") { kapat(); if (!anaEkrana(act, s.baslik.ifBlank { s.host }, s.url)) m.mesaj("Ana ekran buna izin vermedi") }
             Satir(Icons.Outlined.Home, "Ana sayfaya kısayol ekle") { m.degis { it.copy(kisa = it.kisa + Yer(s.baslik.ifBlank { s.host }.take(24), s.url)) }; m.mesaj("Ana sayfaya eklendi"); kapat() }
@@ -109,6 +110,38 @@ fun Kalkan(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
             } else Text("Bu sitede reklamlar, izleyiciler ve çerez pencereleri görünür.", Modifier.padding(vertical = 14.dp), color = Soluk, fontSize = 15.sp)
             Text("Site bozuk görünüyorsa korumayı kapatıp dene.", Modifier.padding(vertical = 6.dp), color = Soluk, fontSize = 14.sp)
             TextButton({ ac("ayar") }) { Text("Genel koruma ayarları") }
+        }
+    }
+}
+
+/** Sayfada bulunan videolar ve kaliteleri. */
+@Composable
+fun Videolar(m: Motor, s: Sekme, kapat: () -> Unit) {
+    var kal by remember { mutableStateOf<List<Hls.Kalite>?>(null) }; var not by remember { mutableStateOf("") }; val boy = remember { mutableStateMapOf<String, String>() }
+    val l = s.videolar.toList(); val vpn = m.vpnDurum == "Açık"
+    LaunchedEffect(l.size) {
+        if (vpn) return@LaunchedEffect
+        val k = m.istek(s)
+        val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            l.filter { !it.hls }.take(10).forEach { v -> runCatching { val c = k.ac(v.url, 0, 1); val t = c.getHeaderField("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: c.contentLengthLong; c.disconnect(); if (t > 1000) boy[v.url] = android.text.format.Formatter.formatShortFileSize(m.act, t) } }
+            var koru = false; var canli = false
+            val metin = l.filter { it.hls }.take(8).mapNotNull { v -> runCatching { v.url to k.metin(v.url) }.getOrNull() }; val ana = metin.filter { Hls.anaMi(it.second) }.flatMap { Hls.kaliteler(it.second, it.first) }
+            val duz = if (ana.isNotEmpty()) emptyList() else metin.mapNotNull { (u, t) -> val x = Hls.liste(t, u); if (x.korumali) { koru = true; null } else if (x.canli) { canli = true; null } else if (x.parcalar.isEmpty()) null else Hls.Kalite("Video (${(x.sure / 60).toInt()} dk ${(x.sure % 60).toInt()} sn)", u, null, 0) }
+            (ana + duz) to (if (koru) "Bu video korumalı, indirilemiyor." else if (canli) "Canlı yayınlar indirilemiyor." else "")
+        }
+        kal = r.first; not = r.second
+    }
+    Alttan(kapat) {
+        Text("Videoyu indir", Modifier.padding(horizontal = 24.dp, vertical = 6.dp), color = Yazi, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        val yt = s.host.endsWith("youtube.com") || s.host.endsWith("netflix.com")
+        if (vpn) Text("Video indirme VPN'den geçmez ve IP adresini gösterir. Önce VPN'i kapat.", Modifier.padding(24.dp), color = Soluk)
+        else {
+            kal?.forEach { k -> Satir(Icons.Outlined.Download, if (k.ad.endsWith("p")) "${k.ad} MP4" else k.ad) { kapat(); m.videoIndir(s, k) } }
+            l.filter { !it.hls }.forEach { v -> Satir(Icons.Outlined.Download, (Uri.parse(v.url).lastPathSegment?.take(34) ?: "Video") + (boy[v.url]?.let { " · $it" } ?: "")) { kapat(); m.indir(s, v.url, mime = if (v.url.contains(".webm")) "video/webm" else "video/mp4", cd = null) } }
+            if (l.any { it.hls } && kal == null) Text("Kaliteler okunuyor…", Modifier.padding(horizontal = 24.dp, vertical = 10.dp), color = Soluk)
+            if (not.isNotEmpty()) Text(not, Modifier.padding(horizontal = 24.dp, vertical = 10.dp), color = Soluk)
+            if (l.isEmpty() || (kal?.isEmpty() == true && l.none { !it.hls } && not.isEmpty())) Text(if (yt) "Bu sitenin videoları korumalı, indirilemiyor." else "İndirilebilecek video bulunamadı. Videoyu başlatıp yeniden dene.", Modifier.padding(24.dp), color = Soluk)
+            Text("Yalnızca indirme hakkın olan videoları indir.", Modifier.padding(horizontal = 24.dp, vertical = 8.dp), color = Soluk, fontSize = 13.sp)
         }
     }
 }

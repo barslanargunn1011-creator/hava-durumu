@@ -75,7 +75,7 @@ fun Ekran(m: Motor) {
 
     Box(Modifier.fillMaxSize().background(zemin)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            if (!a.altta && !s.ev) AdresCubugu(m, s, renk, { pano = "adres" }) { pano = "kalkan" }
+            if (!a.altta && !s.ev) AdresCubugu(m, s, renk, { pano = "adres" }, { pano = "video" }) { pano = "kalkan" }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (s.ev) AnaSayfa(m, s) { pano = it }
                 else {
@@ -91,7 +91,7 @@ fun Ekran(m: Motor) {
                 Text("Scriptler kapalı, sayfa düzgün çalışmayabilir", Modifier.weight(1f), color = Yazi, fontSize = 14.sp); TextButton({ m.scriptAc() }) { Text("Aç") }
             }
             if (pano == "bul") Bul(m, s) { pano = "" }
-            if (a.altta && !s.ev) AdresCubugu(m, s, renk, { pano = "adres" }) { pano = "kalkan" }
+            if (a.altta && !s.ev) AdresCubugu(m, s, renk, { pano = "adres" }, { pano = "video" }) { pano = "kalkan" }
             // Klavye açıkken sayfaya yer kalsın
             if (WindowInsets.ime.asPaddingValues().calculateBottomPadding() < 80.dp) Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 if (s.ev) Dugme(Icons.Outlined.StarBorder, "Yer imleri", renk) { pano = "imler" } else Dugme(Icons.Outlined.ArrowBack, "Geri", renk) { m.geri() }
@@ -113,6 +113,7 @@ fun Ekran(m: Motor) {
             "ayar" -> Ayarlar(m, kapat)
             "oku" -> Oku(m, s, kapat)
             "menu" -> Menu(m, s, { pano = it }, kapat)
+            "video" -> Videolar(m, s, kapat)
             "kalkan" -> Kalkan(m, s, { pano = it }, kapat)
         }
         m.kapandi?.let { y -> Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 120.dp, start = 16.dp, end = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Yazi).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -129,7 +130,7 @@ fun Ekran(m: Motor) {
 }
 
 @Composable
-private fun AdresCubugu(m: Motor, s: Sekme, renk: Color, yaz: () -> Unit, kalkan: () -> Unit) {
+private fun AdresCubugu(m: Motor, s: Sekme, renk: Color, yaz: () -> Unit, video: () -> Unit, kalkan: () -> Unit) {
     val a = m.veri.ayar
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp).height(48.dp).clip(RoundedCornerShape(24.dp)).background(if (s.gizli) MorKutu else Kutu)
         .pointerInput(Unit) {
@@ -139,6 +140,7 @@ private fun AdresCubugu(m: Motor, s: Sekme, renk: Color, yaz: () -> Unit, kalkan
         Spacer(Modifier.width(14.dp))
         Icon(if (s.gizli) Icons.Outlined.VisibilityOff else if (s.url.startsWith("https")) Icons.Outlined.Lock else Icons.Outlined.Info, if (s.url.startsWith("https")) "Güvenli bağlantı" else "Güvenli değil", Modifier.size(18.dp), tint = if (s.url.startsWith("http:")) Color(0xFFC4441C) else renk.copy(alpha = 0.7f))
         Text(s.host.removePrefix("www.").ifEmpty { s.url }, Modifier.weight(1f).padding(horizontal = 10.dp), color = renk, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (s.videolar.isNotEmpty()) Box(Modifier.fillMaxHeight().width(42.dp).clip(CircleShape).clickable(onClick = video), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Download, "Videoyu indir", Modifier.size(24.dp), tint = Color(0xFFD9423B)) }
         if (m.vpnDurum == "Açık") Text("VPN", Modifier.clip(RoundedCornerShape(8.dp)).background(Mavi).padding(horizontal = 6.dp, vertical = 2.dp), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         val kapali = a.kapaliMi(s.host); val r = if (kapali) renk.copy(alpha = 0.5f) else if (s.gizli) Color(0xFF9CC2FF) else Mavi
         Row(Modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).clickable(onClick = kalkan).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {

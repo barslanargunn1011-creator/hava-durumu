@@ -29,6 +29,8 @@ class Sekme(val id: Long, val gizli: Boolean, url: String = "", baslik: String =
     var web by mutableStateOf<WebView?>(null); var resim by mutableStateOf<Bitmap?>(null)
     var durum: Bundle? = null; var son = 0L; var sonArama = ""; var sonDeneme = 0L; var belge: ScriptHandler? = null; var gpc: ScriptHandler? = null; var zum: ScriptHandler? = null
     @Volatile var host = ""
+    /** Bu sayfada görülen videolar. */
+    val videolar = mutableStateListOf<Bulunan>()
     val ev get() = url.isEmpty()
 }
 
@@ -220,6 +222,7 @@ class Motor(val act: MainActivity) {
     private fun istemci(s: Sekme) = object : WebViewClient() {
         override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
             val k = Koruma.karar(r, s.host, ayar)
+            if (k == null) videoMu(r.url)?.let { v -> ana.post { if (s.videolar.size < 30 && s.videolar.none { it.url == v.url }) s.videolar += v } }
             if (k != null) ana.post { s.engel++; degis { it.copy(engellenen = it.engellenen + 1) } }
             return k
         }
@@ -237,7 +240,7 @@ class Motor(val act: MainActivity) {
         }
         override fun onPageStarted(v: WebView, u: String, f: Bitmap?) {
             if (u.startsWith("http")) { s.host = Uri.parse(u).host?.lowercase() ?: ""; s.url = u }
-            s.engel = 0; s.cerez = false; s.hata = null; s.ilerleme = 5
+            s.engel = 0; s.cerez = false; s.hata = null; s.ilerleme = 5; s.videolar.clear()
             // Google'ın "JavaScript'i etkinleştirin" sayfası: scriptler açıksa aramaya kendiliğinden geri dön
             if (u.contains("google.") && u.contains("/enablejs")) {
                 if (ayar.jsVar(s.host) && System.currentTimeMillis() - s.sonDeneme > 20_000) { s.sonDeneme = System.currentTimeMillis(); val hedef = s.sonArama.ifEmpty { "https://${s.host}/" }; ana.post { js(v, s.host); v.loadUrl(hedef) } }
@@ -246,7 +249,7 @@ class Motor(val act: MainActivity) {
         override fun onPageCommitVisible(v: WebView, u: String) { karart(v) }
         override fun doUpdateVisitedHistory(v: WebView, u: String, yeniden: Boolean) { if (u.startsWith("http")) { s.url = u; s.host = Uri.parse(u).host?.lowercase() ?: "" }; s.geri = v.canGoBack(); s.ileri = v.canGoForward() }
         override fun onPageFinished(v: WebView, u: String) {
-            s.geri = v.canGoBack(); s.ileri = v.canGoForward(); s.ilerleme = 100; karart(v)
+            s.geri = v.canGoBack(); s.ileri = v.canGoForward(); s.ilerleme = 100; karart(v); videoTara(s)
             if (ayar.cerez && !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) v.evaluateJavascript(betik(), null)
             if (!s.gizli && ayar.gecmisTut && s.hata == null && u.startsWith("http")) {
                 val y = Yer(v.title?.ifBlank { null } ?: u, u, System.currentTimeMillis())
@@ -338,6 +341,24 @@ class Motor(val act: MainActivity) {
     private fun dosyaGeldi(t: String) {
         val p = t.split(':', limit = 3); val (ad, tur) = bekleyen.remove(p.getOrNull(1) ?: "") ?: return; val c = act.applicationContext
         thread { val ok = runCatching { android.util.Base64.decode(p[2], android.util.Base64.DEFAULT) }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { indirilenlereYaz(c, ad, tur, it) } ?: false; ana.post { mesaj(if (ok) "İndirildi: $ad" else "İndirilemedi") } }
+    }
+    // ---- Video ----
+    private fun videoMu(u: Uri): Bulunan? {
+        val p = u.path?.lowercase() ?: return null; if (u.scheme != "https" && u.scheme != "http") return null
+        return if (p.endsWith(".m3u8")) Bulunan(u.toString(), true) else if (p.endsWith(".mp4") || p.endsWith(".webm") || p.endsWith(".m4v") || p.endsWith(".mov")) Bulunan(u.toString(), false) else null
+    }
+    /** Sayfadaki oynatıcılara da bakar. */
+    fun videoTara(s: Sekme) {
+        val w = s.web ?: return; if (!w.settings.javaScriptEnabled) return
+        w.evaluateJavascript("(function(){var o=[];document.querySelectorAll('video,video source,meta[property=\"og:video\"],meta[property=\"og:video:url\"]').forEach(function(e){var u=e.currentSrc||e.src||e.content;if(u&&u.indexOf('http')==0)o.push(u)});return JSON.stringify(o.slice(0,20))})()") { r ->
+            runCatching { val a = JSONArray(org.json.JSONTokener(r).nextValue() as String); (0 until a.length()).map { a.getString(it) }.forEach { u -> if (s.videolar.none { it.url == u }) { val y = videoMu(Uri.parse(u)) ?: if (Uri.parse(u).path?.endsWith(".html") == true || u.contains("/embed")) null else Bulunan(u, false); if (y != null) s.videolar += y } } }
+        }
+    }
+    fun istek(s: Sekme): Istek { val w = s.web; val ck = if (w != null) cerezci(s, w) else CookieManager.getInstance(); return Istek(w?.settings?.userAgentString ?: "Mozilla/5.0", s.url, { ck.getCookie(it) }) }
+    fun videoIndir(s: Sekme, k: Hls.Kalite) {
+        val ad = s.baslik.ifBlank { s.host }.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(70).ifEmpty { "video" } + (if (k.ad.endsWith("p")) " ${k.ad}" else "")
+        val basla = { VideoServis.ekle(act, VideoServis.Is(ad, k.url, k.ses, istek(s))); mesaj("İndiriliyor, bildirimden izleyebilirsin") }
+        if (android.os.Build.VERSION.SDK_INT >= 33) act.izinIste(listOf("android.permission.POST_NOTIFICATIONS")) { basla() } else basla()
     }
     fun pdf() { val w = sekme.web ?: return; val ad = sekme.baslik.ifBlank { sekme.host }.replace(Regex("[\\\\/:*?\"<>|]"), " ").take(60)
         runCatching { (act.getSystemService(Context.PRINT_SERVICE) as android.print.PrintManager).print(ad, w.createPrintDocumentAdapter(ad), android.print.PrintAttributes.Builder().build()) }.onFailure { mesaj("Açılamadı") } }
