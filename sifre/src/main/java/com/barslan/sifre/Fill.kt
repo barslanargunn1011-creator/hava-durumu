@@ -38,7 +38,7 @@ class Form(val pkg: String, val host: String, val https: Boolean, val user: Auto
     }
 
     companion object {
-        val BROWSERS = setOf("com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary", "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix", "org.mozilla.focus", "org.mozilla.klar",
+        val BROWSERS = setOf("com.barslan.tarayici", "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary", "org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix", "org.mozilla.focus", "org.mozilla.klar",
             "com.sec.android.app.sbrowser", "com.sec.android.app.sbrowser.beta", "com.microsoft.emmx", "com.brave.browser", "com.opera.browser", "com.opera.mini.native", "com.opera.gx", "com.vivaldi.browser",
             "com.duckduckgo.mobile.android", "com.mi.globalbrowser", "com.android.browser", "com.yandex.browser", "com.kiwibrowser.browser", "com.ecosia.android", "app.vanadium.browser", "org.cromite.cromite")
 

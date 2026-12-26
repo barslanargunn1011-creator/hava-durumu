@@ -1,0 +1,57 @@
+package com.barslan.tarayici
+
+import android.content.Context
+import java.io.File
+import java.net.URLEncoder
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class Yer(val ad: String, val url: String, val zaman: Long = 0)
+
+val MOTORLAR = listOf("Google" to "https://www.google.com/search?q=", "DuckDuckGo" to "https://duckduckgo.com/?q=", "Brave Arama" to "https://search.brave.com/search?q=",
+    "Bing" to "https://www.bing.com/search?q=", "Yandex" to "https://yandex.com.tr/search/?text=", "Startpage" to "https://www.startpage.com/do/search?q=")
+
+data class Ayar(
+    val engel: Int = Koruma.STANDART, val cerez: Boolean = true, val ucuncu: Boolean = true, val https: Boolean = true, val sadeceHttps: Boolean = false,
+    val script: Boolean = false, val gpc: Boolean = true, val pencere: Boolean = true, val sosyal: Set<String> = emptySet(), val guvenli: Boolean = true,
+    val motor: Int = 0, val gizliMotor: Int = 1, val altta: Boolean = true, val karanlik: Boolean = false, val yazi: Int = 100, val masaustu: Boolean = false, val otoOynat: Boolean = false,
+    val cikinca: Boolean = false, val gecmisTut: Boolean = true, val uygulama: Boolean = true,
+    /** 0 kapalı, 1 Tor (Orbot), 2 kendi sunucum */
+    val vpn: Int = 0, val vpnOto: Boolean = true, val sunucu: String = "",
+    /** Korumanın kapatıldığı ve scriptin engellendiği siteler */
+    val kapali: Set<String> = emptySet(), val scriptsiz: Set<String> = emptySet()
+) {
+    fun kapaliMi(h: String) = kapali.isNotEmpty() && Koruma.icinde(h, kapali)
+    fun jsVar(h: String) = kapaliMi(h) || !(script || (scriptsiz.isNotEmpty() && Koruma.icinde(h, scriptsiz)))
+    fun ara(q: String, gizli: Boolean) = MOTORLAR[(if (gizli) gizliMotor else motor).coerceIn(MOTORLAR.indices)].second + URLEncoder.encode(q, "UTF-8")
+    fun json() = JSONObject().put("engel", engel).put("cerez", cerez).put("ucuncu", ucuncu).put("https", https).put("sadeceHttps", sadeceHttps).put("script", script).put("gpc", gpc).put("pencere", pencere)
+        .put("sosyal", JSONArray(sosyal.toList())).put("guvenli", guvenli).put("motor", motor).put("gizliMotor", gizliMotor).put("altta", altta).put("karanlik", karanlik).put("yazi", yazi).put("masaustu", masaustu)
+        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu)
+        .put("kapali", JSONArray(kapali.toList())).put("scriptsiz", JSONArray(scriptsiz.toList()))
+    companion object {
+        private fun JSONObject.set(k: String) = optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
+        fun oku(o: JSONObject) = Ayar(o.optInt("engel", 1), o.optBoolean("cerez", true), o.optBoolean("ucuncu", true), o.optBoolean("https", true), o.optBoolean("sadeceHttps"), o.optBoolean("script"),
+            o.optBoolean("gpc", true), o.optBoolean("pencere", true), o.set("sosyal"), o.optBoolean("guvenli", true), o.optInt("motor"), o.optInt("gizliMotor", 1), o.optBoolean("altta", true), o.optBoolean("karanlik"),
+            o.optInt("yazi", 100), o.optBoolean("masaustu"), o.optBoolean("otoOynat"), o.optBoolean("cikinca"), o.optBoolean("gecmisTut", true), o.optBoolean("uygulama", true), o.optInt("vpn"), o.optBoolean("vpnOto", true),
+            o.optString("sunucu"), o.set("kapali"), o.set("scriptsiz"))
+    }
+}
+
+data class Veri(val ayar: Ayar = Ayar(), val imler: List<Yer> = emptyList(), val gecmis: List<Yer> = emptyList(), val sekmeler: List<Yer> = emptyList(), val secili: Int = 0,
+    val kisa: List<Yer> = listOf(Yer("Google", "https://www.google.com"), Yer("YouTube", "https://m.youtube.com"), Yer("BJK", "https://bjk.com.tr"), Yer("e-Devlet", "https://www.turkiye.gov.tr")),
+    val engellenen: Long = 0, val cerez: Long = 0)
+
+object Depo {
+    private fun f(c: Context) = File(c.filesDir, "tarayici.json")
+    private fun JSONObject.yer(k: String) = optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { x -> Yer(x.optString("a"), x.optString("u"), x.optLong("z")) } } }
+    private fun List<Yer>.json() = JSONArray(map { JSONObject().put("a", it.ad).put("u", it.url).put("z", it.zaman) })
+    fun oku(c: Context): Veri = runCatching {
+        val o = JSONObject(f(c).readText()); val b = Veri()
+        Veri(Ayar.oku(o.optJSONObject("ayar") ?: JSONObject()), o.yer("im").orEmpty(), o.yer("gecmis").orEmpty(), o.yer("sekme").orEmpty(), o.optInt("secili"), o.yer("kisa") ?: b.kisa, o.optLong("engellenen"), o.optLong("cerez"))
+    }.getOrDefault(Veri())
+    @Synchronized fun yaz(c: Context, v: Veri) = runCatching {
+        val t = File(c.filesDir, "tarayici.tmp")
+        t.writeText(JSONObject().put("ayar", v.ayar.json()).put("im", v.imler.json()).put("gecmis", v.gecmis.take(2000).json()).put("sekme", v.sekmeler.json()).put("secili", v.secili).put("kisa", v.kisa.json())
+            .put("engellenen", v.engellenen).put("cerez", v.cerez).toString()); t.renameTo(f(c))
+    }.let { }
+}

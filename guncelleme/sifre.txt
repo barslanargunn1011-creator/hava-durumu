@@ -1,1 +1,2 @@
+Yeni Tarayıcı uygulamasında da şifreleri kendiliğinden doldurur.
 Şifreler: klavyede öneri çipi, uygulamalarda otomatik doldurma, telefon kilidi açıkken kasa ana şifre ya da parmak izi istemeden açılır.

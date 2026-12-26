@@ -1,3 +1,4 @@
+Yeni uygulama eklendi: Tarayıcı.
 Araç Takip simgesi yenilendi.
 Yeni uygulama eklendi: Araç Takip.
 Bekleyen güncellemeler ve yeni uygulamalar sabit bildirimde sayıyla görünür; güncelledikçe azalır, kaydırsan da geri gelir.
