@@ -29,4 +29,6 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Mesailerim** (`mesai/`): Reklamsız mesai takibi. Takvimden mesai, izin, vardiya ve gider girişi, sayaç, yıllık izin bakiyesi, PDF/Excel (CSV) rapor, akşam hatırlatması, ana ekran aracı; brüt-net, kıdem/ihbar, işsizlik, rapor parası, kısa çalışma ve zam hesapları. İnternet izni yoktur. Yıllık katsayılar `Bordro.kt`, dinî bayramlar `Model.kt` içindedir.
 
+**Araç Takip** (`arac/`): Benzin, LPG ve mazot için litre/km hesabı, fişten okuma, bakım, muayene, sigorta ve MTV hatırlatması, masraflar, yol hesabı, park yeri, belgeler, birden fazla araç ve PDF bakım geçmişi. Hesaplar `Hesap.kt` içindedir. MTV istenirse Ödemeler'e eklenir.
+
 **Klavye** (`klavye/`): Gboard tarzı Türkçe klavye. [Expressive Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) (MIT, `klavye/LICENSE`) temelli; Türkçe arayüz ve çevrimdışı Türkçe sözlük, Türkçe–İngilizce birlikte yazma, kısayollar, hazır yanıtlar, çevrimdışı mod ve düzenlenebilir 4 kare paneli eklendi. Kendi Gradle projesidir (`klavye/settings.gradle.kts`).
