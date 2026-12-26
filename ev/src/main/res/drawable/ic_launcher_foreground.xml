@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- bütçe halkası -->
+    <path android:strokeColor="#40FFFFFF" android:strokeWidth="4.5" android:pathData="M54,29a25,25 0 1 0 0.01,0z" />
+    <path android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M54,29a25,25 0 1 1 -23.8,17.3"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="29" android:startY="54" android:endX="79" android:endY="54" android:startColor="#5BE7C4" android:endColor="#6FB6FF" /></aapt:attr></path>
+    <!-- ev ve lira -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M41.5,53l12.5,-10.500l12.5,10.500M44.5,51v15h19v-15" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M52,50.500v12.500c4.5,0 7,-2.5 7,-5.500M49.5,56l6.5,-2.800M49.5,59.500l6.5,-2.8" />
+</vector>

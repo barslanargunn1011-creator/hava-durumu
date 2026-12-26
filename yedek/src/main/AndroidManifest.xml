@@ -32,6 +32,7 @@
         <package android:name="com.barslan.mesai" />
         <package android:name="com.barslan.arac" />
         <package android:name="com.barslan.tarayici" />
+        <package android:name="com.barslan.ev" />
     </queries>
     <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">

@@ -59,6 +59,7 @@ val CATALOG = listOf(
     App("com.barslan.ankara", "ankara-ulasim.apk", "Ankara Ulaşım", "Ankara'da otobüs, metro ve Ankaray ile yol tarifi, canlı otobüsler, inme uyarısı", 0xFFE0304E, "Araçlar"),
     App("com.barslan.mesai", "mesai.apk", "Mesailerim", "Mesai, izin, vardiya ve gider takibi; maaş, tazminat ve rapor parası hesapları", 0xFF0B8A7B, "Finans"),
     App("com.barslan.arac", "arac-takip.apk", "Araç Takip", "Yakıt tüketimi, bakım, muayene, sigorta, masraf ve park yeri", 0xFF0F7A55, "Araçlar"),
+    App("com.barslan.ev", "ev-masraflari.apk", "Ev Masrafları", "Evin bütçesi ve harcamaları; eşinle ortak, fişten okuma", 0xFF1F66C9, "Finans"),
     App("com.barslan.tarayici", "tarayici.apk", "Tarayıcı", "Reklamsız internet tarayıcısı: çerezleri kendiliğinden reddeder, izleyicileri engeller", 0xFF1F6FEB, "Araçlar"),
     App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı Türkçe klavye: kaydırarak yazma, öneriler, kısayollar, pano, temalar", 0xFF2B5BE0, "Araçlar"),
     App("com.barslan.belge", "belge.apk", "Belge Görüntüleyici", "PDF, Word, Excel, PowerPoint ve metin dosyalarını açar", 0xFF5AC8FA, "Araçlar"),

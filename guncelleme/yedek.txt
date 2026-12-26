@@ -1,3 +1,4 @@
+Ev Masrafları'nın kayıtları da artık yedekleniyor.
 Tarayıcı'nın yer imleri ve ayarları da artık yedekleniyor.
 Araç Takip'in kayıtları da artık yedekleniyor.
 Yedekler artık parolayla şifreleniyor; klasördeki yedekler listeleniyor ve tek dokunuşla geri yüklenebiliyor.

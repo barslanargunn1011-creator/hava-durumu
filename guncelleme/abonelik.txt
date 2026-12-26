@@ -1,3 +1,4 @@
+Ödendi dediğin faturalar Ev Masrafları uygulamasına kendiliğinden geçiyor.
 Araç Takip'ten MTV taksitleri tek dokunuşla buraya eklenebiliyor.
 2×1 widget'ta ödemenin adı (Doğalgaz, Elektrik, Su) ve fiyatı ayrı satırda, kesilmeden görünür.
 Kaydırmalı Ödemeler widget'ında kartların üst üste görünmesi düzeltildi; widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

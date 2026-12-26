@@ -1,0 +1,1 @@
+İlk sürüm: ortak bütçe, eşinle eşleştirme, fişten okuma, her ay tekrarlanan giderler ve kalan bütçeyi gösteren 2×1 widget.

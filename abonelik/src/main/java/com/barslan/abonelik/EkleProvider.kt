@@ -13,6 +13,12 @@ class EkleProvider : ContentProvider() {
         val c = context ?: return null
         // call() manifestteki izne bakmaz, burada denetlenir
         c.enforceCallingPermission("com.barslan.YEDEK", null)
+        // Ev Masrafları: ödendi işaretli faturalar (TL karşılığıyla)
+        if (method == "odenen") {
+            val st = Store.settings(c)
+            val a = org.json.JSONArray(); Store.subs(c).filter { it.bill }.forEach { s -> s.paid.forEach { (gun, t) -> a.put(org.json.JSONObject().put("id", s.id).put("ad", s.name).put("gun", gun).put("tutar", st.toTry(if (t > 0) t else s.amount, s.currency))) } }
+            return Bundle().apply { putString("liste", a.toString()) }
+        }
         val name = extras?.getString("name")?.trim().orEmpty()
         if (method != "fatura" || name.isEmpty()) return null
         val amount = extras!!.getDouble("amount", 0.0); val list = Store.subs(c); val old = list.firstOrNull { it.name == name }
