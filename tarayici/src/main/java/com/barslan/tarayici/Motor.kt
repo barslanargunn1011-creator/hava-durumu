@@ -188,7 +188,8 @@ class Motor(val act: MainActivity) {
     private fun uygula(s: Sekme, w: WebView) {
         w.settings.apply {
             textZoom = ayar.yazi; mediaPlaybackRequiresUserGesture = !ayar.otoOynat || ayar.tasarruf; blockNetworkImage = ayar.tasarruf; safeBrowsingEnabled = ayar.guvenli
-            val ua = WebSettings.getDefaultUserAgent(act).replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+ "), "")
+            // Kimlik olduğu gibi bırakılır: Chrome gibi görünmek öteki başlıklarla çelişiyor, Google da robot sanıyordu
+            val ua = WebSettings.getDefaultUserAgent(act)
             userAgentString = if (ayar.masaustu) ua.replace(Regex("\\(Linux; Android[^)]*\\)"), "(X11; Linux x86_64)").replace(" Mobile ", " ") else ua
         }
         js(w, s.host)
@@ -196,8 +197,8 @@ class Motor(val act: MainActivity) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             s.belge?.remove(); s.gpc?.remove(); s.zum?.remove(); s.belge = null; s.gpc = null; s.zum = null
             if (ayar.cerez) s.belge = WebViewCompat.addDocumentStartJavaScript(w, betik(), setOf("*"))
-            if (ayar.zum) s.zum = WebViewCompat.addDocumentStartJavaScript(w, "document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('meta[name=viewport]').forEach(function(m){var c=m.content||'',y=c.replace(/,?\\s*(user-scalable|maximum-scale)\\s*=\\s*[^,;]+/gi,'');if(y!==c)m.content=y})})", setOf("*"))
-            if (ayar.gpc) s.gpc = WebViewCompat.addDocumentStartJavaScript(w, "try{Object.defineProperty(Navigator.prototype,'globalPrivacyControl',{get:function(){return true},configurable:true})}catch(e){}", setOf("*"))
+            if (ayar.zum) s.zum = WebViewCompat.addDocumentStartJavaScript(w, "if(!/(^|\\.)google\\./.test(location.hostname))document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('meta[name=viewport]').forEach(function(m){var c=m.content||'',y=c.replace(/,?\\s*(user-scalable|maximum-scale)\\s*=\\s*[^,;]+/gi,'');if(y!==c)m.content=y})})", setOf("*"))
+            if (ayar.gpc) s.gpc = WebViewCompat.addDocumentStartJavaScript(w, "try{if(!/(^|\\.)google\\./.test(location.hostname))Object.defineProperty(Navigator.prototype,'globalPrivacyControl',{get:function(){return true},configurable:true})}catch(e){}", setOf("*"))
         }
     }
     private fun betik() = js.replace("__KAPALI__", JSONArray(ayar.kapali.toList()).toString())
