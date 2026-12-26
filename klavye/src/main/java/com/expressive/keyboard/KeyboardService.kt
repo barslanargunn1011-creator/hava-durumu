@@ -657,6 +657,7 @@ class ComposeKeyboardService : InputMethodService(),
             d.setViewTreeSavedStateRegistryOwner(this)
         }
         val view = ComposeView(this).apply {
+            isForceDarkAllowed = false
             setBackgroundColor(AndroidColor.TRANSPARENT)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setViewTreeLifecycleOwner(this@ComposeKeyboardService)

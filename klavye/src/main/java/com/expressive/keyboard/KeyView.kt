@@ -1234,7 +1234,7 @@ internal fun KeyView(
                     key.type == KeyType.MODE_SYMBOLS || key.type == KeyType.SYMBOLS_PAGE -> (15f * scale).sp
                     // цифры верхнего ряда — того же размера, что буквы: раньше были заметно мельче,
                     // а «Размер букв» масштабировал их от другого основания
-                    else -> ((settings.keyHeightDp * 0.4f).coerceIn(14f, 25f) * settings.keyLabelScale * scale).sp
+                    else -> ((settings.keyHeightDp * 0.5f).coerceIn(14f, 25f) * settings.keyLabelScale * scale).sp
                 }
                 val cjkPunct = isCjkPunct(displayText)
                 val cjkShiftX = if (cjkPunct) {

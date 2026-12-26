@@ -52,6 +52,17 @@ class TurkceTest {
         }
     }
 
+    /** Ortadaki öneri hiçbir zaman boş kalmaz; kelime sürüyorsa ortada tamamlanmış hali durur. */
+    @Test fun ortaOneri() {
+        kur()
+        val cumle = "merhaba nasılsın bugün hava çok güzel akşam eve geliyorum tamam görüşürüz xqzw".split(' ')
+        for (k in cumle) for (n in 1..k.length) {
+            val c = WordPredictorEngine.predict(k.take(n), "", null, tr, false, "NORMAL")!!.chips
+            assertTrue("${k.take(n)}: $c", c.size == 3 && c[1].displayText.isNotBlank())
+        }
+        println("DENEME gel -> ${WordPredictorEngine.predict("gel", "", null, tr, false, "NORMAL")!!.chips.map { it.displayText }}")
+    }
+
     @Test fun kisayolAnahtari() {
         assertEquals("iban", Kisayollar.duzelt(" İBAN "))
         assertEquals(null, Kisayollar.duzelt("iki kelime"))

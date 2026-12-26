@@ -676,26 +676,17 @@ private fun HomePage(
                     onClick = { PluginRepository.setSettingsLayoutOwner(context, null) })
             }
         }
-        SettingsSection("Внешний вид") {
-            val appearancePages = layout?.arrange(SettingsTab.APPEARANCE.pages) ?: SettingsTab.APPEARANCE.pages
-            for (p in appearancePages) {
-                val idx = i++
-                val subtitle = if (p == SettingsPage.THEMES) {
-                    PluginRepository.skinPlugin(settings)?.name ?: DesignStyle.fromId(settings.designStyle).title
-                } else p.subtitle
-                CategoryTile(p, idx, selected = p == selected || p == selected?.parent, expressive = expressive,
-                    subtitle = subtitle) { onNavigate(p) }
+        SettingsSection(null) {
+            for (p in GBOARD_SIRASI) CategoryTile(
+                p, i++, selected = p == selected || p == selected?.parent, expressive = expressive,
+                subtitle = if (p == SettingsPage.THEMES) PluginRepository.skinPlugin(settings)?.name ?: DesignStyle.fromId(settings.designStyle).title else p.subtitle
+            ) { onNavigate(p) }
+            if (imeSelected && !micGranted) {
+                ActionItem(Icons.Rounded.Mic, "Sesle yazma", "Mikrofon izni verin", onClick = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) })
             }
         }
-        SettingsSection("Клавиатура") {
-            val keyboardPages = layout?.arrange(SettingsTab.KEYBOARD.pages) ?: SettingsTab.KEYBOARD.pages
-            for (p in keyboardPages) {
-                CategoryTile(p, i++, selected = p == selected || p == selected?.parent, expressive = expressive) { onNavigate(p) }
-            }
-            if (imeSelected && !micGranted) {
-                ActionItem(Icons.Rounded.Mic, "Микрофон для голосового ввода", null,
-                    onClick = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) })
-            }
+        SettingsSection("Diğer ayarlar") {
+            for (p in DIGER) CategoryTile(p, i++, selected = p == selected || p == selected?.parent, expressive = expressive) { onNavigate(p) }
         }
         AboutContent(settings = settings, onNavigate = onNavigate, selected = selected, expressive = expressive)
         return
@@ -761,6 +752,16 @@ internal fun PreviewSection(settings: KeyboardSettings) {
         )
     }
 }
+
+/** Gboard'ın ayar menüsündeki sıra; bizde fazladan olanlar altta ayrı bölümde. */
+private val GBOARD_SIRASI = listOf(
+    SettingsPage.LANGUAGES, SettingsPage.KEYS, SettingsPage.THEMES, SettingsPage.SIZE, SettingsPage.TYPING, SettingsPage.GESTURES,
+    SettingsPage.CLIPBOARD, SettingsPage.MY_WORDS, SettingsPage.EMOJI_STYLE, SettingsPage.FEEDBACK
+)
+private val DIGER = listOf(
+    SettingsPage.KISAYOL, SettingsPage.TOOLBAR, SettingsPage.LONG_PRESS, SettingsPage.LAYOUT, SettingsPage.COLORS,
+    SettingsPage.BACKGROUND, SettingsPage.FONT, SettingsPage.BUTTON_SHAPES, SettingsPage.ANIMATIONS, SettingsPage.POWER
+)
 
 private enum class SettingsTab(val title: String, val icon: ImageVector, val pages: List<SettingsPage>) {
     APPEARANCE("Внешний вид", Icons.Rounded.Palette, listOf(

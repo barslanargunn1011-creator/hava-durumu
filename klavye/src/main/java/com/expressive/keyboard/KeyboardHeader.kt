@@ -554,7 +554,7 @@ internal fun SuggestionStrip(chips: List<SuggestionChipModel>, actions: Keyboard
         val plainFg = skin.chips?.text ?: palette.onLetter
         PlainSuggestionStrip(
             chips, actions, plainFg, font,
-            primaryFg = skin.chips?.pressedText ?: plainFg,
+            primaryFg = okunur(skin.chips?.pressedText ?: plainFg, plainFg, palette.background),
             showDivider = skin.chips?.borderWidth != 0f,
             textGlow = skin.chips?.textGlow?.takeIf { it.alpha > 0.01f }
         )
@@ -2553,6 +2553,13 @@ internal fun ClipOfferStrip(entry: String, actions: KeyboardActions, palette: Ke
     }
 }
 
+/** Ortadaki önerinin rengi zemine karışıyorsa öbür önerilerin rengi kullanılır. */
+private fun okunur(renk: Color, yedek: Color, zemin: Color): Color {
+    val a = renk.luminance() + 0.05f
+    val b = zemin.luminance() + 0.05f
+    return if (max(a, b) / kotlin.math.min(a, b) >= 3f) renk else yedek
+}
+
 /** Подсказки как в Gboard и iOS: три слова через тонкие разделители, главное — жирное по центру. */
 @Composable
 internal fun PlainSuggestionStrip(
@@ -2593,7 +2600,7 @@ internal fun PlainSuggestionStrip(
                         color = if (primary) primaryFg else fg.copy(alpha = if (textGlow != null) 0.94f else 0.82f),
                         font = font,
                         maxSize = if (chip.isEmoji) 22f else 16f,
-                        weight = if (primary) FontWeight.SemiBold else FontWeight.Normal,
+                        weight = if (primary) FontWeight.Medium else FontWeight.Normal,
                         shadow = textGlow?.let { Shadow(it, Offset.Zero, 14f) }
                     )
                 }

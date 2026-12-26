@@ -157,9 +157,9 @@ private const val DEFAULT_BOTTOM_OFFSET_DP = -8f
 @Immutable
 data class KeyboardSettings(
     val themeMode: String = "SYSTEM",
-    val keyHeightDp: Float = 54f,
-    val headerHeightDp: Float = 48f,                // толщина верхней панели
-    val cornerRadiusDp: Float = 8f,
+    val keyHeightDp: Float = 38f,
+    val headerHeightDp: Float = 44f,                // толщина верхней панели
+    val cornerRadiusDp: Float = 6f,
     val cornerRadiusUser: Boolean = false,
     /** Своё скругление отдельных клавиш (dp); отрицательное — как у остальных клавиш. */
     val cornerSpaceDp: Float = -1f,
@@ -185,7 +185,7 @@ data class KeyboardSettings(
     val vibrateOnRelease: Boolean = false,
     val strongSpecialKeys: Boolean = true,
     val soundEnabled: Boolean = false,
-    val longPressMs: Float = 320f,
+    val longPressMs: Float = 300f,
     val enterHoldSend: Boolean = true,
     val enterHoldMs: Float = 550f,
     val flickSensitivity: Float = 0.5f,
@@ -223,16 +223,16 @@ data class KeyboardSettings(
     val dynamicShadows: Boolean = false,
     // --- клавиши ---
     val keyLabelScale: Float = 1f,
-    val fontWeight: Int = 500,
+    val fontWeight: Int = 400,
     val showHints: Boolean = false,
-    val sidePaddingDp: Float = 6f,
+    val sidePaddingDp: Float = 4.5f,
     val oneHanded: String = "OFF",                // OFF | LEFT | RIGHT
     val oneHandedWidth: Float = 0.7f,
     /** Плавающая клавиатура: небольшое окно, которое можно перетащить в любое место экрана. */
     val floating: Boolean = false,
     /** Ширина плавающей клавиатуры — доля ширины экрана. */
     val floatWidth: Float = 0.8f,
-    val floatKeyHeightDp: Float = 46f,
+    val floatKeyHeightDp: Float = 38f,
     /** Где стоит плавающая клавиатура: доли свободного места по горизонтали и снизу вверх. */
     val floatX: Float = 0.5f,
     val floatY: Float = 0.15f,
@@ -309,13 +309,13 @@ data class KeyboardSettings(
     val windowBlurDp: Float = 32f,
     val swipeDownHide: Boolean = true,            // свайп вниз по строке подсказок закрывает клавиатуру
     val enterWidth: Float = 1f,                   // множитель ширины клавиши ввода
-    val numberRowScale: Float = 0.78f,            // высота ряда цифр относительно ряда букв
+    val numberRowScale: Float = 0.94f,            // высота ряда цифр относительно ряда букв
     val backspaceSwipe: Boolean = true,           // свайп влево по ⌫ удаляет слово
     val fastBackspaceRepeat: Boolean = true,      // ускорение удаления при долгом удержании ⌫
     val clipboardHistory: Boolean = true,
     val clipboardSize: Int = 50,
     /** Сколько хранить записи буфера: 1H | 1D | 7D | 30D | FOREVER. */
-    val clipboardKeep: String = "FOREVER",
+    val clipboardKeep: String = "1H",
     val clipboardOfferPosition: String = "ABOVE",
     val clipboardSpaceAfterPaste: Boolean = true,
     val clipboardCompactOffer: String = "OFF",
@@ -324,7 +324,7 @@ data class KeyboardSettings(
     val clipboardQuickPaste: Boolean = false,
     /** Масштаб плиток буфера обмена: 0.70..1.25. */
     val clipboardScale: Float = 1f,
-    val classicSettingsUi: Boolean = false,
+    val classicSettingsUi: Boolean = true,
     val showKeyboardPreview: Boolean = false,
     /** Новые скриншоты сами попадают в буфер (нужен доступ к фото). */
     val clipScreenshots: Boolean = true,
@@ -383,7 +383,7 @@ data class KeyboardSettings(
     val cevrimdisi: Boolean = false,
     val incognito: Boolean = false,               // не учить слова и не запоминать буфер
     // --- оформление из плагина ---
-    val skinPlugin: String = "builtin.material",
+    val skinPlugin: String = "builtin.gboard",
     /** Настройки тем: JSON { "id темы": { "id настройки": значение } }. */
     val skinOptions: String = "",
     // --- языки и подсказки ---
@@ -436,7 +436,7 @@ data class KeyboardSettings(
     val symbolsReturnToKeyboard: Boolean = false,
     // --- интерфейс ---
     val appLanguage: String = "SYSTEM",           // SYSTEM | ru | en
-    val designStyle: String = "MATERIAL",
+    val designStyle: String = "GBOARD",
     /** Сколько выразительных форм: FULL, ACCENTS или NONE (см. ShapeAmount). */
     val shapeAmount: String = ShapeAmount.NONE,
     /** Не хранится: клавиатура в альбомной ориентации — ниже клавиши и шапка. */
@@ -534,6 +534,12 @@ object KeyboardPrefs {
         if (listener != null) return
         val sp = prefs(context)
         SecretBox.migrate(sp)
+        // Boy Gboard ölçüsüne indi: ilk sürümde denenmiş boy ayarları bir kez sıfırlanır
+        if (!sp.getBoolean("gboard_boyu", false)) sp.edit().putBoolean("gboard_boyu", true)
+            .remove("key_height_dp").remove("header_height_dp").remove("number_row_scale").remove("row_spacing_dp")
+            .remove("skin_plugin").remove("design_style").remove("corner_radius_dp").remove("font_style").remove("font_weight")
+            .remove("accent_shape_preset").remove("long_press_ms").remove("clipboard_keep").remove("classic_settings_ui")
+            .remove("side_padding_dp").remove("float_key_height_dp").apply()
         if (!sp.contains("float_key_height_dp") && sp.contains("key_height_dp")) {
             val previousHeight = runCatching { sp.getFloat("key_height_dp", 54f) }.getOrDefault(54f)
             sp.edit().putFloat("float_key_height_dp", (previousHeight * 0.86f).coerceIn(28f, 88f)).apply()
@@ -638,9 +644,9 @@ object KeyboardPrefs {
         return KeyboardSettings(
             themeMode = p.getString("theme_mode", "SYSTEM") ?: "SYSTEM",
             // до 96 dp — для планшетов (на телефоне ползунок доходит до 68)
-            keyHeightDp = p.getFloat("key_height_dp", 54f).coerceIn(32f, 116f),
-            headerHeightDp = p.getFloat("header_height_dp", 48f).coerceIn(32f, 60f),
-            cornerRadiusDp = p.getFloat("corner_radius_dp", 8f).coerceIn(0f, 30f),
+            keyHeightDp = p.getFloat("key_height_dp", 38f).coerceIn(32f, 116f),
+            headerHeightDp = p.getFloat("header_height_dp", 44f).coerceIn(32f, 60f),
+            cornerRadiusDp = p.getFloat("corner_radius_dp", 6f).coerceIn(0f, 30f),
             cornerRadiusUser = p.getBoolean("corner_radius_user", false),
             cornerSpaceDp = p.getFloat("corner_space_dp", -1f).let { if (it < 0f) -1f else it.coerceIn(0f, 40f) },
             cornerBackspaceDp = p.getFloat("corner_backspace_dp", -1f).let { if (it < 0f) -1f else it.coerceIn(0f, 40f) },
@@ -668,7 +674,7 @@ object KeyboardPrefs {
             vibrateOnRelease = p.getBoolean("vibrate_on_release", false),
             strongSpecialKeys = p.getBoolean("strong_special_keys", true),
             soundEnabled = p.getBoolean("sound_enabled", false),
-            longPressMs = p.getFloat("long_press_ms", 320f).coerceIn(180f, 700f),
+            longPressMs = p.getFloat("long_press_ms", 300f).coerceIn(180f, 700f),
             enterHoldSend = p.getBoolean("enter_hold_send", true),
             enterHoldMs = p.getFloat("enter_hold_ms", 550f).coerceIn(300f, 1500f),
             flickSensitivity = p.getFloat("flick_sensitivity", 0.5f).coerceIn(0f, 1f),
@@ -705,14 +711,14 @@ object KeyboardPrefs {
             staticPhotoBlur = p.getBoolean("static_photo_blur", false),
             dynamicShadows = p.getBoolean("dynamic_shadows", false),
             keyLabelScale = p.getFloat("key_label_scale", 1f).coerceIn(0.7f, 1.4f),
-            fontWeight = p.getInt("font_weight", 500).coerceIn(300, 900),
+            fontWeight = p.getInt("font_weight", 400).coerceIn(300, 900),
             showHints = p.getBoolean("show_hints", false),
-            sidePaddingDp = p.getFloat("side_padding_dp", 6f).coerceIn(0f, 32f),
+            sidePaddingDp = p.getFloat("side_padding_dp", 4.5f).coerceIn(0f, 32f),
             oneHanded = p.getString("one_handed", "OFF") ?: "OFF",
             oneHandedWidth = p.getFloat("one_handed_w", 0.7f).coerceIn(0.55f, 0.9f),
             floating = p.getBoolean("floating_keyboard", false),
             floatWidth = p.getFloat("float_width", 0.8f).coerceIn(0.5f, 1f),
-            floatKeyHeightDp = p.getFloat("float_key_height_dp", 46f).coerceIn(28f, 88f),
+            floatKeyHeightDp = p.getFloat("float_key_height_dp", 38f).coerceIn(28f, 88f),
             floatX = p.getFloat("float_x", 0.5f).coerceIn(0f, 1f),
             floatY = p.getFloat("float_y", 0.15f).coerceIn(0f, 1f),
             keyboardWidth = p.getFloat("keyboard_width", 1f).coerceIn(0.5f, 1f),
@@ -765,11 +771,11 @@ object KeyboardPrefs {
             fastBackspaceRepeat = p.getBoolean("fast_backspace_repeat", true),
             swipeDownHide = p.getBoolean("swipe_down_hide", true),
             enterWidth = p.getFloat("enter_width", 1f).coerceIn(1f, 1.8f),
-            numberRowScale = p.getFloat("number_row_scale", 0.78f).coerceIn(0.6f, 1.1f),
+            numberRowScale = p.getFloat("number_row_scale", 0.94f).coerceIn(0.6f, 1.1f),
             clipboardHistory = p.getBoolean("clipboard_history", true),
             // 0 — без ограничения числа записей
             clipboardSize = p.getInt("clipboard_size", 50).let { if (it <= 0) Int.MAX_VALUE else it.coerceIn(5, 5000) },
-            clipboardKeep = p.getString("clipboard_keep", "FOREVER") ?: "FOREVER",
+            clipboardKeep = p.getString("clipboard_keep", "1H") ?: "1H",
             clipboardOfferPosition = p.getString("clipboard_offer_position", "ABOVE") ?: "ABOVE",
             clipboardSpaceAfterPaste = p.getBoolean("clipboard_space_after_paste", true),
             clipboardCompactOffer = p.getString("clipboard_compact_offer", "OFF") ?: "OFF",
@@ -777,7 +783,7 @@ object KeyboardPrefs {
             clipboardHideOnType = p.getBoolean("clipboard_hide_on_type", false),
             clipboardQuickPaste = p.getBoolean("clipboard_quick_paste", false),
             clipboardScale = p.getFloat("clipboard_scale", 1f).coerceIn(0.70f, 1.25f),
-            classicSettingsUi = p.getBoolean("classic_settings_ui", false),
+            classicSettingsUi = p.getBoolean("classic_settings_ui", true),
             showKeyboardPreview = p.getBoolean("show_keyboard_preview", false),
             clipScreenshots = p.getBoolean("clip_screenshots", true),
             clipScreenshotsBannerDismissed = p.getBoolean("clip_screenshots_banner_dismissed", false),
@@ -817,7 +823,7 @@ object KeyboardPrefs {
             cokluDil = p.getBoolean("coklu_dil", true),
             cevrimdisi = p.getBoolean("cevrimdisi", false).also { Ag.kapali = it },
             incognito = p.getBoolean("incognito", false),
-            skinPlugin = p.getString("skin_plugin", "builtin.material") ?: "builtin.material",
+            skinPlugin = p.getString("skin_plugin", "builtin.gboard") ?: "builtin.gboard",
             skinOptions = p.getString("skin_options", "") ?: "",
             languages = p.getString("languages", "tr,en")?.ifBlank { "tr,en" } ?: "tr,en",
             autoCorrectStrength = p.getString("auto_correct_strength", "NORMAL") ?: "NORMAL",
@@ -849,7 +855,7 @@ object KeyboardPrefs {
             emojiReturnToKeyboard = p.getBoolean("emoji_return_keyboard", false),
             symbolsReturnToKeyboard = p.getBoolean("symbols_return_keyboard", false),
             appLanguage = p.getString("app_language", null).let { if (it == "ru" || it == "en") it else "SYSTEM" },
-            designStyle = p.getString("design_style", "MATERIAL") ?: "MATERIAL",
+            designStyle = p.getString("design_style", "GBOARD") ?: "GBOARD",
             shapeAmount = p.getString("shape_amount", ShapeAmount.NONE) ?: ShapeAmount.NONE
         )
     }

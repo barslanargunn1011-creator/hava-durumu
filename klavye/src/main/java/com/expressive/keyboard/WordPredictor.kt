@@ -3440,6 +3440,11 @@ object WordPredictorEngine {
                 SuggestionChipModel(clean, clean, isPrimary = true, isKeepExact = true),
                 (sysAlt.getOrNull(1) ?: comps.firstOrNull())?.let { SuggestionChipModel(it, it) } ?: SuggestionChipModel.EMPTY
             )
+            known && comps.isNotEmpty() -> listOf(
+                SuggestionChipModel("“$clean”", clean, isKeepExact = true),
+                SuggestionChipModel(comps[0], comps[0], isPrimary = true),
+                comps.getOrNull(1)?.let { SuggestionChipModel(it, it) } ?: SuggestionChipModel.EMPTY
+            )
             known -> listOf(
                 comps.getOrNull(0)?.let { SuggestionChipModel(it, it) } ?: SuggestionChipModel.EMPTY,
                 SuggestionChipModel(clean, clean, isPrimary = true, isKeepExact = true),

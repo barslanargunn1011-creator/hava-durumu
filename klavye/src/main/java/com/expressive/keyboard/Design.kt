@@ -55,6 +55,10 @@ enum class DesignStyle(
     val corner: Float,
     val weight: Int
 ) {
+    GBOARD(
+        "GBOARD", "Gboard", "Gboard'ın varsayılanı: gri tuşlar, koyu işlev tuşları",
+        "builtin.gboard", ExpressiveShapePreset.CIRCLE, "SYSTEM", 6f, 400
+    ),
     EXPRESSIVE(
         "EXPRESSIVE", "Material 3 Expressive", "Волнистые «печеньки» и морфинг формы",
         "", ExpressiveShapePreset.COOKIE_12, "ROUNDED", 16f, 700

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.ExpressiveKeyboard" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- MIUI/HyperOS koyu modu renkleri ikinci kez çevirmesin -->
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 </resources>

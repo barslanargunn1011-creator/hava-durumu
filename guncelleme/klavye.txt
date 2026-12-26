@@ -1,1 +1,1 @@
-Yeni Klavye: Gboard düzeni, 4 kare panelinde taşıyıp kaldırılabilen düğmeler, Türkçe kaydırarak yazma, kısayollar ve hazır yanıtlar.
+Boyu ve görünümü Gboard ile aynı ölçüye geldi, en iyi öneri artık ortada, ayarlar Gboard sırasına yakın.
