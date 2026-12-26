@@ -92,6 +92,8 @@ class IslandListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (!AdaPrefs.on(this) || sbn.packageName == packageName) return
+        // Android'in "Ada diğer uygulamaların üzerinde gösteriliyor" uyarısı adada görünmesin
+        if (sbn.packageName == "android" && sbn.notification?.channelId.orEmpty().contains("AlertWindow")) return
         // Uygulama listesi ayarlarda görünsün diye her bildirim gönderen uygulama kaydedilir
         AdaPrefs.markSeen(this, sbn.packageName)
         if (!AdaPrefs.allowed(this, sbn.packageName)) return

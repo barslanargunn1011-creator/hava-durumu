@@ -376,7 +376,7 @@ class IslandOverlay(base: Context) {
         params.x = left.toInt()
         params.y = 0
         params.width = if (big) screenW else (pillRect.width() + dp(12)).toInt()
-        params.height = ((if (big) cardRect.bottom + dp(26) else pillRect.bottom + dp(6))).toInt()
+        params.height = ((if (big) cardRect.bottom + dp(26) else pillRect.bottom + dp(14))).toInt()
         root.origin = params.x.toFloat()
         (pill.layoutParams as FrameLayout.LayoutParams).apply {
             width = pillRect.width().toInt()

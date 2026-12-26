@@ -139,19 +139,19 @@ class LiquidView(c: Context) : FrameLayout(c) {
         part.reset()
         part.addCircle(camX, camY, drop, Path.Direction.CW)
         shape.op(part, Path.Op.UNION)
-        val y1 = camY + drop * 0.7f
+        val y1 = camY + drop * 0.55f
         val y2 = body.top + dp
         if (y2 <= y1) return
         // Boyun: damladan ince çıkar, karta yayılarak iner
-        val w1 = drop * 0.72f
+        val w1 = drop * 0.83f
         val w2 = min(drop * 2.3f, body.width() / 2f - r)
         if (w2 <= w1) return
         val h = y2 - y1
         part.reset()
         part.moveTo(camX - w1, y1 - dp)
-        part.cubicTo(camX - w1 * 0.7f, y1 + h * 0.6f, camX - w1 * 0.95f, y2, camX - w2, y2)
+        part.cubicTo(camX - w1 * 0.8f, y1 + h * 0.6f, camX - w1 * 0.95f, y2, camX - w2, y2)
         part.lineTo(camX + w2, y2)
-        part.cubicTo(camX + w1 * 0.95f, y2, camX + w1 * 0.7f, y1 + h * 0.6f, camX + w1, y1 - dp)
+        part.cubicTo(camX + w1 * 0.95f, y2, camX + w1 * 0.8f, y1 + h * 0.6f, camX + w1, y1 - dp)
         part.close()
         shape.op(part, Path.Op.UNION)
     }
