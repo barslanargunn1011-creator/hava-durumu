@@ -2,10 +2,12 @@
     <!-- StackView kartları içeriği kadar küçültüyor; bu iki boş parça kartı bütün alana yayar -->
     <FrameLayout android:layout_width="2000dp" android:layout_height="2000dp" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" />
-<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="14dp" android:paddingEnd="4dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:orientation="horizontal" android:gravity="center_vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="14dp" android:paddingEnd="4dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:orientation="horizontal" android:gravity="center_vertical">
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
-        <TextView android:id="@+id/k_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Sıradaki · 5 Oca" android:textSize="11sp" android:textColor="#66708A" android:maxLines="1" android:ellipsize="end"/>
-        <TextView android:id="@+id/k_main" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:includeFontPadding="false" android:text="İnternet · 450 ₺" android:textSize="17sp" android:textColor="#16192B" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+        <!-- üstte ödemenin adı, ortada fiyatı, altta günü -->
+        <TextView android:id="@+id/k_main" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="Doğalgaz" android:textSize="14sp" android:textColor="#16192B" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp"/>
+        <TextView android:id="@+id/k_tutar" android:layout_width="match_parent" android:layout_height="19dp" android:gravity="center_vertical" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="450 ₺" android:textSize="15sp" android:textColor="#16192B" android:textStyle="bold" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="15sp"/>
+        <TextView android:id="@+id/k_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:text="Sıradaki · 5 Oca" android:textSize="10sp" android:textColor="#66708A"/>
     </LinearLayout>
     <ImageView android:id="@+id/dots" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:layout_marginEnd="14dp" android:importantForAccessibility="no" />
 </LinearLayout>

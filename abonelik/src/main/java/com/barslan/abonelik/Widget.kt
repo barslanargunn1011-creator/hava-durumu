@@ -36,7 +36,7 @@ class Widget : AppWidgetProvider() {
                 v.setTextViewText(R.id.wSub, if (late > 0) "$late geciken ödeme" else "Aylık toplam")
                 rows.forEachIndexed { i, r ->
                     val p = next.getOrNull(i)
-                    v.setTextViewText(r, p?.let { "${it.second.format(trShort)} · ${it.first.name} · ${money(it.first.amount, it.first.currency)}" } ?: "")
+                    v.setTextViewText(r, p?.let { "${it.second.format(trShort)} · ${widgetAdi(it.first, subs)} · ${widgetTutar(it.first)}" } ?: "")
                 }
                 v.setOnClickPendingIntent(R.id.wRoot, open)
                 m.updateAppWidget(id, v)
@@ -44,6 +44,16 @@ class Widget : AppWidgetProvider() {
         }
     }
 }
+
+/** Widget'ta görünen ad: "Doğalgaz · Başkentgaz" -> "Doğalgaz". Aynı türden iki fatura varsa ayırt edilsin diye şirketi yazar. */
+private fun widgetAdi(s: Sub, hepsi: List<Sub>): String {
+    fun tur(x: Sub) = if (x.bill) BILL_TYPES.firstOrNull { x.name == it || x.name.startsWith("$it · ") } else null
+    val t = tur(s) ?: return s.name
+    return if (hepsi.count { tur(it) == t } > 1) s.name.removePrefix("$t · ") else t
+}
+
+/** Yer dar: kuruş yoksa ",00" yazılmaz. */
+private fun widgetTutar(s: Sub) = money(s.amount, s.currency).replace(",00", "")
 
 // ---- 2×1 widget ----
 
@@ -78,7 +88,7 @@ fun refreshMini(c: Context) {
 /** Kaydırdıkça bir sonraki ödeme. */
 class OdemeKartlari : android.widget.RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = object : KaydirFactory(applicationContext) {
-        private var kartlar = emptyList<Pair<String, String>>()
+        private var kartlar = emptyList<Triple<String, String, String>>()
         override fun yukle(): Int {
             val today = LocalDate.now()
             val subs = Store.subs(c).filter { it.active }
@@ -90,12 +100,13 @@ class OdemeKartlari : android.widget.RemoteViewsService() {
                     i == 0 -> "Sıradaki · ${d.format(trShort)}"
                     else -> d.format(trShort)
                 }
-                label to "${s.name} · ${money(s.amount, s.currency)}"
+                Triple(label, widgetAdi(s, subs), widgetTutar(s))
             }
             return kartlar.size
         }
         override fun kart(i: Int) = RemoteViews(c.packageName, R.layout.w_kart_odeme).apply {
             setTextViewText(R.id.k_label, kartlar[i].first); setTextViewText(R.id.k_main, kartlar[i].second)
+            setTextViewText(R.id.k_tutar, kartlar[i].third)
             setImageViewBitmap(R.id.dots, Kaydir.noktalar(c, kartlar.size, i, 0xFF16192B.toInt()))
             setOnClickFillInIntent(R.id.k_root, Intent())
         }
