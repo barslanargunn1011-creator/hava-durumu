@@ -576,7 +576,7 @@ private fun MatchesScreen() {
                         Text("${m.whenText} · ${m.competition}",
                             fontSize = 12.sp, color = Color(0xFF8E8E93))
                     }
-                    if (m.score.isNotEmpty()) Text(m.score, fontWeight = FontWeight.Bold)
+                    if (m.score.isNotEmpty()) ScoreBadge(m)
                     else if (past) Text("—", color = Color(0xFF8E8E93))
                 }
             }
@@ -704,4 +704,19 @@ private fun Modifier.copyOnTap(enabled: Boolean, text: String, onClick: () -> Un
         cm.setPrimaryClip(android.content.ClipData.newPlainText("Etkinlik", text))
         android.widget.Toast.makeText(ctx, "Kopyalandı", android.widget.Toast.LENGTH_SHORT).show()
     })
+}
+
+/** Skor: galibiyet yeşil, beraberlik sarı, yenilgi kırmızı zeminde. */
+@Composable
+private fun ScoreBadge(m: Match) {
+    val (bg, ink) = when (m.result) {
+        1 -> Color(0xFF34C759) to Color.White
+        0 -> Color(0xFFFFCC00) to Color(0xFF1C1C1E)
+        -1 -> Color(0xFFFF3B30) to Color.White
+        else -> Color.Transparent to Color.Unspecified
+    }
+    Box(
+        Modifier.clip(RoundedCornerShape(8.dp)).background(bg).widthIn(min = 41.dp).padding(horizontal = 8.dp, vertical = 3.dp),
+        contentAlignment = Alignment.Center
+    ) { Text(m.score, color = ink, fontWeight = FontWeight.Bold, maxLines = 1) }
 }

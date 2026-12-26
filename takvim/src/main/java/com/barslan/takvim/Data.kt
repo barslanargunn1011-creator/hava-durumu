@@ -114,6 +114,12 @@ data class Match(
     /** Oynandıysa skoruyla: "BJK 3-0 Rizespor". */
     val title get() = if (score.isEmpty()) label else if (bjkHome) "BJK $score ${pretty(away)}" else "${pretty(home)} $score BJK"
 
+    /** Beşiktaş'ın sonucu: 1 galibiyet, 0 beraberlik, -1 yenilgi; oynanmadıysa null. */
+    val result: Int? get() {
+        val (h, a) = score.split("-").mapNotNull { it.trim().toIntOrNull() }.takeIf { it.size == 2 } ?: return null
+        return (if (bjkHome) h - a else a - h).coerceIn(-1, 1)
+    }
+
     fun toJson() = JSONObject().put("k", kickoff).put("t", timeKnown).put("h", home).put("a", away)
         .put("bh", bjkHome).put("c", competition).put("s", score).put("src", source).put("r", range)
 

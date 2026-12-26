@@ -1,3 +1,4 @@
+Maçlar'da skorlar renkli: galibiyet yeşil, beraberlik sarı, yenilgi kırmızı. Takım adları da Türkçe harfleriyle yazılıyor.
 Takım adları Türkçe harfleriyle yazılıyor: Kasimpasa yerine Kasımpaşa, Goztepe yerine Göztepe gibi.
 BJK maç widget'ında (2×1) lig adı logonun hizasına indi, logo ve yazılar kartta ortalandı.
 BJK maç widget'ında (2×1) turnuvalar tam adıyla: Ziraat Türkiye Kupası, Trendyol Süper Lig, UEFA Avrupa Ligi.
