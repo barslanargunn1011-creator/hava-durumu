@@ -1,1 +1,2 @@
+Google aramasında çıkan "JavaScript etkinleştirin" sayfası düzeltildi. Scriptler kapalıysa altta uyarı ve Aç düğmesi çıkar.
 İlk sürüm: reklam ve izleyici engeli, çerezleri kendiliğinden reddetme, gizli sekme, okuma modu, karanlık sayfa, çeviri özel DNS ve Tor ile gizli bağlantı.

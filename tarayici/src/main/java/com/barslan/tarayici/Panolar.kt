@@ -142,7 +142,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 Anahtar("Üçüncü taraf çerezlerini engelle", "Siteler arası izlemeyi keser.", a.ucuncu) { v -> d { it.copy(ucuncu = v) } }
                 Anahtar("Bağlantıları HTTPS'e yükselt", "Desteklemeyen siteler HTTP ile açılır.", a.https) { v -> d { it.copy(https = v, sadeceHttps = v && it.sadeceHttps) } }
                 if (a.https) Anahtar("Yalnızca HTTPS", "Şifresiz siteler hiç açılmaz.", a.sadeceHttps) { v -> d { it.copy(sadeceHttps = v) } }
-                Anahtar("Scriptleri engelle", "Bütün sitelerde. Çoğu site düzgün çalışmaz.", a.script) { v -> d { it.copy(script = v) } }
+                Anahtar("Scriptleri engelle", "Bütün sitelerde. Çoğu site düzgün çalışmaz.", a.script) { v -> if (!v) d { it.copy(script = false) } else m.soru = Soru("Scriptler kapanınca çoğu site bozulur: girişler, videolar ve menüler çalışmaz. Yine de engellensin mi?", "Engelle") { e -> if (e) d { it.copy(script = true) } } }
                 Anahtar("Sitelere \"beni izleme\" de", "GPC isteği. Uymak sitenin elindedir.", a.gpc) { v -> d { it.copy(gpc = v) } }
                 Anahtar("Zararlı siteleri uyar", "Google Güvenli Tarama.", a.guvenli) { v -> d { it.copy(guvenli = v) } }
                 Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

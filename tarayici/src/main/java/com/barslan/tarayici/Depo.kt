@@ -24,13 +24,15 @@ data class Ayar(
     val kapali: Set<String> = emptySet(), val scriptsiz: Set<String> = emptySet()
 ) {
     fun kapaliMi(h: String) = kapali.isNotEmpty() && Koruma.icinde(h, kapali)
-    fun jsVar(h: String) = kapaliMi(h) || !(script || (scriptsiz.isNotEmpty() && Koruma.icinde(h, scriptsiz)))
+    /** Arama motorları scriptsiz açılmıyor; genel engel onlara uygulanmaz, siteye özel engel uygulanır. */
+    fun jsVar(h: String) = kapaliMi(h) || !((script && !aramaMi(h)) || (scriptsiz.isNotEmpty() && Koruma.icinde(h, scriptsiz)))
     fun ara(q: String, gizli: Boolean) = MOTORLAR[(if (gizli) gizliMotor else motor).coerceIn(MOTORLAR.indices)].second + URLEncoder.encode(q, "UTF-8")
     fun json() = JSONObject().put("engel", engel).put("cerez", cerez).put("ucuncu", ucuncu).put("https", https).put("sadeceHttps", sadeceHttps).put("script", script).put("gpc", gpc).put("pencere", pencere)
         .put("sosyal", JSONArray(sosyal.toList())).put("guvenli", guvenli).put("motor", motor).put("gizliMotor", gizliMotor).put("altta", altta).put("karanlik", karanlik).put("yazi", yazi).put("masaustu", masaustu)
         .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu).put("dns", dns)
         .put("kapali", JSONArray(kapali.toList())).put("scriptsiz", JSONArray(scriptsiz.toList()))
     companion object {
+        fun aramaMi(h: String) = Regex("(www\\.)?google\\.[a-z.]{2,6}").matches(h) || h in setOf("duckduckgo.com", "search.brave.com", "www.bing.com", "yandex.com.tr", "www.startpage.com", "translate.google.com", "consent.google.com")
         private fun JSONObject.set(k: String) = optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() }.orEmpty()
         fun oku(o: JSONObject) = Ayar(o.optInt("engel", 1), o.optBoolean("cerez", true), o.optBoolean("ucuncu", true), o.optBoolean("https", true), o.optBoolean("sadeceHttps"), o.optBoolean("script"),
             o.optBoolean("gpc", true), o.optBoolean("pencere", true), o.set("sosyal"), o.optBoolean("guvenli", true), o.optInt("motor"), o.optInt("gizliMotor", 1), o.optBoolean("altta", true), o.optBoolean("karanlik"),

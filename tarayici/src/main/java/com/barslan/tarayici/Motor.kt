@@ -27,7 +27,7 @@ class Sekme(val id: Long, val gizli: Boolean, url: String = "", baslik: String =
     var ilerleme by mutableIntStateOf(100); var engel by mutableIntStateOf(0); var cerez by mutableStateOf(false)
     var geri by mutableStateOf(false); var ileri by mutableStateOf(false); var hata by mutableStateOf<String?>(null)
     var web by mutableStateOf<WebView?>(null); var resim by mutableStateOf<Bitmap?>(null)
-    var durum: Bundle? = null; var son = 0L; var belge: ScriptHandler? = null; var gpc: ScriptHandler? = null
+    var durum: Bundle? = null; var son = 0L; var sonArama = ""; var sonDeneme = 0L; var belge: ScriptHandler? = null; var gpc: ScriptHandler? = null
     @Volatile var host = ""
     val ev get() = url.isEmpty()
 }
@@ -160,6 +160,8 @@ class Motor(val act: MainActivity) {
             else -> false
         }
     }
+    /** Scriptleri bu sitede (ve kapalıysa genelde) açar. */
+    fun scriptAc() { val h = sekme.host; ayarla { a -> a.copy(script = false, scriptsiz = a.scriptsiz.filterNot { h == it || h.endsWith(".$it") }.toSet()) }; sekme.sonDeneme = 0; yenile() }
     fun yenile() { val s = sekme; s.hata = null; if (s.web == null) hazirla() else if (s.web?.url == null) s.web?.loadUrl(s.url) else s.web?.reload() }
 
     private fun js(w: WebView, h: String) { val v = ayar.jsVar(h); if (w.settings.javaScriptEnabled != v) w.settings.javaScriptEnabled = v }
@@ -230,6 +232,10 @@ class Motor(val act: MainActivity) {
         override fun onPageStarted(v: WebView, u: String, f: Bitmap?) {
             if (u.startsWith("http")) { s.host = Uri.parse(u).host?.lowercase() ?: ""; s.url = u }
             s.engel = 0; s.cerez = false; s.hata = null; s.ilerleme = 5
+            // Google'ın "JavaScript'i etkinleştirin" sayfası: scriptler açıksa aramaya kendiliğinden geri dön
+            if (u.contains("google.") && u.contains("/enablejs")) {
+                if (ayar.jsVar(s.host) && System.currentTimeMillis() - s.sonDeneme > 20_000) { s.sonDeneme = System.currentTimeMillis(); val hedef = s.sonArama.ifEmpty { "https://${s.host}/" }; ana.post { js(v, s.host); v.loadUrl(hedef) } }
+            } else if (u.startsWith("http") && Uri.parse(u).path == "/search") s.sonArama = u
         }
         override fun onPageCommitVisible(v: WebView, u: String) { karart(v) }
         override fun doUpdateVisitedHistory(v: WebView, u: String, yeniden: Boolean) { if (u.startsWith("http")) { s.url = u; s.host = Uri.parse(u).host?.lowercase() ?: "" }; s.geri = v.canGoBack(); s.ileri = v.canGoForward() }

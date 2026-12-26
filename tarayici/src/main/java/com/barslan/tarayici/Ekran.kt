@@ -85,6 +85,9 @@ fun Ekran(m: Motor) {
                 }
                 if (s.ilerleme < 100 && !s.ev) LinearProgressIndicator({ s.ilerleme / 100f }, Modifier.fillMaxWidth().height(3.dp).align(if (a.altta) Alignment.BottomCenter else Alignment.TopCenter), color = Mavi, trackColor = Color.Transparent, drawStopIndicator = {})
             }
+            if (!s.ev && s.hata == null && !a.jsVar(s.host)) Row(Modifier.fillMaxWidth().background(Color(0xFFFFE9C7)).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Scriptler kapalı, sayfa düzgün çalışmayabilir", Modifier.weight(1f), color = Yazi, fontSize = 14.sp); TextButton({ m.scriptAc() }) { Text("Aç") }
+            }
             if (pano == "bul") Bul(m, s) { pano = "" }
             if (a.altta && !s.ev) AdresCubugu(m, s, renk, { pano = "adres" }) { pano = "kalkan" }
             // Klavye açıkken sayfaya yer kalsın
