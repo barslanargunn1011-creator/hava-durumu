@@ -10,6 +10,8 @@ import json, os, shutil, subprocess, sys
 
 APKS = json.load(open(".github/uygulamalar.json", encoding="utf-8"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
+# Kendi Gradle projesi ve apk.yml'de kendi işi olanlar
+AYRI = ["muziktube", "klavye"]
 # Bunlardan biri değişirse bütün ana uygulamalar yeniden derlenir
 ORTAK = ["build.gradle.kts", "gradle.properties", "yedekbag"]
 
@@ -51,15 +53,15 @@ def degisenler():
         return hepsi
     ortak = bool(git("diff", "--name-only", taban, "HEAD", "--", *ORTAK))
     return [d for apk, d in APKS.items()
-            if apk not in dosyalar or eski.get(apk, {}).get("version") != 1000 + surum(d) or (ortak and d != "muziktube")]
+            if apk not in dosyalar or eski.get(apk, {}).get("version") != 1000 + surum(d) or (ortak and d not in AYRI)]
 
 
 def plan():
     liste = degisenler()
-    gorev = [":tv:assembleRelease" if d == "tv" else f":{d}:assembleDebug" for d in liste if d != "muziktube"]
+    gorev = [":tv:assembleRelease" if d == "tv" else f":{d}:assembleDebug" for d in liste if d not in AYRI]
     print("Derlenecek:", ", ".join(liste) or "yok (yalnızca liste/not değişti)")
     with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-        f.write(f"gorevler={' '.join(gorev)}\nmuziktube={'true' if 'muziktube' in liste else 'false'}\n")
+        f.write(f"gorevler={' '.join(gorev)}\n" + "".join(f"{d}={'true' if d in liste else 'false'}\n" for d in AYRI))
 
 
 def topla():

@@ -1,0 +1,59 @@
+package com.expressive.keyboard
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Türkçe harf kuralı, sözlük ve düzeltme denetimi. */
+class TurkceTest {
+    private fun oku(ad: String) = File("src/main/assets/dict/$ad.txt").readLines().filter { it.isNotBlank() }
+    private val tr get() = Languages.byId("tr")!!
+
+    private fun kur() {
+        Harf.dil(tr)
+        WordPredictorEngine.installDictionary(
+            tr, oku("tr"), RareWords.parse(oku("tr_more")),
+            oku("tr_typos").map { it.split(' ') }.associate { it[0] to it[1] },
+            bigrams = BigramModel(java.nio.ByteBuffer.wrap(File("src/main/assets/dict/tr_bi.txt").readBytes()), false),
+            trigrams = BigramModel(java.nio.ByteBuffer.wrap(File("src/main/assets/dict/tr_tri.txt").readBytes()), true),
+            names = oku("tr_names").toSet()
+        )
+    }
+
+    @Test fun harfler() {
+        Harf.dil(tr)
+        assertEquals("İSTANBUL", "istanbul".buyut())
+        assertEquals("IŞIK", "ışık".buyut())
+        assertEquals("ışık", "IŞIK".kucult())
+        assertEquals("istanbul", "İSTANBUL".kucult())
+        Harf.dil(Languages.byId("en")!!)
+        assertEquals("INFO", "info".buyut())
+        assertEquals("info", "INFO".kucult())
+    }
+
+    @Test fun duzeltme() {
+        kur()
+        for ((yanlis, dogru) in listOf("degil" to "değil", "icin" to "için", "cok" to "çok", "herkez" to "herkes", "guzel" to "güzel", "Istanbul" to "İstanbul")) {
+            val s = WordPredictorEngine.predict(yanlis, "", null, tr, false, "NORMAL")!!
+            println("DENEME $yanlis -> ${s.chips.map { it.commitWord }}")
+            assertTrue("$yanlis: ${s.chips.map { it.commitWord }}", s.chips.any { it.commitWord == dogru })
+        }
+    }
+
+    @Test fun tamamlamaVeSonraki() {
+        kur()
+        for (w in listOf("mer", "teş", "gel", "ist", "nas")) println("DENEME $w -> ${WordPredictorEngine.predict(w, "", null, tr, false, "NORMAL")!!.chips.map { it.commitWord }}")
+        for (w in listOf("nasıl", "çok", "iyi", "seni", "günaydın")) {
+            val s = WordPredictorEngine.predict("", w, null, tr, false, "NORMAL")
+            println("DENEME [$w] -> ${s!!.chips.map { it.commitWord }}")
+            assertNotNull(s)
+        }
+    }
+
+    @Test fun kisayolAnahtari() {
+        assertEquals("iban", Kisayollar.duzelt(" İBAN "))
+        assertEquals(null, Kisayollar.duzelt("iki kelime"))
+    }
+}

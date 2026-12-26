@@ -23,7 +23,7 @@
         <package android:name="com.barslan.yedek" /><package android:name="com.barslan.muziktube" />
         <package android:name="com.barslan.magaza" /><package android:name="com.barslan.belge" /><package android:name="com.barslan.kumanda" /><package android:name="com.barslan.duvar" /><package android:name="com.barslan.sifre" />
         <package android:name="com.barslan.anaekran" /><package android:name="com.barslan.yansitma" /><package android:name="com.barslan.tvtarayici" />
-        <package android:name="com.barslan.ada" /><package android:name="com.barslan.ankara" /><package android:name="com.barslan.mesai" />
+        <package android:name="com.barslan.ada" /><package android:name="com.barslan.ankara" /><package android:name="com.barslan.mesai" /><package android:name="com.barslan.klavye" />
     </queries>
     <application android:name=".StoreApp" android:label="Burak Store" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
