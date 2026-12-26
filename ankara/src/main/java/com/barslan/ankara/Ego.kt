@@ -139,9 +139,8 @@ object Ego {
     /** Duyurunun ayrıntı sayfası; başlık ve biçim atılıp düz yazı kalır. */
     suspend fun duyuruMetni(d: Duyuru): String = withContext(Dispatchers.IO) {
         val h = kapi.withPermit { indir("$ANA/hibrit/duyuru.asp?FNC=Duyuru&ID=${URLEncoder.encode(d.id, "UTF-8")}") }
-        android.util.Log.d("DUYURU", h.replace('\n', ' ').take(3000))
         val ham = runCatching { ayikla(h).firstOrNull()?.let { o -> listOf("icerik", "metin", "duyuru", "aciklama", "detay").firstNotNullOfOrNull { o.metin(it) } } }.getOrNull()
-            ?: h.replace(Regex("(?is)<(script|style|head)[^>]*>.*?</\\1>"), "").takeIf { !it.trimStart('\uFEFF', ' ', '\n', '\r').startsWith("{") }.orEmpty()
+            ?: h.substringAfter("class=\"icerik\">").replace(Regex("(?is)<(script|style|head)[^>]*>.*?</\\1>"), "").takeIf { !it.trimStart('\uFEFF', ' ', '\n', '\r').startsWith("{") }.orEmpty()
         duzMetin(ham).lines().filter { !it.equals(d.baslik, true) && cumle(it) != d.baslik }.joinToString("\n").trim()
     }
 

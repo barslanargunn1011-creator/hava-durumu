@@ -238,7 +238,7 @@ fun HatEkrani(s: Sayfa.HatS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     }
     val dens = LocalDensity.current; val kus = remember(dens) { kusbakisi(Tur.OTOBUS, dens, 0).asImageBitmap() }
     LaunchedEffect(Unit) { Duyurular.yenile() }
-    PanelliHarita(.6f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgi, sigdir, araclar = aracL, altBosluk = bos) }, {
+    PanelliHarita(.6f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgi, sigdir, araclar = aracL, altBosluk = bos, duzBasla = true) }, {
             Row(Modifier.statusBarsPadding().padding(16.dp)) {
                 RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f))
                 val fav = Depo.hatlar.any { it.first == s.kod }

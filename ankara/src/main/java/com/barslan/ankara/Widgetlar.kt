@@ -18,6 +18,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,10 +73,9 @@ object WDepo {
 object WCek {
     private const val AC = "Ankara Ulaşım'ı aç"
     private fun an(dk: Int) = System.currentTimeMillis() / 60_000 * 60_000 + (dk - Saat.simdi()) * 60_000L
-    private fun durakli() = Depo.duraklar.filter { !it.istasyon }
 
     suspend fun veri(c: Context, t: WTur, secim: String?): WVeri? = when (t) {
-        WTur.DURAK -> (Depo.duraklar.firstOrNull { it.no == secim } ?: durakli().firstOrNull() ?: Depo.duraklar.firstOrNull())?.let { if (it.istasyon) istasyon(it) else durak(it) } ?: WVeri("Favori durak ekle", AC, hedef = "ankara://yakin/x", bos = true)
+        WTur.DURAK -> (Depo.duraklar.firstOrNull { it.no == secim } ?: Depo.duraklar.firstOrNull())?.let { if (it.istasyon) istasyon(it) else durak(it) } ?: WVeri("Favori durak ekle", AC, hedef = "ankara://yakin/x", bos = true)
         WTur.RAYLI -> (Depo.duraklar.firstOrNull { it.no == secim } ?: Depo.duraklar.firstOrNull { it.istasyon })?.let { istasyon(it) } ?: if (Depo.duraklar.any { it.istasyon }) null else WVeri("Favori istasyon ekle", AC, hedef = "ankara://yakin/x", bos = true)
         WTur.HAT -> (Depo.hatlar.firstOrNull { it.first == secim } ?: Depo.hatlar.firstOrNull())?.let { hat(c, it.first) } ?: if (Depo.hatlar.isNotEmpty()) null else WVeri("Favori hat ekle", AC, hedef = "ankara://hatlar/x", bos = true)
         WTur.ROTA -> WVeri(if (Depo.ev != null) "Ev" else "Ev ekle", if (Depo.ev != null) "Rotayı aç" else AC, hedef = "ankara://yer/ev")
@@ -142,7 +143,14 @@ class DurumO : Ulasim(WTur.DURUM)
 class YakinO : Ulasim(WTur.YAKIN)
 
 /** Telefon uyanıkken dakikada bir: dakikalar geri sayar, iki dakikada bir EGO'ya sorulur. */
-class WSaat : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = W.tazele(c, goAsync(), zorla = false) }
+class WSaat : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        // Galeriden eklenen widget'ın numarası ve seçilen favori
+        val id = i.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0); val k = i.getStringExtra("secim")
+        if (id != 0 && k != null) WDepo.sec(c, id, k)
+        W.tazele(c, goAsync(), zorla = id != 0)
+    }
+}
 
 object W {
     data class Cesit(val sinif: Class<out Ulasim>, val tur: WTur, val boy: String, val en: Int, val yuk: Int)
@@ -209,13 +217,15 @@ class WidgetSec : ComponentActivity() {
 /** Uygulama içindeki widget galerisi. */
 @Composable
 fun WidgetEkrani(geri: () -> Unit) {
-    val c = LocalContext.current; val p = LocalPal.current; val veri = remember { mutableStateMapOf<WTur, WVeri>() }
-    LaunchedEffect(Unit) { WTur.entries.forEach { t -> launch { denet { WCek.veri(c, t, null) }?.let { veri[t] = it } } } }
+    val c = LocalContext.current; val p = LocalPal.current; val veri = remember { mutableStateMapOf<WTur, WVeri>() }; val secim = remember { mutableStateMapOf<WTur, String>() }
+    WTur.entries.forEach { t -> LaunchedEffect(t, secim[t]) { denet { WCek.veri(c, t, secim[t]) }?.let { veri[t] = it } } }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.width(12.dp)); Title("Widget'lar") } }
         items(WTur.entries) { t ->
             Column(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column { Text(t.ad, color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold); Hint(t.aciklama) }
+                val favoriler = when (t) { WTur.DURAK -> Depo.duraklar.map { it.no to it.ad }; WTur.RAYLI -> Depo.duraklar.filter { it.istasyon }.map { it.no to it.ad }; WTur.HAT -> Depo.hatlar.map { it.first to hatAdi(it.first) }; else -> emptyList() }
+                if (favoriler.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { favoriler.forEachIndexed { i, (k, ad) -> Hap(ad, if (secim[t] == null) i == 0 else secim[t] == k) { secim[t] = k } } }
                 W.HEPSI.filter { it.tur == t }.sortedByDescending { it.en * 10 + it.yuk }.chunkedBoy().forEach { satir ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { satir.forEach { x ->
                         val g = remember(veri[t]) { WCiz.ciz(c, t, veri[t], x.en, x.yuk).asImageBitmap() }
@@ -223,14 +233,15 @@ fun WidgetEkrani(geri: () -> Unit) {
                             Image(g, "${t.ad} ${x.boy}", Modifier.then(if (x.en > 200) Modifier.fillMaxWidth() else Modifier.width(142.dp)).aspectRatio(x.en / x.yuk.toFloat()))
                             Row(Modifier.padding(top = 6.dp).glass(p, RoundedCornerShape(16.dp)).clickable {
                                 val m = AppWidgetManager.getInstance(c)
-                                if (!m.isRequestPinAppWidgetSupported || !m.requestPinAppWidget(ComponentName(c, x.sinif), null, null)) Toast.makeText(c, "Ana ekranda boş yere basılı tutup Widget'lar bölümünden ekleyebilirsin", Toast.LENGTH_LONG).show()
+                                val sonra = PendingIntent.getBroadcast(c, 900 + W.HEPSI.indexOf(x), Intent(c, WSaat::class.java).putExtra("secim", secim[t] ?: favoriler.firstOrNull()?.first), (if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0) or PendingIntent.FLAG_UPDATE_CURRENT)
+                                if (!m.isRequestPinAppWidgetSupported || !m.requestPinAppWidget(ComponentName(c, x.sinif), null, sonra)) Toast.makeText(c, "Ana ekranda boş yere basılı tutup Widget'lar bölümünden ekleyebilirsin", Toast.LENGTH_LONG).show()
                             }.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.PLUS, p.accent, 14.dp); Text("${x.boy} ekle", Modifier.padding(start = 6.dp), color = p.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                         }
                     } }
                 }
             }
         }
-        item { Hint("Birden çok favorin varsa eklerken hangisinin görüneceği sorulur. Yakındaki duraklar, uygulamanın bildiği son konumuna göredir.", Modifier.padding(horizontal = 6.dp)) }
+        item { Hint("Yakındaki duraklar, uygulamanın bildiği son konumuna göredir.", Modifier.padding(horizontal = 6.dp)) }
     }
 }
 private fun List<W.Cesit>.chunkedBoy() = filter { it.en > 200 }.map { listOf(it) } + filter { it.en <= 200 }.chunked(2)

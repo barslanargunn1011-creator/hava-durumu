@@ -73,11 +73,13 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val bizim = gelen?.filter { abs(Saat.simdi() + it.saniye / 60 - ilk.kalkis) <= 8 && it.saniye / 60 >= s.yuruBas - 1 }?.minByOrNull { abs(Saat.simdi() + it.saniye / 60 - ilk.kalkis) }
     val aracL = remember(bizim, b) { araclar(listOfNotNull(bizim), emptyList(), b?.firstOrNull()?.duraklar?.firstOrNull()?.second) }
     val sinir = remember { listOf(y.bas.nokta, y.son.nokta) }
+    // Son yürüyüşün gerçek yolu ölçülünce varış da ona göre düzelir
+    val sonYuru = maxOf(s.yuruSon, yuru[s.bacaklar.size]?.let { Math.round(it.metre / 80f) } ?: 0); val ek = sonYuru - s.yuruSon
     val fav = remember(y) { FavRota(if (y.bas.ad == "Konumum") null else y.bas, y.son) }
     val favMi = Depo.rotalar.any { it.ayni(fav) }
 
     Box(Modifier.fillMaxSize()) {
-        PanelliHarita(.58f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir, araclar = aracL, ben = y.bas.nokta, altBosluk = bos) }, {
+        PanelliHarita(.58f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir, araclar = aracL, ben = y.bas.nokta, altBosluk = bos, duzBasla = true) }, {
                 Row(Modifier.statusBarsPadding().padding(16.dp)) {
                     RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f))
                     RoundIcon(if (favMi) Line.HEART_ON else Line.HEART, tint = if (favMi) p.red else p.ink) { Depo.rotaDegistir(fav); Toast.makeText(c, if (favMi) "Favorilerden çıkarıldı" else "Rota favorilere eklendi", Toast.LENGTH_SHORT).show() }
@@ -86,7 +88,7 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
         }) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Title(Saat.sure(s.sure), Modifier.weight(1f)); Text("Varış ~${Saat.yaz(s.varis)}", color = p.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Title(Saat.sure(s.sure + ek), Modifier.weight(1f)); Text("Varış ~${Saat.yaz(s.varis + ek)}", color = p.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 SiradakiArac(ilk, bizim)
                 Column(Modifier.fillMaxWidth().glass(p).padding(horizontal = 14.dp, vertical = 18.dp)) {
@@ -95,9 +97,9 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
                         BinisAdimi(x, b?.getOrNull(i)?.duraklar.orEmpty().map { it.first }, ac)
                         if (i < s.bacaklar.lastIndex) Cizelge(x.inis.ad, "~${Saat.yaz(x.varis)}", YURU_RENK, true) {
                             if (s.aktarmaYuru > 0) YuruAdim(s.aktarmaYuru, yuru[i + 1], null); Hint("Aktarma, toplam ${s.bekleme} dk ara", Modifier.padding(bottom = 12.dp))
-                        } else Cizelge(x.inis.ad, "~${Saat.yaz(x.varis)}", YURU_RENK, true) { YuruAdim(s.yuruSon, yuru[s.bacaklar.size], s.cikSon?.ad?.let { "Çıkış: $it" }) }
+                        } else Cizelge(x.inis.ad, "~${Saat.yaz(x.varis)}", YURU_RENK, true) { YuruAdim(sonYuru, yuru[s.bacaklar.size], s.cikSon?.ad?.let { "Çıkış: $it" }) }
                     }
-                    Cizelge(y.son.ad, "~${Saat.yaz(s.varis)}", null, false) {}
+                    Cizelge(y.son.ad, "~${Saat.yaz(s.varis + ek)}", null, false) {}
                 }
                 UcretBolumu(s) { ac(Sayfa.UcretS(s.bacaklar.size - 1)) }
                 s.sonSefer?.let { son ->

@@ -84,20 +84,22 @@ private fun hex(c: Color) = String.format("#%06X", c.toArgb() and 0xFFFFFF)
 fun Harita(
     modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizgi> = emptyList(), sigdir: List<Nokta> = emptyList(), yakinlik: Double = 16.0,
     araclar: List<Arac> = emptyList(), ben: Nokta? = null, etkilesim: Boolean = true, altBosluk: Dp = 0.dp, bana: (() -> Unit)? = null,
-    durdu: ((Nokta, Double) -> Unit)? = null, uzunBas: ((Nokta) -> Unit)? = null
+    duzBasla: Boolean = false, durdu: ((Nokta, Double) -> Unit)? = null, uzunBas: ((Nokta) -> Unit)? = null
 ) {
     val c = LocalContext.current; val p = LocalPal.current; val d = LocalDensity.current; val dpi = c.resources.displayMetrics.densityDpi
     val uzun by rememberUpdatedState(uzunBas); val durduS by rememberUpdatedState(durdu); val isaretS by rememberUpdatedState(isaretler)
     var harita by remember { mutableStateOf<MapLibreMap?>(null) }
     var stil by remember { mutableStateOf<Style?>(null) }
-    var egik by remember { mutableStateOf(Depo.harita3b) }
+    // Hattın ya da yolun tamamı gösterilirken harita düz açılır; eğince uçlar ekrandan taşar
+    var uc3 by remember { mutableStateOf(!duzBasla && Depo.harita3b) }
+    var egik by remember { mutableStateOf(uc3) }
     var kare by remember { mutableIntStateOf(0) }
     /** Harita telefonun baktığı yöne döner ve bulunduğun yerde kalır; parmakla oynayınca kapanır. */
     var pusula by remember { mutableStateOf(false) }
     var canliArac by remember { mutableStateOf<List<Arac>>(emptyList()) }
     val gorunum = remember {
         MapLibre.getInstance(c.applicationContext)
-        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(true).camera(CameraPosition.Builder().target(KIZILAY.ll()).zoom(13.0).tilt(if (etkilesim && Depo.harita3b) 52.0 else 0.0).build())).apply {
+        MapView(c, MapLibreMapOptions.createFromAttributes(c).textureMode(true).camera(CameraPosition.Builder().target(KIZILAY.ll()).zoom(13.0).tilt(if (etkilesim && uc3) 52.0 else 0.0).build())).apply {
             onCreate(null)
             getMapAsync { m ->
                 m.uiSettings.apply { isLogoEnabled = false; isAttributionEnabled = false; compassGravity = Gravity.TOP or Gravity.START; isCompassEnabled = false; setAllGesturesEnabled(etkilesim) }
@@ -140,8 +142,8 @@ fun Harita(
         stil = null
         m.setStyle(Style.Builder().fromUri("https://tiles.openfreemap.org/styles/" + if (p.dark) "dark" else "liberty")) { s -> katmanlar(s, p.dark); stil = s }
     }
-    LaunchedEffect(stil, Depo.harita3b) {
-        val s = stil ?: return@LaunchedEffect; val m = harita ?: return@LaunchedEffect; val uc = Depo.harita3b
+    LaunchedEffect(stil, uc3) {
+        val s = stil ?: return@LaunchedEffect; val m = harita ?: return@LaunchedEffect; val uc = uc3
         s.getLayer(BINA)?.setProperties(PropertyFactory.visibility(if (uc) Property.VISIBLE else Property.NONE))
         // Yalnızca düğmeyle değişince; açılışta sığdırma hareketini yarıda kesmesin
         if (etkilesim && egik != uc) { egik = uc; m.easeCamera(CameraUpdateFactory.tiltTo(if (uc) 52.0 else 0.0), 500) }
@@ -171,7 +173,7 @@ fun Harita(
         val alt = with(d) { altBosluk.toPx() }
         gorunum.post {
             if (harita == null) return@post
-            val egim = if (etkilesim && Depo.harita3b) 52.0 else 0.0
+            val egim = if (etkilesim && uc3) 52.0 else 0.0
             if (sigdir.distinct().size == 1) m.easeCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(sigdir[0].ll()).zoom(yakinlik).tilt(egim).padding(0.0, 0.0, 0.0, alt.toDouble()).build()), 600)
             else runCatching {
                 val k = (44 * d.density).toInt()
@@ -224,7 +226,7 @@ fun Harita(
                 else { val g = if (x.buyuk) 11 * b else 5.5f * b; drawCircle(Color.White, g, Offset(q.x, q.y)); drawCircle(x.renk, g * .68f, Offset(q.x, q.y)) }
             }
             for ((x, q) in l.asReversed()) yaz(x.yazi.let { if (it.length > 24) it.take(23).trim() + "…" else it }, q.x, q.y + (if (x.tur != null) 15 else 24) * b, if (x.buyuk) 14f else 12f, x.buyuk)
-            val kutulu = Depo.harita3b && kamera.zoom >= UC_ZUM
+            val kutulu = uc3 && kamera.zoom >= UC_ZUM
             for (a in canliArac) {
                 val q = pr.toScreenLocation(a.nokta.ll()); if (!icinde(q)) continue
                 if (kutulu) {
@@ -241,7 +243,7 @@ fun Harita(
             if (etkilesim) Column(Modifier.glass(p, RoundedCornerShape(24.dp)).background(p.bg.copy(alpha = 0.7f)), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (bana != null) Box(Modifier.size(46.dp).clickable(onClick = bana), contentAlignment = Alignment.Center) { LineIcon(Line.LOCATION, p.ink, 21.dp) }
                 if (bana != null) Box(Modifier.size(46.dp).background(if (pusula) p.accent.copy(alpha = .18f) else Color.Transparent).clickable { pusula = !pusula; if (!pusula) harita?.easeCamera(CameraUpdateFactory.bearingTo(0.0), 400) }, contentAlignment = Alignment.Center) { LineIcon(Line.COMPASS, if (pusula) p.accent else p.ink, 21.dp) }
-                Box(Modifier.size(46.dp).clickable { Depo.harita3bYap(!Depo.harita3b) }, contentAlignment = Alignment.Center) { Text(if (Depo.harita3b) "2B" else "3B", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                Box(Modifier.size(46.dp).clickable { uc3 = !uc3; if (!duzBasla) Depo.harita3bYap(uc3) }, contentAlignment = Alignment.Center) { Text(if (uc3) "2B" else "3B", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
             Text("OpenFreeMap © OpenMapTiles © OpenStreetMap", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 8.sp)
         }

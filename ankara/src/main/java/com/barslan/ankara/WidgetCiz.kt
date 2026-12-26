@@ -112,7 +112,7 @@ object WCiz {
                 else if (t == WTur.DURUM) { p.color = if (x.ek == "duyuru var") 0xFFF5A524.toInt() else 0xFF34D27B.toInt(); val e = etiket(x.kod, sol, oy - 9); cv.drawCircle(sol + e + 12, oy, 4.5f, p.apply { color = if (x.ek == "duyuru var") 0xFFF5A524.toInt() else 0xFF34D27B.toInt() }); yaz(x.ek.replaceFirstChar { it.uppercase() }, sol + e + 22, oy + 4.6f, 13f, f = orta) }
                 else {
                     val b = if (panel) sol + 5 else sol; val e = etiket(x.kod, b, oy - 9); val r = if (panel) son - 3 else son; yaz(sagda, r, oy + 4.8f, 14f, sag = true, en = 90f)
-                    val yer = r - sEn - (b + e) - 18; val or = if (buyuk || (t == WTur.RAYLI && genis)) x.ad + if (buyuk) " · ${saat(x.an)}" else "" else saat(x.an); if (yer > 28) yaz(or, b + e + 9, oy + 4.4f, 12.5f, soluk, orta, yer)
+                    val yer = r - sEn - (b + e) - 18; val or = if (buyuk || (t == WTur.RAYLI && genis)) (if (buyuk) "${saat(x.an)} · " else "") + x.ad.replace(Regex("^\\([^)]*\\) *| *(Metro )?İstasyonu$"), "") else saat(x.an); if (yer > 28) yaz(or, b + e + 9, oy + 4.4f, 12.5f, soluk, orta, yer)
                 }
                 yy += satir
             }
