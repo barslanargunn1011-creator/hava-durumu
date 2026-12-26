@@ -190,6 +190,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     LaunchedEffect(ViewPrefs.sort) { media = ViewPrefs.sorted(media) }
     LaunchedEffect(loaded, media.size) { if (loaded && media.isNotEmpty()) runCatching { AiIndex.run(context, media) } }
     var viewMenu by remember { mutableStateOf(false) }
+    var anilar by remember { mutableStateOf(false) }
     // Kamera ya da başka bir uygulama bir dosya açtırdıysa
     if (incoming != null && !handled) {
         val id = if (incoming.authority == "media") incoming.lastPathSegment?.toLongOrNull() else null
@@ -219,6 +220,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     }
 
     val live = media.filter { !it.trashed && !Vault.hides(it) }
+    if (anilar) { AnilarEkrani(live) { anilar = false; reload++ }; return }
     val shown = album?.let { listFor(it, media) } ?: live
     if (open != null && shown.isEmpty()) open = null
     val index = open
@@ -331,7 +333,7 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                         ::toggle, ::toggleDay, if (key == "trash") "Çöp kutusu boş." else "Burada bir şey yok.") { open = shown.indexOf(it) }
                 }
                 else -> HorizontalPager(state = tabPager, modifier = Modifier.fillMaxSize(), userScrollEnabled = !selecting) { page ->
-                    if (page == 0) Grid(filtered, selected, { Header("Fotoğraflar", null) }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.", onPullDown = {
+                    if (page == 0) Grid(filtered, selected, { Column { Header("Fotoğraflar", null); if (!selecting && !searching && kind == 0) AnilarKarti(live) { anilar = true } } }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.", onPullDown = {
                         // Ana ekranda yukarıdan aşağı çekilince gizli albüm parmak izi ile açılır
                         if (selected.isEmpty()) { if (Vault.unlocked) album = "vault" else Vault.request?.invoke() }
                     }) {
