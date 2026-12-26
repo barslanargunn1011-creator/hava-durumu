@@ -13,6 +13,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        // Yazı okuma kitaplığı bütün işlemciler için gelmesin; telefonlar arm64
+        ndk { abiFilters += "arm64-v8a" }
     }
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
