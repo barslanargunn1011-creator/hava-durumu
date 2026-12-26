@@ -1,4 +1,4 @@
-Üst çubukta konum, hava durumu ve selamlama yazıları daha kalın.
+Üst çubukta konum, hava durumu ve selamlama yazıları daha kalın, derece en belirgin.
 Maç kartında takım adları Türkçe harfleriyle yazılıyor (Kasimpasa yerine Kasımpaşa).
 Güncelleme bitince BuGök kendiliğinden ana ekrana döner (gerekirse izni: Ayarlar › Güncelleme).
 Maç kartı: büyük Beşiktaş logosu, ev ya da deplasman işareti ve rakibin adı; altında tarih ve turnuva.

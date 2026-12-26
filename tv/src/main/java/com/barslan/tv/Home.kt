@@ -208,7 +208,7 @@ private fun WeatherPill(s: LauncherState) {
             } else {
                 WeatherIcon(w.code, w.day, 30.dp)
                 Spacer(Modifier.width(6.dp))
-                Text("${w.temp.roundToInt()}°", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("${w.temp.roundToInt()}°", fontSize = 18.sp, fontWeight = FontWeight.Black)
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.widthIn(max = 158.dp)) {
                     FitText(s.place?.let { shortAddress(it.address) } ?: "", 12f, FontWeight.Bold, Color.White)
