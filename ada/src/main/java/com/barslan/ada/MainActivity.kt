@@ -37,6 +37,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme { AdaScreen() }
         }
+        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 25000L) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra("dene")?.let { Demo.play(applicationContext, it, 25000L) }
     }
 }
 
@@ -104,6 +110,14 @@ private fun AdaScreen() {
             c.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }) {
             Text(if (access) "Bildirim erişimi: verildi" else "Bildirim erişimi ver")
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Dene", color = Color.White, fontSize = 20.sp)
+        Text("Hapın alt kenarına dokun: kart açılır. Yukarı kaydır: toplanır.", color = Color(0xFF9CA3AF), fontSize = 14.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("muzik" to "Müzik", "bildirim" to "Bildirim", "arama" to "Arama").forEach { (id, name) ->
+                Button(onClick = { Demo.play(c.applicationContext, id) }, enabled = overlay) { Text(name) }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text("Uygulamalar", color = Color.White, fontSize = 20.sp)
