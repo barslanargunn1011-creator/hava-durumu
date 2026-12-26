@@ -3781,6 +3781,7 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     override fun openSettings() {
+        if (AyarAc.sayfa == null) AyarAc.sayfa = SettingsPage.HOME // en son kalınan sayfa değil, ana ayarlar
         runCatching {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
