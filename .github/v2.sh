@@ -20,14 +20,10 @@ cat > ankara.xml <<'X'
 </map>
 X
 adb push ankara.xml /data/local/tmp/ankara.xml; adb shell run-as $P mkdir -p shared_prefs; adb shell "run-as $P sh -c 'cp /data/local/tmp/ankara.xml shared_prefs/ankara.xml'"
+sed -i 's/"kod":"413","ad":"413"/"kod":"297-7","ad":"297-7"/' ankara.xml; adb push ankara.xml /data/local/tmp/ankara.xml; adb shell "run-as $P sh -c 'cp /data/local/tmp/ankara.xml shared_prefs/ankara.xml'"
 adb shell am start -W -n $P/.MainActivity; adb emu geo fix 32.8541 39.9208; sleep 25
-v "ankara://widget/x"; sleep 12; t "Kurtulu"; sleep 3; t "4×2 ekle"; sleep 4; t "Add to home"; sleep 4; adb shell input keyevent HOME; c 1-ev 12
-v "ankara://hat/297-7"; sleep 30; c 2-hat 1; adb shell input swipe 540 1700 540 300 400
-for i in 3 4 5 6; do c $i-hat 2; adb shell input swipe 540 1900 540 500 600; done
-v "ankara://yer/ev"; sleep 35; t "En hızlı"; c 7-yol 20
-v "ankara://ayar/x"; c 8-ayar 5
-adb root; sleep 3; adb shell settings put global auto_time 0; adb shell date $(TZ=UTC date +%m%d)1930$(date +%Y); adb shell cmd uimode night yes
-v "ankara://widget/x"; c 9-gece 15; adb shell input swipe 540 1900 540 300 400; c 10-gece 3; adb shell input swipe 540 1900 540 300 400; c 11-gece 3; adb shell input swipe 540 1900 540 300 400; c 12-gece 3; adb shell input swipe 540 1900 540 300 400; c 13-gece 3
-adb shell input keyevent HOME; c 14-ev 12
+v "ankara://widget/x"; sleep 25; adb shell input swipe 540 1900 540 300 300; adb shell input swipe 540 1900 540 300 300; c 1-w 3
+for i in 2 3 4 5 6 7; do adb shell input swipe 540 1700 540 600 500; c $i-w 2; done
+v "ankara://ana/x"; c 8-ana 20
 adb logcat -d | grep -E "FATAL|E AndroidRuntime|DUYURU" | tail -80 > ekran/log.txt
 true

@@ -135,7 +135,7 @@ private fun SiradakiArac(b: Bacak, canli: Otobus?) {
                     if (kalan in 0..180) Text(if (kalan == 0) "şimdi" else Saat.sure(kalan), Modifier.padding(start = 10.dp, bottom = 5.dp), color = if (var_) canliRenk() else t.c, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            AracResmi(t, Modifier.width(if (t == Tur.OTOBUS) 128.dp else 150.dp))
+            AracResmi(t, Modifier.width(if (t == Tur.OTOBUS) 128.dp else 132.dp))
         }
         Text("${b.bin.ad} · ${b.yon} yönü", Modifier.padding(top = 4.dp), color = p.ink, fontSize = 14.sp)
         b.sonSefer?.let { Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.MOON, p.muted, 16.dp); Text("Son sefer ${Saat.yaz(it)}", Modifier.padding(start = 7.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) } }
