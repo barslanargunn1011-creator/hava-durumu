@@ -136,7 +136,7 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
                 views.setTextViewText(hugeDayIds[i][2], "${deg(d.max)} / ${deg(d.min)}")
             }
         }
-        setAlertLine(context, views, place, layout != R.layout.widget_small)
+        setAlertLine(context, views, place, layout != R.layout.widget_small, layout == R.layout.widget_small)
         views.setOnClickPendingIntent(R.id.root, open)
         manager.updateAppWidget(ids, views)
     }
@@ -154,12 +154,12 @@ fun showAlerts(context: Context, place: Place, report: Report) {
         val ids = manager.getAppWidgetIds(ComponentName(context, type))
         if (ids.isEmpty()) continue
         val views = RemoteViews(context.packageName, layout)
-        setAlertLine(context, views, place, layout == R.layout.widget_wide)
+        setAlertLine(context, views, place, layout == R.layout.widget_wide, layout == R.layout.widget_small)
         manager.partiallyUpdateAppWidget(ids, views)
     }
 }
 
-private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wide: Boolean) {
+private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wide: Boolean, small: Boolean) {
     val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
     // Başka yere ait ya da 3 saatten eski uyarı gösterilmez
     val valid = prefs.getString("place", null) == place.name &&
@@ -174,6 +174,8 @@ private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wid
     if (alerts.size > shown) text += " +${alerts.size - shown}"
     views.setTextViewText(R.id.alert, text)
     views.setViewVisibility(R.id.alert, if (alerts.isEmpty()) View.GONE else View.VISIBLE)
+    // 2×1 kart alçak: üçüncü satır sığmaz, uyarı varken konum adının yerinde uyarı durur
+    if (small) views.setViewVisibility(R.id.place, if (alerts.isEmpty()) View.VISIBLE else View.GONE)
 }
 
 private val hourIds = listOf(
