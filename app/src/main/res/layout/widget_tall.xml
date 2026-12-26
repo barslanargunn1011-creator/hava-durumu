@@ -1,5 +1,4 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-<LinearLayout android:id="@+id/root" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/sky_day" android:padding="16dp" android:orientation="vertical">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/sky_day" android:padding="16dp" android:orientation="vertical">
     <TextView android:id="@+id/place" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="2" android:includeFontPadding="false" />
     <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="54sp"  android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:fontFamily="sans-serif-light"/>
     <ImageView android:id="@+id/icon" android:layout_width="30dp" android:layout_height="30dp" android:contentDescription="Hava durumu" />
@@ -33,7 +32,4 @@
         <TextView android:id="@+id/hv4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
     </LinearLayout>
     </LinearLayout>
-</LinearLayout>
-<!-- Klasör ve uygulama adları gibi widget'ın altında duran ad -->
-<TextView android:id="@+id/widget_ad" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginBottom="19dp" android:gravity="bottom|center_horizontal" android:includeFontPadding="false" android:text="Hava Durumu" android:textSize="12sp" android:textColor="#FFFFFFFF" android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" android:ellipsize="end" />
 </LinearLayout>
