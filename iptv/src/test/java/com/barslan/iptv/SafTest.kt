@@ -35,6 +35,7 @@ http://a/k.m3u8|User-Agent=X%20Y&Referer=http://r/
         assertTrue(Metin.yetiskin("TR | XXX")); assertTrue(Metin.yetiskin("FOR ADULTS")); assertFalse(Metin.yetiskin("Ulusal 180"))
         assertEquals(Triple("Dizi", 2, 14), Metin.bolumAyir("Dizi - 2. Sezon 14. Bölüm"))
         assertNull(Metin.bolumAyir("Kanal 24"))
+        assertTrue(Metin.macMi("Beşiktaş - Galatasaray")); assertTrue(Metin.macMi("Türkiye vs İtalya")); assertFalse(Metin.macMi("Beşiktaş Haberleri")); assertFalse(Metin.macMi("Beşiktaş - Göztepe Maç Özeti"))
         assertEquals(Triple("http://h:80", "u", "p"), M3u.xtreamMi("http://h:80/get.php?username=u&password=p&type=m3u_plus"))
     }
     @Test fun epg() {

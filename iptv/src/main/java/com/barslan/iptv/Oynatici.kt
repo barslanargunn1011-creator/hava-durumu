@@ -94,6 +94,7 @@ fun BoxScope.CeviriYazi(ust: Boolean) { val t = Yazi.metin; if (t.isNullOrEmpty(
 fun OynaticiEkran(git: (Ekran) -> Unit) {
     val c = LocalContext.current; val a = c as? Activity; val o = Motor.oge ?: return
     var kontrol by remember { mutableStateOf(true) }; var dokun by remember { mutableIntStateOf(0) }; var liste by remember { mutableStateOf(false) }; var kilit by remember { mutableStateOf(false) }; var sigdir by remember { mutableIntStateOf(0) }; var iz by remember { mutableStateOf<String?>(null) }; var sayi by remember { mutableStateOf("") }; var surgu by remember { mutableStateOf<Float?>(null) }
+    var bilgi by remember { mutableStateOf(false) }; if (TV) HizEsle(a)
     val kok = remember { FocusRequester() }; val t = simdi(); val menu = Menu.acik != null
     val akis by oku(emptyList<Program>(), o.anahtar, t / 60_000) { if (o.tur != CANLI) emptyList() else Merkez.akis(o, t, t + 6 * 3_600_000) }
     val dizi by oku<Oge?>(null, o.ust) { if (o.ust.isEmpty()) null else Merkez.kat.bul(o.ust) }
@@ -121,6 +122,7 @@ fun OynaticiEkran(git: (Ekran) -> Unit) {
             n.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || n.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || n.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE || n.keyCode == KeyEvent.KEYCODE_SPACE -> { if (asagi) { Motor.durdurDevam(); kontrol = true }; true }
             n.keyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (asagi && !Motor.canli) atla(30_000); true }
             n.keyCode == KeyEvent.KEYCODE_MEDIA_REWIND -> { if (asagi && !Motor.canli) atla(-30_000); true }
+            n.keyCode == KeyEvent.KEYCODE_LAST_CHANNEL -> { if (asagi) Motor.oncekine(); true }
             o.tur == CANLI && r in 0..9 -> { if (asagi && n.repeatCount == 0 && sayi.length < 5) sayi += r; true }
             kontrol || liste -> false
             n.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || n.keyCode == KeyEvent.KEYCODE_ENTER || n.keyCode == KeyEvent.KEYCODE_MENU -> { if (n.action == KeyEvent.ACTION_UP) kontrol = true; true }
@@ -138,6 +140,7 @@ fun OynaticiEkran(git: (Ekran) -> Unit) {
             Icon(Icons.Outlined.SignalWifiStatusbarConnectedNoInternet4, null, Modifier.size(42.dp), tint = Renk.sari); Text(Motor.hata!!, Modifier.padding(vertical = 14.dp), Color.White, 16.sp, textAlign = TextAlign.Center, lineHeight = 22.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Dugme("Yeniden dene", Icons.Outlined.Refresh, true, ilk = true) { Motor.yenidenDene() }; if (o.tur == CANLI && Motor.komsu(1) != null) Dugme("Sonraki kanal", dolu = true, renk = Color(0x33FFFFFF)) { Motor.gec(1) } else Dugme("Başka oynatıcı", dolu = true, renk = Color(0x33FFFFFF)) { disOynat(o) } } }
         iz?.let { Box(Modifier.align(Alignment.TopCenter).padding(top = 60.dp).clip(RoundedCornerShape(50)).background(Color(0xB3000000)).padding(horizontal = 20.dp, vertical = 10.dp)) { Yazi1(it, 17.sp, Color.White, FontWeight.SemiBold) } }
+        if (bilgi) BilgiKutusu(Modifier.align(Alignment.CenterEnd).padding(24.dp))
         if (sayi.isNotEmpty()) Box(Modifier.align(Alignment.TopEnd).padding(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xCC000000)).padding(horizontal = 24.dp, vertical = 12.dp)) { Yazi1(sayi, 40.sp, Color.White, FontWeight.Bold) }
         if (Yazi.durum.isNotEmpty()) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)) { Yazi1(Yazi.durum, 13.sp, Color.White) }
         Indir.kayitta(o)?.let { Row(Modifier.align(Alignment.TopEnd).padding(24.dp), verticalAlignment = Alignment.CenterVertically) { if (!kontrol) { Box(Modifier.size(12.dp).clip(RoundedCornerShape(50)).background(Renk.kirmizi)); Yazi1("Kayıt", 13.sp, Color.White, m = Modifier.padding(start = 6.dp)) } } }
@@ -170,12 +173,13 @@ fun OynaticiEkran(git: (Ekran) -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (TV) 14.dp else 8.dp, if (TV) Alignment.Start else Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                     if (TV) { DB(if (Motor.oynuyor) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (Motor.oynuyor) "Duraklat" else "Oynat", 58, true) { Motor.durdurDevam() }; if (!Motor.canli) { DB(Icons.Outlined.Replay10, "10 saniye geri") { atla(-10_000) }; DB(Icons.Outlined.Forward10, "10 saniye ileri") { atla(10_000) } } }
                     if (o.tur == CANLI) DB(Icons.Outlined.FormatListBulleted, "Kanal listesi") { kontrol = false; liste = true }
+                    if (o.tur == CANLI && Motor.onceki != null) DB(Icons.Outlined.SwapHoriz, "Önceki izlenen kanal") { Motor.oncekine() }
                     if (o.tur == BOLUM) { if (TV && Motor.komsu(-1) != null) DB(Icons.Outlined.SkipPrevious, "Önceki bölüm") { Motor.gec(-1) }; if (sonra != null) DB(Icons.Outlined.SkipNext, "Sonraki bölüm") { Motor.gec(1) } }
                     val fav = remember(Merkez.surum, o) { Merkez.favori(o) }; if (o.tur != BOLUM) DB(if (fav) Icons.Outlined.Star else Icons.Outlined.StarOutline, "Favori", renk = if (fav) Renk.sari else Color.White) { Merkez.favoriCevir(o) }
                     DB(Icons.Outlined.ClosedCaption, "Altyazı ve çeviri", renk = if (Yazi.ceviri) Renk.vurgu else Color.White) { yaziMenu { dosya.launch(arrayOf("*/*")) } }
                     DB(Icons.Outlined.Audiotrack, "Ses dili") { Menu.ac("Ses dili", Motor.sesler.map { z -> Sec(z.ad, secili = z.secili, alt = if (z.calisir) null else "Bu cihaz açamıyor") { Motor.izSec(z) } }.ifEmpty { listOf(Sec("Tek ses var") {}) }) }
                     if (!TV) DB(Icons.Outlined.Lock, "Ekranı kilitle") { kilit = true }
-                    DB(Icons.Outlined.MoreHoriz, "Diğer") { digerMenu(o, sigdir, { sigdir = it }, git) }
+                    DB(Icons.Outlined.MoreHoriz, "Diğer") { digerMenu(o, sigdir, { sigdir = it }, bilgi, { bilgi = !bilgi }, git) }
                 }
             } } }
         AnimatedVisibility(liste, enter = fadeIn(), exit = fadeOut()) { KanalListesi(o, t) { liste = false } }
@@ -208,16 +212,29 @@ fun yaziMenu(dosyaAc: () -> Unit) { Menu.ac("Altyazı ve çeviri", buildList {
     val z = Merkez.ayar("yazizemin", "0") == "1"; add(Sec("Siyah zemin", Icons.Outlined.FormatColorFill, secili = z) { Merkez.ayarYaz("yazizemin", if (z) "0" else "1") })
 }) }
 
-private fun digerMenu(o: Oge, sigdir: Int, sd: (Int) -> Unit, git: (Ekran) -> Unit) = Menu.ac("Diğer", buildList {
+private fun digerMenu(o: Oge, sigdir: Int, sd: (Int) -> Unit, bilgi: Boolean, bilgiCevir: () -> Unit, git: (Ekran) -> Unit) = Menu.ac("Diğer", buildList {
     Ag.esler.filter { it.tv != TV }.forEach { e -> add(Sec("${e.ad} cihazında sürdür", if (TV) Icons.Outlined.PhoneAndroid else Icons.Outlined.Tv) { tvdeOynat(e, o, Motor.konum.takeIf { !Motor.canli }, Motor.gecmis); Motor.kapat(); if (!TV) git(Kumanda) }) }
     if (o.tur == CANLI) { add(Sec("Yayın akışı", Icons.Outlined.CalendarViewDay) { Motor.acik = false; git(Akis(o)) }); add(kayitSec(o)); add(Sec("Çoklu ekran", Icons.Outlined.GridView) { CokluDurum.ekle(o); Motor.kapat(); git(Coklu) }) }
     if (o.tur != CANLI && !o.anahtar.startsWith("kayit:")) add(Sec("İndir", Icons.Outlined.Download) { Indir.film(o) })
     add(Sec("Görüntü boyutu", Icons.Outlined.AspectRatio, alt = listOf("Sığdır", "Kırparak doldur", "Esnet")[sigdir], kapat = false) { Menu.ac("Görüntü boyutu", listOf("Sığdır", "Kırparak doldur", "Esnet").mapIndexed { i, a -> Sec(a, secili = i == sigdir) { sd(i) } }) })
     if (!Motor.canli) add(Sec("Oynatma hızı", Icons.Outlined.Speed, alt = "${Motor.hiz}x", kapat = false) { Menu.ac("Oynatma hızı", listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).map { h -> Sec("${h}x".replace('.', ','), secili = h == Motor.hiz) { Motor.hizYap(h) } }) })
     add(Sec("Uyku zamanlayıcısı", Icons.Outlined.Bedtime, alt = if (Motor.uykuBitis > 0) "${saat(Motor.uykuBitis)} saatinde duracak" else null, kapat = false) { Menu.ac("Uyku zamanlayıcısı", listOf(0, 15, 30, 45, 60, 90, 120).map { d -> Sec(if (d == 0) "Kapalı" else "$d dakika", secili = d == 0 && Motor.uykuBitis == 0L) { Motor.uykuBitis = if (d == 0) 0 else System.currentTimeMillis() + d * 60_000L } }) })
+    add(Sec("Yayın bilgisi", Icons.Outlined.Info, secili = bilgi, alt = "Çözünürlük, bit hızı, ön yükleme") { bilgiCevir() })
     add(Sec("Başka oynatıcıyla aç", Icons.Outlined.OpenInNew) { disOynat(o); Motor.kapat() })
     if (!TV) add(Sec("Kapat", Icons.Outlined.Close, renk = Renk.kirmizi) { Motor.kapat() })
 })
+
+@Composable
+private fun BilgiKutusu(m: Modifier) { var l by remember { mutableStateOf(Motor.bilgi()) }; LaunchedEffect(Unit) { while (true) { delay(1000); l = Motor.bilgi() } }
+    Column(m.clip(RoundedCornerShape(20.dp)).background(Color(0xCC10131F)).padding(16.dp)) { l.forEach { (a, d) -> Row(Modifier.padding(vertical = 3.dp)) { Yazi1(a, 13.sp, Color(0x99FFFFFF), m = Modifier.width(98.dp)); Yazi1(d, 13.sp, Color.White, FontWeight.Medium) } } } }
+
+/** TV ekranının yenileme hızını yayına eşler (25/50 kare yayında 60 Hz ekran takılır). */
+@Composable
+private fun HizEsle(a: Activity?) { if (Merkez.yerel("hizesle", "0") != "1" || a == null) return
+    LaunchedEffect(Motor.bicim, Motor.oge) { if (Motor.bicim.isEmpty()) return@LaunchedEffect; delay(1200); val f = Motor.oynatici?.videoFormat?.frameRate?.takeIf { it > 10 } ?: if (Motor.canli) 50f else return@LaunchedEffect
+        @Suppress("DEPRECATION") val e = a.windowManager.defaultDisplay; val s = e.mode; fun uyar(h: Float) = kotlin.math.abs(h / f - (h / f).roundToInt()) < 0.012f && h / f > 0.9f
+        if (!uyar(s.refreshRate)) e.supportedModes.filter { it.physicalWidth == s.physicalWidth && it.physicalHeight == s.physicalHeight && uyar(it.refreshRate) }.maxByOrNull { it.refreshRate }?.let { k -> a.window.attributes = a.window.attributes.apply { preferredDisplayModeId = k.modeId } } }
+    DisposableEffect(Unit) { onDispose { a.window.attributes = a.window.attributes.apply { preferredDisplayModeId = 0 } } } }
 
 /** Oynatırken açılan kanal listesi. */
 @Composable

@@ -11,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,7 +47,9 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(koyu, Motor.acik) { val s = if (koyu || Motor.acik) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0); enableEdgeToEdge(s, s) }
             MaterialTheme(if (koyu) darkColorScheme(primary = Renk.vurgu) else lightColorScheme(primary = Renk.vurgu)) { Kok() } }
         if (Build.VERSION.SDK_INT >= 33 && !TV) izin.launch(Manifest.permission.POST_NOTIFICATIONS)
-        Merkez.gerekeniYenile(); Hatirlat.kur(this); EsitIs.kur(this); isle(intent)
+        Merkez.gerekeniYenile(); Hatirlat.kur(this); EsitIs.kur(this)
+        if (savedInstanceState == null && Merkez.ayar("sonkanal", "0") == "1" && Motor.oge == null && intent.data == null && !intent.hasExtra("ac")) Merkez.sonlar().firstOrNull { it.oge.tur == CANLI }?.let { Motor.oynat(it.oge) }
+        isle(intent)
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); isle(i) }
     private fun isle(i: Intent) {
@@ -65,6 +68,8 @@ private val SEKME = listOf("Ana sayfa" to Icons.Outlined.Home, "Canlı" to Icons
 /** Yalnızca TV'nin yan menüsünde. */
 private val TV_SEKME = SEKME.dropLast(1) + listOf("Ayarlar" to Icons.Outlined.Settings, "Yayın akışı" to Icons.Outlined.CalendarViewWeek, "Kitaplığım" to Icons.Outlined.Folder)
 
+private data class Sayfa(val ust: Ekran?, val rehber: Boolean, val sek: Int) { val anahtar get() = ust?.ad ?: if (rehber) "rehber" else "s$sek" }
+
 @Composable
 fun Kok() {
     var sek by rememberSaveable { mutableIntStateOf(0) }; val yigin = remember { mutableStateListOf<Pair<Ekran, String?>>() }; val tut = rememberSaveableStateHolder(); var rehber by rememberSaveable { mutableStateOf(false) }
@@ -79,9 +84,11 @@ fun Kok() {
             Row(Modifier.fillMaxSize()) {
                 if (TV && ust == null) YanMenu(sek) { sek = it; rehber = false }
                 val m = Modifier.weight(1f).fillMaxHeight().then(if (tam || ust is Detay) Modifier else Modifier.statusBarsPadding())
-                Box(m) { val ad = ust?.ad ?: if (rehber) "rehber" else "s$sek"; tut.SaveableStateProvider(ad) { when (ust) {
-                    null -> if (rehber) RehberSayfa(git) { rehber = false } else when (sek) { 0 -> AnaSayfa(git) { sek = it }; 1 -> CanliSayfa(git) { if (TV) sek = 6 else rehber = true }; 2 -> ArsivSayfa(FILM, git); 3 -> ArsivSayfa(DIZI, git); 4 -> AraSayfa(git); 6 -> RehberSayfa(git, null); 7 -> KutuphaneSayfa(git, null); else -> AyarlarSayfa(git) }
-                    is Detay -> DetaySayfa(ust.o, git, geri); is Akis -> AkisSayfa(ust.o, geri); KaynakEkle -> KaynakEkleSayfa(geri); Esles -> EslesSayfa(geri); Kumanda -> KumandaSayfa(git, geri); Coklu -> CokluSayfa(geri); Kutuphane -> KutuphaneSayfa(git, geri); is Grupla -> GruplaSayfa(ust.tur, geri) } } }
+                val hedef = Sayfa(ust, rehber, sek)
+                val ciz: @Composable (Sayfa) -> Unit = { h -> tut.SaveableStateProvider(h.anahtar) { when (val ust = h.ust) {
+                    null -> if (h.rehber) RehberSayfa(git) { rehber = false } else when (h.sek) { 0 -> AnaSayfa(git) { sek = it }; 1 -> CanliSayfa(git) { if (TV) sek = 6 else rehber = true }; 2 -> ArsivSayfa(FILM, git); 3 -> ArsivSayfa(DIZI, git); 4 -> AraSayfa(git); 6 -> RehberSayfa(git, null); 7 -> KutuphaneSayfa(git, null); else -> AyarlarSayfa(git) }
+                    is Detay -> DetaySayfa(ust.o, git, geri); is Akis -> AkisSayfa(ust.o, geri); KaynakEkle -> KaynakEkleSayfa(geri); Esles -> EslesSayfa(geri); Kumanda -> KumandaSayfa(git, geri); Coklu -> CokluSayfa(geri); Kutuphane -> KutuphaneSayfa(git, geri); SuAn -> SuAnSayfa(git, geri); is Grupla -> GruplaSayfa(ust.tur, geri) } } }
+                if (TV) Box(m) { ciz(hedef) } else androidx.compose.animation.AnimatedContent(hedef, m, { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) }, label = "sayfa", contentKey = { it.anahtar }) { ciz(it) }
             }
             if (!TV && !tam) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { MiniOynatici(Modifier); if (ust == null) AltMenu(if (rehber) 1 else sek) { sek = it; rehber = false } }
         } else OynaticiEkran(git)

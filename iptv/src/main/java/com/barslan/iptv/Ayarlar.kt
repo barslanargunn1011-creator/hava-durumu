@@ -39,7 +39,8 @@ private fun secim(b: String, k: String, ilk: String, l: List<Pair<String, String
 
 @Composable
 fun AyarlarSayfa(git: (Ekran) -> Unit) {
-    val s = Merkez.surum; Merkez.katSurum; val k = remember(s) { Merkez.kaynaklar }; var pin by remember { mutableStateOf<String?>(null) }
+    val s = Merkez.surum; Merkez.katSurum; val k = remember(s) { Merkez.kaynaklar }; var pin by remember { mutableStateOf<String?>(null) }; var takim by remember { mutableStateOf(false) }
+    if (takim) Panel({ takim = false }) { var x by remember { mutableStateOf(Merkez.ayar("takim")) }; Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Yazi1("Takımım", 20.sp, kalin = FontWeight.Bold); Yazi1("Birden çoksa virgülle ayır. Yayın akışındaki yazılışını kullan.", 14.sp, Renk.soluk); Alan("ör. Beşiktaş", x, ilk = true) { x = it }; Dugme("Kaydet", Icons.Outlined.Check, true, m = Modifier.fillMaxWidth()) { Merkez.ayarYaz("takim", x.trim()); Merkez.havuz.execute { runCatching { Merkez.takimTara() } }; takim = false } } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ALT_BOSLUK)) {
         item { SayfaBasi("Ayarlar", Merkez.durum.ifEmpty { null }) }
         item { Baslik("Listelerim") }
@@ -56,11 +57,16 @@ fun AyarlarSayfa(git: (Ekran) -> Unit) {
         item { AyarSatiri(Icons.Outlined.Audiotrack, "Tercih edilen ses", deger = DILLER.firstOrNull { it.first == Merkez.ayar("sesdil", "tr") }?.second) { secim("Tercih edilen ses", "sesdil", "tr", DILLER) } }
         item { AyarSatiri(Icons.Outlined.FormatSize, "Yazı boyutu", deger = mapOf("0.75" to "Küçük", "1" to "Normal", "1.3" to "Büyük", "1.6" to "Çok büyük")[Merkez.ayar("yaziboy", "1")]) { secim("Yazı boyutu", "yaziboy", "1", listOf("0.75" to "Küçük", "1" to "Normal", "1.3" to "Büyük", "1.6" to "Çok büyük")) } }
         item { Baslik("Oynatma") }
+        item { AyarAnahtar(Icons.Outlined.LiveTv, "Açılışta son kanal", "Uygulama açılınca son izlediğin kanal başlar", "sonkanal", "0") }
+        item { AyarAnahtar(Icons.Outlined.Cached, "Yedek yayın", "Kanal açılmazsa listendeki aynı kanalın başka kopyasına geçer", "yedek", "1") }
+        if (TV) item { AyarSatiri(Icons.Outlined.Speed, "Görüntü hızını eşle", "Kayan görüntüde takılmayı önler. Kanal değişirken ekran bir an kararabilir.", if (Merkez.yerel("hizesle", "0") == "1") "Açık" else "Kapalı") { Merkez.yerelYaz("hizesle", if (Merkez.yerel("hizesle", "0") == "1") "0" else "1") } }
         item { AyarAnahtar(Icons.Outlined.SkipNext, "Sonraki bölüme geç", "Bölüm bitince sıradaki başlar", "sonraki", "1") }
         if (!TV) item { AyarAnahtar(Icons.Outlined.PictureInPictureAlt, "Küçük pencere", "Uygulamadan çıkınca görüntü köşede sürer", "pencere", "1") }
         if (!TV) item { AyarAnahtar(Icons.Outlined.Headphones, "Arka planda çal", "Ekran kapalıyken ses sürer", "arka", "1") }
         item { AyarSatiri(Icons.Outlined.Speed, "Ön yükleme", "Donma olursa Yüksek seç; kanal geçişi için Düşük", mapOf("0" to "Düşük", "1" to "Normal", "2" to "Yüksek")[Merkez.yerel("tampon", "1")]) { secim("Ön yükleme", "tampon", "1", listOf("0" to "Düşük", "1" to "Normal", "2" to "Yüksek"), true) } }
         item { AyarSatiri(Icons.Outlined.SwapHoriz, "Canlı yayın biçimi", "Xtream hesaplarında", if (Merkez.yerel("hls") == "1") "HLS" else "TS") { secim("Canlı yayın biçimi", "hls", "0", listOf("0" to "TS (hızlı açılır)", "1" to "HLS (zayıf internette daha kararlı)"), true) } }
+        item { Baslik("Takip") }
+        item { AyarSatiri(Icons.Outlined.SportsSoccer, "Takımım", "Yayın akışında maçı bulununca önceden haber verir", Merkez.ayar("takim").ifEmpty { "Seç" }) { takim = true } }
         item { Baslik("Görünüm") }
         if (!TV) item { AyarSatiri(Icons.Outlined.DarkMode, "Tema", deger = mapOf("0" to "Sistem", "1" to "Açık", "2" to "Koyu")[Merkez.yerel("tema", "0")]) { secim("Tema", "tema", "0", listOf("0" to "Sistem", "1" to "Açık", "2" to "Koyu"), true) } }
         item { val c = LocalContext.current; var a by remember { mutableStateOf(Simge.acikMi(c)) }; AyarSatiri(Icons.Outlined.Palette, "Uygulama simgesi", if (TV) null else "Değişince simge ana ekranda birkaç saniye kaybolup geri gelebilir", if (a) "Aydınlık" else "Koyu") { Menu.ac("Uygulama simgesi", listOf(Sec("Aydınlık", Icons.Outlined.LightMode, a) { a = true; Simge.sec(c, true) }, Sec("Koyu", Icons.Outlined.DarkMode, !a) { a = false; Simge.sec(c, false) })) } }

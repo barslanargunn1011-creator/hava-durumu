@@ -146,7 +146,7 @@ object Hatirlat {
     fun calis(c: Context) {
         val s = System.currentTimeMillis(); val g = c.getSharedPreferences("hatir", Context.MODE_PRIVATE)
         Merkez.hatirlar().forEach { h -> val k = "${h.oge.anahtar}|${h.p.bas}"
-            if (h.p.bit < s) { Merkez.kay.yaz("hat:$k", null); g.edit().remove(k).apply() }
+            if (h.p.bit < s) { Merkez.hatirSil(h); g.edit().remove(k).apply() }
             else if (h.p.bas - ONCE <= s + 5000 && !g.contains(k)) { g.edit().putBoolean(k, true).apply(); val dk = ((h.p.bas - s) / 60_000).coerceAtLeast(0); bildir(c, k.hashCode(), h.p.ad, Merkez.ad(h.oge) + if (dk > 0) " · $dk dakika sonra" else " · başladı", "hatir", h.oge.anahtar); Merkez.ana.post { uyari = h } } }
         Indir.isler.filter { it.durum == 4 && it.bas - 15_000 <= s }.forEach { if (it.bit <= s) Indir.guncelle(it.id) { x -> x.copy(durum = 3, not = "Cihaz kapalıydı") } else runCatching { c.startForegroundService(Intent(c, IndirServis::class.java).putExtra("kayit", it.id)) } }
         kur(c)

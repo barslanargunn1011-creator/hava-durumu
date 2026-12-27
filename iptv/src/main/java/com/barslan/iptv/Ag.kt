@@ -142,7 +142,7 @@ object Ag {
 
 /** Telefonda arada bir çalışır: TV açıksa favoriler ve geçmiş uygulama açılmadan da eşitlenir. */
 class EsitIs : JobService() {
-    override fun onStartJob(p: JobParameters): Boolean { Ag.baslat(); Merkez.havuz.execute { Thread.sleep(18_000); Ag.birak(); jobFinished(p, false) }; return true }
+    override fun onStartJob(p: JobParameters): Boolean { Ag.baslat(); Merkez.havuz.execute { runCatching { Merkez.bolumTara() }; Thread.sleep(18_000); Ag.birak(); jobFinished(p, false) }; return true }
     override fun onStopJob(p: JobParameters): Boolean { return false }
     companion object {
         fun kur(c: Context) { if (Merkez.tv) return; val j = c.getSystemService(JobScheduler::class.java) ?: return; if (j.getPendingJob(71) == null) j.schedule(JobInfo.Builder(71, ComponentName(c, EsitIs::class.java)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED).setPeriodic(30 * 60_000L).build()) }

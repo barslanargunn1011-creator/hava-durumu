@@ -42,6 +42,7 @@ object Merkez {
 
     fun kur(c: Context) {
         ctx = c.applicationContext; kat = Katalog(ctx); kay = Kayitlar(ctx)
+        profilId = yerel.getString("profil", "").orEmpty()
         tv = (ctx.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION || ctx.packageManager.hasSystemFeature("android.software.leanback") || yerel.getBoolean("tv", false)
         Indir.yukle(); havuz.execute { runCatching { kay.budama(); kat.eskiAkisiSil() } }
     }
@@ -99,6 +100,7 @@ object Merkez {
             if (son == 0L || eski || yerel.getString("iz-" + k.id, "") != iz(k)) runCatching { indir(k) }.onFailure { e -> ana.post { hata = "${k.ad}: ${hataYazisi(e)}" } }
             if (System.currentTimeMillis() - yerel.getLong("e-" + k.id, 0) > 12 * 3_600_000) runCatching { epgIndir(k) }
         }
+        runCatching { takimTara() }; runCatching { bolumTara() }
         durumYaz("")
     }
     private fun iz(k: Kaynak) = M3u.iz(k.url + k.kullanici + k.sifre)
@@ -129,35 +131,72 @@ object Merkez {
     fun dosyaKaynagi(u: Uri, ad: String, bitti: (String?) -> Unit) { val id = yeniId(); havuz.execute { runCatching { ctx.contentResolver.openInputStream(u)!!.use { i -> File(ctx.filesDir, "liste-$id.m3u").outputStream().use { i.copyTo(it) } } }.onSuccess { kaynakEkle(Kaynak(id, ad, "m3u", "dosya:$id"), bitti) }.onFailure { ana.post { bitti("Dosya okunamadı") } } } }
     fun yeniId() = java.lang.Long.toString(System.currentTimeMillis(), 36)
 
+    // ---- profiller: favori, geçmiş ve hatırlatmalar kişiye özel ----
+    data class Profil(val id: String, val ad: String, val cocuk: Boolean)
+    var profilId by mutableStateOf(""); private set
+    private val pk get() = if (profilId.isEmpty()) "" else "p$profilId:"
+    val profiller: List<Profil> get() = listOf(Profil("", ayar("anaprofil", "Ben"), false)) + kay.hepsi("profil:").map { val j = JSONObject(it.v); Profil(it.k.substring(7), j.optString("ad"), j.optBoolean("cocuk")) }.sortedBy { it.id }
+    val profil get() = profiller.firstOrNull { it.id == profilId } ?: profiller[0]
+    val cocuk get() = profilId.isNotEmpty() && profil.cocuk
+    fun profilSec(id: String) { profilId = id; yerel.edit().putString("profil", id).apply(); ana.post { surum++; katSurum++ }; Hatirlat.kur(ctx) }
+    fun profilYaz(p: Profil) { if (p.id.isEmpty()) ayarYaz("anaprofil", p.ad) else yaz("profil:" + p.id, JSONObject().put("ad", p.ad).put("cocuk", p.cocuk).toString()) }
+    fun profilSil(p: Profil) { if (profilId == p.id) profilSec(""); kay.hepsi("p${p.id}:").forEach { kay.yaz(it.k, null) }; yaz("profil:" + p.id, null) }
+
+    // ---- takip: yeni bölüm ve takım maçları ----
+    fun hatirSil(h: Hatir) = kay.yaz(hk(h.oge, h.p), null)
+    /** Yayın akışında takımın maçlarını bulur ve hatırlatma kurar. Kullanıcının kaldırdığı hatırlatma geri gelmez. */
+    fun takimTara() {
+        val takimlar = ayar("takim").split(',').map { it.trim() }.filter { it.length > 1 }; if (takimlar.isEmpty()) return
+        val t = System.currentTimeMillis(); val saatler = hatirlar().map { it.p.bas / 1_800_000 }.toHashSet(); var n = 0
+        for (x in takimlar) for ((p, o) in kat.progAra(x)) {
+            if (p.bas < t || p.bas > t + 4 * 86_400_000L || !Metin.macMi(p.ad)) continue
+            val k = hk(o, p); if (kay.gorulduMu(k) || !saatler.add(p.bas / 1_800_000)) continue
+            kay.yaz(k, o.json().put("pb", p.bas).put("pt", p.bit).put("pa", p.ad).toString()); n++
+        }
+        if (n > 0) { degisti(); Ag.gonder(); Hatirlat.kur(ctx) }
+    }
+    /** Listeye eklenen dizilere yeni bölüm gelmiş mi? Günde iki kez bakar. */
+    fun bolumTara() {
+        val t = System.currentTimeMillis(); if (t - yerel.getLong("bolumTara", 0) < 12 * 3_600_000L) return; yerel.edit().putLong("bolumTara", t).apply()
+        favoriler(DIZI).take(40).forEach { d -> runCatching {
+            val k = kaynak(d); if (k?.xtream == true) { val l = Xtream(k).diziBilgi(d).second; if (l.isNotEmpty()) kat.bolumEkle(l) }
+            val l = kat.bolumler(d.anahtar); val a = "bs-" + d.anahtar; val e = yerel.getInt(a, -1); if (l.isEmpty()) return@runCatching
+            yerel.edit().putInt(a, l.size).apply()
+            if (e in 1 until l.size) Hatirlat.bildir(ctx, a.hashCode(), "Yeni bölüm: " + ad(d), l.last().let { "${it.sezon}. sezon ${it.bolum}. bölüm geldi" }, "hatir", d.anahtar)
+        } }
+    }
+    /** Aynı kanalın listedeki başka kopyaları (başka kalite ya da başka sağlayıcı). */
+    fun yedekler(o: Oge): List<Oge> { val iz = Metin.kanalIzi(o.ad); return kat.ara(Metin.temizAd(o.ad), CANLI, 200).filter { it.anahtar != o.anahtar && Metin.kanalIzi(it.ad) == iz } }
+
     // ---- favoriler ve geçmiş ----
-    fun favori(o: Oge) = kay.oku("fav:" + o.anahtar) != null
-    fun favoriCevir(o: Oge) = yaz("fav:" + o.anahtar, if (favori(o)) null else o.json().put("sira", System.currentTimeMillis()).toString())
-    fun favoriler(tur: Int? = null): List<Oge> = kay.hepsi("fav:").map { JSONObject(it.v) }.sortedBy { it.optLong("sira") }.map { ogeden(it) }.filter { tur == null || it.tur == tur }
+    fun favori(o: Oge) = kay.oku(pk + "fav:" + o.anahtar) != null
+    fun favoriCevir(o: Oge) = yaz(pk + "fav:" + o.anahtar, if (favori(o)) null else o.json().put("sira", System.currentTimeMillis()).toString())
+    fun favoriler(tur: Int? = null): List<Oge> = kay.hepsi(pk + "fav:").map { JSONObject(it.v) }.sortedBy { it.optLong("sira") }.map { ogeden(it) }.filter { tur == null || it.tur == tur }
     fun favoriTasi(o: Oge, yon: Int) {
         val l = favoriler(o.tur); val i = l.indexOfFirst { it.anahtar == o.anahtar }; val y = i + yon
         if (i < 0 || y !in l.indices) return
         val a = favSira(l[i]); val b = favSira(l[y])
-        kay.yaz("fav:" + l[i].anahtar, l[i].json().put("sira", b).toString())
-        yaz("fav:" + l[y].anahtar, l[y].json().put("sira", a).toString())
+        kay.yaz(pk + "fav:" + l[i].anahtar, l[i].json().put("sira", b).toString())
+        yaz(pk + "fav:" + l[y].anahtar, l[y].json().put("sira", a).toString())
     }
-    private fun favSira(x: Oge) = JSONObject(kay.oku("fav:" + x.anahtar) ?: "{}").optLong("sira")
+    private fun favSira(x: Oge) = JSONObject(kay.oku(pk + "fav:" + x.anahtar) ?: "{}").optLong("sira")
 
     data class Son(val oge: Oge, val konum: Long, val sure: Long, val zaman: Long) { val oran get() = if (sure > 0) (konum.toFloat() / sure).coerceIn(0f, 1f) else 0f; val bitti get() = sure > 0 && konum > sure * 0.94 }
     private fun son(x: Kayit) = JSONObject(x.v).let { Son(ogeden(it), it.optLong("ko"), it.optLong("su"), x.t) }
-    fun son(anahtar: String) = kay.hepsi("son:$anahtar").firstOrNull { it.k == "son:$anahtar" }?.let { son(it) }
-    fun sonYaz(o: Oge, konum: Long, sure: Long) = yaz("son:" + o.anahtar, o.json().put("ko", konum).put("su", sure).put("z", System.currentTimeMillis() / 60_000).toString())
-    fun sonSil(o: Oge) = yaz("son:" + o.anahtar, null)
-    fun sonlar(): List<Son> = kay.hepsi("son:").sortedByDescending { it.t }.map { son(it) }
+    fun son(anahtar: String) = kay.hepsi(pk + "son:$anahtar").firstOrNull { it.k == pk + "son:$anahtar" }?.let { son(it) }
+    fun sonYaz(o: Oge, konum: Long, sure: Long) = yaz(pk + "son:" + o.anahtar, o.json().put("ko", konum).put("su", sure).put("z", System.currentTimeMillis() / 60_000).toString())
+    fun sonSil(o: Oge) = yaz(pk + "son:" + o.anahtar, null)
+    fun sonlar(): List<Son> = kay.hepsi(pk + "son:").sortedByDescending { it.t }.map { son(it) }
     /** Devam et: yarım filmler ve her dizinin en son bölümü. */
     fun devam(): List<Son> = sonlar().filter { it.oge.tur != CANLI }.distinctBy { if (it.oge.tur == BOLUM) it.oge.ust else it.oge.anahtar }.filter { !it.bitti && it.konum > 15_000 }.take(20)
-    fun gecmisiSil() { kay.hepsi("son:").forEach { kay.yaz(it.k, null) }; degisti(); Ag.gonder() }
+    fun gecmisiSil() { kay.hepsi(pk + "son:").forEach { kay.yaz(it.k, null) }; degisti(); Ag.gonder() }
 
     // ---- hatırlatmalar ----
     data class Hatir(val oge: Oge, val p: Program)
-    private fun hk(o: Oge, p: Program) = "hat:${o.anahtar}|${p.bas}"
+    private fun hk(o: Oge, p: Program) = pk + "hat:${o.anahtar}|${p.bas}"
     fun hatirli(o: Oge, p: Program) = kay.oku(hk(o, p)) != null
     fun hatirCevir(o: Oge, p: Program) { yaz(hk(o, p), if (hatirli(o, p)) null else o.json().put("pb", p.bas).put("pt", p.bit).put("pa", p.ad).toString()); Hatirlat.kur(ctx) }
-    fun hatirlar(): List<Hatir> = kay.hepsi("hat:").map { JSONObject(it.v) }.map { Hatir(ogeden(it), Program(it.optString("e"), it.optLong("pb"), it.optLong("pt"), it.optString("pa"))) }.sortedBy { it.p.bas }
+    fun hatirlar(): List<Hatir> = kay.hepsi(pk + "hat:").map { JSONObject(it.v) }.map { Hatir(ogeden(it), Program(it.optString("e"), it.optLong("pb"), it.optLong("pt"), it.optString("pa"))) }.sortedBy { it.p.bas }
 
     // ---- oynatma adresi ----
     fun kaynak(o: Oge) = kaynaklar.firstOrNull { it.id == o.kaynak }
@@ -186,7 +225,7 @@ object Merkez {
         val l = (0 until j.length()).map { j.getJSONObject(it) }.map { Kayit(it.getString("k"), it.optString("v"), it.optLong("t"), it.optBoolean("s")) }
         val n = kay.birlestir(l); if (n.isEmpty()) return false
         ana.post { surum++ }
-        if (n.any { it.startsWith("hat:") }) Hatirlat.kur(ctx)
+        if (n.any { "hat:" in it }) Hatirlat.kur(ctx)
         if (n.any { it.startsWith("kaynak:") }) { n.filter { it.startsWith("kaynak:") && kay.oku(it) == null }.forEach { k -> is1.execute { kat.sil(k.substring(7)) } }; gerekeniYenile() }
         if (n.any { it.startsWith("kaynak:") || it.startsWith("gizli:") || it.startsWith("kilit:") || it.startsWith("ayar:") }) ana.post { katSurum++ }
         return true

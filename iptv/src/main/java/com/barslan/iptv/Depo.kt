@@ -64,6 +64,7 @@ class Katalog(c: Context) : SQLiteOpenHelper(c, File(c.getDir("katalog", Context
         val k = m.kaynaklar.filter { it.acik }.joinToString(",") { DatabaseUtils.sqlEscapeString(it.id) }
         val b = StringBuilder("kaynak IN ($k)")
         if (m.yetiskinGizle && !m.kilitAcik) b.append(" AND yetiskin=0")
+        if (m.cocuk) b.append(" AND (" + listOf("çocuk", "cocuk", "Çocuk", "ÇOCUK", "COCUK", "kids", "çizgi", "Çizgi", "ÇİZGİ", "cizgi", "animasyon", "cartoon", "bebek").joinToString(" OR ") { "grup LIKE '%$it%'" } + ")")
         val g = m.gizliGruplar(); if (g.isNotEmpty()) b.append(" AND (tur||'|'||grup) NOT IN (" + g.joinToString(",") { DatabaseUtils.sqlEscapeString(it) } + ")")
         return b.toString()
     }
@@ -134,6 +135,8 @@ class Kayitlar(c: Context) : SQLiteOpenHelper(c, "kayit.db", null, 1) {
 
     @Synchronized fun oku(k: String): String? = bellek[k]?.takeIf { !it.s }?.v
     @Synchronized fun hepsi(on: String): List<Kayit> = bellek.values.filter { !it.s && it.k.startsWith(on) }
+    /** Silinmiş olsa bile bu kayıt hiç oldu mu? */
+    @Synchronized fun gorulduMu(k: String) = bellek.containsKey(k)
     @Synchronized fun yaz(k: String, v: String?) { val e = bellek[k]; if (v == null && (e == null || e.s)) return; if (e != null && !e.s && e.v == v) return; koy(Kayit(k, v.orEmpty(), maxOf(System.currentTimeMillis(), (e?.t ?: 0) + 1), v == null)) }
     private fun koy(x: Kayit) { bellek[x.k] = x; writableDatabase.insertWithOnConflict("kayit", null, ContentValues().apply { put("k", x.k); put("v", x.v); put("t", x.t); put("s", if (x.s) 1 else 0) }, SQLiteDatabase.CONFLICT_REPLACE) }
     /** Öteki cihazın kayıtlarını katar; değişen anahtarları döndürür. */
@@ -141,7 +144,7 @@ class Kayitlar(c: Context) : SQLiteOpenHelper(c, "kayit.db", null, 1) {
     @Synchronized fun disari(): List<Kayit> = bellek.values.toList()
     /** Çok eski silinmişleri ve 200'den eski izleme kayıtlarını temizler. */
     @Synchronized fun budama() {
-        hepsi("son:").sortedByDescending { it.t }.drop(200).forEach { yaz(it.k, null) }
+        bellek.values.filter { !it.s && "son:" in it.k.take(20) }.groupBy { it.k.substringBefore("son:") }.values.forEach { l -> l.sortedByDescending { it.t }.drop(200).forEach { yaz(it.k, null) } }
         val e = System.currentTimeMillis() - 90 * 86_400_000L; bellek.values.filter { it.s && it.t < e }.map { it.k }.forEach { bellek.remove(it); writableDatabase.delete("kayit", "k=?", arrayOf(it)) }
     }
 }

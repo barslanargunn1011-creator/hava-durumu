@@ -44,6 +44,7 @@ data object Esles : Ekran { override val ad = "esles" }
 data object Kumanda : Ekran { override val ad = "kumanda" }
 data object Coklu : Ekran { override val ad = "coklu" }
 data object Kutuphane : Ekran { override val ad = "kutuphane" }
+data object SuAn : Ekran { override val ad = "suan" }
 data class Grupla(val tur: Int) : Ekran { override val ad get() = "grup$tur" }
 
 val ALT_BOSLUK get() = if (TV) 40.dp else 150.dp
@@ -87,17 +88,19 @@ fun AnaSayfa(git: (Ekran) -> Unit, sekme: (Int) -> Unit) {
     val devam = remember(s) { Merkez.devam() }; val fav = remember(s) { Merkez.favoriler(CANLI) }; val son = remember(s) { Merkez.sonlar().filter { it.oge.tur == CANLI }.map { it.oge }.take(20) }
     val favF = remember(s) { Merkez.favoriler().filter { it.tur == FILM || it.tur == DIZI } }
     val film by oku(emptyList<Oge>(), ks) { Merkez.kat.getir(FILM, null, 2, adet = 24) }; val dizi by oku(emptyList<Oge>(), ks) { Merkez.kat.getir(DIZI, null, 2, adet = 24) }; val canli by oku(emptyList<Oge>(), ks) { Merkez.kat.getir(CANLI, null, adet = 24) }
+    val vitrin by oku(emptyList<Oge>(), ks) { (Merkez.kat.getir(FILM, null, 2, adet = 60) + Merkez.kat.getir(DIZI, null, 2, adet = 30)).filter { it.logo.startsWith("http") || (it.puan.toFloatOrNull() ?: 0f) > 0 }.sortedByDescending { it.puan.toFloatOrNull() ?: 0f }.take(6) }
     val kanal = (fav + son + canli).distinctBy { it.anahtar }; val prog by oku(emptyMap<String, List<Program>>(), kanal.map { it.epg }, ks, t) { Merkez.kat.akislar(kanal.map { it.epg }, t, t + 1) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ALT_BOSLUK)) {
-        item { SayfaBasi(AD, Merkez.durum.ifEmpty { null }) { if (!TV) { YuvarlakDugme(Icons.Outlined.VideoLibrary, "Kitaplığım", 46) { git(Kutuphane) }; YuvarlakDugme(if (Ag.esler.any { it.tv }) Icons.Outlined.SettingsRemote else Icons.Outlined.Tv, "TV", 46, if (Ag.esler.any { it.tv }) Renk.canliYesil else Renk.yazi) { git(if (Ag.bagli) Kumanda else Esles) } } } }
+        item { SayfaBasi(AD, Merkez.durum.ifEmpty { null }) { ProfilDugmesi(); if (!TV) { YuvarlakDugme(Icons.Outlined.VideoLibrary, "Kitaplığım", 46) { git(Kutuphane) }; YuvarlakDugme(if (Ag.esler.any { it.tv }) Icons.Outlined.SettingsRemote else Icons.Outlined.Tv, "TV", 46, if (Ag.esler.any { it.tv }) Renk.canliYesil else Renk.yazi) { git(if (Ag.bagli) Kumanda else Esles) } } } }
         if (Merkez.hata.isNotEmpty()) item { Cam(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) { Yazi1(Merkez.hata, 14.sp, Renk.kirmizi); Spacer(Modifier.height(8.dp)); Dugme("Tamam") { Merkez.hata = "" } } }
         if (Merkez.kaynaklar.isEmpty()) item {
             if (TV) Bos(Icons.Outlined.PhoneAndroid, "Telefonundan ekle, burada görünsün", "Telefondaki $AD uygulamasını bu TV'ye bağla. Listeler, favoriler ve kaldığın yer kendiliğinden gelir.", "Telefonu bağla") { git(Esles) }
             else Bos(Icons.Outlined.PlaylistAdd, "Listeni ekle", "Yayın sağlayıcının verdiği Xtream hesabını, M3U adresini ya da dosyasını ekle. Uygulamanın içinde kanal yoktur.", "Liste ekle") { git(KaynakEkle) }
         }
         if (Merkez.kaynaklar.isEmpty()) item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { if (TV) Dugme("Listeyi TV'de yaz", Icons.Outlined.Keyboard) { git(KaynakEkle) } else Dugme("Listem TV'de var, TV'ye bağlan", Icons.Outlined.Tv) { git(Esles) } } }
-        if (devam.isNotEmpty()) { item { Baslik("İzlemeye devam et") }; item { Serit(devam.size) { i -> val x = devam[i]; DevamKarti(x, "dv" + x.oge.anahtar, i == 0 && TV, { ogeMenu(x.oge, git) }) { Motor.oynat(x.oge) } } } }
-        if (fav.isNotEmpty()) { item { Baslik("Favori kanallar") }; item { Serit(fav.size) { i -> KanalKarti(fav[i], prog[fav[i].epg]?.firstOrNull(), t, "fk", i == 0 && TV && devam.isEmpty(), git) { Motor.oynat(fav[i], fav) } } } }
+        if (vitrin.isNotEmpty()) item { Vitrin(vitrin, devam.isEmpty(), git) }
+        if (devam.isNotEmpty()) { item { Baslik("İzlemeye devam et") }; item { Serit(devam.size) { i -> val x = devam[i]; DevamKarti(x, "dv" + x.oge.anahtar, i == 0 && TV && Odak.son != null, { ogeMenu(x.oge, git) }) { Motor.oynat(x.oge) } } } }
+        if (fav.isNotEmpty()) { item { Baslik("Favori kanallar") { Dugme("Şu an yayında", Icons.Outlined.LiveTv) { git(SuAn) } } }; item { Serit(fav.size) { i -> KanalKarti(fav[i], prog[fav[i].epg]?.firstOrNull(), t, "fk", i == 0 && TV && devam.isEmpty(), git) { Motor.oynat(fav[i], fav) } } } }
         if (son.isNotEmpty()) { item { Baslik("Son izlenen kanallar") }; item { Serit(son.size) { i -> KanalKarti(son[i], prog[son[i].epg]?.firstOrNull(), t, "sk", false, git) { Motor.oynat(son[i], son) } } } }
         if (canli.isNotEmpty() && fav.size + son.size < 4) { item { Baslik("Canlı kanallar") { Dugme("Tümü") { sekme(1) } } }; item { Serit(canli.size) { i -> KanalKarti(canli[i], prog[canli[i].epg]?.firstOrNull(), t, "ck", i == 0 && TV && fav.isEmpty() && son.isEmpty() && devam.isEmpty(), git) { Motor.oynat(canli[i], canli) } } } }
         if (favF.isNotEmpty()) { item { Baslik("Listem") }; item { AfisSeridi(favF, "lf", git) } }
@@ -128,6 +131,44 @@ fun DevamKarti(s: Merkez.Son, odak: String, ilk: Boolean, uzun: () -> Unit, tik:
     Yazi1(if (o.tur == BOLUM) dizi?.let { Merkez.ad(it) } ?: o.ad else Merkez.ad(o), 14.sp, kalin = FontWeight.SemiBold, m = Modifier.padding(top = 7.dp, start = 2.dp), satir = 1)
     Yazi1((if (o.tur == BOLUM) "${o.sezon}. sezon ${o.bolum}. bölüm · " else "") + sureYazi(s.sure - s.konum) + " kaldı", 12.sp, Renk.soluk, m = Modifier.padding(start = 2.dp), satir = 1)
 }
+
+/** Öne çıkanlar: büyük görsel, kendiliğinden sırayla değişir. */
+@Composable
+fun Vitrin(l: List<Oge>, ilk: Boolean, git: (Ekran) -> Unit) {
+    var i by remember(l) { mutableIntStateOf(0) }; var dokun by remember { mutableIntStateOf(0) }; LaunchedEffect(l, dokun) { while (l.size > 1) { kotlinx.coroutines.delay(8000); i = (i + 1) % l.size } }
+    val o = l[i % l.size]; val s = Merkez.surum; val g = genis()
+    androidx.compose.animation.Crossfade(o, Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(if (g) 330.dp else 410.dp).clip(RoundedCornerShape(32.dp)), androidx.compose.animation.core.tween(600), "vitrin") { x ->
+        val a by oku(Ayrinti(), x.anahtar) { Merkez.ayrinti(x) }
+        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF2C3E9E), Color(0xFF6A3FA8), Color(0xFFB04A8C))))) {
+            val r = a.arka.ifEmpty { a.afis.ifEmpty { x.logo } }; if (r.startsWith("http")) AsyncImage(r, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x22000000), Color(0x33000000), Color(0xE6080B18)))))
+            Column(Modifier.align(Alignment.BottomStart).padding(22.dp).widthIn(max = 620.dp)) {
+                Yazi1(Merkez.ad(x), if (g) 32.sp else 28.sp, Color.White, FontWeight.Bold, satir = 2, sira = 36.sp); val p = a.puan.ifEmpty { x.puan }.toFloatOrNull() ?: 0f
+                Yazi1(listOf(if (p > 0) "★ %.1f".format(Metin.TR, p) else "", a.yil, a.turu.ifEmpty { x.grup }).filter { it.isNotBlank() }.joinToString(" · "), 14.sp, Color(0xE6FFFFFF), FontWeight.Medium, Modifier.padding(top = 4.dp), 1)
+                if (a.konu.isNotEmpty()) Yazi1(a.konu, 14.sp, Color(0xCCFFFFFF), m = Modifier.padding(top = 6.dp), satir = 2, sira = 20.sp); Spacer(Modifier.height(64.dp)) } } }
+    Row(Modifier.padding(start = 38.dp, end = 34.dp).offset(y = (-68).dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Dugme(if (o.tur == FILM) "Oynat" else "Bölümler", Icons.Outlined.PlayArrow, true, ilk = ilk && Odak.son == null) { dokun++; if (o.tur == FILM) Motor.oynat(o, listOf(o)) else git(Detay(o)) }
+        val f = remember(s, o) { Merkez.favori(o) }; YuvarlakDugme(if (f) Icons.Outlined.Check else Icons.Outlined.Add, "Listeme ekle", 46, Color.White, Color(0x40FFFFFF)) { dokun++; Merkez.favoriCevir(o) }; YuvarlakDugme(Icons.Outlined.Info, "Ayrıntı", 46, Color.White, Color(0x40FFFFFF)) { git(Detay(o)) }
+        Spacer(Modifier.weight(1f)); l.indices.forEach { n -> Box(Modifier.size(if (n == i) 18.dp else 6.dp, 6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = if (n == i) 1f else 0.4f))) } }
+}
+
+// ---------- Profiller ----------
+@Composable
+fun ProfilDugmesi() { var yeni by remember { mutableStateOf<Merkez.Profil?>(null) }; var pin by remember { mutableStateOf<(() -> Unit)?>(null) }; Merkez.surum; val p = Merkez.profil
+    fun gec(x: Merkez.Profil) { if (Merkez.cocuk && !x.cocuk && Merkez.pinVar) pin = { Merkez.profilSec(x.id) } else Merkez.profilSec(x.id) }
+    fun duzen(x: Merkez.Profil) = Menu.ac(x.ad, buildList { add(Sec("Adını değiştir", Icons.Outlined.Edit) { yeni = x }); if (x.id.isNotEmpty()) { add(Sec("Çocuk profili", Icons.Outlined.ChildCare, x.cocuk, "Yalnızca çocuk, çizgi ve animasyon grupları görünür") { Merkez.profilYaz(x.copy(cocuk = !x.cocuk)); if (Merkez.profilId == x.id) Merkez.profilSec(x.id) }); add(Sec("Profili sil", Icons.Outlined.DeleteOutline, renk = Renk.kirmizi) { Merkez.profilSil(x) }) } })
+    Kutu(Modifier.size(46.dp), RoundedCornerShape(50), if (p.cocuk) Color(0xFF2B8C6B) else Color(0xFF7A5AE0), "profil", buyume = 1.1f, tik = { Menu.ac("Kim izliyor?", Merkez.profiller.map { x -> Sec(x.ad, if (x.cocuk) Icons.Outlined.ChildCare else Icons.Outlined.Person, x.id == p.id) { gec(x) } } + if (Merkez.cocuk) emptyList() else listOf(Sec("Profil ekle", Icons.Outlined.PersonAdd) { yeni = Merkez.Profil(Merkez.yeniId(), "", false) }, Sec("Bu profili düzenle", Icons.Outlined.Edit, kapat = false) { duzen(p) }), "Favoriler, geçmiş ve hatırlatmalar kişiye özeldir") }) { Yazi1(p.ad.take(1).uppercase(Metin.TR), 18.sp, Color.White, FontWeight.Bold, Modifier.align(Alignment.Center)) }
+    yeni?.let { y -> Panel({ yeni = null }) { var a by remember { mutableStateOf(y.ad) }; var c by remember { mutableStateOf(y.cocuk) }; val yeniMi = y.ad.isEmpty(); Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Yazi1(if (yeniMi) "Yeni profil" else "Profil adı", 20.sp, kalin = FontWeight.Bold); Alan("Ad", a, ilk = true) { a = it }; if (y.id.isNotEmpty()) Cip("Çocuk profili", c) { c = !c }; Dugme("Kaydet", Icons.Outlined.Check, true, m = Modifier.fillMaxWidth()) { if (a.isNotBlank()) { Merkez.profilYaz(y.copy(ad = a.trim(), cocuk = c)); if (yeniMi) Merkez.profilSec(y.id); yeni = null } } } } }
+    pin?.let { f -> PinPaneli("Şifre", { pin = null }) { if (Merkez.kilitAc(it)) { Merkez.kilitle(); pin = null; f(); true } else false } }
+}
+
+// ---------- Şu an yayında ----------
+@Composable
+fun SuAnSayfa(git: (Ekran) -> Unit, geri: () -> Unit) { val t = simdi(); val s = Merkez.surum; val ks = Merkez.katSurum; var tum by rememberSaveable { mutableStateOf(false) }
+    val l by oku(emptyList<Pair<Oge, List<Program>>>(), t / 60_000, s, ks, tum) { val k = if (tum) Merkez.kat.getir(CANLI, null, adet = 1500) else Merkez.favoriler(CANLI); val a = Merkez.kat.akislar(k.map { it.epg }, t, t + 4 * 3_600_000); k.mapNotNull { o -> a[o.epg]?.let { o to it } } }
+    Column(Modifier.fillMaxSize()) { SayfaBasi("Şu an yayında", geri = geri); Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Cip("Favorilerim", !tum, ilk = true) { tum = false }; Cip("Bütün kanallar", tum) { tum = true } }
+        LazyVerticalGrid(GridCells.Adaptive(300.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, ALT_BOSLUK), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { izgaraOgeleri(l, key = { _, x -> x.first.anahtar }) { _, (o, p) -> val n = p.first()
+            Kutu(Modifier.fillMaxWidth(), RoundedCornerShape(24.dp), Renk.cam, "su" + o.anahtar, buyume = 1.02f, uzun = { ogeMenu(o, git) }, tik = { Motor.oynat(o, l.map { it.first }) }) { Column(Modifier.padding(14.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { Logo(o, Modifier.size(60.dp, 42.dp), 10.dp); Yazi1(Merkez.ad(o), 13.sp, Renk.soluk, FontWeight.Medium, Modifier.weight(1f).padding(horizontal = 10.dp), 1); Yazi1("${(n.bit - t) / 60_000} dk kaldı", 12.sp, Renk.vurgu, FontWeight.SemiBold) }; Yazi1(n.ad, 19.sp, kalin = FontWeight.Bold, m = Modifier.padding(top = 10.dp, bottom = 8.dp), satir = 2); Cubuk((t - n.bas).toFloat() / (n.bit - n.bas), Modifier.fillMaxWidth()); Yazi1(p.getOrNull(1)?.let { "Sonra ${saat(it.bas)}  ${it.ad}" } ?: " ", 13.sp, Renk.soluk, m = Modifier.padding(top = 8.dp), satir = 1) } } } } } }
 
 // ---------- Canlı ----------
 const val FAVORI = "★ Favoriler"
@@ -305,10 +346,11 @@ fun RehberSayfa(git: (Ekran) -> Unit, geri: (() -> Unit)?) {
 @Composable
 fun AraSayfa(git: (Ekran) -> Unit) {
     var q by rememberSaveable { mutableStateOf("") }; val ks = Merkez.katSurum; val t = simdi(); val g = rememberSaveable { mutableStateOf("") }
+    val ses = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r -> r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { q = it } }
     data class Sonuc(val k: List<Oge> = emptyList(), val f: List<Oge> = emptyList(), val d: List<Oge> = emptyList(), val p: List<Pair<Program, Oge>> = emptyList(), val q: String = "")
     val r by oku(Sonuc(), q, ks) { kotlinx.coroutines.delay(180); if (Metin.ara(q).length < 2) Sonuc() else Sonuc(Merkez.kat.ara(q, CANLI, 40), Merkez.kat.ara(q, FILM), Merkez.kat.ara(q, DIZI), Merkez.kat.progAra(q), q) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ALT_BOSLUK)) {
-        item { SayfaBasi("Ara"); Box(Modifier.padding(horizontal = 16.dp)) { Alan("Kanal, film, dizi ya da program", q) { q = it } } }
+        item { SayfaBasi("Ara"); Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { Alan("Kanal, film, dizi ya da program", q, Modifier.weight(1f)) { q = it }; Spacer(Modifier.width(10.dp)); YuvarlakDugme(Icons.Outlined.Mic, "Sesle ara", 52) { runCatching { ses.launch(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR").putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Ne izlemek istersin?")) }.onFailure { Merkez.ileti("Bu cihazda sesle yazma yok") } } } }
         val gecmis = Merkez.ayar("aramalar").split('\n').filter { it.isNotBlank() }
         if (q.isEmpty() && gecmis.isNotEmpty()) item { FlowRow(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { gecmis.forEach { a -> Cip(a, false) { q = a } } } }
         fun tut() { if (r.q.isNotBlank()) Merkez.ayarYaz("aramalar", (listOf(r.q.trim()) + gecmis.filter { !it.equals(r.q.trim(), true) }).take(8).joinToString("\n")) }

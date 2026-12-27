@@ -60,6 +60,9 @@ object Motor {
     /** Kanal değiştirme ve sıradaki bölüm için açık olan liste. */
     var kuyruk: List<Oge> = emptyList(); private set
     var kuyrukSurum by mutableIntStateOf(0); private set
+    /** Bir önceki izlenen kanal. */
+    var onceki by mutableStateOf<Oge?>(null); private set
+    private var denenen = HashSet<String>()
     private var deneme = 0; private var hls = false; private var istek = 0; private var sonKayit = 0L
     private val ctx get() = Merkez.ctx; private val ana get() = Merkez.ana
 
@@ -87,8 +90,10 @@ object Motor {
         override fun onCues(c: CueGroup) = Yazi.gelen(c.cues.mapNotNull { it.text?.toString() }.joinToString("\n").trim())
     }
 
-    fun oynat(o: Oge, liste: List<Oge>? = null, baslangic: Long? = null, p: Program? = null, ekran: Boolean = true) {
+    fun oynat(o: Oge, liste: List<Oge>? = null, baslangic: Long? = null, p: Program? = null, ekran: Boolean = true, yedek: Boolean = false) {
         kaydet(); val eski = oge
+        if (!yedek) denenen = HashSet(); denenen.add(o.anahtar)
+        if (eski?.tur == CANLI && o.tur == CANLI && eski.anahtar != o.anahtar && !yedek) onceki = eski
         if (liste != null) { kuyruk = liste; kuyrukSurum++ }
         if (eski?.kaynak != o.kaynak || eski.ua != o.ua || eski.referer != o.referer) birakOynatici()
         oge = o; gecmis = p; hata = null; deneme = 0; canli = o.tur == CANLI && p == null; konum = 0; sure = 0; bicim = ""; sesUyari = false; sesler = emptyList(); yazilar = emptyList(); Yazi.sifirla(); if (ekran) acik = true
@@ -130,6 +135,11 @@ object Motor {
             if (canli && Merkez.kaynak(o)?.xtream == true && deneme % 2 == 0) hls = !hls
             yukleniyor = true; val n = istek; ana.postDelayed({ if (n == istek) hazirla(yer) }, 700L * deneme); return
         }
+        if (canli && Merkez.ayar("yedek", "1") == "1") { val n = istek; val kod = e; Merkez.havuz.execute { val y = runCatching { Merkez.yedekler(o) }.getOrDefault(emptyList()).firstOrNull { it.anahtar !in denenen }
+            ana.post { if (n != istek) return@post; if (y != null) { Merkez.ileti("Yayın açılmadı, yedeği deneniyor: ${y.ad}"); oynat(y, ekran = acik, yedek = true) } else hataGoster(kod) } }; return }
+        hataGoster(e)
+    }
+    private fun hataGoster(e: PlaybackException) {
         yukleniyor = false
         val k = (e.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode
         hata = when {
@@ -162,6 +172,11 @@ object Motor {
 
     fun komsu(yon: Int): Oge? { val o = oge ?: return null; val i = kuyruk.indexOfFirst { it.anahtar == o.anahtar }; if (i < 0) return null
         return if (o.tur == CANLI) kuyruk[(i + yon + kuyruk.size) % kuyruk.size].takeIf { kuyruk.size > 1 } else if (o.tur == BOLUM) kuyruk.getOrNull(i + yon) else null }
+    fun oncekine() { onceki?.let { oynat(it, ekran = acik) } }
+    /** Ekrandaki yayın bilgisi. */
+    fun bilgi(): List<Pair<String, String>> { val x = oynatici ?: return emptyList(); val v = x.videoFormat; val s = x.audioFormat; fun mb(b: Int) = if (b > 0) "%.1f Mbit/sn".format(Metin.TR, b / 1e6) else ""
+        return listOf("Görüntü" to listOf(v?.let { "${it.width}×${it.height}" }.orEmpty(), v?.frameRate?.takeIf { it > 0 }?.let { "%.0f fps".format(it) }.orEmpty(), v?.sampleMimeType?.substringAfter('/').orEmpty(), mb(v?.bitrate ?: 0)).filter { it.isNotEmpty() }.joinToString(" · "), "Ses" to listOf(s?.sampleMimeType?.substringAfter('/').orEmpty(), s?.let { "${it.channelCount} kanal" }.orEmpty(), s?.let { "${it.sampleRate / 1000} kHz" }.orEmpty()).filter { it.isNotEmpty() }.joinToString(" · "),
+            "Ön yükleme" to "%.1f sn".format(Metin.TR, x.totalBufferedDuration / 1000f), "Atlanan kare" to "${x.videoDecoderCounters?.droppedBufferCount ?: 0}", "Çözücü" to (if (v == null) "" else "donanım/sistem"), "Tür" to (if (hls) "HLS" else oge?.uzanti?.uppercase().orEmpty())).filter { it.second.isNotEmpty() && it.first != "Çözücü" } }
     fun gec(yon: Int): Boolean { val k = komsu(yon) ?: return false; oynat(k, baslangic = if (k.tur == BOLUM) null else 0, ekran = acik); return true }
     private fun bitti() {
         val o = oge ?: return; kaydet(true)

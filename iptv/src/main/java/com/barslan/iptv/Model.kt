@@ -63,6 +63,8 @@ object Metin {
             else -> ""
         }
     }
+    /** "Beşiktaş - Galatasaray", "A vs B", "… maçı" gibi karşılaşma adları. */
+    fun macMi(ad: String) = Regex("\\S\\s+(-|–|vs\\.?|v)\\s+\\S|(^|\\s)(maç[ıi]?|derbi)(\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(ad) && !Regex("özet|tekrar|haber|stüdyo|yorum", RegexOption.IGNORE_CASE).containsMatchIn(ad)
     /** Yayın akışında kanal eşlemek için sade ad. */
     fun kanalIzi(s: String) = ara(temizAd(s)).replace(" ", "")
 
