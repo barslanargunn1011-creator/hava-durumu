@@ -124,6 +124,8 @@ fun OynaticiEkran(git: (Ekran) -> Unit) {
             n.keyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (asagi && !Motor.canli) atla(30_000); true }
             n.keyCode == KeyEvent.KEYCODE_MEDIA_REWIND -> { if (asagi && !Motor.canli) atla(-30_000); true }
             n.keyCode in RENKLI -> { if (asagi && n.repeatCount == 0) renkliTus(RENKLI.indexOf(n.keyCode), o, { liste = !liste; if (liste) kontrol = false }, { sigdir = (sigdir + 1) % 3; iz = listOf("Sığdır", "Kırparak doldur", "Esnet")[sigdir] }, { yaziMenu { } }, git); true }
+            n.keyCode == KeyEvent.KEYCODE_CAPTIONS -> { if (asagi && n.repeatCount == 0) yaziMenu { }; true }
+            n.keyCode == KeyEvent.KEYCODE_INFO -> { if (asagi && n.repeatCount == 0) bilgi = !bilgi; true }
             n.keyCode == KeyEvent.KEYCODE_LAST_CHANNEL -> { if (asagi) Motor.oncekine(); true }
             o.tur == CANLI && r in 0..9 -> { if (asagi && n.repeatCount == 0 && sayi.length < 5) sayi += r; true }
             kontrol || liste -> false

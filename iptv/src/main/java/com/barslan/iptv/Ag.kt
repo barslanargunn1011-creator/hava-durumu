@@ -119,6 +119,12 @@ object Ag {
     fun gonder() { bekleyen?.cancel(false); bekleyen = is1.schedule({ liste.values.toList().forEach { esitle(it.adres, it.kapi) } }, 1200, TimeUnit.MILLISECONDS) }
     fun simdiEsitle() = is1.execute { runCatching { tara() } }
 
+    /** Uygulama ekranda değilken (kumanda kullanırken) bağlantıyı bir dakika açık tutar. */
+    private var uyku: Runnable? = null
+    fun uyanik() = Merkez.ana.post { val u = uyku; if (u == null) baslat() else Merkez.ana.removeCallbacks(u); uyku = Runnable { uyku = null; birak() }.also { Merkez.ana.postDelayed(it, 60_000) } }
+    fun tv(): Es? = liste.values.firstOrNull { it.tv }
+    fun sor(e: Es, j: JSONObject): JSONObject? = kilit?.let { k -> runCatching { JSONObject(Takas.sor(k, e.adres, e.kapi, j.toString())) }.getOrNull() }
+
     fun komutGonder(e: Es, j: JSONObject, sonuc: (JSONObject?) -> Unit = {}) = Merkez.havuz.execute {
         val r = runCatching { JSONObject(Takas.sor(kilit!!, e.adres, e.kapi, j.toString())) }.getOrNull(); Merkez.ana.post { sonuc(r) }
     }

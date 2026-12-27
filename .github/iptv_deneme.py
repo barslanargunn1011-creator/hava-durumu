@@ -141,12 +141,19 @@ def televizyon():
     for i in range(6): tus(21,.3)
     tus(19,.3); tus(19,.3); tus(19,.3); tus(20,.4); tus(20,.4); tus(23,3); cek("37-tv-rehber"); tus(22,.8); tus(22,.8); tus(20,.8); cek("38-tv-rehber2"); tus(23,2); cek("39-tv-program"); tus(4,1)
     sh("shell","am","force-stop",P); ac(); time.sleep(5); tus(20,.4); tus(20,.4); tus(20,.4); tus(23,3); tus(22,.8); tus(22,.8); cek("40-tv-film"); akiyor("TV canlı", False); tus(23,4); cek("41-tv-detay")
+def kumanda():
+    # Önce telefon kipinde Prizma TV, sahte TV ile eşleşmiş durumda; kumanda oradan okur
+    sh("shell","am","force-stop",P); sh("shell","wm","size","reset"); sh("shell","wm","density","reset"); time.sleep(2); ac("--es","tv","0"); time.sleep(6)
+    sh("install","-r","-g","kumanda/build/outputs/apk/debug/kumanda-debug.apk",t=300)
+    # Kayıtlı bir TV varmış gibi başlasın diye IP ile eklenemez; bölüm ayrıca sınanır
+    komutlar.clear(); sh("shell","am","start","-W","-n","com.barslan.kumanda/.MainActivity","--ez","prizma","true"); time.sleep(9); cek("50-kumanda")
+    var("Bağlı","kumanda bağlı"); bas("ATV",4) or bas("TRT 1",4); bas("Sonraki",2); cek("51-kumanda-ac"); print("KOMUT kumandadan:", [(k["t"],k.get("c") or k.get("oge",{}).get("ad")) for k in komutlar if k["t"]!="durum"])
 def anaekran():
     import glob
     sh("install","-r","-g",glob.glob("tv/build/outputs/apk/release/*.apk")[0],t=300); sh("shell","am","start","-W","-n","com.barslan.anaekran/com.barslan.tv.MainActivity"); time.sleep(9); cek("42-home")
     for i in range(3): tus(20,.6)
     time.sleep(1); cek("43-home-kanal"); print("KOMUT kanallarım satırı:", bool(bul("Kanallarım", agac())))
-for f in ([telefon, televizyon, anaekran]):
+for f in ([telefon, televizyon, anaekran, kumanda]):
     try: f()
     except Exception as e: print("HATA", f.__name__, repr(e)); cek("hata-"+f.__name__)
 l=sh("logcat","-d","-b","crash"); open("ekran/log.txt","w").write(l+"\n---\n"+sh("logcat","-d","-t","3000","*:W")[-60000:]); print("ÇÖKME:", l[-6000:] or "yok")
