@@ -198,7 +198,7 @@ private fun Ayarlar(t: Tema) = Sayfa(t, "Ayarlar", { Kontrol.ekran = Ekran.ANA }
 private fun Kurallar(t: Tema) = Sayfa(t, "Nasıl oynanır?", { Kontrol.ekran = Ekran.ANA }) {
     val b = listOf(
         "Masada" to "Sıran gelince ortadan ya da soldakinin attığından bir taş çek: dokun ya da ıstakana sürükle. Sonra bir taşını sağdaki boş yere sürükleyip at. Taşa dokunup sonra yere dokunmak da olur.",
-        "Okey" to "Göstergenin bir büyüğü okeydir ve her taşın yerine geçer; elinde ve yerde ters, sarı çerçeveyle durur. Yıldızlı sahte okey, okeyin kendi değerini taşır.",
+        "Okey" to "Göstergenin bir büyüğü okeydir ve her taşın yerine geçer; elinde ve yerde ters durur, arkası altın rengidir. Yıldızlı sahte okey, okeyin kendi değerini taşır.",
         "Normal okey" to "Bütün taşların seri (aynı renk, ardışık) ya da grup (aynı sayı, farklı renk) olunca ya da yedi çift yapınca “Eli bitir” yanar. 12-13-1 geçerlidir. Biten herkesten 2 puan düşürür; okey atarak ya da çiftten bitince 4, ikisi birden 8. Göstergeyi ilk sırasında gösteren rakiplerden 1 puan düşürür. Biri sıfıra inince oyun biter, en çok puanı kalan kazanır.",
         "101" to "Perlerinin toplamı 101 olunca ya da 5 çiftin olunca elini açarsın. Açtıktan sonra yerdeki perlere taş işlersin. Yandan aldığın taşı kullanmak zorundasın; kullanamıyorsan geri koyarsın. Ortadaki taş bitince atılanlar karıştırılıp yeniden konur, el biri bitirene kadar sürer. 12-13-1 geçersizdir.",
         "101 puanları" to "Biten −101 alır. Açanlara elinde kalan taşların toplamı, açmayanlara 202 yazılır. Çift açana kalan taşlar iki katıdır. Okey atarak, çiftten ya da elden bitmek hepsini ikiye katlar. Eldeki okey 101 sayılır. Okey ya da işlek taş atmak 101 cezadır. En az puan kazanır.",
