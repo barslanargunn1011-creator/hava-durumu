@@ -66,7 +66,7 @@ val APPS = listOf(
     "com.barslan.piyasa" to "Altın ve Döviz", "com.barslan.hesap" to "Hesap Makinesi", "com.barslan.sistem" to "Sistem Bilgisi",
     "com.barslan.anaekran" to "Prizma Home (TV)",
     "com.barslan.kumanda" to "TV Kumandası", "com.barslan.duvar" to "Duvar Kâğıdı", "com.barslan.sifre" to "Şifreler",
-    "com.barslan.ankara" to "Ankara Ulaşım", "com.barslan.mesai" to "Mesailerim", "com.barslan.arac" to "Araç Takip", "com.barslan.tarayici" to "Tarayıcı", "com.barslan.ev" to "Ev Masrafları", "com.barslan.klavye" to "Klavye", "com.barslan.eposta" to "BMail", "com.barslan.iptv" to "Prizma TV", "com.barslan.okey" to "Okey",)
+    "com.barslan.ankara" to "Ankara Ulaşım", "com.barslan.mesai" to "Mesailerim", "com.barslan.arac" to "Araç Takip", "com.barslan.tarayici" to "Tarayıcı", "com.barslan.ev" to "Ev Masrafları", "com.barslan.klavye" to "Klavye", "com.barslan.eposta" to "BMail", "com.barslan.iptv" to "Prizma TV", "com.barslan.okey" to "Okey", "com.barslan.harfiyen" to "Harfiyen",)
 
 object Backup {
     fun installed(c: Context) = APPS.filter { (p, _) ->

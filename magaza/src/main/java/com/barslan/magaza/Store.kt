@@ -36,6 +36,7 @@ val CATALOG = listOf(
     App("com.barslan.video", "video-oynatici.apk", "Video Oynatıcı", "Kaldığın yerden devam, otomatik sıradaki video", 0xFFFF453A, "Medya"),
     App("com.barslan.iptv", "prizma-tv.apk", "Prizma TV", "IPTV oynatıcı: canlı TV, film ve diziler; altyazı çevirisi, kayıt, telefon ve TV eşit", 0xFF6A5BFF, "Medya"),
     App("com.barslan.okey", "okey.apk", "Okey", "101 ve normal okey: bilgisayara karşı ya da aynı Wi-Fi'da, reklamsız", 0xFF1F7A58, "Oyun"),
+    App("com.barslan.harfiyen", "harfiyen.apk", "Harfiyen", "Türkçe kelime oyunu: günün kelimesi, harf çemberi ve aynı Wi-Fi'da yarış; reklamsız", 0xFF1F5C57, "Oyun"),
     App("com.barslan.muziktube", "muziktube.apk", "MüzikTube", "Reklamsız YouTube ve müzik, telefondaki şarkılar", 0xFFFF2D55, "Medya"),
     App("com.barslan.telefon", "telefon.apk", "Telefon", "Aramalar, favoriler, engelleme, widget", 0xFF34C759, "İletişim"),
     App("com.barslan.kisiler", "kisiler.apk", "Kişiler", "Rehber, gruplar, favoriler", 0xFF8E8E93, "İletişim"),
