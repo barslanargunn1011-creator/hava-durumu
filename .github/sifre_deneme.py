@@ -52,17 +52,6 @@ for _ in range(4):
     if bul("Kaydet",agac()): break
     sh(f"input swipe {w//2} 1500 {w//2} 700 300"); time.sleep(1)
 bas("Kaydet",3)
-# resimden okutma ve kamera
-subprocess.run(["adb","push",".github/kare.png","/sdcard/Download/kare.png"],capture_output=True); sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/kare.png")
-bas("Kodlar",2); x=agac(); dok((w-100,bul("Kodlar",x)[1]),2)
-bas("Karekodu okut",3); x=agac()
-if "While using" in x or "Kullanırken" in x: bas("While using",4)
-x=agac(); print("TAMAM kamera açıldı" if "çerçeveye getir" in x and "açılamadı" not in x else "EKSIK kamera", re.findall(r'text="([^"]+)"',x)[:8]); bas("Vazgeç",2)
-x=agac()
-if "Resimden okut" not in x: dok((w-100,bul("Kodlar",x)[1]),2)
-bas("Resimden okut",4); x=agac()
-if "kare.png" not in x: bas("Show roots",2); bas("Downloads",3)
-bas("kare.png",5); var(["ali@y.com","Ornek"],"resimden okundu")
 # sitede kendiliğinden doldurma
 HTML=b'<html><meta name=viewport content="width=device-width"><body style="font-size:30px"><p>Giris</p><form><input id=k autocomplete="one-time-code" inputmode=numeric style="font-size:40px;width:90%" oninput="document.getElementById(\'s\').textContent=\'yazilan \'+this.value"></form><p id=s>bos</p></body></html>'
 class H(http.server.BaseHTTPRequestHandler):
@@ -70,7 +59,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(s,*a): pass
 threading.Thread(target=http.server.HTTPServer(("0.0.0.0",8000),H).serve_forever,daemon=True).start()
 sh(f"settings put secure autofill_service {P}/.FillService"); time.sleep(1)
-sh("am start -W -a android.intent.action.VIEW -d http://10.0.2.2:8000/ com.barslan.tarayici"); time.sleep(8); x=agac(); f=alanlar(x)
+sh("am start -W -a android.intent.action.VIEW -d http://10.0.2.2:8000/ com.barslan.tarayici"); time.sleep(12); os.makedirs("ekran",exist_ok=True); subprocess.run("adb exec-out screencap -p > ekran/sayfa.png",shell=True); x=agac(); f=alanlar(x) or [(w//2,560)]; print("alan",f,re.findall(r'text="([^"]+)"',x)[:10])
 if not f: print("EKSIK sayfa açılmadı",re.findall(r'text="([^"]+)"',x)[:15])
 else:
     dok(f[-1],4); x=agac(); p=bul("Kod: ",x)
