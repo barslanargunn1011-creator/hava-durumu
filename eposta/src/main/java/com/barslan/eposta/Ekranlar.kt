@@ -163,9 +163,10 @@ private fun Liste() {
             M.hata?.let { h ->
                 Text(h, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(KIRMIZI.copy(alpha = 0.14f)).clickable { M.yenile() }.padding(12.dp), color = Look.ink, fontSize = 14.sp)
             }
+            val erCtx = LocalContext.current
             LazyColumn(Modifier.weight(1f), state = durum, contentPadding = PaddingValues(top = 4.dp, bottom = 100.dp)) {
                 if (M.liste.isEmpty() && !M.yukleniyor) item { Text(if (M.aramada) "Sonuç bulunamadı." else "Burada e-posta yok.", Modifier.padding(20.dp), color = Look.muted) }
-                items(M.liste, key = { it.anahtar }) { i ->
+                items(M.liste.filterNot { Erteleme.gizli(erCtx, it.anahtar) }, key = { it.anahtar }) { i ->
                     SwipeRow(listMoving = { durum.isScrollInProgress }, threshold = 0.45f,
                         onRight = { if (M.kutu == Kutu.COP) sil = i else M.tasi(i, Kutu.COP, "Çöp kutusuna taşındı") },
                         onLeft = { if (M.kutu == Kutu.GELEN) M.tasi(i, Kutu.ARSIV, "Arşivlendi") else if (M.kutu == Kutu.ARSIV || M.kutu == Kutu.COP || M.kutu == Kutu.SPAM) M.tasi(i, Kutu.GELEN, "Gelen kutusuna taşındı") else M.bayrak(i, okundu = !i.okundu) },
@@ -274,6 +275,8 @@ private fun Oku() {
     var sil by remember { mutableStateOf(false) }
     var etiketSec by remember { mutableStateOf(false) }
     var temizle by remember { mutableStateOf(false) }
+    var erteleAc by remember { mutableStateOf(false) }
+    val erCtx = LocalContext.current
     var cik by remember { mutableStateOf<Cikis?>(null) }
     val copte = M.kutu == Kutu.COP
     BackHandler { M.kapat() }
@@ -289,6 +292,7 @@ private fun Oku() {
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text("Okunmadı yap") }, { menu = false; M.bayrak(i, okundu = false); M.kapat() }, leadingIcon = { LineIcon(Line.MAIL, VURGU, 20.dp) })
                     if (M.kutu != Kutu.GELEN) DropdownMenuItem({ Text("Gelen kutusuna taşı") }, { menu = false; M.tasi(i, Kutu.GELEN, "Gelen kutusuna taşındı") }, leadingIcon = { LineIcon(Line.UNDO, VURGU, 20.dp) })
+                    DropdownMenuItem({ Text("Ertele") }, { menu = false; erteleAc = true }, leadingIcon = { LineIcon(Line.M_CONTRAST, VURGU, 20.dp) })
                     DropdownMenuItem({ Text("Bu gönderenin hepsini sil") }, { menu = false; temizle = true }, leadingIcon = { LineIcon(Line.BROOM, KIRMIZI, 20.dp) })
                     DropdownMenuItem({ Text(if (M.hesap(i.hesap)?.gmail == true) "Etiket ekle" else "Klasöre taşı") }, { menu = false; etiketSec = true }, leadingIcon = { LineIcon(Line.FOLDER, VURGU, 20.dp) })
                     if (M.kutu != Kutu.SPAM) DropdownMenuItem({ Text("Spam olarak bildir") }, { menu = false; M.tasi(i, Kutu.SPAM, "Spam'e taşındı") }, leadingIcon = { LineIcon(Line.M_REPORT, KIRMIZI, 20.dp) })
@@ -389,6 +393,13 @@ private fun Icerik(g: Govde, resim: Boolean) {
             w.loadDataWithBaseURL(null, sayfa, "text/html", "UTF-8", null)
         }
     }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
+    if (erteleAc) AlertDialog(onDismissRequest = { erteleAc = false }, title = { Text("Ertele") },
+        text = { Column {
+            listOf("1 saat sonra" to 1, "Yarın sabah 09:00" to 2, "Bir hafta sonra" to 3).forEach { (ad, tur) ->
+                TextButton({ erteleAc = false; Erteleme.ertele(erCtx, i.anahtar, Erteleme.zaman(tur)); M.mesaj("Ertelendi: $ad"); M.kapat() }, Modifier.fillMaxWidth()) { Text(ad, Modifier.fillMaxWidth()) }
+            }
+        } },
+        confirmButton = {}, dismissButton = { TextButton({ erteleAc = false }) { Text("Vazgeç") } })
     baglanti.value?.let { u ->
         val temiz = Gizlilik.temizle(u)
         AlertDialog(onDismissRequest = { baglanti.value = null }, title = { Text("Bağlantı") },
