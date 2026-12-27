@@ -640,6 +640,15 @@ private fun Ayarlar() {
                             Text(h.adres, Modifier.weight(1f), color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Dugme(Line.M_TRASH, KIRMIZI) { sil = h }
                         }
+                        if (h.adres.endsWith("@gmail.com") || h.adres.endsWith("@googlemail.com")) {
+                            val kopCtx = LocalContext.current
+                            TextButton({
+                                val kod = (1..6).map { "abcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")
+                                val takma = h.adres.substringBefore('@') + "+" + kod + "@" + h.adres.substringAfter('@')
+                                kopCtx.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("takma adres", takma))
+                                M.mesaj("Takma adres kopyalandı: $takma")
+                            }) { Text("Takma adres kopyala (siteye özel)") }
+                        }
                         OutlinedTextField(ad, { ad = it }, Modifier.fillMaxWidth(), label = { Text("Adın") }, singleLine = true, shape = RoundedCornerShape(16.dp))
                         OutlinedTextField(imza, { imza = it }, Modifier.fillMaxWidth(), label = { Text("İmza") }, minLines = 2, shape = RoundedCornerShape(16.dp))
                         if (ad != h.ad || imza != h.imza) TextButton({ M.kaydet(M.hesaplar.map { if (it.id == h.id) it.copy(ad = ad.trim().ifEmpty { h.ad }, imza = imza.trim()) else it }); M.mesaj("Kaydedildi") }, Modifier.align(Alignment.End)) { Text("Kaydet") }
