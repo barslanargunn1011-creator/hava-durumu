@@ -395,7 +395,7 @@ private fun Banner(app: App, onClick: () -> Unit) {
 private fun Missing(p: Pal, open: (App) -> Unit, page: (Page) -> Unit) {
     val c = LocalContext.current
     val t = Store.tick.value
-    val list = remember(t) { CATALOG.filter { Store.installed(c, it.pkg) == null } }
+    val list = remember(t) { CATALOG.filter { Store.installed(c, it.pkg) == null && it.category != "TV" } }
     if (list.isEmpty()) return
     ShelfHead(p, "Henüz yüklemediklerin") { page(Page.Shelf("Henüz yüklemediklerin", list)) }
     LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
