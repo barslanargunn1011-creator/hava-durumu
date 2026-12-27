@@ -171,6 +171,8 @@ fun MasaEkrani() {
         var surukle by remember { mutableIntStateOf(-1) }   // taş, ya da -2 deste, -3 yandaki
         var parmak by remember { mutableStateOf(Offset.Zero) }
         var kare by remember { mutableIntStateOf(0) }
+        // 101: yerdeki bir pere işlenebilen taşlar (okey zaten altın renginde)
+        val islekler = remember(o, ben) { if (!o.yuzbir || o.durum != 0) emptySet() else o.eller[ben].filter { it >= 0 && !o.kural.okey(it) && o.islek(it) }.toSet() }
         val siraBende = o.durum == 0 && o.sira == ben
 
         /** Okey elde ve yerde ters durur; atılırsa yüzü görünür. */
@@ -306,6 +308,16 @@ fun MasaEkrani() {
                     val b = TasResim.al(minOf(t.yuz, SAHTE), t.w.toInt())
                     val o2 = z[2] / t.w
                     c.drawBitmap(b, null, RectF(z[0], z[1], z[0] + b.width * o2, z[1] + b.height * o2), sf)
+                    if (t.id in islekler) {
+                        val r = z[2] * .19f
+                        val mx = z[0] + z[2] - r * .55f
+                        val my = z[1] + r * .45f
+                        boya.color = 0xFFFFFFFF.toInt(); c.drawCircle(mx, my, r * 1.2f, boya)
+                        boya.color = 0xFF12A150.toInt(); c.drawCircle(mx, my, r, boya)
+                        boya.color = 0xFFFFFFFF.toInt(); boya.style = Paint.Style.STROKE; boya.strokeWidth = r * .32f; boya.strokeCap = Paint.Cap.ROUND
+                        c.drawLine(mx - r * .5f, my, mx + r * .5f, my, boya); c.drawLine(mx, my - r * .5f, mx, my + r * .5f, boya)
+                        boya.style = Paint.Style.FILL
+                    }
                     if (o.kural.okey(t.id)) { boya.style = Paint.Style.STROKE; boya.strokeWidth = maxOf(1.5f * dp, z[2] * .06f); boya.color = 0xFFFFF0B8.toInt(); c.drawRoundRect(RectF(z[0], z[1], z[0] + z[2], z[1] + z[2] * 1.38f), z[2] * .15f, z[2] * .15f, boya); boya.style = Paint.Style.FILL }
                 }
             }
@@ -316,7 +328,7 @@ fun MasaEkrani() {
         Box(Modifier.yer(y.deste).semantics { contentDescription = "Deste, ${o.deste.size} taş" })
         Box(Modifier.yer(y.atik[3]).semantics { contentDescription = "Soldakinin attığı" + (o.atilan[o.sol(ben)].lastOrNull()?.let { " " + tasAdi(o.kural, it) } ?: "") })
         Box(Modifier.yer(y.atik[0]).semantics { contentDescription = "Taş at" })
-        raf.forEachIndexed { i, t -> if (t >= 0) Box(Modifier.yer(y.goz(i)).semantics { contentDescription = tasAdi(o.kural, t) }) }
+        raf.forEachIndexed { i, t -> if (t >= 0) Box(Modifier.yer(y.goz(i)).semantics { contentDescription = tasAdi(o.kural, t) + if (t in islekler) ", işlek" else "" }) }
 
         // üst yazı
         Row(Modifier.padding(start = (y.x0 / dp).dp, top = 14.dp).clip(RoundedCornerShape(12.dp)).clickable { puanlar = true }.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
