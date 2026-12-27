@@ -24,6 +24,9 @@ def agac(n=0):
         if q: dok(q,3)
         return agac(n+1)
     return x
+def dokv(p,s=2):
+    if p: dok(p,s)
+    else: print("EKSIK yer")
 def bas(t,s=2,son=False):
     for _ in range(6):
         p=bul(t,agac(),son)
@@ -37,12 +40,12 @@ def var(t,ad,n=12):
         time.sleep(1.5)
     print("EKSIK",ad,"|",re.findall(r'text="([^"]+)"',x)[:20]); return x
 print(subprocess.run(["adb","install","-r","market/build/outputs/apk/debug/market-debug.apk"],capture_output=True,text=True).stdout); sh("settings put global hide_error_dialogs 1"); sh(f"pm grant {P} android.permission.POST_NOTIFICATIONS"); time.sleep(6)
-sh(f"am start -W -n {P}/.MainActivity"); time.sleep(5); var("Pursaklar","Pursaklar ile açıldı"); cek("1-ana")
+sh(f"am start -W -n {P}/.MainActivity"); time.sleep(5); var("Karakaya","Karakaya ile açıldı"); cek("1-ana"); l=subprocess.run(["adb","logcat","-b","crash","-d"],capture_output=True,text=True).stdout; print("ÇÖKME AÇILIŞ" if P in l else "açılış tamam",l[:1800])
 bas("Bebek bezi",6); x=var("markette, en pahalı","sonuçlar geldi"); time.sleep(4); cek("2-sonuc"); bas("En ucuz",3); cek("3-ucuz")
-p=bul("markette, en pahalı",agac()); dok(p,5); x=var("Takip et","ürün açıldı"); cek("4-urun"); bas("Takip et",2); bas("Sepete ekle",2); var("Takipte","takibe alındı"); cek("5-takipte"); sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2)
-bas("Çay",6); var("markette, en pahalı","ikinci arama"); dok(bul("markette, en pahalı",agac()),4); bas("Sepete ekle",2); sh("input keyevent 4"); time.sleep(2)
+p=bul("markette, en pahalı",agac()); dokv(p,5); x=var("Takip et","ürün açıldı"); cek("4-urun"); bas("Takip et",2); bas("Sepete ekle",2); var("Takipte","takibe alındı"); cek("5-takipte"); sh("input keyevent 4"); time.sleep(2); sh("input keyevent 4"); time.sleep(2)
+bas("Çay",6); var("markette, en pahalı","ikinci arama"); dokv(bul("markette, en pahalı",agac()),4); bas("Sepete ekle",2); sh("input keyevent 4"); time.sleep(2)
 bas("Sepet",3,True); x=var("en ucuz yerinden","sepet toplamı"); cek("6-sepet"); bas("Takip",3,True); var("Eklediğinden beri","takip listesi"); cek("7-takip")
-bas("Ara",2,True); bas("Pursaklar",2); cek("8-yer"); bas("Keçiören",7); var("markette, en pahalı","Keçiören sonuçları"); cek("9-kecioren")
+bas("Ara",2,True); bas("Karakaya",2); cek("8-yer"); bas("Keçiören",7); var("markette, en pahalı","Keçiören sonuçları"); cek("9-kecioren")
 sh("cmd uimode night yes"); time.sleep(3); cek("10-koyu"); sh("cmd uimode night no"); sh("svc wifi disable; svc data disable"); time.sleep(4); sh(f"am force-stop {P}"); sh(f"am start -W -n {P}/.MainActivity"); time.sleep(4); bas("Süt",6); var("İnternete bağlanılamadı","internetsiz uyarı"); sh("svc wifi enable; svc data enable")
 sh("input keyevent 3"); time.sleep(2); sh("input swipe 540 1700 540 500 300"); time.sleep(3); cek("11-simge")
 l=subprocess.run(["adb","logcat","-b","crash","-d"],capture_output=True,text=True).stdout; print("ÇÖKME" if P in l else "çökme yok",l[:2500])
