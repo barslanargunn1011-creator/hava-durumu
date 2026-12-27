@@ -172,7 +172,7 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
                     val enAz = x.secenekler.minByOrNull { it.yurume }
                     itemsIndexed(x.secenekler, key = { _, s -> s.kimlik }) { i, s ->
                         Yanli {
-                            SecenekKarti(s, if (i == 0) "En hızlı" else if (s === enAz && s.yurume < x.secenekler[0].yurume) "Az yürüme" else null, s === secili, r.acik == s.kimlik, basY?.ad ?: "Konumum", sonY.ad,
+                            SecenekKarti(s, if (i == 0) "En hızlı" else if (s === enAz && s.yurume < x.secenekler[0].yurume) "Az yürüme" else null, s === secili, r.acik == s.kimlik, r.zaman != null, basY?.ad ?: "Konumum", sonY.ad,
                                 sec = { r.acik = if (r.acik == s.kimlik) null else s.kimlik; r.secili = s.kimlik },
                                 git = { ac(Sayfa.YolS(s, r.gercekBas ?: return@SecenekKarti, r.son ?: return@SecenekKarti)) })
                         }
@@ -224,7 +224,7 @@ private val Secenek.yurume get() = yuruBas + aktarmaYuru + yuruSon
 
 /** Bir rota: süresi, hareketli yol şeridi ve özeti. Dokununca haritada gösterilir, adımları açılır. */
 @Composable
-private fun SecenekKarti(s: Secenek, etiket: String?, secili: Boolean, acik: Boolean, basAd: String, sonAd: String, sec: () -> Unit, git: () -> Unit) {
+private fun SecenekKarti(s: Secenek, etiket: String?, secili: Boolean, acik: Boolean, ileri: Boolean, basAd: String, sonAd: String, sec: () -> Unit, git: () -> Unit) {
     val p = LocalPal.current; val b = s.bacaklar.first(); val l = remember(s) { asamalar(s) }
     Column(Modifier.fillMaxWidth().glass(p).clickable(onClick = sec).padding(16.dp).animateContentSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -239,7 +239,7 @@ private fun SecenekKarti(s: Secenek, etiket: String?, secili: Boolean, acik: Boo
         YolSeridi(l, secili, Modifier.padding(vertical = 12.dp))
         val kala = s.cikis - Saat.simdi()
         Text(buildAnnotatedString {
-            withStyle(SpanStyle(color = p.ink, fontWeight = FontWeight.SemiBold)) { append(if (kala <= 1) "Hemen çık" else if (kala < 60) "Yaklaşık $kala dk sonra çık" else "Çıkış ${Saat.yaz(s.cikis)}") }
+            withStyle(SpanStyle(color = p.ink, fontWeight = FontWeight.SemiBold)) { append(if (ileri || kala < -5) "Çıkış ${Saat.yaz(s.cikis)}" else if (kala <= 1) "Hemen çık" else if (kala < 60) "Yaklaşık $kala dk sonra çık" else "Çıkış ${Saat.yaz(s.cikis)}") }
             append(" · ${if (s.bacaklar.size > 1) "${s.bacaklar.size - 1} aktarma" else "Aktarmasız"} · ${s.yurume} dk yürüme")
         }, color = p.muted, fontSize = 14.sp, lineHeight = 20.sp)
         Text((if (b.canli) "" else "~") + "${Saat.yaz(b.kalkis)} · ${b.bin.ad}", Modifier.padding(top = 3.dp), color = if (b.canli) canliRenk() else p.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
