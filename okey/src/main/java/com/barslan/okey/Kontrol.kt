@@ -28,7 +28,7 @@ object Kontrol {
     lateinit var ayar: SharedPreferences
     private lateinit var ses: SoundPool
     private lateinit var titresim: Vibrator
-    private val sesler = IntArray(3)
+    private val sesler = IntArray(4)
     val kapsam: CoroutineScope = MainScope()
 
     var ekran by mutableStateOf(Ekran.ANA)
@@ -59,7 +59,7 @@ object Kontrol {
         tema = ayar.getInt("tema", 1).coerceIn(0, 2); sesli = ayar.getBoolean("ses", true); titrek = ayar.getBoolean("titre", true); oto = ayar.getBoolean("oto", true); hiz = ayar.getInt("hiz", 1); ad = ayar.getString("ad", "Ben") ?: "Ben"
         if (ayar.getString("cihaz", null) == null) ayar.edit().putString("cihaz", java.util.UUID.randomUUID().toString().take(12)).apply()
         ses = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
-        intArrayOf(R.raw.tas, R.raw.cek, R.raw.sira).forEachIndexed { i, r -> sesler[i] = ses.load(c.applicationContext, r, 1) }
+        intArrayOf(R.raw.tas, R.raw.cek, R.raw.sira, R.raw.kazan).forEachIndexed { i, r -> sesler[i] = ses.load(c.applicationContext, r, 1) }
         @Suppress("DEPRECATION")
         titresim = c.applicationContext.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         // Kurallar değişince yarım kalan oyun silinir, yeni kurallarla baştan başlanır (istatistik kalır)
@@ -73,6 +73,8 @@ object Kontrol {
     }
 
     fun cal(n: Int) { if (sesli) ses.play(sesler[n], .7f, .7f, 1, 0, 1f) }
+    /** Zafer sesi ve titreşimi. */
+    fun kutla(buyuk: Boolean) { cal(if (buyuk) 3 else 2); if (titrek) runCatching { titresim.vibrate(if (buyuk) VibrationEffect.createWaveform(longArrayOf(0, 60, 90, 60, 90, 220), -1) else VibrationEffect.createOneShot(60, 140)) } }
     fun titre(ms: Long = 18) { if (titrek) runCatching { titresim.vibrate(VibrationEffect.createOneShot(ms, 90)) } }
 
     fun yeniYerel(yuzbir: Boolean, esli: Boolean, el: Int, katla: Boolean, zorluk: Int) {
