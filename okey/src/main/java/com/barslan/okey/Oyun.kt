@@ -107,6 +107,8 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
     }
 
     // ---- 101 ----
+    /** Seriyle açan, çiftlerini çiftle açmış birinin önüne işler; öyle biri yoksa -1. Eşi varsa önce o. */
+    fun ciftci(p: Int) = (0..3).filter { it != p && acti[it] == 2 }.let { l -> l.firstOrNull { es(it, p) } ?: l.firstOrNull() ?: -1 }
     fun ac(p: Int, gruplar: List<List<Int>>): String? {
         sirada(p, AT)?.let { return it }
         if (!yuzbir) return "Okeyde el açılmaz"
@@ -115,10 +117,10 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
         if (eller[p].size - hep.size < 1) return "Atmak için bir taş kalmalı"
         val cift = gruplar.all { it.size == 2 }
         val perler: List<Per> = if (cift) {
-            if (acti[p] == 1) return "Seri açtın, çift indiremezsin"
+            if (acti[p] == 1 && ciftci(p) < 0) return "Seri açtın. Çift işlemek için birinin çiftle açması gerekir"
             if (gruplar.any { !kural.cift(it[0], it[1]) }) return "Çiftler aynı olmalı"
             if (acti[p] == 0 && gruplar.size < ciftSinir) return "En az $ciftSinir çift gerekiyor"
-            gruplar.map { Per('C', it, 0, 0, p) }
+            gruplar.map { Per('C', it, 0, 0, if (acti[p] == 1) ciftci(p) else p) }
         } else {
             if (acti[p] == 2) return "Çift açtın, seri indiremezsin"
             val l = gruplar.map { kural.coz(it)?.copy(sahip = p) ?: return "Geçersiz per" }
@@ -132,7 +134,7 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
             val s = perler.sumOf { it.toplam }
             haber = if (cift) "${adlar[p]} ${perler.size} çiftle açtı" else "${adlar[p]} $s ile açtı"
             if (katlamali) { if (cift) ciftSinir = perler.size + 1 else sinir = s + 1 }
-        } else haber = "${adlar[p]} per indirdi"
+        } else haber = "${adlar[p]} ${if (cift && acti[p] == 1) "çift işledi" else "per indirdi"}"
         if (alinan !in eller[p]) alinan = -1
         no++
         return null

@@ -447,16 +447,17 @@ fun MasaEkrani() {
             if (o.yuzbir) {
                 val (per, cift) = remember(o, raf) { Kontrol.perler() }
                 val top = per.sumOf { it.toplam }
-                val ciftle = o.acti[ben] == 2 || o.acti[ben] == 0 && cift.size >= o.ciftSinir && top < o.sinir
+                val ciftle = o.acti[ben] == 2 || o.acti[ben] == 0 && cift.size >= o.ciftSinir && top < o.sinir || o.acti[ben] == 1 && per.isEmpty() && cift.isNotEmpty() && o.ciftci(ben) >= 0
                 val oyna = siraBende && o.asama == AT
                 if (oyna && o.alinan >= 0 && o.alinan in o.eller[ben]) Dugme("Geri koy", tema, dw, dh) { Kontrol.hamle("geri") }
                 else Dugme(if (ciftle) "${cift.size} çift" else "$top", tema, dw, dh, alt = if (o.acti[ben] == 0) (if (ciftle) "açma sayın" else "açmak için ${o.sinir}") else "ıstakandaki per") {}
                 val g = if (ciftle) cift else per.map { it.taslar }
                 val ac = oyna && g.isNotEmpty() && (o.acti[ben] != 0 || ciftle || top >= o.sinir)
-                Dugme(if (o.acti[ben] == 0) "Elini aç" else "Per indir", tema, dw, dh, ana = true, acik = ac) {
+                Dugme(if (o.acti[ben] == 0) "Elini aç" else if (ciftle && o.acti[ben] == 1) "Çift işle" else "Per indir", tema, dw, dh, ana = true, acik = ac) {
                     // Atacak taş kalsın
                     val kalan = o.eller[ben].size - g.sumOf { it.size }
-                    if (kalan < 1) {
+                    if (kalan < 1 && ciftle && g.size > 1 && o.acti[ben] != 0) Kontrol.hamle("ac " + g.dropLast(1).joinToString(";") { it.joinToString(",") })
+                    else if (kalan < 1) {
                         val i = g.indexOfFirst { it.size > 3 }
                         if (i < 0) Kontrol.soyle("Atmak için bir taş kalmalı") else Kontrol.hamle("ac " + g.mapIndexed { j, x -> if (j != i) x else if (per[i].tur == 'S') x.drop(1) else x.dropLast(1) }.joinToString(";") { it.joinToString(",") })
                     } else Kontrol.hamle("ac " + g.joinToString(";") { it.joinToString(",") })

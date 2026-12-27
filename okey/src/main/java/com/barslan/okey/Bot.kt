@@ -98,6 +98,8 @@ class Bot(private val o: Oyun, private val p: Int, private val r: Random = Rando
             if (k.okey(t) && el.size > 2) continue
             for (i in o.masa.indices) if (o.isle(p, t, i) == null) return true
         }
+        // Biri çiftle açtıysa seriyle açan da çiftlerini onun önüne bırakır
+        if (o.acti[p] == 1 && o.ciftci(p) >= 0) { val c = k.ciftler(el.filter { !k.okey(it) }).let { if (it.size * 2 >= el.size) it.dropLast(1) else it }; if (c.isNotEmpty() && o.ac(p, c) == null) return true }
         return false
     }
 
