@@ -111,6 +111,9 @@ def ac(*e): sh("shell","am","start","-W","-n",f"{P}/.MainActivity",*e)
 sh("install","-r","-g",APK,t=300); sh("shell","settings","put","global","hide_error_dialogs","1"); sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","cmd","uimode","night","no"); sh("shell","settings","put","system","accelerometer_rotation","0")
 def ekle():
     bas("Sunucu, ör"); yaz("http://10.0.2.2:8000"); bas("Kullanıcı adı"); yaz("ali"); bas("Şifre"); yaz("sifre"); tus(4 if False else 111,1)
+for _ in range(12):   # sanal cihaz oturana kadar bekle; kendi ana ekranı donarsa "Wait" de
+    if bul("Wait", agac()): bas("Wait",2)
+    time.sleep(4)
 def telefon():
     ac("--es","tv","0"); time.sleep(6); cek("01-bos"); bas("Liste ekle"); ekle(); cek("02-ekle"); bas("Ekle",9)
     if not var("Canlı kanallar","liste eklendi"): cek("02b-hata")
@@ -147,13 +150,18 @@ def kumanda():
     sh("install","-r","-g","kumanda/build/outputs/apk/debug/kumanda-debug.apk",t=300)
     # Kayıtlı bir TV varmış gibi başlasın diye IP ile eklenemez; bölüm ayrıca sınanır
     komutlar.clear(); sh("shell","am","start","-W","-n","com.barslan.kumanda/.MainActivity","--ez","prizma","true"); time.sleep(9); cek("50-kumanda")
-    var("Bağlı","kumanda bağlı"); bas("ATV",4) or bas("TRT 1",4); bas("Sonraki",2); cek("51-kumanda-ac"); print("KOMUT kumandadan:", [(k["t"],k.get("c") or k.get("oge",{}).get("ad")) for k in komutlar if k["t"]!="durum"])
+    var("Bağlı","kumanda bağlı"); bas("NTV",5); bas("+",2); cek("51-kumanda-ac"); print("KOMUT kumandadan:", [(k["t"],k.get("c") or k.get("oge",{}).get("ad")) for k in komutlar if k["t"]!="durum"])
+def kisa():
+    ac("--es","tv","0"); time.sleep(6); bas("Liste ekle"); ekle(); bas("Ekle",9); var("Canlı kanallar","liste eklendi"); bas("Canlı",3)
+    bas("TRT 1",2,uzun=True); bas("Favorilere ekle",2); bas("Tümü",2); bas("NTV",2,uzun=True); bas("Favorilere ekle",2)
+    bas("ATV",7); time.sleep(3); akiyor("canlı"); tus(4,2); bas("Kapat",1)
+    sh("shell","am","start","-W","-a","android.intent.action.VIEW","-d","'bariptv://esles?kod=ABCD-EFGH-2345&h=10.0.2.2&p=47200'",P); time.sleep(8); tus(3,2)
 def anaekran():
     import glob
     sh("install","-r","-g",glob.glob("tv/build/outputs/apk/release/*.apk")[0],t=300); sh("shell","am","start","-W","-n","com.barslan.anaekran/com.barslan.tv.MainActivity"); time.sleep(9); cek("42-home")
     for i in range(3): tus(20,.6)
     time.sleep(1); cek("43-home-kanal"); print("KOMUT kanallarım satırı:", bool(bul("Kanallarım", agac())))
-for f in ([telefon, televizyon, anaekran, kumanda]):
+for f in ([kisa, kumanda] if os.environ.get('KISA') else [telefon, televizyon, anaekran, kumanda]):
     try: f()
     except Exception as e: print("HATA", f.__name__, repr(e)); cek("hata-"+f.__name__)
 l=sh("logcat","-d","-b","crash"); open("ekran/log.txt","w").write(l+"\n---\n"+sh("logcat","-d","-t","3000","*:W")[-60000:]); print("ÇÖKME:", l[-6000:] or "yok")

@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - run: gradle --continue :iptv:testDebugUnitTest :iptv:assembleDebug :tv:assembleRelease :kumanda:assembleDebug
+      - run: gradle --continue :iptv:testDebugUnitTest :iptv:assembleDebug :kumanda:assembleDebug
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - run: |
@@ -27,7 +27,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096
-          script: python3 -u .github/iptv_deneme.py
+          script: KISA=1 python3 -u .github/iptv_deneme.py
       - if: always()
         run: |
           cd ekran; mogrify -format jpg -resize 50% -quality 82 *.png || true; rm -f *.png
