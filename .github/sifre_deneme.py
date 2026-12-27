@@ -52,6 +52,8 @@ for _ in range(4):
     if bul("Kaydet",agac()): break
     sh(f"input swipe {w//2} 1500 {w//2} 700 300"); time.sleep(1)
 bas("Kaydet",3)
+bas("Şifreler",2,True); x=agac(); print("liste",re.findall(r'text="([^"]+)"',x)[:12]); bas("Deneme",2); print("kayıt",re.findall(r'text="([^"]*)"',agac())[:14]); sh("input keyevent 4")
+sh("cmd autofill set log_level verbose"); print("öneri modu",sh("cmd autofill get default-augmented-service-enabled 0")[:80])
 # sitede kendiliğinden doldurma
 HTML=b'<html><meta name=viewport content="width=device-width"><body style="font-size:30px"><p>Giris</p><form><input id=k autocomplete="one-time-code" inputmode=numeric style="font-size:40px;width:90%" oninput="document.getElementById(\'s\').textContent=\'yazilan \'+this.value"></form><p id=s>bos</p></body></html>'
 class H(http.server.BaseHTTPRequestHandler):
@@ -68,4 +70,5 @@ else:
     # öneri ayrı bir pencerede olabilir
     if not p: w2=sh("dumpsys autofill | grep -iE 'com.barslan|dataset' | head -20"); print("öneri dökümde yok; autofill:",w2[:1500]); p=(f[-1][0],f[-1][1]+170)
     dok(p,3); k=[kod(S,-1),kod(S),kod(S,1)]; x=agac(); print("TAMAM site kodu doldu" if any("yazilan "+q in x for q in k) else "EKSIK site kodu dolmadı",re.findall(r'text="([^"]+)"',x)[:12])
+g=subprocess.run(["adb","logcat","-d"],capture_output=True,text=True,errors="replace").stdout.splitlines(); print("GUNLUK"); [print("G",q[30:260]) for q in [q for q in g if re.search("utofill",q) and re.search("barslan|10\\.0\\.2|dataset|Dataset|FillRe|onFill|disabled|null response|trigger",q)][-60:]]
 l=subprocess.run(["adb","logcat","-b","crash","-d"],capture_output=True,text=True).stdout; print("ÇÖKME" if P in l else "çökme yok",l[:2500])
