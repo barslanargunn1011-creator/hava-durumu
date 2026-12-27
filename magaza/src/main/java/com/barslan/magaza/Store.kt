@@ -112,7 +112,7 @@ object Store {
     fun newApps(c: Context): List<App> {
         val seen = prefs(c).getStringSet("gorulen", null)
         if (seen == null) { prefs(c).edit().putStringSet("gorulen", CATALOG.map { it.pkg }.toSet()).apply(); return emptyList() }
-        return CATALOG.filter { it.pkg !in seen && remote.containsKey(it.pkg) && installed(c, it.pkg) == null }
+        return CATALOG.filter { it.pkg !in seen && it.category != "TV" && remote.containsKey(it.pkg) && installed(c, it.pkg) == null }
     }
 
     /** Sayfası açılan uygulama artık yeni sayılmaz. */
