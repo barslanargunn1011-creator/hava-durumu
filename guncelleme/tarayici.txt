@@ -1,3 +1,4 @@
+Yeni: Oynayan videonun köşesinde tam ekran düğmesi. Sitenin kendi düğmesi olmasa da çalışır; geri tuşu kapatır.
 Yeni: Adresi kopyalama. Adres çubuğuna dokununca kopyala düğmesi çıkar; çubuğa basılı tutmak da kopyalar.
 Yeni: Adres çubuğunda ana sayfa tuşu. Tarayıcı artık hep boş sekmeyle açılır; önceki sekmelerin sekme listesinde durur.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
