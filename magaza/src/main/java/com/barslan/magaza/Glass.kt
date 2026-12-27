@@ -32,7 +32,7 @@ class Pal(val dark: Boolean) {
 }
 
 /** Şeffaf cam panel: arkadaki ışık görünür, üstten ışık alır, kenarı ince parlar. */
-fun Modifier.glass(p: Pal, shape: Shape = RoundedCornerShape(22.dp)): Modifier = this
+fun Modifier.glass(p: Pal, shape: Shape = RoundedCornerShape(28.dp)): Modifier = this
     .clip(shape)
     .background(p.card)
     .border(1.dp, p.line, shape)

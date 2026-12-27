@@ -408,7 +408,7 @@ private fun Missing(p: Pal, open: (App) -> Unit, page: (Page) -> Unit) {
 @Composable
 private fun ShelfHead(p: Pal, title: String, onClick: () -> Unit) {
     Row(Modifier.padding(top = 14.dp).fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(title, Modifier.weight(1f), color = p.ink, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
         LineIcon(Line.NEXT, p.muted, 18.dp)
     }
 }
