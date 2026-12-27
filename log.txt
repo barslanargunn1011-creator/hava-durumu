@@ -1,0 +1,463 @@
+
+---
+2 W AudioMediaPlayerWrapper: The session was destroyed com.barslan.iptv
+12-27 14:57:51.703  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PLAYER_NAME(BIT 1) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PLAYER_ICON_URL(BIT 3) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PLAYER_ICON_OBJ_ID(BIT 2) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature CURRENT_TRACK_SEGMENT_OBJ_ID(BIT 10) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature CURRENT_TRACK_OBJ_ID(BIT 11) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature NEXT_TRACK_OBJ_ID(BIT 12) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature CURRENT_GROUP_OBJ_ID(BIT 13) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PARENT_GROUP_OBJ_ID(BIT 14) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature SEARCH_RESULT_OBJ_ID(BIT 20) support: false
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-27 14:57:51.716  1022  1022 W MediaControlGattService: Feature PLAYBACK_SPEED(BIT 8) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature SEEKING_SPEED(BIT 9) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature PLAYING_ORDER_SUPPORTED(BIT 16) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature PLAYING_ORDER(BIT 15) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature MEDIA_CONTROL_POINT_OPCODES_SUPPORTED(BIT 19) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_POSITION(BIT 7) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_POSITION_NOTIFY support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_TITLE(BIT 5) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_TITLE_NOTIFY support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_DURATION(BIT 6) support: true
+12-27 14:57:51.717  1022  1022 W MediaControlGattService: Feature TRACK_DURATION_NOTIFY support: true
+12-27 14:57:51.718  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.718  1022  1022 W MediaControlGattService: Feature MEDIA_STATE(BIT 17) support: true
+12-27 14:57:51.719  1022  1022 W MediaControlGattService: Feature TRACK_CHANGED(BIT 4) support: true
+12-27 14:57:51.720  1022  1022 W AudioMediaPlayerWrapper: The session was destroyed com.barslan.iptv
+12-27 14:57:51.780  5995  6937 W Codec2Client: query -- param skipped: index = 1342179345.
+12-27 14:57:51.780  5995  6937 W Codec2Client: query -- param skipped: index = 2415921170.
+12-27 14:57:51.780  5995  6937 W Codec2Client: query -- param skipped: index = 1610614798.
+12-27 14:57:51.786  5995  6946 W Codec2Client: query -- param skipped: index = 1342179345.
+12-27 14:57:51.786  5995  6946 W Codec2Client: query -- param skipped: index = 2415921170.
+12-27 14:57:51.786  5995  6946 W Codec2Client: query -- param skipped: index = 1610614798.
+12-27 14:57:51.814  5995  6937 W MediaCodec: no metrics handle found
+12-27 14:57:51.823  5995  6946 W MediaCodec: no metrics handle found
+12-27 14:57:51.829  5995  5995 W ExoPlayerImplInternal: Ignoring messages sent after release.
+12-27 14:57:52.842   521  2337 W ActivityTaskManager: callingPackage for (uid=2000, pid=7012) has no WPC
+12-27 14:57:53.082   521   761 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-27 14:57:53.082   521   761 E WifiStaIfaceAidlImpl: setDtimMultiplier failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-27 14:57:57.073  5995  5995 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@com.barslan.iptv>
+12-27 14:57:57.433   837   837 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@e189dc5
+12-27 14:57:57.435   521  1265 W InputManager-JNI: Input channel object '36fc95d Toast (client)' was disposed without first being removed with the input manager!
+12-27 14:57:57.441   521  1265 W NotificationService: Toast already killed. pkg=com.barslan.iptv token=android.os.BinderProxy@19423d0
+12-27 14:58:00.037   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:00.050   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:00.880   521   996 E Transition: Trying to add a ready-group twice: Display{#0 state=ON size=1080x2400 ROTATION_0}
+12-27 14:58:00.930   521  1623 W ProcessStats: Tracking association SourceState{2f77cdf com.google.android.apps.nexuslauncher/10168 BTop #14053} whose proc state 2 is better than process ProcessState{84c45cd com.google.android.googlequicksearchbox:search/10132 pkg=com.google.android.googlequicksearchbox} proc state 14 (5 skipped)
+12-27 14:58:01.030   521  1676 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-27 14:58:01.133  1793  2319 W A       : Didn't find the session (MAIN_FEED, true)
+12-27 14:58:01.133  1793  2319 W A       : Didn't find the session (MAIN_FEED, false)
+12-27 14:58:01.151  1793  2375 W A       : RenderableStreamDataSource#loadData - failed precheck
+12-27 14:58:01.151  1793  2375 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a4ca53d)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-27 14:58:01.151  1793  2375 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-27 14:58:01.151  1793  2375 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-27 14:58:01.151  1793  2375 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-27 14:58:01.151  1793  2375 W A       : 	at kotlinx.coroutines.ea.mn(PG:6)
+12-27 14:58:01.151  1793  2375 W A       : 	at kotlinx.coroutines.a.resumeWith(PG:3)
+12-27 14:58:01.151  1793  2375 W A       : 	at i.c.b.a.a.resumeWith(PG:9)
+12-27 14:58:01.151  1793  2375 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 14:58:01.151  1793  2375 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 14:58:01.151  1793  2375 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-27 14:58:01.151  1793  2375 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 14:58:01.151  1793  2375 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-27 14:58:01.165  1793  2372 W A       : Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-27 14:58:01.165  1793  2372 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a4ca53d)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-27 14:58:01.165  1793  2372 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-27 14:58:01.165  1793  2372 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-27 14:58:01.165  1793  2372 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-27 14:58:01.165  1793  2372 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-27 14:58:01.165  1793  2372 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-27 14:58:01.165  1793  2372 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 14:58:01.165  1793  2372 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 14:58:01.165  1793  2372 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-27 14:58:01.165  1793  2372 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 14:58:01.165  1793  2372 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-27 14:58:01.314  1793  1793 W A       : Failed RenderableStream callback; SubscriptionCallbacks#onError(Throwable) called.
+12-27 14:58:01.314  1793  1793 W A       : com.google.android.apps.search.googleapp.discover.v.i: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a4ca53d)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.v.ak.a(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:17)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-27 14:58:01.314  1793  1793 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-27 14:58:01.314  1793  1793 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 14:58:01.314  1793  1793 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-27 14:58:01.314  1793  1793 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-27 14:58:01.314  1793  1793 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a4ca53d)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-27 14:58:01.314  1793  1793 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-27 14:58:01.314  1793  1793 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-27 14:58:01.314  1793  1793 W A       : 	... 13 more
+12-27 14:58:01.319  1793  1793 W View    : requestLayout() improperly called by android.widget.FrameLayout{a3629e6 V.E...... ......ID 0,0-1080,525 #7f0b0fee app:id/googleapp_discover_header_container} during layout: running second layout pass
+12-27 14:58:01.460  1793  3174 W LocationOracle: getBestLocation(): no location is available
+12-27 14:58:01.500  1793  2320 W LocationOracle: No location returned by GMS core getLastLocation()
+12-27 14:58:01.520  1793  1793 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-27 14:58:01.521  1793  1793 E A       : onError
+12-27 14:58:01.521  1793  1793 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-27 14:58:01.521  1793  1793 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-27 14:58:01.521  1793  1793 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-27 14:58:01.521  1793  1793 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 14:58:01.521  1793  1793 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 14:58:01.521  1793  1793 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-27 14:58:01.521  1793  1793 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-27 14:58:01.521  1793  1793 E A       : 	... 15 more
+12-27 14:58:01.521  1793  1793 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-27 14:58:01.521  1793  1793 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-27 14:58:01.521  1793  1793 E A       : 	... 12 more
+12-27 14:58:01.564  1793  1793 W A       : Failed to sync device settings.
+12-27 14:58:01.568   521  1265 W JobScheduler: Job didn't exist in JobStore: d3d72a2 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-27 14:58:01.570  1793  2375 W A       : Failed to get connectivityLock in 4000 ms
+12-27 14:58:01.797  5332  5332 W SystemServiceRegistry: No service published for: persistent_data_block
+12-27 14:58:02.124   521  7035 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 14:58:02.220   400   818 W VsyncModulator: setTransactionSchedule: Unexpected EarlyEnd
+12-27 14:58:02.273   521   771 E NsdService: id 3 for 5 has no client mapping
+12-27 14:58:02.273   521   771 E NsdService: Unhandled { when=0 what=23 arg1=3 arg2=5 obj=android.net.connectivity.com.android.server.NsdService$MdnsEvent@d7a2090 target=android.net.connectivity.com.android.internal.util.StateMachine$SmHandler }
+12-27 14:58:02.380   521   761 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-27 14:58:02.380   521   761 E WifiStaIfaceAidlImpl: setDtimMultiplier failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-27 14:58:02.894   521  1623 W ActivityTaskManager: Force removing ActivityRecord{94250df u0 com.barslan.iptv/.MainActivity t8 f}}: app died, no saved state
+12-27 14:58:02.894   521  1623 W InputManager-JNI: Input channel object '180e733 com.barslan.iptv/com.barslan.iptv.MainActivity (client)' was disposed without first being removed with the input manager!
+12-27 14:58:02.897   521   548 W UsageStatsService: Unexpected activity event reported! (com.barslan.iptv/com.barslan.iptv.MainActivity event : 23 instanceId : 265512949)
+12-27 14:58:02.983   521   541 W ActivityManager: setHasOverlayUi called on unknown pid: 5995
+12-27 14:58:03.032   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:04.336  5332  5332 W DiscoveryManager: BroadcastReceiver not registered
+12-27 14:58:04.337  5332  7032 W DatabaseProcessor: processLocalDevices: failed to get the network info with non-null networkId.
+12-27 14:58:05.049   521  2509 W ActivityTaskManager: callingPackage for (uid=2000, pid=7067) has no WPC
+12-27 14:58:05.116   521   550 W ActivityManager: Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-27 14:58:05.120   521   550 W ActivityManager: Slow operation: 61ms so far, now at startProcess: done updating battery stats
+12-27 14:58:05.120   521   550 W ActivityManager: Slow operation: 62ms so far, now at startProcess: building log message
+12-27 14:58:05.122   521   550 W ActivityManager: Slow operation: 64ms so far, now at startProcess: starting to update pids map
+12-27 14:58:05.193   521   550 W ActivityManager: Slow operation: 135ms so far, now at startProcess: done updating pids map
+12-27 14:58:05.305   837   870 W Looper  : Slow delivery took 56ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.ShellExecutor$$ExternalSyntheticLambda1@105a98e m=0
+12-27 14:58:05.305   837   870 W Looper  : Drained
+12-27 14:58:05.311  7071  7071 W om.barslan.iptv: Unexpected CPU variant for x86: x86_64.
+12-27 14:58:05.311  7071  7071 W om.barslan.iptv: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 14:58:05.376  1793  2727 W A       : [Download] response code: 400
+12-27 14:58:05.451  7071  7071 E om.barslan.iptv: Not starting debugger since process cannot load the jdwp agent.
+12-27 14:58:05.513  7071  7071 W OpenGLRenderer: Unknown dataspace 0
+12-27 14:58:05.644  7071  7092 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 14:58:05.771   521   761 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-27 14:58:05.771   521   761 E WifiStaIfaceAidlImpl: setDtimMultiplier failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-27 14:58:06.578   521   538 W system_server: Failed to determine oat file name for dex location /data/app/~~79qVwQof_qszD9ChxGkpIA==/com.barslan.iptv-nJli2SPcqQyHqEMO5v3rdw==/base.apk: Dalvik cache directory does not exist
+12-27 14:58:06.581   521   538 W ziparchive: Unable to open '/data/app/~~79qVwQof_qszD9ChxGkpIA==/com.barslan.iptv-nJli2SPcqQyHqEMO5v3rdw==/base.dm': No such file or directory
+12-27 14:58:06.604   837   886 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@fe7adc7
+12-27 14:58:06.605   521  2509 W InputManager-JNI: Input channel object '32126f0 Splash Screen com.barslan.iptv (client)' was disposed without first being removed with the input manager!
+12-27 14:58:06.684  1793  2836 W SearchServiceCore: Abort, client detached.
+12-27 14:58:06.904   521  3252 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-27 14:58:12.599   521   521 W binder:521_1D: type=1400 audit(0.0:166): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.599   521   521 W binder:521_1D: type=1400 audit(0.0:167): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.599   521   521 W binder:521_1D: type=1400 audit(0.0:168): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.631   521   521 W binder:521_1D: type=1400 audit(0.0:169): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.728   521   573 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:12.727   521   521 W binder:521_1D: type=1400 audit(0.0:170): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.731   521   521 W binder:521_1D: type=1400 audit(0.0:171): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.731   521   521 W binder:521_1D: type=1400 audit(0.0:172): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-27 14:58:12.756   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:12.761   521  1625 W ActivityTaskManager: callingPackage for (uid=2000, pid=7135) has no WPC
+12-27 14:58:12.798   837   889 W ShellStartingWindow: Window background does not exist, using android.graphics.drawable.ColorDrawable@9a0a5c0
+12-27 14:58:12.859  7139  7139 W barslan.kumanda: Unexpected CPU variant for x86: x86_64.
+12-27 14:58:12.859  7139  7139 W barslan.kumanda: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 14:58:12.894   521   774 E AppOps  : attributionTag VCN not declared in manifest of android
+12-27 14:58:13.015   850  7146 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-27 14:58:13.016   850  7146 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-27 14:58:13.017   850  7146 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-27 14:58:13.073   521   538 W system_server: Long monitor contention with owner android.anim (542) at android.window.TaskSnapshot com.android.server.wm.SnapshotCache.getSnapshot(java.lang.Integer)(SnapshotCache.java:51) waiters=3 in void com.android.server.wm.ActivityTaskManagerService.updateAssetConfiguration(java.util.List, boolean) for 140ms
+12-27 14:58:13.074   521   535 W ActivityManager: Slow operation: 144ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-27 14:58:13.075   521   535 W ActivityManager: Slow operation: 145ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-27 14:58:13.080   521   538 W Looper  : Slow dispatch took 147ms android.fg h=android.os.Handler c=com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda0@b93124f m=0
+12-27 14:58:13.081   521   548 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:13.082   521   901 W system_server: Long monitor contention with owner binder:521_2 (535) at void com.android.server.am.ActivityManagerService.finishAttachApplicationInner(long, int, int)(ActivityManagerService.java:4940) waiters=2 in void com.android.server.am.ActivityManagerService.unregisterReceiver(android.content.IIntentReceiver) for 123ms
+12-27 14:58:13.093  7139  7139 W ziparchive: Unable to open '/data/app/~~LsqeJcTsXllWwQAWs9t5SQ==/com.barslan.kumanda-0-sSvN2z6IZziKeNWVPZuw==/base.dm': No such file or directory
+12-27 14:58:13.093  7139  7139 W ziparchive: Unable to open '/data/app/~~LsqeJcTsXllWwQAWs9t5SQ==/com.barslan.kumanda-0-sSvN2z6IZziKeNWVPZuw==/base.dm': No such file or directory
+12-27 14:58:13.293   521   826 W ContentProviderHelper: Slow operation: 51ms so far, now at getContentProviderImpl: after updateOomAdj
+12-27 14:58:13.293   521   826 W ContentProviderHelper: Slow operation: 52ms so far, now at getContentProviderImpl: done!
+12-27 14:58:13.295   521   531 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-27 14:58:13.297   521   548 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
+12-27 14:58:13.298   521   905 W ProcessStats: Tracking association SourceState{57b8baf com.google.android.googlequicksearchbox:interactor/10132 BFgs #14136} whose proc state 4 is better than process ProcessState{84c45cd com.google.android.googlequicksearchbox:search/10132 pkg=com.google.android.googlequicksearchbox} proc state 14 (107 skipped)
+12-27 14:58:13.377  5332  5571 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 14:58:13.381  7139  7139 W barslan.kumanda: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-27 14:58:13.381  7139  7139 W barslan.kumanda: Common causes for lock verification issues are non-optimized dex code
+12-27 14:58:13.381  7139  7139 W barslan.kumanda: and incorrect proguard optimizations.
+12-27 14:58:13.381  7139  7139 W barslan.kumanda: Method boolean androidx.compose.runtime.snapshots.SnapshotStateList.conditionalUpdate$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-27 14:58:13.381  7139  7139 W barslan.kumanda: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateList.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-27 14:58:13.382  7139  7139 W barslan.kumanda: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update(boolean, kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-27 14:58:13.382  7139  7139 W barslan.kumanda: Method void androidx.compose.runtime.snapshots.SnapshotStateList.update$default(androidx.compose.runtime.snapshots.SnapshotStateList, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object) failed lock verification and will run slower.
+12-27 14:58:13.382   521   531 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.am.ActivityManagerService$14
+12-27 14:58:13.385  7139  7139 W barslan.kumanda: Method java.lang.Object androidx.compose.runtime.snapshots.SnapshotStateMap.mutate(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-27 14:58:13.385  7139  7139 W barslan.kumanda: Method void androidx.compose.runtime.snapshots.SnapshotStateMap.update(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-27 14:58:13.386  7139  7139 W barslan.kumanda: Method boolean androidx.compose.runtime.snapshots.SnapshotStateMap.removeIf$runtime_release(kotlin.jvm.functions.Function1) failed lock verification and will run slower.
+12-27 14:58:13.386  5332  5571 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 14:58:13.408   521   531 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-27 14:58:13.413  5332  7179 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-27 14:58:13.413  7139  7139 W OpenGLRenderer: Unknown dataspace 0
+12-27 14:58:13.418  7139  7187 E BitmapFactory: Unable to decode stream: java.io.FileNotFoundException: /data/user/0/com.barslan.kumanda/files/simge/com.google.android.youtube.tv.png: open failed: ENOENT (No such file or directory)
+12-27 14:58:13.418  7139  7187 E BitmapFactory: Unable to decode stream: java.io.FileNotFoundException: /data/user/0/com.barslan.kumanda/files/simge/com.netflix.ninja.png: open failed: ENOENT (No such file or directory)
+12-27 14:58:13.419  7139  7187 E BitmapFactory: Unable to decode stream: java.io.FileNotFoundException: /data/user/0/com.barslan.kumanda/files/simge/com.disney.disneyplus.png: open failed: ENOENT (No such file or directory)
+12-27 14:58:13.458   521   548 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:13.483  5332  7166 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-27 14:58:13.525  5382  7168 W Dck     : Dck module not eligible for asynchronous downloading [CONTEXT service_id=289 ]
+12-27 14:58:13.559  5332  5893 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 14:58:13.595  5332  5350 W .gms.persistent: Couldn't lock the profile file /data/misc/profiles/cur/0/com.google.android.gms/primary.prof: Failed to lock file '/data/misc/profiles/cur/0/com.google.android.gms/primary.prof': Try again
+12-27 14:58:13.595  5332  5350 W .gms.persistent: Could not forcefully load profile /data/misc/profiles/cur/0/com.google.android.gms/primary.prof
+12-27 14:58:13.597  5332  5893 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 14:58:13.682  5332  5367 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 14:58:13.693  5332  5367 W ChimeraUtils: Module com.google.android.gms.nearby_en missing resource null(0)
+12-27 14:58:13.711  5382  5497 E native  : E0000 00:00:1798383493.711446    5497 document-store.cc:1358] Failed to update per-doc-data with usage report
+12-27 14:58:13.818   400   569 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-27 14:58:13.818   400   415 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=7139
+12-27 14:58:13.819   400   569 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-27 14:58:13.819   400   415 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=7139
+12-27 14:58:13.819   400   415 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=7139
+12-27 14:58:13.823   400   569 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-27 14:58:13.859  7139  7174 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-27 14:58:14.901  7139  7213 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+12-27 14:58:14.902   521  1444 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-27 14:58:14.902   521  1444 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-27 14:58:14.902   521  1444 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-27 14:58:14.905   521   538 W ziparchive: Unable to open '/data/app/~~LsqeJcTsXllWwQAWs9t5SQ==/com.barslan.kumanda-0-sSvN2z6IZziKeNWVPZuw==/base.dm': No such file or directory
+12-27 14:58:14.905  7139  7213 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+12-27 14:58:15.011   837   886 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@79a466d
+12-27 14:58:15.014   521  1444 W InputManager-JNI: Input channel object '53d621d Splash Screen com.barslan.kumanda (client)' was disposed without first being removed with the input manager!
+12-27 14:58:15.770   521  3252 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-27 14:58:18.123  7071  7080 W System  : A resource failed to call end. 
+12-27 14:58:18.123  7071  7080 W System  : A resource failed to call end. 
+12-27 14:58:18.554   521   588 E SettingsToPropertiesMapper: key=persist.device_config.storage_native_boot.transcode_compat_manifest value=com.yelp.android,0,com.yy.biu,0,com.groupme.android,0,air.tv.douyu.android,0,com.baidu.mbaby,0,com.vlocker.locker,0,com.znxh.hyhuo,0,com.yixia.xiaokaxiu,0 exceeds system property max length.
+12-27 14:58:18.814   521   566 W BrightnessThrottler: DeviceConfig ThermalBrightnessThrottlingData is null
+12-27 14:58:18.831   521   521 W ServiceConnector.Impl: mayInterruptIfRunning not supported - ignoring
+12-27 14:58:18.932   521  2346 W InputManager-JNI: Input channel object '4787dc7 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-27 14:58:18.938  1098  1098 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-27 14:58:18.938  1098  1098 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-27 14:58:18.971  1098  1098 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:18.971  1098  1098 W BcSmartspaceView: Current card is not present in the Adapter; cannot log.
+12-27 14:58:19.017  1098  1114 W System  : A resource failed to call release. 
+12-27 14:58:19.021  1098  1114 W System  : A resource failed to call release. 
+12-27 14:58:19.021  1098  1114 W System  : A resource failed to call release. 
+12-27 14:58:19.040   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:19.116  1793  1793 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@799dafe
+12-27 14:58:19.121   521  2347 W InputManager-JNI: Input channel object '17e332e com.google.android.googlequicksearchbox/android.app.ContextImpl (client)' was disposed without first being removed with the input manager!
+12-27 14:58:19.217   521   521 E DeviceConfig: Parsing int failed for location_mode
+12-27 14:58:20.781  1793  1793 E A       : disposing SearchServiceClient after timeout []
+12-27 14:58:23.971  7239  7239 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-27 14:58:23.971  7239  7239 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-27 14:58:24.403  7241  7241 W app_process: Unexpected CPU variant for x86: x86_64.
+12-27 14:58:24.403  7241  7241 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 14:58:24.404  7241  7241 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-27 14:58:24.404  7241  7241 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-27 14:58:24.414  7241  7241 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-27 14:58:24.414  7241  7241 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-27 14:58:24.414  7241  7241 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-27 14:58:24.417  7241  7241 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-27 14:58:24.411  7241  7241 W main    : type=1400 audit(0.0:173): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:24.411  7241  7241 W main    : type=1400 audit(0.0:174): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:24.421   521   826 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:24.411  7241  7241 W main    : type=1400 audit(0.0:175): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:24.463   521  1625 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:24.470   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:24.477   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:25.562  7241  7241 W AccessibilityNodeInfoDumper: Fetch time: 86ms
+12-27 14:58:25.564   521  2346 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:25.565   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.578  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.579  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:25.606   521   826 W ProcessStats: Tracking association SourceState{6dbcd16 com.google.android.googlequicksearchbox:interactor/10132 BFgs #14496} whose proc state 4 is better than process ProcessState{84c45cd com.google.android.googlequicksearchbox:search/10132 pkg=com.google.android.googlequicksearchbox} proc state 14 (31 skipped)
+12-27 14:58:25.622   521  2347 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-27 14:58:25.637  1793  2836 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-27 14:58:25.639  1793  2836 W SearchServiceCore: Abort, client detached.
+--------- beginning of kernel
+12-27 14:58:26.502     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-27 14:58:26.529  7260  7260 W app_process: Unexpected CPU variant for x86: x86_64.
+12-27 14:58:26.529  7260  7260 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 14:58:26.530  7260  7260 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-27 14:58:26.530  7260  7260 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-27 14:58:26.540  7260  7260 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-27 14:58:26.540  7260  7260 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-27 14:58:26.540  7260  7260 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-27 14:58:26.543  7260  7260 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-27 14:58:26.539  7260  7260 W main    : type=1400 audit(0.0:176): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:26.539  7260  7260 W main    : type=1400 audit(0.0:177): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:26.548   521  2347 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:26.539  7260  7260 W main    : type=1400 audit(0.0:178): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:26.559   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:26.578   521  2331 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:26.587   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:27.599  7260  7260 W AccessibilityNodeInfoDumper: Fetch time: 36ms
+12-27 14:58:27.600   521   901 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:27.602   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.604  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.605  1664  2329 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:27.615   521  2347 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-27 14:58:27.632  1793  2836 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-27 14:58:27.641  1793  2836 W SearchServiceCore: Abort, client detached.
+12-27 14:58:32.708  2921  7284 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 14:58:32.720  2921  7284 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-27 14:58:33.590  7286  7286 W app_process: Unexpected CPU variant for x86: x86_64.
+12-27 14:58:33.590  7286  7286 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 14:58:33.591  7286  7286 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-27 14:58:33.591  7286  7286 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-27 14:58:33.601  7286  7286 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-27 14:58:33.601  7286  7286 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-27 14:58:33.601  7286  7286 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-27 14:58:33.599  7286  7286 W main    : type=1400 audit(0.0:179): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:33.599  7286  7286 W main    : type=1400 audit(0.0:180): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:33.599  7286  7286 W main    : type=1400 audit(0.0:181): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 14:58:33.610  7286  7286 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-27 14:58:33.615   521  2346 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:33.621   521  2331 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:33.628   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:33.641   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:34.691  7286  7286 W AccessibilityNodeInfoDumper: Fetch time: 59ms
+12-27 14:58:34.692   521  2346 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 14:58:34.694   837   837 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-27 14:58:34.696  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.696  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.696  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.696  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.697  1664  2330 W A       : Disposing empty manager. Did you forgot to subscribe observables?
+12-27 14:58:34.726   521   826 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-27 14:58:34.735  1793  2836 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-27 14:58:34.735  1793  2836 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-27 14:58:34.736  1793  2836 W A       : UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-27 14:58:34.737  1793  2836 W SearchServiceCore: Abort, client detached.
+12-27 14:58:37.657  7315  7315 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-27 14:58:37.658  7315  7315 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-27 14:58:37.950   837   837 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@3c0cd59
+12-27 14:58:37.952   521  2346 W InputManager-JNI: Input channel object '1717c08 Toast (client)' was disposed without first being removed with the input manager!
+12-27 14:58:37.955   521  2346 W NotificationService: Toast already killed. pkg=com.barslan.kumanda token=android.os.BinderProxy@3271d9
