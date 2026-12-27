@@ -45,7 +45,7 @@ val simgeler = mapOf(
     "yansitma" to "yansitma", "tvtarayici" to "tvtarayici", "hesap" to "hesap", "piyasa" to "piyasa",
     "abonelik" to "abonelik", "saglik" to "saglik", "kulaklik" to "kulaklik",
     "spamengel" to "spamengel", "sistem" to "sistem", "yedek" to "yedek", "kumanda" to "kumanda", "duvar" to "duvar",
-    "sifre" to "sifre", "ankara" to "ankara", "mesai" to "mesai", "arac" to "arac", "tarayici" to "tarayici", "ev" to "ev", "sarj" to "sarj", "tvbakim" to "tvbakim", "eposta" to "eposta", "klavye" to "klavye", "indirici" to "indirici", "belge" to "belge", "magaza" to "magaza",
+    "sifre" to "sifre", "ankara" to "ankara", "mesai" to "mesai", "arac" to "arac", "tarayici" to "tarayici", "ev" to "ev", "sarj" to "sarj", "tvbakim" to "tvbakim", "eposta" to "eposta", "klavye" to "klavye", "indirici" to "indirici", "ceviri" to "ceviri", "belge" to "belge", "magaza" to "magaza",
 )
 val simgeKopyala by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("simgeler"))
