@@ -34,6 +34,7 @@
         <package android:name="com.barslan.ev" />
         <package android:name="com.barslan.eposta" />
         <package android:name="com.barslan.iptv" />
+        <package android:name="com.barslan.okey" />
     </queries>
     <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">
