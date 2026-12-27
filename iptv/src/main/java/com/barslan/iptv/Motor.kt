@@ -60,6 +60,8 @@ object Motor {
     /** Kanal değiştirme ve sıradaki bölüm için açık olan liste. */
     var kuyruk: List<Oge> = emptyList(); private set
     var kuyrukSurum by mutableIntStateOf(0); private set
+    /** Durdurulmuş canlı yayın dosyadan izleniyor. */
+    var geride by mutableStateOf(false); private set
     /** Bir önceki izlenen kanal. */
     var onceki by mutableStateOf<Oge?>(null); private set
     private var denenen = HashSet<String>()
@@ -91,7 +93,7 @@ object Motor {
     }
 
     fun oynat(o: Oge, liste: List<Oge>? = null, baslangic: Long? = null, p: Program? = null, ekran: Boolean = true, yedek: Boolean = false) {
-        kaydet(); val eski = oge
+        kaydet(); val eski = oge; Durak.bitir(); geride = false
         if (!yedek) denenen = HashSet(); denenen.add(o.anahtar)
         if (eski?.tur == CANLI && o.tur == CANLI && eski.anahtar != o.anahtar && !yedek) onceki = eski
         if (liste != null) { kuyruk = liste; kuyrukSurum++ }
@@ -128,6 +130,7 @@ object Motor {
     private fun sorun(e: PlaybackException) {
         val x = oynatici ?: return
         if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { x.seekToDefaultPosition(); x.prepare(); return }
+        if (geride) { Durak.bitir(); geride = false; hazirla(0); return }
         deneme++
         val o = oge ?: return; val yer = if (canli) 0L else konum
         if (deneme <= if (canli) 5 else 2) {
@@ -164,11 +167,15 @@ object Motor {
     fun izSec(z: Iz) { oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(z.grup.type, false).setOverrideForType(TrackSelectionOverride(z.grup.mediaTrackGroup, z.i)).build() } }
     fun altyaziKapat() { Yazi.disSil(); oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() } }
 
-    fun durdurDevam() { oynatici?.let { if (it.isPlaying) it.pause() else { if (hata != null) yenidenDene() else { if (it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.play() } } } }
+    private fun duraktan() { val o = oge ?: return; val x = oynatici ?: return; geride = true; yukleniyor = true
+        x.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(Durak.Kaynak.Fabrika(), DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)).createMediaSource(medya(o, "durak://yayin"))); x.prepare(); x.play() }
+    fun durdurDevam() { oynatici?.let { if (it.isPlaying) { it.pause(); val n = istek
+            // Kısa duraklatmada tampon yeter; uzarsa yayın dosyaya yazılmaya başlar
+            if (canli && !geride && Merkez.ayar("durak", "1") == "1") ana.postDelayed({ val o = oge; if (n == istek && o != null && canli && !geride && oynatici?.playWhenReady == false) { oynatici?.stop(); Durak.basla(o) } }, 2500) } else if (Durak.aktif && !geride) duraktan() else { if (hata != null) yenidenDene() else { if (it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.play() } } } }
     fun git(ms: Long) { oynatici?.let { it.seekTo(ms.coerceIn(0, if (sure > 0) sure else Long.MAX_VALUE)); konum = it.currentPosition } }
     fun atla(ms: Long) = git((oynatici?.currentPosition ?: 0) + ms)
     fun hizYap(v: Float) { hiz = v; oynatici?.setPlaybackSpeed(v) }
-    fun canliya() { val o = oge ?: return; if (gecmis != null) oynat(o) else { oynatici?.seekToDefaultPosition(); oynatici?.play() } }
+    fun canliya() { val o = oge ?: return; if (gecmis != null || geride) oynat(o) else { oynatici?.seekToDefaultPosition(); oynatici?.play() } }
 
     fun komsu(yon: Int): Oge? { val o = oge ?: return null; val i = kuyruk.indexOfFirst { it.anahtar == o.anahtar }; if (i < 0) return null
         return if (o.tur == CANLI) kuyruk[(i + yon + kuyruk.size) % kuyruk.size].takeIf { kuyruk.size > 1 } else if (o.tur == BOLUM) kuyruk.getOrNull(i + yon) else null }
@@ -180,7 +187,7 @@ object Motor {
     fun gec(yon: Int): Boolean { val k = komsu(yon) ?: return false; oynat(k, baslangic = if (k.tur == BOLUM) null else 0, ekran = acik); return true }
     private fun bitti() {
         val o = oge ?: return; kaydet(true)
-        when { canli -> ana.postDelayed({ if (oge?.anahtar == o.anahtar && canli) hazirla(0) }, 800); o.tur == BOLUM && Merkez.ayar("sonraki", "1") == "1" && gec(1) -> {}; else -> {} }
+        when { canli -> ana.postDelayed({ if (geride) { Durak.bitir(); geride = false }; if (oge?.anahtar == o.anahtar && canli) hazirla(0) }, 800); o.tur == BOLUM && Merkez.ayar("sonraki", "1") == "1" && gec(1) -> {}; else -> {} }
     }
     fun kaydet(son: Boolean = false) {
         val o = oge ?: return; val e = oynatici ?: return; if (o.tur == CANLI || gecmis != null || sure <= 0) return
@@ -196,7 +203,7 @@ object Motor {
     } }
     private fun sayac() { ana.removeCallbacks(tik); ana.post(tik) }
 
-    private fun birakOynatici() { istek++; ana.removeCallbacks(tik); oturum?.release(); oturum = null; oynatici?.release(); oynatici = null; oynuyor = false }
+    private fun birakOynatici() { istek++; Durak.bitir(); geride = false; ana.removeCallbacks(tik); oturum?.release(); oturum = null; oynatici?.release(); oynatici = null; oynuyor = false }
     fun kapat() { kaydet(); birakOynatici(); oge = null; gecmis = null; acik = false; hata = null; yukleniyor = false; uykuBitis = 0; Yazi.sifirla(); ctx.stopService(Intent(ctx, OynatServis::class.java)) }
 
     /** Öteki cihazdan gelen kumanda. */

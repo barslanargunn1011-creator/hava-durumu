@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); isle(i) }
     private fun isle(i: Intent) {
         if (i.getBooleanExtra("oynatici", false) && Motor.oge != null) Motor.acik = true
-        i.getStringExtra("ac")?.let { k -> i.removeExtra("ac"); Merkez.havuz.execute { Merkez.kat.bul(k)?.let { o -> Merkez.ana.post { if (o.tur == CANLI) Motor.oynat(o) } } } }
+        i.getStringExtra("ac")?.let { k -> i.removeExtra("ac"); Merkez.havuz.execute { (Merkez.kat.bul(k) ?: Merkez.favoriler().firstOrNull { it.anahtar == k })?.let { o -> Merkez.ana.post { if (o.tur == CANLI) Motor.oynat(o, Merkez.favoriler(CANLI).takeIf { f -> f.any { it.anahtar == o.anahtar } }) } } } }
         i.data?.let { u -> if (u.scheme == "bariptv") kareIsle(u.toString()) { _, s -> Merkez.ileti(s) } else if (u.scheme == "http" || u.scheme == "https") { i.data = null; Merkez.kaynakEkle(Kaynak(Merkez.yeniId(), u.host.orEmpty(), "m3u", u.toString())) { Merkez.ileti(it ?: "Liste eklendi") } } }
     }
     override fun onStart() { super.onStart(); Ag.baslat() }

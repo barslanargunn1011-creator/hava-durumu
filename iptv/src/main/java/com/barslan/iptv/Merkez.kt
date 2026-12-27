@@ -100,7 +100,7 @@ object Merkez {
             if (son == 0L || eski || yerel.getString("iz-" + k.id, "") != iz(k)) runCatching { indir(k) }.onFailure { e -> ana.post { hata = "${k.ad}: ${hataYazisi(e)}" } }
             if (System.currentTimeMillis() - yerel.getLong("e-" + k.id, 0) > 12 * 3_600_000) runCatching { epgIndir(k) }
         }
-        runCatching { takimTara() }; runCatching { bolumTara() }
+        runCatching { takimTara() }; runCatching { bolumTara() }; runCatching { Indir.kuralTara() }
         durumYaz("")
     }
     private fun iz(k: Kaynak) = M3u.iz(k.url + k.kullanici + k.sifre)
@@ -165,6 +165,27 @@ object Merkez {
             if (e in 1 until l.size) Hatirlat.bildir(ctx, a.hashCode(), "Yeni bölüm: " + ad(d), l.last().let { "${it.sezon}. sezon ${it.bolum}. bölüm geldi" }, "hatir", d.anahtar)
         } }
     }
+    // ---- sana göre ----
+    private var oneriGun = ""; private var oneriler: List<Oge> = emptyList()
+    /** İzlenen ve listeye eklenenlere bakarak kitaplıktan öneri; günde bir yenilenir. */
+    fun oneri(): List<Oge> {
+        val iz = (sonlar().map { it.oge } + favoriler()).filter { it.tur != CANLI }.map { o -> if (o.tur == BOLUM) kat.bul(o.ust) ?: o else o }.distinctBy { it.anahtar }
+        val gun = "${java.time.LocalDate.now()}$profilId${iz.size}"; if (gun == oneriGun) return oneriler
+        if (iz.isEmpty()) return emptyList()
+        val gorulen = iz.map { it.anahtar }.toHashSet(); val puan = HashMap<String, Float>(); val oge = HashMap<String, Oge>()
+        // Benzer filmler (TMDB) listende varsa en öne
+        iz.take(4).forEachIndexed { s, o -> Tmdb.benzerAdlar(o).forEachIndexed { i, ad -> kat.tamAd(ad, o.tur)?.let { x -> oge[x.anahtar] = x; puan.merge(x.anahtar, 8f - s - i * 0.2f, Float::plus) } } }
+        // En çok izlediğin grupların yüksek puanlıları
+        val r = java.util.Random(gun.hashCode().toLong())
+        iz.groupingBy { it.tur to it.grup }.eachCount().entries.sortedByDescending { it.value }.take(4).forEach { (g, n) -> kat.getir(g.first, g.second, 3, adet = 40).forEach { x -> oge[x.anahtar] = x; puan.merge(x.anahtar, minOf(n, 5) * 0.6f + (x.puan.toFloatOrNull() ?: 5f) * 0.25f + r.nextFloat() * 1.5f, Float::plus) } }
+        oneriler = puan.entries.filter { it.key !in gorulen }.sortedByDescending { it.value }.mapNotNull { oge[it.key] }.distinctBy { Metin.ara(it.ad) }.take(24); oneriGun = gun; return oneriler
+    }
+
+    // ---- dizide açılış: bir kez işaretlenir, sonraki bölümlerde düğme çıkar ----
+    data class Acilis(val bas: Long, val bit: Long, val oto: Boolean)
+    fun acilis(dizi: String): Acilis? = kay.oku("acilis:$dizi")?.let { JSONObject(it) }?.let { Acilis(it.optLong("b"), it.optLong("s"), it.optBoolean("o")) }
+    fun acilisYaz(dizi: String, a: Acilis?) = yaz("acilis:$dizi", a?.let { JSONObject().put("b", it.bas).put("s", it.bit).put("o", it.oto).toString() })
+
     /** Aynı kanalın listedeki başka kopyaları (başka kalite ya da başka sağlayıcı). */
     fun yedekler(o: Oge): List<Oge> { val iz = Metin.kanalIzi(o.ad); return kat.ara(Metin.temizAd(o.ad), CANLI, 200).filter { it.anahtar != o.anahtar && Metin.kanalIzi(it.ad) == iz } }
 

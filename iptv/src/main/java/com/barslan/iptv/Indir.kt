@@ -32,7 +32,7 @@ object Indir {
     private val p get() = Merkez.ctx.getSharedPreferences("indir", Context.MODE_PRIVATE)
     @Volatile var iptal = HashSet<String>()
 
-    fun yukle() { val a = JSONArray(p.getString("l", "[]")); isler = (0 until a.length()).map { a.getJSONObject(it) }.map { Is(it.optString("id"), ogeden(it.getJSONObject("o")), it.optBoolean("k"), it.optString("ad"), it.optLong("b"), it.optLong("s"), it.optInt("d").let { d -> if (d == 1) 3 else d }, it.optLong("i"), it.optLong("n"), it.optString("not")) } }
+    fun yukle() { runCatching { val r = JSONArray(p.getString("kural", "[]")); kurallar = (0 until r.length()).map { r.getJSONObject(it) }.map { Kural(ogeden(it.getJSONObject("o")), it.optString("ad")) } }; val a = JSONArray(p.getString("l", "[]")); isler = (0 until a.length()).map { a.getJSONObject(it) }.map { Is(it.optString("id"), ogeden(it.getJSONObject("o")), it.optBoolean("k"), it.optString("ad"), it.optLong("b"), it.optLong("s"), it.optInt("d").let { d -> if (d == 1) 3 else d }, it.optLong("i"), it.optLong("n"), it.optString("not")) } }
     @Synchronized private fun koy(l: List<Is>) { isler = l; p.edit().putString("l", JSONArray().apply { l.forEach { put(JSONObject().put("id", it.id).put("o", it.oge.json()).put("k", it.kayit).put("ad", it.ad).put("b", it.bas).put("s", it.bit).put("d", it.durum).put("i", it.inen).put("n", it.boy).put("not", it.not)) } }.toString()).apply() }
     @Synchronized fun guncelle(id: String, f: (Is) -> Is) = koy(isler.map { if (it.id == id) f(it) else it })
     fun dosyasi(o: Oge): File? = isler.firstOrNull { !it.kayit && it.durum == 2 && it.oge.anahtar == o.anahtar }?.dosya?.takeIf { it.exists() }
@@ -43,6 +43,22 @@ object Indir {
         val ileri = bas > System.currentTimeMillis() + 20_000
         val i = Is(Merkez.yeniId(), o, true, ad, bas, bit, if (ileri) 4 else 0); koy(isler + i)
         if (ileri) { Hatirlat.kur(Merkez.ctx); Merkez.ileti("Kayıt planlandı: $ad") } else { baslat(); Merkez.ileti("Kaydediliyor: $ad") }
+    }
+    // ---- dizi kaydı: seçilen program her yayınlandığında kaydedilir (yalnızca bu cihazda) ----
+    data class Kural(val oge: Oge, val ad: String)
+    var kurallar by mutableStateOf<List<Kural>>(emptyList()); private set
+    private fun kuralKoy(l: List<Kural>) { kurallar = l; p.edit().putString("kural", JSONArray().apply { l.forEach { put(JSONObject().put("o", it.oge.json()).put("ad", it.ad)) } }.toString()).apply() }
+    fun kuralVar(o: Oge, ad: String) = kurallar.any { it.oge.anahtar == o.anahtar && Metin.ara(it.ad) == Metin.ara(ad) }
+    fun kuralCevir(o: Oge, ad: String) {
+        if (kuralVar(o, ad)) { kuralKoy(kurallar.filter { !(it.oge.anahtar == o.anahtar && Metin.ara(it.ad) == Metin.ara(ad)) }); isler.filter { it.durum == 4 && it.oge.anahtar == o.anahtar && Metin.ara(it.ad.substringBefore(" · ")) == Metin.ara(ad) }.forEach { sil(it) }; Merkez.ileti("Dizi kaydı kaldırıldı: $ad") }
+        else { kuralKoy(kurallar + Kural(o, ad)); Merkez.ileti("Her yayınlandığında kaydedilecek: $ad"); Merkez.havuz.execute { runCatching { kuralTara() } } }
+    }
+    /** Önümüzdeki günlerin akışında kurala uyan yayınları planlar. */
+    fun kuralTara() {
+        val t = System.currentTimeMillis()
+        kurallar.forEach { k -> Merkez.akis(k.oge, t, t + 4 * 86_400_000L, true).filter { it.bas > t && Metin.ara(it.ad) == Metin.ara(k.ad) }.forEach { y ->
+            if (isler.none { it.oge.anahtar == k.oge.anahtar && it.kayit && kotlin.math.abs(it.bas - y.bas) < 600_000 }) koy(isler + Is(Merkez.yeniId() + (y.bas / 60_000 % 100_000), k.oge, true, "${k.ad} · ${gun(y.bas)} ${saat(y.bas)}", y.bas - 60_000, y.bit + 180_000, 4)) } }
+        Hatirlat.kur(Merkez.ctx)
     }
     fun kayitta(o: Oge) = isler.firstOrNull { it.kayit && it.durum == 1 && it.oge.anahtar == o.anahtar }
     fun durdur(i: Is) { iptal = HashSet(iptal + i.id) }
@@ -97,33 +113,12 @@ class IndirServis : Service() {
             } catch (e: IOException) { if (++dene > 5) throw e; Thread.sleep(2000L * dene) }
         }
     }
+    private fun yer(x: Is) { if ((x.dosya.parentFile?.usableSpace ?: Long.MAX_VALUE) < 200_000_000) throw IllegalStateException("Yer kalmadı") }
     private fun kaydet(x: Is) {
         val u = Merkez.adres(x.oge) ?: throw IOException("Adres yok"); if (".m3u8" in u) { hls(x, u, x.bit); return }
-        var hata = 0; var top = 0L
-        java.io.FileOutputStream(x.dosya, true).use { o ->
-            while (System.currentTimeMillis() < x.bit && x.id !in Indir.iptal) try {
-                Ag0.ac(u, x.oge.ua, 20_000).let { c -> try { c.inputStream.use { i -> val b = ByteArray(64 * 1024); while (System.currentTimeMillis() < x.bit && x.id !in Indir.iptal) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n); top += n; hata = 0; ilerle(x, top, 0); if ((x.dosya.parentFile?.usableSpace ?: Long.MAX_VALUE) < 200_000_000) throw IllegalStateException("Yer kalmadı") } } } finally { c.disconnect() } }
-            } catch (e: IOException) { if (++hata > 20) throw e; Thread.sleep(3000) }
-        }
+        java.io.FileOutputStream(x.dosya, true).use { o -> Akitici.duz(u, x.oge.ua, o, { System.currentTimeMillis() >= x.bit || x.id in Indir.iptal }) { yer(x); ilerle(x, it, 0) } }
     }
-    /** HLS: parçalar sırayla tek dosyaya eklenir. */
-    private fun hls(x: Is, u0: String, son: Long) {
-        var u = u0; var t = Ag0.yazi(u, x.oge.ua)
-        if ("#EXT-X-STREAM-INF" in t) { val l = t.lines(); var iyi = -1L; var sec = ""; l.forEachIndexed { i, s -> if (s.startsWith("#EXT-X-STREAM-INF")) { val b = Regex("[:,]BANDWIDTH=(\\d+)").find(s)?.groupValues?.get(1)?.toLong() ?: 0; val a = l.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") }; if (a != null && b > iyi) { iyi = b; sec = a.trim() } } }; u = URL(URL(u), sec).toString(); t = Ag0.yazi(u, x.oge.ua) }
-        val alinan = HashSet<String>(); var top = 0L; var hata = 0
-        java.io.FileOutputStream(x.dosya).use { o ->
-            while (System.currentTimeMillis() < son && x.id !in Indir.iptal) {
-                if (Regex("#EXT-X-KEY:METHOD=(?!NONE)").containsMatchIn(t)) throw IllegalStateException("Şifreli yayın kaydedilemiyor")
-                val parca = t.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { URL(URL(u), it.trim()).toString() }; val harita = Regex("#EXT-X-MAP:URI=\"([^\"]+)\"").find(t)?.groupValues?.get(1)?.let { URL(URL(u), it).toString() }
-                val hepsi = listOfNotNull(harita) + parca; val vod = "#EXT-X-ENDLIST" in t
-                for (s in hepsi) { if (x.id in Indir.iptal || System.currentTimeMillis() >= son) return; if (!alinan.add(s)) continue
-                    try { Ag0.akis(s, x.oge.ua) { top += it.copyTo(o) }; hata = 0 } catch (e: IOException) { if (++hata > 8) throw e; if (vod) alinan.remove(s) }
-                    ilerle(x, if (vod) alinan.size.toLong() else top, if (vod) hepsi.size.toLong() else 0) }
-                if (vod) return
-                Thread.sleep(2500); t = runCatching { Ag0.yazi(u, x.oge.ua) }.getOrElse { if (++hata > 20) throw it; t }
-            }
-        }
-    }
+    private fun hls(x: Is, u: String, son: Long) = java.io.FileOutputStream(x.dosya).use { o -> Akitici.hls(u, x.oge.ua, o, { System.currentTimeMillis() >= son || x.id in Indir.iptal }) { a, b -> yer(x); ilerle(x, a, b) } }
 }
 
 /** Program hatırlatmaları ve planlı kayıtlar. */

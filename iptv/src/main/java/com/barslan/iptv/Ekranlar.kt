@@ -88,6 +88,7 @@ fun AnaSayfa(git: (Ekran) -> Unit, sekme: (Int) -> Unit) {
     val devam = remember(s) { Merkez.devam() }; val fav = remember(s) { Merkez.favoriler(CANLI) }; val son = remember(s) { Merkez.sonlar().filter { it.oge.tur == CANLI }.map { it.oge }.take(20) }
     val favF = remember(s) { Merkez.favoriler().filter { it.tur == FILM || it.tur == DIZI } }
     val film by oku(emptyList<Oge>(), ks) { Merkez.kat.getir(FILM, null, 2, adet = 24) }; val dizi by oku(emptyList<Oge>(), ks) { Merkez.kat.getir(DIZI, null, 2, adet = 24) }; val canli by oku(emptyList<Oge>(), ks) { Merkez.kat.getir(CANLI, null, adet = 24) }
+    val oneri by oku(emptyList<Oge>(), ks, Merkez.profilId, devam.size) { Merkez.oneri() }
     val vitrin by oku(emptyList<Oge>(), ks) { (Merkez.kat.getir(FILM, null, 2, adet = 60) + Merkez.kat.getir(DIZI, null, 2, adet = 30)).filter { it.logo.startsWith("http") || (it.puan.toFloatOrNull() ?: 0f) > 0 }.sortedByDescending { it.puan.toFloatOrNull() ?: 0f }.take(6) }
     val kanal = (fav + son + canli).distinctBy { it.anahtar }; val prog by oku(emptyMap<String, List<Program>>(), kanal.map { it.epg }, ks, t) { Merkez.kat.akislar(kanal.map { it.epg }, t, t + 1) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ALT_BOSLUK)) {
@@ -104,6 +105,7 @@ fun AnaSayfa(git: (Ekran) -> Unit, sekme: (Int) -> Unit) {
         if (son.isNotEmpty()) { item { Baslik("Son izlenen kanallar") }; item { Serit(son.size) { i -> KanalKarti(son[i], prog[son[i].epg]?.firstOrNull(), t, "sk", false, git) { Motor.oynat(son[i], son) } } } }
         if (canli.isNotEmpty() && fav.size + son.size < 4) { item { Baslik("Canlı kanallar") { Dugme("Tümü") { sekme(1) } } }; item { Serit(canli.size) { i -> KanalKarti(canli[i], prog[canli[i].epg]?.firstOrNull(), t, "ck", i == 0 && TV && fav.isEmpty() && son.isEmpty() && devam.isEmpty(), git) { Motor.oynat(canli[i], canli) } } } }
         if (favF.isNotEmpty()) { item { Baslik("Listem") }; item { AfisSeridi(favF, "lf", git) } }
+        if (oneri.isNotEmpty()) { item { Baslik("Sana göre") }; item { AfisSeridi(oneri, "on", git) } }
         if (film.isNotEmpty()) { item { Baslik("Yeni filmler") { Dugme("Tümü") { sekme(2) } } }; item { AfisSeridi(film, "yf", git) } }
         if (dizi.isNotEmpty()) { item { Baslik("Yeni diziler") { Dugme("Tümü") { sekme(3) } } }; item { AfisSeridi(dizi, "yd", git) } }
     }
@@ -183,7 +185,7 @@ fun CanliSayfa(git: (Ekran) -> Unit, rehber: () -> Unit) {
     val l by oku<List<Oge>?>(null, grup, ks, if (grup == FAVORI || grup == SONLAR) s else 0) { when (grup) { FAVORI -> Merkez.favoriler(CANLI); SONLAR -> Merkez.sonlar().map { it.oge }.filter { it.tur == CANLI }; TUMU -> Merkez.kat.getir(CANLI, null, adet = 6000); else -> Merkez.kat.getir(CANLI, grup, adet = 6000) } }
     val t = simdi(); var izgara by remember(s) { mutableStateOf(Merkez.yerel("izgara") == "1") }
     val liste = l.orEmpty(); val prog by oku(emptyMap<String, List<Program>>(), liste, ks, t / 60_000) { Merkez.kat.akislar(liste.take(1500).map { it.epg }, t, t + 3 * 3_600_000) }
-    val adlar = listOf(FAVORI to fav.size, SONLAR to -1, TUMU to g.sumOf { it.second }) + g
+    val adlar = listOf(FAVORI to fav.size, SONLAR to -1, TUMU to g.sumOf { it.second }) + g.filter { it.first != TUMU }
     var odakli by remember { mutableStateOf<Oge?>(null) }
     val basi: @Composable () -> Unit = { SayfaBasi("Canlı", if (Merkez.durum.isNotEmpty()) Merkez.durum else "%,d kanal".format(Metin.TR, g.sumOf { it.second })) {
         YuvarlakDugme(Icons.Outlined.CalendarViewWeek, "Yayın akışı", 46, tik = rehber); YuvarlakDugme(if (izgara) Icons.Outlined.ViewList else Icons.Outlined.GridView, "Görünüm", 46) { izgara = !izgara; Merkez.yerelYaz("izgara", if (izgara) "1" else "0") } } }
@@ -242,7 +244,7 @@ fun ArsivSayfa(tur: Int, git: (Ekran) -> Unit) {
     val ks = Merkez.katSurum; val s = Merkez.surum; val g by oku(emptyList<Pair<String, Int>>(), ks, tur) { Merkez.kat.gruplar(tur) }
     var grup by rememberSaveable(tur) { mutableStateOf(TUMU) }; var sirala by rememberSaveable(tur) { mutableIntStateOf(2) }; var adet by remember(grup, sirala) { mutableIntStateOf(300) }
     val l by oku<List<Oge>?>(null, grup, sirala, adet, ks, if (grup == FAVORI) s else 0) { if (grup == FAVORI) Merkez.favoriler(tur) else Merkez.kat.getir(tur, grup.takeIf { it != TUMU }, sirala, adet = adet) }
-    val adlar = listOf(TUMU to g.sumOf { it.second }, FAVORI to -1) + g; val liste = l.orEmpty()
+    val adlar = listOf(TUMU to g.sumOf { it.second }, FAVORI to -1) + g.filter { it.first != TUMU }; val liste = l.orEmpty()
     val siralar = listOf(2 to "En yeni", 3 to "Puana göre", 1 to "A'dan Z'ye", 0 to "Listedeki sıra")
     val basi: @Composable () -> Unit = { SayfaBasi(if (tur == FILM) "Filmler" else "Diziler", "%,d %s".format(Metin.TR, g.sumOf { it.second }, if (tur == FILM) "film" else "dizi")) { Dugme(siralar.first { it.first == sirala }.second, Icons.Outlined.Sort) { Menu.ac("Sırala", siralar.map { (k, a) -> Sec(a, secili = k == sirala) { sirala = k } }) } } }
     val icerik: @Composable (Modifier) -> Unit = { m -> if (l != null && liste.isEmpty()) Box(m) { Bos(if (tur == FILM) Icons.Outlined.Movie else Icons.Outlined.VideoLibrary, "Burada içerik yok", if (grup == FAVORI) "Uzun basıp favorilere ekleyebilirsin." else "Listende ${if (tur == FILM) "film" else "dizi"} bulunmuyor.") } else
@@ -302,6 +304,7 @@ fun programMenu(o: Oge, p: Program, liste: List<Oge>) { val t = System.currentTi
         if (Merkez.arsivde(o, p)) add(Sec("Geçmişten izle", Icons.Outlined.History) { Motor.oynat(o, liste, p = p) })
         if (p.bas > t) { val h = Merkez.hatirli(o, p); add(Sec(if (h) "Hatırlatmayı kaldır" else "Başlamadan hatırlat", if (h) Icons.Outlined.NotificationsOff else Icons.Outlined.NotificationsActive, alt = if (h) null else "5 dakika önce haber verir") { Merkez.hatirCevir(o, p); if (!h) Merkez.ileti("Hatırlatılacak: ${p.ad}") }) }
         if (p.bit > t) add(Sec("Kaydet", Icons.Outlined.FiberManualRecord, alt = "${saat(p.bas)} – ${saat(p.bit)}") { Indir.kaydet(o, p.ad, p.bas, p.bit + 120_000) })
+        if (p.ad.isNotBlank()) { val k = Indir.kuralVar(o, p.ad); add(Sec(if (k) "Dizi kaydını kaldır" else "Her yayınlandığında kaydet", Icons.Outlined.VideoCall, alt = if (k) null else "Bu cihaz o saatte açık olmalı") { Indir.kuralCevir(o, p.ad) }) }
         if (p.bas > t || isEmpty()) add(Sec("Kanalı aç", Icons.Outlined.LiveTv) { Motor.oynat(o, liste) })
     }, "${Merkez.ad(o)} · ${gun(p.bas)} ${saat(p.bas)} – ${saat(p.bit)}" + if (p.acik.isNotEmpty()) "\n${p.acik}" else "") }
 
@@ -368,7 +371,8 @@ fun KutuphaneSayfa(git: (Ekran) -> Unit, geri: (() -> Unit)?) {
     var sek by rememberSaveable { mutableIntStateOf(0) }; val s = Merkez.surum; val isler = Indir.isler
     Column(Modifier.fillMaxSize()) { SayfaBasi("Kitaplığım", geri = geri); Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("İndirilenler", "Kayıtlar", "Hatırlatmalar", "Geçmiş").forEachIndexed { i, a -> Cip(a, i == sek, ilk = i == 0) { sek = i } } }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, ALT_BOSLUK), verticalArrangement = Arrangement.spacedBy(8.dp)) { when (sek) {
-            0, 1 -> { val l = isler.filter { it.kayit == (sek == 1) }.reversed(); if (l.isEmpty()) item { Bos(if (sek == 0) Icons.Outlined.Download else Icons.Outlined.FiberManualRecord, if (sek == 0) "İndirilen yok" else "Kayıt yok", if (sek == 0) "Film ya da bölüm sayfasındaki İndir düğmesiyle internetsiz izleyebilirsin." else "Yayın akışında bir programı seçip Kaydet de; saati gelince kendiliğinden kaydeder.") }
+            0, 1 -> { val l = isler.filter { it.kayit == (sek == 1) }.reversed(); if (l.isEmpty() && (sek == 0 || Indir.kurallar.isEmpty())) item { Bos(if (sek == 0) Icons.Outlined.Download else Icons.Outlined.FiberManualRecord, if (sek == 0) "İndirilen yok" else "Kayıt yok", if (sek == 0) "Film ya da bölüm sayfasındaki İndir düğmesiyle internetsiz izleyebilirsin." else "Yayın akışında bir programı seçip Kaydet de; saati gelince kendiliğinden kaydeder.") }
+                if (sek == 1) items(Indir.kurallar) { k -> Satir0(k.oge, k.ad, "Her yayınlandığında · ${Merkez.ad(k.oge)}", null, null) { Menu.ac(k.ad, listOf(Sec("Dizi kaydını kaldır", Icons.Outlined.DeleteOutline, renk = Renk.kirmizi) { Indir.kuralCevir(k.oge, k.ad) })) } }
                 items(l, key = { it.id }) { x -> val mb = android.text.format.Formatter.formatShortFileSize(Merkez.ctx, x.inen)
                     val menu = { Menu.ac(x.ad, buildList { if (x.durum == 2 || (x.durum == 3 && x.kayit && x.inen > 0)) add(Sec("Oynat", Icons.Outlined.PlayArrow) { dosyaOynat(x) }); if (x.durum == 1) add(Sec("Durdur", Icons.Outlined.StopCircle) { Indir.durdur(x) }); if (x.durum == 3 && !x.kayit) add(Sec("Sürdür", Icons.Outlined.Refresh) { Indir.tekrar(x) }); add(Sec(if (x.durum == 4) "Planı iptal et" else "Sil", Icons.Outlined.DeleteOutline, renk = Renk.kirmizi) { Indir.sil(x) }) }) }
                     Satir0(x.oge, x.ad, when (x.durum) { 0 -> "Sırada"; 1 -> (if (x.kayit) "Kaydediliyor · " else "İndiriliyor · ") + mb + if (x.boy > 0) " · %${x.inen * 100 / x.boy}" else ""; 2 -> mb; 4 -> "Planlı · ${gun(x.bas)} ${saat(x.bas)}"; else -> x.not.ifEmpty { "Yarım kaldı" } }, if (x.durum == 1 && x.boy > 0) x.inen.toFloat() / x.boy else null, menu) { if (x.durum == 2) dosyaOynat(x) else menu() } } }

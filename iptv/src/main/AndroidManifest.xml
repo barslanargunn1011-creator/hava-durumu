@@ -49,6 +49,8 @@
         </service>
         <service android:name=".IndirServis" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".EsitIs" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+        <!-- Prizma Home ana ekranındaki kanal satırı; çağıranın imzasına kodda bakılır -->
+        <provider android:name=".KanalSaglayici" android:authorities="com.barslan.iptv.kanallar" android:exported="true" />
         <receiver android:name=".HatirAlici" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>

@@ -109,6 +109,7 @@ fun HomeScreen(s: LauncherState) {
         item { TopBar(s) }
         item { AppGrid(s, firstTile) }
         item { ShortcutRow(s) }
+        item { KanalSection(s) }
         item { ContinueSection(s) }
     }
 }

@@ -81,6 +81,7 @@ class Katalog(c: Context) : SQLiteOpenHelper(c, File(c.getDir("katalog", Context
         val p = Metin.ara(q).split(' ').filter { it.isNotEmpty() }; if (p.isEmpty()) return emptyList()
         return liste("SELECT * FROM oge WHERE tur=$tur AND ${suzgec()} AND " + p.joinToString(" AND ") { "ara LIKE ?" } + " ORDER BY (CASE WHEN ara LIKE ? THEN 0 ELSE 1 END), length(ara) LIMIT $adet", (p.map { "%$it%" } + "${p[0]}%").toTypedArray())
     }
+    fun tamAd(ad: String, tur: Int): Oge? { val a = Metin.ara(ad); return if (a.length < 2) null else liste("SELECT * FROM oge WHERE tur=$tur AND ara LIKE ? AND ${suzgec()} LIMIT 30", arrayOf("%$a%")).firstOrNull { Metin.ara(Metin.temizAd(it.ad).replace(Regex("[(\\[].*?[)\\]]"), "")) == a } }
     fun benzer(o: Oge): List<Oge> = liste("SELECT * FROM oge WHERE tur=${o.tur} AND grup=? AND anahtar<>? AND ${suzgec()} ORDER BY random() LIMIT 20", arrayOf(o.grup, o.anahtar))
     fun numara(no: Int) = liste("SELECT * FROM oge WHERE tur=$CANLI AND no=$no AND ${suzgec()} LIMIT 1").firstOrNull()
     fun sayi(kaynak: String): IntArray = IntArray(4).also { a -> readableDatabase.rawQuery("SELECT tur, COUNT(*) FROM oge WHERE kaynak=? GROUP BY tur", arrayOf(kaynak)).use { c -> while (c.moveToNext()) a[c.getInt(0)] = c.getInt(1) } }

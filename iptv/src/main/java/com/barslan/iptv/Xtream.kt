@@ -131,10 +131,7 @@ object Tmdb {
     private val YIL = Regex("[(\\[]((?:19|20)\\d{2})[)\\]]")
     fun bul(o: Oge): Ayrinti? = runCatching {
         if (BuildConfig.TMDB_TOKEN.isEmpty()) return null
-        val yil = YIL.find(o.ad)?.groupValues?.get(1) ?: o.yil; val ad = Metin.temizAd(YIL.replace(o.ad, " ")); val t = if (o.tur == FILM) "movie" else "tv"
-        val r = al("search/$t?language=tr-TR&query=" + URLEncoder.encode(ad, "UTF-8") + if (yil.length == 4) (if (t == "movie") "&year=$yil" else "&first_air_date_year=$yil") else "").optJSONArray("results") ?: return null
-        val iz = Metin.ara(ad)
-        val s = (0 until r.length()).map { r.getJSONObject(it) }.firstOrNull { x -> listOf("title", "name", "original_title", "original_name").any { Metin.ara(x.optString(it)) == iz } } ?: return null
+        val t = if (o.tur == FILM) "movie" else "tv"; val s = esles(o, t) ?: return null
         val d = al("$t/${s.getInt("id")}?language=tr-TR&append_to_response=credits")
         fun img(k: String, b: String) = d.optString(k).takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/$b$it" }.orEmpty()
         fun adlar(a: JSONArray?, n: Int) = a?.let { l -> (0 until minOf(n, l.length())).joinToString(", ") { l.getJSONObject(it).optString("name") } }.orEmpty()
@@ -142,5 +139,18 @@ object Tmdb {
         Ayrinti(d.optString("overview"), adlar(d.optJSONObject("credits")?.optJSONArray("cast"), 8), yon, adlar(d.optJSONArray("genres"), 3), d.optString("release_date").ifEmpty { d.optString("first_air_date") }.take(4),
             "%.1f".format(java.util.Locale.ROOT, d.optDouble("vote_average", 0.0)), d.optInt("runtime").let { if (it > 0) "$it dk" else "" }, img("backdrop_path", "w1280"), img("poster_path", "w500"))
     }.getOrNull()
+    private fun esles(o: Oge, t: String): JSONObject? {
+        val yil = YIL.find(o.ad)?.groupValues?.get(1) ?: o.yil; val ad = Metin.temizAd(YIL.replace(o.ad, " "))
+        val r = al("search/$t?language=tr-TR&query=" + URLEncoder.encode(ad, "UTF-8") + if (yil.length == 4) (if (t == "movie") "&year=$yil" else "&first_air_date_year=$yil") else "").optJSONArray("results") ?: return null
+        val iz = Metin.ara(ad)
+        return (0 until r.length()).map { r.getJSONObject(it) }.firstOrNull { x -> listOf("title", "name", "original_title", "original_name").any { Metin.ara(x.optString(it)) == iz } }
+    }
+    /** TMDB'nin bu yapımı izleyenlere önerdiği adlar (Türkçe ve özgün). */
+    fun benzerAdlar(o: Oge): List<String> = runCatching {
+        if (BuildConfig.TMDB_TOKEN.isEmpty()) return emptyList()
+        val t = if (o.tur == FILM) "movie" else "tv"; val s = esles(o, t) ?: return emptyList()
+        val r = al("$t/${s.getInt("id")}/recommendations?language=tr-TR").getJSONArray("results")
+        (0 until r.length()).map { r.getJSONObject(it) }.flatMap { listOf(it.optString("title").ifEmpty { it.optString("name") }, it.optString("original_title").ifEmpty { it.optString("original_name") }) }.filter { it.isNotEmpty() }.distinct()
+    }.getOrDefault(emptyList())
     private fun al(y: String): JSONObject { val c = (URL("https://api.themoviedb.org/3/$y").openConnection() as HttpURLConnection).apply { connectTimeout = 8000; readTimeout = 8000; setRequestProperty("Authorization", "Bearer ${BuildConfig.TMDB_TOKEN}"); setRequestProperty("Accept", "application/json") }; return try { JSONObject(c.inputStream.bufferedReader().readText()) } finally { c.disconnect() } }
 }
