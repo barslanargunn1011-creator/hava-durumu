@@ -25,7 +25,7 @@ class Gunluk : JobService() {
 
     companion object {
         fun kur(c: Context) { val j = c.getSystemService(JobScheduler::class.java) ?: return
-            if (j.getPendingJob(1) == null) j.schedule(JobInfo.Builder(1, ComponentName(c, Gunluk::class.java)).setPeriodic(12 * 3_600_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()) }
+            if (j.getPendingJob(1) == null) runCatching { j.schedule(JobInfo.Builder(1, ComponentName(c, Gunluk::class.java)).setPeriodic(12 * 3_600_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build()) } }
 
         fun bildir(c: Context, l: List<Pair<Urun, String>>) {
             if (l.isEmpty()) return

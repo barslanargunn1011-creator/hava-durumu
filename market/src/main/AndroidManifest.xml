@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 14+: ağ isteyen arka plan işi için zorunlu -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Yalnızca yakındaki şubeleri bulmak için; istenmezse semt elle seçilir. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

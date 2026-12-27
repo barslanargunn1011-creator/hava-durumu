@@ -15,7 +15,7 @@ import java.time.LocalDate
 
 class Konum(val ad: String, val lat: Double, val lon: Double)
 /** Hazır semtler; uygulama ilkiyle açılır. */
-val SEMTLER = listOf(Konum("Pursaklar", 40.0390, 32.9000), Konum("Keçiören", 39.9795, 32.8670), Konum("Altındağ", 39.9560, 32.8770), Konum("Yenimahalle", 39.9650, 32.8110), Konum("Etlik", 39.9680, 32.8390), Konum("Kızılay", 39.9208, 32.8541), Konum("Mamak", 39.9420, 32.9230), Konum("Batıkent", 39.9680, 32.7300), Konum("Etimesgut", 39.9570, 32.6780), Konum("Sincan", 39.9660, 32.5770), Konum("Gölbaşı", 39.7890, 32.8080))
+val SEMTLER = listOf(Konum("Karakaya", 40.0395, 32.8485), Konum("Pursaklar", 40.0390, 32.9000), Konum("Keçiören", 39.9795, 32.8670), Konum("Altındağ", 39.9560, 32.8770), Konum("Yenimahalle", 39.9650, 32.8110), Konum("Etlik", 39.9680, 32.8390), Konum("Kızılay", 39.9208, 32.8541), Konum("Mamak", 39.9420, 32.9230), Konum("Batıkent", 39.9680, 32.7300), Konum("Etimesgut", 39.9570, 32.6780), Konum("Sincan", 39.9660, 32.5770), Konum("Gölbaşı", 39.7890, 32.8080))
 
 /** Fiyatlar: TÜBİTAK BİLGEM'in herkese açık Market Fiyatı servisi (marketfiyati.org.tr). Belgelenmemiştir, habersiz değişebilir. */
 object Servis {
