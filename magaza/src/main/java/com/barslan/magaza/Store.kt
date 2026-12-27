@@ -57,7 +57,6 @@ val CATALOG = listOf(
     App("com.barslan.sifre", "sifreler.apk", "Şifreler", "Şifrelerin telefonunda, Google'a bağlı kalmadan; sitelerde ve uygulamalarda kendiliğinden doldurur", 0xFF1F3B73, "Güvenlik"),
     App("com.barslan.ankara", "ankara-ulasim.apk", "Ankara Ulaşım", "Ankara'da otobüs, metro ve Ankaray ile yol tarifi, canlı otobüsler, inme uyarısı", 0xFFE0304E, "Araçlar"),
     App("com.barslan.mesai", "mesai.apk", "Mesailerim", "Mesai, izin, vardiya ve gider takibi; maaş, tazminat ve rapor parası hesapları", 0xFF0B8A7B, "Finans"),
-    App("com.barslan.harita", "harita.apk", "Harita", "Çevrimdışı harita, arama, yol tarifi ve favori yerler", 0xFF1F6FEB, "Araçlar"),
     App("com.barslan.arac", "arac-takip.apk", "Araç Takip", "Yakıt tüketimi, bakım, muayene, sigorta, masraf ve park yeri", 0xFF0F7A55, "Araçlar"),
     App("com.barslan.ev", "ev-masraflari.apk", "Ev Masrafları", "Evin bütçesi ve harcamaları; eşinle ortak, fişten okuma", 0xFF1F66C9, "Finans"),
     App("com.barslan.tarayici", "tarayici.apk", "Tarayıcı", "Reklamsız internet tarayıcısı: çerezleri kendiliğinden reddeder, izleyicileri engeller", 0xFF1F6FEB, "Araçlar"),

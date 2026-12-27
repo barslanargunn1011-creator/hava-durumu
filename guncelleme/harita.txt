@@ -1,1 +1,0 @@
-İlk sürüm: çevrimdışı harita (OpenStreetMap), yer arama, araba/yürüyüş/bisiklet yol tarifi ve favori yerler.
