@@ -2,6 +2,8 @@ name: Tarayici deneme
 on:
   push:
     branches: [tarayici-yeni]
+permissions:
+  contents: write
 jobs:
   dene:
     runs-on: ubuntu-latest
@@ -23,6 +25,8 @@ jobs:
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: python3 .github/tarayici_deneme.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ekran, path: ekran }
+      - if: always()
+        run: |
+          sudo apt-get -qq install -y imagemagick >/dev/null; cd ekran; mogrify -format jpg -resize 540x -quality 82 *.png; rm *.png
+          git init -q -b tarayici-ekran; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm ekran
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tarayici-ekran

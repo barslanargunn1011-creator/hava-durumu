@@ -16,7 +16,7 @@ object Anlik {
 
     /** Dört işlem, üs, yüzde ve parantez. İşlem yoksa null. */
     fun hesap(q: String): Double? {
-        val t = q.trim().trimEnd('=').replace('×', '*').replace('x', '*').replace('X', '*').replace('÷', '/').replace('−', '-').replace(" ", "")
+        val t = q.trim().trimEnd('=').replace('×', '*').replace('x', '*').replace('X', '*').replace('÷', '/').replace('−', '-').replace(" ", "").replace(Regex("(^|[-+*/(])%([\\d.,]+)"), "$1$2%")
         if (t.length < 3 || !t.all { it.isDigit() || it in "+-*/^%().," } || t.none { it.isDigit() } || t.drop(1).none { it in "+-*/^%" }) return null
         if (Regex("\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|[\\d-]+").matches(t) && t.count { it == '-' || it == '/' } > 1) return null
         return runCatching { Coz(t).hepsi() }.getOrNull()
@@ -57,7 +57,7 @@ object Anlik {
     fun yerel(q0: String): Cevap? {
         val q = q0.trim().lowercase(TR)
         hesap(q)?.let { return Cevap(q0.trim().trimEnd('='), yaz(it), "Kopyalamak için dokun") }
-        Regex("([\\d.,]+)\\S*\\s+(?:yüzde\\s*|%\\s*)([\\d.,]+)\\S*").matchEntire(q)?.let { m -> val a = sayiOku(m.groupValues[1]); val b = sayiOku(m.groupValues[2]); if (a != null && b != null) return Cevap("${yaz(a)} sayısının %${yaz(b)}'i", yaz(a * b / 100), "Kopyalamak için dokun") }
+        Regex("([\\d.,]+)\\S*\\s+(?:yüzde\\s*|%\\s*)([\\d.,]+)\\S*").matchEntire(q)?.let { m -> val a = sayiOku(m.groupValues[1]); val b = sayiOku(m.groupValues[2]); if (a != null && b != null) return Cevap("${yaz(a)} × %${yaz(b)}", yaz(a * b / 100), "Kopyalamak için dokun") }
         cevirme.matchEntire(q)?.let { m ->
             val d = sayiOku(m.groupValues[1]) ?: return@let; val a = birim(m.groupValues[2]) ?: return@let; val b = birim(m.groupValues[3]) ?: return@let
             if (a.tur == b.tur && a !== b) return Cevap("${yaz(d)} ${a.ad}", "${yaz(cevir(d, a, b))} ${b.ad}", "Kopyalamak için dokun")
