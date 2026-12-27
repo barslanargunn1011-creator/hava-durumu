@@ -1,1 +1,1 @@
-İlk sürüm: depolama ve bellek durumu, belleği boşaltma, yer kaplayan uygulamalar ve kaldırma.
+TV Bakımı uygulaması kaldırıldı.
