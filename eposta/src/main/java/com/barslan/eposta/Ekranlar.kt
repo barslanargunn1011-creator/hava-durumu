@@ -100,10 +100,12 @@ private fun Liste() {
     var sil by remember { mutableStateOf<Ileti?>(null) }
     var etiketSec by remember { mutableStateOf(false) }
     var gidenAc by remember { mutableStateOf(false) }
+    var topluSor by remember { mutableStateOf(false) }
     val durum = rememberLazyListState()
-    LaunchedEffect(M.secili, M.kutu, M.aramada, M.kategori, M.etiket) { durum.scrollToItem(0) }
+    LaunchedEffect(M.secili, M.kutu, M.aramada, M.kategori, M.etiket) { durum.scrollToItem(0); M.secimTemizle() }
     if (M.aramada) BackHandler { M.arama = ""; M.aramada = false; M.yenile() }
     else if (M.kutu != Kutu.GELEN || M.secili != null || M.kategori != null || M.etiket != null) BackHandler { M.sec(null, Kutu.GELEN) }
+    if (M.secilenler.isNotEmpty()) BackHandler { M.secimTemizle() }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 10.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -128,6 +130,11 @@ private fun Liste() {
                         DropdownMenuItem({ Text("Görünüm") }, { menu = false; look = true }, leadingIcon = { LineIcon(Line.M_CONTRAST, VURGU, 20.dp) })
                     }
                 }
+            }
+            if (M.secilenler.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glass(RoundedCornerShape(20.dp), strong = true).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${M.secilenler.size} seçili", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                TextButton({ M.secimTemizle() }) { Text("Vazgeç", color = VURGU, fontWeight = FontWeight.Bold) }
+                Dugme(Line.TRASH, KIRMIZI) { if (M.kutu == Kutu.COP) topluSor = true else M.topluSil() }
             }
             BasicTextField(M.arama, { M.arama = it; if (it.isEmpty() && M.aramada) { M.aramada = false; M.yenile() } }, singleLine = true,
                 textStyle = TextStyle(fontSize = 16.sp, color = Look.ink), cursorBrush = SolidColor(VURGU),
@@ -197,6 +204,9 @@ private fun Liste() {
     }
     if (look) LookDialog { look = false }
     sil?.let { KaliciSor(it) { sil = null } }
+    if (topluSor) AlertDialog(onDismissRequest = { topluSor = false }, title = { Text("Kalıcı olarak silinsin mi?") },
+        text = { Text("${M.secilenler.size} e-posta geri getirilemez.") },
+        confirmButton = { TextButton({ topluSor = false; M.topluSil() }) { Text("Sil", color = KIRMIZI) } }, dismissButton = { TextButton({ topluSor = false }) { Text("Vazgeç") } })
     if (etiketSec) EtiketSec("Etiketler ve klasörler", { true }, { etiketSec = false }) { e -> M.sec(M.secili, Kutu.GELEN, null, e) }
     if (gidenAc) AlertDialog(onDismissRequest = { gidenAc = false }, title = { Text("Bekleyen e-postalar") }, confirmButton = { TextButton({ gidenAc = false }) { Text("Kapat") } }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -243,9 +253,10 @@ private fun Satir(i: Ileti) {
     val giden = M.kutu == Kutu.GONDERILEN
     val ad = if (giden) i.kime.ifEmpty { "(alıcı yok)" } else i.kimden
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glass(RoundedCornerShape(22.dp), elevation = 2.dp)
-        .combinedClickable(onClick = { M.ac(i) }, onLongClick = { M.bayrak(i, okundu = !i.okundu) }).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(renk(if (giden) ad else i.kimdenAdres)), contentAlignment = Alignment.Center) {
-            Text(ad.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        .combinedClickable(onClick = { if (M.secilenler.isNotEmpty()) M.secimDegistir(i) else M.ac(i) }, onLongClick = { M.secimAc(i) }).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        val secili = i.anahtar in M.secilenler
+        Box(Modifier.size(44.dp).clip(CircleShape).background(if (secili) VURGU else renk(if (giden) ad else i.kimdenAdres)), contentAlignment = Alignment.Center) {
+            Text(if (secili) "✓" else ad.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

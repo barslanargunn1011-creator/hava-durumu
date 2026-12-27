@@ -156,6 +156,22 @@ object M {
     fun tasi(i: Ileti, hedef: Kutu, bilgi: String) = cikar(i, bilgi) { h -> Posta.tasi(h, i, hedef) }
     fun kaliciSil(i: Ileti) = cikar(i, "Kalıcı olarak silindi") { h -> Posta.kaliciSil(h, i) }
 
+    // ---- Toplu seçim (uzun basınca) ----
+
+    var secilenler by mutableStateOf<Set<String>>(emptySet())
+
+    fun secimAc(i: Ileti) { secilenler = secilenler + i.anahtar }
+    fun secimDegistir(i: Ileti) { secilenler = if (i.anahtar in secilenler) secilenler - i.anahtar else secilenler + i.anahtar }
+    fun secimTemizle() { secilenler = emptySet() }
+
+    /** Seçilenleri siler: çöp kutusundakiler kalıcı silinir, diğerleri çöpe taşınır. */
+    fun topluSil() {
+        val secili = liste.filter { it.anahtar in secilenler }
+        val cop = kutu == Kutu.COP
+        secimTemizle()
+        secili.forEach { i -> if (cop) kaliciSil(i) else tasi(i, Kutu.COP, "Çöp kutusuna taşındı") }
+    }
+
     private fun cikar(i: Ileti, bilgi: String, yap: (Hesap) -> Unit) {
         val h = hesap(i.hesap) ?: return
         liste = liste.filter { it.anahtar != i.anahtar }
