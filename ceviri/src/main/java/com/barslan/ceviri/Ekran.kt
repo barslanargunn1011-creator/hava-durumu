@@ -10,7 +10,18 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,9 +34,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.mlkit.common.model.DownloadConditions
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
@@ -79,47 +90,62 @@ fun CeviriEkrani(gelen: String) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("Çeviri", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton({ secim = 0 }, Modifier.weight(1f)) { Text(dilAdi(kaynak), maxLines = 1) }
-            IconButton({
-                val k = kaynak; kaynak = hedef; hedef = k
-                if (sonuc.isNotBlank()) { val m = metin; metin = sonuc; sonuc = m }
-            }) { Text("⇄", fontSize = 22.sp) }
-            OutlinedButton({ secim = 1 }, Modifier.weight(1f)) { Text(dilAdi(hedef), maxLines = 1) }
+        Text("Çeviri", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text("Yaz, konuş ya da kameraya göster", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(14.dp))
+
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalButton({ secim = 0 }, Modifier.weight(1f)) { Text(dilAdi(kaynak), maxLines = 1) }
+                IconButton({
+                    val k = kaynak; kaynak = hedef; hedef = k
+                    if (sonuc.isNotBlank()) { val m = metin; metin = sonuc; sonuc = m }
+                }) { Icon(Icons.Filled.SwapHoriz, "Dilleri değiştir") }
+                FilledTonalButton({ secim = 1 }, Modifier.weight(1f)) { Text(dilAdi(hedef), maxLines = 1) }
+            }
         }
+
         Spacer(Modifier.height(10.dp))
-        OutlinedTextField(metin, { metin = it }, Modifier.fillMaxWidth(), minLines = 4,
-            label = { Text("Metin") },
-            trailingIcon = {
-                Row {
-                    TextButton({ kamera = true }) { Text("📷") }
-                    TextButton({
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.padding(12.dp)) {
+                OutlinedTextField(metin, { metin = it }, Modifier.fillMaxWidth(), minLines = 4,
+                    shape = RoundedCornerShape(18.dp), placeholder = { Text("Çevrilecek metin") },
+                    trailingIcon = {
+                        if (metin.isNotEmpty()) IconButton({ metin = "" }) { Icon(Icons.Filled.Clear, "Temizle") }
+                    })
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilledTonalIconButton({ kamera = true }) { Icon(Icons.Filled.CameraAlt, "Kameradan oku") }
+                    Spacer(Modifier.width(8.dp))
+                    FilledTonalIconButton({
                         mikrofon.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, kaynak))
-                    }) { Text("🎤") }
+                    }) { Icon(Icons.Filled.Mic, "Konuş") }
+                    Spacer(Modifier.weight(1f))
+                    Button({ cevir() }, enabled = !yuk) {
+                        Icon(Icons.Filled.Translate, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Çevir")
+                    }
                 }
-            })
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button({ cevir() }, enabled = !yuk) { Text("Çevir") }
-            OutlinedButton({ paketIndir() }, enabled = !yuk) { Text("Paketleri indir") }
+            }
         }
-        if (yuk) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
-        if (durum.isNotEmpty()) Text(durum, Modifier.padding(top = 6.dp), fontSize = 14.sp)
-        Spacer(Modifier.height(14.dp))
-        Card(Modifier.fillMaxWidth()) {
+
+        TextButton({ paketIndir() }, enabled = !yuk) {
+            Icon(Icons.Filled.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Dil paketlerini indir")
+        }
+        if (yuk) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
+        if (durum.isNotEmpty()) Text(durum, Modifier.padding(top = 6.dp), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+        Spacer(Modifier.height(12.dp))
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+            color = if (sonuc.isBlank()) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.primaryContainer) {
             Column(Modifier.padding(16.dp)) {
-                Text(if (sonuc.isBlank()) "Çeviri burada görünür" else sonuc, fontSize = 18.sp,
-                    color = if (sonuc.isBlank()) Color.Gray else Color.Unspecified)
+                Text(if (sonuc.isBlank()) "Çeviri burada görünür" else sonuc, fontSize = 20.sp,
+                    color = if (sonuc.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimaryContainer)
                 if (sonuc.isNotBlank()) {
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TextButton({ pano.setText(AnnotatedString(sonuc)) }) { Text("Kopyala") }
-                        TextButton({ tts.language = Locale.forLanguageTag(hedef); tts.speak(sonuc, TextToSpeech.QUEUE_FLUSH, null, "ceviri") }) { Text("Seslendir") }
-                        TextButton({ c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, sonuc), "Paylaş")) }) { Text("Paylaş") }
+                    Row(Modifier.padding(top = 8.dp)) {
+                        IconButton({ pano.setText(AnnotatedString(sonuc)) }) { Icon(Icons.Filled.ContentCopy, "Kopyala") }
+                        IconButton({ tts.language = Locale.forLanguageTag(hedef); tts.speak(sonuc, TextToSpeech.QUEUE_FLUSH, null, "ceviri") }) { Icon(Icons.Filled.VolumeUp, "Seslendir") }
+                        IconButton({ c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, sonuc), "Paylaş")) }) { Icon(Icons.Filled.Share, "Paylaş") }
                     }
                 }
             }

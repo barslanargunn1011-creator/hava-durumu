@@ -1,19 +1,50 @@
 package com.barslan.indirici
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.documentfile.provider.DocumentFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Locale
 
-private val MAVI = androidx.compose.ui.graphics.Color(0xFF0A84FF)
+/** İndirme klasöründeki bir dosya: tarayıcı ya da başka uygulama indirmiş olabilir. */
+data class Dosya(val ad: String, val boyut: Long, val tarih: Long, val uri: Uri, val gecici: Boolean)
+
+private const val AYAR = "indirici_ayar"
 
 fun boyut(b: Long): String = when {
     b < 0 -> "?"
@@ -36,49 +67,175 @@ private fun kalan(i: Is): String {
     return if (saniye >= 3600) "${saniye / 3600} sa ${(saniye % 3600) / 60} dk" else if (saniye >= 60) "${saniye / 60} dk ${saniye % 60} sn" else "$saniye sn"
 }
 
+private fun tarihYazi(t: Long): String = SimpleDateFormat("d MMM HH:mm", Locale("tr")).format(t)
+
+private fun uzanti(ad: String): String = ad.substringAfterLast('.', "").uppercase().take(4).ifBlank { "DOS" }
+
+private fun agacOku(c: Context): Uri? =
+    c.getSharedPreferences(AYAR, 0).getString("agac", null)?.let(Uri::parse)
+
+private fun agacKaydet(c: Context, uri: Uri) {
+    c.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    c.getSharedPreferences(AYAR, 0).edit().putString("agac", uri.toString()).apply()
+}
+
+/** Seçilen indirme klasöründeki dosyaları listeler; .crdownload gibi geçici dosyalar "iniyor" sayılır. */
+private fun klasordenListele(c: Context, agac: Uri): List<Dosya> {
+    val d = DocumentFile.fromTreeUri(c, agac) ?: return emptyList()
+    return d.listFiles().filter { it.isFile }.map { f ->
+        val ad = f.name.orEmpty()
+        val gecici = ad.endsWith(".crdownload") || ad.endsWith(".part") || ad.endsWith(".download")
+        Dosya(ad, f.length(), f.lastModified(), f.uri, gecici)
+    }.sortedByDescending { it.tarih }
+}
+
+private fun dosyaAc(c: Context, uri: Uri, ad: String) {
+    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ad.substringAfterLast('.', "").lowercase()) ?: "*/*"
+    c.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+private fun dosyaPaylas(c: Context, uri: Uri, ad: String) {
+    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ad.substringAfterLast('.', "").lowercase()) ?: "*/*"
+    c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Paylaş"))
+}
+
+private enum class Filtre(val ad: String) { TUMU("Tümü"), DEVAM("Devam eden"), BITTI("Tamamlanan") }
+
+@Composable
+private fun Rozet(ad: String, aktif: Boolean) {
+    val renk = if (aktif) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
+    val yazi = if (aktif) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
+    Box(Modifier.size(46.dp).clip(CircleShape).background(renk), contentAlignment = Alignment.Center) {
+        Text(ad, color = yazi, fontSize = if (ad.length > 3) 10.sp else 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun IndirimKarti(ad: String, ust: String, ilerleme: Float?, rozet: String, aktif: Boolean, eylemler: @Composable RowScope.() -> Unit) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Rozet(rozet, aktif)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(ad, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(ust, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                }
+            }
+            if (ilerleme != null) LinearProgressIndicator({ ilerleme }, Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(4.dp)))
+            if (eylemler != null) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                eylemler()
+            }
+        }
+    }
+}
+
 @Composable
 fun IndiriciEkrani() {
     val c = LocalContext.current
     val pano = LocalClipboardManager.current
     var adres by remember { mutableStateOf("") }
     var mesaj by remember { mutableStateOf("") }
+    var filtre by remember { mutableStateOf(Filtre.TUMU) }
+    var agac by remember { mutableStateOf(agacOku(c)) }
     Indirici.yukle(c)
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("İndirme Yöneticisi", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(adres, { adres = it; mesaj = "" }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Bağlantı") }, placeholder = { Text("https://...") })
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button({
-                if (Indirici.ekle(c, adres)) { adres = ""; mesaj = "İndirme başladı" } else mesaj = "Geçerli bir http(s) bağlantısı gir"
-            }, Modifier.weight(1f)) { Text("İndir") }
-            OutlinedButton({
-                val p = pano.getText()?.text.orEmpty()
-                if (Indirici.ekle(c, p)) mesaj = "Panodaki bağlantı indiriliyor" else mesaj = "Panoda bağlantı yok"
-            }, Modifier.weight(1f)) { Text("Panodan") }
+    val klasor by produceState(initialValue = emptyList<Dosya>(), agac) {
+        while (true) {
+            value = agac?.let { a -> withContext(Dispatchers.IO) { runCatching { klasordenListele(c, a) }.getOrDefault(emptyList()) } } ?: emptyList()
+            delay(2000)
         }
-        if (mesaj.isNotEmpty()) Text(mesaj, Modifier.padding(top = 6.dp), color = MAVI, fontSize = 14.sp)
-        Spacer(Modifier.height(12.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (Indirici.isler.isEmpty()) item { Text("Henüz indirme yok.", color = androidx.compose.ui.graphics.Color.Gray) }
-            items(Indirici.isler, key = { it.id }) { i ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text(i.ad, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        Text(durumYazi(i), fontSize = 13.sp, color = androidx.compose.ui.graphics.Color.Gray, maxLines = 2)
-                        if (i.toplam > 0 && (i.durum == "iniyor" || i.durum == "duraklat")) {
-                            LinearProgressIndicator({ (i.indi.toFloat() / i.toplam).coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 8.dp))
-                        }
-                        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            when (i.durum) {
-                                "iniyor", "bekle" -> OutlinedButton({ Indirici.duraklat(i.id) }) { Text("Duraklat") }
-                                "duraklat", "hata" -> Button({ Indirici.devam(c, i.id) }) { Text("Devam") }
-                                "bitti" -> Button({ runCatching { c.startActivity(Indirici.ac(c, i)) }.onFailure { mesaj = "Dosya açılamadı" } }) { Text("Aç") }
-                            }
-                            TextButton({ Indirici.sil(c, i.id) }) { Text("Sil") }
+    }
+    val klasorSec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) { agacKaydet(c, uri); agac = uri }
+    }
+    val ilkKlasor = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
+
+    val kendi = Indirici.isler.filter {
+        when (filtre) { Filtre.TUMU -> true; Filtre.DEVAM -> it.durum != "bitti"; Filtre.BITTI -> it.durum == "bitti" }
+    }
+    val kendiAdlar = Indirici.isler.map { it.ad }.toSet()
+    val disari = klasor.filter { it.ad !in kendiAdlar }.filter {
+        when (filtre) { Filtre.TUMU -> true; Filtre.DEVAM -> it.gecici; Filtre.BITTI -> !it.gecici }
+    }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Text("İndirmeler", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text("${Indirici.isler.count { it.durum != "bitti" } + klasor.count { it.gecici }} devam eden · ${Indirici.isler.count { it.durum == "bitti" } + klasor.count { !it.gecici }} tamamlanan",
+                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(14.dp))
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                Column(Modifier.padding(14.dp)) {
+                    OutlinedTextField(adres, { adres = it; mesaj = "" }, Modifier.fillMaxWidth(), singleLine = true,
+                        shape = RoundedCornerShape(16.dp), label = { Text("Bağlantı") }, placeholder = { Text("https://...") },
+                        leadingIcon = { Icon(Icons.Filled.Download, null) })
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button({
+                            if (Indirici.ekle(c, adres)) { adres = ""; mesaj = "İndirme başladı" } else mesaj = "Geçerli bir http(s) bağlantısı gir"
+                        }, Modifier.weight(1f)) { Text("İndir") }
+                        FilledTonalButton({
+                            val p = pano.getText()?.text.orEmpty()
+                            mesaj = if (Indirici.ekle(c, p)) "Panodaki bağlantı indiriliyor" else "Panoda bağlantı yok"
+                        }, Modifier.weight(1f)) {
+                            Icon(Icons.Filled.ContentPaste, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Panodan")
                         }
                     }
+                    if (mesaj.isNotEmpty()) Text(mesaj, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 14.sp)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Filtre.entries.forEach { f ->
+                    FilterChip(selected = filtre == f, onClick = { filtre = f }, label = { Text(f.ad) })
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("Bu uygulamadan", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        }
+
+        if (kendi.isEmpty()) item { Text("Bu uygulamadan indirme yok.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
+        items(kendi, key = { it.id }) { i ->
+            IndirimKarti(i.ad, durumYazi(i), if (i.toplam > 0 && (i.durum == "iniyor" || i.durum == "duraklat")) (i.indi.toFloat() / i.toplam).coerceIn(0f, 1f) else null,
+                uzanti(i.ad), aktif = i.durum != "bitti") {
+                when (i.durum) {
+                    "iniyor", "bekle" -> FilledTonalIconButton({ Indirici.duraklat(i.id) }) { Icon(Icons.Filled.Pause, "Duraklat") }
+                    "duraklat", "hata" -> FilledTonalIconButton({ Indirici.devam(c, i.id) }) { Icon(Icons.Filled.PlayArrow, "Devam") }
+                    "bitti" -> {
+                        FilledTonalIconButton({ runCatching { c.startActivity(Indirici.ac(c, i)) }.onFailure { mesaj = "Dosya açılamadı" } }) { Icon(Icons.Filled.OpenInNew, "Aç") }
+                        Spacer(Modifier.width(6.dp))
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
+                IconButton({ Indirici.sil(c, i.id) }) { Icon(Icons.Filled.Delete, "Sil") }
+            }
+        }
+
+        item {
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Tarayıcı ve diğer uygulamalar", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                if (agac != null) TextButton({ klasorSec.launch(ilkKlasor) }) { Text("Klasör") }
+            }
+        }
+        if (agac == null) item {
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Tarayıcı ve diğer uygulamaların indirdiklerini görmek için İndirmeler klasörünü bir kez seç.", fontSize = 14.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Button({ klasorSec.launch(ilkKlasor) }) { Icon(Icons.Filled.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Klasörü seç") }
+                }
+            }
+        }
+        if (agac != null && disari.isEmpty()) item { Text("Gösterilecek dosya yok.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
+        items(disari, key = { it.uri.toString() }) { d ->
+            IndirimKarti(d.ad, if (d.gecici) "Tarayıcıda iniyor · ${boyut(d.boyut)}" else "${boyut(d.boyut)} · ${tarihYazi(d.tarih)}",
+                null, uzanti(d.ad), aktif = d.gecici) {
+                if (!d.gecici) {
+                    FilledTonalIconButton({ dosyaAc(c, d.uri, d.ad) }) { Icon(Icons.Filled.OpenInNew, "Aç") }
+                    Spacer(Modifier.width(6.dp))
+                    IconButton({ dosyaPaylas(c, d.uri, d.ad) }) { Icon(Icons.Filled.Share, "Paylaş") }
                 }
             }
         }
