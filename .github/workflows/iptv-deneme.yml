@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - run: gradle :iptv:testDebugUnitTest :iptv:assembleDebug
+      - run: gradle --continue :iptv:testDebugUnitTest :iptv:assembleDebug :tv:assembleRelease
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - run: |

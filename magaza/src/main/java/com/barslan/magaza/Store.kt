@@ -41,7 +41,7 @@ val CATALOG = listOf(
     App("com.barslan.eposta", "eposta.apk", "BMail", "Gmail ve diğer hesapların tek yerde: reklamsız, ekli gönderme, arama ve bildirim", 0xFFD93A54, "İletişim"),
     App("com.barslan.takvim", "takvim.apk", "Takvim", "Takvim, maçlar, resmi tatiller, doğum günleri", 0xFFFF3B30, "Verimlilik"),
     App("com.barslan.saat", "saat.apk", "Saat", "Alarmlar, zamanlayıcı, dünya saati, kronometre, uyku zamanı", 0xFFFF9F0A, "Araçlar"),
-    App("com.barslan.anaekran", "ana-ekran-tv.apk", "BuGök Ana Ekran", "TV ana ekranı: uygulama kısayolları, Ekran yansıtma", 0xFF3D7BF0, "TV"),
+    App("com.barslan.anaekran", "ana-ekran-tv.apk", "Prizma Home", "TV ana ekranı: uygulama kısayolları, Ekran yansıtma", 0xFF3D7BF0, "TV"),
     App("com.barslan.yansitma", "telefon-yansitma.apk", "Telefon Yansıtma", "Telefonu TV'ye yansıt, Chromecast'e bağlan", 0xFF0EA5E9, "Araçlar"),
     App("com.barslan.tvtarayici", "tv-tarayici.apk", "TV Tarayıcı", "TV'de kumandayla gezilebilen basit internet tarayıcı", 0xFF3B82F6, "TV"),
     App("com.barslan.hesap", "hesap-makinesi.apk", "Hesap Makinesi", "Hesap makinesi, birim ve döviz çevirici", 0xFF636366, "Araçlar"),

@@ -27,7 +27,7 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONObject
 
-/** TV uygulamalarını GitHub sürümlerinden günceller: BuGök'ün kendisi, MüzikTube TV ve müzik eki. */
+/** TV uygulamalarını GitHub sürümlerinden günceller: Prizma Home'un kendisi, MüzikTube TV ve müzik eki. */
 class Updater private constructor(context: Context) {
 
     data class Item(
@@ -193,7 +193,7 @@ class Updater private constructor(context: Context) {
         val id = installer.createSession(params)
         installer.openSession(id).use { s ->
             s.openWrite("apk", 0, f.length()).use { o -> f.inputStream().use { it.copyTo(o) }; s.fsync(o) }
-            // Dosya hazır; BuGök kapanmadan hemen önce örtü ekranı öne gelsin.
+            // Dosya hazır; Prizma Home kapanmadan hemen önce örtü ekranı öne gelsin.
             if (self) Comeback.cover(ctx)
             val i = Intent(ctx, InstallReceiver::class.java).putExtra("apk", a.apk).putExtra("version", a.version).putExtra("silent", silent)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
@@ -252,8 +252,9 @@ class Updater private constructor(context: Context) {
         private const val JOB = 8788
         private const val BASE = "https://github.com/barslanargunn1011-creator/hava-durumu/releases/latest/download/"
         val CATALOG = listOf(
-            Item("com.barslan.anaekran", "ana-ekran-tv.apk", "BuGök"),
+            Item("com.barslan.anaekran", "ana-ekran-tv.apk", "Prizma Home"),
             Item("com.barslan.tvtarayici", "tv-tarayici.apk", "TV Tarayıcı"),
+            Item("com.barslan.iptv", "prizma-tv.apk", "Prizma TV"),
         )
         @Volatile private var instance: Updater? = null
         fun get(c: Context) = instance ?: synchronized(this) { instance ?: Updater(c).also { instance = it } }

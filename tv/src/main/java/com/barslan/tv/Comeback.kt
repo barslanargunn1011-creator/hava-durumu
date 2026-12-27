@@ -9,9 +9,9 @@ import android.util.Log
 import android.widget.Toast
 
 /**
- * BuGök kendini güncelleyince Android uygulamayı kapatır ve TV kendi ekranına döner.
- * Güncelleme BuGök açıkken başladıysa kurulumdan sonra ana ekran yeniden öne getirilir.
- * Android arka plandan ekran açmaya yalnızca "diğer uygulamaların üzerinde göster" izniyle (ya da BuGök varsayılan ana ekransa) izin verir.
+ * Prizma Home kendini güncelleyince Android uygulamayı kapatır ve TV kendi ekranına döner.
+ * Güncelleme Prizma Home açıkken başladıysa kurulumdan sonra ana ekran yeniden öne getirilir.
+ * Android arka plandan ekran açmaya yalnızca "diğer uygulamaların üzerinde göster" izniyle (ya da Prizma Home varsayılan ana ekransa) izin verir.
  */
 object Comeback {
     private const val WINDOW = 15 * 60_000L
@@ -28,7 +28,7 @@ object Comeback {
         return at > 0 && System.currentTimeMillis() - at in 0..WINDOW
     }
 
-    /** Kurulumdan hemen önce TV Tarayıcı'daki "BuGök güncelleniyor" ekranını öne getirir (arka plan iş parçacığında çağrılır). */
+    /** Kurulumdan hemen önce TV Tarayıcı'daki "Prizma Home güncelleniyor" ekranını öne getirir (arka plan iş parçacığında çağrılır). */
     fun cover(c: Context) {
         val before = runCatching { c.packageManager.getPackageInfo(c.packageName, 0).lastUpdateTime }.getOrDefault(0L)
         val i = Intent().setClassName("com.barslan.tvtarayici", "com.barslan.tvtarayici.UpdateCover")
@@ -49,7 +49,7 @@ object Comeback {
     private var running = false
 
     /**
-     * Kurulum bitti. BuGök'ün kapanması sürerken TV altta kalan uygulamayı (YouTube gibi) sonradan öne getirebiliyor;
+     * Kurulum bitti. Prizma Home'un kapanması sürerken TV altta kalan uygulamayı (YouTube gibi) sonradan öne getirebiliyor;
      * bu yüzden ilk görünmede bırakılmaz, 12 saniye boyunca arkada kaldıkça yeniden öne alınır.
      */
     fun afterUpdate(c: Context, force: Boolean = false) {
@@ -113,7 +113,7 @@ object Comeback {
         val prefs = Prefs(c)
         if (allowed(c) || System.currentTimeMillis() - prefs.comebackAsked < 86_400_000L) return false
         prefs.comebackAsked = System.currentTimeMillis()
-        Toast.makeText(c, "Güncelleme bitince ana ekrana dönmek için BuGök'e izin ver, sonra Güncelleme'ye yeniden bas", Toast.LENGTH_LONG).show()
+        Toast.makeText(c, "Güncelleme bitince ana ekrana dönmek için Prizma Home'a izin ver, sonra Güncelleme'ye yeniden bas", Toast.LENGTH_LONG).show()
         openPermission(s, c)
         return true
     }

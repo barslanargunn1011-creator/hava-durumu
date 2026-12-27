@@ -63,6 +63,7 @@ fun AyarlarSayfa(git: (Ekran) -> Unit) {
         item { AyarSatiri(Icons.Outlined.SwapHoriz, "Canlı yayın biçimi", "Xtream hesaplarında", if (Merkez.yerel("hls") == "1") "HLS" else "TS") { secim("Canlı yayın biçimi", "hls", "0", listOf("0" to "TS (hızlı açılır)", "1" to "HLS (zayıf internette daha kararlı)"), true) } }
         item { Baslik("Görünüm") }
         if (!TV) item { AyarSatiri(Icons.Outlined.DarkMode, "Tema", deger = mapOf("0" to "Sistem", "1" to "Açık", "2" to "Koyu")[Merkez.yerel("tema", "0")]) { secim("Tema", "tema", "0", listOf("0" to "Sistem", "1" to "Açık", "2" to "Koyu"), true) } }
+        item { val c = LocalContext.current; var a by remember { mutableStateOf(Simge.acikMi(c)) }; AyarSatiri(Icons.Outlined.Palette, "Uygulama simgesi", if (TV) null else "Değişince simge ana ekranda birkaç saniye kaybolup geri gelebilir", if (a) "Aydınlık" else "Koyu") { Menu.ac("Uygulama simgesi", listOf(Sec("Aydınlık", Icons.Outlined.LightMode, a) { a = true; Simge.sec(c, true) }, Sec("Koyu", Icons.Outlined.DarkMode, !a) { a = false; Simge.sec(c, false) })) } }
         item { AyarAnahtar(Icons.Outlined.CleaningServices, "Kanal adlarını sadeleştir", "\"TR: KANAL FHD\" yerine \"KANAL\" yazar", "temiz", "1") }
         item { AyarSatiri(Icons.Outlined.Tune, "Kanal grupları", "Gizle ya da şifreyle kilitle") { git(Grupla(CANLI)) } }
         item { AyarSatiri(Icons.Outlined.Movie, "Film grupları") { git(Grupla(FILM)) } }; item { AyarSatiri(Icons.Outlined.VideoLibrary, "Dizi grupları") { git(Grupla(DIZI)) } }

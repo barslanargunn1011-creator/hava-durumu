@@ -362,7 +362,7 @@ private fun Apps() {
                     Remote.fetchApps(ask = true) { e -> if (e != null) Toast.makeText(c, e, Toast.LENGTH_LONG).show() }
                 }
                 if (real) Hint("TV'de kurulu uygulamalar. Yenisini kurunca kendiliğinden gelir.")
-                else Hint("TV'de BuGök kuruluysa bütün uygulamaların simgeleriyle buraya gelir. İlk seferde TV ekranında izin sorulur.")
+                else Hint("TV'de Prizma Home kuruluysa bütün uygulamaların simgeleriyle buraya gelir. İlk seferde TV ekranında izin sorulur.")
                 if (!real && open.isNotEmpty() && Remote.apps.none { it.pkg == open })
                     Btn("TV'de açık olanı ekle: $open", Modifier.fillMaxWidth(), Line.PLUS, filled = false) { naming = open }
                 if (!real) Hint("Başka bir uygulama eklemek için onu TV'de aç, burada ekleme düğmesi çıkar. Eklediğini silmek için üstüne basılı tut. Uygulama TV'de kurulu olmalı.")

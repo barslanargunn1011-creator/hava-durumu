@@ -132,7 +132,7 @@ class Prefs(ctx: Context) {
     fun installedVersion(apk: String) = p.getLong("ver_$apk", 0)
     fun setInstalledVersion(apk: String, v: Long) = p.edit().putLong("ver_$apk", v).apply()
 
-    /** BuGök'ün kendi güncellemesinin başladığı an; ana ekrana dönülünce 0. */
+    /** Prizma Home'un kendi güncellemesinin başladığı an; ana ekrana dönülünce 0. */
     val comeback: Long get() = p.getLong("comeback", 0)
     fun setComeback(at: Long) {
         p.edit().putLong("comeback", at).commit()

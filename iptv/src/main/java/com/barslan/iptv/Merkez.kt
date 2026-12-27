@@ -110,7 +110,8 @@ object Merkez {
         kat.yenile(k.id) { ekle ->
             val ver = { o: Oge -> n++; ekle(o); val t = System.currentTimeMillis(); if (t - son > 400) { son = t; durumYaz("${k.ad}: %,d".format(Metin.TR, n)) } }
             if (k.xtream) { val x = Xtream(k); x.hesap(); x.doldur({ durumYaz(it) }, ver) }
-            else { val m = M3u(k.id)
+            else {
+                val m = M3u(k.id)
                 val d = File(ctx.filesDir, "liste-${k.id}.m3u")
                 if (k.url.startsWith("dosya:")) { if (!d.exists()) throw IllegalStateException("Dosya bu cihazda yok. Listeyi adresiyle eklersen TV'ye de geçer."); d.bufferedReader().use { m.oku(it, ver) } }
                 else Ag0.akis(k.url, k.ua) { m.oku(Xmltv.ac(it).bufferedReader(), ver) }
@@ -132,8 +133,14 @@ object Merkez {
     fun favori(o: Oge) = kay.oku("fav:" + o.anahtar) != null
     fun favoriCevir(o: Oge) = yaz("fav:" + o.anahtar, if (favori(o)) null else o.json().put("sira", System.currentTimeMillis()).toString())
     fun favoriler(tur: Int? = null): List<Oge> = kay.hepsi("fav:").map { JSONObject(it.v) }.sortedBy { it.optLong("sira") }.map { ogeden(it) }.filter { tur == null || it.tur == tur }
-    fun favoriTasi(o: Oge, yon: Int) { val l = favoriler(o.tur).toMutableList(); val i = l.indexOfFirst { it.anahtar == o.anahtar }; val y = i + yon; if (i < 0 || y !in l.indices) return
-        fun s(x: Oge) = JSONObject(kay.oku("fav:" + x.anahtar)!!).optLong("sira"); val a = s(l[i]); val b = s(l[y]); kay.yaz("fav:" + l[i].anahtar, l[i].json().put("sira", b).toString()); yaz("fav:" + l[y].anahtar, l[y].json().put("sira", a).toString()) }
+    fun favoriTasi(o: Oge, yon: Int) {
+        val l = favoriler(o.tur); val i = l.indexOfFirst { it.anahtar == o.anahtar }; val y = i + yon
+        if (i < 0 || y !in l.indices) return
+        val a = favSira(l[i]); val b = favSira(l[y])
+        kay.yaz("fav:" + l[i].anahtar, l[i].json().put("sira", b).toString())
+        yaz("fav:" + l[y].anahtar, l[y].json().put("sira", a).toString())
+    }
+    private fun favSira(x: Oge) = JSONObject(kay.oku("fav:" + x.anahtar) ?: "{}").optLong("sira")
 
     data class Son(val oge: Oge, val konum: Long, val sure: Long, val zaman: Long) { val oran get() = if (sure > 0) (konum.toFloat() / sure).coerceIn(0f, 1f) else 0f; val bitti get() = sure > 0 && konum > sure * 0.94 }
     private fun son(x: Kayit) = JSONObject(x.v).let { Son(ogeden(it), it.optLong("ko"), it.optLong("su"), x.t) }
