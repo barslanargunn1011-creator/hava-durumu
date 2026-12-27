@@ -54,8 +54,8 @@ val RENKAD = listOf("Kırmızı", "Siyah", "Mavi", "Sarı")
 object TasResim {
     private val depo = HashMap<Int, Bitmap>()
     private var toplam = 0
-    /** yuz: 0..103, 104 sahte okey (yıldız), -1 arka yüz */
-    fun al(yuz: Int, en: Int): Bitmap = depo.getOrPut((yuz + 1) * 4096 + en) {
+    /** yuz: 0..103, 104 sahte okey (yıldız), -1 arka yüz, -2 ters duran okey (altın) */
+    fun al(yuz: Int, en: Int): Bitmap = depo.getOrPut((yuz + 2) * 4096 + en) {
         if (++toplam > 700) { depo.clear(); toplam = 0 }
         val w = en.toFloat()
         val h = w * 1.38f
@@ -66,12 +66,18 @@ object TasResim {
             val r = w * .15f
             p.color = 0x55000000; p.maskFilter = BlurMaskFilter(maxOf(1f, w * .05f), BlurMaskFilter.Blur.NORMAL)
             c.drawRoundRect(RectF(w * .05f, w * .1f, w * .95f, h + w * .09f), r, r, p)
-            p.maskFilter = null; p.color = 0xFFC9BFA8.toInt()
+            p.maskFilter = null; p.color = (if (yuz == -2) 0xFFB37400 else 0xFFC9BFA8).toInt()
             c.drawRoundRect(RectF(0f, w * .05f, w, h + w * .05f), r, r, p)
-            p.shader = LinearGradient(0f, 0f, 0f, h, 0xFFFFFDF6.toInt(), 0xFFEFE8D8.toInt(), Shader.TileMode.CLAMP)
+            p.shader = LinearGradient(0f, 0f, 0f, h, (if (yuz == -2) 0xFFFFE27A else 0xFFFFFDF6).toInt(), (if (yuz == -2) 0xFFF2A81D else 0xFFEFE8D8).toInt(), Shader.TileMode.CLAMP)
             c.drawRoundRect(RectF(0f, 0f, w, h), r, r, p)
             p.shader = null
-            if (yuz >= SAHTE) {
+            if (yuz == -2) {
+                p.style = Paint.Style.STROKE; p.strokeWidth = w * .055f; p.color = 0xE6FFFFFF.toInt()
+                c.drawRoundRect(RectF(w * .14f, w * .14f, w * .86f, h - w * .14f), w * .1f, w * .1f, p)
+                p.style = Paint.Style.FILL; p.color = 0xFFFFFFFF.toInt()
+                val e = android.graphics.Path().apply { moveTo(w / 2, h * .5f - w * .2f); lineTo(w * .66f, h * .5f); lineTo(w / 2, h * .5f + w * .2f); lineTo(w * .34f, h * .5f); close() }
+                c.drawPath(e, p)
+            } else if (yuz >= SAHTE) {
                 p.color = 0xFFD3202C.toInt()
                 val yol = android.graphics.Path()
                 for (i in 0 until 10) { val a = Math.PI * (i / 5.0 - .5); val q = w * (if (i % 2 == 0) .34f else .15f); val x = w / 2 + (q * Math.cos(a)).toFloat(); val y = h * .5f + (q * Math.sin(a)).toFloat(); if (i == 0) yol.moveTo(x, y) else yol.lineTo(x, y) }
@@ -168,7 +174,7 @@ fun MasaEkrani() {
         val siraBende = o.durum == 0 && o.sira == ben
 
         /** Okey elde ve yerde ters durur; atılırsa yüzü görünür. */
-        fun yuz(t: Int) = if (o.kural.okey(t)) -1 else t
+        fun yuz(t: Int) = if (o.kural.okey(t)) -2 else t
 
         fun hedefler(): List<Hedef> {
             val l = ArrayList<Hedef>()
@@ -300,7 +306,7 @@ fun MasaEkrani() {
                     val b = TasResim.al(minOf(t.yuz, SAHTE), t.w.toInt())
                     val o2 = z[2] / t.w
                     c.drawBitmap(b, null, RectF(z[0], z[1], z[0] + b.width * o2, z[1] + b.height * o2), sf)
-                    if (o.kural.okey(t.id)) { boya.style = Paint.Style.STROKE; boya.strokeWidth = maxOf(1.5f * dp, z[2] * .06f); boya.color = 0xFFFFC94D.toInt(); c.drawRoundRect(RectF(z[0], z[1], z[0] + z[2], z[1] + z[2] * 1.38f), z[2] * .15f, z[2] * .15f, boya); boya.style = Paint.Style.FILL }
+                    if (o.kural.okey(t.id)) { boya.style = Paint.Style.STROKE; boya.strokeWidth = maxOf(1.5f * dp, z[2] * .06f); boya.color = 0xFFFFF0B8.toInt(); c.drawRoundRect(RectF(z[0], z[1], z[0] + z[2], z[1] + z[2] * 1.38f), z[2] * .15f, z[2] * .15f, boya); boya.style = Paint.Style.FILL }
                 }
             }
         }
