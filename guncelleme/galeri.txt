@@ -1,3 +1,4 @@
+Fotoğraf Stüdyosu: araç simgeleri tek düzen ve biraz kalın, yazılar büyütüldü.
 Yeni düzenleyici: Geliştir (otomatik, gölge, ayrıntı, seçmeli nokta, eğri, perspektif), eski fotoğraf onarma ve çok daha doğal Nesne sil. Kayıt 4000 piksele çıktı.
 Yeni: Kolaj. 2–9 fotoğraf seçip Oluştur'a dokun; düzen, oran, boşluk, köşe ve zemin rengini ayarla. PDF de artık Oluştur'un içinde.
 Yeni: Anılar. Geçen yıl bugünün ve mevsimlerin fotoğraflarından müzikli kısa video yapar; Fotoğraflar sayfasının başında durur.
@@ -7,4 +8,3 @@ Ana ekran widget'ları her boyda kaydırmalı: yukarı aşağı kaydırınca sı
 Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
 Yeni 2×1 ana ekran widget'ı: fotoğraf.
 Galeri: seçilenleri PDF yap, konumsuz paylaş ve videodan kare yakala.
-Fotoğraf Stüdyosu: araç simgeleri tek düzen ve biraz kalın, yazılar büyütüldü.
