@@ -10,7 +10,7 @@ def bas(t,s=3):
     if not m: print("BULUNAMADI",t); return False
     a,b,c,d=map(int,m.groups()); sh("shell","input","tap",str((a+c)//2),str((b+d)//2)); time.sleep(s); return True
 P="com.barslan.anaekran"
-sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","settings","put","system","accelerometer_rotation","0"); sh("shell","wm","size","1920x1080"); sh("shell","wm","density","320"); time.sleep(3)
+sh("shell","settings","put","global","hide_error_dialogs","1"); sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","settings","put","system","accelerometer_rotation","0"); sh("shell","wm","size","1920x1080"); sh("shell","wm","density","320"); time.sleep(3)
 sh("install","-r","-g",glob.glob("tv/build/outputs/apk/release/*.apk")[0],t=300)
 def ac(): sh("shell","am","start","-W","-n",P+"/com.barslan.tv.MainActivity"); time.sleep(6)
 ac(); time.sleep(6); cek("1-ana")
