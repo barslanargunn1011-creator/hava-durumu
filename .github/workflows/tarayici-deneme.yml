@@ -13,10 +13,6 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - run: |
-          for u in "https://www.tff.org/Default.aspx?pageID=198" "https://bjk.com.tr/favicon.ico" "https://bjk.com.tr/"; do curl -sSL -m 25 -A "Mozilla/5.0 (Linux; Android 14) Mobile" -D h.txt -o x.html -w "SONUC %{http_code} %{size_download} %{url_effective}\n" "$u" || true; grep -i -E "content-type|location" h.txt || true; done
-          curl -sSL -m 25 -A "Mozilla/5.0 (Linux; Android 14) Mobile" -o x.html "https://www.tff.org/Default.aspx?pageID=198" || true
-          echo "SAYI $(grep -aoi 'kulupI[dD]=' x.html | wc -l) $(grep -aoiE '[0-9]{2}\.[0-9]{2}\.[0-9]{4}' x.html | wc -l)"; grep -abo "Sezonu Puan Cetveli" x.html | head -3; grep -aE -m3 -A12 'haftaninMaclari|macId=' x.html | iconv -f windows-1254 -t utf-8 -c | cut -c1-700 | head -60
       - run: gradle :tarayici:assembleDebug
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

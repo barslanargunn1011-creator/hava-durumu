@@ -87,20 +87,15 @@ object Bilgi {
     }
     suspend fun namaz(c: Context, il: Il): Namaz? { val g = LocalDate.now(ISTANBUL); return vakit(c, il, g)?.let { Namaz(it, vakit(c, il, g.plusDays(1))?.first()?.second) } }
 
-    private val parca = Regex("(\\d{2}\\.\\d{2}\\.\\d{4})(?:\\s|&nbsp;)*(\\d{2}:\\d{2})?|kulupI[Dd]=(\\d+)[^>]*>\\s*([^<]+?)\\s*</a>|macId=(\\d+)[^>]*>(.*?)</a>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-    fun maclariCoz(html: String): List<Mac> {
-        val son = html.indexOf("Sezonu Puan Cetveli").let { if (it < 0) html.length else it }; val l = mutableListOf<Mac>()
-        var g: LocalDate? = null; var s: LocalTime? = null; val t = mutableListOf<String>(); var skor = ""
-        for (m in parca.findAll(html.substring(0, son))) {
-            val x = m.groupValues
-            when {
-                x[1].isNotEmpty() -> { g = runCatching { LocalDate.parse(x[1], DateTimeFormatter.ofPattern("dd.MM.yyyy")) }.getOrNull(); s = x[2].takeIf { it.isNotEmpty() }?.let { runCatching { LocalTime.parse(it) }.getOrNull() }; t.clear(); skor = "" }
-                x[3].isNotEmpty() -> { t += takim(duz(x[4])); if (t.size == 2) { g?.let { l += Mac(it.atTime(s ?: LocalTime.MIDNIGHT), s != null, t[0], t[1], skor) }; t.clear(); skor = "" } }
-                x[5].isNotEmpty() -> duz(x[6]).let { if (Regex("\\d+\\s*-\\s*\\d+").containsMatchIn(it)) skor = it.replace(" ", "") }
-            }
-        }
-        return l.distinctBy { it.ev + it.dep }.sortedBy { it.zaman }
-    }
+    /** Satır: tarih ve saat | ev sahibi | skor | deplasman. */
+    fun maclariCoz(html: String): List<Mac> = html.split(Regex("<tr[^>]*haftaninMaclariTr[^>]*>", RegexOption.IGNORE_CASE)).drop(1).mapNotNull { tr ->
+        val h = tr.substringBefore("</tr").split(Regex("<td\\b", RegexOption.IGNORE_CASE)).drop(1).map { duz(it.substringAfter('>')) }; if (h.size < 4) return@mapNotNull null
+        val g = Regex("\\d{2}\\.\\d{2}\\.\\d{4}").find(h[0])?.value ?: return@mapNotNull null; val s = Regex("\\d{2}:\\d{2}").find(h[0])?.value
+        val skor = Regex("(\\d+)\\s*-\\s*(\\d+)").find(h[2])?.let { it.groupValues[1] + "-" + it.groupValues[2] }.orEmpty()
+        LocalDate.parse(g, DateTimeFormatter.ofPattern("dd.MM.yyyy")).atTime(s?.let { LocalTime.parse(it) } ?: LocalTime.MIDNIGHT).let { Mac(it, s != null, takim(yazim(h[1])), takim(yazim(h[3])), skor) }
+    }.distinctBy { it.ev + it.dep }.sortedBy { it.zaman }
+    /** "BEŞİKTAŞ A.Ş." -> "Beşiktaş A.ş." */
+    private fun yazim(a: String) = a.split(' ').filter { it.isNotEmpty() }.joinToString(" ") { k -> k.lowercase(TR).replaceFirstChar { it.titlecase(TR) } }
     /** Sponsor ve şirket eki olmadan takım adı. */
     fun takim(a: String) = a.replace(Regex("\\s*(A\\.?Ş\\.?|Futbol Kulübü|Sportif Faaliyetler|F\\.?K\\.?)(?=\\s|$)", RegexOption.IGNORE_CASE), "").replace(Regex("^(Tümosan|Corendon|Çaykur|Arca|Rams|Zecorner|İkas|Hesap\\.com|Bitexen|Trendyol|Mondihome|Net Global|Onvo|Atakaş|Bellona|Siltaş|Yılport)\\s+", RegexOption.IGNORE_CASE), "").trim()
     suspend fun maclar(c: Context) = al(c, "maclar", "https://www.tff.org/Default.aspx?pageID=198", 60, 3000) { t -> maclariCoz(t).ifEmpty { null } }
