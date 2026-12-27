@@ -67,6 +67,7 @@ import androidx.compose.material.icons.rounded.Headset
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Brush
@@ -120,6 +121,9 @@ fun App(tick: Int) {
             { m -> ui.post { testLog = (testLog ?: return@post) + m + "\n" } },
         ).also { it.start() }
     }
+
+    var aranan by remember { mutableStateOf<Saved?>(null) }
+    aranan?.let { s -> BulPenceresi(s) { aranan = null } }
 
     testLog?.let { log ->
         AlertDialog(
@@ -211,6 +215,7 @@ fun App(tick: Int) {
                             if (!Popup.preview(c, s.name, s.style))
                                 Toast.makeText(c, "Önce “Diğer uygulamaların üzerinde göster” iznini ver.", Toast.LENGTH_LONG).show()
                         }
+                        IconAction(Icons.Rounded.NotificationsActive, "Bul") { aranan = s }
                         if (s.style == 3) IconAction(Icons.Rounded.Science, "Huawei testi") { runTest(s.address) }
                         IconAction(Icons.Rounded.Delete, "Kaldır", Color(0xFFFF6B6B)) { Store.remove(c, s.address); saved = Store.all(c) }
                     }
