@@ -150,9 +150,9 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
 
     Column(Modifier.fillMaxSize().background(AI_BG)) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { geri() }) { Text("‹", color = ED_INK, fontSize = 30.sp) }
-            Text("Fotoğraf Stüdyosu", Modifier.weight(1f), color = ED_INK, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            if (history.isNotEmpty() && tool == Tool.MENU) TextButton(onClick = { image = history.removeAt(history.lastIndex); changed = history.isNotEmpty() }) { Text("Geri al", color = ED_INK, fontSize = 15.sp) }
+            TextButton(onClick = { geri() }) { Text("‹", color = ED_INK, fontSize = 34.sp) }
+            Text("Fotoğraf Stüdyosu", Modifier.weight(1f), color = ED_INK, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            if (history.isNotEmpty() && tool == Tool.MENU) TextButton(onClick = { image = history.removeAt(history.lastIndex); changed = history.isNotEmpty() }) { Text("Geri al", color = ED_INK, fontSize = 17.sp) }
             if (changed && tool == Tool.MENU) TextButton(enabled = !busy, onClick = {
                 val img = image ?: return@TextButton
                 busy = true
@@ -162,7 +162,7 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                     toast(c, if (uri != null) "Kopya olarak kaydedildi (Resimler › Düzenlenenler)" else "Kaydedilemedi")
                     if (uri != null) onClose(true)
                 }
-            }) { Text("Kaydet", Modifier.clip(RoundedCornerShape(20.dp)).background(PEMBE).padding(horizontal = 16.dp, vertical = 9.dp), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            }) { Text("Kaydet", Modifier.clip(RoundedCornerShape(20.dp)).background(PEMBE).padding(horizontal = 16.dp, vertical = 9.dp), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = PEMBE)
 
@@ -228,21 +228,21 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                         verticalAlignment = Alignment.CenterVertically) {
                         LineIcon(Line.SPARKLE, Color.White, 26.dp)
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text("Gemini · ChatGPT · Claude", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text("Fotoğrafı istediğin komutla yapay zekâya gönder", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                            Text("Gemini · ChatGPT · Claude", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Fotoğrafı istediğin komutla yapay zekâya gönder", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
                         }
-                        Text("›", color = Color.White, fontSize = 24.sp)
+                        Text("›", color = Color.White, fontSize = 27.sp)
                     }
                 }
                 Tool.ZEMIN -> {
-                    Text(if (on == null) "Arka plan ayrılıyor…" else "Yeni zemini seç", color = ED_INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (on == null) "Arka plan ayrılıyor…" else "Yeni zemini seç", color = ED_INK, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     if (on != null) {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             listOf("Saydam" to 0, "Bulanık" to 1, "Beyaz" to 0xFFFFFFFF.toInt(), "Siyah" to 0xFF000000.toInt(), "Mavi" to 0xFF2F6FD6.toInt(), "Yeşil" to 0xFF1F9D57.toInt(), "Kırmızı" to 0xFFD23B3B.toInt(), "Sarı" to 0xFFF2B632.toInt()).forEach { (ad, r) ->
                                 Text(ad, Modifier.clip(RoundedCornerShape(22.dp)).background(AI_CARD).clickable {
                                     val o = on; val img = image
                                     if (o != null && img != null) scope.launch { preview = if (r == 0) o else withContext(Dispatchers.Default) { zeminKoy(o, img, if (r == 1) null else r) } }
-                                }.padding(horizontal = 18.dp, vertical = 13.dp), color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                }.padding(horizontal = 18.dp, vertical = 13.dp), color = ED_INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         Uygula("Uygula") { preview?.let { push(it) }; geri() }
@@ -250,9 +250,9 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                 }
                 Tool.CIKARTMA -> {
                     val hazir = cikartma
-                    if (hazir == null) Text("Çıkartma hazırlanıyor…", color = ED_INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    if (hazir == null) Text("Çıkartma hazırlanıyor…", color = ED_INK, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     else {
-                        Text(if (cikSay < 3) "$cikSay çıkartman var. WhatsApp paketi en az 3 çıkartma ister." else "$cikSay çıkartman var.", color = ED_INK, fontSize = 15.sp)
+                        Text(if (cikSay < 3) "$cikSay çıkartman var. WhatsApp paketi en az 3 çıkartma ister." else "$cikSay çıkartman var.", color = ED_INK, fontSize = 17.sp)
                         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Uygula("Pakete kaydet", Modifier.weight(1f)) {
                                 scope.launch {
@@ -271,31 +271,31 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                         listOf("Serbest" to 0f, "Kare" to 1f, "4:5" to 0.8f, "16:9" to 16f / 9, "9:16" to 9f / 16).forEach { (ad, o) ->
                             Text(ad, Modifier.clip(RoundedCornerShape(22.dp)).background(if (oran == o) PEMBE else AI_CARD).clickable {
                                 oran = o; image?.let { b -> kare = oranKare(o, b.width, b.height) }
-                            }.padding(horizontal = 18.dp, vertical = 13.dp), color = if (oran == o) Color.White else ED_INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            }.padding(horizontal = 18.dp, vertical = 13.dp), color = if (oran == o) Color.White else ED_INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         }
                         Text("Döndür", Modifier.clip(RoundedCornerShape(22.dp)).background(AI_CARD).clickable { image?.let { push(cevir(it)); kare = oranKare(oran, it.height, it.width) } }
-                            .padding(horizontal = 18.dp, vertical = 13.dp), color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            .padding(horizontal = 18.dp, vertical = 13.dp), color = ED_INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Uygula("Kırp") { image?.let { push(kirp(it, kare)) }; geri() }
                 }
                 Tool.YAZI -> {
-                    BasicTextField(metin, { metin = it }, textStyle = TextStyle(color = ED_INK, fontSize = 17.sp), cursorBrush = SolidColor(PEMBE),
+                    BasicTextField(metin, { metin = it }, textStyle = TextStyle(color = ED_INK, fontSize = 19.sp), cursorBrush = SolidColor(PEMBE),
                         modifier = Modifier.fillMaxWidth().imePadding().clip(RoundedCornerShape(18.dp)).background(AI_CARD).padding(15.dp),
-                        decorationBox = { ic -> if (metin.isEmpty()) Text("Yazını buraya yaz", color = AI_MUTED, fontSize = 17.sp); ic() })
+                        decorationBox = { ic -> if (metin.isEmpty()) Text("Yazını buraya yaz", color = AI_MUTED, fontSize = 19.sp); ic() })
                     Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         listOf(0xFFFFFFFF, 0xFF000000, 0xFFFFD23F, 0xFFFF4F6D, 0xFF3D8BFF, 0xFF22C073, 0xFFFF8A2B).map { it.toInt() }.forEach { r ->
                             Box(Modifier.size(40.dp).clip(CircleShape).background(if (r == yaziRenk) PEMBE else Color(0x33000000)).clickable { yaziRenk = r }.padding(if (r == yaziRenk) 4.dp else 1.dp).clip(CircleShape).background(Color(r)))
                         }
                     }
                     SliderRow("Boyut", yaziBoy, 0.04f..0.28f) { yaziBoy = it }
-                    Text("Yazıyı parmağınla sürükleyip yerini değiştir.", color = AI_MUTED, fontSize = 14.sp)
+                    Text("Yazıyı parmağınla sürükleyip yerini değiştir.", color = AI_MUTED, fontSize = 16.sp)
                     Spacer(Modifier.height(8.dp))
                     Uygula("Yazıyı ekle") { if (metin.isBlank()) toast(c, "Önce yazını yaz") else { image?.let { push(yaziEkle(it, metin, yaziRenk, yaziBoy, yaziYer.x, yaziYer.y)) }; metin = ""; geri() } }
                 }
                 Tool.ERASE -> {
-                    Text("Silmek istediğin yerin üzerini parmağınla boya, sonra Sil'e bas.", color = AI_MUTED, fontSize = 13.sp)
+                    Text("Silmek istediğin yerin üzerini parmağınla boya, sonra Sil'e bas.", color = AI_MUTED, fontSize = 15.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Fırça", color = ED_INK, fontSize = 13.sp)
+                        Text("Fırça", color = ED_INK, fontSize = 15.sp)
                         Slider(brush, { brush = it }, valueRange = 12f..90f, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -326,15 +326,15 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                 }
                 Tool.GELISTIR, Tool.ONAR -> {}
                 Tool.SEND -> {
-                    Text("Ne yapılsın?", color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("Ne yapılsın?", color = ED_INK, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("Nesne sil", "Arka planı kaldır", "Kaliteyi artır", "Işık ve renk", "Gökyüzü", "Eski fotoğraf onar").forEachIndexed { i, label ->
                             Text(label, Modifier.clip(RoundedCornerShape(16.dp)).background(if (prompt == PROMPTS[i]) PEMBE else AI_CARD)
                                 .clickable { prompt = PROMPTS[i] }.padding(horizontal = 12.dp, vertical = 7.dp),
-                                color = if (prompt == PROMPTS[i]) Color.White else ED_INK, fontSize = 13.sp)
+                                color = if (prompt == PROMPTS[i]) Color.White else ED_INK, fontSize = 15.sp)
                         }
                     }
-                    BasicTextField(prompt, { prompt = it }, textStyle = TextStyle(color = ED_INK, fontSize = 14.sp), cursorBrush = SolidColor(ED_INK),
+                    BasicTextField(prompt, { prompt = it }, textStyle = TextStyle(color = ED_INK, fontSize = 16.sp), cursorBrush = SolidColor(ED_INK),
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(AI_CARD).padding(12.dp))
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ASSISTANTS.forEach { a ->
@@ -349,12 +349,12 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                                 Box(Modifier.size(34.dp).clip(CircleShape).background(a.color), contentAlignment = Alignment.Center) {
                                     Text(a.name.first().toString(), color = Color.White, fontWeight = FontWeight.Bold)
                                 }
-                                Text(a.name, color = ED_INK, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+                                Text(a.name, color = ED_INK, fontSize = 15.sp, modifier = Modifier.padding(top = 6.dp))
                             }
                         }
                     }
                     Text("Komut panoya da kopyalanır; uygulama açılınca yazı alanına yapıştırabilirsin. Düzenlenen görseli o uygulamadan kaydedebilirsin.",
-                        color = AI_MUTED, fontSize = 11.sp, modifier = Modifier.padding(top = 8.dp))
+                        color = AI_MUTED, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         }
@@ -382,14 +382,14 @@ private fun sendTo(c: Context, a: Assistant, uri: Uri, prompt: String) {
 private fun Arac(icon: Int, ad: String, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.height(80.dp).clip(RoundedCornerShape(22.dp)).background(AI_CARD).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon), null, Modifier.size(30.dp))
-        Text(ad, Modifier.padding(top = 6.dp), color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(ad, Modifier.padding(top = 6.dp), color = ED_INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
 @Composable
 private fun Uygula(t: String, modifier: Modifier = Modifier.fillMaxWidth(), zemin: Color = PEMBE, onClick: () -> Unit) =
     Box(modifier.height(54.dp).clip(RoundedCornerShape(27.dp)).background(zemin).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(t, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(t, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 
 /** Saydam yerler belli olsun diye dama deseni. */
@@ -438,7 +438,7 @@ private fun kareCek(k: android.graphics.RectF, kose: Int, dx: Float, dy: Float, 
 @Composable
 private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.width(84.dp), color = ED_INK, fontSize = 13.sp)
+        Text(label, Modifier.width(84.dp), color = ED_INK, fontSize = 15.sp)
         Slider(value, onChange, valueRange = range, modifier = Modifier.weight(1f))
     }
 }
