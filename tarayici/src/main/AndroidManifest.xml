@@ -48,5 +48,13 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/kisayollar" />
         </activity>
         <service android:name=".VideoServis" android:exported="false" android:foregroundServiceType="dataSync" />
+        <receiver android:name=".AramaWidget" android:label="Arama çubuğu (4×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_arama" />
+        </receiver>
+        <receiver android:name=".AramaMini" android:label="Arama çubuğu (2×1)" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_arama_mini" />
+        </receiver>
     </application>
 </manifest>

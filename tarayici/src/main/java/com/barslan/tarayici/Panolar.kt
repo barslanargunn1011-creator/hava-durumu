@@ -238,6 +238,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 Secenek("Tema", listOf("Sistem", "Gündüz", "Gece"), a.tema) { i -> d { it.copy(tema = i) } }
                 Secenek("Adres çubuğu", listOf("Üstte", "Altta"), if (a.altta) 1 else 0) { i -> d { it.copy(altta = i == 1) } }
                 Anahtar("Ana sayfada bilgi kartları", "Hava, namaz, maç, haberler ve araçlar.", a.kartlar) { v -> d { it.copy(kartlar = v) } }
+                Row(Modifier.fillMaxWidth().clickable { if (!AramaWidget.ekle(m.act)) m.mesaj("Ana ekrana uzun basıp Widget'lardan Tarayıcı'yı seç") }.padding(vertical = 14.dp)) { Text("Ana ekrana arama çubuğu ekle", color = Yazi, fontSize = 16.sp) }
                 var iller by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth().clickable { iller = true }.padding(vertical = 14.dp)) { Text("İl (hava ve namaz için)", Modifier.weight(1f), color = Yazi, fontSize = 16.sp); Text(a.il, color = Mavi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 if (iller) IlListesi(m) { iller = false }
