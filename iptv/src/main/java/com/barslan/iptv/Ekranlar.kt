@@ -168,16 +168,6 @@ fun Vitrin(l: List<Oge>, ilk: Boolean, git: (Ekran) -> Unit) {
     }
 }
 
-// ---------- Profiller ----------
-@Composable
-fun ProfilDugmesi() { var yeni by remember { mutableStateOf<Merkez.Profil?>(null) }; var pin by remember { mutableStateOf<(() -> Unit)?>(null) }; Merkez.surum; val p = Merkez.profil
-    fun gec(x: Merkez.Profil) { if (Merkez.cocuk && !x.cocuk && Merkez.pinVar) pin = { Merkez.profilSec(x.id) } else Merkez.profilSec(x.id) }
-    fun duzen(x: Merkez.Profil) = Menu.ac(x.ad, buildList { add(Sec("Adını değiştir", Icons.Outlined.Edit) { yeni = x }); if (x.id.isNotEmpty()) { add(Sec("Çocuk profili", Icons.Outlined.ChildCare, x.cocuk, "Yalnızca çocuk, çizgi ve animasyon grupları görünür") { Merkez.profilYaz(x.copy(cocuk = !x.cocuk)); if (Merkez.profilId == x.id) Merkez.profilSec(x.id) }); add(Sec("Günlük süre", Icons.Outlined.Timer, alt = if (x.dk == 0) "Sınır yok" else "${x.dk} dakika", kapat = false) { Menu.ac("Günlük süre", listOf(0, 30, 45, 60, 90, 120, 180).map { d -> Sec(if (d == 0) "Sınır yok" else "$d dakika", secili = d == x.dk) { Merkez.profilYaz(x.copy(dk = d)) } }, "Yalnızca çocuk profilinde geçerli. Süre dolunca şifreyle 30 dakika eklenebilir.") }); add(Sec("Profili sil", Icons.Outlined.DeleteOutline, renk = Renk.kirmizi) { Merkez.profilSil(x) }) } })
-    Kutu(Modifier.size(46.dp), RoundedCornerShape(50), if (p.cocuk) Color(0xFF2B8C6B) else Color(0xFF7A5AE0), "profil", buyume = 1.1f, tik = { Menu.ac("Kim izliyor?", Merkez.profiller.map { x -> Sec(x.ad, if (x.cocuk) Icons.Outlined.ChildCare else Icons.Outlined.Person, x.id == p.id) { gec(x) } } + if (Merkez.cocuk) emptyList() else listOf(Sec("Profil ekle", Icons.Outlined.PersonAdd) { yeni = Merkez.Profil(Merkez.yeniId(), "", false) }, Sec("Bu profili düzenle", Icons.Outlined.Edit, kapat = false) { duzen(p) }), "Favoriler, geçmiş ve hatırlatmalar kişiye özeldir") }) { Yazi1(p.ad.take(1).uppercase(Metin.TR), 18.sp, Color.White, FontWeight.Bold, Modifier.align(Alignment.Center)) }
-    yeni?.let { y -> Panel({ yeni = null }) { var a by remember { mutableStateOf(y.ad) }; var c by remember { mutableStateOf(y.cocuk) }; val yeniMi = y.ad.isEmpty(); Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Yazi1(if (yeniMi) "Yeni profil" else "Profil adı", 20.sp, kalin = FontWeight.Bold); Alan("Ad", a, ilk = true) { a = it }; if (y.id.isNotEmpty()) Cip("Çocuk profili", c) { c = !c }; Dugme("Kaydet", Icons.Outlined.Check, true, m = Modifier.fillMaxWidth()) { if (a.isNotBlank()) { Merkez.profilYaz(y.copy(ad = a.trim(), cocuk = c)); if (yeniMi) Merkez.profilSec(y.id); yeni = null } } } } }
-    pin?.let { f -> PinPaneli("Şifre", { pin = null }) { if (Merkez.kilitAc(it)) { Merkez.kilitle(); pin = null; f(); true } else false } }
-}
-
 // ---------- Oyuncu ----------
 @Composable
 fun OyuncuSayfa(kisi: String, git: (Ekran) -> Unit, geri: () -> Unit) { val l by oku<List<Oge>?>(null, kisi, Merkez.katSurum) { Tmdb.kisi(kisi).flatMap { (ad, t) -> listOfNotNull(Merkez.kat.tamAd(ad, t)) }.distinctBy { it.anahtar } }

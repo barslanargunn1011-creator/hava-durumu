@@ -153,6 +153,7 @@ def kumanda():
     var("Bağlı","kumanda bağlı"); bas("NTV",5); bas("+",2); cek("51-kumanda-ac"); print("KOMUT kumandadan:", [(k["t"],k.get("c") or k.get("oge",{}).get("ad")) for k in komutlar if k["t"]!="durum"])
 def kisa():
     ac("--es","tv","0"); time.sleep(6); bas("Liste ekle"); ekle(); bas("Ekle",9); var("Canlı kanallar","liste eklendi"); bas("Canlı",3)
+    bas("Ana",3); bas("Ben",2); cek("60-kim"); bas("Profil ekle",3); cek("61-yeni"); bas("Ad",.8); yaz("Eda"); tus(111); bas("Ninja",1) or bas("Astronot",1); cek("62-secili"); sh("shell","input","swipe","540","1900","540","900","300"); time.sleep(1); bas("Kaydet",3); cek("63-ana"); bas("Eda",2); cek("64-kim2"); bas("Ben",3); bas("Canlı",3)
     bas("TRT 1",2,uzun=True); bas("Favorilere ekle",2); bas("Tümü",2); bas("NTV",2,uzun=True); bas("Favorilere ekle",2)
     bas("ATV",7); time.sleep(3); akiyor("canlı"); tus(4,2); bas("Kapat",1)
     sh("shell","am","start","-W","-a","android.intent.action.VIEW","-d","'bariptv://esles?kod=ABCD-EFGH-2345&h=10.0.2.2&p=47200'",P); time.sleep(8); tus(3,2)
