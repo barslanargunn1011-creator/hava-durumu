@@ -121,7 +121,7 @@ fun Afet(m: Motor, kapat: () -> Unit) { val c = m.act.applicationContext; val gi
     Sayfa("Afet", kapat) { Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         Panel {
             Baglanti(Icons.Outlined.Call, "112'yi ara", "Numara çevirme ekranı açılır") { runCatching { m.act.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"))) } }
-            Baglanti(Icons.Outlined.Place, "Toplanma alanını bul", "e-Devlet, giriş gerekmez") { git("https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama") }
+            Baglanti(Icons.Outlined.Place, "Toplanma alanını bul", "e-Devlet sorgulama sayfası") { git("https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama") }
             Baglanti(Icons.Outlined.MenuBook, "AFAD", "Deprem öncesi, anı ve sonrası") { git("https://www.afad.gov.tr") }
         }
         Text("Son depremler", Modifier.padding(start = 24.dp, top = 14.dp, bottom = 4.dp), color = Mavi, fontSize = 15.sp, fontWeight = FontWeight.Bold)

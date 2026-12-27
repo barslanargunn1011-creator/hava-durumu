@@ -48,6 +48,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); al(intent) }
     /** Başka uygulamadan gelen bağlantı, arama ya da paylaşılan metin. */
     private fun al(i: Intent?) {
+        if (i?.action != null && i.action != Intent.ACTION_MAIN) motor.acilacak = "-"   // açık pano kapansın
         when (i?.action) {
             "com.barslan.tarayici.YENI" -> { motor.yeni(); return }
             "com.barslan.tarayici.GIZLI" -> { motor.yeni(gizli = true); return }

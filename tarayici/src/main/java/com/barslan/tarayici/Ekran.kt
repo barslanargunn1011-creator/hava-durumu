@@ -68,7 +68,7 @@ fun Ekran(m: Motor) {
     LaunchedEffect(m.secili) { m.hazirla() }
     // Gizli sekmede ekran görüntüsü alınamaz, son uygulamalarda görünmez
     LaunchedEffect(s.gizli) { m.act.window.run { if (s.gizli) addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
-    LaunchedEffect(m.acilacak) { if (m.acilacak.isNotEmpty()) { pano = m.acilacak; m.acilacak = "" } }
+    LaunchedEffect(m.acilacak) { if (m.acilacak.isNotEmpty()) { pano = m.acilacak.removePrefix("-"); m.acilacak = "" } }
     val acikYazi = s.gizli || gece
     SideEffect { androidx.core.view.WindowCompat.getInsetsController(m.act.window, m.act.window.decorView).run { isAppearanceLightStatusBars = !acikYazi; isAppearanceLightNavigationBars = !acikYazi } }
     val koyu = s.gizli; val zemin = if (koyu) Mor else Zemin; val renk = if (koyu) Color.White else Yazi
@@ -193,7 +193,7 @@ private fun AdresYaz(m: Motor, s: Sekme, zekaIlk: Boolean, ac: (String) -> Unit,
             cevap?.let { c -> item { CevapKarti(c) { if (c.git.isNotEmpty()) ac(c.git) else m.kopyalaYazi(c.sonuc) } } }
             if (t.text.isNotBlank() && t.text != s.url) item { Oneri(Icons.Outlined.AutoAwesome, t.text.trim(), "Yapay zekâya sor, kaynaklarıyla yanıtlasın") { kapat(); m.git(zekaAdresi(t.text.trim())) } }
             if (t.text.isNotBlank() && t.text != s.url) item { Oneri(Icons.Outlined.Search, t.text.trim(), MOTORLAR[if (s.gizli) m.veri.ayar.gizliMotor else m.veri.ayar.motor].first + " ile ara") { kapat(); m.git(m.ayar.ara(t.text.trim(), s.gizli)) } }
-            items(gelen) { x -> Oneri(Icons.Outlined.Search, x, "Arama önerisi") { kapat(); m.git(if (zeka) zekaAdresi(x) else m.ayar.ara(x, false)) } }
+            items(gelen.filter { !it.equals(t.text.trim(), true) }) { x -> Oneri(Icons.Outlined.Search, x, "Arama önerisi") { kapat(); m.git(if (zeka) zekaAdresi(x) else m.ayar.ara(x, false)) } }
             items(if (zeka) emptyList() else oneri) { y -> Oneri(if (y in m.imler(s.gizli)) Icons.Outlined.StarBorder else Icons.Outlined.History, y.ad, y.url.removePrefix("https://")) { kapat(); m.git(y.url) } }
         }
         if (alt) cubuk()

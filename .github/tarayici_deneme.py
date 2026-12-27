@@ -23,7 +23,7 @@ bas("Araçlar"); bas("Aylık brüt maaş (₺)"); sh("shell","input","text","100
 bas("Ara",2); sh("shell","input","text","100%sdolar"); time.sleep(5); cek("09-dolar"); sh("shell","input","keyevent","4"); sh("shell","input","keyevent","4"); time.sleep(1)
 ac("-a","android.intent.action.VIEW","-d","https://tr.wikipedia.org/wiki/Ankara"); time.sleep(14); cek("10-site")
 bas("Menü"); cek("11-menu"); sh("shell","input","keyevent","4"); time.sleep(1); 
-ac("-a","com.barslan.tarayici.YENI"); time.sleep(3); sh("shell","input","swipe","500","1800","500","900"); time.sleep(1); cek("12-ana-alt")
+sh("shell","input","keyevent","4"); time.sleep(1); ac("-a","com.barslan.tarayici.YENI"); time.sleep(3); sh("shell","input","swipe","500","1800","500","900"); time.sleep(1); cek("12-ana-alt")
 x=re.search(r'text="(\d+)"[^>]*bounds="\[(8|9)', sh("shell","cat","/sdcard/u.xml")); sh("shell","input","tap",str(Y["Menü"][0]-147),str(Y["Menü"][1])); time.sleep(3); cek("13-sekme"); sh("shell","input","keyevent","4")
 sh("shell","cmd","uimode","night","yes"); time.sleep(4); sh("shell","input","swipe","500","900","500","1900"); time.sleep(1); cek("14-gece")
 bas("Menü"); cek("15-gece-menu"); sh("shell","input","keyevent","4"); time.sleep(1); bas("Haberler",7); cek("16-gece-haber"); sh("shell","input","keyevent","4"); time.sleep(1)
