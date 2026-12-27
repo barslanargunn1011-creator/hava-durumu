@@ -83,6 +83,8 @@ class MainActivity : ComponentActivity() {
     }
     fun konus() = runCatching { ses.launch(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR")) }
         .onFailure { motor.mesaj("Sesle arama bu telefonda yok") }.let { }
+    /** Geniş videoda ekranı yan çevir. */
+    fun yatay() { requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE }
     fun tamEkran(ac: Boolean) {
         val k = WindowCompat.getInsetsController(window, window.decorView)
         if (ac) { k.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE; k.hide(WindowInsetsCompat.Type.systemBars()); requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR }
