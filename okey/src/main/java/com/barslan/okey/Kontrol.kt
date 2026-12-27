@@ -18,6 +18,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private const val KURAL_SURUMU = 2
+
 enum class Ekran { ANA, MASA, LOBI, AYAR, KURAL }
 enum class Mod { YEREL, EV, KONUK }
 
@@ -58,6 +60,8 @@ object Kontrol {
         intArrayOf(R.raw.tas, R.raw.cek, R.raw.sira).forEachIndexed { i, r -> sesler[i] = ses.load(c.applicationContext, r, 1) }
         @Suppress("DEPRECATION")
         titresim = c.applicationContext.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        // Kurallar değişince yarım kalan oyun silinir, yeni kurallarla baştan başlanır (istatistik kalır)
+        if (ayar.getInt("kural", 1) != KURAL_SURUMU) ayar.edit().remove("oyun").remove("raf").putInt("kural", KURAL_SURUMU).apply()
         yarimOku()
     }
 
