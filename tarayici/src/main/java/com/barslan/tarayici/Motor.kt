@@ -57,6 +57,7 @@ class Motor(val act: MainActivity) {
     private var no = System.currentTimeMillis()
     private val yukseltilen = HashMap<String, Long>(); private val httpKalan = HashSet<String>()
     private val js: String by lazy { act.assets.open("cerez.js").bufferedReader().readText() }
+    private val tamJs: String by lazy { act.assets.open("tam.js").bufferedReader().readText() }
     private val cokProfil = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
 
     private var vekil: DnsVekil? = null; private var dnsBekle = false; private var vekilVar = false
@@ -218,6 +219,7 @@ class Motor(val act: MainActivity) {
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
             WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, mesaj, _, _, _ -> val t = mesaj.data ?: ""; if (t.startsWith("D:")) dosyaGeldi(t) else if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, tamJs, setOf("*"))
         w.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         uygula(s, w)
         w.webViewClient = istemci(s); w.webChromeClient = krom(s)
@@ -301,7 +303,7 @@ class Motor(val act: MainActivity) {
             sekmeler.add(sekmeler.indexOf(s) + 1, y); (m.obj as WebView.WebViewTransport).webView = kur(y); m.sendToTarget(); sec(y); return true
         }
         override fun onCloseWindow(v: WebView) { if (s.anne != 0L) kapat(s) }
-        override fun onShowCustomView(v: View, c: CustomViewCallback) { if (tam != null) { c.onCustomViewHidden(); return }; tam = v; tamKapat = c; act.tamEkran(true) }
+        override fun onShowCustomView(v: View, c: CustomViewCallback) { if (tam != null) { c.onCustomViewHidden(); return }; (v.parent as? android.view.ViewGroup)?.removeView(v); tam = v; tamKapat = c; act.tamEkran(true) }
         override fun onHideCustomView() { tam = null; tamKapat = null; act.tamEkran(false) }
         override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean = act.dosyaSec(cb, p)
         override fun onPermissionRequest(r: PermissionRequest) {
