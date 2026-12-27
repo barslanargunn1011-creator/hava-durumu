@@ -31,6 +31,8 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Ev Masrafları** (`ev/`): Evin ortak bütçesi ve harcamaları. İki telefon 12 haneli aile koduyla eşleşir; aynı Wi-Fi'da ya da kilitli dosyayla birleşir (`Esitle.kt`, AES-GCM), sunucu yoktur. Fişten okuma, her ay tekrarlanan giderler, Ödemeler'den fatura alma.
 
+**Okey** (`okey/`): Reklamsız 101 ve normal okey, telefon için. Bilgisayara karşı ya da aynı Wi-Fi'da (`Ag.kt`, sunucu yok). Kurallar `Oyun.kt`, en iyi dizilim `Tas.kt`, bilgisayar oyuncu `Bot.kt` içindedir; bu üçü Android'e bağlı değildir.
+
 **Şarj Ekranı** (`sarj/`): Şarja takınca açılan tam ekran halka, yüzde ve kalan süre; yatayda büyük saat. Şarjı dinlemek için sessiz bir servis açık kalır (`SarjServis.kt`).
 
 
