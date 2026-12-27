@@ -1,7 +1,7 @@
 import subprocess,time,re,os,json,urllib.request
 os.makedirs("ekran",exist_ok=True); P="com.barslan.market"
 A="https://api.marketfiyati.org.tr/api/v2/"
-def api(y,g): return json.loads(urllib.request.urlopen(urllib.request.Request(A+y,json.dumps(g).encode(),{"Content-Type":"application/json"}),timeout=25).read())
+def api(y,g): return json.loads(urllib.request.urlopen(urllib.request.Request(A+y,json.dumps(g).encode(),{"Content-Type":"application/json","User-Agent":"MarketFiyatlari/1.0 (Android)"}),timeout=25).read())
 from collections import Counter
 for ad,la,lo in (("Pursaklar",40.0390,32.9000),("Keçiören",39.9795,32.8670)):
     n=api("nearest",{"latitude":la,"longitude":lo,"distance":3}); print("SUBE",ad,Counter(x["marketName"] for x in n),[ (x["sellerName"],round(x["distance"])) for x in n[:4]])
