@@ -120,7 +120,7 @@ private val FEATURED = listOf("com.barslan.havadurumu", "com.barslan.muziktube",
 /** Az uygulamalı kategoriler tek rafta toplanır; yeni bir kategori eklenirse kendi rafı kendiliğinden oluşur. */
 private val SHELVES: List<Page.Shelf> = run {
     fun of(title: String, vararg cats: String) = Page.Shelf(title, CATALOG.filter { it.category in cats })
-    val known = setOf("İletişim", "Medya", "Araçlar", "Güvenlik", "Verimlilik", "Finans", "Sağlık", "TV")
+    val known = setOf("İletişim", "Medya", "Araçlar", "Güvenlik", "Verimlilik", "Finans", "Sağlık", "TV", "Oyun")
     val tv = CATALOG.filter { it.category == "TV" || it.pkg == "com.barslan.kumanda" || it.pkg == "com.barslan.yansitma" }
     (listOf(
         of("Arama ve mesajlaşma", "İletişim"),
@@ -129,6 +129,7 @@ private val SHELVES: List<Page.Shelf> = run {
         of("Güvenlik", "Güvenlik"),
         of("Günlük işlerin", "Verimlilik", "Finans", "Sağlık"),
         Page.Shelf("Televizyon", tv),
+        of("Oyunlar", "Oyun"),
     ) + CATALOG.map { it.category }.distinct().filter { it !in known }.map { of(it, it) }).filter { it.apps.isNotEmpty() }
 }
 

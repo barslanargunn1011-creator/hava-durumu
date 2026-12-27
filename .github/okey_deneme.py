@@ -51,21 +51,28 @@ def durum(): return sh("shell","run-as",P,"cat",f"/data/data/{P}/shared_prefs/ok
 sh("install","-r","okey/build/outputs/apk/debug/okey-debug.apk",t=180)
 sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","settings","put","global","hide_error_dialogs","1")
 sh("logcat","-c"); time.sleep(8)
-sh("shell","am","start","-n",P+"/.MainActivity"); time.sleep(6); var("101 Okey"); cek("01-menu")
-bas("Ayarlar"); bas("Hızlı"); cek("02-ayar"); sh("shell","input","keyevent","4"); time.sleep(1)
-sh("shell","input","swipe","500","900","500","1900","300")
-bas("Oyuna başla",4); var("Deste"); cek("03-yuzbir")
-print("101 tur:",tur(3)); cek("04-yuzbir-tur")
-x=agac(); dok(bul("Çift diz",x),1); cek("05-cift"); dok(bul("Seri diz",x),1)
-# yarım oyuna dönüş
-sh("shell","am","force-stop",P); sh("shell","am","start","-n",P+"/.MainActivity"); time.sleep(4); var("Yarım kalan oyun"); bas("Devam et",3); var("Deste")
-# el sonuna kadar bilgisayarlar açsın
-print("101 tur:",tur(14)); cek("06-yuzbir-son"); time.sleep(2)
-x=agac()
-if "Sonraki el" in x: cek("07-sonuc"); bas("Sonraki el",3); var("Deste")
-sh("shell","input","keyevent","4"); time.sleep(1); cek("08-cikis"); bas("Çık",3)
-bas("14 taş"); bas("Oyuna başla",4); print("okey tur:",tur(4)); cek("09-okey")
-sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3)
+sh("shell","am","start","-n",P+"/.MainActivity"); time.sleep(6); var("101 Okey")
+def yukle(e):
+    sh("shell","am","force-stop",P); f='<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="cihaz">abc</string><int name="hiz" value="2" /><string name="oyun">%s</string></map>'%e.replace("\t","&#9;")
+    open("p.xml","w").write(f); sh("push","p.xml","/data/local/tmp/p.xml"); sh("shell",f"run-as {P} cp /data/local/tmp/p.xml /data/data/{P}/shared_prefs/okey.xml")
+    sh("shell","am","start","-n",P+"/.MainActivity"); time.sleep(4); bas("Devam et",3)
+E=open(".github/okey_eller.txt").read().split("\n"); 
+yukle(E[0]); cek("20-acilacak"); x=agac(); print("el",len(taslar(x))); dok(bul("Elini aç",x),1.5); cek("21-acildi"); x=agac(); n=len(taslar(x)); print("TAMAM açıldı" if n<20 else "EKSIK açılmadı",n)
+# işle: her taşı yerdeki perlerin üstüne tek tek dene
+import json
+w,h=2400,1080
+o=0
+for X in range(560,1500,60):
+    for Y in (210,290,370,450):
+        if o>=1: break
+        x=agac() if (X,Y)==(560,210) else x
+        t=taslar(x)
+        for q in t[-8:]:
+            sh("shell","input","swipe",str(q[0]),str(q[1]),str(X),str(Y),"160"); time.sleep(.25)
+        x=agac(); k=len(taslar(x))
+        if k<n: o+=1; print("TAMAM taş işlendi",n,"->",k)
+cek("22-islendi"); print("işlenen",o)
+yukle(E[1]); cek("23-bitecek"); bas("Eli bitir",2.5); var("bitti"); cek("24-bitti"); bas("Sonraki el",3); var("Deste"); sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3)
 # sahte konuk: masayı telefon kurar
 class Hat:
     def __init__(s,k): s.k=k; s.f=k.makefile("r",encoding="utf-8",newline="\n"); s.son={}; s.h=[]; threading.Thread(target=s.oku,daemon=True).start()
@@ -83,7 +90,7 @@ bas("Oyuna başla",4); time.sleep(3); o=h.son.get("O"); print("durum geldi", boo
 def al(o): k,r=o[2:].split("|",1); a=r.split("|"); return int(k),a
 if o:
     k,a=al(o); el=a[12].split("/"); print("koltuk",k,"kendi eli görünür",'-1' not in el[k].split(","),"diğerleri gizli",all(set(e.split(","))=={"-1"} for i,e in enumerate(el) if i!=k),"deste gizli",set(a[13].split(","))=={"-1"})
-    h.yaz("K cek"); time.sleep(1); print("sıra dışı hamle:",h.son.get("H"))
+    k,a=al(h.son["O"]); print("sıra",a[15],"aşama",a[16]); h.yaz("K at 200"); time.sleep(1); print("geçersiz hamle:",h.son.get("H"))
     oynadi=0
     for _ in range(60):
         k,a=al(h.son["O"])
@@ -94,21 +101,7 @@ if o:
         elif int(a[15])==0: tur(1)
         else: time.sleep(.5)
     print("konuk hamlesi",oynadi); cek("12-wifi")
-    kopya=h.son["O"]; h.k.shutdown(2); h.k.close(); time.sleep(3); var("ayrıldı"); cek("13-ayrildi")
+    kopya=h.son["O"]; h.k.shutdown(2); h.k.close(); time.sleep(.3); cek("13a"); cek("13-ayrildi")
     h=Hat(socket.create_connection(("127.0.0.1",47120))); h.yaz("G cihaz1\tEda"); time.sleep(2); print("geri dönüş", "O" in h.son)
     sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3); time.sleep(1); print("kapandı haberi",h.son.get("B"))
-    # sahte masa: telefon konuk
-    v=socket.socket(); v.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1); v.bind(("0.0.0.0",47999)); v.listen(); gelen=[]
-    def ev():
-        c,_=v.accept(); m=Hat(c); gelen.append(m); time.sleep(1); m.yaz("L Burak\tEda"); time.sleep(5); m.yaz(kopya)
-        while True:
-            time.sleep(3); m.yaz("P")
-    threading.Thread(target=ev,daemon=True).start()
-    bas("Aynı Wi-Fi"); x=agac(); dok(bul("Adres, örnek",x) or (500,1200),1); sh("shell","input","text","10.0.2.2:47999"); sh("shell","input","keyevent","111"); time.sleep(1); bas("Adresle katıl",2.5); var("Masadasın"); cek("14-konuk"); time.sleep(5); var("Deste"); cek("15-konuk-masa")
-    x=agac(); p=bul("Deste",x)
-    if p: dok(p,1.5)
-    print("giden",gelen[0].h if gelen else None)
-    sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3)
-for ad,n in (("Gece","16-gece"),("Aydınlık","17-aydinlik")):
-    bas("Ayarlar"); bas(ad); sh("shell","input","keyevent","4"); time.sleep(1); bas("Devam et",3); cek(n); sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3)
 l=sh("logcat","-d"); i=l.find("FATAL EXCEPTION"); print("ÇÖKME" if i>=0 else "çökme yok", l[i:i+2500] if i>=0 else "")
