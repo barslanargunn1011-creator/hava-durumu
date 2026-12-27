@@ -38,4 +38,6 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **E-posta** (`eposta/`): Gmail, Yahoo, iCloud, Yandex ve diğer IMAP hesapları için reklamsız e-posta. Doğrudan IMAP/SMTP (TLS) ile bağlanır, arada sunucu yoktur; uygulama şifresi Android Keystore ile kilitlenir. İleti içinde JavaScript kapalı, uzak resimler izinle açılır. Yeni posta IMAP IDLE ile anında (`Dinle.kt`), yedek olarak 15 dakikada bir (`Kontrol.kt`) denetlenir. Geri alma ve zamanlı gönderme `Giden.kt` içindedir.
 
+**Prizma TV** (`iptv/`): Telefon ve Android TV için tek APK'lı IPTV oynatıcı. Kanal içermez; kullanıcının kendi M3U ya da Xtream listesini oynatır. Yayın akışı (`Epg.kt`), geriye dönük izleme, kayıt ve indirme (`Indir.kt`), cihazda altyazı çevirisi (ML Kit, `Motor.kt`), çoklu ekran, profiller. Telefon ve TV aynı Wi-Fi'da eşleştirme koduyla şifreli eşitlenir (`Takas.kt`, `Ag.kt`), sunucu yoktur. Film ayrıntıları TMDB'den gelir.
+
 **Klavye** (`klavye/`): Gboard tarzı Türkçe klavye. [Expressive Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) (MIT, `klavye/LICENSE`) temelli; Türkçe arayüz ve çevrimdışı Türkçe sözlük, Türkçe–İngilizce birlikte yazma, kısayollar, hazır yanıtlar, çevrimdışı mod ve düzenlenebilir 4 kare paneli eklendi. Kendi Gradle projesidir (`klavye/settings.gradle.kts`).
