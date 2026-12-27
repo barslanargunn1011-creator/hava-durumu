@@ -1,1 +1,0 @@
-Yeni uygulama: parçalı indirme, duraklatıp devam ettirme, kuyruk, hız ve kalan süre, tarayıcıdan ve panodan bağlantı.
