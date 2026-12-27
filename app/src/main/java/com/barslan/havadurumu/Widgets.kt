@@ -81,8 +81,13 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
         if (ids.isEmpty()) continue
         val views = RemoteViews(context.packageName, layout)
         views.setTextViewText(R.id.place, place.name)
-        views.setTextViewText(R.id.temp, deg(w.temp))
-        views.setImageViewBitmap(R.id.icon, weatherBitmap(144, w.code, w.day))
+        if (layout == R.layout.widget_small) {
+            views.setImageViewBitmap(R.id.icon, simgeVeDerece(w.code, w.day, deg(w.temp)))
+            views.setContentDescription(R.id.icon, "${label(w.code)}, ${deg(w.temp)}")
+        } else {
+            views.setTextViewText(R.id.temp, deg(w.temp))
+            views.setImageViewBitmap(R.id.icon, weatherBitmap(144, w.code, w.day))
+        }
         val today = w.days.first()
         if (layout != R.layout.widget_small) {
             views.setTextViewText(R.id.range, "Y:${deg(today.max)} D:${deg(today.min)}")
@@ -136,10 +141,28 @@ fun updateWidgets(context: Context, place: Place, w: Weather) {
                 views.setTextViewText(hugeDayIds[i][2], "${deg(d.max)} / ${deg(d.min)}")
             }
         }
-        setAlertLine(context, views, place, layout != R.layout.widget_small, layout == R.layout.widget_small)
+        setAlertLine(context, views, place, true)
         views.setOnClickPendingIntent(R.id.root, open)
         manager.updateAppWidget(ids, views)
     }
+}
+
+/** 2×1 widget'ın üst satırı: simge ve derece yan yana. Tek resim olduğu için kartın boyuna göre birlikte büyür. */
+private fun simgeVeDerece(code: Int, day: Boolean, derece: String): android.graphics.Bitmap {
+    val h = 168
+    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE; textSize = 166f
+        typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+        setShadowLayer(9f, 0f, 3f, 0xCC000000.toInt())
+    }
+    val simge = weatherBitmap(h, code, day)
+    val b = android.graphics.Bitmap.createBitmap((h + 34 + p.measureText(derece) + 10).toInt(), h, android.graphics.Bitmap.Config.ARGB_8888)
+    android.graphics.Canvas(b).apply {
+        drawBitmap(simge, 0f, 0f, null)
+        val r = android.graphics.Rect().also { p.getTextBounds("0", 0, 1, it) }
+        drawText(derece, h + 34f, h / 2f - r.exactCenterY(), p)
+    }
+    return b
 }
 
 /** Uyarıları saklar ve widget'lardaki uyarı satırını yeniler. */
@@ -154,12 +177,12 @@ fun showAlerts(context: Context, place: Place, report: Report) {
         val ids = manager.getAppWidgetIds(ComponentName(context, type))
         if (ids.isEmpty()) continue
         val views = RemoteViews(context.packageName, layout)
-        setAlertLine(context, views, place, layout == R.layout.widget_wide, layout == R.layout.widget_small)
+        setAlertLine(context, views, place, layout == R.layout.widget_wide || layout == R.layout.widget_small)
         manager.partiallyUpdateAppWidget(ids, views)
     }
 }
 
-private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wide: Boolean, small: Boolean) {
+private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wide: Boolean) {
     val prefs = context.getSharedPreferences("widget", Context.MODE_PRIVATE)
     // Başka yere ait ya da 3 saatten eski uyarı gösterilmez
     val valid = prefs.getString("place", null) == place.name &&
@@ -174,17 +197,6 @@ private fun setAlertLine(context: Context, views: RemoteViews, place: Place, wid
     if (alerts.size > shown) text += " +${alerts.size - shown}"
     views.setTextViewText(R.id.alert, text)
     views.setViewVisibility(R.id.alert, if (alerts.isEmpty()) View.GONE else View.VISIBLE)
-    // 2×1 kart alçak: üçüncü satır sığmaz. Konum adı her zaman kalır, uyarı aynı satırda sarı yazıyla yanına gelir
-    if (small) {
-        val satir = android.text.SpannableStringBuilder(place.name)
-        if (alerts.isNotEmpty()) {
-            satir.append(" · ").append(text)
-            satir.setSpan(android.text.style.ForegroundColorSpan(0xFFFFD54F.toInt()), place.name.length, satir.length, 0)
-        }
-        views.setTextViewText(R.id.place, satir)
-        views.setViewVisibility(R.id.place, View.VISIBLE)
-        views.setViewVisibility(R.id.alert, View.GONE)
-    }
 }
 
 private val hourIds = listOf(
