@@ -182,6 +182,7 @@ private fun AdresYaz(m: Motor, s: Sekme, zekaIlk: Boolean, ac: (String) -> Unit,
                 BasicTextField(t, { t = it }, Modifier.fillMaxWidth().focusRequester(odak), singleLine = true, textStyle = TextStyle(color = Yazi, fontSize = 17.sp), cursorBrush = SolidColor(Mavi),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false), keyboardActions = KeyboardActions(onGo = { git(t.text) }))
             }
+            if (!s.ev && t.text == s.url) Dugme(Icons.Outlined.ContentCopy, "Adresi kopyala") { m.kopyala(s.url); kapat() }
             if (t.text.isNotEmpty()) Dugme(Icons.Outlined.Close, "Temizle") { t = TextFieldValue("") } else Dugme(Icons.Outlined.Mic, "Sesle ara") { kapat(); m.act.konus() }
             Box(Modifier.size(44.dp).clip(CircleShape).background(if (zeka) Color(0xFF1F6FEB) else Color.Transparent).clickable { zeka = !zeka }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.AutoAwesome, if (zeka) "Yapay zekâ açık" else "Yapay zekâya sor", Modifier.size(22.dp), tint = if (zeka) Color.White else Mavi) }
         }

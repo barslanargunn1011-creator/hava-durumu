@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -38,13 +39,14 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /** Adres kutusu, sekme sayısı ve menü. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun Cubuk(m: Motor, s: Sekme, ac: (String) -> Unit) {
     val a = m.veri.ayar; val renk = if (s.gizli) Color.White else Yazi; val kart = if (s.gizli) MorKutu else Kart; val golge = if (s.gizli || gece) 0.dp else 3.dp
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.weight(1f).height(48.dp).shadow(golge, CircleShape).clip(CircleShape).background(kart)
             .pointerInput(Unit) { var x = 0f; detectHorizontalDragGestures({ x = 0f }, { if (x > 140) m.yan(-1) else if (x < -140) m.yan(1) }) { _, d -> x += d } }
-            .clickable { ac("adres") }, verticalAlignment = Alignment.CenterVertically) {
+            .combinedClickable(onLongClickLabel = "Adresi kopyala", onLongClick = { if (!s.ev) m.kopyala(s.url) }) { ac("adres") }, verticalAlignment = Alignment.CenterVertically) {
             if (!s.ev) Dugme(Icons.Outlined.Home, "Ana sayfa", renk, m = Modifier.width(44.dp)) { m.eve(s) }
             val kapali = !s.ev && a.kapaliMi(s.host); val r = if (s.gizli) Color(0xFF9CC2FF) else Mavi
             Row(Modifier.fillMaxHeight().clip(CircleShape).clickable { ac(if (s.ev) "ayar" else "kalkan") }.padding(start = if (s.ev) 14.dp else 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {

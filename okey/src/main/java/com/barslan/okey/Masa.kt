@@ -394,7 +394,7 @@ fun MasaEkrani() {
                 yaz("Gösterge", y.gosterge.center.x, y.gosterge.bottom + 19 * dp, 11.5f, true, Paint.Align.CENTER, .85f)
                 // çekilecek yerler parlasın
                 if (siraBende && o.asama == CEK) { boya.style = Paint.Style.STROKE; boya.strokeWidth = 2.5f * dp; boya.color = tema.vurgu.toArgb()
-                    for (a in listOf(y.deste, y.atik[3])) c.drawRoundRect(RectF(a.left - 3 * dp, a.top - 7 * dp, a.right + 3 * dp, a.bottom + 4 * dp), 8 * dp, 8 * dp, boya); boya.style = Paint.Style.FILL }
+                    for (a in if (o.alabilir(ben)) listOf(y.deste, y.atik[3]) else listOf(y.deste)) c.drawRoundRect(RectF(a.left - 3 * dp, a.top - 7 * dp, a.right + 3 * dp, a.bottom + 4 * dp), 8 * dp, 8 * dp, boya); boya.style = Paint.Style.FILL }
                 val sf = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
                 for (t in hedefler()) {
                     val z = konum[t.id] ?: floatArrayOf(t.x, t.y, t.w)

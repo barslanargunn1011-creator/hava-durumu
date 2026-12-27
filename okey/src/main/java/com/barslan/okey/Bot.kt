@@ -51,6 +51,7 @@ class Bot(private val o: Oyun, private val p: Int, private val r: Random = Rando
 
     private fun almali(): Boolean {
         val t = o.atilan[o.sol(p)].lastOrNull() ?: return false
+        if (!o.alabilir(p)) return false
         if (o.yuzbir) {
             if (k.okey(t) && o.acti[p] == 0) return acilir(el + t)?.flatten()?.contains(t) == true
             if (o.acti[p] == 0) return acilir(el + t)?.flatten()?.contains(t) == true
