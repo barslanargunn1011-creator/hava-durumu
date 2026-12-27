@@ -14,7 +14,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -36,11 +38,23 @@ class MainActivity : ComponentActivity() {
         val bar = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT); enableEdgeToEdge(bar, bar)
         motor = Motor(this)
         if (savedInstanceState == null) al(intent)
-        setContent { MaterialTheme(lightColorScheme(primary = Mavi, secondaryContainer = AcikMavi, surface = Zemin, background = Zemin, surfaceContainerLow = Zemin)) { Ekran(motor) } }
+        setContent {
+            val g = when (motor.veri.ayar.tema) { 1 -> false; 2 -> true; else -> androidx.compose.foundation.isSystemInDarkTheme() }
+            if (gece != g) gece = g
+            MaterialTheme(if (g) darkColorScheme(primary = Color(0xFF7FB2FF), onPrimary = Color(0xFF0B2447), secondaryContainer = Color(0xFF1D3357), surface = Color(0xFF14171D), background = Color(0xFF14171D), surfaceContainerLow = Color(0xFF14171D), surfaceContainerHigh = Color(0xFF20242C))
+                else lightColorScheme(primary = Color(0xFF1F6FEB), secondaryContainer = Color(0xFFDCE8FD), surface = Color(0xFFF7F9FC), background = Color(0xFFF7F9FC), surfaceContainerLow = Color(0xFFF7F9FC))) { Ekran(motor) }
+        }
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); al(intent) }
     /** Başka uygulamadan gelen bağlantı, arama ya da paylaşılan metin. */
     private fun al(i: Intent?) {
+        if (i?.action != null && i.action != Intent.ACTION_MAIN) motor.acilacak = "-"   // açık pano kapansın
+        when (i?.action) {
+            "com.barslan.tarayici.YENI" -> { motor.yeni(); return }
+            "com.barslan.tarayici.GIZLI" -> { motor.yeni(gizli = true); return }
+            "com.barslan.tarayici.SES" -> { konus(); return }
+            "com.barslan.tarayici.HABER" -> { motor.acilacak = "haber"; return }
+        }
         val t = when (i?.action) {
             Intent.ACTION_VIEW -> i.dataString?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
             Intent.ACTION_WEB_SEARCH, Intent.ACTION_SEARCH -> i.getStringExtra(SearchManager.QUERY)

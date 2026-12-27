@@ -40,13 +40,13 @@ private fun Anahtar(ad: String, not: String, acik: Boolean, degis: (Boolean) -> 
 private fun Secenek(ad: String, l: List<String>, i: Int, sec: (Int) -> Unit) = Column(Modifier.padding(vertical = 8.dp)) {
     Text(ad, color = Yazi, fontSize = 16.sp)
     FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        l.forEachIndexed { k, t -> Text(t, Modifier.clip(RoundedCornerShape(50)).background(if (k == i) Mavi else Color(0xFFE9EEF6)).clickable { sec(k) }.padding(horizontal = 16.dp, vertical = 10.dp), color = if (k == i) Color.White else Yazi, fontSize = 15.sp) }
+        l.forEachIndexed { k, t -> Text(t, Modifier.clip(RoundedCornerShape(50)).background(if (k == i) Color(0xFF1F6FEB) else Kutu).clickable { sec(k) }.padding(horizontal = 16.dp, vertical = 10.dp), color = if (k == i) Color.White else Yazi, fontSize = 15.sp) }
     }
 }
 @Composable
 private fun Bolum(ad: String, ic: @Composable ColumnScope.() -> Unit) {
     Text(ad, Modifier.padding(start = 24.dp, top = 20.dp, bottom = 8.dp), color = Mavi, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 8.dp), content = ic)
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Kart).padding(horizontal = 16.dp, vertical = 8.dp), content = ic)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,11 +58,11 @@ fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
     val act = m.act; val im = m.imler(s.gizli).firstOrNull { it.url == s.url }; var zeka by remember { mutableStateOf(false) }
     Alttan(kapat) {
         if (!s.ev) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Dugme(Icons.Outlined.ArrowBack, "Geri") { kapat(); m.geri() }
             Dugme(Icons.Outlined.ArrowForward, "İleri", acik = s.ileri) { s.web?.goForward(); kapat() }
             Dugme(if (im == null) Icons.Outlined.StarBorder else Icons.Outlined.Star, "Yer imi", if (im == null) Yazi else Color(0xFFE09A00)) { m.imDegis(s.gizli) { v -> if (im == null) listOf(Yer(s.baslik.ifBlank { s.host }, Temiz.link(s.url))) + v else v - im }; m.mesaj(if (im == null) (if (s.gizli) "Gizli yer imlerine eklendi" else "Yer imlerine eklendi") else "Yer imi silindi"); kapat() }
-            Dugme(Icons.Outlined.Shield, "Koruma") { ac("kalkan") }
             Dugme(Icons.Outlined.Share, "Paylaş") { kapat(); act.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Temiz.link(s.url)), null)) }
-            Dugme(Icons.Outlined.Refresh, "Yenile") { m.yenile(); kapat() }
+            Dugme(Icons.Outlined.Home, "Ana sayfa") { m.eve(); kapat() }
         }
         Satir(Icons.Outlined.Add, "Yeni sekme") { m.yeni(); kapat() }
         Satir(Icons.Outlined.VisibilityOff, "Yeni gizli sekme") { m.yeni(gizli = true); kapat() }
@@ -83,7 +83,7 @@ fun Menu(m: Motor, s: Sekme, ac: (String) -> Unit, kapat: () -> Unit) {
             Satir(Icons.Outlined.VideoFile, "Bu sayfadaki videoyu indir") { m.videoTara(s); ac("video") }
             Satir(Icons.Outlined.PictureAsPdf, "PDF kaydet ya da yazdır") { kapat(); m.pdf() }
             Satir(Icons.Outlined.AddToHomeScreen, "Telefonun ana ekranına ekle") { kapat(); if (!anaEkrana(act, s.baslik.ifBlank { s.host }, s.url)) m.mesaj("Ana ekran buna izin vermedi") }
-            Satir(Icons.Outlined.Home, "Ana sayfaya kısayol ekle") { m.degis { it.copy(kisa = it.kisa + Yer(s.baslik.ifBlank { s.host }.take(24), s.url)) }; m.mesaj("Ana sayfaya eklendi"); kapat() }
+            Satir(Icons.Outlined.Home, "Favorilere ekle") { m.degis { it.copy(kisa = it.kisa + Yer(s.baslik.ifBlank { s.host }.take(24), s.url)) }; m.mesaj("Favorilere eklendi"); kapat() }
         }
         Satir(Icons.Outlined.DesktopWindows, if (m.veri.ayar.masaustu) "Mobil siteye dön" else "Masaüstü sitesi") { m.ayarla { it.copy(masaustu = !it.masaustu) }; if (!s.ev) m.yenile(); kapat() }
         Satir(Icons.Outlined.DarkMode, if (m.veri.ayar.karanlik) "Karanlık sayfayı kapat" else "Karanlık sayfa") { m.ayarla { it.copy(karanlik = !it.karanlik) }; kapat() }
@@ -196,7 +196,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
             Bolum("VPN") {
                 Secenek("Bağlantı", listOf("Yok", "Tor (Orbot)", "Kendi sunucum"), a.vpn) { i -> d { it.copy(vpn = i) }; if (i == 0) { m.vpnKapat(); m.vpnDurum = "" } else m.vpnAc() }
                 if (a.vpn != 0) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { Text("Durum: ${m.vpnDurum}", Modifier.weight(1f), color = if (m.vpnDurum == "Açık") Color(0xFF1E8E5A) else Yazi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold); TextButton({ if (m.vpnDurum == "Açık") m.vpnKapat() else m.vpnAc() }) { Text(if (m.vpnDurum == "Açık") "Kapat" else "Bağlan") } }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Text("Durum: ${m.vpnDurum}", Modifier.weight(1f), color = if (m.vpnDurum == "Açık") Yesil else Yazi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold); TextButton({ if (m.vpnDurum == "Açık") m.vpnKapat() else m.vpnAc() }) { Text(if (m.vpnDurum == "Açık") "Kapat" else "Bağlan") } }
                     Anahtar("Açılışta kendiliğinden bağlan", "Bağlanamazsa sayfalar açılmaz, IP adresin görünmez.", a.vpnOto) { v -> d { it.copy(vpnOto = v) } }
                 }
                 if (a.vpn == 1) {
@@ -221,21 +221,26 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ sonuc = "Deneniyor…"; m.dnsDene(t) { sonuc = it } }, enabled = t.isNotBlank()) { Text("Dene") }
                     TextButton({ val y = t.trim(); if (Cozucu.gecerli(y)) { m.dnsAyar { it.copy(dnsAcik = true, dns = y, dnsKendi = y) }; t = y; sonuc = "Kaydedildi ve açıldı" } else sonuc = "Adres yanlış yazılmış" }, enabled = t.isNotBlank()) { Text("Kaydet") }
-                    if (a.dnsKendi.isNotEmpty()) TextButton({ sil = true }) { Text("Sil", color = Color(0xFFC4341C)) }
+                    if (a.dnsKendi.isNotEmpty()) TextButton({ sil = true }) { Text("Sil", color = Kirmizi) }
                 }
                 if (sonuc.isNotEmpty()) Text(sonuc, color = Yazi, fontSize = 14.sp)
                 Text("Yalnızca bu tarayıcıda geçerlidir. VPN açıkken DNS'i VPN belirler.", color = Soluk, fontSize = 13.sp)
-                if (sil) AlertDialog({ sil = false }, { TextButton({ m.dnsAyar { x -> if (x.dns == x.dnsKendi) x.copy(dnsAcik = false, dns = "", dnsKendi = "") else x.copy(dnsKendi = "") }; t = ""; sonuc = ""; sil = false }) { Text("Sil", color = Color(0xFFC4341C)) } },
+                if (sil) AlertDialog({ sil = false }, { TextButton({ m.dnsAyar { x -> if (x.dns == x.dnsKendi) x.copy(dnsAcik = false, dns = "", dnsKendi = "") else x.copy(dnsKendi = "") }; t = ""; sonuc = ""; sil = false }) { Text("Sil", color = Kirmizi) } },
                     dismissButton = { TextButton({ sil = false }) { Text("Vazgeç") } }, text = { Text("Kayıtlı DNS adresin silinsin mi?\n${a.dnsKendi}") })
             }
             Bolum("Arama") {
                 Secenek("Arama motoru", MOTORLAR.map { it.first }, a.motor) { i -> d { it.copy(motor = i) } }
                 Anahtar("Google doğrulama isterse DuckDuckGo'da aç", "Resim seçme sayfası çıkınca arama kendiliğinden oraya geçer.", a.gecis) { v -> d { it.copy(gecis = v) } }
-                Anahtar("Yazarken öneri göster", "Yazdıkların arama motoruna gider. Gizli sekmede ve VPN açıkken kapalıdır.", a.oneri) { v -> d { it.copy(oneri = v) } }
+                Anahtar("Yazarken öneri göster", "Yazdıkların arama motoruna gider; kur, hava ve sözlük yanıtları da böyle gelir. Gizli sekmede ve VPN açıkken kapalıdır.", a.oneri) { v -> d { it.copy(oneri = v) } }
                 Secenek("Gizli sekmede", MOTORLAR.map { it.first }, a.gizliMotor) { i -> d { it.copy(gizliMotor = i) } }
             }
             Bolum("Görünüm") {
-                Secenek("Adres çubuğu", listOf("Altta", "Üstte"), if (a.altta) 0 else 1) { i -> d { it.copy(altta = i == 0) } }
+                Secenek("Tema", listOf("Sistem", "Gündüz", "Gece"), a.tema) { i -> d { it.copy(tema = i) } }
+                Secenek("Adres çubuğu", listOf("Üstte", "Altta"), if (a.altta) 1 else 0) { i -> d { it.copy(altta = i == 1) } }
+                Anahtar("Ana sayfada bilgi kartları", "Hava, namaz, maç, haberler ve araçlar.", a.kartlar) { v -> d { it.copy(kartlar = v) } }
+                var iller by remember { mutableStateOf(false) }
+                Row(Modifier.fillMaxWidth().clickable { iller = true }.padding(vertical = 14.dp)) { Text("İl (hava ve namaz için)", Modifier.weight(1f), color = Yazi, fontSize = 16.sp); Text(a.il, color = Mavi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                if (iller) IlListesi(m) { iller = false }
                 Anahtar("Veri ve pil tasarrufu", "Resimler ve kendiliğinden başlayan videolar yüklenmez.", a.tasarruf) { v -> d { it.copy(tasarruf = v) } }
                 Anahtar("Karanlık sayfa", "Açık renkli siteleri koyulaştırır.", a.karanlik) { v -> d { it.copy(karanlik = v) } }
                 Anahtar("Her sitede yakınlaştırabil", "Yakınlaştırmayı engelleyen sitelerde de.", a.zum) { v -> d { it.copy(zum = v) } }
@@ -253,7 +258,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 Anahtar("Gizli sekmeleri kilitle", "Uygulamadan çıkınca parmak izi ya da ekran kilidi ister.", a.kilit) { v -> d { it.copy(kilit = v) }; if (v) m.gizliAcik = true }
                 Anahtar("Geçmişi tut", "", a.gecmisTut) { v -> d { it.copy(gecmisTut = v) } }
                 Anahtar("Çıkınca temizle", "Uygulama yeniden açılınca geçmiş, çerezler ve sekmeler silinmiş olur. Sitelerdeki oturumların kapanır.", a.cikinca) { v -> d { it.copy(cikinca = v) } }
-                TextButton({ temiz = true }) { Text("Tarama verilerini sil", color = Color(0xFFC4341C)) }
+                TextButton({ temiz = true }) { Text("Tarama verilerini sil", color = Kirmizi) }
             }
             Bolum("Uygulama") {
                 TextButton({ act.imAc.launch("*/*") }) { Text("Yer imlerini dosyadan al (Chrome, Brave, Firefox)") }
@@ -267,7 +272,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
     }
     if (temiz) {
         var g by remember { mutableStateOf(true) }; var c by remember { mutableStateOf(true) }; var o by remember { mutableStateOf(true) }
-        AlertDialog({ temiz = false }, { TextButton({ m.temizle(g, c, o); temiz = false; m.mesaj("Silindi") }) { Text("Sil", color = Color(0xFFC4341C)) } }, dismissButton = { TextButton({ temiz = false }) { Text("Vazgeç") } }, title = { Text("Tarama verilerini sil") },
+        AlertDialog({ temiz = false }, { TextButton({ m.temizle(g, c, o); temiz = false; m.mesaj("Silindi") }) { Text("Sil", color = Kirmizi) } }, dismissButton = { TextButton({ temiz = false }) { Text("Vazgeç") } }, title = { Text("Tarama verilerini sil") },
             text = { Column { listOf(Triple("Geçmiş", g) { g = !g }, Triple("Çerezler ve site verileri (oturumlar kapanır)", c) { c = !c }, Triple("Önbellek", o) { o = !o }).forEach { (ad, v, f) -> Row(Modifier.fillMaxWidth().clickable(onClick = f), verticalAlignment = Alignment.CenterVertically) { Checkbox(v, { f() }); Text(ad) } } } })
     }
 }

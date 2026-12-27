@@ -51,6 +51,8 @@ class Motor(val act: MainActivity) {
     /** Son kapatılan sekmeler (gizliler hariç). */
     val kapanan = mutableStateListOf<Yer>(); var kapandi by mutableStateOf<Yer?>(null)
     var gizliAcik by mutableStateOf(false); private val bekleyen = HashMap<String, Pair<String, String>>()
+    /** Kısayoldan gelen, açılacak pano. */
+    var acilacak by mutableStateOf("")
     var bulunan by mutableStateOf(""); var vpnDurum by mutableStateOf("")
     private var no = System.currentTimeMillis()
     private val yukseltilen = HashMap<String, Long>(); private val httpKalan = HashSet<String>()
@@ -92,6 +94,7 @@ class Motor(val act: MainActivity) {
     fun imler(gizli: Boolean) = if (gizli) veri.gizliIm else veri.imler
     fun imDegis(gizli: Boolean, f: (List<Yer>) -> List<Yer>) = degis { if (gizli) it.copy(gizliIm = f(it.gizliIm)) else it.copy(imler = f(it.imler)) }
     fun kopyala(u: String) { act.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Bağlantı", Temiz.link(u))); mesaj("Kopyalandı") }
+    fun kopyalaYazi(t: String) { act.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Sonuç", t)); mesaj("Kopyalandı") }
     /** Sayfanın yazısını telefondaki yapay zekâ uygulamasına gönderir; seçimi kullanıcı yapar. */
     fun zekaya(istek: String) {
         val s = sekme; val w = s.web ?: return
@@ -290,6 +293,7 @@ class Motor(val act: MainActivity) {
 
     private fun krom(s: Sekme) = object : WebChromeClient() {
         override fun onProgressChanged(v: WebView, p: Int) { s.ilerleme = p }
+        override fun onReceivedIcon(v: WebView, b: Bitmap?) { if (b != null && !s.gizli && ayar.gecmisTut) Ikonlar.geldi(act.applicationContext, s.host, b) }
         override fun onReceivedTitle(v: WebView, t: String?) { s.baslik = t ?: "" }
         override fun onCreateWindow(v: WebView, dialog: Boolean, dokunus: Boolean, m: Message): Boolean {
             if (!dokunus && ayar.pencere) return false
@@ -387,7 +391,7 @@ class Motor(val act: MainActivity) {
 
     // ---- Veri temizleme ----
     fun temizle(gecmis: Boolean, cerez: Boolean, onbellek: Boolean) {
-        if (gecmis) degis { it.copy(gecmis = emptyList()) }
+        if (gecmis) { degis { it.copy(gecmis = emptyList()) }; Ikonlar.sil(act.applicationContext); Bilgi.temizle(act.applicationContext) }
         if (cerez) { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); WebStorage.getInstance().deleteAllData(); GeolocationPermissions.getInstance().clearAll() }
         if (onbellek) { val w = sekmeler.firstNotNullOfOrNull { it.web }; if (w != null) w.clearCache(true) else runCatching { WebView(act).run { clearCache(true); destroy() } } }
     }
