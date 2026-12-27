@@ -94,6 +94,49 @@ object TasResim {
     }
 }
 
+/** Masa ve ıstaka zemini: keçe dokusu, kenar ve ahşap damarları. Boy ya da tema değişince bir kez çizilir. */
+private fun zeminCiz(w: Int, h: Int, dp: Float, raf: Rect, satirAltlari: List<Float>, tema: Tema, ahsap: Boolean): Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
+    val c = android.graphics.Canvas(b)
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    val r = java.util.Random(7)
+    p.shader = RadialGradient(w / 2f, h * .35f, w * .62f, tema.ic.toArgb(), tema.dis.toArgb(), Shader.TileMode.CLAMP)
+    c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
+    if (ahsap) {
+        // keçe: kısa, soluk lifler
+        p.strokeWidth = dp * .7f
+        repeat(9000) { val x = r.nextFloat() * w; val y = r.nextFloat() * h; val a = r.nextFloat() * 6.28f; p.color = if (it % 2 == 0) 0x0DFFFFFF else 0x12000000; c.drawLine(x, y, x + Math.cos(a.toDouble()).toFloat() * 4 * dp, y + Math.sin(a.toDouble()).toFloat() * 4 * dp, p) }
+        // ahşap masa kenarı
+        p.style = Paint.Style.STROKE; p.strokeWidth = 14 * dp; p.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF7A4B28.toInt(), 0xFF4A2B15.toInt(), Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
+        p.strokeWidth = 1.5f * dp; p.color = 0x66000000; c.drawRect(7.5f * dp, 7.5f * dp, w - 7.5f * dp, h - 7.5f * dp, p)
+    }
+    p.style = Paint.Style.FILL
+    // ıstaka
+    val rr = RectF(raf.left, raf.top, raf.right, raf.bottom)
+    val k = 12 * dp
+    p.color = 0x59000000; p.maskFilter = BlurMaskFilter(7 * dp, BlurMaskFilter.Blur.NORMAL)
+    if (ahsap) c.drawRoundRect(RectF(rr.left, rr.top + 4 * dp, rr.right, rr.bottom + 5 * dp), k, k, p)
+    p.maskFilter = null; p.color = 0xFF000000.toInt()
+    p.shader = LinearGradient(0f, rr.top, 0f, rr.bottom, tema.raf1.toArgb(), tema.raf2.toArgb(), Shader.TileMode.CLAMP)
+    c.drawRoundRect(rr, k, k, p); p.shader = null
+    if (ahsap) {
+        c.save(); c.clipPath(android.graphics.Path().apply { addRoundRect(rr, k, k, android.graphics.Path.Direction.CW) })
+        p.style = Paint.Style.STROKE
+        repeat(46) { i ->
+            val y = rr.top + (i + r.nextFloat()) * rr.height() / 46
+            val a = (1 + r.nextFloat() * 3) * dp
+            p.strokeWidth = (.5f + r.nextFloat()) * dp; p.color = if (i % 3 == 0) 0x1AFFD9A8 else 0x24301505
+            val yol = android.graphics.Path().apply { moveTo(rr.left, y); var x = rr.left; while (x < rr.right) { cubicTo(x + 40 * dp, y - a, x + 80 * dp, y + a, x + 120 * dp, y); x += 120 * dp } }
+            c.drawPath(yol, p)
+        }
+        p.style = Paint.Style.FILL
+        // taşların oturduğu iki basamak
+        for (y in satirAltlari) { p.color = 0x59000000; c.drawRect(rr.left, y, rr.right, y + 3 * dp, p); p.color = 0x40FFE0B0; c.drawRect(rr.left, y + 3 * dp, rr.right, y + 4.2f * dp, p) }
+        c.restore()
+    }
+    p.style = Paint.Style.STROKE; p.strokeWidth = (if (ahsap) 1.5f else 1f) * dp; p.color = tema.rafCizgi.toArgb(); c.drawRoundRect(rr, k, k, p)
+}
+
 /** Ekrandaki yerler (piksel). */
 class Yerlesim(val w: Float, val h: Float, val dp: Float, val sutun: Int, val yuzbir: Boolean, solPay: Float, sagPay: Float) {
     val x0 = solPay + 12 * dp
@@ -126,23 +169,61 @@ class Yerlesim(val w: Float, val h: Float, val dp: Float, val sutun: Int, val yu
     val gosterge = r(om + 9 * dp, oy, ob)
     val acik = Rect(x0 + 92 * dp, 62 * dp, om - ob - 26 * dp, ustH)
 
-    /** Açılan perleri alana sığan en büyük taşla satırlara dizer. */
-    fun perler(masa: List<Per>): List<Pair<Offset, Float>> {
+    /** Açılan perler, açan oyuncuya göre ayrı kutularda. Kutu dizilişlerinden taşı en büyük gösteren seçilir. */
+    fun perler(masa: List<Per>, ben: Int): MasaDuzeni {
+        val sahipler = SIRA.map { (ben + it) % 4 }.filter { p -> masa.any { it.sahip == p } }
+        if (sahipler.isEmpty()) return MasaDuzeni(emptyList(), emptyList())
+        val sol = sahipler.filter { (it - ben + 4) % 4 >= 2 }
+        val sag = sahipler - sol.toSet()
+        val dizilis = ArrayList<List<List<Int>>>().apply {
+            add(listOf(sahipler))
+            if (sahipler.size > 1) add(if (sol.isEmpty() || sag.isEmpty()) sahipler.map { listOf(it) } else listOf(sol, sag))
+        }
         var t = 26 * dp
         while (true) {
-            val son = ArrayList<Pair<Offset, Float>>()
-            var x = acik.left
-            var y = acik.top
-            for (p in masa) {
-                val g = p.taslar.size * (t + dp) + t * .35f
-                if (x + g - t * .35f > acik.right && x > acik.left) { x = acik.left; y += t * 1.62f }
-                son.add(Offset(x, y) to t); x += g
-            }
-            if (y + t * 1.45f <= acik.bottom || t < 11 * dp) return son
-            t *= .94f
+            for (d in dizilis) dene(masa, d, t, t < 8 * dp)?.let { return it }
+            t *= .95f
         }
     }
+
+    private fun dene(masa: List<Per>, sutunlar: List<List<Int>>, t: Float, zorla: Boolean): MasaDuzeni? {
+        val ara = 5 * dp
+        val ic = 5 * dp
+        val gen = (acik.width - ara * (sutunlar.size - 1)) / sutunlar.size
+        val yandaAd = sutunlar.size == 1
+        val yer = arrayOfNulls<Pair<Offset, Float>>(masa.size)
+        val kutu = ArrayList<Pair<Int, Rect>>()
+        sutunlar.forEachIndexed { s, l ->
+            val x0 = acik.left + s * (gen + ara)
+            var y = acik.top
+            for (p in l) {
+                val bas = x0 + ic + if (yandaAd) AD_GEN * dp else 0f
+                val ust = y + ic + if (yandaAd) 0f else 13 * dp
+                var x = bas
+                var yy = ust
+                masa.forEachIndexed { i, m ->
+                    if (m.sahip != p) return@forEachIndexed
+                    val g = m.taslar.size * (t + dp)
+                    if (x + g > x0 + gen - ic && x > bas) { x = bas; yy += t * 1.38f + 4 * dp }
+                    if (x + g > x0 + gen - ic && !zorla) return null
+                    yer[i] = Offset(x, yy) to t; x += g + t * .4f
+                }
+                val alt = maxOf(yy + t * 1.38f + ic, y + 24 * dp)
+                kutu.add(p to Rect(x0, y, x0 + gen, alt)); y = alt + 4 * dp
+            }
+            if (y - 4 * dp > acik.bottom && !zorla) return null
+        }
+        return MasaDuzeni(yer.map { it!! }, kutu)
+    }
 }
+
+private const val AD_GEN = 50
+/** Kutuların sırası, oturma düzenine göre: karşı, sol, sağ, ben */
+private val SIRA = listOf(2, 3, 1, 0)
+/** Oturma yerine göre oyuncu rengi: ben, sağ, karşı, sol */
+private val OYUNCU_RENK = intArrayOf(0xFF4FC3F7.toInt(), 0xFFFF8A65.toInt(), 0xFFBA8CFF.toInt(), 0xFF9CCC65.toInt())
+
+private class MasaDuzeni(val yer: List<Pair<Offset, Float>>, val kutu: List<Pair<Int, Rect>>)
 
 private class Hedef(val id: Int, val yuz: Int, val x: Float, val y: Float, val w: Float, val kaynak: Offset?)
 
@@ -166,7 +247,9 @@ fun MasaEkrani() {
         val sag = with(yog) { kesik.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr).toPx() }
         val raf = Kontrol.raf
         val y = remember(w, h, raf.size, sol, sag) { Yerlesim(w, h, dp, raf.size / 2, o.yuzbir, sol, sag) }
-        val masaYer = remember(o, y) { y.perler(o.masa) }
+        val duzen = remember(o, y, ben) { y.perler(o.masa, ben) }
+        val masaYer = duzen.yer
+        val zemin = remember(y, tema) { zeminCiz(w.toInt(), h.toInt(), dp, y.raf, listOf(y.goz(0).bottom, y.goz(raf.size / 2).bottom), tema, Kontrol.tema == 1) }
         val konum = remember(y) { HashMap<Int, FloatArray>() }
         var surukle by remember { mutableIntStateOf(-1) }   // taş, ya da -2 deste, -3 yandaki
         var parmak by remember { mutableStateOf(Offset.Zero) }
@@ -266,13 +349,8 @@ fun MasaEkrani() {
             val boya = Paint(Paint.ANTI_ALIAS_FLAG)
             drawIntoCanvas { cc ->
                 val c = cc.nativeCanvas
-                boya.shader = RadialGradient(w / 2, h * .35f, w * .62f, tema.ic.toArgb(), tema.dis.toArgb(), Shader.TileMode.CLAMP)
-                c.drawRect(0f, 0f, w, h, boya)
-                // ıstaka
-                boya.shader = LinearGradient(0f, y.raf.top, 0f, y.raf.bottom, tema.raf1.toArgb(), tema.raf2.toArgb(), Shader.TileMode.CLAMP)
-                val rr = RectF(y.raf.left, y.raf.top, y.raf.right, y.raf.bottom)
-                c.drawRoundRect(rr, 16 * dp, 16 * dp, boya); boya.shader = null
-                boya.style = Paint.Style.STROKE; boya.strokeWidth = dp; boya.color = tema.rafCizgi.toArgb(); c.drawRoundRect(rr, 16 * dp, 16 * dp, boya)
+                c.drawBitmap(zemin, 0f, 0f, null)
+                boya.style = Paint.Style.STROKE; boya.strokeWidth = dp
                 // atma yerleri
                 boya.color = tema.yazi.copy(alpha = .22f).toArgb()
                 for (a in y.atik) c.drawRoundRect(RectF(a.left, a.top, a.right, a.bottom), a.width * .15f, a.width * .15f, boya)
@@ -285,13 +363,27 @@ fun MasaEkrani() {
                     val p = (ben + q) % 4
                     val a = y.avatar[q]
                     val r = 19 * dp
+                    // oyuncu kartı
+                    val kart = if (q == 2) RectF(a.x - 25 * dp, a.y - 24 * dp, a.x + 122 * dp, a.y + 24 * dp) else RectF(a.x - 33 * dp, a.y - 25 * dp, a.x + 33 * dp, a.y + 55 * dp)
+                    boya.color = if (Kontrol.tema == 2) 0xB3FFFFFF.toInt() else 0x52000000; c.drawRoundRect(kart, 13 * dp, 13 * dp, boya)
+                    if (o.durum == 0 && o.sira == p) { boya.style = Paint.Style.STROKE; boya.strokeWidth = 2 * dp; boya.color = tema.vurgu.toArgb(); c.drawRoundRect(kart, 13 * dp, 13 * dp, boya); boya.style = Paint.Style.FILL }
                     boya.color = tema.dugme.toArgb(); c.drawCircle(a.x, a.y, r, boya)
-                    boya.style = Paint.Style.STROKE; val s = o.durum == 0 && o.sira == p; boya.strokeWidth = (if (s) 3.5f else 1.5f) * dp; boya.color = (if (s) tema.vurgu else tema.yazi.copy(alpha = .3f)).toArgb(); c.drawCircle(a.x, a.y, r, boya); boya.style = Paint.Style.FILL
+                    boya.style = Paint.Style.STROKE; val s = o.durum == 0 && o.sira == p; boya.strokeWidth = (if (s) 3.5f else 1.5f) * dp; boya.color = (if (s) tema.vurgu else if (o.yuzbir && o.acti[p] != 0) Color(OYUNCU_RENK[q]) else tema.yazi.copy(alpha = .3f)).toArgb(); c.drawCircle(a.x, a.y, r, boya); boya.style = Paint.Style.FILL
                     yaz(o.adlar[p].take(1).uppercase(), a.x, a.y + 5.5f * dp, 16f, true)
                     val ad = o.adlar[p].take(10) + if (o.es(p, ben)) " (eş)" else ""
                     val alt = if (o.yuzbir) "${o.eller[p].size} taş" + when (o.acti[p]) { 1 -> " · açtı"; 2 -> " · çift"; else -> "" } else "${o.puan[p]} puan"
                     if (q == 2) { yaz(ad, a.x + 27 * dp, a.y - 2 * dp, 13f, true, Paint.Align.LEFT); yaz(alt, a.x + 27 * dp, a.y + 13 * dp, 11.5f, false, Paint.Align.LEFT, .8f) }
                     else { yaz(ad, a.x, a.y + 34 * dp, 13f, true); yaz(alt, a.x, a.y + 48 * dp, 11.5f, false, Paint.Align.CENTER, .8f) }
+                }
+                // açılan taşların kutuları: her oyuncunun rengi ve adı ayrı
+                for ((p, k) in duzen.kutu) {
+                    val q = (p - ben + 4) % 4
+                    val rf = RectF(k.left, k.top, k.right, k.bottom)
+                    boya.color = Color(OYUNCU_RENK[q]).copy(alpha = .16f).toArgb(); c.drawRoundRect(rf, 8 * dp, 8 * dp, boya)
+                    boya.style = Paint.Style.STROKE; boya.strokeWidth = 1.5f * dp; boya.color = Color(OYUNCU_RENK[q]).copy(alpha = .85f).toArgb(); c.drawRoundRect(rf, 8 * dp, 8 * dp, boya); boya.style = Paint.Style.FILL
+                    val ad = if (p == ben) "Sen" else o.adlar[p]
+                    if (duzen.kutu.none { it.second.left != k.left }) yaz(ad.take(7), k.left + 7 * dp, k.top + 16 * dp, 11.5f, true, Paint.Align.LEFT)
+                    else yaz(ad.take(14), k.left + 7 * dp, k.top + 13 * dp, 10.5f, true, Paint.Align.LEFT)
                 }
                 // deste ve gösterge
                 val n = o.deste.size
