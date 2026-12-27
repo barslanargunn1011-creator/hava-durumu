@@ -109,7 +109,7 @@ private fun TaraSekmesi() {
             Button({ galeri.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Galeriden seç") }
         }
 
-        sonuc?.let { s -> SonucKarti(s) { sonucDurum.value = null; sonucAcik = false } }
+        sonuc?.let { s -> Box(Modifier.align(Alignment.BottomCenter)) { SonucKarti(s) { sonucDurum.value = null; sonucAcik = false } } }
     }
 }
 
@@ -122,7 +122,7 @@ private fun sonucGuncelle(s: Sonuc) { sonucDurum.value = s }
 private fun SonucKarti(s: Sonuc, kapat: () -> Unit) {
     val c = LocalContext.current
     val pano = LocalClipboardManager.current
-    Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp)) {
+    Card(Modifier.fillMaxWidth().padding(12.dp)) {
         Column(Modifier.padding(16.dp)) {
             Text(s.tur, fontSize = 13.sp, color = Color.Gray)
             Text(s.baslik, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2)
