@@ -19,11 +19,12 @@ import dev.chrisbanes.haze.hazeEffect
 
 /** HyperOS 4 "Soft Light Glass" renkleri. */
 class Pal(val dark: Boolean) {
-    val bg = if (dark) Color(0xFF0B0D14) else Color(0xFFEFF3FB)
-    val ink = if (dark) Color.White else Color(0xFF12151C)
-    val muted = if (dark) Color(0xFFA3AAB8) else Color(0xFF5B6473)
-    val line = if (dark) Color(0x1FFFFFFF) else Color(0x14101828)
-    val accent = if (dark) Color(0xFF7DB0FF) else Color(0xFF1F63E0)
+    val bg = if (dark) Color(0xFF0E1015) else Color(0xFFF3F4F7)
+    val card = if (dark) Color(0xFF191C24) else Color.White
+    val ink = if (dark) Color(0xFFF2F4F8) else Color(0xFF14161C)
+    val muted = if (dark) Color(0xFF9AA1AE) else Color(0xFF6B7280)
+    val line = if (dark) Color(0x14FFFFFF) else Color(0x12000000)
+    val accent = if (dark) Color(0xFF8AB4FF) else Color(0xFF2563EB)
     /** Dolu düğme (Yükle / Güncelle). */
     val fill = Color(0xFF2B6FEA)
     val good = if (dark) Color(0xFF5FD98A) else Color(0xFF1B8A45)
@@ -35,10 +36,10 @@ class Pal(val dark: Boolean) {
 }
 
 /** Şeffaf cam panel: arkadaki ışık görünür, üstten ışık alır, kenarı ince parlar. */
-fun Modifier.glass(p: Pal, shape: Shape = RoundedCornerShape(26.dp)): Modifier = this
+fun Modifier.glass(p: Pal, shape: Shape = RoundedCornerShape(22.dp)): Modifier = this
     .clip(shape)
-    .background(Brush.verticalGradient(listOf(p.glassTop, p.glassBottom)))
-    .border(1.dp, Brush.verticalGradient(listOf(p.edgeTop, p.edgeBottom)), shape)
+    .background(p.card)
+    .border(1.dp, p.line, shape)
 
 /** Donuk cam: altından kayan içeriği gerçekten bulanıklaştırır (eski Android'de yarı saydam renge düşer). */
 fun Modifier.frost(p: Pal, state: HazeState, shape: Shape, border: Boolean = true): Modifier = this
@@ -58,14 +59,10 @@ fun Modifier.frost(p: Pal, state: HazeState, shape: Shape, border: Boolean = tru
 @Composable
 fun Aurora(p: Pal) = Canvas(Modifier.fillMaxSize()) {
     drawRect(p.bg)
-    val w = size.width; val h = size.height; val k = if (p.dark) 0.9f else 1f
-    fun blob(x: Float, y: Float, r: Float, c: Color, a: Float) = Offset(w * x, h * y).let {
-        drawCircle(Brush.radialGradient(listOf(c.copy(alpha = a * k), Color.Transparent), it, w * r), w * r, it)
-    }
-    blob(0.0f, 0.06f, 0.95f, Color(0xFF5B9BFF), 0.40f)
-    blob(1.05f, 0.30f, 0.90f, Color(0xFF9B7BFF), 0.34f)
-    blob(0.0f, 0.62f, 0.90f, Color(0xFF4FC3D9), 0.24f)
-    blob(1.0f, 0.95f, 0.95f, Color(0xFF6D8BFF), 0.32f)
+    // Tek ve silik bir vurgu: arka plan sade kalsın diye yalnızca üst köşede
+    val w = size.width; val h = size.height
+    val merkez = Offset(w * 0.95f, h * 0.02f)
+    drawCircle(Brush.radialGradient(listOf(p.accent.copy(alpha = if (p.dark) 0.10f else 0.07f), Color.Transparent), merkez, w * 0.8f), w * 0.8f, merkez)
 }
 
 /** Uygulama simgesinin üstündeki ince cam kenarı. */
