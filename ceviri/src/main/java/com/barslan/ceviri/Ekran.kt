@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.mlkit.common.model.DownloadConditions
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
 import com.google.mlkit.nl.translate.TranslatorOptions
@@ -46,6 +48,7 @@ fun CeviriEkrani(gelen: String) {
     var durum by remember { mutableStateOf("") }
     var yuk by remember { mutableStateOf(false) }
     var secim by remember { mutableStateOf<Int?>(null) }
+    var kamera by remember { mutableStateOf(false) }
 
     val tts = remember { TextToSpeech(c) {} }
     DisposableEffect(Unit) { onDispose { tts.shutdown() } }
@@ -90,11 +93,14 @@ fun CeviriEkrani(gelen: String) {
         OutlinedTextField(metin, { metin = it }, Modifier.fillMaxWidth(), minLines = 4,
             label = { Text("Metin") },
             trailingIcon = {
-                TextButton({
-                    mikrofon.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, kaynak))
-                }) { Text("🎤") }
+                Row {
+                    TextButton({ kamera = true }) { Text("📷") }
+                    TextButton({
+                        mikrofon.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, kaynak))
+                    }) { Text("🎤") }
+                }
             })
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -118,6 +124,10 @@ fun CeviriEkrani(gelen: String) {
                 }
             }
         }
+    }
+
+    if (kamera) Dialog(onDismissRequest = { kamera = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        KameraCeviri(kaynak, { kamera = false }) { t -> metin = t; kamera = false; cevir() }
     }
 
     secim?.let { konum ->

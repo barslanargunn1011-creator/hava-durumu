@@ -35,6 +35,16 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     // Çevrimdışı çeviri modelleri (ML Kit, 58 dil)
     implementation("com.google.mlkit:translate:17.0.3")
+    // Kameradan yazı okuma (Latin, Çince, Japonca, Korece, Devanagari)
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+    implementation("com.google.mlkit:text-recognition-korean:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+    implementation("androidx.camera:camera-core:1.4.1")
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
 }
 
 dependencies { implementation(project(":yedekbag")) }
