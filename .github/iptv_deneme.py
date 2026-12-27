@@ -19,7 +19,7 @@ def bas(t, s=2.0, uzun=False):
             sh("shell","input","swipe",X,Y,X,Y,"900") if uzun else sh("shell","input","tap",X,Y); time.sleep(s); return True
         time.sleep(1.2)
     print("BULUNAMADI", t); return False
-OYN={'Diğer','Altyazı ve çeviri'}
+OYN={'Diğer','Altyazı ve çeviri','Duraklat','Oynat'}
 def var(t, ad=None):
     for _ in range(5):
         if bul(t, agac()): print("TAMAM", ad or t); return True
@@ -112,7 +112,7 @@ def telefon():
     print("yetişkin gizli:", not bul("GIZLI KANAL", agac()))
     bas("TRT 1",2,uzun=True); cek("05-menu"); bas("Favorilere ekle",2)
     bas("ATV",6); cek("06-oynatici"); sh("shell","input","tap","540","1000"); time.sleep(1); cek("07-kontrol")
-    bas("Diğer",1.5); cek("08-diger"); bas("Yayın bilgisi",2); cek("08b-bilgi"); tus(4,2); cek("09-mini"); bas("Kapat",1)
+    sh("shell","input","tap","540","500"); time.sleep(.3); bas("Duraklat",9); cek("07b-durdu"); bas("Oynat",7); sh("shell","input","tap","540","500"); time.sleep(.6); cek("07c-geride"); bas("Diğer",1.5); cek("08-diger"); bas("Yayın bilgisi",2); cek("08b-bilgi"); tus(4,2); cek("09-mini"); bas("Kapat",1)
     bas("Yayın akışı",3); cek("10-rehber"); tus(4)
     bas("Filmler",3); cek("11-filmler"); bas("Uzak Kıyı",4); cek("12-film"); bas("Oynat",9); cek("13-altyazi")
     bas("Altyazı ve çeviri",1.5); cek("14-altyazi-menu"); bas("diline çevir",2); time.sleep(45); cek("15-ceviri"); print("ceviri logu", sh("logcat","-d","-s","MlKitTranslate:*")[-300:])
@@ -134,7 +134,12 @@ def televizyon():
     for i in range(6): tus(21,.3)
     tus(19,.3); tus(19,.3); tus(19,.3); tus(20,.4); tus(20,.4); tus(23,3); cek("37-tv-rehber"); tus(22,.8); tus(22,.8); tus(20,.8); cek("38-tv-rehber2"); tus(23,2); cek("39-tv-program"); tus(4,1)
     sh("shell","am","force-stop",P); ac(); time.sleep(5); tus(20,.4); tus(20,.4); tus(20,.4); tus(23,3); tus(22,.8); tus(22,.8); cek("40-tv-film"); tus(23,4); cek("41-tv-detay")
-for f in ([telefon, televizyon]):
+def anaekran():
+    import glob
+    sh("install","-r","-g",glob.glob("tv/build/outputs/apk/release/*.apk")[0],t=300); sh("shell","am","start","-W","-n","com.barslan.anaekran/com.barslan.tv.MainActivity"); time.sleep(9); cek("42-home")
+    for i in range(3): tus(20,.6)
+    time.sleep(1); cek("43-home-kanal"); print("KOMUT kanallarım satırı:", bool(bul("Kanallarım", agac())))
+for f in ([telefon, televizyon, anaekran]):
     try: f()
     except Exception as e: print("HATA", f.__name__, repr(e)); cek("hata-"+f.__name__)
 l=sh("logcat","-d","-b","crash"); open("ekran/log.txt","w").write(l+"\n---\n"+sh("logcat","-d","-t","3000","*:W")[-60000:]); print("ÇÖKME:", l[-6000:] or "yok")

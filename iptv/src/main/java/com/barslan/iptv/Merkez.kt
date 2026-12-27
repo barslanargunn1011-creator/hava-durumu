@@ -218,8 +218,11 @@ object Merkez {
     fun aliskin(): List<Oge> { val s = java.time.LocalTime.now().hour; val n = HashMap<String, Int>(); val on = listOf(s, (s + 1) % 24, (s + 23) % 24).map { "al-$profilId-$it-" }
         yerel.all.forEach { (k, v) -> on.firstOrNull { k.startsWith(it) }?.let { n.merge(k.removePrefix(it), v as? Int ?: 0, Int::plus) } }
         return n.entries.filter { it.value >= 20 }.sortedByDescending { it.value }.take(10).mapNotNull { kat.bul(it.key) } }
-    fun aylikOzet(): String? { val ay = java.time.YearMonth.now(); fun t(i: Int) = yerel.getInt("ay-$profilId-$ay-$i", 0); val c = t(CANLI); val f = t(FILM); val d = t(DIZI); if (c + f + d < 5) return null
-        fun s(m: Int) = if (m >= 60) "${m / 60} sa ${m % 60} dk" else "$m dk"; val on = "ad-$profilId-$ay-"; val en = yerel.all.filter { it.key.startsWith(on) }.maxByOrNull { it.value as? Int ?: 0 }?.key?.removePrefix(on)
+    fun aylikOzet(): String? { val ay = java.time.YearMonth.now()
+        fun t(i: Int) = yerel.getInt("ay-$profilId-$ay-$i", 0)
+        val c = t(CANLI); val f = t(FILM); val d = t(DIZI); if (c + f + d < 5) return null
+        fun s(m: Int) = if (m >= 60) "${m / 60} sa ${m % 60} dk" else "$m dk"
+        val on = "ad-$profilId-$ay-"; val en = yerel.all.filter { it.key.startsWith(on) }.maxByOrNull { it.value as? Int ?: 0 }?.key?.removePrefix(on)
         return "Bu ay ${s(c + f + d)} izledin\nCanlı ${s(c)} · Film ${s(f)} · Dizi ${s(d)}" + if (en != null) "\nEn çok: $en" else "" }
 
     // ---- kendi gruplarım ----
