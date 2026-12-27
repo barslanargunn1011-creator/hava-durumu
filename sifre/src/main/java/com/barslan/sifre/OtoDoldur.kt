@@ -28,7 +28,7 @@ class OtoDoldur : AccessibilityService() {
             Kasa.init(this)
             if (!Kasa.exists() || !Kasa.check()) return
             val id = Kasa.appId(pkg) ?: return
-            val eslesen = Kasa.entries.filter { id in it.apps }
+            val eslesen = Kasa.entries.filter { id in it.apps && it.pass.isNotEmpty() }
             // Birden çok hesap varsa autofill seçim penceresi kullanılır
             if (eslesen.size != 1) return
             val hesap = eslesen[0]

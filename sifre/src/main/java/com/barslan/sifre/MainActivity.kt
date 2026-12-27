@@ -81,7 +81,10 @@ abstract class SecureActivity : ComponentActivity() {
 }
 
 class MainActivity : SecureActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { AppTheme(ACCENT) { Root(this) } } }
+    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); if (savedInstanceState == null) al(intent); setContent { AppTheme(ACCENT) { Root(this) } } }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); al(intent) }
+    /** Bir sitedeki "uygulamada aç" bağlantısı (otpauth://). */
+    private fun al(i: Intent?) { if (i?.action == Intent.ACTION_VIEW) i.dataString?.takeIf { it.startsWith("otpauth", true) && it.length < 20_000 }?.let { GelenKod.uri = it } }
 }
 
 private val tr = Locale("tr")
@@ -165,6 +168,10 @@ private fun Home(a: SecureActivity) {
     var tab by remember { mutableIntStateOf(0) }; var q by remember { mutableStateOf("") }; var edit by remember { mutableStateOf<Entry?>(null) }
     val p = LocalPal.current; val l = Kasa.entries
     DeleteAsk()
+    GelenKod.uri?.let { u -> val c = LocalContext.current; val o = remember(u) { runCatching { Otp.oku(u) } }; val k = o.getOrNull()
+        AlertDialog(onDismissRequest = { GelenKod.uri = null }, title = { Text(if (k == null) "Kod eklenemedi" else if (k.kodlar.size > 1) "${k.kodlar.size} kod eklensin mi?" else "Kod eklensin mi?") },
+            text = { Text(if (k == null) hata(o.exceptionOrNull()!!) else k.kodlar.joinToString("\n") { listOf(it.issuer, it.name).filter { s -> s.isNotEmpty() }.joinToString(", ").ifEmpty { "Adsız kod" } } + "\n\nBunu sen başlatmadıysan ekleme.") },
+            confirmButton = { if (k != null) TextButton({ GelenKod.uri = null; toast(c, runCatching { kodEkle(u) }.getOrElse { hata(it) }); tab = 1 }) { Text("Ekle") } }, dismissButton = { TextButton({ GelenKod.uri = null }) { Text(if (k == null) "Kapat" else "Vazgeç") } }) }
     edit?.let { e -> Edit(e) { edit = null }; return }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
@@ -179,10 +186,11 @@ private fun Home(a: SecureActivity) {
                     if (l.isNotEmpty() && q.isBlank()) item { Hint("${l.size} hesap", Modifier.padding(8.dp)) }
                 }
             }
-            1 -> Check(l) { edit = it }
+            1 -> { val c = LocalContext.current; Kodlar(l, { copy(c, it, true) }) { edit = it } }
+            2 -> Check(l) { edit = it }
             else -> Ayarlar(a)
         }
-        PillNav(listOf(Line.LOCK to "Şifreler", Line.SHIELD to "Kontrol", Line.GEAR to "Ayarlar"), tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
+        PillNav(listOf(Line.LOCK to "Şifreler", Line.TIMER to "Kodlar", Line.SHIELD to "Kontrol", Line.GEAR to "Ayarlar"), tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
     }
 }
 
@@ -230,9 +238,9 @@ private fun copy(c: Context, t: String, secret: Boolean) {
 @Composable
 private fun Edit(e: Entry, onBack: () -> Unit) {
     val p = LocalPal.current; val c = LocalContext.current; val new = e.id.isEmpty()
-    var t by remember { mutableStateOf(e.title) }; var u by remember { mutableStateOf(e.user) }; var s by remember { mutableStateOf(e.pass) }; var w by remember { mutableStateOf(e.url) }; var n by remember { mutableStateOf(e.note) }; var apps by remember { mutableStateOf(e.apps) }
+    var t by remember { mutableStateOf(e.title) }; var u by remember { mutableStateOf(e.user) }; var s by remember { mutableStateOf(e.pass) }; var w by remember { mutableStateOf(e.url) }; var n by remember { mutableStateOf(e.note) }; var apps by remember { mutableStateOf(e.apps) }; var otp by remember { mutableStateOf(e.otp) }; var kodAl by remember { mutableStateOf(false) }; var kodSil by remember { mutableStateOf(false) }
     var gen by remember { mutableStateOf(false) }; var del by remember { mutableStateOf(false) }; var hist by remember { mutableStateOf(false) }; var quit by remember { mutableStateOf(false) }
-    val dirty = t != e.title || u != e.user || s != e.pass || w != e.url || n != e.note || apps != e.apps
+    val dirty = t != e.title || u != e.user || s != e.pass || w != e.url || n != e.note || apps != e.apps || otp != e.otp
     fun back() { if (dirty) quit = true else onBack() }
     BackHandler { back() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -242,11 +250,14 @@ private fun Edit(e: Entry, onBack: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) { Field("Kullanıcı adı", u, Modifier.weight(1f)) { u = it }; if (u.isNotEmpty()) { Spacer(Modifier.width(8.dp)); RoundIcon(Line.COPY) { copy(c, u, false) } } }
         Row(verticalAlignment = Alignment.CenterVertically) { Field("Şifre", s, Modifier.weight(1f), secret = true) { s = it }; if (s.isNotEmpty()) { Spacer(Modifier.width(8.dp)); RoundIcon(Line.COPY) { copy(c, s, true) } } }
         Btn("Güçlü şifre üret", Modifier.fillMaxWidth(), Line.SPARKLE, filled = false) { gen = true }
+        val o = remember(otp) { Otp.of(otp) }
+        if (o != null) { KodSatiri(o, "İki adımlı kod", "", { copy(c, it, true) }); TextButton({ kodSil = true }) { Text("Kodu kaldır", color = p.red) } }
+        else Btn("İki adımlı kod ekle", Modifier.fillMaxWidth(), Line.TIMER, filled = false) { kodAl = true }
         OutlinedTextField(n, { n = it }, Modifier.fillMaxWidth(), label = { Text("Not") }, minLines = 2, shape = RoundedCornerShape(20.dp))
         if (apps.isNotEmpty()) { Label("Bağlı uygulamalar"); apps.forEach { a2 -> Row(Modifier.fillMaxWidth().glass(p).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text(Kasa.appName(a2.substringBefore('|')), Modifier.weight(1f), color = p.ink); TextButton({ apps = apps - a2 }) { Text("Kaldır") } } } }
         if (e.old.isNotEmpty()) { TextButton({ hist = !hist }) { Text(if (hist) "Eski şifreleri gizle" else "Eski şifreler (${e.old.size})") }; if (hist) e.old.forEach { Text(it, Modifier.clickable { copy(c, it, true) }.padding(8.dp), color = p.muted, fontFamily = FontFamily.Monospace) } }
-        Btn("Kaydet", Modifier.fillMaxWidth(), Line.CHECK, enabled = s.isNotEmpty() && (t.isNotBlank() || w.isNotBlank())) {
-            runCatching { Kasa.put(e.copy(id = e.id.ifEmpty { Kasa.newId() }, title = t.trim().ifEmpty { Site.host(w).ifEmpty { w } }, user = u.trim(), pass = s, url = w.trim(), note = n, apps = apps, old = if (!new && s != e.pass) (listOf(e.pass) + e.old).take(5) else e.old, time = System.currentTimeMillis())) }.onSuccess { onBack() }.onFailure { toast(c, "Kaydedilemedi") }
+        Btn("Kaydet", Modifier.fillMaxWidth(), Line.CHECK, enabled = (s.isNotEmpty() || otp.isNotEmpty()) && (t.isNotBlank() || w.isNotBlank())) {
+            runCatching { Kasa.put(e.copy(id = e.id.ifEmpty { Kasa.newId() }, title = t.trim().ifEmpty { Site.host(w).ifEmpty { w } }, user = u.trim(), pass = s, url = w.trim(), note = n, apps = apps, old = if (!new && s != e.pass) (listOf(e.pass) + e.old).filter { it.isNotEmpty() }.take(5) else e.old, time = System.currentTimeMillis(), otp = otp)) }.onSuccess { onBack() }.onFailure { toast(c, "Kaydedilemedi") }
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -257,15 +268,17 @@ private fun Edit(e: Entry, onBack: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) { Text("Simgeler", Modifier.weight(1f)); Switch(sym, { sym = it; g = Kripto.password(len.toInt(), it) }) }
         } }, confirmButton = { TextButton({ s = g; gen = false }) { Text("Kullan") } }, dismissButton = { TextButton({ g = Kripto.password(len.toInt(), sym) }) { Text("Yenile") } })
     }
-    if (del) AlertDialog(onDismissRequest = { del = false }, title = { Text("${e.title} silinsin mi?") }, text = { Text("Geri alınamaz.") }, confirmButton = { TextButton({ Kasa.remove(e.id); onBack() }) { Text("Sil", color = p.red) } }, dismissButton = { TextButton({ del = false }) { Text("Vazgeç") } })
+    if (kodAl) KodAl({ kodAl = false }) { x -> runCatching { Otp.oku(x).kodlar.singleOrNull() ?: throw Otp.Bad("Bu karede birden çok kod var. Kodlar sekmesinden okut.") }.onSuccess { k -> otp = k.uri(); if (t.isBlank()) t = k.issuer; if (u.isBlank()) u = k.name; kodAl = false; toast(c, "Kod eklendi, Kaydet'e dokun") }.exceptionOrNull()?.let { hata(it) } }
+    if (kodSil) AlertDialog(onDismissRequest = { kodSil = false }, title = { Text("Kod kaldırılsın mı?") }, text = { Text("Önce sitede iki adımlı doğrulamayı kapat ya da kodu başka yere taşı. Yoksa hesaba giremeyebilirsin.") }, confirmButton = { TextButton({ otp = ""; kodSil = false }) { Text("Kaldır", color = p.red) } }, dismissButton = { TextButton({ kodSil = false }) { Text("Vazgeç") } })
+    if (del) AlertDialog(onDismissRequest = { del = false }, title = { Text("${e.title} silinsin mi?") }, text = { Text(if (e.otp.isNotEmpty()) "İki adımlı giriş kodu da silinir, hesaba giremeyebilirsin. Geri alınamaz." else "Geri alınamaz.") }, confirmButton = { TextButton({ Kasa.remove(e.id); onBack() }) { Text("Sil", color = p.red) } }, dismissButton = { TextButton({ del = false }) { Text("Vazgeç") } })
     if (quit) AlertDialog(onDismissRequest = { quit = false }, title = { Text("Değişiklikler kaydedilmedi") }, confirmButton = { TextButton(onBack) { Text("Kaydetmeden çık") } }, dismissButton = { TextButton({ quit = false }) { Text("Düzenlemeye dön") } })
 }
 
 @Composable
 private fun Check(l: List<Entry>, onOpen: (Entry) -> Unit) {
     val p = LocalPal.current
-    val same = remember(l) { l.groupBy { it.pass }.values.filter { g -> g.size > 1 }.sortedByDescending { it.size } }
-    val weak = remember(l) { l.filter { it.pass.length < 8 || it.pass.all(Char::isDigit) } }
+    val same = remember(l) { l.filter { it.pass.isNotEmpty() }.groupBy { it.pass }.values.filter { g -> g.size > 1 }.sortedByDescending { it.size } }
+    val weak = remember(l) { l.filter { it.pass.isNotEmpty() && (it.pass.length < 8 || it.pass.all(Char::isDigit)) } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Title("Kontrol", Modifier.padding(top = 18.dp)); Hint("Telefonunda yapılır, hiçbir yere gönderilmez.", Modifier.padding(top = 4.dp)) }
         if (same.isEmpty() && weak.isEmpty()) item { Text(if (l.isEmpty()) "Henüz kayıtlı şifre yok." else "Tekrarlanan veya zayıf şifre yok.", Modifier.padding(top = 20.dp), color = p.ink) }
@@ -313,7 +326,7 @@ private fun Ayarlar(a: SecureActivity) {
         Satir("Şifreli yedek al", "Telefon kaybolursa tek kurtarma yolu. Google Drive'a da koyabilirsin, ana şifre olmadan açılmaz", Line.UPLOAD) { Kasa.hold(); bk.launch("sifreler.kasa") }
         Satir("Yedekten geri yükle", "Eksik hesapları ekler, silme yapmaz", Line.UNDO) { Kasa.hold(); rs.launch(arrayOf("*/*")) }
         Label("Taşıma"); ImportCard()
-        Satir("CSV olarak dışa aktar", "Şifreler açık yazılır, dikkatli kullan", Line.FILE) { csv = true }
+        Satir("CSV olarak dışa aktar", "Şifreler ve iki adımlı kodlar açık yazılır, dikkatli kullan", Line.FILE) { csv = true }
         Hint("Geçiş anahtarları (passkey) taşınamaz, onlar Google'da kalır.", Modifier.padding(8.dp)); Spacer(Modifier.height(110.dp))
     }
     if (csv) AlertDialog(onDismissRequest = { csv = false }, title = { Text("Şifreler açık yazılacak") }, text = { Text("Dosyayı açan herkes bütün şifrelerini görür. İşin bitince sil.") }, confirmButton = { TextButton({ csv = false; Kasa.hold(); ex.launch("sifreler.csv") }) { Text("Dışa aktar", color = p.red) } }, dismissButton = { TextButton({ csv = false }) { Text("Vazgeç") } })

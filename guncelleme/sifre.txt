@@ -1,2 +1,3 @@
+Yeni: İki adımlı giriş kodları. Kodlar sekmesinden karekod okut, Google Authenticator'dan toplu taşı; site kodu sorunca klavyenin üstünde çıkar.
 Yeni Tarayıcı uygulamasında da şifreleri kendiliğinden doldurur.
 Şifreler: klavyede öneri çipi, uygulamalarda otomatik doldurma, telefon kilidi açıkken kasa ana şifre ya da parmak izi istemeden açılır.
