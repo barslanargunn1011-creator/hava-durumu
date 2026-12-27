@@ -428,6 +428,7 @@ private fun LazyListScope.dailySection(w: Weather, tab: Int) {
 }
 
 private fun LazyListScope.detailSection(w: Weather, onSettings: () -> Unit) {
+    item { GokKarti(w) }
     item { HavaKarti(w.aqi) }
     item {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

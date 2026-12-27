@@ -15,13 +15,16 @@ data class Day(
     val date: String, val min: Double, val max: Double, val code: Int, val rain: Int,
     val mm: Double = 0.0, val wind: Double = 0.0,
     // Sabah, öğleden sonra, akşam için en yüksek yağış olasılığı
-    val parts: List<Int> = emptyList()
+    val parts: List<Int> = emptyList(),
+    val dogus: String = "", val batis: String = ""
 )
 data class Weather(
     val temp: Double, val feels: Double, val code: Int, val day: Boolean,
     val humidity: Int, val wind: Double, val pressure: Double, val uv: Double,
     val hours: List<Hour>, val days: List<Day>,
-    val aqi: Int? = null
+    val aqi: Int? = null,
+    /** Seçili yerin yerel saati (2026-12-27T14:15). */
+    val now: String = ""
 )
 
 suspend fun get(url: String): JSONObject = withContext(Dispatchers.IO) {
@@ -42,7 +45,7 @@ suspend fun loadWeather(p: Place): Weather {
             "relative_humidity_2m,wind_speed_10m,surface_pressure" +
             "&hourly=temperature_2m,weather_code,is_day,precipitation_probability,wind_speed_10m,precipitation" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min," +
-            "precipitation_probability_max,uv_index_max,precipitation_sum,wind_speed_10m_max" +
+            "precipitation_probability_max,uv_index_max,precipitation_sum,wind_speed_10m_max,sunrise,sunset" +
             "&timezone=auto&forecast_days=10"
     )
     val cur = j.getJSONObject("current")
@@ -80,7 +83,8 @@ suspend fun loadWeather(p: Place): Weather {
             d.getJSONArray("precipitation_probability_max").optInt(k, 0),
             d.getJSONArray("precipitation_sum").optDouble(k, 0.0),
             d.getJSONArray("wind_speed_10m_max").optDouble(k, 0.0),
-            parts
+            parts,
+            d.getJSONArray("sunrise").optString(k), d.getJSONArray("sunset").optString(k)
         )
     }
     // Hava kalitesi ayrı bir servis; başarısız olursa ana tahmin yine gösterilir
@@ -93,7 +97,7 @@ suspend fun loadWeather(p: Place): Weather {
         cur.getInt("weather_code"), cur.getInt("is_day") == 1,
         cur.getInt("relative_humidity_2m"), cur.getDouble("wind_speed_10m"),
         cur.getDouble("surface_pressure"), d.getJSONArray("uv_index_max").optDouble(0, 0.0),
-        hours, days, aqi
+        hours, days, aqi, cur.getString("time")
     )
 }
 
