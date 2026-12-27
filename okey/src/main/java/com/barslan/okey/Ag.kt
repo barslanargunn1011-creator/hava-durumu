@@ -56,6 +56,9 @@ object Ag {
     private var nesil = 0
     private var ayarlar: (() -> Oyun)? = null
 
+    /** Adını yazmamış olan karşıda "Ben" görünmesin */
+    private val ad get() = Kontrol.ad.trim().let { if (it.isEmpty() || it == "Ben") (if (Kontrol.mod == Mod.EV) "Masa sahibi" else "Konuk") else it }
+
     private fun satir(i: InputStream): String? {
         val b = java.io.ByteArrayOutputStream()
         while (true) {
@@ -76,7 +79,7 @@ object Ag {
     fun kur(c: Context) {
         kapat(); Kontrol.mod = Mod.EV; Kontrol.ben = 0
         val n = nesil
-        lobi.add(Kontrol.ad)
+        lobi.add(ad)
         thread(isDaemon = true) {
             val s = runCatching { ServerSocket(KAPI) }.getOrElse { runCatching { ServerSocket(0) }.getOrNull() }
             ana.post {
@@ -98,7 +101,7 @@ object Ag {
     private fun duyur(c: Context, kapi: Int) {
         val m = c.applicationContext.getSystemService(Context.NSD_SERVICE) as NsdManager
         nsd = m
-        val b = NsdServiceInfo().apply { serviceName = "Okey ${Kontrol.ad}".take(40); serviceType = TUR; port = kapi }
+        val b = NsdServiceInfo().apply { serviceName = "Okey $ad".take(40); serviceType = TUR; port = kapi }
         val l = object : NsdManager.RegistrationListener {
             override fun onRegistrationFailed(i: NsdServiceInfo?, e: Int) {}
             override fun onUnregistrationFailed(i: NsdServiceInfo?, e: Int) {}
@@ -147,7 +150,7 @@ object Ag {
     }
 
     private fun lobiYay() {
-        lobi.clear(); lobi.add(Kontrol.ad); lobi.addAll(uclar.filter { it.cihaz.isNotEmpty() }.map { it.ad })
+        lobi.clear(); lobi.add(ad); lobi.addAll(uclar.filter { it.cihaz.isNotEmpty() }.map { it.ad })
         uclar.forEach { it.yolla("L " + lobi.joinToString("\t")) }
     }
 
@@ -163,7 +166,7 @@ object Ag {
     /** Lobidekilerle başla: iki kişide konuk karşıya (eşlide eş olur), kalan yerler bilgisayar. */
     fun baslat(yuzbir: Boolean, esli: Boolean, el: Int, katla: Boolean, zorluk: Int) {
         val g = uclar.filter { it.cihaz.isNotEmpty() }.take(3)
-        val adlar = arrayOf(Kontrol.ad, "Ayla", "Defne", "Kerem")
+        val adlar = arrayOf(ad, "Ayla", "Defne", "Kerem")
         val bot = booleanArrayOf(false, true, true, true)
         koltuklar.clear()
         g.forEachIndexed { i, u -> val k = intArrayOf(2, 1, 3)[i]; u.koltuk = k; koltuklar[u.cihaz] = k; adlar[k] = u.ad; bot[k] = false }
@@ -228,7 +231,7 @@ object Ag {
                     val u = Uc(s)
                     var kapandi = false
                     var girdi = false
-                    ana.post { if (n == nesil) { konuk = u; Kontrol.mod = Mod.KONUK; bagli = true; baglaniyor = false; u.yolla("G ${Kontrol.ayar.getString("cihaz", "")}\t${Kontrol.ad}"); if (deneme == 0) yokla(n) } else u.kapat() }
+                    ana.post { if (n == nesil) { konuk = u; Kontrol.mod = Mod.KONUK; bagli = true; baglaniyor = false; u.yolla("G ${Kontrol.ayar.getString("cihaz", "")}\t$ad"); if (deneme == 0) yokla(n) } else u.kapat() }
                     runCatching {
                         s.soTimeout = 15000; s.tcpNoDelay = true
                         val i = BufferedInputStream(s.getInputStream())

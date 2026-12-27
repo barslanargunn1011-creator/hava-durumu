@@ -314,7 +314,7 @@ fun MasaEkrani() {
             Text((if (o.yuzbir) "101 · ${o.elNo}/${o.elSayisi}" else "Okey · ${o.elNo}") + "\nPuan: ${o.puan[ben]}", color = tema.yazi, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
         }
         // durum
-        val bilgi = Kontrol.mesaj ?: if (siraBende) (if (o.asama == CEK) "Sıra sende · taş çek" else if (o.yuzbir && o.alinan >= 0 && o.alinan in o.eller[ben]) "Aldığın taşı kullan ya da geri koy" else "Sıra sende · taş at") else o.haber
+        val bilgi = Kontrol.mesaj ?: if (siraBende) (if (o.asama == CEK) "Sıra sende · taş çek" else if (o.yuzbir && o.alinan >= 0 && o.alinan in o.eller[ben]) "Aldığın taşı kullan ya da geri koy" else "Sıra sende · taş at") else if (o.durum == 0 && o.haber.startsWith(o.adlar[ben] + " ")) "${o.adlar[o.sira]} oynuyor" else o.haber
         LaunchedEffect(Kontrol.mesaj) { if (Kontrol.mesaj != null) { delay(2600); Kontrol.mesaj = null } }
         Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(0, (y.raf.top - 27 * dp).toInt()) }.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             val v = siraBende || Kontrol.mesaj != null
@@ -374,8 +374,8 @@ fun tasAdi(k: Kural, t: Int) = if (t >= SAHTE) "Sahte okey" else (if (k.okey(t))
 private fun ColumnScope.Puanlar(o: Oyun, tema: Tema, kapat: () -> Unit) {
     val ben = Kontrol.ben
     val kaz = if (o.durum == 2) o.kazananlar() else emptyList()
-    Text(if (o.durum == 2) (if (ben in kaz) "Oyunu kazandın" else kaz.joinToString(" ve ") { o.adlar[it] } + " kazandı") else if (o.durum == 1) o.bitisSekli else "Puanlar", color = tema.yazi, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-    if (o.durum == 2) Text(o.bitisSekli, color = tema.yazi.copy(alpha = .75f), fontSize = 13.sp)
+    Text(if (o.durum == 2) (if (ben in kaz) "Oyunu kazandın" else kaz.joinToString(" ve ") { o.adlar[it] } + " kazandı") else if (o.durum == 1) (if (o.bitiren == ben) "Eli bitirdin" else o.bitisSekli) else "Puanlar", color = tema.yazi, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    if (o.durum == 2) Text(if (o.bitiren == ben) "Son eli sen bitirdin" else o.bitisSekli, color = tema.yazi.copy(alpha = .75f), fontSize = 13.sp)
     Spacer(Modifier.height(10.dp))
     Row(Modifier.width(380.dp)) { listOf("" to 1.6f, "Bu el" to 1f, "Toplam" to 1f).forEach { (s, a) -> Text(s, Modifier.weight(a), color = tema.yazi.copy(alpha = .7f), fontSize = 12.sp, textAlign = if (a > 1) TextAlign.Start else TextAlign.End) } }
     for (q in 0..3) {
