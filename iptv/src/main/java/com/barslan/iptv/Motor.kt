@@ -60,6 +60,20 @@ object Motor {
     /** Kanal değiştirme ve sıradaki bölüm için açık olan liste. */
     var kuyruk: List<Oge> = emptyList(); private set
     var kuyrukSurum by mutableIntStateOf(0); private set
+    /** Çocuk profilinin günlük süresi doldu. */
+    var sureDoldu by mutableStateOf(false)
+    var yalnizSes by mutableStateOf(false); private set
+    private var dakika = 0; private var esit: android.media.audiofx.Equalizer? = null; private var guc: android.media.audiofx.LoudnessEnhancer? = null
+    fun yalnizSesYap(v: Boolean) { yalnizSes = v; oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, v).build() } }
+    /** 0 kapalı, 1 konuşma, 2 gece, 3 yükselt */
+    fun sesModu(m: Int) { Merkez.yerelYaz("sesmod", "$m"); sesUygula() }
+    private fun sesUygula() {
+        runCatching { esit?.release() }; runCatching { guc?.release() }; esit = null; guc = null; val x = oynatici ?: return; val m = Merkez.yerel("sesmod", "0").toInt(); x.volume = if (m == 2) 0.55f else 1f; if (m == 0) return
+        val id = x.audioSessionId; if (id == C.AUDIO_SESSION_ID_UNSET) return
+        if (m == 1 || m == 2) esit = runCatching { android.media.audiofx.Equalizer(0, id).apply { val (alt, ust) = bandLevelRange.let { it[0] to it[1] }; for (b in 0 until numberOfBands) { val f = getCenterFreq(b.toShort()) / 1000; val v = when { f < 150 -> -700; f < 700 -> 0; f in 700..4500 -> 500; else -> 100 }; setBandLevel(b.toShort(), v.coerceIn(alt.toInt(), ust.toInt()).toShort()) }; enabled = true } }.getOrNull()
+        if (m == 2 || m == 3) guc = runCatching { android.media.audiofx.LoudnessEnhancer(id).apply { setTargetGain(if (m == 2) 900 else 700); enabled = true } }.getOrNull()
+    }
+    private fun sureBak(): Boolean { val k = Merkez.kalanDk(); if (k == null || k > 0) return false; sureDoldu = true; oynatici?.pause(); return true }
     /** Durdurulmuş canlı yayın dosyadan izleniyor. */
     var geride by mutableStateOf(false); private set
     /** Bir önceki izlenen kanal. */
@@ -87,6 +101,7 @@ object Motor {
         override fun onIsPlayingChanged(p: Boolean) { oynuyor = p; if (p) { deneme = 0; hata = null; ContextCompat.startForegroundService(ctx, Intent(ctx, OynatServis::class.java)) } else kaydet(); Pencere.guncelle() }
         override fun onPlaybackStateChanged(s: Int) { yukleniyor = s == Player.STATE_BUFFERING; if (s == Player.STATE_ENDED) bitti() }
         override fun onPlayerError(e: PlaybackException) = sorun(e)
+        override fun onAudioSessionIdChanged(id: Int) = sesUygula()
         override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0) { oran = Rational(v.width, v.height); bicim = when { v.height >= 2000 || v.width >= 3800 -> "4K"; v.height >= 1000 || v.width >= 1900 -> "FHD"; v.height >= 700 -> "HD"; else -> "SD" } + (oynatici?.videoFormat?.let { f -> (if (f.frameRate > 45) " · ${f.frameRate.toInt()} fps" else "") + (if ((f.colorInfo?.colorTransfer ?: 0) in listOf(C.COLOR_TRANSFER_ST2084, C.COLOR_TRANSFER_HLG)) " · HDR" else "") }.orEmpty()); Pencere.guncelle() } }
         override fun onTracksChanged(t: Tracks) = izler(t)
         override fun onCues(c: CueGroup) = Yazi.gelen(c.cues.mapNotNull { it.text?.toString() }.joinToString("\n").trim())
@@ -106,7 +121,8 @@ object Motor {
     }
 
     private fun hazirla(bas: Long) {
-        val o = oge ?: return; val n = ++istek; yukleniyor = true; val p = gecmis; val h = hls
+        val o = oge ?: return; if (sureBak()) { yukleniyor = false; return }
+        val n = ++istek; yukleniyor = true; val p = gecmis; val h = hls
         Merkez.havuz.execute {
             val y = Indir.dosyasi(o)?.takeIf { p == null }?.let { Uri.fromFile(it).toString() }
             val u = y ?: runCatching { if (p != null) Merkez.arsivAdresi(o, p) else Merkez.adres(o, h) }.getOrNull()
@@ -114,7 +130,7 @@ object Motor {
                 if (n != istek) return@post
                 if (u == null) { hata = "Bu içeriğin adresi bulunamadı. Listeyi yenile."; yukleniyor = false; return@post }
                 val e = oynatici ?: yeniOynatici(o, true).also { x ->
-                    x.addListener(dinle); oynatici = x; tercih(x)
+                    x.addListener(dinle); oynatici = x; tercih(x); if (yalnizSes) yalnizSesYap(true); sesUygula()
                     oturum = MediaSession.Builder(ctx, x).setId("bariptv").setSessionActivity(android.app.PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java).putExtra("oynatici", true), android.app.PendingIntent.FLAG_IMMUTABLE)).build(); sayac()
                 }
                 e.setMediaItem(medya(o, u), if (bas > 0) bas else C.TIME_UNSET); e.setPlaybackSpeed(if (canli) 1f else hiz); e.prepare(); e.play()
@@ -154,6 +170,7 @@ object Motor {
             else -> "Yayın açılamadı."
         }
     }
+    fun sureUzat() { Merkez.sureEkle(30); sureDoldu = false; if (oynatici == null) hazirla(konum) else oynatici?.play() }
     fun yenidenDene() { deneme = 0; hata = null; hazirla(if (canli) 0 else konum) }
 
     private fun izler(t: Tracks) {
@@ -198,13 +215,14 @@ object Motor {
         val e = oynatici ?: return
         konum = e.currentPosition.coerceAtLeast(0); sure = if (canli) 0 else e.duration.let { if (it == C.TIME_UNSET) 0 else it }
         if (e.isPlaying && System.currentTimeMillis() - sonKayit > 30_000) { sonKayit = System.currentTimeMillis(); kaydet() }
+        if (e.isPlaying && ++dakika >= 240) { dakika = 0; oge?.let { o -> Merkez.havuz.execute { runCatching { Merkez.izlendi(o) }; ana.post { sureBak() } } } }
         if (uykuBitis > 0 && System.currentTimeMillis() > uykuBitis) { uykuBitis = 0; e.pause() }
         Yazi.zaman(konum); ana.postDelayed(this, 250)
     } }
     private fun sayac() { ana.removeCallbacks(tik); ana.post(tik) }
 
     private fun birakOynatici() { istek++; Durak.bitir(); geride = false; ana.removeCallbacks(tik); oturum?.release(); oturum = null; oynatici?.release(); oynatici = null; oynuyor = false }
-    fun kapat() { kaydet(); birakOynatici(); oge = null; gecmis = null; acik = false; hata = null; yukleniyor = false; uykuBitis = 0; Yazi.sifirla(); ctx.stopService(Intent(ctx, OynatServis::class.java)) }
+    fun kapat() { sureDoldu = false; yalnizSes = false; runCatching { esit?.release() }; runCatching { guc?.release() }; esit = null; guc = null; kaydet(); birakOynatici(); oge = null; gecmis = null; acik = false; hata = null; yukleniyor = false; uykuBitis = 0; Yazi.sifirla(); ctx.stopService(Intent(ctx, OynatServis::class.java)) }
 
     /** Öteki cihazdan gelen kumanda. */
     fun komut(j: JSONObject): JSONObject {

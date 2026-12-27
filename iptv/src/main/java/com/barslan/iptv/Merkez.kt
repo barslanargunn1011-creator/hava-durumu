@@ -43,6 +43,7 @@ object Merkez {
     fun kur(c: Context) {
         ctx = c.applicationContext; kat = Katalog(ctx); kay = Kayitlar(ctx)
         profilId = yerel.getString("profil", "").orEmpty()
+        olu = yerel.getStringSet("olu", emptySet()).orEmpty().toSet()
         tv = (ctx.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION || ctx.packageManager.hasSystemFeature("android.software.leanback") || yerel.getBoolean("tv", false)
         Indir.yukle(); havuz.execute { runCatching { kay.budama(); kat.eskiAkisiSil() } }
     }
@@ -132,14 +133,14 @@ object Merkez {
     fun yeniId() = java.lang.Long.toString(System.currentTimeMillis(), 36)
 
     // ---- profiller: favori, geçmiş ve hatırlatmalar kişiye özel ----
-    data class Profil(val id: String, val ad: String, val cocuk: Boolean)
+    data class Profil(val id: String, val ad: String, val cocuk: Boolean, val dk: Int = 0)
     var profilId by mutableStateOf(""); private set
     private val pk get() = if (profilId.isEmpty()) "" else "p$profilId:"
-    val profiller: List<Profil> get() = listOf(Profil("", ayar("anaprofil", "Ben"), false)) + kay.hepsi("profil:").map { val j = JSONObject(it.v); Profil(it.k.substring(7), j.optString("ad"), j.optBoolean("cocuk")) }.sortedBy { it.id }
+    val profiller: List<Profil> get() = listOf(Profil("", ayar("anaprofil", "Ben"), false)) + kay.hepsi("profil:").map { val j = JSONObject(it.v); Profil(it.k.substring(7), j.optString("ad"), j.optBoolean("cocuk"), j.optInt("dk")) }.sortedBy { it.id }
     val profil get() = profiller.firstOrNull { it.id == profilId } ?: profiller[0]
     val cocuk get() = profilId.isNotEmpty() && profil.cocuk
     fun profilSec(id: String) { profilId = id; yerel.edit().putString("profil", id).apply(); ana.post { surum++; katSurum++ }; Hatirlat.kur(ctx) }
-    fun profilYaz(p: Profil) { if (p.id.isEmpty()) ayarYaz("anaprofil", p.ad) else yaz("profil:" + p.id, JSONObject().put("ad", p.ad).put("cocuk", p.cocuk).toString()) }
+    fun profilYaz(p: Profil) { if (p.id.isEmpty()) ayarYaz("anaprofil", p.ad) else yaz("profil:" + p.id, JSONObject().put("ad", p.ad).put("cocuk", p.cocuk).put("dk", p.dk).toString()) }
     fun profilSil(p: Profil) { if (profilId == p.id) profilSec(""); kay.hepsi("p${p.id}:").forEach { kay.yaz(it.k, null) }; yaz("profil:" + p.id, null) }
 
     // ---- takip: yeni bölüm ve takım maçları ----
@@ -200,6 +201,50 @@ object Merkez {
         } }
         ana.post { bitis = u.joinToString("\n") }
     }
+
+    // ---- izleme sayacı: günlük sınır, aylık özet, saate göre alışkanlık (bu cihazda) ----
+    private val gunAnahtar get() = "sg-$profilId-${java.time.LocalDate.now()}"
+    val bugunDk get() = yerel.getInt(gunAnahtar, 0)
+    fun kalanDk(): Int? { val p = profil; return if (p.cocuk && p.dk > 0) (p.dk + yerel.getInt("ek$gunAnahtar", 0) - bugunDk).coerceAtLeast(0) else null }
+    fun sureEkle(dk: Int) { yerel.edit().putInt("ek$gunAnahtar", yerel.getInt("ek$gunAnahtar", 0) + dk).apply() }
+    /** Oynarken dakikada bir çağrılır. */
+    fun izlendi(o: Oge) {
+        val ay = java.time.YearMonth.now(); val e = yerel.edit(); fun art(k: String) { e.putInt(k, yerel.getInt(k, 0) + 1) }
+        art(gunAnahtar); art("ay-$profilId-$ay-${if (o.tur == BOLUM) DIZI else o.tur}"); val ad = if (o.tur == BOLUM) kat.bul(o.ust)?.let { ad(it) } ?: o.ad else ad(o); art("ad-$profilId-$ay-$ad")
+        if (o.tur == CANLI) art("al-$profilId-${java.time.LocalTime.now().hour}-${o.anahtar}")
+        e.apply()
+    }
+    /** Bu saatlerde en çok izlenen kanallar (en az 20 dakika). */
+    fun aliskin(): List<Oge> { val s = java.time.LocalTime.now().hour; val n = HashMap<String, Int>(); val on = listOf(s, (s + 1) % 24, (s + 23) % 24).map { "al-$profilId-$it-" }
+        yerel.all.forEach { (k, v) -> on.firstOrNull { k.startsWith(it) }?.let { n.merge(k.removePrefix(it), v as? Int ?: 0, Int::plus) } }
+        return n.entries.filter { it.value >= 20 }.sortedByDescending { it.value }.take(10).mapNotNull { kat.bul(it.key) } }
+    fun aylikOzet(): String? { val ay = java.time.YearMonth.now(); fun t(i: Int) = yerel.getInt("ay-$profilId-$ay-$i", 0); val c = t(CANLI); val f = t(FILM); val d = t(DIZI); if (c + f + d < 5) return null
+        fun s(m: Int) = if (m >= 60) "${m / 60} sa ${m % 60} dk" else "$m dk"; val on = "ad-$profilId-$ay-"; val en = yerel.all.filter { it.key.startsWith(on) }.maxByOrNull { it.value as? Int ?: 0 }?.key?.removePrefix(on)
+        return "Bu ay ${s(c + f + d)} izledin\nCanlı ${s(c)} · Film ${s(f)} · Dizi ${s(d)}" + if (en != null) "\nEn çok: $en" else "" }
+
+    // ---- kendi gruplarım ----
+    data class Grubum(val id: String, val ad: String, val l: List<String>)
+    fun gruplarim(): List<Grubum> = kay.hepsi("grubum:").map { val j = JSONObject(it.v); val a = j.optJSONArray("l") ?: JSONArray(); Grubum(it.k.substring(7), j.optString("ad"), (0 until a.length()).map { i -> a.getString(i) }) }.sortedBy { it.id }
+    fun grubumYaz(g: Grubum) = yaz("grubum:" + g.id, JSONObject().put("ad", g.ad).put("l", JSONArray(g.l)).toString())
+    fun grubumSil(g: Grubum) = yaz("grubum:" + g.id, null)
+
+    // ---- çalışmayan kanallar ----
+    var olu: Set<String> = emptySet(); private set
+    var tarama by mutableStateOf(""); private set
+    @Volatile private var taramaNo = 0
+    fun oluKoy(s: Set<String>) { olu = s; yerel.edit().putStringSet("olu", s).apply(); ana.post { katSurum++ } }
+    fun taramaDur() { taramaNo++; ana.post { tarama = "" } }
+    /** Kanalları tek tek açar; iki denemede de veri gelmeyenler çalışmıyor sayılır. Yayın izlenirken bekler. */
+    fun olulariBul(l: List<Oge>, bitti: (List<Oge>) -> Unit) { val n = ++taramaNo; havuz.execute {
+        val b = ArrayList<Oge>()
+        for ((i, o) in l.withIndex()) {
+            while (n == taramaNo && Motor.oynuyor) Thread.sleep(1000)
+            if (n != taramaNo) return@execute
+            ana.post { tarama = "${i + 1} / ${l.size} denendi · ${b.size} çalışmıyor" }
+            val c = (0..1).any { d -> if (d == 1) Thread.sleep(800); runCatching { val u = adres(o) ?: return@runCatching false; val k = Ag0.ac(u, o.ua, 8000); try { k.inputStream.read(ByteArray(512)) > 0 } finally { k.disconnect() } }.getOrDefault(false) }
+            if (!c) b.add(o)
+        }
+        ana.post { if (n == taramaNo) { tarama = ""; bitti(b) } } } }
 
     /** Aynı kanalın listedeki başka kopyaları (başka kalite ya da başka sağlayıcı). */
     fun yedekler(o: Oge): List<Oge> { val iz = Metin.kanalIzi(o.ad); return kat.ara(Metin.temizAd(o.ad), CANLI, 200).filter { it.anahtar != o.anahtar && Metin.kanalIzi(it.ad) == iz } }

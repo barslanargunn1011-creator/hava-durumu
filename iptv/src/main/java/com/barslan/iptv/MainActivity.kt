@@ -87,13 +87,13 @@ fun Kok() {
                 val hedef = Sayfa(ust, rehber, sek)
                 val ciz: @Composable (Sayfa) -> Unit = { h -> tut.SaveableStateProvider(h.anahtar) { when (val ust = h.ust) {
                     null -> if (h.rehber) RehberSayfa(git) { rehber = false } else when (h.sek) { 0 -> AnaSayfa(git) { sek = it }; 1 -> CanliSayfa(git) { if (TV) sek = 6 else rehber = true }; 2 -> ArsivSayfa(FILM, git); 3 -> ArsivSayfa(DIZI, git); 4 -> AraSayfa(git); 6 -> RehberSayfa(git, null); 7 -> KutuphaneSayfa(git, null); else -> AyarlarSayfa(git) }
-                    is Detay -> DetaySayfa(ust.o, git, geri); is Akis -> AkisSayfa(ust.o, geri); KaynakEkle -> KaynakEkleSayfa(geri); Esles -> EslesSayfa(geri); Kumanda -> KumandaSayfa(git, geri); Coklu -> CokluSayfa(geri); Kutuphane -> KutuphaneSayfa(git, geri); SuAn -> SuAnSayfa(git, geri); is Grupla -> GruplaSayfa(ust.tur, geri) } } }
+                    is Detay -> DetaySayfa(ust.o, git, geri); is Akis -> AkisSayfa(ust.o, geri); KaynakEkle -> KaynakEkleSayfa(geri); Esles -> EslesSayfa(geri); Kumanda -> KumandaSayfa(git, geri); Coklu -> CokluSayfa(geri); Kutuphane -> KutuphaneSayfa(git, geri); SuAn -> SuAnSayfa(git, geri); is Oyuncu -> OyuncuSayfa(ust.kisi, git, geri); is Grupla -> GruplaSayfa(ust.tur, geri) } } }
                 if (TV) Box(m) { ciz(hedef) } else androidx.compose.animation.AnimatedContent(hedef, m, { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) }, label = "sayfa", contentKey = { it.anahtar }) { ciz(it) }
             }
             if (!TV && !tam) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { MiniOynatici(Modifier); if (ust == null) AltMenu(if (rehber) 1 else sek) { sek = it; rehber = false } }
         } else OynaticiEkran(git)
         if (u != null && !Pencere.acik) Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp).widthIn(max = 520.dp).shadow(16.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(Renk.panel).padding(16.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.NotificationsActive, null, Modifier.size(28.dp), tint = Renk.sari); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Yazi1(u.p.ad, 16.sp, kalin = FontWeight.Bold, satir = 1); Yazi1("${Merkez.ad(u.oge)} · ${saat(u.p.bas)}", 13.sp, Renk.soluk, satir = 1) }; Dugme("Aç", dolu = true, ilk = true) { Hatirlat.uyari = null; Motor.oynat(u.oge) } }
-        MenuKat()
+        MenuKat(); YeniGrupPaneli()
     }
 }
 

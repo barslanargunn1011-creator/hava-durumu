@@ -77,6 +77,7 @@ fun AyarlarSayfa(git: (Ekran) -> Unit) {
         item { AyarAnahtar(Icons.Outlined.CleaningServices, "Kanal adlarını sadeleştir", "\"TR: KANAL FHD\" yerine \"KANAL\" yazar", "temiz", "1") }
         item { AyarSatiri(Icons.Outlined.Tune, "Kanal grupları", "Gizle ya da şifreyle kilitle") { git(Grupla(CANLI)) } }
         item { AyarSatiri(Icons.Outlined.Movie, "Film grupları") { git(Grupla(FILM)) } }; item { AyarSatiri(Icons.Outlined.VideoLibrary, "Dizi grupları") { git(Grupla(DIZI)) } }
+        if (Merkez.olu.isNotEmpty()) item { AyarSatiri(Icons.Outlined.HealthAndSafety, "Gizlenen çalışmayan kanallar", "Dokununca hepsi geri gelir", "${Merkez.olu.size}") { Merkez.oluKoy(emptySet()) } }
         item { Baslik("Çocuk kilidi") }
         item { val y = Merkez.yetiskinGizle; AyarSatiri(Icons.Outlined.ChildCare, "Yetişkin gruplarını gizle", null, if (y) "Açık" else "Kapalı") { if (y && Merkez.pinVar && !Merkez.kilitAcik) pin = "yet" else { Merkez.ayarYaz("yetiskin", if (y) "0" else "1"); Merkez.kilitle() } } }
         item { AyarSatiri(Icons.Outlined.Pin, if (Merkez.pinVar) "Şifreyi değiştir ya da kaldır" else "Şifre belirle", "4 rakam; kilitli gruplar için") { pin = if (Merkez.pinVar) "degis" else "yeni" } }

@@ -65,6 +65,7 @@ class Katalog(c: Context) : SQLiteOpenHelper(c, File(c.getDir("katalog", Context
         val b = StringBuilder("kaynak IN ($k)")
         if (m.yetiskinGizle && !m.kilitAcik) b.append(" AND yetiskin=0")
         if (m.cocuk) b.append(" AND (" + listOf("çocuk", "cocuk", "Çocuk", "ÇOCUK", "COCUK", "kids", "çizgi", "Çizgi", "ÇİZGİ", "cizgi", "animasyon", "cartoon", "bebek").joinToString(" OR ") { "grup LIKE '%$it%'" } + ")")
+        if (m.olu.isNotEmpty()) b.append(" AND anahtar NOT IN (" + m.olu.joinToString(",") { DatabaseUtils.sqlEscapeString(it) } + ")")
         val g = m.gizliGruplar(); if (g.isNotEmpty()) b.append(" AND (tur||'|'||grup) NOT IN (" + g.joinToString(",") { DatabaseUtils.sqlEscapeString(it) } + ")")
         return b.toString()
     }

@@ -145,6 +145,13 @@ object Tmdb {
         val iz = Metin.ara(ad)
         return (0 until r.length()).map { r.getJSONObject(it) }.firstOrNull { x -> listOf("title", "name", "original_title", "original_name").any { Metin.ara(x.optString(it)) == iz } }
     }
+    /** Oyuncunun yapımları: ad ve tür. */
+    fun kisi(ad: String): List<Pair<String, Int>> = runCatching {
+        if (BuildConfig.TMDB_TOKEN.isEmpty()) return emptyList()
+        val id = al("search/person?query=" + URLEncoder.encode(ad, "UTF-8")).getJSONArray("results").optJSONObject(0)?.getInt("id") ?: return emptyList()
+        val c = al("person/$id/combined_credits?language=tr-TR").getJSONArray("cast")
+        (0 until c.length()).map { c.getJSONObject(it) }.sortedByDescending { it.optDouble("popularity") }.take(80).flatMap { x -> val t = if (x.optString("media_type") == "tv") DIZI else FILM; listOf(x.optString("title").ifEmpty { x.optString("name") }, x.optString("original_title").ifEmpty { x.optString("original_name") }).filter { it.isNotEmpty() }.distinct().map { it to t } }
+    }.getOrDefault(emptyList())
     /** TMDB'nin bu yapımı izleyenlere önerdiği adlar (Türkçe ve özgün). */
     fun benzerAdlar(o: Oge): List<String> = runCatching {
         if (BuildConfig.TMDB_TOKEN.isEmpty()) return emptyList()
