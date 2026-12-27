@@ -104,7 +104,7 @@ class Gonderici(c: Context, p: WorkerParameters) : Worker(c, p) {
     private fun basarisiz(c: Context, k: File, f: File, neden: String): Result {
         runCatching { val o = JSONObject(f.readText()); f.writeText(o.put("hata", neden).toString()) }
         f.renameTo(File(k, "hata.json"))
-        Kontrol.uyar(c, "E-posta gönderilemedi", neden)
+        Kontrol.uyar(c, "BMail gönderilemedi", neden)
         M.gidenDegisti()
         return Result.success()
     }

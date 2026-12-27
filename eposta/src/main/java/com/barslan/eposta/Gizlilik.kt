@@ -36,7 +36,7 @@ object UygKilit {
     fun kullanilabilir(c: Context) = BiometricManager.from(c).canAuthenticate(izinler()) == BiometricManager.BIOMETRIC_SUCCESS
 
     fun ac(a: FragmentActivity, basarili: () -> Unit) {
-        val bilgi = BiometricPrompt.PromptInfo.Builder().setTitle("E-posta kilidi").setAllowedAuthenticators(izinler()).apply {
+        val bilgi = BiometricPrompt.PromptInfo.Builder().setTitle("BMail kilidi").setAllowedAuthenticators(izinler()).apply {
             if (Build.VERSION.SDK_INT < 30) setNegativeButtonText("Vazgeç")
         }.build()
         BiometricPrompt(a, ContextCompat.getMainExecutor(a), object : BiometricPrompt.AuthenticationCallback() {
