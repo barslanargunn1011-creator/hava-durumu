@@ -25,6 +25,12 @@ def var(t, ad=None):
         if bul(t, agac()): print("TAMAM", ad or t); return True
         time.sleep(1.5)
     print("EKSIK", ad or t); return False
+def akiyor(ad, dik=True):
+    from PIL import Image, ImageChops; import io
+    def al():
+        i=Image.open(io.BytesIO(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)).convert("RGB"); w,h=i.size
+        return i.crop((0,int(h*.372),int(w*.12),int(h*.40))) if dik else i.crop((0,0,int(w*.12),int(h*.05)))
+    a=al(); time.sleep(3); b=al(); print("TAMAM" if ImageChops.difference(a,b).getbbox() else "EKSIK", "görüntü akıyor:", ad)
 def tus(k, s=1.0): sh("shell","input","keyevent",str(k)); time.sleep(s)
 def yaz(t): sh("shell","input","text",t); time.sleep(.6)
 
@@ -102,7 +108,7 @@ threading.Thread(target=tv,daemon=True).start()
 
 P="com.barslan.iptv"; APK="iptv/build/outputs/apk/debug/iptv-debug.apk"
 def ac(*e): sh("shell","am","start","-W","-n",f"{P}/.MainActivity",*e)
-sh("install","-r","-g",APK,t=300); sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","cmd","uimode","night","no"); sh("shell","settings","put","system","accelerometer_rotation","0")
+sh("install","-r","-g",APK,t=300); sh("shell","settings","put","global","hide_error_dialogs","1"); sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","cmd","uimode","night","no"); sh("shell","settings","put","system","accelerometer_rotation","0")
 def ekle():
     bas("Sunucu, ör"); yaz("http://10.0.2.2:8000"); bas("Kullanıcı adı"); yaz("ali"); bas("Şifre"); yaz("sifre"); tus(4 if False else 111,1)
 def telefon():
@@ -111,29 +117,30 @@ def telefon():
     cek("03-ana"); bas("Canlı",3); cek("04-canli"); var("Ana Haber|Haber" if False else "TRT 1","kanal adı sade")
     print("yetişkin gizli:", not bul("GIZLI KANAL", agac()))
     bas("TRT 1",2,uzun=True); cek("05-menu"); bas("Favorilere ekle",2)
-    bas("ATV",6); cek("06-oynatici"); sh("shell","input","tap","540","1000"); time.sleep(1); cek("07-kontrol")
-    sh("shell","input","tap","540","500"); time.sleep(.3); bas("Duraklat",9); cek("07b-durdu"); bas("Oynat",7); sh("shell","input","tap","540","500"); time.sleep(.6); cek("07c-geride"); bas("Diğer",1.5); cek("08-diger"); bas("Yayın bilgisi",2); cek("08b-bilgi"); tus(4,2); cek("09-mini"); bas("Kapat",1)
+    bas("TRT 1",7); cek("06-oynatici"); time.sleep(3); akiyor("canlı"); sh("shell","input","tap","540","500"); time.sleep(1); cek("07-kontrol"); time.sleep(4)
+    sh("shell","input","tap","540","500"); time.sleep(.3); bas("Duraklat",9); cek("07b-durdu"); bas("Oynat",7); sh("shell","input","tap","540","500"); time.sleep(.6); cek("07c-geride"); time.sleep(5); akiyor("durdurulup sürdürülen canlı"); bas("Diğer",1.5); cek("08-diger"); bas("Yayın bilgisi",2); cek("08b-bilgi"); tus(4,3); cek("09-mini"); bas("Kapat",1)
     bas("Yayın akışı",3); cek("10-rehber"); tus(4)
     bas("Filmler",3); cek("11-filmler"); bas("Uzak Kıyı",4); cek("12-film"); bas("Oynat",9); cek("13-altyazi")
     bas("Altyazı ve çeviri",1.5); cek("14-altyazi-menu"); bas("diline çevir",2); time.sleep(30); bas("Oynat",1) if 0 else None; cek("15-ceviri"); print("ceviri logu", sh("logcat","-d","-s","MlKitTranslate:*")[-300:])
-    tus(4,1); tus(4,2); 
-    if bul("Kapat", agac()): bas("Kapat",1)
-    cek("16-film-sonra"); bas("İndir",8); tus(4,1); bas("Diziler",3); bas("Sokak Lambası",4); cek("17-dizi"); tus(4)
+    akiyor("film"); tus(4,2); bas("Kapat",1)
+    cek("16-film-sonra"); bas("İndir",8); cek("16b-indir"); tus(4,1); bas("Diziler",3); bas("Sokak Lambası",4); cek("17-dizi"); tus(4)
     bas("Ara",2); bas("Kanal, film"); yaz("haber"); time.sleep(2); cek("18-ara"); tus(111); 
-    bas("Ana",3); cek("19-ana-dolu"); sh("shell","input","swipe","540","1500","540","900","300"); time.sleep(1); bas("Şu an yayında",3); cek("19b-suan"); tus(4); bas("B",1.5); cek("19c-profil"); bas("Profil ekle",1.5); bas("Ad",.5); yaz("Eda"); tus(111); bas("Kaydet",2); cek("19d-profil2"); bas("E",1.5); bas("Ben",2); bas("Kitaplığım",2); cek("20-kitaplik"); tus(4)
+    bas("Ana",3); cek("19-ana-dolu"); sh("shell","input","swipe","540","1500","540","900","300"); time.sleep(1); 
+    if bas("Şu an yayında",3): cek("19b-suan"); tus(4)
+    sh("shell","input","swipe","540","900","540","1700","300"); time.sleep(1); bas("B",1.5); cek("19c-profil"); bas("Profil ekle",1.5); bas("Ad",.5); yaz("Eda"); tus(111); bas("Kaydet",2); cek("19d-profil2"); bas("E",1.5); bas("Ben",2); bas("Kitaplığım",2); cek("20-kitaplik"); tus(4)
     tvek.append({"k":"fav:tv1","v":json.dumps({"a":"tv1","k":"x","t":0,"ad":"TVden Gelen","g":"Salon","n":5,"sira":1}),"t":int(time.time()*1000),"s":False})
     sh("shell","am","start","-W","-a","android.intent.action.VIEW","-d","'bariptv://esles?kod=ABCD-EFGH-2345&h=10.0.2.2&p=47200'",P); time.sleep(8)
     print("ESITLEME telefondan TV'ye:", sorted({k["k"].split(":")[0] for k in tvkayit}), "kaynak geçti:", any(k["k"].startswith("kaynak:") for k in tvkayit)); var("TVden Gelen","TV'den favori geldi")
     bas("Filmler",3); bas("Uzak Kıyı",3); cek("21-film-tv"); bas("TV'de oynat",4); cek("22-kumanda"); print("KOMUT", [k["t"] for k in komutlar][:4], [k.get("oge",{}).get("ad") for k in komutlar if k["t"]=="oynat"]); tus(4); tus(4)
     bas("Ayarlar",3); cek("23-ayarlar"); sh("shell","input","swipe","540","1900","540","500","300"); time.sleep(1); cek("24-ayarlar2")
-    sh("shell","cmd","uimode","night","yes"); time.sleep(3); bas("Ana",3); cek("25-gece"); bas("Canlı",3); cek("26-gece-canli"); bas("ATV",2,uzun=True); bas("Çoklu ekrana ekle",3); bas("Kanal ekle",1.5); bas("TRT 1",6); cek("27-coklu"); tus(4)
+    sh("shell","cmd","uimode","night","yes"); time.sleep(3); bas("Ana",3); cek("25-gece"); bas("Canlı",3); cek("26-gece-canli"); bas("Tümü",2); bas("ATV",2,uzun=True); bas("Çoklu ekrana ekle",3); bas("Kanal ekle",1.5); bas("TRT 1",7); cek("27-coklu"); tus(4)
 def televizyon():
     sh("shell","am","force-stop",P); sh("shell","wm","size","1920x1080"); sh("shell","wm","density","320"); sh("shell","settings","put","system","user_rotation","0"); time.sleep(3)
     ac("--es","tv","1"); time.sleep(10); cek("30-tv-ana"); tus(20); tus(23,3); tus(22,1); cek("31-tv-canli"); tus(22); tus(20); time.sleep(1.5); cek("32-tv-canli2"); tus(23,8); cek("33-tv-oynat"); tus(20,3); tus(23,1.5); cek("34-tv-kontrol"); tus(4,1); tus(21,2); cek("35-tv-liste"); tus(4,1); tus(4,3); cek("36-tv-donus")
     ac(); 
     for i in range(6): tus(21,.3)
     tus(19,.3); tus(19,.3); tus(19,.3); tus(20,.4); tus(20,.4); tus(23,3); cek("37-tv-rehber"); tus(22,.8); tus(22,.8); tus(20,.8); cek("38-tv-rehber2"); tus(23,2); cek("39-tv-program"); tus(4,1)
-    sh("shell","am","force-stop",P); ac(); time.sleep(5); tus(20,.4); tus(20,.4); tus(20,.4); tus(23,3); tus(22,.8); tus(22,.8); cek("40-tv-film"); tus(23,4); cek("41-tv-detay")
+    sh("shell","am","force-stop",P); ac(); time.sleep(5); tus(20,.4); tus(20,.4); tus(20,.4); tus(23,3); tus(22,.8); tus(22,.8); cek("40-tv-film"); akiyor("TV canlı", False); tus(23,4); cek("41-tv-detay")
 def anaekran():
     import glob
     sh("install","-r","-g",glob.glob("tv/build/outputs/apk/release/*.apk")[0],t=300); sh("shell","am","start","-W","-n","com.barslan.anaekran/com.barslan.tv.MainActivity"); time.sleep(9); cek("42-home")

@@ -84,7 +84,10 @@ object Motor {
 
     private fun httpFabrika(o: Oge) = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(12_000).setReadTimeoutMs(20_000)
         .setUserAgent(o.ua.ifEmpty { Merkez.kaynak(o)?.ua.orEmpty().ifEmpty { Ag0.UA } }).apply { if (o.referer.isNotEmpty()) setDefaultRequestProperties(mapOf("Referer" to o.referer)) }
-    fun fabrika(o: Oge) = DefaultMediaSourceFactory(ctx, DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES))
+    /** Kare sınırı işareti (AUD) olmayan yayınlarda sınırı kendimiz buluruz. İşaretli yayında açılırsa kareler bölünüp görüntü donar; bu yüzden yalnızca görüntü gelmezse denenir. */
+    private var sinirBul = false; private var kareGeldi = false; private var hazirAn = 0L
+    private fun ayristirici() = DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or if (sinirBul) DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS else 0)
+    fun fabrika(o: Oge) = DefaultMediaSourceFactory(ctx, ayristirici())
         .setDataSourceFactory(DefaultDataSource.Factory(ctx, httpFabrika(o)))
 
     fun yeniOynatici(o: Oge, odak: Boolean): ExoPlayer {
@@ -101,6 +104,7 @@ object Motor {
         override fun onIsPlayingChanged(p: Boolean) { oynuyor = p; if (p) { deneme = 0; hata = null; ContextCompat.startForegroundService(ctx, Intent(ctx, OynatServis::class.java)) } else kaydet(); Pencere.guncelle() }
         override fun onPlaybackStateChanged(s: Int) { yukleniyor = s == Player.STATE_BUFFERING; if (s == Player.STATE_ENDED) bitti() }
         override fun onPlayerError(e: PlaybackException) = sorun(e)
+        override fun onRenderedFirstFrame() { kareGeldi = true }
         override fun onAudioSessionIdChanged(id: Int) = sesUygula()
         override fun onVideoSizeChanged(v: VideoSize) { if (v.width > 0) { oran = Rational(v.width, v.height); bicim = when { v.height >= 2000 || v.width >= 3800 -> "4K"; v.height >= 1000 || v.width >= 1900 -> "FHD"; v.height >= 700 -> "HD"; else -> "SD" } + (oynatici?.videoFormat?.let { f -> (if (f.frameRate > 45) " · ${f.frameRate.toInt()} fps" else "") + (if ((f.colorInfo?.colorTransfer ?: 0) in listOf(C.COLOR_TRANSFER_ST2084, C.COLOR_TRANSFER_HLG)) " · HDR" else "") }.orEmpty()); Pencere.guncelle() } }
         override fun onTracksChanged(t: Tracks) = izler(t)
@@ -113,7 +117,7 @@ object Motor {
         if (eski?.tur == CANLI && o.tur == CANLI && eski.anahtar != o.anahtar && !yedek) onceki = eski
         if (liste != null) { kuyruk = liste; kuyrukSurum++ }
         if (eski?.kaynak != o.kaynak || eski.ua != o.ua || eski.referer != o.referer) birakOynatici()
-        oge = o; gecmis = p; hata = null; deneme = 0; canli = o.tur == CANLI && p == null; konum = 0; sure = 0; bicim = ""; sesUyari = false; sesler = emptyList(); yazilar = emptyList(); kapattim = false; Yazi.sifirla(); if (ekran) acik = true
+        oge = o; gecmis = p; hata = null; deneme = 0; sinirBul = false; canli = o.tur == CANLI && p == null; konum = 0; sure = 0; bicim = ""; sesUyari = false; sesler = emptyList(); yazilar = emptyList(); kapattim = false; Yazi.sifirla(); if (ekran) acik = true
         hls = canli && (Merkez.yerel("hls") == "1")
         hazirla(baslangic ?: if (o.tur == CANLI) 0 else Merkez.son(o.anahtar)?.takeIf { !it.bitti }?.konum ?: 0)
         if (o.tur == CANLI && p == null) { Merkez.sonYaz(o, 0, 0) }
@@ -133,7 +137,7 @@ object Motor {
                     x.addListener(dinle); oynatici = x; tercih(x); if (yalnizSes) yalnizSesYap(true); sesUygula()
                     oturum = MediaSession.Builder(ctx, x).setId("bariptv").setSessionActivity(android.app.PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java).putExtra("oynatici", true), android.app.PendingIntent.FLAG_IMMUTABLE)).build(); sayac()
                 }
-                e.setMediaItem(medya(o, u), if (bas > 0) bas else C.TIME_UNSET); e.setPlaybackSpeed(if (canli) 1f else hiz); e.prepare(); e.play()
+                kareGeldi = false; hazirAn = System.currentTimeMillis(); e.setMediaSource(fabrika(o).createMediaSource(medya(o, u)), if (bas > 0) bas else C.TIME_UNSET); e.setPlaybackSpeed(if (canli) 1f else hiz); e.prepare(); e.play()
             }
         }
     }
@@ -190,7 +194,7 @@ object Motor {
     fun altyaziKapat() { kapattim = true; Yazi.disSil(); oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() } }
 
     private fun duraktan() { val o = oge ?: return; val x = oynatici ?: return; geride = true; yukleniyor = true
-        x.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(Durak.Kaynak.Fabrika(), DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)).createMediaSource(medya(o, "durak://yayin"))); x.prepare(); x.play() }
+        x.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(Durak.Kaynak.Fabrika(), ayristirici()).createMediaSource(medya(o, "durak://yayin"))); x.prepare(); x.play() }
     fun durdurDevam() { oynatici?.let { if (it.isPlaying) { it.pause(); val n = istek
             // Kısa duraklatmada tampon yeter; uzarsa yayın dosyaya yazılmaya başlar
             if (canli && !geride && Merkez.ayar("durak", "1") == "1") ana.postDelayed({ val o = oge; if (n == istek && o != null && canli && !geride && oynatici?.playWhenReady == false) { oynatici?.stop(); Durak.basla(o) } }, 2500) } else if (Durak.aktif && !geride) duraktan() else { if (hata != null) yenidenDene() else { if (it.playbackState == Player.STATE_ENDED) it.seekTo(0); it.play() } } } }
@@ -220,6 +224,7 @@ object Motor {
         val e = oynatici ?: return
         konum = e.currentPosition.coerceAtLeast(0); sure = if (canli) 0 else e.duration.let { if (it == C.TIME_UNSET) 0 else it }
         if (e.isPlaying && System.currentTimeMillis() - sonKayit > 30_000) { sonKayit = System.currentTimeMillis(); kaydet() }
+        if (oge?.tur == CANLI && !kareGeldi && !sinirBul && !yalnizSes && hazirAn > 0 && e.playWhenReady && hata == null && System.currentTimeMillis() - hazirAn > 10_000) { sinirBul = true; hazirla(0) }
         if (e.isPlaying && ++dakika >= 240) { dakika = 0; oge?.let { o -> Merkez.havuz.execute { runCatching { Merkez.izlendi(o) }; ana.post { sureBak() } } } }
         if (uykuBitis > 0 && System.currentTimeMillis() > uykuBitis) { uykuBitis = 0; e.pause() }
         Yazi.zaman(konum); ana.postDelayed(this, 250)
