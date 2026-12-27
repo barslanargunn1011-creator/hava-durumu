@@ -30,7 +30,7 @@ class FillActivity : SecureActivity() {
                 Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                     if (!Kasa.open) Unlock(this@FillActivity, auto = false)
                     else when (mode) {
-                        "ac" -> LaunchedEffect(Unit) { done(Builder.response(this@FillActivity, form, Kasa.entries)) }
+                        "ac" -> LaunchedEffect(Unit) { Builder.response(this@FillActivity, form, Kasa.entries)?.let { done(it) } ?: run { android.widget.Toast.makeText(this@FillActivity, "Bu site için kayıtlı kod yok", android.widget.Toast.LENGTH_SHORT).show(); finish() } }
                         else -> Pick(form)
                     }
                 }
@@ -45,7 +45,7 @@ class FillActivity : SecureActivity() {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Title("Hesap seç"); Hint("${f.label} için doldurulacak hesabı seç.")
             Search(q) { q = it }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(find(Kasa.entries, q), key = { it.id }) { e -> EntryRow(e) { ask = e } } }
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(find(Kasa.entries, q).filter { it.pass.isNotEmpty() }, key = { it.id }) { e -> EntryRow(e) { ask = e } } }
         }
         ask?.let { e ->
             val known = f.matches(Kasa.entries).any { it.id == e.id }

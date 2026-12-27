@@ -23,11 +23,13 @@ import android.widget.RemoteViews
 import android.widget.Toast
 
 /** Ekrandaki giriş formu. */
-class Form(val pkg: String, val host: String, val https: Boolean, val user: AutofillId?, val pass: AutofillId?, val userText: String, val passText: String) {
+class Form(val pkg: String, val host: String, val https: Boolean, val user: AutofillId?, val pass: AutofillId?, val userText: String, val passText: String, val otp: List<AutofillId> = emptyList()) {
     /** Site adına yalnızca tarayıcılarda güvenilir; başka uygulama kendini istediği site gibi gösterebilir. */
     val browser get() = pkg in BROWSERS
     val site get() = if (browser) host else ""
-    val ids get() = listOfNotNull(user, pass).toTypedArray()
+    val ids get() = (listOfNotNull(user, pass) + otp).toTypedArray()
+    /** Yalnızca iki adımlı kod sorulan ekran. */
+    val onlyCode get() = user == null && pass == null
     val label get() = if (site.isNotEmpty()) site else Kasa.appName(pkg)
 
     fun matches(l: List<Entry>): List<Entry> {
@@ -42,7 +44,7 @@ class Form(val pkg: String, val host: String, val https: Boolean, val user: Auto
             "com.sec.android.app.sbrowser", "com.sec.android.app.sbrowser.beta", "com.microsoft.emmx", "com.brave.browser", "com.opera.browser", "com.opera.mini.native", "com.opera.gx", "com.vivaldi.browser",
             "com.duckduckgo.mobile.android", "com.mi.globalbrowser", "com.android.browser", "com.yandex.browser", "com.kiwibrowser.browser", "com.ecosia.android", "app.vanadium.browser", "org.cromite.cromite")
 
-        private class F(val n: ViewNode, val host: String, val https: Boolean, val kind: Int) // 0 metin, 1 kullanıcı adı, 2 şifre
+        private class F(val n: ViewNode, val host: String, val https: Boolean, val kind: Int) // 0 metin, 1 kullanıcı adı, 2 şifre, 3 iki adımlı kod
 
         fun of(s: AssistStructure): Form? {
             val pkg = s.activityComponent.packageName; val l = ArrayList<F>()
@@ -58,11 +60,16 @@ class Form(val pkg: String, val host: String, val https: Boolean, val user: Auto
             val u = if (p != null) { val i = l.indexOf(p); val b = l.subList(0, i).filter { it.host == p.host }; val a = l.drop(i + 1).filter { it.host == p.host }
                 b.lastOrNull { it.kind == 1 } ?: a.firstOrNull { it.kind == 1 } ?: b.lastOrNull { it.kind == 0 } ?: a.firstOrNull { it.kind == 0 } }
             else l.firstOrNull { it.kind == 1 && it.n.isFocused } ?: l.firstOrNull { it.kind == 1 }
+            val k = l.filter { it.kind == 3 }.let { x -> val h = (x.firstOrNull { it.n.isFocused } ?: x.firstOrNull())?.host; x.filter { it.host == h } }
+            // Her hane için ayrı kutu olan sayfalarda hepsi, ötekilerde tek alan
+            val kutu = k.filter { it.n.maxTextLength == 1 }.takeIf { it.size in 6..8 } ?: listOfNotNull(k.firstOrNull { it.n.isFocused } ?: k.firstOrNull())
+            if (kutu.any { it.n.isFocused } || p == null && u == null) kutu.firstOrNull()?.let { x -> return Form(pkg, x.host, x.https, null, null, "", "", kutu.mapNotNull { it.n.autofillId }) }
             val r = p ?: u ?: return null
             fun t(f: F?) = f?.n?.autofillValue?.takeIf { it.isText }?.textValue?.toString() ?: f?.n?.text?.toString().orEmpty()
             return Form(pkg, r.host, r.https, u?.n?.autofillId, p?.n?.autofillId, t(u), t(p))
         }
 
+        private val CODE = Regex("one-time|(^|[^a-z])t?otp|2fa|mfa|two.?factor|authenticator|auth.?code|verification.?code|do[gğ]rulama.?kod|iki.?(adım|adim|a[sş]amal)")
         private val NO = Regex("otp|one-time|sms|captcha|cvv|cvc|card|kart|iban|search|arama|coupon|kupon")
         private val USER = Regex("user|e-?mail|e-?posta|login|kullan|kimlik|tckn|trid|phone|telefon|account|hesap|musteri|member|uye")
         private fun kind(n: ViewNode): Int? {
@@ -70,6 +77,7 @@ class Form(val pkg: String, val host: String, val https: Boolean, val user: Auto
             val hints = n.autofillHints.orEmpty().joinToString(" ").lowercase(); val auto = a["autocomplete"].orEmpty(); val type = a["type"].orEmpty()
             val names = listOf(n.idEntry, n.hint, a["name"], a["id"], a["placeholder"], a["aria-label"]).joinToString(" ") { it.orEmpty().lowercase() }
             if (type in setOf("search", "hidden", "submit", "button", "checkbox", "radio", "date", "file")) return null
+            if (CODE.containsMatchIn("$hints $auto $names") && "captcha" !in names) return 3
             if (NO.containsMatchIn("$hints $auto $names")) return null
             val v = n.inputType and InputType.TYPE_MASK_VARIATION; val c = n.inputType and InputType.TYPE_MASK_CLASS
             val pass = type == "password" || "password" in hints || (c == InputType.TYPE_CLASS_TEXT && v in setOf(InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) || (c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
@@ -105,9 +113,24 @@ object Builder {
     @Suppress("DEPRECATION")
     fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Şifreler kilitli", "Doldurmak için aç")).apply { info(f)?.let { setSaveInfo(it) } }.build()
 
+    /** Doldurulacak kod; değişmesine 3 saniyeden az kaldıysa sıradaki. */
+    private fun kod(o: Otp) = System.currentTimeMillis().let { o.code(if (o.left(it) < 3000) it + 3000 else it) }
     @Suppress("DEPRECATION")
-    fun response(c: Context, f: Form, l: List<Entry>, specs: List<android.widget.inline.InlinePresentationSpec> = emptyList()): FillResponse = FillResponse.Builder().apply {
-        f.matches(l).take(8).forEachIndexed { i, e ->
+    private fun codeData(c: Context, f: Form, e: Entry, o: Otp, spec: android.widget.inline.InlinePresentationSpec?): Dataset {
+        val k = kod(o); val ad = "Kod: ${k.chunked(3).joinToString(" ")}"
+        return Dataset.Builder(view(c, ad, e.user.ifEmpty { e.title })).apply {
+            if (f.otp.size == k.length) f.otp.forEachIndexed { i, id -> setValue(id, AutofillValue.forText(k[i].toString())) } else setValue(f.otp.first(), AutofillValue.forText(k))
+            if (spec != null && Build.VERSION.SDK_INT >= 30) setInlinePresentation(chip(c, spec, ad))
+        }.build()
+    }
+
+    /** Doldurulacak bir şey yoksa null. */
+    @Suppress("DEPRECATION")
+    fun response(c: Context, f: Form, l: List<Entry>, specs: List<android.widget.inline.InlinePresentationSpec> = emptyList()): FillResponse? = if (f.onlyCode) {
+        val k = f.matches(l).mapNotNull { e -> Otp.of(e.otp)?.let { e to it } }.take(8)
+        if (k.isEmpty()) null else FillResponse.Builder().apply { k.forEachIndexed { i, (e, o) -> addDataset(codeData(c, f, e, o, specs.getOrNull(i))) } }.build()
+    } else FillResponse.Builder().apply {
+        f.matches(l).filter { it.pass.isNotEmpty() }.take(8).forEachIndexed { i, e ->
             val spec = specs.getOrNull(i)
             addDataset(data(c, f, e, if (spec != null && Build.VERSION.SDK_INT >= 30) chip(c, spec, e.user.ifEmpty { e.title }) else null))
         }

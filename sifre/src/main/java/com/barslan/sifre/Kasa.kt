@@ -51,9 +51,9 @@ object Kasa {
     private fun un(s: String) = Base64.decode(s, Base64.NO_WRAP)
 
     // ---- Dosya ----
-    private fun json(l: List<Entry>) = JSONArray(l.map { e -> JSONObject().put("i", e.id).put("t", e.title).put("u", e.user).put("p", e.pass).put("w", e.url).put("n", e.note).put("a", JSONArray(e.apps)).put("o", JSONArray(e.old)).put("z", e.time) }).toString()
+    private fun json(l: List<Entry>) = JSONArray(l.map { e -> JSONObject().put("i", e.id).put("t", e.title).put("u", e.user).put("p", e.pass).put("w", e.url).put("n", e.note).put("a", JSONArray(e.apps)).put("o", JSONArray(e.old)).put("z", e.time).put("k", e.otp) }).toString()
     private fun list(a: JSONArray?) = if (a == null) emptyList() else List(a.length()) { a.getString(it) }
-    private fun parse(s: String) = JSONArray(s).let { a -> List(a.length()) { i -> a.getJSONObject(i).let { Entry(it.getString("i"), it.getString("t"), it.getString("u"), it.getString("p"), it.optString("w"), it.optString("n"), list(it.optJSONArray("a")), list(it.optJSONArray("o")), it.optLong("z")) } } }
+    private fun parse(s: String) = JSONArray(s).let { a -> List(a.length()) { i -> a.getJSONObject(i).let { Entry(it.getString("i"), it.getString("t"), it.getString("u"), it.getString("p"), it.optString("w"), it.optString("n"), list(it.optJSONArray("a")), list(it.optJSONArray("o")), it.optLong("z"), it.optString("k")) } } }
 
     private fun write(b: ByteArray) { val f = file; val o = f.startWrite(); try { o.write(b); f.finishWrite(o) } catch (e: Exception) { f.failWrite(o); throw e } }
     private fun pack(dek: ByteArray, pass: CharArray, l: List<Entry>): JSONObject {
@@ -77,7 +77,7 @@ object Kasa {
     /** Girişte "Kaydet" denen hesap: yeniyse ekler, varsa şifresini günceller (eskisi geçmişte kalır). */
     fun keep(n: Entry) {
         val same = entries.firstOrNull { it.user == n.user && (Site.same(it.host, n.host) || n.apps.any { a -> a in it.apps }) }
-        if (same == null) put(n) else if (same.pass != n.pass) put(same.copy(pass = n.pass, old = (listOf(same.pass) + same.old).take(5), time = n.time))
+        if (same == null) put(n) else if (same.pass != n.pass) put(same.copy(pass = n.pass, old = (listOf(same.pass) + same.old).filter { it.isNotEmpty() }.take(5), time = n.time))
     }
 
     // Kasa kilitliyken kaydedilenler: telefonun güvenli anahtarıyla şifreli bekler, kasa ilk açıldığında eklenir

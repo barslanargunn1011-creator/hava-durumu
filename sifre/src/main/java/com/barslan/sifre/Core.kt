@@ -13,6 +13,8 @@ import javax.crypto.spec.SecretKeySpec
 data class Entry(
     val id: String, val title: String, val user: String, val pass: String, val url: String = "", val note: String = "",
     val apps: List<String> = emptyList(), val old: List<String> = emptyList(), val time: Long = 0,
+    /** İki adımlı giriş kodu, otpauth:// biçiminde; yoksa boş. */
+    val otp: String = "",
 ) {
     val host get() = Site.host(url)
 }
@@ -74,21 +76,21 @@ object Csv {
         val r = rows(t); if (r.isEmpty()) throw Bad()
         val h = r[0].map { it.trim().lowercase() }
         fun col(vararg n: String) = n.firstNotNullOfOrNull { x -> h.indexOf(x).takeIf { it >= 0 } } ?: -1
-        val u = col("url", "login_uri", "website", "web site", "login uri"); val us = col("username", "login_username", "user name", "kullanıcı adı", "login"); val p = col("password", "login_password", "şifre"); val n = col("name", "title", "ad"); val no = col("note", "notes", "comments")
+        val u = col("url", "login_uri", "website", "web site", "login uri"); val us = col("username", "login_username", "user name", "kullanıcı adı", "login"); val p = col("password", "login_password", "şifre"); val n = col("name", "title", "ad"); val no = col("note", "notes", "comments"); val k = col("totp", "login_totp", "otpauth", "otp")
         if (p < 0 || (u < 0 && us < 0)) throw Bad()
         return r.drop(1).mapNotNull { x ->
             fun g(i: Int) = x.getOrNull(i).orEmpty()
-            val pass = g(p); if (pass.isEmpty()) return@mapNotNull null
+            val pass = g(p); val otp = g(k).takeIf { it.isNotBlank() }?.let { x -> runCatching { Otp.oku(x).kodlar.first().uri() }.getOrNull() }.orEmpty(); if (pass.isEmpty() && otp.isEmpty()) return@mapNotNull null
             val url = g(u).trim(); val app = Site.app(url)
             val title = g(n).trim().takeIf { it.isNotEmpty() && !it.startsWith("android://") } ?: app?.substringBefore('|') ?: Site.host(url).removePrefix("www.").ifEmpty { url }
-            Entry(newId(), title.ifEmpty { "Adsız" }, g(us).trim(), pass, if (app != null) "" else url, g(no), listOfNotNull(app), time = now)
+            Entry(newId(), title.ifEmpty { "Adsız" }, g(us).trim(), pass, if (app != null) "" else url, g(no), listOfNotNull(app), time = now, otp = otp)
         }
     }
 
     private fun q(s: String) = if (s.any { it in "\",\n\r" }) "\"" + s.replace("\"", "\"\"") + "\"" else s
-    fun write(l: List<Entry>) = "name,url,username,password,note\n" + l.joinToString("") { e ->
+    fun write(l: List<Entry>) = "name,url,username,password,note,totp\n" + l.joinToString("") { e ->
         val url = e.url.ifEmpty { e.apps.firstOrNull()?.let { "android://${it.substringAfter('|')}@${it.substringBefore('|')}/" }.orEmpty() }
-        listOf(e.title, url, e.user, e.pass, e.note).joinToString(",") { q(it) } + "\n"
+        listOf(e.title, url, e.user, e.pass, e.note, e.otp).joinToString(",") { q(it) } + "\n"
     }
 
     /** Aynı hesap iki kez eklenmez; şifresi değişmişse yenisi yazılır, eskisi hesabın geçmişinde kalır. Dönen: liste, eklenen, güncellenen. */
@@ -96,7 +98,12 @@ object Csv {
         val l = have.toMutableList(); var add = 0; var upd = 0
         for (e in new) {
             val i = l.indexOfFirst { o -> o.user == e.user && ((e.host.isNotEmpty() && o.host == e.host) || (e.apps.isNotEmpty() && e.apps.any { it in o.apps }) || (e.host.isEmpty() && e.apps.isEmpty() && o.title == e.title)) }
-            if (i < 0) { l += e; add++ } else if (l[i].pass != e.pass) { l[i] = l[i].copy(pass = e.pass, old = (listOf(l[i].pass) + l[i].old).take(5), time = e.time); upd++ }
+            if (i < 0) { l += e; add++; continue }
+            var y = l[i]
+            if (e.pass.isNotEmpty() && y.pass != e.pass) y = y.copy(pass = e.pass, old = (listOf(y.pass) + y.old).filter { it.isNotEmpty() }.take(5), time = e.time)
+            // Var olan iki adımlı kodun üstüne yazılmaz
+            if (y.otp.isEmpty() && e.otp.isNotEmpty()) y = y.copy(otp = e.otp)
+            if (y != l[i]) { l[i] = y; upd++ }
         }
         return Triple(l, add, upd)
     }
