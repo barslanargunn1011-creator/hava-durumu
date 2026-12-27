@@ -6,8 +6,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.net.Uri
@@ -79,7 +77,7 @@ private fun toast(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHO
 private fun loadEditable(c: Context, uri: Uri): Bitmap? = runCatching {
     ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.contentResolver, uri)) { d, info, _ ->
         val max = maxOf(info.size.width, info.size.height)
-        if (max > 2400) { val s = 2400f / max; d.setTargetSize((info.size.width * s).toInt(), (info.size.height * s).toInt()) }
+        if (max > 4000) { val s = 4000f / max; d.setTargetSize((info.size.width * s).toInt(), (info.size.height * s).toInt()) }
         d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
         d.isMutableRequired = true
     }.copy(Bitmap.Config.ARGB_8888, true)
@@ -98,112 +96,7 @@ private fun saveCopy(c: Context, bmp: Bitmap, name: String): Uri? = runCatching 
     uri
 }.getOrNull()
 
-// ---------- Silgi: işaretlenen yeri çevresindeki dokuyla doldurur ----------
-
-/**
- * İşaretli alanı kenarlardan içe doğru, çevredeki pikselleri örnekleyerek doldurur,
- * sonra dikiş izini yumuşatır. Küçük-orta nesnelerde (kablo, leke, yazı, uzaktaki kişi) iyi çalışır.
- */
-private fun inpaint(src: Bitmap, mask: BooleanArray): Bitmap {
-    val w = src.width; val h = src.height
-    val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
-    val known = BooleanArray(w * h) { !mask[it] }
-    var minX = w; var minY = h; var maxX = -1; var maxY = -1
-    for (i in mask.indices) if (mask[i]) { val x = i % w; val y = i / w; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y }
-    if (maxX < 0) return src
-    val rnd = java.util.Random(7)
-    val r = 3
-    var left = mask.count { it }
-    var layer = 0
-    while (left > 0 && layer < 4000) {
-        layer++
-        val fill = ArrayList<Int>()
-        for (y in minY..maxY) for (x in minX..maxX) {
-            val i = y * w + x
-            if (known[i]) continue
-            var n = 0
-            for (dy in -1..1) for (dx in -1..1) { val xx = x + dx; val yy = y + dy
-                if (xx in 0 until w && yy in 0 until h && known[yy * w + xx]) n++ }
-            if (n > 0) fill.add(i)
-        }
-        if (fill.isEmpty()) break
-        val out = IntArray(fill.size)
-        fill.forEachIndexed { k, i ->
-            val x = i % w; val y = i / w
-            var rs = 0f; var gs = 0f; var bs = 0f; var ws = 0f
-            for (dy in -r..r) for (dx in -r..r) {
-                val xx = x + dx; val yy = y + dy
-                if (xx !in 0 until w || yy !in 0 until h) continue
-                val j = yy * w + xx
-                if (!known[j]) continue
-                val wt = 1f / (dx * dx + dy * dy + 0.5f) * (0.75f + rnd.nextFloat() * 0.5f)
-                val c = px[j]
-                rs += ((c shr 16) and 255) * wt; gs += ((c shr 8) and 255) * wt; bs += (c and 255) * wt; ws += wt
-            }
-            out[k] = if (ws > 0) (0xFF shl 24) or ((rs / ws).toInt().coerceIn(0, 255) shl 16) or ((gs / ws).toInt().coerceIn(0, 255) shl 8) or (bs / ws).toInt().coerceIn(0, 255) else px[i]
-        }
-        fill.forEachIndexed { k, i -> px[i] = out[k]; known[i] = true }
-        left -= fill.size
-    }
-    // Dolan alanı ve kenarını hafifçe yumuşat
-    repeat(2) {
-        val copy = px.copyOf()
-        for (y in maxOf(1, minY - 2)..minOf(h - 2, maxY + 2)) for (x in maxOf(1, minX - 2)..minOf(w - 2, maxX + 2)) {
-            val i = y * w + x
-            var near = mask[i]
-            if (!near) for (dy in -2..2) for (dx in -2..2) { val xx = x + dx; val yy = y + dy
-                if (xx in 0 until w && yy in 0 until h && mask[yy * w + xx]) near = true }
-            if (!near) continue
-            var rs = 0; var gs = 0; var bs = 0
-            for (dy in -1..1) for (dx in -1..1) { val c = copy[(y + dy) * w + x + dx]; rs += (c shr 16) and 255; gs += (c shr 8) and 255; bs += c and 255 }
-            px[i] = (0xFF shl 24) or ((rs / 9) shl 16) or ((gs / 9) shl 8) or (bs / 9)
-        }
-    }
-    // Düz renk lekesi gibi durmasın diye çevredeki doğal kumlanmayı hafifçe geri ekle
-    for (i in mask.indices) if (mask[i]) {
-        val n = (rnd.nextGaussian() * 3).toInt()
-        val c = px[i]
-        px[i] = (0xFF shl 24) or ((((c shr 16) and 255) + n).coerceIn(0, 255) shl 16) or ((((c shr 8) and 255) + n).coerceIn(0, 255) shl 8) or ((c and 255) + n).coerceIn(0, 255)
-    }
-    return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { setPixels(px, 0, w, 0, 0, w, h) }
-}
-
-// ---------- Düzelt: otomatik ışık/renk ve elle ayar ----------
-
-/** Histogramın uçlarını açarak ışığı ve kontrastı otomatik düzeltir. */
-private fun autoFix(src: Bitmap): Bitmap {
-    val w = src.width; val h = src.height
-    val px = IntArray(w * h); src.getPixels(px, 0, w, 0, 0, w, h)
-    val hist = Array(3) { IntArray(256) }
-    for (i in px.indices step 4) { val c = px[i]; hist[0][(c shr 16) and 255]++; hist[1][(c shr 8) and 255]++; hist[2][c and 255]++ }
-    val total = hist[0].sum()
-    val lo = IntArray(3); val hi = IntArray(3)
-    for (ch in 0..2) {
-        var acc = 0; lo[ch] = 0; while (lo[ch] < 255 && acc + hist[ch][lo[ch]] < total * 0.005) { acc += hist[ch][lo[ch]]; lo[ch]++ }
-        acc = 0; hi[ch] = 255; while (hi[ch] > 0 && acc + hist[ch][hi[ch]] < total * 0.005) { acc += hist[ch][hi[ch]]; hi[ch]-- }
-    }
-    // Kanalları ortak aralıkla aç: renk dengesi korunur, hafif beyaz dengesi düzeltmesi yapılır
-    val lut = Array(3) { ch -> IntArray(256) { v ->
-        val l = (lo[ch] * 0.6 + lo.average() * 0.4); val hgh = (hi[ch] * 0.6 + hi.average() * 0.4)
-        (((v - l) / (hgh - l).coerceAtLeast(1.0)) * 255).toInt().coerceIn(0, 255) } }
-    for (i in px.indices) { val c = px[i]
-        px[i] = (c and (0xFF shl 24)) or (lut[0][(c shr 16) and 255] shl 16) or (lut[1][(c shr 8) and 255] shl 8) or lut[2][c and 255] }
-    val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { setPixels(px, 0, w, 0, 0, w, h) }
-    return adjust(out, 0f, 1.05f, 1.12f, 0f)
-}
-
-/** Parlaklık (-100..100), kontrast (0.5..1.5), doygunluk (0..2), sıcaklık (-1..1). */
-private fun adjust(src: Bitmap, bright: Float, contrast: Float, sat: Float, warm: Float): Bitmap {
-    val cm = ColorMatrix().apply { setSaturation(sat) }
-    val t = (1 - contrast) * 128 + bright
-    cm.postConcat(ColorMatrix(floatArrayOf(contrast, 0f, 0f, 0f, t, 0f, contrast, 0f, 0f, t, 0f, 0f, contrast, 0f, t, 0f, 0f, 0f, 1f, 0f)))
-    cm.postConcat(ColorMatrix(floatArrayOf(1f, 0f, 0f, 0f, warm * 20, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, -warm * 20, 0f, 0f, 0f, 1f, 0f)))
-    val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
-    android.graphics.Canvas(out).drawBitmap(src, 0f, 0f, Paint().apply { colorFilter = ColorMatrixColorFilter(cm) })
-    return out
-}
-
-private enum class Tool { MENU, ERASE, FIX, SEND, ZEMIN, CIKARTMA, KIRP, YAZI }
+private enum class Tool { MENU, ERASE, GELISTIR, ONAR, SEND, ZEMIN, CIKARTMA, KIRP, YAZI }
 
 @Composable
 fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
@@ -220,15 +113,10 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
     var mask by remember { mutableStateOf<Bitmap?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     var brush by remember { mutableFloatStateOf(36f) }
-    // Ayar durumu
-    var bright by remember { mutableFloatStateOf(0f) }
-    var contrast by remember { mutableFloatStateOf(1f) }
-    var sat by remember { mutableFloatStateOf(1f) }
-    var warm by remember { mutableFloatStateOf(0f) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     var prompt by remember { mutableStateOf(PROMPTS[0]) }
 
-    fun push(next: Bitmap) { image?.let { history.add(it); if (history.size > 8) history.removeAt(0) }; image = next; changed = true }
+    fun push(next: Bitmap) { image?.let { history.add(it); if (history.size > 4) history.removeAt(0) }; image = next; changed = true }
     // Arka plan ve çıkartma: ayrılan ön, seçilen zemin, yapılan çıkartma
     var on by remember { mutableStateOf<Bitmap?>(null) }
     var cikartma by remember { mutableStateOf<Bitmap?>(null) }
@@ -258,12 +146,7 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
     }
     BackHandler { geri() }
 
-    LaunchedEffect(bright, contrast, sat, warm, tool) {
-        if (tool == Tool.ZEMIN || tool == Tool.CIKARTMA) return@LaunchedEffect
-        val img = image ?: return@LaunchedEffect
-        preview = if (tool == Tool.FIX && (bright != 0f || contrast != 1f || sat != 1f || warm != 0f))
-            withContext(Dispatchers.Default) { adjust(img, bright, contrast, sat, warm) } else null
-    }
+    if (tool == Tool.GELISTIR || tool == Tool.ONAR) image?.let { b -> GelistirEkrani(b, tool == Tool.ONAR, { push(it); tool = Tool.MENU }) { tool = Tool.MENU }; return }
 
     Column(Modifier.fillMaxSize().background(AI_BG)) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -331,8 +214,8 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
             when (tool) {
                 Tool.MENU -> {
-                    listOf(listOf(Triple(Line.PERSON, "Arka plan", Tool.ZEMIN), Triple(Line.BANDAGE, "Nesne sil", Tool.ERASE), Triple(Line.CHAT, "Çıkartma", Tool.CIKARTMA)),
-                        listOf(Triple(Line.GRID, "Kırp", Tool.KIRP), Triple(Line.CONTRAST, "Işık", Tool.FIX), Triple(Line.COMPOSE, "Yazı", Tool.YAZI))).forEach { satir ->
+                    listOf(listOf(Triple(Line.CONTRAST, "Geliştir", Tool.GELISTIR), Triple(Line.BANDAGE, "Nesne sil", Tool.ERASE), Triple(Line.UNDO, "Eski foto", Tool.ONAR), Triple(Line.GRID, "Kırp", Tool.KIRP)),
+                        listOf(Triple(Line.PERSON, "Arka plan", Tool.ZEMIN), Triple(Line.CHAT, "Çıkartma", Tool.CIKARTMA), Triple(Line.COMPOSE, "Yazı", Tool.YAZI))).forEach { satir ->
                         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             satir.forEach { (simge, ad, t) -> Arac(simge, ad, Modifier.weight(1f)) {
                                 if (busy || image == null) return@Arac
@@ -426,31 +309,22 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
                                     // ALPHA_8 piksellerini okuyup maskeyi çıkar; kenarı 2 piksel genişlet ki iz kalmasın
                                     val tmp = m.copy(Bitmap.Config.ARGB_8888, false); tmp.getPixels(a, 0, m.width, 0, 0, m.width, m.height)
                                     val base = BooleanArray(a.size) { (a[it] ushr 24) > 40 }
-                                    val grown = base.copyOf()
+                                    val grown = base.copyOf(); val e = maxOf(2, maxOf(m.width, m.height) / 1000)
                                     for (i in base.indices) if (base[i]) { val x = i % m.width; val y = i / m.width
-                                        for (dy in -2..2) for (dx in -2..2) { val xx = x + dx; val yy = y + dy
+                                        // Yalnızca kenar pikselleri genişletilir, içi zaten dolu
+                                        if (x > 0 && y > 0 && x < m.width - 1 && y < m.height - 1 && base[i - 1] && base[i + 1] && base[i - m.width] && base[i + m.width]) continue
+                                        for (dy in -e..e) for (dx in -e..e) { val xx = x + dx; val yy = y + dy
                                             if (xx in 0 until m.width && yy in 0 until m.height) grown[yy * m.width + xx] = true } }
-                                    inpaint(img, grown)
+                                    img.getPixels(a, 0, img.width, 0, 0, img.width, img.height)
+                                    val yeni = Isleme.doldur(a, img.width, img.height, grown)
+                                    Bitmap.createBitmap(img.width, img.height, Bitmap.Config.ARGB_8888).apply { setPixels(yeni, 0, width, 0, 0, width, height) }
                                 }
                                 push(out); mask = null; busy = false
                             }
                         }, modifier = Modifier.weight(1f)) { Text("Sil") }
                     }
                 }
-                Tool.FIX -> {
-                    Button(enabled = !busy, onClick = {
-                        val img = image ?: return@Button
-                        busy = true
-                        scope.launch { val out = withContext(Dispatchers.Default) { autoFix(img) }; push(out); busy = false }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Otomatik düzelt") }
-                    SliderRow("Parlaklık", bright, -80f..80f) { bright = it }
-                    SliderRow("Kontrast", contrast, 0.6f..1.6f) { contrast = it }
-                    SliderRow("Doygunluk", sat, 0f..2f) { sat = it }
-                    SliderRow("Sıcaklık", warm, -1f..1f) { warm = it }
-                    if (preview != null) Button(onClick = {
-                        preview?.let { push(it) }; bright = 0f; contrast = 1f; sat = 1f; warm = 0f
-                    }, Modifier.fillMaxWidth()) { Text("Ayarları uygula") }
-                }
+                Tool.GELISTIR, Tool.ONAR -> {}
                 Tool.SEND -> {
                     Text("Ne yapılsın?", color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -508,7 +382,7 @@ private fun sendTo(c: Context, a: Assistant, uri: Uri, prompt: String) {
 private fun Arac(icon: Line, ad: String, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.height(80.dp).clip(RoundedCornerShape(22.dp)).background(AI_CARD).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         LineIcon(icon, PEMBE, 27.dp)
-        Text(ad, Modifier.padding(top = 6.dp), color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(ad, Modifier.padding(top = 6.dp), color = ED_INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
