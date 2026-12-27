@@ -67,6 +67,12 @@ private val HAZIR = listOf("Bebek bezi", "Bebek maması", "Islak mendil", "Süt"
 private fun renk(m: String) = Color(when (m) { "bim" -> 0xFFD8232A; "a101" -> 0xFF0099B8; "sok" -> 0xFFB98200; "migros" -> 0xFFE06F00; "carrefour" -> 0xFF1E5AA8; "tarim_kredi" -> 0xFF2E8B57; else -> 0xFF6B7280 })
 private fun de(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_LONG).show()
 
+/** Resimler de fiyat servisiyle aynı kimlikle istenir, telefonda saklanır. */
+class Uygulama : android.app.Application(), coil.ImageLoaderFactory {
+    override fun newImageLoader() = coil.ImageLoader.Builder(this).okHttpClient { okhttp3.OkHttpClient.Builder().addInterceptor { z -> z.proceed(z.request().newBuilder().header("User-Agent", TARAYICI).build()) }.build() }
+        .diskCache { coil.disk.DiskCache.Builder().directory(cacheDir.resolve("resim")).maxSizeBytes(60L shl 20).build() }.respectCacheHeaders(false).crossfade(true).build()
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); Depo.kur(this); Gunluk.kur(this); enableEdgeToEdge(); if (b == null) al(intent)
@@ -116,15 +122,16 @@ private fun Cip(t: String, on: Boolean = false, m: Modifier = Modifier, tik: () 
 @Composable
 private fun Market(m: String, buyuk: Boolean = false) = Text(marketAdi(m), Modifier.clip(RoundedCornerShape(8.dp)).background(renk(m)).padding(horizontal = if (buyuk) 10.dp else 7.dp, vertical = if (buyuk) 5.dp else 2.dp), color = Color.White, fontSize = if (buyuk) 14.sp else 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
 @Composable
-private fun Resim(u: Urun, boy: Int) = Box(Modifier.size(boy.dp).clip(RoundedCornerShape((boy / 5).dp)).background(Color.White), contentAlignment = Alignment.Center) {
-    if (u.resim.startsWith("https://")) AsyncImage(u.resim, null, Modifier.fillMaxSize().padding((boy / 16).dp), contentScale = ContentScale.Fit) else LineIcon(Line.PHOTO, Color(0xFFB6BCC8), (boy / 3).dp) }
+private fun Resim(u: Urun, boy: Int) = Box(Modifier.size(boy.dp).clip(RoundedCornerShape((boy / 5).dp)).background(Color.White), contentAlignment = Alignment.Center) { var geldi by remember(u.resim) { mutableStateOf(false) }
+    if (!geldi) LineIcon(Line.PHOTO, Color(0xFFB6BCC8), (boy / 3).dp)
+    if (u.resim.startsWith("https://")) AsyncImage(u.resim, null, Modifier.fillMaxSize().padding((boy / 16).dp), contentScale = ContentScale.Fit, onSuccess = { geldi = true }) }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Ara() {
-    val p = LocalPal.current; val odak = LocalFocusManager.current; var sira by remember { mutableIntStateOf(0) }; var indirimli by remember { mutableStateOf(false) }; val liste = rememberLazyListState(); var yer by remember { mutableStateOf(false) }
+    val p = LocalPal.current; val odak = LocalFocusManager.current; var sira by remember { mutableIntStateOf(0) }; var indirimli by remember { mutableStateOf(false) }; var coklu by remember { mutableStateOf(false) }; val liste = rememberLazyListState(); var yer by remember { mutableStateOf(false) }
     val s = Ekran.sonuc; if (s != null || Ekran.yukleniyor || Ekran.hata != null) BackHandler { Ekran.temizle() }
-    val gor = remember(s, sira, indirimli) { s?.filter { !indirimli || it.marketler.any { f -> f.eski > 0 } }?.let { l -> when (sira) { 1 -> l.sortedBy { it.enUcuz!!.fiyat }; 2 -> l.sortedBy { it.marketler.minOf { f -> if (f.birimDeger > 0) f.birimDeger else Double.MAX_VALUE } }; else -> l } } }
+    val gor = remember(s, sira, indirimli, coklu) { s?.filter { (!indirimli || it.marketler.any { f -> f.eski > 0 }) && (!coklu || it.marketler.size > 1) }?.let { l -> when (sira) { 1 -> l.sortedBy { it.enUcuz!!.fiyat }; 2 -> l.sortedBy { it.marketler.minOf { f -> if (f.birimDeger > 0) f.birimDeger else Double.MAX_VALUE } }; else -> l } } }
     LaunchedEffect(liste, gor?.size) { snapshotFlow { liste.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect { if (gor != null && it >= gor.size - 4) Ekran.dahasi() } }
     if (yer) YerSec { yer = false }
     LazyColumn(Modifier.fillMaxSize().imePadding(), liste, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -141,8 +148,8 @@ private fun Ara() {
             item { Hint("A101, BİM, ŞOK, Migros, CarrefourSA ve Tarım Kredi'nin sana yakın şubelerindeki fiyatlar. Her gün yenilenir.", Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) }
         }
         if (gor != null) {
-            item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Önerilen", "En ucuz", "Kilo/adet fiyatı").forEachIndexed { i, x -> Cip(x, sira == i) { sira = i } }; Cip("İndirimli", indirimli) { indirimli = !indirimli } } }
-            if (gor.isEmpty() && !Ekran.yukleniyor) item { Text(if (indirimli) "Gelen sonuçlarda indirimli ürün yok." else "\"${Ekran.q}\" yakınındaki marketlerde bulunamadı. Daha kısa yaz ya da Ayarlar'dan mesafeyi artır.", Modifier.padding(12.dp), color = p.ink) }
+            item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Önerilen", "En ucuz", "Kilo/adet fiyatı").forEachIndexed { i, x -> Cip(x, sira == i) { sira = i } }; Cip("İndirimli", indirimli) { indirimli = !indirimli }; Cip("Birden çok markette", coklu) { coklu = !coklu } } }
+            if (gor.isEmpty() && !Ekran.yukleniyor) item { Text(if (indirimli || coklu) "Gelen sonuçlarda bu süzgece uyan ürün yok." else "\"${Ekran.q}\" yakınındaki marketlerde bulunamadı. Daha kısa yaz ya da Ayarlar'dan mesafeyi artır.", Modifier.padding(12.dp), color = p.ink) }
             items(gor, key = { it.id }) { UrunSatiri(it) }
         }
         Ekran.hata?.let { h -> item { Column(Modifier.fillMaxWidth().glass(p).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { Text(h, color = p.ink); Btn("Yeniden dene", icon = Line.REFRESH) { Ekran.tekrar() } } } }
