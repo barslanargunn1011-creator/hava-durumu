@@ -105,8 +105,12 @@ object Indirici {
             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
+    /** Çalışan ve sıradaki indirme sayısı. */
+    fun aktif(): Int = calisan.size + isler.count { it.durum == "bekle" && !calisan.contains(it.id) }
+
     /** Kuyruktaki boş yerlere yeni işler alır (ana iş parçacığında çağrılır). */
     private fun siradakiBaslat(c: Context) {
+        if (aktif() > 0) IndirServisi.baslat(c)
         val bos = EN_COK_ES - calisan.size
         if (bos <= 0) return
         isler.filter { it.durum == "bekle" && !calisan.contains(it.id) }.take(bos).forEach { i ->
