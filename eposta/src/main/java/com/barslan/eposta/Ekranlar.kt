@@ -275,7 +275,7 @@ private fun Oku() {
     var sil by remember { mutableStateOf(false) }
     var etiketSec by remember { mutableStateOf(false) }
     var temizle by remember { mutableStateOf(false) }
-    var erteleAc by remember { mutableStateOf(false) }
+    val erteleAc = remember { mutableStateOf(false) }
     val erCtx = LocalContext.current
     var cik by remember { mutableStateOf<Cikis?>(null) }
     val copte = M.kutu == Kutu.COP
@@ -292,7 +292,7 @@ private fun Oku() {
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text("Okunmadı yap") }, { menu = false; M.bayrak(i, okundu = false); M.kapat() }, leadingIcon = { LineIcon(Line.MAIL, VURGU, 20.dp) })
                     if (M.kutu != Kutu.GELEN) DropdownMenuItem({ Text("Gelen kutusuna taşı") }, { menu = false; M.tasi(i, Kutu.GELEN, "Gelen kutusuna taşındı") }, leadingIcon = { LineIcon(Line.UNDO, VURGU, 20.dp) })
-                    DropdownMenuItem({ Text("Ertele") }, { menu = false; erteleAc = true }, leadingIcon = { LineIcon(Line.M_CONTRAST, VURGU, 20.dp) })
+                    DropdownMenuItem({ Text("Ertele") }, { menu = false; erteleAc.value = true }, leadingIcon = { LineIcon(Line.M_CONTRAST, VURGU, 20.dp) })
                     DropdownMenuItem({ Text("Bu gönderenin hepsini sil") }, { menu = false; temizle = true }, leadingIcon = { LineIcon(Line.BROOM, KIRMIZI, 20.dp) })
                     DropdownMenuItem({ Text(if (M.hesap(i.hesap)?.gmail == true) "Etiket ekle" else "Klasöre taşı") }, { menu = false; etiketSec = true }, leadingIcon = { LineIcon(Line.FOLDER, VURGU, 20.dp) })
                     if (M.kutu != Kutu.SPAM) DropdownMenuItem({ Text("Spam olarak bildir") }, { menu = false; M.tasi(i, Kutu.SPAM, "Spam'e taşındı") }, leadingIcon = { LineIcon(Line.M_REPORT, KIRMIZI, 20.dp) })
@@ -338,7 +338,7 @@ private fun Oku() {
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp).clip(RoundedCornerShape(20.dp))) {
             when {
-                g != null -> Icerik(g, resim)
+                g != null -> Icerik(g, resim, erteleAc, i)
                 M.govdeHata != null -> Text(M.govdeHata + "\nYeniden denemek için dokun.", Modifier.clickable { M.ac(i) }.padding(20.dp), color = Look.ink)
                 else -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = VURGU)
             }
@@ -363,7 +363,8 @@ private fun Eylem(ad: String, m: Modifier, acik: Boolean, f: () -> Unit) =
 /** İletinin kendisi. JavaScript, dosya erişimi ve (izin verilmedikçe) ağ kapalıdır; bağlantılar tarayıcıda açılır. */
 @SuppressLint("ClickableViewAccessibility")
 @Composable
-private fun Icerik(g: Govde, resim: Boolean) {
+private fun Icerik(g: Govde, resim: Boolean, erteleAc: MutableState<Boolean>, i: Ileti) {
+    val erCtx = LocalContext.current
     val koyu = Look.dark
     val sayfa = remember(g, koyu) {
         val ust = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>img{max-width:100%;height:auto}body{word-wrap:break-word;overflow-wrap:break-word;margin:14px;font-family:sans-serif;"
@@ -393,13 +394,13 @@ private fun Icerik(g: Govde, resim: Boolean) {
             w.loadDataWithBaseURL(null, sayfa, "text/html", "UTF-8", null)
         }
     }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
-    if (erteleAc) AlertDialog(onDismissRequest = { erteleAc = false }, title = { Text("Ertele") },
+    if (erteleAc.value) AlertDialog(onDismissRequest = { erteleAc.value = false }, title = { Text("Ertele") },
         text = { Column {
             listOf("1 saat sonra" to 1, "Yarın sabah 09:00" to 2, "Bir hafta sonra" to 3).forEach { (ad, tur) ->
-                TextButton({ erteleAc = false; Erteleme.ertele(erCtx, i.anahtar, Erteleme.zaman(tur)); M.mesaj("Ertelendi: $ad"); M.kapat() }, Modifier.fillMaxWidth()) { Text(ad, Modifier.fillMaxWidth()) }
+                TextButton({ erteleAc.value = false; Erteleme.ertele(erCtx, i.anahtar, Erteleme.zaman(tur)); M.mesaj("Ertelendi: $ad"); M.kapat() }, Modifier.fillMaxWidth()) { Text(ad, Modifier.fillMaxWidth()) }
             }
         } },
-        confirmButton = {}, dismissButton = { TextButton({ erteleAc = false }) { Text("Vazgeç") } })
+        confirmButton = {}, dismissButton = { TextButton({ erteleAc.value = false }) { Text("Vazgeç") } })
     baglanti.value?.let { u ->
         val temiz = Gizlilik.temizle(u)
         AlertDialog(onDismissRequest = { baglanti.value = null }, title = { Text("Bağlantı") },
