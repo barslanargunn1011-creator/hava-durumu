@@ -61,6 +61,7 @@ fun AyarlarSayfa(git: (Ekran) -> Unit) {
         item { AyarAnahtar(Icons.Outlined.LiveTv, "Açılışta son kanal", "Uygulama açılınca son izlediğin kanal başlar", "sonkanal", "0") }
         item { AyarAnahtar(Icons.Outlined.PauseCircle, "Canlı yayını durdur", "Duraklatınca yayın cihaza yazılır, kaldığın yerden sürer (en çok 3 saat)", "durak", "1") }
         item { AyarAnahtar(Icons.Outlined.Cached, "Yedek yayın", "Kanal açılmazsa listendeki aynı kanalın başka kopyasına geçer", "yedek", "1") }
+        if (TV) item { val a = Merkez.yerel("onizle", "1") == "1"; AyarSatiri(Icons.Outlined.Preview, "Kanal önizleme", "Listede kanalın üstünde durunca küçük görüntüsü oynar", if (a) "Açık" else "Kapalı") { Merkez.yerelYaz("onizle", if (a) "0" else "1") } }
         if (TV) item { AyarSatiri(Icons.Outlined.Speed, "Görüntü hızını eşle", "Kayan görüntüde takılmayı önler. Kanal değişirken ekran bir an kararabilir.", if (Merkez.yerel("hizesle", "0") == "1") "Açık" else "Kapalı") { Merkez.yerelYaz("hizesle", if (Merkez.yerel("hizesle", "0") == "1") "0" else "1") } }
         item { AyarAnahtar(Icons.Outlined.SkipNext, "Sonraki bölüme geç", "Bölüm bitince sıradaki başlar", "sonraki", "1") }
         if (!TV) item { AyarAnahtar(Icons.Outlined.PictureInPictureAlt, "Küçük pencere", "Uygulamadan çıkınca görüntü köşede sürer", "pencere", "1") }

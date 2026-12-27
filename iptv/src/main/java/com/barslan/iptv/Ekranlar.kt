@@ -215,12 +215,26 @@ fun KanalSatiri(o: Oge, p: List<Program>, t: Long, odakta: () -> Unit, uzun: () 
     }
 }
 
+/** Kanalın üstünde biraz durunca sessiz küçük görüntü. Kayıt sürerken açılmaz: sağlayıcının bağlantı sınırı kayda kalsın. */
+@Composable
+private fun OnizleGoruntu(o: Oge) {
+    var x by remember { mutableStateOf<androidx.media3.exoplayer.ExoPlayer?>(null) }; var hazir by remember { mutableStateOf(false) }
+    LaunchedEffect(o.anahtar) {
+        hazir = false; x?.release(); x = null; kotlinx.coroutines.delay(1100)
+        if (Indir.isler.any { it.durum == 1 } || Motor.oge != null) return@LaunchedEffect
+        val u = withContext(Dispatchers.IO) { runCatching { Merkez.adres(o) }.getOrNull() } ?: return@LaunchedEffect
+        x = Motor.yeniOynatici(o, false).apply { volume = 0f; addListener(object : androidx.media3.common.Player.Listener { override fun onRenderedFirstFrame() { hazir = true } }); setMediaItem(Motor.medya(o, u)); prepare(); play() }
+    }
+    DisposableEffect(Unit) { onDispose { x?.release() } }
+    Box(Modifier.fillMaxWidth().aspectRatio(1.78f).clip(RoundedCornerShape(16.dp)).background(Color(0x26000000)), contentAlignment = Alignment.Center) { if (x != null) Goruntu(x, Modifier.fillMaxSize(), altyazi = false); if (!hazir) Logo(o, Modifier.size(120.dp, 76.dp)) }
+}
+
 /** TV'de odaktaki kanalın şimdi ve sonrası. */
 @Composable
 private fun Onizleme(o: Oge?, t: Long) { if (o == null) return
     val p by oku(emptyList<Program>(), o.anahtar, t / 60_000) { kotlinx.coroutines.delay(250); Merkez.akis(o, t, t + 12 * 3_600_000) }
     Cam(Modifier.padding(top = 20.dp, end = 24.dp, bottom = 24.dp).width(290.dp).fillMaxHeight(), ic = 20.dp) {
-        Logo(o, Modifier.size(120.dp, 76.dp)); Yazi1(Merkez.ad(o), 21.sp, kalin = FontWeight.Bold, m = Modifier.padding(top = 12.dp), satir = 2); Yazi1(o.grup, 13.sp, Renk.soluk, satir = 1)
+        if (Merkez.yerel("onizle", "1") == "1") OnizleGoruntu(o) else Logo(o, Modifier.size(120.dp, 76.dp)); Yazi1(Merkez.ad(o), 21.sp, kalin = FontWeight.Bold, m = Modifier.padding(top = 12.dp), satir = 2); Yazi1(o.grup, 13.sp, Renk.soluk, satir = 1)
         p.firstOrNull()?.let { s -> Spacer(Modifier.height(14.dp)); Yazi1("${saat(s.bas)} – ${saat(s.bit)}", 13.sp, Renk.vurgu, FontWeight.SemiBold); Yazi1(s.ad, 17.sp, kalin = FontWeight.SemiBold, satir = 2); Spacer(Modifier.height(6.dp)); Cubuk((t - s.bas).toFloat() / (s.bit - s.bas), Modifier.fillMaxWidth()); if (s.acik.isNotEmpty()) Yazi1(s.acik, 13.sp, Renk.soluk, m = Modifier.padding(top = 8.dp), satir = 5, sira = 18.sp) }
         Spacer(Modifier.height(12.dp)); p.drop(1).take(4).forEach { Row(Modifier.padding(vertical = 4.dp)) { Yazi1(saat(it.bas), 13.sp, Renk.vurgu, m = Modifier.width(48.dp)); Yazi1(it.ad, 13.sp, satir = 1) } }
         if (p.isEmpty()) Yazi1("Yayın akışı bilgisi yok", 13.sp, Renk.soluk, m = Modifier.padding(top = 14.dp))
