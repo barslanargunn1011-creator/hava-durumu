@@ -28,7 +28,7 @@ def var(t):
         if bul(t,agac()): print("TAMAM",t); return True
         time.sleep(1)
     print("EKSIK",t); return False
-def taslar(x): return [((int(a)+int(c))//2,(int(b)+int(d))//2,n) for n,a,b,c,d in re.findall(r'content-desc="((?:Okey, )?(?:Kırmızı|Siyah|Mavi|Sarı) \d+|Sahte okey)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
+def taslar(x): return [((int(a)+int(c))//2,(int(b)+int(d))//2,n) for n,a,b,c,d in re.findall(r'content-desc="((?:Okey, )?(?:Kırmızı|Siyah|Mavi|Sarı) \d+|Sahte okey)(?:, işlek)?"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)]
 def tur(n):
     """n kez sıra bekle, çek, sürükleyip at"""
     ok=0
