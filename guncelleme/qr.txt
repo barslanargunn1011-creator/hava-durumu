@@ -1,0 +1,1 @@
+Yeni uygulama: kamerayla QR ve barkod okuma, galeriden tarama, QR oluşturma ve geçmiş.
