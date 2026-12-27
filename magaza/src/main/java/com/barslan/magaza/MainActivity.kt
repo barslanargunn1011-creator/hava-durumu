@@ -264,6 +264,442 @@ private fun Tabs(p: Pal, names: List<String>, sel: Int, set: (Int) -> Unit) {
     }
 }
 
+
+@Composable
+private fun NavPill(p: Pal, haze: HazeState, tab: Int, badge: Int, m: Modifier, set: (Int) -> Unit) {
+    Row(m.navigationBarsPadding().padding(horizontal = 28.dp, vertical = 12.dp).fillMaxWidth().widthIn(max = 420.dp)
+        .frost(p, haze, RoundedCornerShape(34.dp)).padding(6.dp)) {
+        listOf(Triple(Nav.IZGARA, "Uygulamalar", HOME), Triple(Nav.ARA, "Ara", SEARCH), Triple(Nav.INDIRME, "Uygulamalarım", MINE)).forEach { (ic, label, i) ->
+            val on = tab == i
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Tab) { set(i) }.padding(vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Box {
+                    Box(Modifier.size(56.dp, 30.dp).clip(CircleShape).background(if (on) p.accent.copy(alpha = 0.20f) else Color.Transparent), contentAlignment = Alignment.Center) {
+                        NavIkon(ic, if (on) p.accent else p.muted, 22.dp)
+                    }
+                    if (i == MINE && badge > 0) Box(Modifier.align(Alignment.TopEnd).height(17.dp).widthIn(min = 17.dp).clip(CircleShape)
+                        .background(Color(0xFFD3302A)).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                        Text("$badge", color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Text(label, Modifier.padding(top = 2.dp), color = if (on) p.ink else p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun IconBtn(p: Pal, icon: Line, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+        LineIcon(icon, p.ink, 23.dp)
+    }
+}
+
+@Composable
+private fun SearchField(p: Pal, query: String, set: (String) -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (query.isEmpty()) runCatching { focus.requestFocus() } }
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().height(52.dp).glass(p, CircleShape).padding(start = 18.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        LineIcon(Line.SEARCH, p.muted, 21.dp)
+        Box(Modifier.padding(start = 12.dp).weight(1f)) {
+            if (query.isEmpty()) Text("Uygulama ara", color = p.muted, fontSize = 16.sp)
+            BasicTextField(query, set, singleLine = true, textStyle = TextStyle(color = p.ink, fontSize = 16.sp),
+                cursorBrush = SolidColor(p.accent), modifier = Modifier.fillMaxWidth().focusRequester(focus))
+        }
+        if (query.isNotEmpty()) IconBtn(p, Line.CLOSE, "Temizle") { set("") }
+    }
+}
+
+// ---- Sayfalar ----
+private fun askPermission(c: Context) {
+    runCatching { c.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${c.packageName}"))) }
+}
+
+/** İzin ve hata kutuları. */
+private fun LazyListScope.notices(p: Pal) {
+    item {
+        val c = LocalContext.current
+        Store.tick.value
+        if (!Store.hasPermission(c)) Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glass(p).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text("Yükleme izni gerekli", color = p.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text("Uygulamaları kurabilmek için bir kez izin ver.", color = p.muted, fontSize = 13.sp)
+            }
+            Btn(p, "İzin ver", true) { askPermission(c) }
+        }
+        Store.error.value?.let { e ->
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glass(p, RoundedCornerShape(20.dp)).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Line.WARNING, p.bad, 20.dp)
+                Text(e, Modifier.padding(horizontal = 10.dp, vertical = 12.dp).weight(1f), color = p.ink, fontSize = 13.sp)
+                IconBtn(p, Line.CLOSE, "Kapat") { Store.error.value = null }
+            }
+        }
+    }
+}
+
+private fun LazyListScope.forYou(p: Pal, updates: List<App>, onUpdates: () -> Unit, open: (App) -> Unit, page: (Page) -> Unit) {
+    if (updates.isNotEmpty()) item {
+        val c = LocalContext.current
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glass(p).clickable(onClick = onUpdates).padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                Text("${updates.size} güncelleme hazır", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(updates.joinToString(", ") { it.name }, color = p.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Btn(p, "Tümünü güncelle", true) { updateAll(c, updates) }
+        }
+    }
+    item {
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
+            items(FEATURED, key = { it.pkg }) { Banner(it) { open(it) } }
+        }
+    }
+    item { Missing(p, open, page) }
+    items(SHELVES, key = { it.title }) { s ->
+        ShelfHead(p, s.title) { page(s) }
+        ShelfPager(p, s.apps, open)
+    }
+    item { Spacer(Modifier.height(12.dp)) }
+}
+
+/** Play Store'daki gibi ekran görüntülü geniş kart. */
+@Composable
+private fun Banner(app: App, onClick: () -> Unit) {
+    val c = LocalContext.current
+    val shape = RoundedCornerShape(28.dp)
+    // Beyaz yazı her renkte okunsun diye uygulama rengi koyulaştırılır
+    val base = lerp(Color(app.color), Color(0xFF0B1230), 0.42f)
+    val url = Store.remote[app.pkg]?.shots?.firstOrNull()
+    val img by produceState<ImageBitmap?>(null, url) { value = url?.let { u -> withContext(Dispatchers.IO) { Store.image(c, u)?.asImageBitmap() } } }
+    Box(Modifier.size(310.dp, 184.dp).clip(shape).background(base).clickable(onClick = onClick)) {
+        Box(Modifier.align(Alignment.TopEnd).padding(end = 18.dp).offset(y = 26.dp).wrapContentHeight(Alignment.Top, unbounded = true)) {
+            val s = RoundedCornerShape(16.dp)
+            if (img != null) Image(img!!, null, Modifier.size(104.dp, 226.dp).iconEdge(s), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+            else AppIcon(app, 104)
+        }
+        Column(Modifier.width(172.dp).fillMaxHeight().padding(start = 18.dp, top = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            AppIcon(app, 52)
+            Column {
+                Text(app.name, color = Color.White, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(app.about, Modifier.padding(top = 3.dp), color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** Telefonda olmayan uygulamalar: büyük simgeli raf. */
+@Composable
+private fun Missing(p: Pal, open: (App) -> Unit, page: (Page) -> Unit) {
+    val c = LocalContext.current
+    val t = Store.tick.value
+    val list = remember(t) { CATALOG.filter { Store.installed(c, it.pkg) == null && it.category != "TV" } }
+    if (list.isEmpty()) return
+    ShelfHead(p, "Henüz yüklemediklerin") { page(Page.Shelf("Henüz yüklemediklerin", list)) }
+    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
+        items(list, key = { it.pkg }) { app ->
+            Column(Modifier.width(104.dp).clip(RoundedCornerShape(22.dp)).clickable { open(app) }.padding(8.dp)) {
+                AppIcon(app, 88)
+                Text(app.name, Modifier.padding(top = 8.dp), color = p.ink, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                size(app)?.let { Text(it, color = p.muted, fontSize = 12.sp) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShelfHead(p: Pal, title: String, onClick: () -> Unit) {
+    Row(Modifier.padding(top = 14.dp).fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), color = p.ink, fontSize = 22.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+        LineIcon(Line.NEXT, p.muted, 18.dp)
+    }
+}
+
+/** Üçer üçer yana kayan cam liste. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ShelfPager(p: Pal, apps: List<App>, open: (App) -> Unit) {
+    val state = rememberLazyListState()
+    val pages = remember(apps) { apps.chunked(3) }
+    LazyRow(state = state, flingBehavior = rememberSnapFlingBehavior(state), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(pages) { page ->
+            Column(Modifier.fillParentMaxWidth(if (pages.size == 1) 1f else 0.92f).glass(p).padding(vertical = 6.dp)) {
+                page.forEach { AppRow(p, it) { open(it) } }
+                // Son sayfa kısa kalırsa panel aynı boyda dursun
+                if (pages.size > 1) repeat(3 - page.size) { Spacer(Modifier.height(ROW)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Panel(p: Pal, apps: List<App>, open: (App) -> Unit) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glass(p).padding(vertical = 6.dp)) {
+        apps.forEach { AppRow(p, it) { open(it) } }
+    }
+}
+
+@Composable
+private fun Categories(p: Pal, page: (Page) -> Unit) {
+    val cats = remember { CATALOG.groupBy { it.category }.toList().sortedByDescending { it.second.size } }
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glass(p).padding(vertical = 6.dp)) {
+        cats.forEach { (k, apps) ->
+            Row(Modifier.fillMaxWidth().clickable { page(Page.Shelf(k, apps)) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(42.dp).clip(CircleShape).background(p.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { LineIcon(catIcon(k), p.accent, 21.dp) }
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(k, color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${apps.size} uygulama", color = p.muted, fontSize = 13.sp)
+                }
+                LineIcon(Line.NEXT, p.muted, 18.dp)
+            }
+        }
+    }
+}
+
+private fun LazyListScope.search(p: Pal, query: String, set: (String) -> Unit, open: (App) -> Unit) {
+    if (query.isBlank()) {
+        item {
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(CATALOG.map { it.category }.distinct()) { k ->
+                    Row(Modifier.height(42.dp).glass(p, CircleShape).clickable { set(k) }.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LineIcon(catIcon(k), p.accent, 17.dp)
+                        Text(k, Modifier.padding(start = 8.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+        }
+        item { Label(p, "Öneriler") }
+        item { Panel(p, FEATURED, open) }
+    } else {
+        val found = CATALOG.filter { matches(it, query) }.sortedByDescending { plain(it.name).contains(plain(query)) }
+        item {
+            if (found.isEmpty()) Text("\"${query.trim()}\" için uygulama bulunamadı.", Modifier.padding(24.dp), color = p.muted, fontSize = 15.sp)
+            else Panel(p, found, open)
+        }
+    }
+}
+
+private fun LazyListScope.mine(p: Pal, updates: List<App>, onCheck: () -> Unit, open: (App) -> Unit) {
+    item {
+        val c = LocalContext.current
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().glass(p).padding(18.dp)) {
+            val ok = updates.isEmpty()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val tone = if (ok) p.good else p.accent
+                Box(Modifier.size(46.dp).clip(CircleShape).background(tone.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { LineIcon(if (ok) Line.CHECK else Line.DOWNLOAD, tone, 23.dp) }
+                Column(Modifier.padding(start = 14.dp)) {
+                    Text(if (ok) "Tüm uygulamaların güncel" else "${updates.size} güncelleme hazır", color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    val last = remember(Store.loading.value) { Store.lastCheck(c) }
+                    Text(if (last > 0) "Son kontrol: " + android.text.format.DateUtils.getRelativeTimeSpanString(last) else "Henüz kontrol edilmedi", color = p.muted, fontSize = 13.sp)
+                }
+            }
+            Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val checking = Store.loading.value
+                Btn(p, if (checking) "Bakılıyor…" else "Kontrol et", false, Modifier.weight(1f)) { if (!checking) onCheck() }
+                if (!ok) Btn(p, "Tümünü güncelle", true, Modifier.weight(1f)) { updateAll(c, updates) }
+            }
+        }
+    }
+    if (updates.isNotEmpty()) {
+        item { Label(p, "Güncellemeler") }
+        item {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(p).padding(vertical = 6.dp)) {
+                updates.forEach { app ->
+                    AppRow(p, app) { open(app) }
+                    Store.remote[app.pkg]?.change?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, Modifier.padding(start = 84.dp, end = 18.dp, bottom = 12.dp), color = p.muted, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+    item {
+        val c = LocalContext.current
+        val t = Store.tick.value
+        val list = remember(t, updates) { CATALOG.filter { Store.installed(c, it.pkg) != null && it !in updates } }
+        if (list.isNotEmpty()) {
+            Label(p, "Yüklü uygulamalar", "${list.size}")
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(p).padding(vertical = 6.dp)) {
+                list.forEach { app -> AppRow(p, app, openButton = app.pkg != c.packageName) { open(app) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Label(p: Pal, title: String, sub: String? = null) = Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text(title, color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    sub?.let { Text(it, Modifier.padding(start = 8.dp), color = p.muted, fontSize = 15.sp) }
+}
+
+/** Geri düğmeli, kendi camı olan tam sayfa. */
+@Composable
+private fun Overlay(p: Pal, title: String, back: () -> Unit, content: LazyListScope.() -> Unit) {
+    val haze = remember { HazeState() }
+    val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    // Alttaki sayfaya dokunuş geçmesin
+    Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) {
+        Box(Modifier.fillMaxSize().hazeSource(haze)) {
+            Aurora(p)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = status + 64.dp, bottom = nav + 28.dp), content = content)
+        }
+        Row(Modifier.fillMaxWidth().frost(p, haze, RectangleShape, border = false).statusBarsPadding().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconBtn(p, Line.BACK, "Geri", back)
+            Text(title, Modifier.padding(start = 4.dp), color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun Detail(p: Pal, app: App, back: () -> Unit, open: (App) -> Unit) = Overlay(p, "", back) {
+    item {
+        val c = LocalContext.current
+        val scope = rememberCoroutineScope()
+        var yenileniyor by remember { mutableStateOf(false) }
+        // Sayfa açılınca ve "Yenile" dokununca güncel katalog alınır
+        fun yenile() { if (!yenileniyor) scope.launch { yenileniyor = true; withContext(Dispatchers.IO) { runCatching { Store.fetch(c) } }; yenileniyor = false } }
+        LaunchedEffect(app.pkg) { yenile() }
+        val r = Store.remote[app.pkg]
+        val busy = Store.busy[app.pkg]
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(app, 88)
+                Column(Modifier.padding(start = 16.dp)) {
+                    Text(app.name, color = p.ink, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                    Text("Burak", Modifier.padding(top = 2.dp), color = p.accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Reklamsız", color = p.muted, fontSize = 13.sp)
+                }
+            }
+            if (busy != null && busy != Store.WAIT) DownloadBar(p, app, busy, Modifier.padding(top = 18.dp))
+            Row(Modifier.padding(top = 20.dp).fillMaxWidth().glass(p, RoundedCornerShape(22.dp)).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Info(p, r?.versionName?.ifBlank { null } ?: "—", "Sürüm", Modifier.weight(1f))
+                Box(Modifier.size(1.dp, 26.dp).background(p.line))
+                Info(p, size(app) ?: "—", "Boyut", Modifier.weight(1f))
+                Box(Modifier.size(1.dp, 26.dp).background(p.line))
+                Info(p, r?.date?.substringBefore(' ')?.ifBlank { null } ?: "—", "Güncellendi", Modifier.weight(1f))
+            }
+            Store.tick.value
+            Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val here = Store.installed(c, app.pkg) != null
+                val self = app.pkg == c.packageName
+                if (here && !self && busy == null) Btn(p, "Kaldır", false, Modifier.weight(1f)) { Store.uninstall(c, app.pkg) }
+                if (!(self && Store.state(c, app) == State.CURRENT)) ActionButton(p, app, Modifier.weight(1f), openFilled = true)
+                Btn(p, if (yenileniyor) "Yenileniyor…" else "Yenile", false, Modifier.weight(1f)) { yenile() }
+            }
+            Store.error.value?.let { Text(it, Modifier.padding(top = 10.dp), color = p.bad, fontSize = 13.sp) }
+        }
+        if (!r?.shots.isNullOrEmpty()) Shots(p, r!!.shots)
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp).fillMaxWidth().glass(p).padding(18.dp)) {
+            Text("Bu uygulama hakkında", color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(app.about, Modifier.padding(top = 6.dp), color = p.muted, fontSize = 15.sp, lineHeight = 21.sp)
+            r?.change?.takeIf { it.isNotBlank() }?.let {
+                HorizontalDivider(Modifier.padding(vertical = 16.dp), color = p.line)
+                Text("Yenilikler", color = p.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(it, Modifier.padding(top = 6.dp), color = p.muted, fontSize = 15.sp, lineHeight = 21.sp)
+            }
+        }
+    }
+    val near = CATALOG.filter { it.category == app.category && it.pkg != app.pkg }
+    if (near.isNotEmpty()) {
+        item { Label(p, "Benzer uygulamalar") }
+        item { ShelfPager(p, near, open) }
+    }
+}
+
+@Composable
+private fun Info(p: Pal, value: String, label: String, m: Modifier) = Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(value, color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    Text(label, color = p.muted, fontSize = 12.sp)
+}
+
+@Composable
+private fun Prefs(p: Pal) {
+    val c = LocalContext.current
+    var auto by remember { mutableStateOf(Store.autoUpdate(c)) }
+    var wifi by remember { mutableStateOf(Store.wifiOnly(c)) }
+    Column(Modifier.padding(16.dp)) {
+        Column(Modifier.fillMaxWidth().glass(p)) {
+            SwitchRow(p, "Otomatik güncelle", "Altı saatte bir kontrol eder, yeni sürümleri kendi kurar", auto) { auto = it; Store.setAutoUpdate(c, it) }
+            HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
+            SwitchRow(p, "Yalnızca Wi-Fi'de", "Mobil veri harcamasın", wifi) { wifi = it; Store.setWifiOnly(c, it) }
+        }
+        Text("Tema", Modifier.padding(start = 8.dp, top = 22.dp, bottom = 8.dp), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Sistem", "Açık", "Koyu").forEachIndexed { i, ad ->
+                FilterChip(selected = temaMod.intValue == i, onClick = {
+                    temaMod.intValue = i
+                    c.getSharedPreferences("magaza", 0).edit().putInt("tema", i).apply()
+                }, label = { Text(ad) }, modifier = Modifier.weight(1f))
+            }
+        }
+        Store.tick.value // ayarlardan dönünce izin durumu yenilensin
+        Text("Başka uygulamadayken", Modifier.padding(start = 8.dp, top = 22.dp, bottom = 8.dp), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Column(Modifier.fillMaxWidth().glass(p)) {
+            fun go(vararg l: Intent) { l.any { runCatching { c.startActivity(it) }.isSuccess } }
+            val pkgUri = android.net.Uri.parse("package:${c.packageName}")
+            SwitchRow(p, "Kur penceresi kendiliğinden açılsın", "İndirme bitince hangi uygulamadaysan üstünde açılır", Store.canPopUp(c)) {
+                go(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))
+            }
+            if (Build.MANUFACTURER.equals("xiaomi", true)) {
+                HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
+                LinkRow(p, "Xiaomi: arka planda pencere izni", "\"Arka planda çalışırken açılır pencere\" iznini aç") {
+                    go(Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", c.packageName), Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri))
+                }
+            }
+            HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
+            LinkRow(p, "Bildirim ayarları", "Kur bildirimi ekranın üstünden insin diye kayan bildirimi aç") {
+                go(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName))
+            }
+        }
+        Text("İlk güncellemede Android bir kez \"Güncelle\" onayı isteyebilir. Burak Store'dan kurulan uygulamalar (Android 12 ve üstü) sonraki güncellemelerde onaysız güncellenir.\n\nXiaomi'de otomatik güncellemenin kaçmaması için: Ayarlar › Uygulamalar › Burak Store › Otomatik başlatma'yı aç ve pil kısıtlamasını kaldır.",
+            Modifier.padding(8.dp, 16.dp), color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
+    }
+}
+
+@Composable
+private fun LinkRow(p: Pal, title: String, sub: String, onClick: () -> Unit) = Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(18.dp)) {
+    Text(title, color = p.accent, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Text(sub, color = p.muted, fontSize = 13.sp)
+}
+
+@Composable
+private fun SwitchRow(p: Pal, title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Switch) { set(!on) }.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(sub, color = p.muted, fontSize = 13.sp)
+        }
+        Switch(on, set, colors = SwitchDefaults.colors(checkedTrackColor = p.fill, checkedThumbColor = Color.White,
+            uncheckedTrackColor = p.line, uncheckedBorderColor = p.muted.copy(alpha = 0.5f), uncheckedThumbColor = p.muted))
+    }
+}
+
+// ---- Uygulama satırı ve düğmeler ----
+private val ROW: Dp = 76.dp
+
+@Composable
+private fun size(app: App): String? = Store.remote[app.pkg]?.size?.takeIf { it > 0 }?.let { android.text.format.Formatter.formatShortFileSize(LocalContext.current, it) }
+
+private fun percent(busy: String) = busy.substringAfter('%', "").toIntOrNull()
+
+private fun loading(busy: String) = busy == "Sırada" || busy.startsWith("İndiriliyor")
+
+/** İndirme çubuğu: dolan çizgi, altında yüzde ve inen miktar. */
+@Composable
+private fun DownloadBar(p: Pal, app: App, busy: String, m: Modifier = Modifier) {
+    val pct = percent(busy)
+    val fill by animateFloatAsState((pct ?: 0) / 100f, label = "indirme")
+    Column(m.fillMaxWidth()) {
+        val bar = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape)
+        if (pct != null) LinearProgressIndicator({ fill }, bar, color = p.accent, trackColor = p.line, drawStopIndicator = {})
+        else LinearProgressIndicator(bar, color = p.accent, trackColor = p.line)
+        Text(if (pct != null) listOfNotNull("%$pct", Store.amount[app.pkg]).joinToString(" · ") else busy, Modifier.padding(top = 4.dp), color = p.muted, fontSize = 12.sp, maxLines = 1)
+    }
+}
+
+/** Simge, ad, tek satır bilgi. Düğme yalnızca yapılacak iş varsa görünür; yüklü ve güncelse "Yüklü" yazar. */
+@Composable
 private fun AppRow(p: Pal, app: App, openButton: Boolean = false, onClick: () -> Unit) {
     val c = LocalContext.current
     val t = Store.tick.value
