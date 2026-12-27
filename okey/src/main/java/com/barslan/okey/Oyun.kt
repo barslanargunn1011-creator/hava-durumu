@@ -77,7 +77,8 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
         return null
     }
 
-    fun islek(t: Int) = masa.any { kural.ekle(it, t) != null }
+    fun okeyAlir(t: Int) = masa.any { kural.degis(it, t) != null }
+    fun islek(t: Int) = masa.any { kural.ekle(it, t) != null } || okeyAlir(t)
 
     fun at(p: Int, t: Int): String? {
         sirada(p, AT)?.let { return it }
@@ -141,6 +142,11 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
         sirada(p, AT)?.let { return it }
         if (acti[p] == 0) return "Önce elini açmalısın"
         if (t !in eller[p]) return "Bu taş sende değil"
+        masa.getOrNull(hangi)?.let { kural.degis(it, t) }?.let { (y, ok) ->
+            masa[hangi] = y; eller[p].remove(t); eller[p].add(ok); if (alinan == t) alinan = -1
+            haber = "${adlar[p]} yerdeki okeyi aldı"; no++
+            return null
+        }
         if (eller[p].size < 2) return "Son taşını atarak bitir"
         val y = masa.getOrNull(hangi)?.let { kural.ekle(it, t) } ?: return "Bu taş buraya uymuyor"
         masa[hangi] = y; eller[p].remove(t); if (alinan == t) alinan = -1

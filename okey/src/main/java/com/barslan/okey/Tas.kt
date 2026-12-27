@@ -71,6 +71,21 @@ class Kural(val gosterge: Int, val yuzbir: Boolean) {
         return null
     }
 
+    /**
+     * Masadaki perde okeyin yerini tuttuğu gerçek taş: taş konur, okey alınır. Yeni per ve alınan okey; olmuyorsa null.
+     * Üç taşlı grupta okeyin hangi renk olduğu belli değildir; eksik renk oraya işlenir, grup dört olunca okey alınabilir.
+     */
+    fun degis(p: Per, t: Int): Pair<Per, Int>? {
+        if (okey(t) || t < 0) return null
+        val j = when (p.tur) {
+            'S' -> if (renk(t) != p.renk) -1 else sayi(t) - p.bas
+            'G' -> if (p.taslar.size == 4 && sayi(t) == p.bas && p.taslar.none { !okey(it) && renk(it) == renk(t) }) p.taslar.indexOfFirst { okey(it) } else -1
+            else -> -1
+        }
+        val o = p.taslar.getOrNull(j) ?: return null
+        return if (okey(o)) p.copy(taslar = p.taslar.toMutableList().also { it[j] = t }) to o else null
+    }
+
     /** Eldeki çiftler; okey tek kalan taşı tamamlar. */
     fun ciftler(el: List<Int>): List<List<Int>> {
         val cik = ArrayList<List<Int>>()

@@ -173,6 +173,7 @@ fun MasaEkrani() {
         var kare by remember { mutableIntStateOf(0) }
         // 101: yerdeki bir pere işlenebilen taşlar (okey zaten altın renginde)
         val islekler = remember(o, ben) { if (!o.yuzbir || o.durum != 0) emptySet() else o.eller[ben].filter { it >= 0 && !o.kural.okey(it) && o.islek(it) }.toSet() }
+        val okeyAlan = remember(o, ben) { islekler.filter { o.okeyAlir(it) }.toSet() }
         val siraBende = o.durum == 0 && o.sira == ben
 
         /** Okey elde ve yerde ters durur; atılırsa yüzü görünür. */
@@ -216,12 +217,12 @@ fun MasaEkrani() {
             if (y.gozBul(p).let { it >= 0 && y.raf.inflate(6 * dp).contains(p) }) { Kontrol.koy(t, y.gozBul(p)); Kontrol.titre(8); return }
             val m = o.masa.indices.firstOrNull { i -> val (k, b) = masaYer[i]; Rect(k.x - b * .3f, k.y - b * .2f, k.x + o.masa[i].taslar.size * (b + dp) + b * .3f, k.y + b * 1.6f).contains(p) }
             when {
-                m != null -> Kontrol.hamle("isle $t $m")
+                m != null -> Kontrol.hamle("isle $t $m", raf.indexOf(t)) // alınan okey, konan taşın gözüne gelir
                 !o.yuzbir && (y.gosterge.inflate(14 * dp).contains(p) || y.deste.inflate(14 * dp).contains(p)) -> Kontrol.hamle("bitir $t")
                 p.y < y.raf.top && p.x > y.x1 - 130 * dp -> {
                     val son = o.eller[ben].size == 1
                     if (siraBende && o.asama == AT && !son && o.kural.okey(t)) onay = "at $t" to "Bu taş okey. ${if (o.yuzbir) "Atarsan 101 ceza yazılır." else "Atarsan elinden gider."} Yine de atılsın mı?"
-                    else if (siraBende && o.asama == AT && !son && o.yuzbir && o.islek(t)) onay = "at $t" to "Bu taş yerdeki bir pere işleniyor. Atarsan 101 ceza yazılır. Yine de atılsın mı?"
+                    else if (siraBende && o.asama == AT && !son && o.yuzbir && o.islek(t)) onay = "at $t" to "${if (o.okeyAlir(t)) "Bu taşla yerdeki okeyi alabilirsin." else "Bu taş yerdeki bir pere işleniyor."} Atarsan 101 ceza yazılır. Yine de atılsın mı?"
                     else Kontrol.hamle("at $t")
                 }
             }
@@ -313,7 +314,7 @@ fun MasaEkrani() {
                         val mx = z[0] + z[2] - r * .55f
                         val my = z[1] + r * .45f
                         boya.color = 0xFFFFFFFF.toInt(); c.drawCircle(mx, my, r * 1.2f, boya)
-                        boya.color = 0xFF12A150.toInt(); c.drawCircle(mx, my, r, boya)
+                        boya.color = if (t.id in okeyAlan) 0xFFD98A00.toInt() else 0xFF12A150.toInt(); c.drawCircle(mx, my, r, boya)
                         boya.color = 0xFFFFFFFF.toInt(); boya.style = Paint.Style.STROKE; boya.strokeWidth = r * .32f; boya.strokeCap = Paint.Cap.ROUND
                         c.drawLine(mx - r * .5f, my, mx + r * .5f, my, boya); c.drawLine(mx, my - r * .5f, mx, my + r * .5f, boya)
                         boya.style = Paint.Style.FILL
@@ -328,7 +329,7 @@ fun MasaEkrani() {
         Box(Modifier.yer(y.deste).semantics { contentDescription = "Deste, ${o.deste.size} taş" })
         Box(Modifier.yer(y.atik[3]).semantics { contentDescription = "Soldakinin attığı" + (o.atilan[o.sol(ben)].lastOrNull()?.let { " " + tasAdi(o.kural, it) } ?: "") })
         Box(Modifier.yer(y.atik[0]).semantics { contentDescription = "Taş at" })
-        raf.forEachIndexed { i, t -> if (t >= 0) Box(Modifier.yer(y.goz(i)).semantics { contentDescription = tasAdi(o.kural, t) + if (t in islekler) ", işlek" else "" }) }
+        raf.forEachIndexed { i, t -> if (t >= 0) Box(Modifier.yer(y.goz(i)).semantics { contentDescription = tasAdi(o.kural, t) + if (t in okeyAlan) ", yerdeki okeyi alır" else if (t in islekler) ", işlek" else "" }) }
 
         // üst yazı
         Row(Modifier.padding(start = (y.x0 / dp).dp, top = 14.dp).clip(RoundedCornerShape(12.dp)).clickable { puanlar = true }.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
