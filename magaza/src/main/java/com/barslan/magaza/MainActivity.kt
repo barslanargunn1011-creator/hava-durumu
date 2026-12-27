@@ -271,13 +271,13 @@ private fun Tabs(p: Pal, names: List<String>, sel: Int, set: (Int) -> Unit) {
 private fun NavPill(p: Pal, haze: HazeState, tab: Int, badge: Int, m: Modifier, set: (Int) -> Unit) {
     Row(m.navigationBarsPadding().padding(horizontal = 28.dp, vertical = 12.dp).fillMaxWidth().widthIn(max = 420.dp)
         .frost(p, haze, RoundedCornerShape(34.dp)).padding(6.dp)) {
-        listOf(Triple(Line.APPS, "Uygulamalar", HOME), Triple(Line.SEARCH, "Ara", SEARCH), Triple(Line.DOWNLOAD, "Uygulamalarım", MINE)).forEach { (ic, label, i) ->
+        listOf(Triple(Nav.IZGARA, "Uygulamalar", HOME), Triple(Nav.ARA, "Ara", SEARCH), Triple(Nav.INDIRME, "Uygulamalarım", MINE)).forEach { (ic, label, i) ->
             val on = tab == i
             Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Tab) { set(i) }.padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Box {
                     Box(Modifier.size(56.dp, 30.dp).clip(CircleShape).background(if (on) p.accent.copy(alpha = 0.20f) else Color.Transparent), contentAlignment = Alignment.Center) {
-                        LineIcon(ic, if (on) p.accent else p.muted, 21.dp)
+                        NavIkon(ic, if (on) p.accent else p.muted, 22.dp)
                     }
                     if (i == MINE && badge > 0) Box(Modifier.align(Alignment.TopEnd).height(17.dp).widthIn(min = 17.dp).clip(CircleShape)
                         .background(Color(0xFFD3302A)).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
