@@ -42,16 +42,18 @@ import java.util.concurrent.Executors
 fun QrEkrani() {
     val c = LocalContext.current
     var sekme by remember { mutableStateOf(0) }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        TabRow(selectedTabIndex = sekme) {
-            listOf("Tara", "Oluştur", "Geçmiş").forEachIndexed { i, ad ->
-                Tab(selected = sekme == i, onClick = { sekme = i }, text = { Text(ad) })
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (sekme) {
+                0 -> TaraSekmesi()
+                1 -> OlusturSekmesi()
+                else -> GecmisSekmesi()
             }
         }
-        when (sekme) {
-            0 -> TaraSekmesi()
-            1 -> OlusturSekmesi()
-            else -> GecmisSekmesi()
+        NavigationBar(modifier = Modifier.navigationBarsPadding()) {
+            listOf("Tara", "Oluştur", "Geçmiş").forEachIndexed { i, ad ->
+                NavigationBarItem(selected = sekme == i, onClick = { sekme = i }, icon = {}, label = { Text(ad) })
+            }
         }
     }
 }
