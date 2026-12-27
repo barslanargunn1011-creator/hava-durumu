@@ -159,6 +159,7 @@ object SettingsSearch {
         add(SettingsPage.MY_WORDS, "Мой словарь", "свои слова добавить слово диакритика загрузить словарь my words", target = "")
 
         add(SettingsPage.MY_WORDS, "Kelimelerini getir", "gboard içe aktar whatsapp sohbet öğren kişi adları rehber")
+        add(SettingsPage.SES, "Sesle yazma", "mikrofon dikte konuş boşluk basılı tut dalga gönder çeviri rambler ses voice")
         add(SettingsPage.KISAYOL, "Kısayollar", "kısaltma metin genişletme shortcut snippet")
         add(SettingsPage.KISAYOL, "Hazır yanıtlar", "sabit metin şablon pano")
         add(SettingsPage.LANGUAGES, "Dilleri birlikte kullan", "çoklu dil iki dil ingilizce türkçe")

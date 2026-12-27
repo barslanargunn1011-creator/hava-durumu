@@ -195,7 +195,7 @@ object AiFix {
 
     private val DICTATION = """
         You clean up speech-to-text dictation like a careful human transcriber. Remove filler words and hesitations
-        (um, uh, er, like, you know, ну, э, это самое, короче, типа, как бы, вот), stutters, repeated words and false
+        (um, uh, er, like, you know, ııı, eee, şey, yani, işte, hani, ну, э, это самое, короче, типа, как бы, вот), stutters, repeated words and false
         starts. When the speaker corrects themselves ("at two, no, three"), keep only the correction ("at three").
         Add proper punctuation, capitalization and paragraph breaks; write numbers, times and dates naturally.
         Keep the speaker's words, language, meaning and style: do not rephrase, summarize, translate or add anything.
@@ -246,7 +246,7 @@ object AiFix {
         }
         val (system, user) = when (task) {
             AiTask.CUSTOM -> CUSTOM to (if (text.isBlank()) "Instruction: $instruction" else "Instruction: $instruction\n\nText:\n$text")
-            AiTask.DICTATION -> DICTATION to text
+            AiTask.DICTATION -> (if (instruction.isBlank()) DICTATION else "$DICTATION\nThe user also wants this writing style: $instruction") to text
             else -> REWRITE to "Task: ${task.prompt}\n\nText:\n$text"
         }
         var last: Throwable? = null

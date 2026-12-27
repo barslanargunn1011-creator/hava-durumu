@@ -794,7 +794,7 @@ fun KeyboardRoot(
                         val voiceRec = voice.listening && state.panel == ActivePanel.KEYBOARD
                         val voiceRecog = (voice.recognizing || voice.processing) && state.panel == ActivePanel.KEYBOARD
                         val voiceInline = voice.isInlineActive && state.panel == ActivePanel.KEYBOARD
-                        val aiRecording = voiceRec && aiVoiceEnabled
+                        val aiRecording = false // kayıt çubuğu üst satırda; hale yok
                         val lightVoiceActive = voiceInline && !aiVoiceEnabled && !state.aiBusy && !state.voiceCleaning
                         AiGlowOverlay(
                             recording = aiRecording,
@@ -1177,7 +1177,7 @@ internal fun KeyboardScreen(
                 }
             }
             CompositionLocalProvider(LocalGlassMerge provides merge) {
-                Box(Modifier.fillMaxWidth().height(bodyHeight)) {
+                Box(Modifier.fillMaxWidth().height(if (Sesle.kucuk && voice.listening && !isolated) 0.dp else bodyHeight).then(if (Sesle.kucuk) Modifier.clipToBounds() else Modifier)) {
                     val bodyPanel = when (panel) {
                         ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS, ActivePanel.MENU -> panel
                         else -> ActivePanel.KEYBOARD
@@ -1216,6 +1216,7 @@ internal fun KeyboardScreen(
                     } else {
                         PanelBody(targetBody, state, actions, voice, settings, palette, font, spec, popup, layer, glide)
                     }
+                    if (Sesle.tutuyor && voice.listening && !isolated) SesPerdesi(palette, font)
                 }
             }
         }

@@ -152,7 +152,7 @@ import kotlin.random.Random
 // ============================================================================
 
 /** Что сейчас в строке над клавиатурой. */
-internal enum class HeaderMode { AI_STATUS, VOICE_LIGHT, TOOLS, CANDIDATES, INLINE, OFFER, CALCULATION, SUGGESTIONS }
+internal enum class HeaderMode { AI_STATUS, VOICE_LIGHT, TOOLS, CANDIDATES, INLINE, OFFER, CALCULATION, SUGGESTIONS, SES_ISLEM }
 
 internal fun shouldShowHeaderBar(
     state: KeyboardState,
@@ -260,8 +260,10 @@ internal fun HeaderBar(
         }
     }
     val cloudQuotaOk = settings.aiProvider != "CLOUD" || ExpressiveCloud.hasTextQuota()
-    val aiVoiceEnabled = settings.whisperVoice || (settings.aiVoiceCleanup && cloudQuotaOk)
     val voiceRecording = voice != null && voice.listening && panel == ActivePanel.KEYBOARD
+    // kayıt çubuğu her durumda aynı; yapay zekâ göstergesi yalnızca sonrasında
+    val aiVoiceEnabled = !voiceRecording && (settings.whisperVoice || (settings.aiVoiceCleanup && cloudQuotaOk))
+    val sesCubugu = voiceRecording && !isolated
     val voiceRecognizing = voice != null && (voice.recognizing || voice.processing) && panel == ActivePanel.KEYBOARD
     val voicePermissionPrompt = voice != null && voice.permissionPrompt && panel == ActivePanel.KEYBOARD
     val voiceNeedsFallback = voice != null && voice.needsFallback && panel == ActivePanel.KEYBOARD
@@ -274,8 +276,8 @@ internal fun HeaderBar(
     val hasWords by remember(state) { derivedStateOf { state.suggestions.any { !it.isEmpty } } }
     val sideHidden = settings.suggestionsFullWidth && panel == ActivePanel.KEYBOARD && !tools && !showAiHeader && !showLightVoiceHeader &&
         !showCandidates && inline == null && offer == null && hasWords
-    val showLeftButton = (panel != ActivePanel.KEYBOARD || settings.toolsButton) && !sideHidden
-    val showRightButton = settings.showMicButton && !sideHidden
+    val showLeftButton = (panel != ActivePanel.KEYBOARD || settings.toolsButton) && !sideHidden && !sesCubugu
+    val showRightButton = settings.showMicButton && !sideHidden && !sesCubugu
     if (studioBounds != null) {
         SideEffect {
             if (!showLeftButton) studioBounds.leftButton.coords = null
@@ -351,6 +353,7 @@ internal fun HeaderBar(
                 showCalculation -> HeaderMode.CALCULATION
                 tools -> HeaderMode.TOOLS
                 showCandidates -> HeaderMode.CANDIDATES
+                Sesle.sonuc != null && panel == ActivePanel.KEYBOARD && !isolated -> HeaderMode.SES_ISLEM
                 inline != null -> HeaderMode.INLINE
                 offer != null -> HeaderMode.OFFER
                 else -> HeaderMode.SUGGESTIONS
@@ -379,7 +382,9 @@ internal fun HeaderBar(
                         onRequestMic = { actions.requestMicPermission() },
                         onOpenFallback = { actions.openVoiceFallback() }
                     )
-                    HeaderMode.VOICE_LIGHT -> LightweightVoiceBar(
+                    HeaderMode.SES_ISLEM -> SesIslemCubugu(actions, settings, palette, font)
+                    HeaderMode.VOICE_LIGHT -> if (voiceRecording || (voiceRecognizing && !voicePermissionPrompt)) SesCubugu(voice, voiceRecognizing, actions, font)
+                    else LightweightVoiceBar(
                         recording = voiceRecording,
                         recognizing = voiceRecognizing,
                         rms = if (voiceRecording) voice?.rms ?: 0f else 0f,
@@ -2663,6 +2668,7 @@ object Toolbar {
         add(ToolDef("settings", tr("Настройки"), "settings", Icons.Rounded.Settings, null))
         add(ToolDef("edit_bar", "Metin düzenleme", null, Icons.Rounded.EditNote, null))
         add(ToolDef("kisayol", "Kısayollar", null, Icons.Rounded.ShortText, null))
+        add(ToolDef("sesle", "Sesle yazma", null, Icons.Rounded.GraphicEq, null))
         add(ToolDef("one_handed", tr("Одна рука"), "one_handed", Icons.Rounded.SwapHoriz, null))
         add(ToolDef("floating", tr("Плавающая клавиатура"), "floating", Icons.Rounded.PictureInPictureAlt, null))
         add(ToolDef("size", "Boyut", null, Icons.Rounded.Straighten, null))

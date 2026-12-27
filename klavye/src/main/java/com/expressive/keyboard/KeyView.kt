@@ -643,6 +643,10 @@ internal fun KeyView(
                                 var verticalLanguageDone = false
                                 var cursorMode = false
                                 var langIntent = false
+                                // basılı tut-konuş: yukarı eller serbest, sola vazgeç, sağa duraklat
+                                val sesli = !inTranslator && cSettings.spaceLongAction == "VOICE"
+                                var konusuyor = false
+                                var bolge = ""
                                 Rollover.press(holder) {
                                     if (!swiped && !picker && !rolled) {
                                         rolled = true
@@ -653,7 +657,7 @@ internal fun KeyView(
                                 // удержание пробела без движения — выбор клавиатуры
                                 val lpAt = when {
                                     inTranslator -> down.uptimeMillis + BOTH_HOLD_MS
-                                    cSettings.spaceLongAction != "OFF" -> down.uptimeMillis + 550L
+                                    cSettings.spaceLongAction != "OFF" -> down.uptimeMillis + (if (sesli) 400L else 550L)
                                     else -> Long.MAX_VALUE
                                 }
                                 while (true) {
@@ -669,7 +673,10 @@ internal fun KeyView(
                                         if (inTranslator) swiped = true
                                         else {
                                             picker = true
-                                            act.spaceHold()
+                                            if (sesli) {
+                                                konusuyor = true
+                                                act.sesBas()
+                                            } else act.spaceHold()
                                         }
                                         continue
                                     }
@@ -677,6 +684,24 @@ internal fun KeyView(
                                     if (!ch.pressed) {
                                         if (!swiped && !picker && !rolled) act.commitKey(k, " ")
                                         break
+                                    }
+                                    if (konusuyor) {
+                                        ch.consume()
+                                        val sx = ch.position.x - down.position.x
+                                        val sy = ch.position.y - down.position.y
+                                        if (sy < -64.dp.toPx() && abs(sy) > abs(sx)) {
+                                            konusuyor = false
+                                            act.keyTick()
+                                            act.sesBirak("KILIT")
+                                        } else {
+                                            val yeni = if (sx < -64.dp.toPx()) "IPTAL" else if (sx > 64.dp.toPx()) "DURAKLAT" else ""
+                                            if (yeni != bolge) {
+                                                bolge = yeni
+                                                Sesle.bolge = yeni
+                                                if (yeni.isNotEmpty()) act.keyTick()
+                                            }
+                                        }
+                                        continue
                                     }
                                     if (picker || rolled) continue
                                     val dx = ch.position.x - down.position.x
@@ -754,6 +779,7 @@ internal fun KeyView(
                                         }
                                     }
                                 }
+                                if (konusuyor) act.sesBirak(bolge)
                             }
                             else -> {
                                 val letterKey = k.type == KeyType.CHARACTER

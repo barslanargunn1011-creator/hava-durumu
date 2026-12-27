@@ -1,1 +1,1 @@
-Emojiler büyüdü ve Gboard'daki çizimlerle geldi; emoji tuşu ve paneli Gboard düzeninde: üstte arama ve kategoriler, altta ABC, GIF ve pano.
+Sesle yazma yenilendi: boşluğa basılı tut, konuş; yukarı kaydır eller serbest, sola vazgeç, sağa duraklat. Dalga görünümleri, sesli komutlar, tek dokunuşla çeviri ve düzeltme.

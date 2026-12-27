@@ -244,6 +244,13 @@ interface KeyboardActions {
     fun togglePanel(panel: ActivePanel)
     fun toggleVoice()
     fun cancelVoice() {}
+    /** Boşluk basılı tutuldu: dinlemeye başla. */
+    fun sesBas() {}
+    /** Boşluk bırakıldı: "" bitir, KILIT eller serbest, IPTAL, DURAKLAT. */
+    fun sesBirak(bolge: String) {}
+    fun sesDuraklat() {}
+    /** Dikteden sonraki hızlı işlem. */
+    fun sesIslem(id: String) {}
     fun openSettings()
     fun openVoiceFallback()
     /** Открыть настройки и сразу показать системный запрос доступа к микрофону. */
@@ -498,6 +505,61 @@ class VoiceInput(
         rms = level
         elapsedSec = elapsed
     }
+    // ---- sürekli dinleme: tanıyıcı her susmada biter; sözler birikir, dinleme yeniden başlar
+    private var surekli = false
+    private var bitiyor = false
+    private var bos = 0
+    private var birikmis by mutableStateOf("")
+    /** Kullanıcı duraklattı; söylenenler duruyor. */
+    var duraklatildi by mutableStateOf(false)
+        private set
+    /** Şimdiye kadar söylenenlerin tümü. */
+    val gorunen: String get() = "$birikmis $partial".trim()
+    private val el = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun sesSifirla() {
+        el.removeCallbacksAndMessages(null)
+        surekli = false
+        bitiyor = false
+        bos = 0
+        birikmis = ""
+        duraklatildi = false
+    }
+
+    private fun devam() {
+        destroyRecognizer()
+        partial = ""
+        el.postDelayed({ if (active && !duraklatildi && !bitiyor) lastLanguage?.let { launch(it) } }, 40L)
+    }
+
+    /** Biriken sözleri teslim eder. */
+    private fun tamamla() {
+        val hepsi = gorunen
+        active = false
+        destroyRecognizer()
+        listening = false
+        recognizing = false
+        rms = 0f
+        partial = ""
+        sesSifirla()
+        if (hepsi.isNotEmpty()) onResult(hepsi) else inlineError = tr("Не расслышал")
+    }
+
+    fun duraklat() {
+        if (!listening || !surekli || duraklatildi) return
+        duraklatildi = true
+        rms = 0f
+        el.removeCallbacksAndMessages(null)
+        runCatching { recognizer?.stopListening() }
+    }
+
+    fun surdur() {
+        if (!duraklatildi) return
+        duraklatildi = false
+        // önceki parça hâlâ yazıya çevriliyorsa sonucu gelince kendisi sürer
+        if (recognizer == null) lastLanguage?.let { launch(it) }
+    }
+
     private var recognizer: SpeechRecognizer? = null
     /** Кто сейчас распознаёт: null — системный сервис по умолчанию, иначе явный компонент. */
     private var engine: ComponentName? = null
@@ -541,12 +603,34 @@ class VoiceInput(
         }
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() {
+            if (surekli && !bitiyor) {
+                rms = 0f
+                return
+            }
             listening = false
             recognizing = true
             rms = 0f
             status = tr("Распознаю…")
         }
         override fun onError(error: Int) {
+            if (active && surekli) {
+                val sessiz = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                if (duraklatildi) {
+                    if (partial.isNotBlank()) birikmis = gorunen
+                    partial = ""
+                    destroyRecognizer()
+                    return
+                }
+                if (sessiz && !bitiyor && ++bos < 4) {
+                    if (partial.isNotBlank()) birikmis = gorunen
+                    devam()
+                    return
+                }
+                if (sessiz || gorunen.isNotEmpty()) {
+                    tamamla()
+                    return
+                }
+            }
             listening = false
             recognizing = false
             rms = 0f
@@ -581,13 +665,26 @@ class VoiceInput(
             destroyRecognizer()
         }
         override fun onResults(results: Bundle?) {
+            if (!active) return
+            val all = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+            // вариант без «звёздочек» вместо слов — если сервис всё-таки прикрыл часть слов, а часть вариантов нет
+            val best = (all.firstOrNull { '*' !in it } ?: all.firstOrNull())?.trim().orEmpty()
+            if (surekli) {
+                birikmis = "$birikmis ${best.ifEmpty { partial }}".trim()
+                partial = ""
+                rms = 0f
+                bos = if (best.isEmpty()) bos + 1 else 0
+                when {
+                    bitiyor || bos >= 4 -> tamamla()
+                    duraklatildi -> destroyRecognizer()
+                    else -> devam()
+                }
+                return
+            }
             active = false
             listening = false
             recognizing = false
             rms = 0f
-            val all = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
-            // вариант без «звёздочек» вместо слов — если сервис всё-таки прикрыл часть слов, а часть вариантов нет
-            val best = (all.firstOrNull { '*' !in it } ?: all.firstOrNull())?.trim().orEmpty()
             if (best.isNotEmpty()) {
                 partial = ""
                 status = tr("Вставлено: {0}", best)
@@ -605,7 +702,9 @@ class VoiceInput(
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
-    fun start(language: KeyboardLanguage) {
+    fun start(language: KeyboardLanguage, surekli: Boolean = false) {
+        sesSifirla()
+        this.surekli = surekli
         whisperMode = false
         processing = false
         recognizing = false
@@ -689,6 +788,16 @@ class VoiceInput(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             VoiceBridge.uncensored(this)
+            if (surekli) {
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L)
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                // noktalama tanıyıcıdan gelsin; sözlükteki adlar ve kelimeler doğru yazılsın
+                putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
+                val sozluk = runCatching { WordPredictorEngine.readMyWords(context).values.flatten() }.getOrDefault(emptyList())
+                if (sozluk.isNotEmpty()) putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(sozluk.takeLast(300)))
+            }
         }
         partial = ""
         listening = true
@@ -717,13 +826,25 @@ class VoiceInput(
     /** Завершить прослушивание и дождаться финального распознавания (без сброса уже сказанного). */
     fun finishListening() {
         if (!listening) return
+        if (surekli) {
+            val sonParca = recognizer != null
+            duraklatildi = false
+            bitiyor = true
+            el.removeCallbacksAndMessages(null)
+            if (!sonParca) {
+                tamamla()
+                return
+            }
+            // tanıyıcı cevap vermezse söylenenler kaybolmasın
+            el.postDelayed({ if (active && bitiyor) tamamla() }, 5000L)
+        }
         listening = false
         recognizing = true
         rms = 0f
         status = tr("Распознаю…")
         val ok = runCatching { recognizer?.stopListening() }.isSuccess
         if (!ok) {
-            val fallbackText = partial.trim()
+            val fallbackText = gorunen
             stop()
             if (fallbackText.isNotEmpty()) onResult(fallbackText)
         }
@@ -731,6 +852,7 @@ class VoiceInput(
 
     fun stop() {
         active = false
+        sesSifirla()
         whisperMode = false
         processing = false
         recognizing = false
@@ -747,6 +869,7 @@ class VoiceInput(
 
     fun release() {
         active = false
+        sesSifirla()
         whisperMode = false
         processing = false
         recognizing = false

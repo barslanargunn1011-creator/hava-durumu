@@ -369,7 +369,7 @@ data class KeyboardSettings(
     val swipeUpHint: Boolean = true,              // свайп вверх по клавише вводит символ-подсказку
     val spaceLongPress: Boolean = true,           // удержание пробела включено
     /** Удержание пробела: PICKER | AI_FIX | VOICE | EMOJI | CLIPBOARD | TOOLBAR | SETTINGS | OFF */
-    val spaceLongAction: String = "PICKER",
+    val spaceLongAction: String = "VOICE",
     /** Свой звук нажатия: версия файла (0 — системный звук). */
     val customSoundVersion: Long = 0L,
     /** Звук нажатия: SYSTEM | SOFT | BUBBLE | WOOD | MECHANICAL | GLASS | CUSTOM (см. KeySoundStyle). */
@@ -817,7 +817,7 @@ object KeyboardPrefs {
             glideTrail = p.getBoolean("glide_trail", true),
             swipeUpHint = p.getBoolean("swipe_up_hint", true),
             spaceLongPress = p.getBoolean("space_long_press", true),
-            spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "PICKER") ?: "PICKER",
+            spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "VOICE") ?: "VOICE",
             customSoundVersion = p.getLong("custom_sound_version", 0L),
             // до выбора стилей свой файл включался сам, как только его загрузили
             soundStyle = p.getString("sound_style", null)

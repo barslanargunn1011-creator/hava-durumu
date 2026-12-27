@@ -198,6 +198,7 @@ enum class SettingsPage(val title: String, val subtitle: String, val icon: Image
     TOOLBAR("Панель инструментов", "Порядок и видимость кнопок", Icons.Rounded.DragIndicator, ExpressiveShapePreset.FLOWER_6),
     LANGUAGES("Языки", "Раскладки, китайский и японский ввод, словари подсказок", Icons.Rounded.Language, ExpressiveShapePreset.COOKIE_12),
     KISAYOL("Kısayollar ve hazır yanıtlar", "Kısa yaz, uzun metin gelsin; sık yazdıkların panoda dursun", Icons.Rounded.ShortText, ExpressiveShapePreset.CLOVER_4),
+    SES("Sesle yazma", "Boşluğa basılı tut, konuş; dalga görünümü, çeviri ve hızlı işlemler", Icons.Rounded.Mic, ExpressiveShapePreset.COOKIE_12),
     MY_WORDS("Мой словарь", "Добавьте свои слова: с диакритикой, имена, термины", Icons.Rounded.MenuBook, ExpressiveShapePreset.SUNNY_8),
     TYPING("Подсказки и исправления", "Автоисправление, тире, заглавные буквы, ИИ-исправление, инкогнито", Icons.Rounded.Spellcheck, ExpressiveShapePreset.SUNNY_8),
     GESTURES("Жесты и скорость", "Свайп-набор, свайпы по пробелу и ⌫, удержание, парные скобки", Icons.Rounded.Gesture, ExpressiveShapePreset.CLOVER_4),
@@ -553,6 +554,7 @@ private fun SettingsPageScaffold(
                     }
                     SettingsPage.LANGUAGES -> LanguagesPage(settings)
                     SettingsPage.KISAYOL -> KisayolPage()
+                    SettingsPage.SES -> SesPage(settings, onNavigate)
                     SettingsPage.MY_WORDS -> MyWordsPage(settings)
                     SettingsPage.TYPING -> TypingPage(settings, SettingsPage.TYPING)
                     SettingsPage.GESTURES -> TypingPage(settings, SettingsPage.GESTURES)
@@ -762,7 +764,7 @@ internal fun PreviewSection(settings: KeyboardSettings) {
 /** Gboard'ın ayar menüsündeki sıra; bizde fazladan olanlar altta ayrı bölümde. */
 private val GBOARD_SIRASI = listOf(
     SettingsPage.LANGUAGES, SettingsPage.KEYS, SettingsPage.THEMES, SettingsPage.SIZE, SettingsPage.TYPING, SettingsPage.GESTURES,
-    SettingsPage.CLIPBOARD, SettingsPage.MY_WORDS, SettingsPage.EMOJI_STYLE, SettingsPage.FEEDBACK
+    SettingsPage.SES, SettingsPage.CLIPBOARD, SettingsPage.MY_WORDS, SettingsPage.EMOJI_STYLE, SettingsPage.FEEDBACK
 )
 private val DIGER = listOf(
     SettingsPage.KISAYOL, SettingsPage.TOOLBAR, SettingsPage.LONG_PRESS, SettingsPage.LAYOUT, SettingsPage.COLORS,
@@ -777,7 +779,7 @@ private enum class SettingsTab(val title: String, val icon: ImageVector, val pag
     KEYBOARD("Клавиатура", Icons.Rounded.Keyboard, listOf(
         SettingsPage.KEYS, SettingsPage.SIZE, SettingsPage.LAYOUT, SettingsPage.LONG_PRESS, SettingsPage.TOOLBAR,
         SettingsPage.LANGUAGES, SettingsPage.GESTURES, SettingsPage.TYPING,
-        SettingsPage.CLIPBOARD, SettingsPage.FEEDBACK, SettingsPage.KISAYOL, SettingsPage.MY_WORDS, SettingsPage.POWER
+        SettingsPage.CLIPBOARD, SettingsPage.FEEDBACK, SettingsPage.SES, SettingsPage.KISAYOL, SettingsPage.MY_WORDS, SettingsPage.POWER
     )),
     APP("Настройки", Icons.Rounded.Settings, listOf(
         SettingsPage.BACKUP

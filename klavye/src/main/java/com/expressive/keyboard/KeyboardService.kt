@@ -871,6 +871,7 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        Sesle.sonuc = null
         ScriptHost.closeModScreen()
         deletedText = null
         redoDeletedText = null
@@ -2769,6 +2770,7 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     override fun keyDown(key: KeyModel) {
+        if (Sesle.sonuc != null) Sesle.sonuc = null
         if (composing.isNotEmpty() && systemSpellAllowed() &&
             (key.type == KeyType.SPACE || key.type == KeyType.ENTER ||
                 (key.type == KeyType.CHARACTER && key.label.singleOrNull()?.let { it in ".,!?:;،؟؛" } == true))
@@ -3495,7 +3497,7 @@ class ComposeKeyboardService : InputMethodService(),
                     kb.toolbarOpen = false
                     toolsAfterPanel = false
                     if (shouldUseWhisper()) startWhisperRecording()
-                    else voice.start(resolvedVoiceLanguage())
+                    else sesBaslat()
                 }
             }
             return
@@ -3551,7 +3553,7 @@ class ComposeKeyboardService : InputMethodService(),
             if (shouldUseWhisper()) {
                 startWhisperRecording()
             } else {
-                voice.start(resolvedVoiceLanguage())
+                sesBaslat()
             }
         }
         // подсказки переводчика или обычного поля — по тому, куда теперь печатаем
@@ -3573,7 +3575,99 @@ class ComposeKeyboardService : InputMethodService(),
     private fun shouldUseWhisper(): Boolean =
         settings.whisperVoice && SystemClock.uptimeMillis() >= whisperFallbackUntilMs
 
+    private var sesBasladi = 0L
+    private var sesTutma = 0L
+
+    private fun sesBaslat(surekli: Boolean = Sesle.ayar(this).surekli) {
+        Sesle.sonuc = null
+        Sesle.kucuk = false
+        sesBasladi = SystemClock.uptimeMillis()
+        voice.start(resolvedVoiceLanguage(), surekli)
+    }
+
+    override fun sesBas() {
+        if (voice.processing || voice.recognizing) return
+        if (voice.isInlineActive) stopAllVoice()
+        kb.toolbarOpen = false
+        toolsAfterPanel = false
+        if (shouldUseWhisper()) startWhisperRecording() else sesBaslat(surekli = true)
+        Sesle.bolge = ""
+        Sesle.tutuyor = voice.listening
+        sesTutma = SystemClock.uptimeMillis()
+    }
+
+    override fun sesBirak(bolge: String) {
+        val tutuldu = Sesle.tutuyor
+        Sesle.tutuyor = false
+        Sesle.bolge = ""
+        if (!tutuldu || !voice.listening) return
+        when {
+            bolge == "IPTAL" -> cancelVoice()
+            bolge == "KILIT" -> Unit
+            bolge == "DURAKLAT" -> voice.duraklat()
+            // hemen bırakıldıysa eller serbest
+            SystemClock.uptimeMillis() - sesTutma < 350L -> Unit
+            whisperRecorder.isRecording -> finishWhisperRecording()
+            else -> voice.finishListening()
+        }
+    }
+
+    override fun sesDuraklat() {
+        HapticsEngine.keyPress(this, inputView, settings, false)
+        if (voice.duraklatildi) voice.surdur() else voice.duraklat()
+    }
+
+    /** Sesle “gönder”: yalnızca alan kendisi gönderme eylemi sunuyorsa. */
+    private fun sesGonder() {
+        val eylem = (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
+        val uygun = eylem == EditorInfo.IME_ACTION_SEND || eylem == EditorInfo.IME_ACTION_SEARCH || eylem == EditorInfo.IME_ACTION_GO
+        if (uygun && currentInputConnection?.performEditorAction(eylem) == true) onSendDispatched()
+        else Toast.makeText(this, "Bu uygulama klavyeden göndermeye izin vermiyor", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun sesIslem(id: String) {
+        val s = Sesle.sonuc ?: return
+        if (s.mesgul) return
+        HapticsEngine.keyPress(this, inputView, settings, false)
+        if (id == "ORIJINAL") {
+            sesDegistir(s, s.ham, id)
+            return
+        }
+        val ic = currentInputConnection ?: return
+        val yazim = PendingEditorWrite(inputGeneration, ic)
+        val a = Sesle.ayar(this)
+        val dil = kb.language.id.substringBefore('-')
+        val keys = AiKeys.of(settings)
+        val ham = s.ham.trim()
+        Sesle.sonuc = s.copy(secili = id, mesgul = true)
+        serviceScope.launch {
+            suspend fun ai(g: AiTask, istem: String = "") = AiFix.run(this@ComposeKeyboardService, ham, keys, dil, g, istem).map { it.first }
+            val r = when {
+                id == "CEVIR" -> Translator.translate(ham, dil, a.hedef)
+                id == "DUZELT" -> ai(AiTask.PROOFREAD)
+                id == "KISALT" -> ai(AiTask.CONCISE)
+                id == "RESMI" -> ai(AiTask.PROFESSIONAL)
+                else -> ai(AiTask.CUSTOM, a.istemler.getOrNull(id.substringAfter(':').toIntOrNull() ?: -1)?.second.orEmpty())
+            }
+            // bu arada yazılmaya başlandıysa dokunma
+            if (Sesle.sonuc?.mesgul != true || resumeEditor(yazim) == null) return@launch
+            val yeni = r.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+            if (yeni == null) {
+                Sesle.sonuc = s
+                Toast.makeText(this@ComposeKeyboardService, r.exceptionOrNull()?.message ?: "Olmadı, tekrar deneyin", Toast.LENGTH_LONG).show()
+            } else sesDegistir(s, yeni, id)
+        }
+    }
+
+    private fun sesDegistir(s: Sesle.Sonuc, yeni: String, id: String) {
+        val out = s.simdiki.takeWhile { it == ' ' } + yeni.trim() + " "
+        Sesle.sonuc = if (out == s.simdiki || replaceCommittedVoice(s.simdiki, yeni, null)) s.copy(simdiki = out, secili = id, mesgul = false) else null
+    }
+
     private fun stopAllVoice() {
+        Sesle.tutuyor = false
+        Sesle.bolge = ""
+        Sesle.kucuk = false
         whisperMeterJob?.cancel()
         whisperMeterJob = null
         whisperTranscribeJob?.cancel()
@@ -3753,7 +3847,7 @@ class ComposeKeyboardService : InputMethodService(),
                             delay(1400L)
                             voice.clearInlineError()
                             if (kb.windowVisible && !voice.listening && !voice.processing) {
-                                voice.start(resolvedVoiceLanguage())
+                                sesBaslat()
                             }
                         }
                     }
@@ -3771,7 +3865,7 @@ class ComposeKeyboardService : InputMethodService(),
         }
         if (voice.listening) voice.finishListening()
         else if (voice.isInlineActive) stopAllVoice()
-        else voice.start(resolvedVoiceLanguage())
+        else sesBaslat()
     }
 
     override fun cancelVoice() {
@@ -3815,8 +3909,14 @@ class ComposeKeyboardService : InputMethodService(),
     private fun commitVoice(text: String, alreadyCleaned: Boolean = false): String? {
         val ic = currentInputConnection ?: return null
         finishComposing(ic)
-        var t = text.trim()
-        if (t.isEmpty()) return null
+        val gizli = flags.isPassword || settings.incognito
+        val hazir = Sesle.hazirla(text, Sesle.ayar(this), if (flags.isPassword) emptyMap() else Kisayollar.oku(this), kb.language.id.startsWith("tr"))
+        Sesle.kucuk = false
+        var t = hazir.metin
+        if (t.isEmpty()) {
+            if (hazir.gonder) sesGonder()
+            return null
+        }
         // мод может заменить распознанное (строка) или не вставлять его (false)
         if (ScriptHost.has("voice")) for (r in ScriptHost.emit("voice", mapOf("text" to t))) {
             if (r == false) return null
@@ -3828,8 +3928,33 @@ class ComposeKeyboardService : InputMethodService(),
         if (before != null && !before.isWhitespace() && before !in "([{«\"'„“") t = " $t"
         commitText("$t ")
         if (kb.shift == ShiftState.SINGLE) kb.shift = ShiftState.OFF
-        if (!alreadyCleaned) cleanVoice("$t ")
+        val sure = if (sesBasladi > 0L) ((SystemClock.uptimeMillis() - sesBasladi) / 1000L).toInt() else 0
+        sesBasladi = 0L
+        if (!flags.isPassword) Sesle.kaydet(this, t, sure, gizli)
+        if (hazir.gonder) {
+            sesGonder()
+            return "$t "
+        }
+        val a = Sesle.ayar(this)
+        if (!alreadyCleaned && !flags.isPassword) {
+            if (a.islemler) Sesle.sonuc = Sesle.Sonuc("$t ", "$t ")
+            if (a.cevir.isNotEmpty() && a.cevir != kb.language.id.substringBefore('-')) sesCevir("$t ", a.cevir) else cleanVoice("$t ")
+        }
         return "$t "
+    }
+
+    /** “Söylediğimi hep çevir” açıkken dikteyi yerinde çevirir. */
+    private fun sesCevir(yazilan: String, hedef: String) {
+        val yazim = PendingEditorWrite(inputGeneration, currentInputConnection ?: return)
+        val kaynak = kb.language.id.substringBefore('-')
+        serviceScope.launch {
+            val r = Translator.translate(yazilan.trim(), kaynak, hedef)
+            val yeni = r.getOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+            if (yeni == null) Toast.makeText(this@ComposeKeyboardService, "Çevrilemedi, özgün metin bırakıldı", Toast.LENGTH_SHORT).show()
+            else if (resumeEditor(yazim) != null && replaceCommittedVoice(yazilan, yeni, yazim)) {
+                Sesle.sonuc?.let { Sesle.sonuc = it.copy(simdiki = yazilan.takeWhile { c -> c == ' ' } + yeni + " ", secili = if (hedef == Sesle.ayar(this@ComposeKeyboardService).hedef) "CEVIR" else "") }
+            }
+        }
     }
 
     /** Подменяет уже вставленный сырой текст диктовки очищенным, если он всё ещё стоит прямо перед курсором. */
@@ -3881,6 +4006,7 @@ class ComposeKeyboardService : InputMethodService(),
                 ic.commitText(out, 1)
                 ic.endBatchEdit()
                 expectUnknown()
+                Sesle.sonuc?.let { Sesle.sonuc = it.copy(simdiki = out, secili = "") }
             }
             return
         }
@@ -3889,7 +4015,7 @@ class ComposeKeyboardService : InputMethodService(),
             kb.aiStatusLabel = tr("Исправляю аудио…")
             var usedCloudSuccess = false
             val clean = try {
-                val cloudText = AiFix.run(this@ComposeKeyboardService, committed.trim(), keys, langId, AiTask.DICTATION)
+                val cloudText = AiFix.run(this@ComposeKeyboardService, committed.trim(), keys, langId, AiTask.DICTATION, Sesle.stil(Sesle.ayar(this@ComposeKeyboardService), currentInputEditorInfo))
                     .getOrNull()?.first?.trim()?.takeIf { it.isNotEmpty() }
                 if (cloudText != null) {
                     usedCloudSuccess = true
@@ -3915,6 +4041,7 @@ class ComposeKeyboardService : InputMethodService(),
                 ic.commitText(out, 1)
                 ic.endBatchEdit()
                 expectUnknown()
+                Sesle.sonuc?.let { Sesle.sonuc = it.copy(simdiki = out, secili = "") }
             }
             // Атомарный переход voiceCleaning -> «Готово» только если реально сработал облачный ИИ
             androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {

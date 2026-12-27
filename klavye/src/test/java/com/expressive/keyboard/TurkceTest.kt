@@ -63,6 +63,19 @@ class TurkceTest {
         println("DENEME gel -> ${WordPredictorEngine.predict("gel", "", null, tr, false, "NORMAL")!!.chips.map { it.displayText }}")
     }
 
+    @Test fun sesliMetin() {
+        val a = Sesle.Ayar(gonder = true, duzeltmeler = mapOf("banka max" to "Bankamatik"))
+        fun h(s: String) = Sesle.hazirla(s, a, mapOf("evadresim" to "Atatürk Cad. 5"), true)
+        assertEquals("yarın geliyor musun?", h("ııı yarın geliyor musun").metin)
+        assertEquals("tamam, geliyorum", h("tamam virgül geliyorum").metin)
+        assertEquals("olur\nİyi günler.", h("olur yeni satır iyi günler nokta").metin)
+        assertEquals("Atatürk Cad. 5", h("Ev adresim").metin)
+        assertEquals("Bankamatik nerede", h("banka max nerede").metin)
+        h("beş dakikaya oradayım mesajı gönder").let { assertEquals("beş dakikaya oradayım", it.metin); assertTrue(it.gonder) }
+        h("bunu ona gönderdim").let { assertEquals("bunu ona gönderdim", it.metin); assertTrue(!it.gonder) }
+        assertEquals("elli emmi hemen", h("elli emmi hemen").metin)
+    }
+
     @Test fun gboardZip() {
         val b = java.io.ByteArrayOutputStream()
         java.util.zip.ZipOutputStream(b).use { z ->

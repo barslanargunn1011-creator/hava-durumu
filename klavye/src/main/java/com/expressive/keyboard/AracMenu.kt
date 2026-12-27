@@ -66,7 +66,7 @@ internal object AyarAc {
 }
 
 /** Dokununca başka bir panel ya da ekran açan araçlar (sağında ok görünür). */
-private val ACAN = setOf("theme", "clipboard", "emoji", "gif", "settings", "size", "kisayol")
+private val ACAN = setOf("theme", "clipboard", "emoji", "gif", "settings", "size", "kisayol", "sesle")
 
 /** 4 kare panelindeki ve sabitlenen araç satırındaki düğmelerin işi; ikisi de buradan geçer. */
 internal fun aracCalistir(id: String, state: KeyboardState, actions: KeyboardActions, settings: KeyboardSettings, context: Context, isolated: Boolean) {
@@ -82,6 +82,7 @@ internal fun aracCalistir(id: String, state: KeyboardState, actions: KeyboardAct
         id == "theme" -> ayar(SettingsPage.THEMES)
         id == "size" -> ayar(SettingsPage.SIZE)
         id == "kisayol" -> ayar(SettingsPage.KISAYOL)
+        id == "sesle" -> ayar(SettingsPage.SES)
         id == "settings" -> actions.openSettings()
         id == "translate" -> actions.togglePanel(ActivePanel.TRANSLATE)
         id == "gif" -> actions.togglePanel(ActivePanel.GIF)
