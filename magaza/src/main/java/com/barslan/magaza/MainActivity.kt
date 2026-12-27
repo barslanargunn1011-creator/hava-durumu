@@ -69,6 +69,7 @@ import dev.chrisbanes.haze.hazeSource
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val HOME = 0
@@ -552,6 +553,11 @@ private fun Overlay(p: Pal, title: String, back: () -> Unit, content: LazyListSc
 private fun Detail(p: Pal, app: App, back: () -> Unit, open: (App) -> Unit) = Overlay(p, "", back) {
     item {
         val c = LocalContext.current
+        val scope = rememberCoroutineScope()
+        var yenileniyor by remember { mutableStateOf(false) }
+        // Sayfa açılınca ve "Yenile" dokununca güncel katalog alınır
+        fun yenile() { if (!yenileniyor) scope.launch { yenileniyor = true; withContext(Dispatchers.IO) { runCatching { Store.fetch(c) } }; yenileniyor = false } }
+        LaunchedEffect(app.pkg) { yenile() }
         val r = Store.remote[app.pkg]
         val busy = Store.busy[app.pkg]
         Column(Modifier.padding(horizontal = 20.dp)) {
@@ -577,6 +583,7 @@ private fun Detail(p: Pal, app: App, back: () -> Unit, open: (App) -> Unit) = Ov
                 val self = app.pkg == c.packageName
                 if (here && !self && busy == null) Btn(p, "Kaldır", false, Modifier.weight(1f)) { Store.uninstall(c, app.pkg) }
                 if (!(self && Store.state(c, app) == State.CURRENT)) ActionButton(p, app, Modifier.weight(1f), openFilled = true)
+                Btn(p, if (yenileniyor) "Yenileniyor…" else "Yenile", false, Modifier.weight(1f)) { yenile() }
             }
             Store.error.value?.let { Text(it, Modifier.padding(top = 10.dp), color = p.bad, fontSize = 13.sp) }
         }
