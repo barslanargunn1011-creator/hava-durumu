@@ -488,6 +488,10 @@ private fun HesapEkle() {
                 Text("${s.ad} için uygulama şifresi gerekir", color = Look.ink, fontWeight = FontWeight.Bold)
                 Text(if (s.ad == "Gmail") "1. Google hesabında iki adımlı doğrulama açık olmalı.\n2. Aşağıdaki sayfada E-posta adıyla bir şifre oluştur.\n3. Verilen 16 harfi aşağıya yapıştır. Normal Gmail şifren çalışmaz."
                     else "Hesap sayfasında bir uygulama şifresi oluşturup aşağıya yapıştır. Normal şifren çalışmaz.", Modifier.padding(top = 6.dp), color = Look.muted, fontSize = 14.sp, lineHeight = 20.sp)
+                if (s.ad == "Gmail") {
+                    Text("Önce iki adımlı doğrulamayı aç ›", Modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).clickable { ac(c, Uri.parse("https://myaccount.google.com/signinoptions/two-step-verification")) }.padding(vertical = 6.dp), color = VURGU, fontWeight = FontWeight.Bold)
+                    Text("Şifre sayfasında “Aradığınız ayar kullanılamıyor” yazıyorsa iki adımlı doğrulama kapalıdır.", color = Look.muted, fontSize = 13.sp)
+                }
                 Text("Şifre sayfasını aç ›", Modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).clickable { ac(c, Uri.parse(s.sifreSayfasi)) }.padding(vertical = 6.dp), color = VURGU, fontWeight = FontWeight.Bold)
             }
             OutlinedTextField(sifre, { sifre = it; hata = null }, Modifier.fillMaxWidth(), label = { Text(if (s != null) "Uygulama şifresi" else "Şifre") }, singleLine = true, shape = RoundedCornerShape(18.dp),
