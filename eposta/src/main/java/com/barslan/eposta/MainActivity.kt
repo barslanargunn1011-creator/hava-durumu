@@ -27,9 +27,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         M.baslat(this)
-        if (M.hesaplar.isNotEmpty()) Kontrol.kur(this)
+        if (M.hesaplar.isNotEmpty()) { Kontrol.kur(this); Dinle.baslat(this) }
         if (Build.VERSION.SDK_INT >= 33) izin.launch(Manifest.permission.POST_NOTIFICATIONS)
-        if (savedInstanceState == null) oku(intent)
+        if (savedInstanceState == null) { oku(intent); M.kurtar() }
         setContent {
             Themed(VURGU) {
                 Box(Modifier.fillMaxSize()) {

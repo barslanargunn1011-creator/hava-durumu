@@ -85,17 +85,19 @@ private fun Liste() {
     var menu by remember { mutableStateOf(false) }
     var look by remember { mutableStateOf(false) }
     var sil by remember { mutableStateOf<Ileti?>(null) }
+    var etiketSec by remember { mutableStateOf(false) }
+    var gidenAc by remember { mutableStateOf(false) }
     val durum = rememberLazyListState()
-    LaunchedEffect(M.secili, M.kutu, M.aramada) { durum.scrollToItem(0) }
+    LaunchedEffect(M.secili, M.kutu, M.aramada, M.kategori, M.etiket) { durum.scrollToItem(0) }
     if (M.aramada) BackHandler { M.arama = ""; M.aramada = false; M.yenile() }
-    else if (M.kutu != Kutu.GELEN || M.secili != null) BackHandler { M.sec(null, Kutu.GELEN) }
+    else if (M.kutu != Kutu.GELEN || M.secili != null || M.kategori != null || M.etiket != null) BackHandler { M.sec(null, Kutu.GELEN) }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 10.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     Column(Modifier.clip(RoundedCornerShape(12.dp)).clickable { hesapMenu = true }) {
-                        Text(M.kutu.ad, color = Look.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text((M.secili?.let { M.hesap(it)?.adres } ?: if (M.hesaplar.size > 1) "Bütün hesaplar" else M.hesaplar.firstOrNull()?.adres.orEmpty()) + "  ▾",
+                        Text(M.baslik, color = Look.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(((M.etiket?.first ?: M.secili)?.let { M.hesap(it)?.adres } ?: if (M.hesaplar.size > 1) "Bütün hesaplar" else M.hesaplar.firstOrNull()?.adres.orEmpty()) + "  ▾",
                             color = Look.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     DropdownMenu(hesapMenu, { hesapMenu = false }) {
@@ -121,9 +123,27 @@ private fun Liste() {
                 decorationBox = { ic -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, Look.muted, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (M.arama.isEmpty()) Text("E-postalarda ara", color = Look.muted); ic() } } })
             if (!M.aramada) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Kutu.entries.forEach { k ->
-                    val on = M.kutu == k
+                    val on = M.kutu == k && M.etiket == null
                     Text(k.ad, Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) VURGU else Look.field.copy(alpha = 0.7f)).clickable { if (!on) M.sec(M.secili, k) }.padding(horizontal = 14.dp, vertical = 8.dp),
                         color = if (on) Color.White else Look.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+                val on = M.etiket != null
+                Text("Etiketler ▾", Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) VURGU else Look.field.copy(alpha = 0.7f)).clickable { etiketSec = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+                    color = if (on) Color.White else Look.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+            if (!M.aramada && M.kutu == Kutu.GELEN && M.etiket == null && M.gmailVar()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (listOf<Kategori?>(null) + Kategori.entries).forEach { k ->
+                    val on = M.kategori == k
+                    Text(k?.ad ?: "Tümü", Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) VURGU.copy(alpha = 0.16f) else Color.Transparent).clickable { if (!on) M.sec(M.secili, Kutu.GELEN, k) }.padding(horizontal = 11.dp, vertical = 6.dp),
+                        color = if (on) VURGU else Look.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (M.giden.isNotEmpty()) {
+                val hatali = M.giden.count { it.hata != null }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background((if (hatali > 0) KIRMIZI else Color(0xFF2F7BF6)).copy(alpha = 0.14f)).clickable { gidenAc = true }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LineIcon(if (hatali > 0) Line.WARNING else Line.CLOCK, if (hatali > 0) KIRMIZI else Color(0xFF2F7BF6), 18.dp)
+                    Text(if (hatali > 0) "$hatali e-posta gönderilemedi" else "${M.giden.size} e-posta gönderilmeyi bekliyor", Modifier.weight(1f).padding(start = 8.dp), color = Look.ink, fontSize = 14.sp)
+                    Text("Göster ›", color = VURGU, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
             M.hata?.let { h ->
@@ -148,6 +168,12 @@ private fun Liste() {
                 }
             }
         }
+        M.geriAlinir?.let { id ->
+            Row(Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 84.dp).fillMaxWidth().glass(RoundedCornerShape(20.dp), strong = true).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Gönderiliyor…", Modifier.weight(1f), color = Look.ink, fontSize = 15.sp)
+                TextButton({ M.geriAl(id) }) { Text("Geri al", color = VURGU, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+            }
+        }
         Row(Modifier.align(Alignment.BottomEnd).padding(18.dp).shadow(14.dp, RoundedCornerShape(28.dp), ambientColor = VURGU, spotColor = VURGU).clip(RoundedCornerShape(28.dp))
             .background(Brush.linearGradient(listOf(VURGU, Color(0xFFF0705F)))).clickable { M.yeni() }.padding(start = 18.dp, end = 22.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             LineIcon(Line.HDR_COMPOSE, Color.White, 22.dp)
@@ -156,6 +182,40 @@ private fun Liste() {
     }
     if (look) LookDialog { look = false }
     sil?.let { KaliciSor(it) { sil = null } }
+    if (etiketSec) EtiketSec("Etiketler ve klasörler", { true }, { etiketSec = false }) { e -> M.sec(M.secili, Kutu.GELEN, null, e) }
+    if (gidenAc) AlertDialog(onDismissRequest = { gidenAc = false }, title = { Text("Bekleyen e-postalar") }, confirmButton = { TextButton({ gidenAc = false }) { Text("Kapat") } }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            M.giden.forEach { b ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Text(b.taslak.konu.ifBlank { "(konu yok)" }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(b.taslak.kime, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(b.hata ?: tamTarih(b.zaman), color = if (b.hata != null) KIRMIZI else Look.muted, fontSize = 13.sp)
+                    Text(if (b.hata != null) "Aç ve düzelt" else "Göndermeyi iptal et ve düzenle", Modifier.clickable { gidenAc = false; M.geriAl(b.id) }.padding(vertical = 6.dp), color = VURGU, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    })
+}
+
+/** Etiket ya da klasör seçtirir; [uygun] hangi hesapların gösterileceğini belirler. */
+@Composable
+private fun EtiketSec(baslik: String, uygun: (String) -> Boolean, kapat: () -> Unit, sec: (Triple<String, String, String>) -> Unit) {
+    LaunchedEffect(Unit) { M.etiketleriGetir() }
+    AlertDialog(onDismissRequest = kapat, title = { Text(baslik) }, confirmButton = { TextButton(kapat) { Text("Kapat") } }, text = {
+        val l = M.etiketler?.filter { uygun(it.first) }
+        when {
+            l == null -> Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = VURGU) }
+            l.isEmpty() -> Text("Oluşturduğun etiket ya da klasör yok.")
+            else -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                l.forEach { e ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { kapat(); sec(e) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        LineIcon(Line.FOLDER, VURGU, 20.dp)
+                        Column(Modifier.padding(start = 12.dp)) { Text(e.third, fontSize = 16.sp); if (M.hesaplar.size > 1) Text(M.hesap(e.first)?.adres.orEmpty(), color = Look.muted, fontSize = 12.sp) }
+                    }
+                }
+            }
+        }
+    })
 }
 
 @Composable
@@ -198,6 +258,7 @@ private fun Oku() {
     var resim by remember(i.anahtar) { mutableStateOf(false) }
     var ayrinti by remember(i.anahtar) { mutableStateOf(false) }
     var sil by remember { mutableStateOf(false) }
+    var etiketSec by remember { mutableStateOf(false) }
     val copte = M.kutu == Kutu.COP
     BackHandler { M.kapat() }
     Column(Modifier.fillMaxSize()) {
@@ -212,6 +273,7 @@ private fun Oku() {
                 DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem({ Text("Okunmadı yap") }, { menu = false; M.bayrak(i, okundu = false); M.kapat() }, leadingIcon = { LineIcon(Line.MAIL, VURGU, 20.dp) })
                     if (M.kutu != Kutu.GELEN) DropdownMenuItem({ Text("Gelen kutusuna taşı") }, { menu = false; M.tasi(i, Kutu.GELEN, "Gelen kutusuna taşındı") }, leadingIcon = { LineIcon(Line.UNDO, VURGU, 20.dp) })
+                    DropdownMenuItem({ Text(if (M.hesap(i.hesap)?.gmail == true) "Etiket ekle" else "Klasöre taşı") }, { menu = false; etiketSec = true }, leadingIcon = { LineIcon(Line.FOLDER, VURGU, 20.dp) })
                     if (M.kutu != Kutu.SPAM) DropdownMenuItem({ Text("Spam olarak bildir") }, { menu = false; M.tasi(i, Kutu.SPAM, "Spam'e taşındı") }, leadingIcon = { LineIcon(Line.M_REPORT, KIRMIZI, 20.dp) })
                 }
             }
@@ -261,6 +323,7 @@ private fun Oku() {
         }
     }
     if (sil) KaliciSor(i) { sil = false }
+    if (etiketSec) EtiketSec("Etiket seç", { it == i.hesap }, { etiketSec = false }) { e -> M.etiketle(i, e.second, e.third) }
 }
 
 @Composable
@@ -311,12 +374,29 @@ private fun Yaz() {
     var hesapMenu by remember { mutableStateOf(false) }
     var vazgec by remember { mutableStateOf(false) }
     val ilk = remember { t }
+    var zamanMenu by remember { mutableStateOf(false) }
+    val c = LocalContext.current
+    // Uygulama kapanırsa yazılan kaybolmasın diye kısa aralıkla telefona yazılır
+    LaunchedEffect(t) { if (t != ilk) { kotlinx.coroutines.delay(700); M.sakla(t) } }
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) M.ekEkle(it) }
-    fun kapat() { if (M.gonderiliyor) return; if (M.taslak == ilk) M.taslak = null else vazgec = true }
+    fun kapat() { if (M.gonderiliyor) return; if (M.taslak == ilk && ilk.ekler.isEmpty()) M.birak() else vazgec = true }
     BackHandler { kapat() }
     Column(Modifier.fillMaxSize()) {
         Baslik("Yeni e-posta", { kapat() }) {
             Dugme(Line.FILE, acik = !M.gonderiliyor && !M.ekMesgul) { sec.launch(arrayOf("*/*")) }
+            val hazir = t.kime.contains('@') && !M.ekMesgul && !M.gonderiliyor
+            Box {
+                Dugme(Line.CLOCK, acik = hazir) { zamanMenu = true }
+                DropdownMenu(zamanMenu, { zamanMenu = false }) {
+                    val simdi = java.time.ZonedDateTime.now()
+                    val aksam = simdi.withHour(20).withMinute(0).withSecond(0)
+                    val sabah = simdi.plusDays(1).withHour(8).withMinute(0).withSecond(0)
+                    (listOf("1 saat sonra" to simdi.plusHours(1)) + (if (simdi.hour < 19) listOf("Bu akşam 20:00" to aksam) else emptyList()) + listOf("Yarın 08:00" to sabah)).forEach { (ad, z) ->
+                        DropdownMenuItem({ Text(ad) }, { zamanMenu = false; M.gonder(t, z.toInstant().toEpochMilli()) })
+                    }
+                    DropdownMenuItem({ Text("Gün ve saat seç") }, { zamanMenu = false; zamanSec(c) { z -> M.gonder(t, z) } })
+                }
+            }
             if (M.gonderiliyor) CircularProgressIndicator(Modifier.padding(10.dp).size(22.dp), color = VURGU, strokeWidth = 2.dp)
             else Text("Gönder", Modifier.clip(RoundedCornerShape(20.dp)).background(if (t.kime.contains('@') && !M.ekMesgul) VURGU else Look.muted)
                 .clickable(enabled = t.kime.contains('@') && !M.ekMesgul) { M.gonder(t) }.padding(horizontal = 18.dp, vertical = 9.dp), color = Color.White, fontWeight = FontWeight.Bold)
@@ -356,8 +436,19 @@ private fun Yaz() {
                 decorationBox = { ic -> Box { if (t.metin.isEmpty()) Text("Mesajını yaz", color = Look.muted, fontSize = 16.sp); ic() } })
         }
     }
-    if (vazgec) AlertDialog(onDismissRequest = { vazgec = false }, title = { Text("Yazdıkların silinsin mi?") }, text = { Text("Bu e-posta gönderilmedi ve saklanmayacak.") },
-        confirmButton = { TextButton({ vazgec = false; M.taslak = null }) { Text("Sil", color = KIRMIZI) } }, dismissButton = { TextButton({ vazgec = false }) { Text("Yazmaya devam et") } })
+    if (vazgec) AlertDialog(onDismissRequest = { vazgec = false }, title = { Text("Taslak olarak kaydedilsin mi?") }, text = { Text("Taslaklar kutusunda durur, Gmail'de de görünür.") },
+        confirmButton = { TextButton({ vazgec = false; M.taslakKaydet(t) }) { Text("Kaydet", fontWeight = FontWeight.Bold) } },
+        dismissButton = { Row { TextButton({ vazgec = false; M.birak() }) { Text(if (t.taslakUid > 0) "Değişikliği at" else "Sil", color = KIRMIZI) }; TextButton({ vazgec = false }) { Text("Devam et") } } })
+}
+
+private fun zamanSec(c: Context, f: (Long) -> Unit) {
+    val s = java.util.Calendar.getInstance()
+    android.app.DatePickerDialog(c, { _, y, ay, g ->
+        android.app.TimePickerDialog(c, { _, sa, dk ->
+            val z = java.util.Calendar.getInstance().apply { set(y, ay, g, sa, dk, 0) }.timeInMillis
+            if (z <= System.currentTimeMillis()) M.mesaj("Geçmiş bir saat seçtin") else f(z)
+        }, s.get(java.util.Calendar.HOUR_OF_DAY), 0, true).show()
+    }, s.get(java.util.Calendar.YEAR), s.get(java.util.Calendar.MONTH), s.get(java.util.Calendar.DAY_OF_MONTH)).apply { datePicker.minDate = System.currentTimeMillis() - 1000 }.show()
 }
 
 @Composable
@@ -449,7 +540,23 @@ private fun Ayarlar() {
                 }
             }
             Text("+ Hesap ekle", Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), elevation = 4.dp).clickable { M.sayfa = Sayfa.HESAP_EKLE }.padding(16.dp), color = VURGU, fontWeight = FontWeight.Bold)
-            Text("Yeni e-postalar yaklaşık 15 dakikada bir kontrol edilir. Bildirim gelmezse telefonun pil ayarında E-posta için “Kısıtlama yok” seç.", Modifier.padding(6.dp), color = Look.muted, fontSize = 13.sp)
+            val c = LocalContext.current
+            var aninda by remember { mutableStateOf(Dinle.acikMi(c)) }
+            var pil by remember { mutableStateOf(c.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName)) }
+            val pilIste = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { pil = c.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName) }
+            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Anında bildirim", color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Sunucuya bağlı kalır; bildirim çubuğunda sessiz bir satır durur. Kapatırsan 15 dakikada bir bakılır.", color = Look.muted, fontSize = 13.sp)
+                    }
+                    Switch(aninda, { aninda = it; Dinle.ayarla(c, it) })
+                }
+                if (aninda && !pil) Text("Ekran kapalıyken de gelsin: pil kısıtlamasını kaldır ›", Modifier.padding(top = 8.dp).clip(RoundedCornerShape(10.dp)).clickable {
+                    runCatching { pilIste.launch(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${c.packageName}"))) }
+                }.padding(vertical = 8.dp), color = VURGU, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Xiaomi'de ayrıca Uygulama bilgisi sayfasında Otomatik başlatma'yı aç.", Modifier.padding(top = 4.dp), color = Look.muted, fontSize = 13.sp)
+            }
         }
     }
     sil?.let { h -> AlertDialog(onDismissRequest = { sil = null }, title = { Text("Hesap kaldırılsın mı?") }, text = { Text("${h.adres} bu telefondan kaldırılır. E-postaların sunucuda kalır.") },

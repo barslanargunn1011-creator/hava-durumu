@@ -1,1 +1,2 @@
+Anında bildirim, Gmail'le ortak taslaklar, etiketler ve kategoriler, gönderimi geri alma, zamanlı gönderme; bildirimden okundu, arşivle ve sil.
 İlk sürüm: Gmail ve diğer hesaplar tek listede, ekli gönderme, arama, arşiv, imza ve yeni e-posta bildirimi.

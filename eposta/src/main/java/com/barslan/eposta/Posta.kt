@@ -41,9 +41,15 @@ enum class Kutu(val ad: String, val ozellik: String, val adlar: List<String>) {
     GELEN("Gelen kutusu", "", listOf("INBOX")),
     YILDIZLI("Yıldızlı", "\\Flagged", emptyList()),
     GONDERILEN("Gönderilenler", "\\Sent", listOf("Sent", "Sent Messages", "Sent Items", "INBOX.Sent", "Gönderilmiş Öğeler")),
+    TASLAK("Taslaklar", "\\Drafts", listOf("Drafts", "Draft", "Taslaklar", "INBOX.Drafts")),
     ARSIV("Arşiv", "\\Archive", listOf("Archive", "INBOX.Archive", "Arşiv")),
     SPAM("Spam", "\\Junk", listOf("Spam", "Junk", "Bulk Mail", "Junk Email", "INBOX.Junk", "INBOX.spam")),
     COP("Çöp kutusu", "\\Trash", listOf("Trash", "Deleted Messages", "Deleted Items", "INBOX.Trash", "Çöp Kutusu"))
+}
+
+/** Gmail'in gelen kutusu sekmeleri. */
+enum class Kategori(val ad: String, val soz: String) {
+    BIRINCIL("Birincil", "primary"), TANITIM("Tanıtımlar", "promotions"), SOSYAL("Sosyal", "social"), GUNCEL("Güncellemeler", "updates"), FORUM("Forumlar", "forums")
 }
 
 data class Ileti(
@@ -53,7 +59,7 @@ data class Ileti(
 
 data class Ek(val ad: String, val tur: String, val boyut: Long, val yol: String)
 class Govde(val html: String?, val duz: String, val ekler: List<Ek>, val kime: List<String>, val bilgi: List<String>, val yanit: List<String>,
-    val mesajId: String, val referans: String)
+    val mesajId: String, val referans: String, val gizli: List<String> = emptyList(), val yanitId: String = "")
 class Gonderi(val kime: String, val bilgi: String, val gizli: String, val konu: String, val metin: String, val ekler: List<File>,
     val yanitId: String = "", val referans: String = "")
 
@@ -76,6 +82,7 @@ object Posta {
 
     fun hata(e: Throwable): String = when {
         e is SifreYok -> "Bu hesabın şifresini yeniden gir (Ayarlar)."
+        e is javax.mail.internet.AddressException -> "Alıcı adresi hatalı."
         e is AuthenticationFailedException -> "Şifre kabul edilmedi. Uygulama şifresini kontrol et."
         e is MessagingException && (e.cause is java.net.UnknownHostException || e.cause is java.net.ConnectException || e.cause is java.net.SocketTimeoutException) -> "Sunucuya ulaşılamadı. İnternetini kontrol et."
         else -> "İşlem olmadı: ${e.message.orEmpty().take(120)}"
@@ -87,12 +94,18 @@ object Posta {
 
     private fun baglan(h: Hesap): IMAPStore {
         baglantilar[h.id]?.let { if (it.isConnected) return it }
+        return baglantiAc(h, 30_000).also { baglantilar[h.id] = it }
+    }
+
+    /** Yalnızca yeni postayı beklemek için ayrı bağlantı; 12 dakika hiç ses gelmezse ölü sayılır. */
+    fun dinlemeBaglantisi(h: Hesap) = baglantiAc(h, 12 * 60_000)
+
+    private fun baglantiAc(h: Hesap, bekle: Int): IMAPStore {
         val p = Properties()
-        p["mail.imaps.connectiontimeout"] = "15000"; p["mail.imaps.timeout"] = "30000"; p["mail.imaps.writetimeout"] = "30000"
+        p["mail.imaps.connectiontimeout"] = "15000"; p["mail.imaps.timeout"] = "$bekle"; p["mail.imaps.writetimeout"] = "30000"
         p["mail.imaps.ssl.checkserveridentity"] = "true"; p["mail.imaps.fetchsize"] = "262144"
         val s = Session.getInstance(p).getStore("imaps") as IMAPStore
         s.connect(h.imap, h.imapPort, h.adres, sifre(h))
-        baglantilar[h.id] = s
         return s
     }
 
@@ -177,10 +190,40 @@ object Posta {
         }
     }
 
+    /** Kişinin kendi etiketleri (Gmail) ya da klasörleri: tam ad ve görünen ad. */
+    fun etiketler(h: Hesap): List<Pair<String, String>> = calis(h) { s ->
+        val ozel = Kutu.entries.mapNotNull { bul(s, h, it) }.toSet()
+        s.defaultFolder.list("*").mapNotNull { it as? IMAPFolder }.filter { f ->
+            f.fullName !in ozel && !f.fullName.equals("INBOX", true) && (f.type and Folder.HOLDS_MESSAGES) != 0 &&
+                runCatching { f.attributes }.getOrDefault(emptyArray()).none { a -> listOf("\\All", "\\Important", "\\Noselect", "\\Flagged").any { it.equals(a, true) } }
+        }.map { f -> f.fullName to f.fullName.replace(f.separator, '/').removePrefix("INBOX/") }.sortedBy { it.second.lowercase() }
+    }
+
+    fun klasorListesi(h: Hesap, ad: String, adet: Int): List<Ileti> = calis(h) { s ->
+        ac(s, ad, false) { f -> val n = f.messageCount; if (n <= 0) emptyList() else cevir(h, f, f.getMessages(maxOf(1, n - adet + 1), n)) }
+    }
+
+    /** Gmail'in kendi arama diliyle arar (kategori sekmeleri ve arama kutusu). */
+    private fun gmailAra(h: Hesap, f: IMAPFolder, soz: String, adet: Int): List<Ileti> {
+        @Suppress("UNCHECKED_CAST")
+        val uidler = f.doCommand { p ->
+            val arg = com.sun.mail.iap.Argument().apply { writeAtom("X-GM-RAW"); writeString(soz, "UTF-8") }
+            val r = p.command("UID SEARCH CHARSET UTF-8", arg)
+            val l = ArrayList<Long>()
+            if (r.last().isOK) r.forEach { x -> if (x is com.sun.mail.imap.protocol.IMAPResponse && x.keyEquals("SEARCH")) while (true) { val n = x.readLong(); if (n == -1L) break; l += n } }
+            p.notifyResponseHandlers(r); p.handleResult(r.last()); l
+        } as List<Long>
+        val ms = f.getMessagesByUID(uidler.sorted().takeLast(adet).toLongArray()).filterNotNull()
+        return if (ms.isEmpty()) emptyList() else cevir(h, f, ms.toTypedArray())
+    }
+
+    fun kategori(h: Hesap, k: Kategori, adet: Int): List<Ileti> = calis(h) { s -> ac(s, "INBOX", false) { f -> gmailAra(h, f, "category:${k.soz}", adet) } }
+
     fun ara(h: Hesap, k: Kutu, soz: String): List<Ileti> = calis(h) { s ->
         // Gelen kutusundan aranırken arşivdekiler de bulunsun (Gmail'de Tüm Postalar)
         val ad = (if (k == Kutu.GELEN && h.gmail) bul(s, h, Kutu.ARSIV) else bul(s, h, k)) ?: "INBOX"
         ac(s, ad, false) { f ->
+            if (h.gmail) return@ac gmailAra(h, f, soz, 60)
             val t: SearchTerm = OrTerm(arrayOf(SubjectTerm(soz), FromStringTerm(soz), BodyTerm(soz)))
             cevir(h, f, f.search(t).toList().takeLast(60).toTypedArray())
         }
@@ -228,7 +271,8 @@ object Posta {
             resimler.forEach { (cid, veri) -> html = html?.replace("cid:$cid", veri) }
             Govde(html, duz.toString().trim(), ekler, adresler(m, Message.RecipientType.TO), adresler(m, Message.RecipientType.CC),
                 runCatching { m.replyTo?.mapNotNull { (it as? InternetAddress)?.address } }.getOrNull().orEmpty().ifEmpty { listOf(i.kimdenAdres) },
-                m.messageID.orEmpty(), m.getHeader("References")?.firstOrNull().orEmpty().replace(Regex("\\s+"), " "))
+                m.messageID.orEmpty(), m.getHeader("References")?.firstOrNull().orEmpty().replace(Regex("\\s+"), " "),
+                adresler(m, Message.RecipientType.BCC), m.getHeader("In-Reply-To")?.firstOrNull().orEmpty().trim())
         }
     }
 
@@ -273,12 +317,44 @@ object Posta {
         }
     }
 
-    fun gonder(h: Hesap, g: Gonderi) {
-        val (oturum, tur) = smtp(h)
+    /** Gmail'de etiket ekler; ötekilerde iletiyi klasöre taşır. */
+    fun etiketle(h: Hesap, i: Ileti, klasor: String) = calis(h) { s ->
+        ac(s, i.klasor, true) { f ->
+            val m = f.getMessageByUID(i.uid) ?: return@ac
+            val d = s.getFolder(klasor)
+            if (h.gmail) f.copyMessages(arrayOf(m), d) else if (s.hasCapability("MOVE")) f.moveMessages(arrayOf(m), d)
+            else { f.copyMessages(arrayOf(m), d); m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)); Unit }
+        }
+    }
+
+    /** Taslağı sunucudaki Taslaklar'a yazar; önceki hâli varsa yenisi yazıldıktan sonra silinir. */
+    fun taslakKaydet(h: Hesap, g: Gonderi, eskiKlasor: String, eskiUid: Long) {
+        val m = yap(Session.getInstance(Properties()), h, g)
+        m.setFlag(Flags.Flag.DRAFT, true); m.setFlag(Flags.Flag.SEEN, true)
+        calis(h) { s ->
+            var ad = bul(s, h, Kutu.TASLAK)
+            if (ad == null) {
+                val yeni = s.getFolder("Drafts")
+                if (!yeni.exists() && !yeni.create(Folder.HOLDS_MESSAGES)) throw MessagingException("Taslaklar klasörü açılamadı")
+                ad = yeni.fullName; klasorler["${h.id}|${Kutu.TASLAK}"] = ad!!
+            }
+            s.getFolder(ad).appendMessages(arrayOf<Message>(m))
+        }
+        if (eskiUid > 0) runCatching { taslakSil(h, eskiKlasor, eskiUid) }
+    }
+
+    fun taslakSil(h: Hesap, klasor: String, uid: Long) = calis(h) { s ->
+        ac(s, klasor, true) { f ->
+            val m = f.getMessageByUID(uid) ?: return@ac
+            m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)); Unit
+        }
+    }
+
+    private fun yap(oturum: Session, h: Hesap, g: Gonderi): MimeMessage {
         val m = MimeMessage(oturum)
         m.setFrom(InternetAddress(h.adres, h.ad, "UTF-8"))
         fun coz(s: String) = InternetAddress.parse(s.replace(';', ',').trim().trim(','), false)
-        m.setRecipients(Message.RecipientType.TO, coz(g.kime))
+        if (g.kime.isNotBlank()) m.setRecipients(Message.RecipientType.TO, coz(g.kime))
         if (g.bilgi.isNotBlank()) m.setRecipients(Message.RecipientType.CC, coz(g.bilgi))
         if (g.gizli.isNotBlank()) m.setRecipients(Message.RecipientType.BCC, coz(g.gizli))
         m.setSubject(g.konu, "UTF-8")
@@ -299,6 +375,13 @@ object Posta {
             m.setContent(c)
         }
         m.saveChanges()
+        return m
+    }
+
+    fun gonder(h: Hesap, g: Gonderi) {
+        val (oturum, tur) = smtp(h)
+        val m = yap(oturum, h, g)
+        if (m.allRecipients.isNullOrEmpty()) throw javax.mail.internet.AddressException("alıcı yok")
         val t = oturum.getTransport(tur)
         try { t.connect(h.smtp, h.smtpPort, h.adres, sifre(h)); t.sendMessage(m, m.allRecipients) } finally { runCatching { t.close() } }
         // Gmail gönderileni kendisi saklar; ötekilerde Gönderilenler'e biz koyarız. Posta gitti: burada hata olsa da tekrar gönderilmez.

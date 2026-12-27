@@ -30,8 +30,12 @@ import kotlinx.coroutines.withContext
 /** Yazılmakta olan ileti. */
 data class Taslak(
     val hesap: String, val kime: String = "", val bilgi: String = "", val gizli: String = "", val konu: String = "", val metin: String = "",
-    val ekler: List<File> = emptyList(), val yanitId: String = "", val referans: String = ""
-)
+    val ekler: List<File> = emptyList(), val yanitId: String = "", val referans: String = "",
+    // Sunucudaki bir taslak açıldıysa yeri; kaydedince ya da gönderince eskisi silinir
+    val taslakKlasor: String = "", val taslakUid: Long = 0
+) {
+    fun gonderi() = Gonderi(kime, bilgi, gizli, konu, metin, ekler, yanitId, referans)
+}
 
 enum class Sayfa { LISTE, HESAP_EKLE, AYAR }
 
@@ -44,6 +48,11 @@ object M {
     var hesaplar by mutableStateOf<List<Hesap>>(emptyList())
     var secili by mutableStateOf<String?>(null)      // null: bütün hesaplar
     var kutu by mutableStateOf(Kutu.GELEN)
+    var kategori by mutableStateOf<Kategori?>(null)
+    var etiket by mutableStateOf<Triple<String, String, String>?>(null)      // hesap, klasör, görünen ad
+    var etiketler by mutableStateOf<List<Triple<String, String, String>>?>(null)
+    var giden by mutableStateOf<List<Bekleyen>>(emptyList())
+    var geriAlinir by mutableStateOf<String?>(null)
     var liste by mutableStateOf<List<Ileti>>(emptyList())
     var yukleniyor by mutableStateOf(false)
     var hata by mutableStateOf<String?>(null)
@@ -65,24 +74,30 @@ object M {
         c = ctx.applicationContext
         hesaplar = Hesaplar.oku(c)
         if (hesaplar.isEmpty()) sayfa = Sayfa.HESAP_EKLE else yenile()
+        gidenDegisti()
     }
 
     fun hesap(id: String) = hesaplar.firstOrNull { it.id == id }
     fun mesaj(s: String) = Toast.makeText(c, s, Toast.LENGTH_SHORT).show()
     private fun gorunen() = secili?.let { s -> hesaplar.filter { it.id == s } } ?: hesaplar
 
-    fun sec(id: String?, k: Kutu) { secili = id; kutu = k; adet = 50; arama = ""; aramada = false; liste = emptyList(); yenile() }
+    val baslik get() = etiket?.third ?: kategori?.ad ?: kutu.ad
+    fun gmailVar() = gorunen().any { it.gmail }
+
+    fun sec(id: String?, k: Kutu, kat: Kategori? = null, et: Triple<String, String, String>? = null) { secili = id; kutu = k; kategori = kat; etiket = et; adet = 50; arama = ""; aramada = false; liste = emptyList(); yenile() }
 
     fun yenile() {
         listeIsi?.cancel()
-        val hs = gorunen(); val k = kutu; val n = adet; val soz = arama.trim().takeIf { aramada && it.length >= 2 }
+        val kat = kategori; val et = etiket
+        val hs = if (et != null) hesaplar.filter { it.id == et.first } else gorunen().filter { kat == null || it.gmail }
+        val k = kutu; val n = adet; val soz = arama.trim().takeIf { aramada && it.length >= 2 }
         if (hs.isEmpty()) return
         listeIsi = is_.launch {
             yukleniyor = true; hata = null
-            if (soz == null && liste.isEmpty()) liste = withContext(Dispatchers.IO) { hs.flatMap { Onbellek.oku(c, it.id, k) } }.sortedByDescending { it.tarih }
+            if (soz == null && kat == null && et == null && liste.isEmpty()) liste = withContext(Dispatchers.IO) { hs.flatMap { Onbellek.oku(c, it.id, k) } }.sortedByDescending { it.tarih }
             // Bir hesap hata verirse ötekiler yine görünür
             val sonuc = hs.map { h ->
-                async(Dispatchers.IO) { h to runCatching { if (soz != null) Posta.ara(h, k, soz) else Posta.liste(h, k, n).also { Onbellek.yaz(c, h.id, k, it) } } }
+                async(Dispatchers.IO) { h to runCatching { when { soz != null -> Posta.ara(h, k, soz); et != null -> Posta.klasorListesi(h, et.second, n); kat != null -> Posta.kategori(h, kat, n); else -> Posta.liste(h, k, n).also { Onbellek.yaz(c, h.id, k, it) } } } }
             }.awaitAll()
             val eski = liste
             liste = sonuc.flatMap { (h, r) -> r.getOrElse { if (soz == null) eski.filter { it.hesap == h.id } else emptyList() } }.sortedByDescending { it.tarih }
@@ -93,7 +108,22 @@ object M {
 
     fun dahaFazla() { if (!yukleniyor && !aramada && liste.size >= adet) { adet += 50; yenile() } }
 
+    /** Arka planda yeni posta bulununca, liste açıksa tazelenir. */
+    fun yeniGeldi() { is_.launch { if (::c.isInitialized && kutu == Kutu.GELEN && !aramada && etiket == null && !yukleniyor) yenile() } }
+
+    fun etiketleriGetir() { is_.launch {
+        etiketler = null
+        etiketler = withContext(Dispatchers.IO) { hesaplar.flatMap { h -> runCatching { Posta.etiketler(h).map { Triple(h.id, it.first, it.second) } }.getOrDefault(emptyList()) } }
+    } }
+
+    fun etiketle(i: Ileti, klasor: String, ad: String) {
+        val h = hesap(i.hesap) ?: return
+        is_.launch { withContext(Dispatchers.IO) { runCatching { Posta.etiketle(h, i, klasor) } }
+            .onSuccess { mesaj(if (h.gmail) "$ad etiketi eklendi" else "$ad klasörüne taşındı"); if (!h.gmail) { kapat(); yenile() } }.onFailure { mesaj(Posta.hata(it)) } }
+    }
+
     fun ac(i: Ileti) {
+        if (kutu == Kutu.TASLAK && !aramada) { taslakAc(i); return }
         acik = i; govde = null; govdeHata = null
         Kontrol.kaldir(c, i)
         okumaIsi?.cancel()
@@ -169,14 +199,72 @@ object M {
     private fun onek(o: String, konu: String) = if (konu.startsWith(o, true)) konu else o + konu
     private fun duzMetin(g: Govde) = g.duz.ifEmpty { android.text.Html.fromHtml(g.html.orEmpty().replace(Regex("(?is)<(style|script|head).*?</\\1>"), ""), 0).toString().trim() }
 
-    fun gonder(t: Taslak) {
+    // ---- Taslaklar ----
+
+    private fun taslakAc(i: Ileti) {
+        val h = hesap(i.hesap) ?: return
+        if (ekMesgul) return
+        is_.launch {
+            ekMesgul = true
+            withContext(Dispatchers.IO) { runCatching {
+                val g = Posta.oku(h, i)
+                Taslak(h.id, g.kime.joinToString(", "), g.bilgi.joinToString(", "), g.gizli.joinToString(", "), if (i.konu == "(konu yok)") "" else i.konu, duzMetin(g),
+                    g.ekler.map { e -> Posta.ekIndir(h, i, e, ekDosyasi(e.ad)) }, g.yanitId, g.referans, i.klasor, i.uid)
+            } }.onSuccess { taslak = it }.onFailure { mesaj(Posta.hata(it)) }
+            ekMesgul = false
+        }
+    }
+
+    fun taslakKaydet(t: Taslak) {
         val h = hesap(t.hesap) ?: return
         if (gonderiliyor) return
         gonderiliyor = true
         is_.launch {
-            withContext(Dispatchers.IO) { runCatching { Posta.gonder(h, Gonderi(t.kime, t.bilgi, t.gizli, t.konu, t.metin, t.ekler, t.yanitId, t.referans)) } }
-                .onSuccess { mesaj("Gönderildi"); taslak = null; File(c.cacheDir, "gonderilecek").deleteRecursively() }
-                .onFailure { mesaj(if (it is javax.mail.internet.AddressException) "Alıcı adresi hatalı." else Posta.hata(it)) }
+            withContext(Dispatchers.IO) { runCatching { Posta.taslakKaydet(h, t.gonderi(), t.taslakKlasor, t.taslakUid) } }
+                .onSuccess { mesaj("Taslaklar'a kaydedildi"); birak(); if (kutu == Kutu.TASLAK) yenile() }
+                .onFailure { mesaj("Taslak kaydedilemedi. " + Posta.hata(it)) }
+            gonderiliyor = false
+        }
+    }
+
+    /** Yazma ekranını kapatır; yarım kalan yazının telefondaki kopyası da silinir. */
+    fun birak() { taslak = null; kurtarma().delete() }
+
+    private fun kurtarma() = File(c.filesDir, "yarim.json")
+    /** Uygulama kapanırsa yazılan kaybolmasın. */
+    fun sakla(t: Taslak) { is_.launch(Dispatchers.IO) { runCatching { if (taslak != null) kurtarma().writeText(Giden.yaz(t).toString()) } } }
+    fun kurtar() {
+        if (taslak != null || !kurtarma().exists()) return
+        runCatching { Giden.oku(org.json.JSONObject(kurtarma().readText())) }.getOrNull()?.takeIf { hesap(it.hesap) != null }?.let { taslak = it; mesaj("Yarım kalan e-postan açıldı") }
+    }
+
+    // ---- Gönderme ----
+
+    fun gidenDegisti() { if (::c.isInitialized) is_.launch { giden = withContext(Dispatchers.IO) { Giden.liste(c) }.filter { it.id != geriAlinir } } }
+
+    fun geriAl(id: String) { is_.launch {
+        val t = withContext(Dispatchers.IO) { runCatching { Giden.geriAl(c, id) }.getOrNull() }
+        if (geriAlinir == id) geriAlinir = null
+        if (t != null) taslak = t else mesaj("E-posta gönderilmiş, geri alınamadı")
+        gidenDegisti()
+    } }
+
+    /** [zaman] verilmezse kısa bir geri alma süresinden sonra gönderilir. */
+    fun gonder(t: Taslak, zaman: Long? = null) {
+        if (hesap(t.hesap) == null || gonderiliyor) return
+        gonderiliyor = true
+        is_.launch {
+            withContext(Dispatchers.IO) { runCatching {
+                // Hatalı adres şimdi söylenir, gönderim anında değil
+                javax.mail.internet.InternetAddress.parse(listOf(t.kime, t.bilgi, t.gizli).map { it.replace(';', ',').trim().trim(',', ' ') }.filter { it.isNotEmpty() }.joinToString(","), false).forEach { it.validate() }
+                Giden.ekle(c, t, zaman ?: (System.currentTimeMillis() + Giden.GERI_AL))
+            } }
+                .onSuccess { id ->
+                    birak(); File(c.cacheDir, "gonderilecek").deleteRecursively()
+                    if (zaman != null) { mesaj("Gönderim zamanlandı: ${tamTarih(zaman)}"); gidenDegisti() }
+                    else { geriAlinir = id; launch { kotlinx.coroutines.delay(Giden.GERI_AL); if (geriAlinir == id) geriAlinir = null; gidenDegisti() } }
+                }
+                .onFailure { mesaj(Posta.hata(it)) }
             gonderiliyor = false
         }
     }
@@ -229,11 +317,11 @@ object M {
     fun hesapEkle(h: Hesap, bitti: (String?) -> Unit) { is_.launch {
         withContext(Dispatchers.IO) { runCatching { Posta.dene(h) } }.onSuccess {
             kaydet(hesaplar.filter { !it.adres.equals(h.adres, true) } + h)
-            sayfa = Sayfa.LISTE; Kontrol.kur(c); sec(null, Kutu.GELEN); bitti(null)
+            sayfa = Sayfa.LISTE; Kontrol.kur(c); Dinle.baslat(c); sec(null, Kutu.GELEN); bitti(null)
         }.onFailure { bitti(Posta.hata(it)) }
     } }
 
-    fun kaydet(l: List<Hesap>) { hesaplar = l; Hesaplar.yaz(c, l) }
+    fun kaydet(l: List<Hesap>) { hesaplar = l; Hesaplar.yaz(c, l); Dinle.baslat(c) }
 
     fun hesapSil(h: Hesap) {
         kaydet(hesaplar.filter { it.id != h.id })
