@@ -34,8 +34,8 @@ def bul(t,x):
     if m: a,b,c,d=map(int,m.groups()); return (a+c)//2,(b+d)//2
 def dok(p,s=1): sh(f"input tap {p[0]} {p[1]}"); time.sleep(s)
 def tamMi(): return "Adresi kopyala" not in (x:=agac()) and 'content-desc="Yenile"' not in x and 'content-desc="Menü"' not in x
-for ad in ("kendi","yok","cerceve"):
-    sh(f"am start -W -a android.intent.action.VIEW -d http://localhost:8000/{ad} {P}"); time.sleep(9); x=agac(); o=bul("oynat",x)
+for ad in ("kendi","yok","cerceve","yok","kendi","yok"):
+    subprocess.run(["adb","shell","rm -f /sdcard/u.xml"]); sh(f"am start -W -a android.intent.action.VIEW -d http://localhost:8000/{ad} {P}"); time.sleep(9); x=agac(); o=bul("oynat",x)
     if not o: time.sleep(12); x=agac(); o=bul("oynat",x)
     if not o: print("EKSIK",ad,"oynat yok",re.findall(r'text="([^"]+)"',x)[:10]); cek(ad+"-hata"); continue
     dok(o,1.2); cek(ad+"-1")
@@ -44,4 +44,7 @@ for ad in ("kendi","yok","cerceve"):
         W=int(re.search(r'(\d+)x',sh("wm size")).group(1)); dok((W//2,o[1]-90-int(W*.28)),3)
     time.sleep(3); t=tamMi(); cek(ad+"-2"); print("TAMAM" if t else "EKSIK",ad,"tam ekran"); 
     sh("input keyevent 4"); time.sleep(3); x=agac(); print("TAMAM" if 'content-desc="Yenile"' in x or 'content-desc="Durdur"' in x else "EKSIK",ad,"geri tuşuyla çıktı"); cek(ad+"-3")
+g=subprocess.run(["adb","logcat","-d","-b","all"],capture_output=True,text=True,errors="replace").stdout
+for z in g.splitlines():
+    if P in z and re.search(r"ANR|am_kill|am_proc_died|has died|Killing|am_crash|Force finishing|am_proc_start|moveTaskToBack|wm_finish",z): print("OLAY",z[:260])
 l=subprocess.run(["adb","logcat","-b","crash","-d"],capture_output=True,text=True).stdout; print("ÇÖKME" if P in l else "çökme yok",l[:2000])
