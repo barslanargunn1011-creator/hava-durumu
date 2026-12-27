@@ -60,6 +60,7 @@ fun CeviriEkrani(gelen: String) {
     var yuk by remember { mutableStateOf(false) }
     var secim by remember { mutableStateOf<Int?>(null) }
     var kamera by remember { mutableStateOf(false) }
+    var gokturk by remember { mutableStateOf(false) }
 
     val tts = remember { TextToSpeech(c) {} }
     DisposableEffect(Unit) { onDispose { tts.shutdown() } }
@@ -129,6 +130,17 @@ fun CeviriEkrani(gelen: String) {
             }
         }
 
+        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            FilterChip(selected = gokturk, onClick = { gokturk = !gokturk }, label = { Text("Göktürkçe") })
+        }
+        if (gokturk && metin.isNotBlank()) {
+            Surface(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Göktürkçe yazı", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(Gokturk.cevir(metin), fontSize = 26.sp, lineHeight = 36.sp)
+                }
+            }
+        }
         TextButton({ paketIndir() }, enabled = !yuk) {
             Icon(Icons.Filled.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Dil paketlerini indir")
         }
