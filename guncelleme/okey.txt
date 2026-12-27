@@ -1,3 +1,4 @@
+Yeni: 101'de elini açtıktan sonra işlek taşların kendiliğinden yerine gidiyor. Istakandaki perlere ve okeye dokunmaz, Ayarlar'dan kapatabilirsin.
 101 Okey Plus kuralları: soldan taş almak için elini açmış olman gerekiyor; bir sırada aynı pere en çok 2 taş işleniyor.
 Yeni: 101'de biri çiftle açtıysa, seriyle açan da elindeki çiftleri onun önüne işleyebiliyor. Çiftleri yan yana diz, “Çift işle”ye dokun.
 Yeni: 101'de yerdeki okeyin yerine geçtiği taş sende varsa taşı pere koyup okeyi alabilirsin; bu taşlarda turuncu artı görünür. Bilgisayar oyuncular da okey alır. Yarım kalan oyun sıfırlandı, yeni kurallarla baştan başlar. Açılan taşlar artık karışmıyor: herkesinki adıyla, kendi rengindeki kutuda. Masa yenilendi: ahşap ıstaka, keçe zemin, oyuncu kartları.

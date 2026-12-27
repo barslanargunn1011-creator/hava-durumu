@@ -296,6 +296,15 @@ fun MasaEkrani() {
             }
         }
 
+        // 101: işlek taşlar tek tek kendiliğinden gider; taş sürüklenirken ya da seçiliyken bekler
+        LaunchedEffect(o, raf, surukle, Kontrol.secili, Kontrol.oto) {
+            if (!Kontrol.oto || surukle != -1 || Kontrol.secili >= 0) return@LaunchedEffect
+            delay(750)
+            val (per, cift) = Kontrol.perler()
+            val koru = per.flatMap { it.taslar }.toSet() + if (o.acti[ben] == 2) cift.flatten() else emptyList()
+            o.otoIsle(ben, koru)?.let { (t, m) -> Kontrol.hamle("isle $t $m", raf.indexOf(t)) }
+        }
+
         fun birak(p: Offset, t: Int) {
             if (y.gozBul(p).let { it >= 0 && y.raf.inflate(6 * dp).contains(p) }) { Kontrol.koy(t, y.gozBul(p)); Kontrol.titre(8); return }
             val m = o.masa.indices.firstOrNull { i -> val (k, b) = masaYer[i]; Rect(k.x - b * .3f, k.y - b * .2f, k.x + o.masa[i].taslar.size * (b + dp) + b * .3f, k.y + b * 1.6f).contains(p) }

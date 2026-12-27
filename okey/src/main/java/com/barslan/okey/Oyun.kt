@@ -165,6 +165,16 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
         return null
     }
 
+    /** Kendiliğinden işlenecek taş ve per; yoksa null. [koru]: ıstakada per oluşturan taşlar. Önce yerdeki okeyi alan, sonra büyük taş; okeyin kendisi hiç gitmez. */
+    fun otoIsle(p: Int, koru: Set<Int>): Pair<Int, Int>? {
+        if (!yuzbir || durum != 0 || p != sira || asama != AT || acti[p] == 0) return null
+        val l = eller[p].filter { it >= 0 && it !in koru && !kural.okey(it) }.sortedByDescending { kural.sayi(it) }
+        for (t in l) masa.indexOfFirst { kural.degis(it, t) != null }.let { if (it >= 0) return t to it }
+        if (eller[p].size < 2) return null
+        for (t in l) masa.indices.firstOrNull { (islenen[it] ?: 0) < EN_COK_ISLE && kural.ekle(masa[it], t) != null }?.let { return t to it }
+        return null
+    }
+
     private fun bitir101(p: Int, sonTas: Int) {
         var kat = 1
         val ek = ArrayList<String>()

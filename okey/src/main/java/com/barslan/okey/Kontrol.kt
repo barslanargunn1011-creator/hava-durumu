@@ -43,6 +43,8 @@ object Kontrol {
     var sesli by mutableStateOf(true)
     var titrek by mutableStateOf(true)
     var hiz by mutableIntStateOf(1)
+    /** 101: işlek taş sıran gelince kendisi işlensin */
+    var oto by mutableStateOf(true)
     var ad by mutableStateOf("Ben")
     /** Yarım kalan yerel oyunun kısa tarifi */
     var yarim by mutableStateOf<String?>(null)
@@ -54,7 +56,7 @@ object Kontrol {
     fun hazirla(c: Context) {
         if (::ayar.isInitialized) return
         ayar = c.getSharedPreferences("okey", Context.MODE_PRIVATE)
-        tema = ayar.getInt("tema", 1).coerceIn(0, 2); sesli = ayar.getBoolean("ses", true); titrek = ayar.getBoolean("titre", true); hiz = ayar.getInt("hiz", 1); ad = ayar.getString("ad", "Ben") ?: "Ben"
+        tema = ayar.getInt("tema", 1).coerceIn(0, 2); sesli = ayar.getBoolean("ses", true); titrek = ayar.getBoolean("titre", true); oto = ayar.getBoolean("oto", true); hiz = ayar.getInt("hiz", 1); ad = ayar.getString("ad", "Ben") ?: "Ben"
         if (ayar.getString("cihaz", null) == null) ayar.edit().putString("cihaz", java.util.UUID.randomUUID().toString().take(12)).apply()
         ses = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
         intArrayOf(R.raw.tas, R.raw.cek, R.raw.sira).forEachIndexed { i, r -> sesler[i] = ses.load(c.applicationContext, r, 1) }
