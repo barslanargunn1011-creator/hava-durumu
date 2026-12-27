@@ -374,7 +374,7 @@ private fun Banner(app: App, onClick: () -> Unit) {
     val base = lerp(Color(app.color), Color(0xFF0B1230), 0.42f)
     val url = Store.remote[app.pkg]?.shots?.firstOrNull()
     val img by produceState<ImageBitmap?>(null, url) { value = url?.let { u -> withContext(Dispatchers.IO) { Store.image(c, u)?.asImageBitmap() } } }
-    Box(Modifier.size(310.dp, 184.dp).clip(shape).background(Brush.linearGradient(listOf(lerp(base, Color.White, 0.16f), base))).iconEdge(shape).clickable(onClick = onClick)) {
+    Box(Modifier.size(310.dp, 184.dp).clip(shape).background(base).clickable(onClick = onClick)) {
         Box(Modifier.align(Alignment.TopEnd).padding(end = 18.dp).offset(y = 26.dp).wrapContentHeight(Alignment.Top, unbounded = true)) {
             val s = RoundedCornerShape(16.dp)
             if (img != null) Image(img!!, null, Modifier.size(104.dp, 226.dp).iconEdge(s), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
