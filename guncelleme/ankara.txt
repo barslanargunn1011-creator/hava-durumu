@@ -1,1 +1,2 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Ana ekran widget'ları (durak, hat, raylı sefer, hızlı rota, hat durumu, yakındaki duraklar), yenilenen ekranlar, otobüslerin yol üstünde göründüğü hat sayfası ve EGO duyuruları.

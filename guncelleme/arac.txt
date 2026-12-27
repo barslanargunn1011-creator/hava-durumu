@@ -1,2 +1,3 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Uygulamanın simgesi yenilendi: ışıklı gösterge.
 İlk sürüm: benzin, LPG ve mazot tüketim hesabı, fişten okuma, bakım, muayene, sigorta ve MTV hatırlatması, masraflar, yol hesabı, park yeri ve belgeler.

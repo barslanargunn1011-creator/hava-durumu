@@ -101,7 +101,7 @@ object Motor {
         .apply { val y = u.substringBefore('?').lowercase(); if (y.endsWith(".m3u8") || ".m3u8" in y) setMimeType(MimeTypes.APPLICATION_M3U8) else if (y.endsWith(".mpd")) setMimeType(MimeTypes.APPLICATION_MPD) }.build()
 
     private val dinle = object : Player.Listener {
-        override fun onIsPlayingChanged(p: Boolean) { oynuyor = p; if (p) { deneme = 0; hata = null; ContextCompat.startForegroundService(ctx, Intent(ctx, OynatServis::class.java)) } else kaydet(); Pencere.guncelle() }
+        override fun onIsPlayingChanged(p: Boolean) { oynuyor = p; if (p) { deneme = 0; hata = null; runCatching { ContextCompat.startForegroundService(ctx, Intent(ctx, OynatServis::class.java)) } } else kaydet(); Pencere.guncelle() }
         override fun onPlaybackStateChanged(s: Int) { yukleniyor = s == Player.STATE_BUFFERING; if (s == Player.STATE_ENDED) bitti() }
         override fun onPlayerError(e: PlaybackException) = sorun(e)
         override fun onRenderedFirstFrame() { kareGeldi = true }

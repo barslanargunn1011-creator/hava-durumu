@@ -1,1 +1,2 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Belge görüntüleyici: metinde arama (PDF dahil), yakınlaştırma, sayfaya git, yorumlar, özet, yazdırma, kaydetme ve Google'da düzenleme.

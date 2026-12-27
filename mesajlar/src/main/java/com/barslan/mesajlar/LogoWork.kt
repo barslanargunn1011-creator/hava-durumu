@@ -30,11 +30,12 @@ class LogoWork(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     companion object {
         private val NET = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        /** 15 dakikada bir, bağlantı varken. */
+        /** 12 saatte bir, bağlantı varken ve pil azalmamışken. Yeni gönderenin logosunu [now] zaten hemen indirir. */
         fun schedule(c: Context) {
             WorkManager.getInstance(c).enqueueUniquePeriodicWork(
-                "logolar", ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<LogoWork>(15, TimeUnit.MINUTES).setConstraints(NET).build()
+                "logolar", ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<LogoWork>(12, TimeUnit.HOURS)
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()).build()
             )
         }
 

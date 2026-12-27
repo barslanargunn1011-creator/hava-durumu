@@ -17,6 +17,8 @@ android {
     // Derlemeler aynı anahtarla imzalansın ki güncelleme üstüne kurulabilsin
     val keystore = rootProject.file("signing/debug.keystore")
     if (keystore.exists()) signingConfigs.getByName("debug").storeFile = keystore
+    // Hata ayıklama kipi uygulamayı belirgin yavaşlatır; Store bu APK'yı dağıtıyor
+    buildTypes { getByName("debug") { isDebuggable = false } }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

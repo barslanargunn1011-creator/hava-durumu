@@ -321,6 +321,7 @@ fun fillsAvatar(b: Bitmap): Boolean = b === cache["hdifibaemeklilik.com.tr"]
 /** Logosu bulunamayan alan adları: bir dakika sonra otomatik yeniden denenir (kalıcı "yok" kaydı tutulmaz). */
 private val misses = HashMap<String, Long>()
 private const val RETRY_MS = 60_000L
+private const val GUESS_RETRY_MS = 6 * 3_600_000L
 
 private fun download(url: String, file: File): Boolean = runCatching {
     val c = URL(url).openConnection() as HttpURLConnection
@@ -376,19 +377,21 @@ private fun guessDomain(context: Context, name: String): String? {
     val prefs = context.getSharedPreferences("logo_guess", Context.MODE_PRIVATE)
     val known = prefs.getString(key, null)
     if (!known.isNullOrEmpty()) return known
-    // Daha önce bulunamadıysa bir dakika beklenir, sonra otomatik yeniden denenir
-    if (known != null && System.currentTimeMillis() - prefs.getLong("$key#miss", 0L) < RETRY_MS) return null
+    // Site gerçekten yoksa altı saat beklenir; bağlantı yüzünden bulunamadıysa hemen yeniden denenir
+    if (known != null && System.currentTimeMillis() - prefs.getLong("$key#miss", 0L) < GUESS_RETRY_MS) return null
+    var answered = false
     val found = listOf("$key.com.tr", "$key.com", "$key.gov.tr", "$key.net", "$key.org", "$key.co", "$key.io").firstOrNull { domain ->
         runCatching {
             val c = URL("https://icons.duckduckgo.com/ip3/$domain.ico").openConnection() as HttpURLConnection
             c.connectTimeout = 6000; c.readTimeout = 6000
-            val ok = c.responseCode == 200
-            c.disconnect(); ok
+            val code = c.responseCode
+            if (code == 200 || code == 404) answered = true
+            c.disconnect(); code == 200
         }.getOrDefault(false)
     }
     val now = System.currentTimeMillis()
     if (found != null) prefs.edit().putString(key, found).remove("$key#miss").apply()
-    else prefs.edit().putString(key, "").putLong("$key#miss", now).apply()
+    else if (answered) prefs.edit().putString(key, "").putLong("$key#miss", now).apply()
     return found
 }
 

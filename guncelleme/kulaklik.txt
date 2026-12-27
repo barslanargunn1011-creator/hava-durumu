@@ -1,3 +1,4 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Yeni: Bul. Kaybolan kulaklığı ses çaldırarak bulur; sol, sağ ya da ikisi birden seçilebilir.
 Widget'lar yenilendi: 2×1'de kulaklık ve kutu resimli halkalar, 2×2'de kulaklık resmi ve pil çubukları.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

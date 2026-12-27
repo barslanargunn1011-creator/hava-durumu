@@ -1,3 +1,4 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Ana ekrana arama çubuğu eklendi (4×1 ve 2×1): dokununca arama, mikrofonla sesli arama, yıldızla yapay zekâ açılır. Ayarlar'dan ya da widget listesinden ekleyebilirsin.
 Yeni ana sayfa ve gece teması: favoriler, hava, namaz, maç, haberler, Resmî Gazete, depremler ve hesap araçları. Arama kutusu döviz, hesap ve sözlük yanıtı verir. Adres çubuğu üste taşındı.
 Ayarlardan Reklam Engel bağlantısı kaldırıldı; tarayıcının kendi reklam engeli aynen çalışır.

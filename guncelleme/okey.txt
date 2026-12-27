@@ -1,2 +1,3 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Okey taşı artık elde ve yerde ters duruyor ve altın rengi; işlek taşların köşesinde yeşil artı var. 101'de ortadaki taş bitince el kapanmıyor, biri bitirene kadar sürüyor.
 İlk sürüm: 101 ve normal okey. Bilgisayara karşı ya da aynı Wi-Fi'da, üç masa rengi, reklamsız.

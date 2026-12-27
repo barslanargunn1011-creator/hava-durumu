@@ -1,3 +1,4 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Prizma TV yedek listesine eklendi.
 BuGök'ün yeni adı Prizma Home.
 E-posta'nın hesap ve imza ayarları da yedekleniyor.

@@ -1,2 +1,3 @@
+Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 BuGök'ün yeni adı Prizma Home; yazılar buna göre değişti.
 Telefon Yansıtma: yakındaki yayın cihazları (TV, Chromecast) listelenir ve doğrudan seçilip bağlanır.
