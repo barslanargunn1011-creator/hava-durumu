@@ -213,7 +213,7 @@ private fun Root(startTab: MutableIntState) {
                 when (tab) {
                     HOME -> {
                         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Row(Modifier.weight(1f).height(52.dp).glass(p, CircleShape).clickable { tab = SEARCH }.padding(start = 8.dp, end = 16.dp),
+                            Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp)).background(p.card).clickable { tab = SEARCH }.padding(start = 8.dp, end = 16.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 AppIcon(CATALOG.first { it.pkg == "com.barslan.magaza" }, 36)
                                 Text("Uygulama ara", Modifier.weight(1f).padding(start = 12.dp), color = p.muted, fontSize = 16.sp)
