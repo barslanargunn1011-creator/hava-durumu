@@ -755,10 +755,16 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
                 .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 LineIcon(Line.TIMER, ACCENT, 18.dp)
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                    Text("Zamanlandı · " + java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(p.at)), color = ACCENT, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    var left by remember(p.id) { mutableStateOf(5L) }
+                    if (p.undo) LaunchedEffect(p.id) { while (true) { left = ((p.at - System.currentTimeMillis() + 999) / 1000).coerceAtLeast(0); delay(200) } }
+                    Text(if (p.undo) (if (left > 0) "Gönderiliyor · $left" else "Gönderiliyor…") else "Zamanlandı · " + java.text.SimpleDateFormat("d MMM HH:mm", turkish).format(java.util.Date(p.at)), color = ACCENT, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Text(p.body, color = INK, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                Text("İptal", Modifier.clip(RoundedCornerShape(12.dp)).clickable { Schedule.cancel(context, p.id) }.padding(8.dp), color = RED, fontSize = 14.sp)
+                Text(if (p.undo) "Geri al" else "İptal", Modifier.clip(RoundedCornerShape(12.dp)).clickable {
+                    // Geri alınan mesaj düzeltilebilsin diye yazma kutusuna döner
+                    if (!Schedule.cancel(context, p.id)) toast(context, "Mesaj gönderildi, geri alınamadı")
+                    else if (p.undo) text = if (text.isBlank()) p.body else p.body + "\n" + text
+                }.padding(8.dp), color = RED, fontSize = if (p.undo) 15.sp else 14.sp, fontWeight = if (p.undo) FontWeight.Bold else FontWeight.Normal)
             }
         }
         if (marking) {
@@ -815,7 +821,7 @@ private fun Conversation(threadId: Long, address: String, draft: String, onBack:
             }
             Box(
                 Modifier.padding(start = 8.dp).size(36.dp).clip(CircleShape).background(if (text.isNotBlank()) ACCENT else LINE)
-                    .clickable(enabled = text.isNotBlank()) { runCatching { send(context, address, text.trim()) }; text = "" },
+                    .clickable(enabled = text.isNotBlank()) { runCatching { Schedule.sendWithUndo(context, address, text.trim()) }; text = "" },
                 contentAlignment = Alignment.Center
             ) { LineIcon(Line.SEND, Color.White, 20.dp) }
             if (plan) ScheduleDialog(onDismiss = { plan = false }) { at ->
