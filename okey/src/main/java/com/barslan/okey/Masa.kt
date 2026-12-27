@@ -489,6 +489,13 @@ fun MasaEkrani() {
             LaunchedEffect(o.elNo, o.durum) { delay(900); goster = true }
             if (goster) Pencere(tema, { if (o.durum == 0) puanlar = false }) { Puanlar(o, tema) { puanlar = false } }
         }
+        // Oyunu kazanınca (eşliyse eşin kazanınca da) büyük, eli bitirince küçük kutlama
+        val kutla = if (o.durum == 2 && ben in o.kazananlar()) 2 else if (o.durum == 1 && o.bitiren == ben) 1 else 0
+        if (kutla > 0) key(o.elNo, kutla) {
+            var basla by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { delay(if (kutla == 2) 900 else 250); basla = true; Kontrol.kutla(kutla == 2) }
+            if (basla) Konfeti(kutla == 2)
+        }
     }
 }
 

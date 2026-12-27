@@ -1,3 +1,4 @@
+Yeni: Oyunu kazanınca konfeti patlaması, zafer sesi ve titreşim. Eli bitirince de küçük bir kutlama var.
 Yeni: 101'de elini açtıktan sonra işlek taşların kendiliğinden yerine gidiyor. Istakandaki perlere ve okeye dokunmaz, Ayarlar'dan kapatabilirsin.
 101 Okey Plus kuralları: soldan taş almak için elini açmış olman gerekiyor; bir sırada aynı pere en çok 2 taş işleniyor.
 Yeni: 101'de biri çiftle açtıysa, seriyle açan da elindeki çiftleri onun önüne işleyebiliyor. Çiftleri yan yana diz, “Çift işle”ye dokun.
