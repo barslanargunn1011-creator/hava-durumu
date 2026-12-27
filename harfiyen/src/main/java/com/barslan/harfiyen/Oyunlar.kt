@@ -69,7 +69,7 @@ fun Tablo(o: Tahmin, yazilan: String, t: Tema, boy: Dp, satir: Int = HAK, acildi
     val sal = remember { Animatable(0f) }
     LaunchedEffect(Kontrol.salla) { if (Kontrol.salla > 0) { for (x in listOf(10f, -9f, 7f, -5f, 0f)) sal.animateTo(x, tween(45)) } }
     Column(verticalArrangement = Arrangement.spacedBy(boy * .13f)) {
-        val bas = if (satir >= HAK) 0 else maxOf(0, minOf(o.tahminler.size, HAK - satir))
+        val bas = if (satir >= HAK) 0 else (o.tahminler.size - satir + 1).coerceIn(0, HAK - satir)
         for (r in bas until minOf(HAK, bas + satir)) Row(Modifier.graphicsLayer { translationX = if (r == o.tahminler.size) sal.value * density else 0f }, horizontalArrangement = Arrangement.spacedBy(boy * .13f)) {
             val g = o.tahminler.getOrNull(r)
             val renk = g?.let { renkler(it, o.gizli) }

@@ -3,7 +3,7 @@ import subprocess, time, re, os, socket, threading, datetime
 os.makedirs("ekran", exist_ok=True)
 P="com.barslan.harfiyen"
 def sh(*a, t=60):
-    try: return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=t).stdout
+    try: return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace", timeout=t).stdout
     except subprocess.TimeoutExpired: return ""
 def cek(ad): open(f"ekran/{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
 def agac():
