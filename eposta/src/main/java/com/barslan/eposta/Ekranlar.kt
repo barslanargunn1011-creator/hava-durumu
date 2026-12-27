@@ -56,6 +56,7 @@ private fun ac(c: Context, u: Uri) { runCatching { c.startActivity(Intent(Intent
 
 @Composable
 fun Uygulama() {
+    if (Kilit.kilitli) { KilitEkrani(); return }
     when {
         M.taslak != null -> Yaz()
         M.acik != null -> Oku()
@@ -63,6 +64,17 @@ fun Uygulama() {
         M.sayfa == Sayfa.AYAR -> Ayarlar()
         M.sayfa == Sayfa.TEMIZLIK -> Temizlik()
         else -> Liste()
+    }
+}
+
+@Composable
+private fun KilitEkrani() {
+    val c = LocalContext.current
+    LaunchedEffect(Unit) { (c as? androidx.fragment.app.FragmentActivity)?.let { Kilit.ac(it) {} } }
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("E-posta kilitli", color = Look.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(16.dp))
+        Button({ (c as? androidx.fragment.app.FragmentActivity)?.let { Kilit.ac(it) {} } }) { Text("Kilidi aç") }
     }
 }
 
@@ -355,6 +367,8 @@ private fun Icerik(g: Govde, resim: Boolean) {
         else "$ust font-size:16px;line-height:1.5;color:${if (koyu) "#fff" else "#111"};background:${if (koyu) "#1c1c21" else "#fff"}}a{color:#e0566d}</style><div style=\"white-space:pre-wrap\">" +
             baglantila(g.duz.ifEmpty { "(boş ileti)" }) + "</div>"
     }
+    val ctx = LocalContext.current
+    val baglanti = remember { mutableStateOf<Uri?>(null) }
     AndroidView(factory = { c ->
         WebView(c).apply {
             settings.javaScriptEnabled = false; settings.allowFileAccess = false; settings.allowContentAccess = false
@@ -362,7 +376,7 @@ private fun Icerik(g: Govde, resim: Boolean) {
             settings.builtInZoomControls = true; settings.displayZoomControls = false
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
-                    if (r.hasGesture() || r.isForMainFrame) if (r.url.scheme in setOf("http", "https", "mailto", "tel")) ac(c, r.url)
+                    if (r.hasGesture() || r.isForMainFrame) if (r.url.scheme in setOf("http", "https", "mailto", "tel")) baglanti.value = r.url
                     return true
                 }
             }
@@ -375,6 +389,17 @@ private fun Icerik(g: Govde, resim: Boolean) {
             w.loadDataWithBaseURL(null, sayfa, "text/html", "UTF-8", null)
         }
     }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
+    baglanti.value?.let { u ->
+        val temiz = Gizlilik.temizle(u)
+        AlertDialog(onDismissRequest = { baglanti.value = null }, title = { Text("Bağlantı") },
+            text = { Column {
+                Text(u.host.orEmpty(), fontWeight = FontWeight.Bold)
+                Text(u.toString(), fontSize = 13.sp, color = Look.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (temiz != u) Text("İzleyici parametreler çıkarıldı. Açılacak adres:\n$temiz", fontSize = 13.sp, color = Look.muted)
+            } },
+            confirmButton = { TextButton({ ac(ctx, temiz); baglanti.value = null }) { Text("Aç") } },
+            dismissButton = { TextButton({ baglanti.value = null }) { Text("Vazgeç") } })
+    }
 }
 
 private fun baglantila(s: String) = android.text.TextUtils.htmlEncode(s).replace(Regex("https?://[^\\s<>\"']+")) { "<a href=\"${it.value}\">${it.value}</a>" }
@@ -638,6 +663,19 @@ private fun Ayarlar() {
                     runCatching { pilIste.launch(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${c.packageName}"))) }
                 }.padding(vertical = 8.dp), color = VURGU, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text("Xiaomi'de ayrıca Uygulama bilgisi sayfasında Otomatik başlatma'yı aç.", Modifier.padding(top = 4.dp), color = Look.muted, fontSize = 13.sp)
+            }
+            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(16.dp)) {
+                var kilit by remember { mutableStateOf(Kilit.acik(c)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Uygulama kilidi", color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Uygulamaya dönünce parmak izi ya da ekran kilidi istenir.", color = Look.muted, fontSize = 13.sp)
+                    }
+                    Switch(kilit, { on ->
+                        if (on && !Kilit.kullanilabilir(c)) M.mesaj("Telefonda parmak izi ya da ekran kilidi kurulu değil")
+                        else { kilit = on; Kilit.ayarla(c, on) }
+                    })
+                }
             }
         }
     }

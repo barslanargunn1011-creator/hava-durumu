@@ -6,7 +6,7 @@ import android.net.MailTo
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,13 +20,14 @@ import kotlin.concurrent.thread
 
 val VURGU = Color(0xFFD93A54)
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private val izin = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         M.baslat(this)
+        Kilit.kilitli = Kilit.acik(this)
         if (M.hesaplar.isNotEmpty()) { Kontrol.kur(this); Dinle.baslat(this) }
         if (Build.VERSION.SDK_INT >= 33) izin.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (savedInstanceState == null) { oku(intent); M.kurtar() }
@@ -39,6 +40,8 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStop() { super.onStop(); if (Kilit.acik(this)) Kilit.kilitli = true }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); oku(intent) }
 
