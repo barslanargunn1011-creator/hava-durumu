@@ -103,10 +103,15 @@ fun HomeScreen(s: LauncherState) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 44.dp, end = 44.dp, top = 20.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 44.dp, end = 44.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item { TopBar(s) }
+        item {
+            Column {
+                Marka(26.dp, Modifier.padding(start = 4.dp, bottom = 8.dp))
+                TopBar(s)
+            }
+        }
         item { AppGrid(s, firstTile) }
         item { ShortcutRow(s) }
         item { KanalSection(s) }
@@ -135,7 +140,6 @@ private fun TopBar(s: LauncherState) {
         }
     }
     Row(Modifier.fillMaxWidth().height(BAR_H), verticalAlignment = Alignment.CenterVertically) {
-        Marka(32.dp, Modifier.padding(end = 14.dp))
         Row(
             Modifier.height(BAR_H).glass(RoundedCornerShape(24.dp)).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

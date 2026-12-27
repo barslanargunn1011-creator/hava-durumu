@@ -16,7 +16,7 @@ def ac(): sh("shell","am","start","-W","-n",P+"/com.barslan.tv.MainActivity"); t
 ac(); time.sleep(6); cek("1-ana")
 for i in range(3): tus(20)
 cek("2-ana-alt")
-bas("Tüm uygulamalar"); cek("3-uygulamalar"); tus(4,2); ac(); bas("Dosyalar") or bas("Gelen dosyalar"); cek("4-dosyalar"); tus(4,2); ac()
+bas("Tüm uygulamalar"); cek("3-uygulamalar"); tus(4,2); ac(); bas("Dosya aktarımı"); cek("4-dosyalar"); tus(4,2); ac()
 for i in range(8):
     if bas("Ayarlar"): break
     tus(20); [tus(22,.2) for _ in range(6)]
