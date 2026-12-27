@@ -6,15 +6,20 @@ def sh(*a, t=60):
     except subprocess.TimeoutExpired: return ""
 def cek(ad): open(f"ekran/{ad}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
 def agac(): sh("shell","uiautomator","dump","/sdcard/u.xml"); return sh("shell","cat","/sdcard/u.xml")
-def bul(t, x): return re.search(r'(?:text|content-desc)="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(t), x)
+def bul(t, x):
+    for k in ('%s', '[^"]*%s[^"]*'):
+        m = re.search((r'(?:text|content-desc)="'+k+r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"') % re.escape(t), x)
+        if m: return m
 def bas(t, s=2.0, uzun=False):
-    for _ in range(4):
+    for n in range(4):
         m = bul(t, agac())
+        if not m and t in OYN: sh("shell","input","tap","540","500"); time.sleep(.3); m = bul(t, agac())
         if m:
             a,b,c,d = map(int, m.groups()); X,Y=str((a+c)//2),str((b+d)//2)
             sh("shell","input","swipe",X,Y,X,Y,"900") if uzun else sh("shell","input","tap",X,Y); time.sleep(s); return True
         time.sleep(1.2)
     print("BULUNAMADI", t); return False
+OYN={'Diğer','Altyazı ve çeviri'}
 def var(t, ad=None):
     for _ in range(5):
         if bul(t, agac()): print("TAMAM", ad or t); return True
@@ -97,7 +102,7 @@ threading.Thread(target=tv,daemon=True).start()
 
 P="com.barslan.iptv"; APK="iptv/build/outputs/apk/debug/iptv-debug.apk"
 def ac(*e): sh("shell","am","start","-W","-n",f"{P}/.MainActivity",*e)
-sh("install","-r","-g",APK,t=300); sh("shell","cmd","uimode","night","no"); sh("shell","settings","put","system","accelerometer_rotation","0")
+sh("install","-r","-g",APK,t=300); sh("shell","settings","put","secure","immersive_mode_confirmations","confirmed"); sh("shell","cmd","uimode","night","no"); sh("shell","settings","put","system","accelerometer_rotation","0")
 def ekle():
     bas("Sunucu, ör"); yaz("http://10.0.2.2:8000"); bas("Kullanıcı adı"); yaz("ali"); bas("Şifre"); yaz("sifre"); tus(4 if False else 111,1)
 def telefon():
@@ -107,15 +112,15 @@ def telefon():
     print("yetişkin gizli:", not bul("GIZLI KANAL", agac()))
     bas("TRT 1",2,uzun=True); cek("05-menu"); bas("Favorilere ekle",2)
     bas("ATV",6); cek("06-oynatici"); sh("shell","input","tap","540","1000"); time.sleep(1); cek("07-kontrol")
-    sh("shell","input","tap","540","600"); time.sleep(.6); bas("Diğer",1.5); cek("08-diger"); tus(4); tus(4,2); cek("09-mini"); bas("Kapat",1)
+    bas("Diğer",1.5); cek("08-diger"); bas("Yayın bilgisi",2); cek("08b-bilgi"); tus(4,2); cek("09-mini"); bas("Kapat",1)
     bas("Yayın akışı",3); cek("10-rehber"); tus(4)
     bas("Filmler",3); cek("11-filmler"); bas("Uzak Kıyı",4); cek("12-film"); bas("Oynat",9); cek("13-altyazi")
-    sh("shell","input","tap","540","600"); time.sleep(.6); bas("Altyazı ve çeviri",1.5); cek("14-altyazi-menu"); bas("diline çevir",2); time.sleep(45); cek("15-ceviri"); print("ceviri logu", sh("logcat","-d","-s","MlKitTranslate:*")[-300:])
+    bas("Altyazı ve çeviri",1.5); cek("14-altyazi-menu"); bas("diline çevir",2); time.sleep(45); cek("15-ceviri"); print("ceviri logu", sh("logcat","-d","-s","MlKitTranslate:*")[-300:])
     tus(4,1); tus(4,2); 
     if bul("Kapat", agac()): bas("Kapat",1)
     cek("16-film-sonra"); bas("İndir",8); tus(4,1); bas("Diziler",3); bas("Sokak Lambası",4); cek("17-dizi"); tus(4)
     bas("Ara",2); bas("Kanal, film"); yaz("haber"); time.sleep(2); cek("18-ara"); tus(111); 
-    bas("Ana",3); cek("19-ana-dolu"); bas("Kitaplığım",2); cek("20-kitaplik"); tus(4)
+    bas("Ana",3); cek("19-ana-dolu"); bas("Şu an yayında",3); cek("19b-suan"); tus(4); bas("B",1.5); cek("19c-profil"); bas("Profil ekle",1.5); bas("Ad",.5); yaz("Eda"); tus(111); bas("Kaydet",2); cek("19d-profil2"); bas("E",1.5); bas("Ben",2); bas("Kitaplığım",2); cek("20-kitaplik"); tus(4)
     tvek.append({"k":"fav:tv1","v":json.dumps({"a":"tv1","k":"x","t":0,"ad":"TVden Gelen","g":"Salon","n":5,"sira":1}),"t":int(time.time()*1000),"s":False})
     sh("shell","am","start","-W","-a","android.intent.action.VIEW","-d","'bariptv://esles?kod=ABCD-EFGH-2345&h=10.0.2.2&p=47200'",P); time.sleep(8)
     print("ESITLEME telefondan TV'ye:", sorted({k["k"].split(":")[0] for k in tvkayit}), "kaynak geçti:", any(k["k"].startswith("kaynak:") for k in tvkayit)); var("TVden Gelen","TV'den favori geldi")
@@ -123,7 +128,7 @@ def telefon():
     bas("Ayarlar",3); cek("23-ayarlar"); sh("shell","input","swipe","540","1900","540","500","300"); time.sleep(1); cek("24-ayarlar2")
     sh("shell","cmd","uimode","night","yes"); time.sleep(3); bas("Ana",3); cek("25-gece"); bas("Canlı",3); cek("26-gece-canli"); bas("ATV",2,uzun=True); bas("Çoklu ekrana ekle",3); bas("Kanal ekle",1.5); bas("TRT 1",6); cek("27-coklu"); tus(4)
 def televizyon():
-    sh("shell","am","force-stop",P); sh("shell","wm","size","1080x1920"); sh("shell","wm","density","320"); sh("shell","settings","put","system","user_rotation","1"); time.sleep(3)
+    sh("shell","am","force-stop",P); sh("shell","wm","size","1920x1080"); sh("shell","wm","density","320"); sh("shell","settings","put","system","user_rotation","0"); time.sleep(3)
     ac("--es","tv","1"); time.sleep(10); cek("30-tv-ana"); tus(20); tus(23,3); tus(22,1); cek("31-tv-canli"); tus(22); tus(20); time.sleep(1.5); cek("32-tv-canli2"); tus(23,8); cek("33-tv-oynat"); tus(20,3); tus(23,1.5); cek("34-tv-kontrol"); tus(4,1); tus(21,2); cek("35-tv-liste"); tus(4,1); tus(4,3); cek("36-tv-donus")
     ac(); 
     for i in range(6): tus(21,.3)

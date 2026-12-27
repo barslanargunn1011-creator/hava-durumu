@@ -1,3 +1,4 @@
+BuGök'ün yeni adı Prizma Home; yazılar buna göre değişti.
 "BuGök güncelleniyor" yazısı ekranın tam ortasında.
 BuGök güncellenirken önde duran ekran eklendi; bitince ana ekranı açar.
 TV Tarayıcı: sitelerdeki çerez onay pencereleri otomatik gizlenir; hızlı erişimden BJK ve Kartal Yuvası kaldırıldı.
