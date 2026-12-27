@@ -3,7 +3,17 @@
     <uses-permission android:name="com.barslan.YEDEK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Yalnızca "Yeni telefona taşı": iki telefon aynı Wi-Fi'da doğrudan konuşur. Kamera karekod için. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <queries>
+        <package android:name="com.barslan.magaza" />
+        <package android:name="com.barslan.belge" />
+        <package android:name="com.barslan.muziktube" />
+        <package android:name="com.barslan.yansitma" />
+        <package android:name="com.barslan.sarj" />
         <package android:name="com.barslan.havadurumu" />
         <package android:name="com.barslan.galeri" />
         <package android:name="com.barslan.dosyalar" />
