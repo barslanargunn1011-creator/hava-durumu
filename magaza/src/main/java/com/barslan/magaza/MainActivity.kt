@@ -78,19 +78,22 @@ private const val SEARCH = 2
 
 class MainActivity : ComponentActivity() {
     private var startTab = mutableIntStateOf(HOME)
+    /** Yedekle'nin "Yeni telefona taşı" ekranından gelen, bu telefonda eksik uygulamalar. */
+    private var kur = mutableStateOf<List<App>>(emptyList())
+    private fun kurOku(i: Intent) { val l = i.getStringArrayExtra("kur")?.toSet() ?: return; i.removeExtra("kur"); kur.value = CATALOG.filter { it.pkg in l && it.category != "TV" && Store.installed(this, it.pkg) == null } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        startTab.intValue = intent.getIntExtra("tab", HOME)
+        startTab.intValue = intent.getIntExtra("tab", HOME); kurOku(intent)
         Store.schedule(this)
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
-        setContent { Root(startTab) }
+        setContent { Root(startTab, kur) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        startTab.intValue = intent.getIntExtra("tab", startTab.intValue)
+        startTab.intValue = intent.getIntExtra("tab", startTab.intValue); kurOku(intent)
     }
 
     override fun onStart() { super.onStart(); Store.visible = true }
@@ -155,8 +158,11 @@ private fun matches(a: App, q: String) = plain(q).let { k -> listOf(a.name, a.ab
 private val temaMod = mutableIntStateOf(-1)
 
 @Composable
-private fun Root(startTab: MutableIntState) {
+private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
     val c = LocalContext.current
+    if (kur.value.isNotEmpty()) AlertDialog(onDismissRequest = { kur.value = emptyList() }, title = { Text("${kur.value.size} uygulama kurulsun mu?") },
+        text = { Text("Eski telefonunda olup burada olmayanlar: " + kur.value.joinToString(", ") { it.name } + ".\n\nHer biri için Android bir kez onay sorabilir. Bitince Yedekle'ye dön, verileri yerleşsin.") },
+        confirmButton = { TextButton({ Store.download(c.applicationContext, kur.value); kur.value = emptyList(); startTab.intValue = HOME }) { Text("Kur") } }, dismissButton = { TextButton({ kur.value = emptyList() }) { Text("Vazgeç") } })
     if (temaMod.intValue < 0) temaMod.intValue = c.getSharedPreferences("magaza", 0).getInt("tema", 0)
     val dark = when (temaMod.intValue) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
     val p = remember(dark) { Pal(dark) }

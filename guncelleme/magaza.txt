@@ -1,3 +1,4 @@
+Telefon değiştirince eksik uygulamaların hepsi tek düğmeyle kuruluyor (Yedekle › Yeni telefona taşı).
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Yeni uygulama eklendi: Harfiyen (kelime oyunu).
 Yeni uygulama eklendi: Okey (101 ve normal okey).

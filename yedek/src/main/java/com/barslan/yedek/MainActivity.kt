@@ -55,7 +55,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-private val Green = Color(0xFF30D158)
+internal val Green = Color(0xFF30D158)
 
 val APPS = listOf(
     "com.barslan.havadurumu" to "Hava Durumu", "com.barslan.notlar" to "Notlar", "com.barslan.takvim" to "Takvim",
@@ -228,13 +228,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val dark = isSystemInDarkTheme()
-            MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Green) else lightColorScheme(primary = Green)) { Screen(dark) }
+            MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = Green) else lightColorScheme(primary = Green)) {
+                var tasi by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                if (tasi) TasimaEkrani(dark) { tasi = false } else Screen(dark) { tasi = true }
+            }
         }
     }
 }
 
 @Composable
-private fun Screen(dark: Boolean) {
+private fun Screen(dark: Boolean, tasi: () -> Unit) {
     val c = LocalContext.current
     val scope = rememberCoroutineScope()
     val bg = if (dark) Color.Black else Color(0xFFF2F2F7)
@@ -317,6 +320,7 @@ private fun Screen(dark: Boolean) {
                 }
             }
         }
+        item { Spacer(Modifier.height(12.dp)); Section(card) { ActionRow("⇄", Purple, "Yeni telefona taşı", "Karekodla, kablosuz ve dosyasız: bütün uygulamaların, ayarların ve kayıtların", busy == null, ink, muted, tasi) } }
         busy?.let { msg ->
             item {
                 Row(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -474,7 +478,7 @@ private fun BackupRow(b: Backup.Saved, ink: Color, muted: Color, onClick: () -> 
     }
 }
 
-private val Blue = Color(0xFF0A84FF)
+internal val Blue = Color(0xFF0A84FF)
 private val Teal = Color(0xFF64D2FF)
 private val Purple = Color(0xFFBF5AF2)
 private val Tints = listOf(Color(0xFF30D158), Color(0xFF0A84FF), Color(0xFFFF9F0A), Color(0xFFBF5AF2), Color(0xFFFF375F), Color(0xFF64D2FF))
@@ -511,19 +515,19 @@ private fun HeroStat(k: String, v: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Section(card: Color, content: @Composable ColumnScope.() -> Unit) {
+internal fun Section(card: Color, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(card), content = content)
 }
 
 @Composable
-private fun Tile(glyph: String, color: Color, enabled: Boolean = true) {
+internal fun Tile(glyph: String, color: Color, enabled: Boolean = true) {
     Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = if (enabled) 1f else 0.35f)), contentAlignment = Alignment.Center) {
         Text(glyph, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
-private fun ActionRow(glyph: String, color: Color, title: String, sub: String, enabled: Boolean, ink: Color, muted: Color, onClick: () -> Unit) {
+internal fun ActionRow(glyph: String, color: Color, title: String, sub: String, enabled: Boolean, ink: Color, muted: Color, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Tile(glyph, color, enabled)
         Spacer(Modifier.width(14.dp))
@@ -536,8 +540,8 @@ private fun ActionRow(glyph: String, color: Color, title: String, sub: String, e
 }
 
 @Composable
-private fun Hairline(muted: Color) = Box(Modifier.padding(start = 70.dp).fillMaxWidth().height(0.5.dp).background(muted.copy(alpha = 0.3f)))
+internal fun Hairline(muted: Color) = Box(Modifier.padding(start = 70.dp).fillMaxWidth().height(0.5.dp).background(muted.copy(alpha = 0.3f)))
 
 @Composable
-private fun Head(t: String, muted: Color) =
+internal fun Head(t: String, muted: Color) =
     Text(t.uppercase(java.util.Locale("tr")), color = muted, fontSize = 13.sp, modifier = Modifier.padding(start = 32.dp, top = 22.dp, bottom = 6.dp))

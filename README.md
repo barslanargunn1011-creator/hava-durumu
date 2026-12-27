@@ -40,6 +40,8 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, ana sayfada bilgi kartları (`Evim.kt`, `Sayfalar.kt`; kaynaklar `Bilgi.kt`: Open-Meteo, Aladhan, TFF, TRT Haber, AFAD, Resmî Gazete, Truncgil, TDK), anlık yanıtlar (`Anlik.kt`), Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
 
+**Yedekle** (`yedek/`): Uygulama verilerinin parolalı yedeği ve yeni telefona taşıma (`Tasima.kt`: aynı Wi-Fi'da doğrudan, AES-256-GCM, sunucu yok). Android Keystore ile kilitlenen veriler (e-posta şifreleri, kart numaraları) telefona özeldir, taşınmaz.
+
 **E-posta** (`eposta/`): Gmail, Yahoo, iCloud, Yandex ve diğer IMAP hesapları için reklamsız e-posta. Doğrudan IMAP/SMTP (TLS) ile bağlanır, arada sunucu yoktur; uygulama şifresi Android Keystore ile kilitlenir. İleti içinde JavaScript kapalı, uzak resimler izinle açılır. Yeni posta IMAP IDLE ile anında (`Dinle.kt`), yedek olarak 15 dakikada bir (`Kontrol.kt`) denetlenir. Geri alma ve zamanlı gönderme `Giden.kt` içindedir.
 
 **Prizma TV** (`iptv/`): Telefon ve Android TV için tek APK'lı IPTV oynatıcı. Kanal içermez; kullanıcının kendi M3U ya da Xtream listesini oynatır. Yayın akışı (`Epg.kt`), geriye dönük izleme, kayıt ve indirme (`Indir.kt`), cihazda altyazı çevirisi (ML Kit, `Motor.kt`), çoklu ekran, profiller. Telefon ve TV aynı Wi-Fi'da eşleştirme koduyla şifreli eşitlenir (`Takas.kt`, `Ag.kt`), sunucu yoktur. Film ayrıntıları TMDB'den gelir.
