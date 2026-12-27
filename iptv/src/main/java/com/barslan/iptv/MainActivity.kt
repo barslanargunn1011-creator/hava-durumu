@@ -30,7 +30,10 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -101,9 +104,11 @@ fun Kok() {
 private fun AltMenu(sek: Int, sec: (Int) -> Unit) = Row(Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(14.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Renk.panel.copy(alpha = 0.97f)).border(1.dp, Renk.kenar, RoundedCornerShape(30.dp)).padding(5.dp)) {
     SEKME.forEachIndexed { i, (a, ik) -> Column(Modifier.weight(1f).clip(RoundedCornerShape(25.dp)).background(if (i == sek) Renk.dolu else Color.Transparent).clickable { sec(i) }.padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(ik, null, Modifier.size(25.dp), tint = if (i == sek) Color.White else Renk.yazi); Yazi1(if (i == 0) "Ana" else a, 11.sp, if (i == sek) Color.White else Renk.yazi, if (i == sek) FontWeight.Bold else FontWeight.Medium, satir = 1) } } }
 
+/** TV yan menüsü: odak içerikteyken yalnız ikonlar, menüye gelince adlarıyla açılır ve içeriğin üstüne taşar. */
 @Composable
-private fun YanMenu(sek: Int, sec: (Int) -> Unit) { val sira = listOf(0, 1, 6, 2, 3, 4, 7, 5)
-    Column(Modifier.padding(start = 20.dp, top = 24.dp, bottom = 24.dp).width(176.dp).fillMaxHeight().clip(RoundedCornerShape(30.dp)).background(Renk.cam).border(1.dp, Renk.kenar, RoundedCornerShape(30.dp)).padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Yazi1(AD, 19.sp, kalin = FontWeight.Bold, m = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 10.dp))
-        sira.forEach { i -> val (a, ik) = TV_SEKME[i]; Kutu(Modifier.fillMaxWidth(), RoundedCornerShape(20.dp), if (i == sek) Renk.dolu else Color.Transparent, "m$i", ilk = i == sek && Odak.son == null, buyume = 1.02f, tik = { sec(i) }) { Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ik, null, Modifier.size(24.dp), tint = Color.White); Yazi1(a, 15.sp, Color.White, if (i == sek) FontWeight.SemiBold else FontWeight.Normal, Modifier.padding(start = 12.dp), 1) } } }
-        Spacer(Modifier.weight(1f)); if (Ag.esler.isNotEmpty()) Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PhoneAndroid, null, Modifier.size(16.dp), tint = Renk.canliYesil); Yazi1("Telefon bağlı", 12.sp, Renk.soluk, m = Modifier.padding(start = 6.dp)) } } }
+private fun YanMenu(sek: Int, sec: (Int) -> Unit) { val sira = listOf(0, 1, 6, 2, 3, 4, 7, 5); var acik by remember { mutableStateOf(false) }; val en by androidx.compose.animation.core.animateDpAsState(if (acik) 190.dp else 64.dp, label = "en")
+    Box(Modifier.width(92.dp).fillMaxHeight().zIndex(2f)) {
+        Column(Modifier.wrapContentWidth(Alignment.Start, true).padding(start = 18.dp, top = 22.dp, bottom = 22.dp).requiredWidth(en).fillMaxHeight().onFocusChanged { acik = it.hasFocus }.shadow(if (acik) 20.dp else 0.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(if (acik) Renk.panel else Color(0xFF1B2138)).border(1.dp, Renk.kenar, RoundedCornerShape(28.dp)).padding(9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.height(44.dp), verticalAlignment = Alignment.CenterVertically) { androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_koyu_foreground), null, Modifier.requiredSize(46.dp).scale(1.35f)); if (acik) Yazi1(AD, 17.sp, kalin = FontWeight.Bold, m = Modifier.padding(start = 8.dp), satir = 1) }
+            sira.forEach { i -> val (a, ik) = TV_SEKME[i]; Kutu(Modifier.fillMaxWidth(), RoundedCornerShape(19.dp), if (i == sek) Renk.dolu else Color.Transparent, "m$i", ilk = i == sek && Odak.son == null, buyume = 1.02f, tik = { sec(i) }) { Row(Modifier.padding(horizontal = 11.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) { Icon(ik, a, Modifier.requiredSize(24.dp), tint = Color.White); if (acik) Yazi1(a, 15.sp, Color.White, if (i == sek) FontWeight.SemiBold else FontWeight.Normal, Modifier.padding(start = 12.dp), 1) } } }
+            Spacer(Modifier.weight(1f)); if (Ag.esler.isNotEmpty()) Row(Modifier.padding(start = 13.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Outlined.PhoneAndroid, "Telefon bağlı", Modifier.requiredSize(18.dp), tint = Renk.canliYesil); if (acik) Yazi1("Telefon bağlı", 12.sp, Renk.soluk, m = Modifier.padding(start = 6.dp), satir = 1) } } } }

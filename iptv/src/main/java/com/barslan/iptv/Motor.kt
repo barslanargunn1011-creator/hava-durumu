@@ -113,7 +113,7 @@ object Motor {
         if (eski?.tur == CANLI && o.tur == CANLI && eski.anahtar != o.anahtar && !yedek) onceki = eski
         if (liste != null) { kuyruk = liste; kuyrukSurum++ }
         if (eski?.kaynak != o.kaynak || eski.ua != o.ua || eski.referer != o.referer) birakOynatici()
-        oge = o; gecmis = p; hata = null; deneme = 0; canli = o.tur == CANLI && p == null; konum = 0; sure = 0; bicim = ""; sesUyari = false; sesler = emptyList(); yazilar = emptyList(); Yazi.sifirla(); if (ekran) acik = true
+        oge = o; gecmis = p; hata = null; deneme = 0; canli = o.tur == CANLI && p == null; konum = 0; sure = 0; bicim = ""; sesUyari = false; sesler = emptyList(); yazilar = emptyList(); kapattim = false; Yazi.sifirla(); if (ekran) acik = true
         hls = canli && (Merkez.yerel("hls") == "1")
         hazirla(baslangic ?: if (o.tur == CANLI) 0 else Merkez.son(o.anahtar)?.takeIf { !it.bitti }?.konum ?: 0)
         if (o.tur == CANLI && p == null) { Merkez.sonYaz(o, 0, 0) }
@@ -179,10 +179,15 @@ object Motor {
             val ek = if (tur == C.TRACK_TYPE_AUDIO) when (f.sampleMimeType) { MimeTypes.AUDIO_AC3 -> "Dolby"; MimeTypes.AUDIO_E_AC3 -> "Dolby+"; MimeTypes.AUDIO_E_AC3_JOC -> "Atmos"; MimeTypes.AUDIO_DTS -> "DTS"; else -> "" } + (if (f.channelCount > 2) " ${f.channelCount - 1}.1" else "") else ""
             Iz(listOf(dil.ifEmpty { f.label ?: "İz ${i + 1}" }, f.label?.takeIf { dil.isNotEmpty() && !it.equals(dil, true) }.orEmpty(), ek.trim()).filter { it.isNotEmpty() }.joinToString(" · "), f.language.orEmpty(), g.isTrackSelected(i), g.isTrackSupported(i, true), g, i) } }
         sesler = l(C.TRACK_TYPE_AUDIO); yazilar = l(C.TRACK_TYPE_TEXT); Yazi.dil = yazilar.firstOrNull { it.secili }?.dil.orEmpty()
+        // Türkçesi yoksa ve çeviri açıksa yabancı altyazı seçilip çevrilir
+        if (Yazi.ceviri && !kapattim && Yazi.dis == null && Merkez.ayar("altyazi", "1") == "1" && yazilar.isNotEmpty() && yazilar.none { it.secili }) (yazilar.firstOrNull { it.dil.startsWith("en") } ?: yazilar[0]).let { z -> ana.post { izSec(z) } }
         sesUyari = sesler.isNotEmpty() && sesler.none { it.calisir }
     }
+    /** Kullanıcı bu yayında altyazıyı kendisi kapattı. */
+    private var kapattim = false
+    fun altyaziSec() { kapattim = false; if (Yazi.dis == null && yazilar.isNotEmpty() && yazilar.none { it.secili }) izSec(yazilar.firstOrNull { it.dil.startsWith("en") } ?: yazilar[0]) }
     fun izSec(z: Iz) { oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(z.grup.type, false).setOverrideForType(TrackSelectionOverride(z.grup.mediaTrackGroup, z.i)).build() } }
-    fun altyaziKapat() { Yazi.disSil(); oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() } }
+    fun altyaziKapat() { kapattim = true; Yazi.disSil(); oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() } }
 
     private fun duraktan() { val o = oge ?: return; val x = oynatici ?: return; geride = true; yukleniyor = true
         x.setMediaSource(androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(Durak.Kaynak.Fabrika(), DefaultExtractorsFactory().setTsExtractorFlags(DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS or DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES)).createMediaSource(medya(o, "durak://yayin"))); x.prepare(); x.play() }
@@ -263,7 +268,7 @@ object Yazi {
     fun sifirla() { metin = null; dis = null; disAd = ""; kayma = 0; son = ""; tanim = null; durum = ""; sonHam = ""; dil = "" }
     fun disSil() { dis = null; disAd = ""; metin = null; son = "" }
     fun disYukle(ad: String, b: ByteArray): Boolean { val l = Altyazi.coz(Altyazi.yaziya(b)); if (l.isEmpty()) return false; dis = l; disAd = ad; tanim = null; dil = ""; son = ""; Motor.oynatici?.let { it.trackSelectionParameters = it.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build() }; return true }
-    fun ceviriYap(v: Boolean) { Merkez.ayarYaz("ceviri", if (v) "1" else "0"); tanim = null; durum = ""; son = ""; if (!v && dis == null) metin = null else if (v && dis == null) gelen(sonHam) }
+    fun ceviriYap(v: Boolean) { Merkez.ayarYaz("ceviri", if (v) "1" else "0"); tanim = null; durum = ""; son = ""; if (v) Motor.altyaziSec(); if (!v && dis == null) metin = null else if (v && dis == null) gelen(sonHam) }
 
     /** Yayının içindeki altyazı. */
     fun gelen(s: String) { sonHam = s; if (dis == null) { if (ceviri) goster(s) else metin = null } }

@@ -115,12 +115,12 @@ def telefon():
     sh("shell","input","tap","540","500"); time.sleep(.3); bas("Duraklat",9); cek("07b-durdu"); bas("Oynat",7); sh("shell","input","tap","540","500"); time.sleep(.6); cek("07c-geride"); bas("Diğer",1.5); cek("08-diger"); bas("Yayın bilgisi",2); cek("08b-bilgi"); tus(4,2); cek("09-mini"); bas("Kapat",1)
     bas("Yayın akışı",3); cek("10-rehber"); tus(4)
     bas("Filmler",3); cek("11-filmler"); bas("Uzak Kıyı",4); cek("12-film"); bas("Oynat",9); cek("13-altyazi")
-    bas("Altyazı ve çeviri",1.5); cek("14-altyazi-menu"); bas("diline çevir",2); time.sleep(45); cek("15-ceviri"); print("ceviri logu", sh("logcat","-d","-s","MlKitTranslate:*")[-300:])
+    bas("Altyazı ve çeviri",1.5); cek("14-altyazi-menu"); bas("diline çevir",2); time.sleep(30); bas("Oynat",1) if 0 else None; cek("15-ceviri"); print("ceviri logu", sh("logcat","-d","-s","MlKitTranslate:*")[-300:])
     tus(4,1); tus(4,2); 
     if bul("Kapat", agac()): bas("Kapat",1)
     cek("16-film-sonra"); bas("İndir",8); tus(4,1); bas("Diziler",3); bas("Sokak Lambası",4); cek("17-dizi"); tus(4)
     bas("Ara",2); bas("Kanal, film"); yaz("haber"); time.sleep(2); cek("18-ara"); tus(111); 
-    bas("Ana",3); cek("19-ana-dolu"); bas("Şu an yayında",3); cek("19b-suan"); tus(4); bas("B",1.5); cek("19c-profil"); bas("Profil ekle",1.5); bas("Ad",.5); yaz("Eda"); tus(111); bas("Kaydet",2); cek("19d-profil2"); bas("E",1.5); bas("Ben",2); bas("Kitaplığım",2); cek("20-kitaplik"); tus(4)
+    bas("Ana",3); cek("19-ana-dolu"); sh("shell","input","swipe","540","1500","540","900","300"); time.sleep(1); bas("Şu an yayında",3); cek("19b-suan"); tus(4); bas("B",1.5); cek("19c-profil"); bas("Profil ekle",1.5); bas("Ad",.5); yaz("Eda"); tus(111); bas("Kaydet",2); cek("19d-profil2"); bas("E",1.5); bas("Ben",2); bas("Kitaplığım",2); cek("20-kitaplik"); tus(4)
     tvek.append({"k":"fav:tv1","v":json.dumps({"a":"tv1","k":"x","t":0,"ad":"TVden Gelen","g":"Salon","n":5,"sira":1}),"t":int(time.time()*1000),"s":False})
     sh("shell","am","start","-W","-a","android.intent.action.VIEW","-d","'bariptv://esles?kod=ABCD-EFGH-2345&h=10.0.2.2&p=47200'",P); time.sleep(8)
     print("ESITLEME telefondan TV'ye:", sorted({k["k"].split(":")[0] for k in tvkayit}), "kaynak geçti:", any(k["k"].startswith("kaynak:") for k in tvkayit)); var("TVden Gelen","TV'den favori geldi")

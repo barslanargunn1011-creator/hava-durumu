@@ -74,9 +74,9 @@ object Pencere {
 }
 
 @Composable
-fun Goruntu(x: ExoPlayer?, m: Modifier, sigdir: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT, altyazi: Boolean = true) {
+fun Goruntu(x: ExoPlayer?, m: Modifier, sigdir: Int = AspectRatioFrameLayout.RESIZE_MODE_FIT, altyazi: Boolean = true, kucuk: Boolean = false) {
     val boy = Merkez.ayar("yaziboy", "1").toFloatOrNull() ?: 1f; val zemin = Merkez.ayar("yazizemin", "0") == "1"
-    AndroidView({ c -> PlayerView(c).apply { useController = false; isFocusable = false; descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS; setShutterBackgroundColor(android.graphics.Color.BLACK) } }, m, onRelease = { it.player = null }) { v ->
+    AndroidView({ c -> (if (kucuk) android.view.LayoutInflater.from(c).inflate(R.layout.doku, null) as PlayerView else PlayerView(c)).apply { useController = false; isFocusable = false; descendantFocusability = android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS; setShutterBackgroundColor(android.graphics.Color.BLACK) } }, m, onRelease = { it.player = null }) { v ->
         if (v.player !== x) v.player = x; v.resizeMode = sigdir
         v.subtitleView?.apply { visibility = if (altyazi && Yazi.metin == null) android.view.View.VISIBLE else android.view.View.GONE; setFractionalTextSize(0.0533f * boy); setApplyEmbeddedStyles(false)
             setStyle(CaptionStyleCompat(android.graphics.Color.WHITE, if (zemin) 0xB0000000.toInt() else 0, 0, CaptionStyleCompat.EDGE_TYPE_OUTLINE, android.graphics.Color.BLACK, Typeface.DEFAULT_BOLD)) }
@@ -145,7 +145,7 @@ fun OynaticiEkran(git: (Ekran) -> Unit) {
             Icon(Icons.Outlined.SignalWifiStatusbarConnectedNoInternet4, null, Modifier.size(42.dp), tint = Renk.sari); Text(Motor.hata!!, Modifier.padding(vertical = 14.dp), Color.White, 16.sp, textAlign = TextAlign.Center, lineHeight = 22.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Dugme("Yeniden dene", Icons.Outlined.Refresh, true, ilk = true) { Motor.yenidenDene() }; if (o.tur == CANLI && Motor.komsu(1) != null) Dugme("Sonraki kanal", dolu = true, renk = Color(0x33FFFFFF)) { Motor.gec(1) } else Dugme("Başka oynatıcı", dolu = true, renk = Color(0x33FFFFFF)) { disOynat(o) } } }
         iz?.let { Box(Modifier.align(Alignment.TopCenter).padding(top = 60.dp).clip(RoundedCornerShape(50)).background(Color(0xB3000000)).padding(horizontal = 20.dp, vertical = 10.dp)) { Yazi1(it, 17.sp, Color.White, FontWeight.SemiBold) } }
-        if (bilgi) BilgiKutusu(Modifier.align(Alignment.CenterEnd).padding(24.dp))
+        if (bilgi) BilgiKutusu(Modifier.align(if (TV) Alignment.CenterEnd else Alignment.TopStart).padding(if (TV) PaddingValues(40.dp) else PaddingValues(start = 16.dp, top = 110.dp)))
         if (sayi.isNotEmpty()) Box(Modifier.align(Alignment.TopEnd).padding(40.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xCC000000)).padding(horizontal = 24.dp, vertical = 12.dp)) { Yazi1(sayi, 40.sp, Color.White, FontWeight.Bold) }
         if (Yazi.durum.isNotEmpty()) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp)) { Yazi1(Yazi.durum, 13.sp, Color.White) }
         Indir.kayitta(o)?.let { Row(Modifier.align(Alignment.TopEnd).padding(24.dp), verticalAlignment = Alignment.CenterVertically) { if (!kontrol) { Box(Modifier.size(12.dp).clip(RoundedCornerShape(50)).background(Renk.kirmizi)); Yazi1("Kayıt", 13.sp, Color.White, m = Modifier.padding(start = 6.dp)) } } }
@@ -277,7 +277,7 @@ private fun KanalListesi(o: Oge, t: Long, kapat: () -> Unit) {
 @Composable
 fun MiniOynatici(m: Modifier) { val o = Motor.oge ?: return; if (Motor.acik) return
     Row(m.padding(horizontal = 12.dp).fillMaxWidth().height(66.dp).clip(RoundedCornerShape(22.dp)).background(Renk.panel).border(1.dp, Renk.kenar, RoundedCornerShape(22.dp)).clickable { Motor.acik = true }.padding(7.dp), verticalAlignment = Alignment.CenterVertically) {
-        Goruntu(Motor.oynatici, Modifier.size(92.dp, 52.dp).clip(RoundedCornerShape(14.dp)), altyazi = false); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Yazi1(Merkez.ad(o), 15.sp, kalin = FontWeight.SemiBold, satir = 1); Yazi1(o.grup, 12.sp, Renk.soluk, satir = 1) }
+        Goruntu(Motor.oynatici, Modifier.size(92.dp, 52.dp).clip(RoundedCornerShape(14.dp)), altyazi = false, kucuk = true); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Yazi1(Merkez.ad(o), 15.sp, kalin = FontWeight.SemiBold, satir = 1); Yazi1(o.grup, 12.sp, Renk.soluk, satir = 1) }
         YuvarlakDugme(if (Motor.oynuyor) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, "Oynat ya da duraklat", 42, zemin = Color.Transparent) { Motor.durdurDevam() }; YuvarlakDugme(Icons.Outlined.Close, "Kapat", 42, zemin = Color.Transparent) { Motor.kapat() } }
 }
 
@@ -296,7 +296,7 @@ fun CokluSayfa(geri: () -> Unit) {
         l.withIndex().chunked(sutun).forEach { sira -> Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { sira.forEach { (i, o) -> key(o.anahtar) {
             val x = remember { Motor.yeniOynatici(o, false) }; LaunchedEffect(Unit) { val u = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Merkez.adres(o) }.getOrNull() }; if (u != null) { x.setMediaItem(Motor.medya(o, u)); x.prepare(); x.play() } }; DisposableEffect(Unit) { onDispose { x.release() } }; LaunchedEffect(ses, l.size) { x.volume = if (i == ses.coerceAtMost(l.size - 1)) 1f else 0f }
             Kutu(Modifier.weight(1f).fillMaxHeight().padding(3.dp), RoundedCornerShape(16.dp), Color(0xFF10131F), ilk = i == 0, buyume = 1f, uzun = { Menu.ac(Merkez.ad(o), listOf(Sec("Tam ekran aç", Icons.Outlined.Fullscreen) { geri(); Motor.oynat(o) }, Sec("Kaldır", Icons.Outlined.Close, renk = Renk.kirmizi) { CokluDurum.l = CokluDurum.l.filter { it.anahtar != o.anahtar } })) }, tik = { ses = i }) {
-                Goruntu(x, Modifier.fillMaxSize(), altyazi = false); Row(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(50)).background(Color(0xB3000000)).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { if (i == ses) Icon(Icons.Outlined.VolumeUp, "Ses bunda", Modifier.size(17.dp), tint = Renk.canliYesil); Yazi1(Merkez.ad(o), 13.sp, Color.White, m = Modifier.padding(start = 5.dp), satir = 1) } }
+                Goruntu(x, Modifier.fillMaxSize(), altyazi = false, kucuk = true); Row(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(50)).background(Color(0xB3000000)).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { if (i == ses) Icon(Icons.Outlined.VolumeUp, "Ses bunda", Modifier.size(17.dp), tint = Renk.canliYesil); Yazi1(Merkez.ad(o), 13.sp, Color.White, m = Modifier.padding(start = 5.dp), satir = 1) } }
         } } } }
         if (l.isNotEmpty()) Yazi1("Sesi almak için dokun, tam ekran ya da kaldırmak için uzun bas", 12.sp, Color(0x99FFFFFF), m = Modifier.align(Alignment.CenterHorizontally).padding(6.dp))
     }

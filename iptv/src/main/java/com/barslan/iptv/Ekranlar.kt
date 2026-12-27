@@ -151,7 +151,8 @@ fun DevamKarti(s: Merkez.Son, odak: String, ilk: Boolean, uzun: () -> Unit, tik:
 fun Vitrin(l: List<Oge>, ilk: Boolean, git: (Ekran) -> Unit) {
     var i by remember(l) { mutableIntStateOf(0) }; var dokun by remember { mutableIntStateOf(0) }; LaunchedEffect(l, dokun) { while (l.size > 1) { kotlinx.coroutines.delay(8000); i = (i + 1) % l.size } }
     val o = l[i % l.size]; val s = Merkez.surum; val g = genis()
-    androidx.compose.animation.Crossfade(o, Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(if (g) 330.dp else 410.dp).clip(RoundedCornerShape(32.dp)), androidx.compose.animation.core.tween(600), "vitrin") { x ->
+    Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(if (g) 290.dp else 410.dp)) {
+    androidx.compose.animation.Crossfade(o, Modifier.fillMaxSize().clip(RoundedCornerShape(32.dp)), androidx.compose.animation.core.tween(600), "vitrin") { x ->
         val a by oku(Ayrinti(), x.anahtar) { Merkez.ayrinti(x) }
         Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF2C3E9E), Color(0xFF6A3FA8), Color(0xFFB04A8C))))) {
             val r = a.arka.ifEmpty { a.afis.ifEmpty { x.logo } }; if (r.startsWith("http")) AsyncImage(r, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
@@ -160,10 +161,11 @@ fun Vitrin(l: List<Oge>, ilk: Boolean, git: (Ekran) -> Unit) {
                 Yazi1(Merkez.ad(x), if (g) 32.sp else 28.sp, Color.White, FontWeight.Bold, satir = 2, sira = 36.sp); val p = a.puan.ifEmpty { x.puan }.toFloatOrNull() ?: 0f
                 Yazi1(listOf(if (p > 0) "★ %.1f".format(Metin.TR, p) else "", a.yil, a.turu.ifEmpty { x.grup }).filter { it.isNotBlank() }.joinToString(" · "), 14.sp, Color(0xE6FFFFFF), FontWeight.Medium, Modifier.padding(top = 4.dp), 1)
                 if (a.konu.isNotEmpty()) Yazi1(a.konu, 14.sp, Color(0xCCFFFFFF), m = Modifier.padding(top = 6.dp), satir = 2, sira = 20.sp); Spacer(Modifier.height(64.dp)) } } }
-    Row(Modifier.padding(start = 38.dp, end = 34.dp).offset(y = (-68).dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.align(Alignment.BottomStart).padding(start = 22.dp, end = 18.dp, bottom = 18.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Dugme(if (o.tur == FILM) "Oynat" else "Bölümler", Icons.Outlined.PlayArrow, true, ilk = ilk && Odak.son == null) { dokun++; if (o.tur == FILM) Motor.oynat(o, listOf(o)) else git(Detay(o)) }
         val f = remember(s, o) { Merkez.favori(o) }; YuvarlakDugme(if (f) Icons.Outlined.Check else Icons.Outlined.Add, "Listeme ekle", 46, Color.White, Color(0x40FFFFFF)) { dokun++; Merkez.favoriCevir(o) }; YuvarlakDugme(Icons.Outlined.Info, "Ayrıntı", 46, Color.White, Color(0x40FFFFFF)) { git(Detay(o)) }
         Spacer(Modifier.weight(1f)); l.indices.forEach { n -> Box(Modifier.size(if (n == i) 18.dp else 6.dp, 6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = if (n == i) 1f else 0.4f))) } }
+    }
 }
 
 // ---------- Profiller ----------
@@ -243,14 +245,14 @@ private fun OnizleGoruntu(o: Oge) {
         x = Motor.yeniOynatici(o, false).apply { volume = 0f; addListener(object : androidx.media3.common.Player.Listener { override fun onRenderedFirstFrame() { hazir = true } }); setMediaItem(Motor.medya(o, u)); prepare(); play() }
     }
     DisposableEffect(Unit) { onDispose { x?.release() } }
-    Box(Modifier.fillMaxWidth().aspectRatio(1.78f).clip(RoundedCornerShape(16.dp)).background(Color(0x26000000)), contentAlignment = Alignment.Center) { if (x != null) Goruntu(x, Modifier.fillMaxSize(), altyazi = false); if (!hazir) Logo(o, Modifier.size(120.dp, 76.dp)) }
+    Box(Modifier.fillMaxWidth().aspectRatio(1.78f).clip(RoundedCornerShape(16.dp)).background(Color(0x26000000)), contentAlignment = Alignment.Center) { if (x != null) Goruntu(x, Modifier.fillMaxSize(), altyazi = false, kucuk = true); if (!hazir) Logo(o, Modifier.size(120.dp, 76.dp)) }
 }
 
 /** TV'de odaktaki kanalın şimdi ve sonrası. */
 @Composable
 private fun Onizleme(o: Oge?, t: Long) { if (o == null) return
     val p by oku(emptyList<Program>(), o.anahtar, t / 60_000) { kotlinx.coroutines.delay(250); Merkez.akis(o, t, t + 12 * 3_600_000) }
-    Cam(Modifier.padding(top = 20.dp, end = 24.dp, bottom = 24.dp).width(290.dp).fillMaxHeight(), ic = 20.dp) {
+    Cam(Modifier.padding(top = 20.dp, end = 24.dp, bottom = 24.dp).width(262.dp).fillMaxHeight(), ic = 16.dp) {
         if (Merkez.yerel("onizle", "1") == "1") OnizleGoruntu(o) else Logo(o, Modifier.size(120.dp, 76.dp)); Yazi1(Merkez.ad(o), 21.sp, kalin = FontWeight.Bold, m = Modifier.padding(top = 12.dp), satir = 2); Yazi1(o.grup, 13.sp, Renk.soluk, satir = 1)
         p.firstOrNull()?.let { s -> Spacer(Modifier.height(14.dp)); Yazi1("${saat(s.bas)} – ${saat(s.bit)}", 13.sp, Renk.vurgu, FontWeight.SemiBold); Yazi1(s.ad, 17.sp, kalin = FontWeight.SemiBold, satir = 2); Spacer(Modifier.height(6.dp)); Cubuk((t - s.bas).toFloat() / (s.bit - s.bas), Modifier.fillMaxWidth()); if (s.acik.isNotEmpty()) Yazi1(s.acik, 13.sp, Renk.soluk, m = Modifier.padding(top = 8.dp), satir = 5, sira = 18.sp) }
         Spacer(Modifier.height(12.dp)); p.drop(1).take(4).forEach { Row(Modifier.padding(vertical = 4.dp)) { Yazi1(saat(it.bas), 13.sp, Renk.vurgu, m = Modifier.width(48.dp)); Yazi1(it.ad, 13.sp, satir = 1) } }
@@ -267,7 +269,7 @@ fun GrupSeridi(tur: Int, l: List<Pair<String, Int>>, secili: String, git: (Ekran
 @Composable
 fun GrupSutunu(tur: Int, l: List<Pair<String, Int>>, secili: String, git: (Ekran) -> Unit, sec: (String) -> Unit) {
     val i = l.indexOfFirst { it.first == secili }.coerceAtLeast(0); val st = rememberLazyListState((i - 3).coerceAtLeast(0))
-    LazyColumn(Modifier.width(230.dp).fillMaxHeight(), st, contentPadding = PaddingValues(12.dp, 20.dp, 8.dp, ALT_BOSLUK), verticalArrangement = Arrangement.spacedBy(4.dp)) { items(l, key = { it.first }) { (g, n) ->
+    LazyColumn(Modifier.width(if (TV) 196.dp else 230.dp).fillMaxHeight(), st, contentPadding = PaddingValues(12.dp, 20.dp, 8.dp, ALT_BOSLUK), verticalArrangement = Arrangement.spacedBy(4.dp)) { items(l, key = { it.first }) { (g, n) ->
         Kutu(Modifier.fillMaxWidth(), RoundedCornerShape(16.dp), if (g == secili) Renk.dolu.copy(alpha = 0.85f) else Color.Transparent, "g$tur$g", buyume = 1.02f, uzun = { grupMenu(tur, g, git) }, tik = { sec(g) }) { Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { Yazi1(g, 15.sp, if (g == secili) Color.White else Renk.yazi, if (g == secili) FontWeight.SemiBold else FontWeight.Normal, Modifier.weight(1f), 1); if (n >= 0) Yazi1("$n", 12.sp, if (g == secili) Color.White else Renk.soluk) } } } }
 }
 
