@@ -214,8 +214,8 @@ fun AiEditor(item: Media, onClose: (saved: Boolean) -> Unit) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
             when (tool) {
                 Tool.MENU -> {
-                    listOf(listOf(Triple(Line.CONTRAST, "Geliştir", Tool.GELISTIR), Triple(Line.BANDAGE, "Nesne sil", Tool.ERASE), Triple(Line.UNDO, "Eski foto", Tool.ONAR), Triple(Line.GRID, "Kırp", Tool.KIRP)),
-                        listOf(Triple(Line.PERSON, "Arka plan", Tool.ZEMIN), Triple(Line.CHAT, "Çıkartma", Tool.CIKARTMA), Triple(Line.COMPOSE, "Yazı", Tool.YAZI))).forEach { satir ->
+                    listOf(listOf(Triple(R.drawable.ic_st_gelistir, "Geliştir", Tool.GELISTIR), Triple(R.drawable.ic_st_nesne_sil, "Nesne sil", Tool.ERASE), Triple(R.drawable.ic_st_eski_foto, "Eski foto", Tool.ONAR), Triple(R.drawable.ic_st_kirp, "Kırp", Tool.KIRP)),
+                        listOf(Triple(R.drawable.ic_st_arka_plan, "Arka plan", Tool.ZEMIN), Triple(R.drawable.ic_st_cikartma, "Çıkartma", Tool.CIKARTMA), Triple(R.drawable.ic_st_yazi, "Yazı", Tool.YAZI))).forEach { satir ->
                         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             satir.forEach { (simge, ad, t) -> Arac(simge, ad, Modifier.weight(1f)) {
                                 if (busy || image == null) return@Arac
@@ -379,10 +379,10 @@ private fun sendTo(c: Context, a: Assistant, uri: Uri, prompt: String) {
 }
 
 @Composable
-private fun Arac(icon: Line, ad: String, modifier: Modifier, onClick: () -> Unit) {
+private fun Arac(icon: Int, ad: String, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.height(80.dp).clip(RoundedCornerShape(22.dp)).background(AI_CARD).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        LineIcon(icon, PEMBE, 27.dp)
-        Text(ad, Modifier.padding(top = 6.dp), color = ED_INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(icon), null, Modifier.size(30.dp))
+        Text(ad, Modifier.padding(top = 6.dp), color = ED_INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
