@@ -177,7 +177,7 @@ object Remote : RemoteListener {
     fun key(code: Int) = act { key(code) }
     fun hold(code: Int, down: Boolean) = act { key(code, if (down) RemoteLink.START_LONG else RemoteLink.END_LONG) }
     fun text(t: String) = act { text(t) }
-    /** BuGök'ten gelen uygulamada önce TV'ye doğrudan söyler (Play Store dışı uygulamalar da açılır), olmazsa kumanda bağlantısı. */
+    /** Prizma Home'dan gelen uygulamada önce TV'ye doğrudan söyler (Play Store dışı uygulamalar da açılır), olmazsa kumanda bağlantısı. */
     fun launch(pkg: String): Boolean {
         val tv = current ?: return false
         val token = Bugok.token(ctx, tv)
@@ -205,7 +205,7 @@ object Remote : RemoteListener {
         work.execute { keys.toList().forEach { k -> Bugok.saved(ctx, k.pkg)?.let { b -> main.post { icons[k.pkg] = b } } } }
     }
 
-    /** TV'de gerçekten kurulu uygulamalar (BuGök'ten); boşsa hazır liste gösterilir. */
+    /** TV'de gerçekten kurulu uygulamalar (Prizma Home'dan); boşsa hazır liste gösterilir. */
     val installed = mutableStateListOf<TvApp>()
     val icons = androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.graphics.ImageBitmap>()
     var fetching by mutableStateOf(false); private set

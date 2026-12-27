@@ -145,7 +145,7 @@ private fun App() {
     val c = LocalContext.current
     DisposableEffect(Unit) { val stop = discover(c) { Remote.seen(it) }; onDispose { stop() } }
     LaunchedEffect(Remote.current?.host) { Remote.fetchApps(ask = false) }
-    if (tvs) { TvPicker(onDone = { tvs = false }); return }
+    if (tvs && (c as? android.app.Activity)?.intent?.getBooleanExtra("prizma", false) != true) { TvPicker(onDone = { tvs = false }); return }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
             TopBar { tvs = true }
@@ -202,6 +202,7 @@ private fun Pad() {
             Key(BACK, 4, "Geri", Modifier.weight(1f)); Key(HOME, 3, "Ana ekran", Modifier.weight(1f)); Key(MENU, 82, "Menü", Modifier.weight(1f)); Key(INPUT, 178, "Kaynak", Modifier.weight(1f))
         }
         AppKeys()
+        PrizmaBolumu()
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Key(MINUS, 25, "Sesi azalt", Modifier.weight(1f)); Key(MUTE, 164, "Sessiz", Modifier.weight(1f), tint = if (Remote.muted) p.red else Color.White); Key(PLUS, 24, "Sesi artır", Modifier.weight(1f))
         }
@@ -362,7 +363,7 @@ private fun Apps() {
                     Remote.fetchApps(ask = true) { e -> if (e != null) Toast.makeText(c, e, Toast.LENGTH_LONG).show() }
                 }
                 if (real) Hint("TV'de kurulu uygulamalar. Yenisini kurunca kendiliğinden gelir.")
-                else Hint("TV'de BuGök kuruluysa bütün uygulamaların simgeleriyle buraya gelir. İlk seferde TV ekranında izin sorulur.")
+                else Hint("TV'de Prizma Home kuruluysa bütün uygulamaların simgeleriyle buraya gelir. İlk seferde TV ekranında izin sorulur.")
                 if (!real && open.isNotEmpty() && Remote.apps.none { it.pkg == open })
                     Btn("TV'de açık olanı ekle: $open", Modifier.fillMaxWidth(), Line.PLUS, filled = false) { naming = open }
                 if (!real) Hint("Başka bir uygulama eklemek için onu TV'de aç, burada ekleme düğmesi çıkar. Eklediğini silmek için üstüne basılı tut. Uygulama TV'de kurulu olmalı.")

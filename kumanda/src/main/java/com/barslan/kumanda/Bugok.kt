@@ -11,7 +11,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-/** TV'deki BuGök ana ekranıyla konuşur: kurulu uygulamalar, simgeleri ve açma. Anahtar TV'de izin verilince gelir. */
+/** TV'deki Prizma Home ana ekranıyla konuşur: kurulu uygulamalar, simgeleri ve açma. Anahtar TV'de izin verilince gelir. */
 object Bugok {
     private const val PORT = 8788
     private fun prefs(c: Context) = c.getSharedPreferences("bugok", Context.MODE_PRIVATE)
@@ -31,12 +31,12 @@ object Bugok {
     /** TV ekranında izin ister (en çok 90 sn bekler). */
     fun ask(c: Context, tv: Tv): String {
         val from = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
-        val h = try { open(tv, "/trust?from=${enc(from)}", post = true, wait = 100_000) } catch (e: IOException) { throw IOException("TV'de BuGök bulunamadı. Kurulu ve açık olmalı.") }
+        val h = try { open(tv, "/trust?from=${enc(from)}", post = true, wait = 100_000) } catch (e: IOException) { throw IOException("TV'de Prizma Home bulunamadı. Kurulu ve açık olmalı.") }
         try {
             when (h.responseCode) {
                 200 -> return h.inputStream.bufferedReader().readText().trim().also { prefs(c).edit().putString(tv.name, it).apply() }
                 403 -> throw IOException("TV'de izin verilmedi")
-                404 -> throw IOException("TV'deki BuGök'ü güncelle")
+                404 -> throw IOException("TV'deki Prizma Home'u güncelle")
                 else -> throw IOException("TV yanıt vermedi (${h.responseCode})")
             }
         } finally { h.disconnect() }

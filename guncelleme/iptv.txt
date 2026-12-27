@@ -1,1 +1,2 @@
+Profillere resim geldi: 16 hazır karakter, galeriden fotoğraf ya da listendeki afişler, renkli kenarlar. TV Kumandası ile birlikte çalışır.
 İlk sürüm: canlı TV, film ve diziler, yayın akışı, altyazı çevirisi, kayıt, profiller ve TV ile eşitleme.

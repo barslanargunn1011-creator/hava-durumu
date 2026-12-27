@@ -133,14 +133,14 @@ object Merkez {
     fun yeniId() = java.lang.Long.toString(System.currentTimeMillis(), 36)
 
     // ---- profiller: favori, geçmiş ve hatırlatmalar kişiye özel ----
-    data class Profil(val id: String, val ad: String, val cocuk: Boolean, val dk: Int = 0)
+    data class Profil(val id: String, val ad: String, val cocuk: Boolean, val dk: Int = 0, /** "h:3" hazır karakter, "a:adres" afiş, "f:…" fotoğraf (küçük JPEG); */ val resim: String = "", val renk: Int = 0)
     var profilId by mutableStateOf(""); private set
     private val pk get() = if (profilId.isEmpty()) "" else "p$profilId:"
-    val profiller: List<Profil> get() = listOf(Profil("", ayar("anaprofil", "Ben"), false)) + kay.hepsi("profil:").map { val j = JSONObject(it.v); Profil(it.k.substring(7), j.optString("ad"), j.optBoolean("cocuk"), j.optInt("dk")) }.sortedBy { it.id }
+    val profiller: List<Profil> get() = listOf(Profil("", ayar("anaprofil", "Ben"), false, 0, ayar("anaresim", "h:1"), ayar("anarenk", "0").toIntOrNull() ?: 0)) + kay.hepsi("profil:").map { val j = JSONObject(it.v); Profil(it.k.substring(7), j.optString("ad"), j.optBoolean("cocuk"), j.optInt("dk"), j.optString("r").ifEmpty { "h:" + (Math.floorMod(it.k.hashCode(), 16) + 1) }, j.optInt("re")) }.sortedBy { it.id }
     val profil get() = profiller.firstOrNull { it.id == profilId } ?: profiller[0]
     val cocuk get() = profilId.isNotEmpty() && profil.cocuk
     fun profilSec(id: String) { profilId = id; yerel.edit().putString("profil", id).apply(); ana.post { surum++; katSurum++ }; Hatirlat.kur(ctx) }
-    fun profilYaz(p: Profil) { if (p.id.isEmpty()) ayarYaz("anaprofil", p.ad) else yaz("profil:" + p.id, JSONObject().put("ad", p.ad).put("cocuk", p.cocuk).put("dk", p.dk).toString()) }
+    fun profilYaz(p: Profil) { if (p.id.isEmpty()) { ayarYaz("anaprofil", p.ad); ayarYaz("anaresim", p.resim); ayarYaz("anarenk", "${p.renk}") } else yaz("profil:" + p.id, JSONObject().put("ad", p.ad).put("cocuk", p.cocuk).put("dk", p.dk).put("r", p.resim).put("re", p.renk).toString()) }
     fun profilSil(p: Profil) { if (profilId == p.id) profilSec(""); kay.hepsi("p${p.id}:").forEach { kay.yaz(it.k, null) }; yaz("profil:" + p.id, null) }
 
     // ---- takip: yeni bölüm ve takım maçları ----
