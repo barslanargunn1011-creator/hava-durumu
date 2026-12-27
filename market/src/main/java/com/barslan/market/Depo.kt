@@ -13,6 +13,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 
+const val TARAYICI = "MarketFiyatlari/1.0 (Android)"
 class Konum(val ad: String, val lat: Double, val lon: Double)
 /** Hazır semtler; uygulama ilkiyle açılır. */
 val SEMTLER = listOf(Konum("Karakaya", 40.0395, 32.8485), Konum("Pursaklar", 40.0390, 32.9000), Konum("Keçiören", 39.9795, 32.8670), Konum("Altındağ", 39.9560, 32.8770), Konum("Yenimahalle", 39.9650, 32.8110), Konum("Etlik", 39.9680, 32.8390), Konum("Kızılay", 39.9208, 32.8541), Konum("Mamak", 39.9420, 32.9230), Konum("Batıkent", 39.9680, 32.7300), Konum("Etimesgut", 39.9570, 32.6780), Konum("Sincan", 39.9660, 32.5770), Konum("Gölbaşı", 39.7890, 32.8080))
@@ -26,7 +27,7 @@ object Servis {
         val c = URL(ADRES + yol).openConnection() as HttpURLConnection
         try {
             c.requestMethod = "POST"; c.connectTimeout = 12_000; c.readTimeout = 20_000; c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("Accept", "application/json"); c.setRequestProperty("User-Agent", "MarketFiyatlari/1.0 (Android)")
+            c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("Accept", "application/json"); c.setRequestProperty("User-Agent", TARAYICI)
             c.outputStream.use { it.write(g.toString().toByteArray()) }
             if (c.responseCode == 429) throw Hata("Fiyat servisi şu an yoğun, biraz sonra yeniden dene")
             if (c.responseCode != 200) throw Hata("Fiyat servisi yanıt vermedi (${c.responseCode})")
@@ -55,7 +56,7 @@ object Servis {
 object Depo {
     private lateinit var dosya: AtomicFile
     var konum by mutableStateOf<Konum?>(SEMTLER[0]); private set
-    var km by mutableStateOf(3); private set
+    var km by mutableStateOf(5); private set
     var takip by mutableStateOf<List<Takip>>(emptyList()); private set
     var sepet by mutableStateOf<List<Kalem>>(emptyList()); private set
     var aranan by mutableStateOf<List<String>>(emptyList()); private set
@@ -67,7 +68,7 @@ object Depo {
         if (::dosya.isInitialized) return
         dosya = AtomicFile(File(c.applicationContext.filesDir, "veri.json"))
         runCatching { val o = JSONObject(String(dosya.readFully()))
-            o.optJSONObject("konum")?.let { konum = Konum(it.getString("ad"), it.getDouble("lat"), it.getDouble("lon")) }; km = o.optInt("km", 3); yenilendi = o.optLong("yenilendi")
+            o.optJSONObject("konum")?.let { konum = Konum(it.getString("ad"), it.getDouble("lat"), it.getDouble("lon")) }; km = o.optInt("km", 5); yenilendi = o.optLong("yenilendi")
             takip = dizi(o.optJSONArray("takip")).map { Takip(oku(it.getJSONObject("u")), it.getDouble("ilk"), it.optDouble("hedef", 0.0), dizi2(it.optJSONArray("g")), it.optDouble("b", 0.0)) }
             sepet = dizi(o.optJSONArray("sepet")).map { Kalem(oku(it.getJSONObject("u")), it.getInt("n")) }
             aranan = o.optJSONArray("aranan")?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty() }
