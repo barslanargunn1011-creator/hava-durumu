@@ -1,9 +1,16 @@
 package com.barslan.indirici
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
 import android.content.Intent
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.webkit.MimeTypeMap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.documentfile.provider.DocumentFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -71,21 +77,19 @@ private fun tarihYazi(t: Long): String = SimpleDateFormat("d MMM HH:mm", Locale(
 
 private fun uzanti(ad: String): String = ad.substringAfterLast('.', "").uppercase().take(4).ifBlank { "DOS" }
 
-private fun agacOku(c: Context): Uri? =
-    c.getSharedPreferences(AYAR, 0).getString("agac", null)?.let(Uri::parse)
+/** Tüm dosyalara erişim (Android 11+) ya da eski sürümlerde okuma izni var mı? */
+private fun izinVar(c: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
+    else ContextCompat.checkSelfPermission(c, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-private fun agacKaydet(c: Context, uri: Uri) {
-    c.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    c.getSharedPreferences(AYAR, 0).edit().putString("agac", uri.toString()).apply()
-}
-
-/** Seçilen indirme klasöründeki dosyaları listeler; .crdownload gibi geçici dosyalar "iniyor" sayılır. */
-private fun klasordenListele(c: Context, agac: Uri): List<Dosya> {
-    val d = DocumentFile.fromTreeUri(c, agac) ?: return emptyList()
-    return d.listFiles().filter { it.isFile }.map { f ->
-        val ad = f.name.orEmpty()
+/** İndirilenler klasörünü doğrudan okur; tarayıcı ve diğer uygulamaların dosyaları burada. */
+private fun indirmeListele(c: Context): List<Dosya> {
+    val klasor = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+    return (klasor.listFiles() ?: emptyArray<File>()).filter { it.isFile }.map { f ->
+        val ad = f.name
         val gecici = ad.endsWith(".crdownload") || ad.endsWith(".part") || ad.endsWith(".download")
-        Dosya(ad, f.length(), f.lastModified(), f.uri, gecici)
+        val uri = FileProvider.getUriForFile(c, "${c.packageName}.fileprovider", f)
+        Dosya(ad, f.length(), f.lastModified(), uri, gecici)
     }.sortedByDescending { it.tarih }
 }
 
@@ -138,19 +142,19 @@ fun IndiriciEkrani() {
     var adres by remember { mutableStateOf("") }
     var mesaj by remember { mutableStateOf("") }
     var filtre by remember { mutableStateOf(Filtre.TUMU) }
-    var agac by remember { mutableStateOf(agacOku(c)) }
+    var izin by remember { mutableStateOf(izinVar(c)) }
     Indirici.yukle(c)
 
-    val klasor by produceState(initialValue = emptyList<Dosya>(), agac) {
+    val izinIste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { izin = izinVar(c) }
+    val ayarAc = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { izin = izinVar(c) }
+
+    val klasor by produceState(initialValue = emptyList<Dosya>(), izin) {
         while (true) {
-            value = agac?.let { a -> withContext(Dispatchers.IO) { runCatching { klasordenListele(c, a) }.getOrDefault(emptyList()) } } ?: emptyList()
+            izin = izinVar(c)
+            value = if (izin) withContext(Dispatchers.IO) { runCatching { indirmeListele(c) }.getOrDefault(emptyList()) } else emptyList()
             delay(2000)
         }
     }
-    val klasorSec = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) { agacKaydet(c, uri); agac = uri }
-    }
-    val ilkKlasor = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
 
     val kendi = Indirici.isler.filter {
         when (filtre) { Filtre.TUMU -> true; Filtre.DEVAM -> it.durum != "bitti"; Filtre.BITTI -> it.durum == "bitti" }
@@ -216,19 +220,24 @@ fun IndiriciEkrani() {
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Tarayıcı ve diğer uygulamalar", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                if (agac != null) TextButton({ klasorSec.launch(ilkKlasor) }) { Text("Klasör") }
+                if (izin) Text("İndirilenler", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (agac == null) item {
+        if (!izin) item {
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Tarayıcı ve diğer uygulamaların indirdiklerini görmek için İndirmeler klasörünü bir kez seç.", fontSize = 14.sp)
+                    Text("Tarayıcı ve diğer uygulamaların indirdiklerini (İndirilenler klasörü) görmek için dosya erişimine izin ver.", fontSize = 14.sp)
                     Spacer(Modifier.height(10.dp))
-                    Button({ klasorSec.launch(ilkKlasor) }) { Icon(Icons.Filled.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Klasörü seç") }
+                    Button({
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            val i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, android.net.Uri.parse("package:${c.packageName}"))
+                            runCatching { ayarAc.launch(i) }.onFailure { ayarAc.launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+                        } else izinIste.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    }) { Icon(Icons.Filled.FolderOpen, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("İzin ver") }
                 }
             }
         }
-        if (agac != null && disari.isEmpty()) item { Text("Gösterilecek dosya yok.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
+        if (izin && disari.isEmpty()) item { Text("Gösterilecek dosya yok.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
         items(disari, key = { it.uri.toString() }) { d ->
             IndirimKarti(d.ad, if (d.gecici) "Tarayıcıda iniyor · ${boyut(d.boyut)}" else "${boyut(d.boyut)} · ${tarihYazi(d.tarih)}",
                 null, uzanti(d.ad), aktif = d.gecici) {
