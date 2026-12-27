@@ -57,9 +57,15 @@ data class Ileti(
     val konu: String, val tarih: Long, val okundu: Boolean, val yildiz: Boolean, val ek: Boolean
 ) { val anahtar get() = "$hesap|$klasor|$uid" }
 
+/** E-postanın kendi abonelikten çıkma bilgisi (List-Unsubscribe). [tekTik]: site açmadan, tek istekle çıkılabilir. */
+data class Cikis(val adres: String?, val posta: String?, val tekTik: Boolean)
+
+/** Gelen kutusunda aynı adresten gelenler. */
+data class Gonderen(val hesap: String, val ad: String, val adres: String, val sayi: Int, val son: Long, val cikis: Cikis?)
+
 data class Ek(val ad: String, val tur: String, val boyut: Long, val yol: String)
 class Govde(val html: String?, val duz: String, val ekler: List<Ek>, val kime: List<String>, val bilgi: List<String>, val yanit: List<String>,
-    val mesajId: String, val referans: String, val gizli: List<String> = emptyList(), val yanitId: String = "")
+    val mesajId: String, val referans: String, val gizli: List<String> = emptyList(), val yanitId: String = "", val cikis: Cikis? = null)
 class Gonderi(val kime: String, val bilgi: String, val gizli: String, val konu: String, val metin: String, val ekler: List<File>,
     val yanitId: String = "", val referans: String = "")
 
@@ -272,7 +278,7 @@ object Posta {
             Govde(html, duz.toString().trim(), ekler, adresler(m, Message.RecipientType.TO), adresler(m, Message.RecipientType.CC),
                 runCatching { m.replyTo?.mapNotNull { (it as? InternetAddress)?.address } }.getOrNull().orEmpty().ifEmpty { listOf(i.kimdenAdres) },
                 m.messageID.orEmpty(), m.getHeader("References")?.firstOrNull().orEmpty().replace(Regex("\\s+"), " "),
-                adresler(m, Message.RecipientType.BCC), m.getHeader("In-Reply-To")?.firstOrNull().orEmpty().trim())
+                adresler(m, Message.RecipientType.BCC), m.getHeader("In-Reply-To")?.firstOrNull().orEmpty().trim(), cikisOku(m))
         }
     }
 
@@ -315,6 +321,68 @@ object Posta {
             val m = f.getMessageByUID(i.uid) ?: return@ac
             m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)); Unit
         }
+    }
+
+    private fun cikisOku(m: Message): Cikis? = runCatching {
+        val b = m.getHeader("List-Unsubscribe")?.joinToString(",")?.let { MimeUtility.unfold(it) } ?: return null
+        val l = Regex("<([^>]+)>").findAll(b).map { it.groupValues[1].trim() }.toList()
+        val web = l.firstOrNull { it.startsWith("https://", true) } ?: l.firstOrNull { it.startsWith("http://", true) }
+        val posta = l.firstOrNull { it.startsWith("mailto:", true) }
+        if (web == null && posta == null) null
+        else Cikis(web, posta, web?.startsWith("https://", true) == true && m.getHeader("List-Unsubscribe-Post")?.any { it.contains("One-Click", true) } == true)
+    }.getOrNull()
+
+    /** Son [enCok] iletiyi gönderene göre sayar; en çok gönderen en üstte. */
+    fun gonderenler(h: Hesap, enCok: Int = 3000): List<Gonderen> = calis(h) { s ->
+        ac(s, "INBOX", false) { f ->
+            val n = f.messageCount
+            if (n <= 0) return@ac emptyList()
+            val ms = f.getMessages(maxOf(1, n - enCok + 1), n)
+            f.fetch(ms, FetchProfile().apply { add(FetchProfile.Item.ENVELOPE) })
+            val grup = ms.mapNotNull { m -> runCatching { m.from?.firstOrNull() as? InternetAddress }.getOrNull()?.takeIf { it.address != null }?.let { it to m } }
+                .groupBy { it.first.address.lowercase() }.values.filter { it.size >= 2 }.sortedByDescending { it.size }.take(150)
+            val sonlar = grup.map { it.last().second }.toTypedArray()
+            if (sonlar.isNotEmpty()) f.fetch(sonlar, FetchProfile().apply { add("List-Unsubscribe"); add("List-Unsubscribe-Post") })
+            grup.map { g -> val (a, m) = g.last(); Gonderen(h.id, adres(a), a.address, g.size, (m.receivedDate ?: m.sentDate ?: Date(0)).time, cikisOku(m)) }
+        }
+    }
+
+    /** Gelen kutusunda tam bu adresten gelen iletiler. Sunucu araması benzer adresleri de bulduğundan adres ayrıca denetlenir. */
+    private fun adrestenGelenler(f: IMAPFolder, adres: String): Array<Message> {
+        val ms = f.search(FromStringTerm(adres))
+        f.fetch(ms, FetchProfile().apply { add(FetchProfile.Item.ENVELOPE) })
+        return ms.filter { m -> runCatching { (m.from?.firstOrNull() as? InternetAddress)?.address }.getOrNull().equals(adres, true) }.toTypedArray()
+    }
+
+    fun gonderenSay(h: Hesap, adres: String): Int = calis(h) { s -> ac(s, "INBOX", false) { f -> adrestenGelenler(f, adres).size } }
+
+    /** Bu adresten gelenlerin hepsini çöp kutusuna taşır; kalıcı silmez. Taşınan sayıyı döndürür. */
+    fun gonderenTemizle(h: Hesap, adres: String): Int = calis(h) { s ->
+        val cop = bul(s, h, Kutu.COP) ?: throw MessagingException("Çöp kutusu bulunamadı")
+        ac(s, "INBOX", true) { f ->
+            val ms = adrestenGelenler(f, adres); val d = s.getFolder(cop)
+            // Büyük yığın tek komutta sunucuyu zorlamasın; sondan başa gidilir ki sıra numaraları kaymasın
+            ms.toList().chunked(200).reversed().forEach { l -> val a = l.toTypedArray()
+                if (s.hasCapability("MOVE")) f.moveMessages(a, d) else { f.copyMessages(a, d); a.forEach { it.setFlag(Flags.Flag.DELETED, true) }; f.expunge(a) } }
+            ms.size
+        }
+    }
+
+    /** Tek istekle ya da e-postayla abonelikten çıkar. Yalnızca site üzerinden çıkılabiliyorsa false döner. */
+    fun abonelikBitir(h: Hesap, c: Cikis): Boolean {
+        if (c.tekTik) {
+            val b = java.net.URL(c.adres).openConnection() as java.net.HttpURLConnection
+            try {
+                b.requestMethod = "POST"; b.connectTimeout = 15_000; b.readTimeout = 20_000; b.instanceFollowRedirects = false; b.doOutput = true
+                b.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+                b.outputStream.use { it.write("List-Unsubscribe=One-Click".toByteArray()) }
+                if (b.responseCode in 200..399) return true
+            } finally { b.disconnect() }
+        }
+        val p = c.posta?.let { android.net.MailTo.parse(it) } ?: return false
+        if (p.to.isNullOrBlank()) return false
+        gonder(h, Gonderi(p.to!!, "", "", p.subject ?: "unsubscribe", p.body ?: "unsubscribe", emptyList()))
+        return true
     }
 
     /** Gmail'de etiket ekler; ötekilerde iletiyi klasöre taşır. */

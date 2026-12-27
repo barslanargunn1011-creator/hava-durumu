@@ -37,7 +37,7 @@ data class Taslak(
     fun gonderi() = Gonderi(kime, bilgi, gizli, konu, metin, ekler, yanitId, referans)
 }
 
-enum class Sayfa { LISTE, HESAP_EKLE, AYAR }
+enum class Sayfa { LISTE, HESAP_EKLE, AYAR, TEMIZLIK }
 
 /** Ekranların ortak durumu. Uygulama açık kaldıkça yaşar; ekran dönünce kaybolmaz. */
 @SuppressLint("StaticFieldLeak") // yalnızca uygulama bağlamı tutulur
@@ -198,6 +198,54 @@ object M {
 
     private fun onek(o: String, konu: String) = if (konu.startsWith(o, true)) konu else o + konu
     private fun duzMetin(g: Govde) = g.duz.ifEmpty { android.text.Html.fromHtml(g.html.orEmpty().replace(Regex("(?is)<(style|script|head).*?</\\1>"), ""), 0).toString().trim() }
+
+    // ---- Temizlik ve abonelikler ----
+
+    var gonderenler by mutableStateOf<List<Gonderen>?>(null)
+    var temizleniyor by mutableStateOf<String?>(null)
+    var cikilan by mutableStateOf<Set<String>>(emptySet())
+
+    fun gonderenleriGetir() { is_.launch {
+        gonderenler = null
+        val r = gorunen().map { h -> async(Dispatchers.IO) { runCatching { Posta.gonderenler(h) } } }.awaitAll()
+        r.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { mesaj(Posta.hata(it)) }
+        gonderenler = r.flatMap { it.getOrDefault(emptyList()) }.sortedByDescending { it.sayi }
+    } }
+
+    /** Silmeden önce gerçek sayıyı sunucudan sorar. */
+    fun gonderenSay(hesapId: String, adres: String, sonuc: (Int?) -> Unit) {
+        val h = hesap(hesapId) ?: return
+        is_.launch { withContext(Dispatchers.IO) { runCatching { Posta.gonderenSay(h, adres) } }.onSuccess { sonuc(it) }.onFailure { mesaj(Posta.hata(it)); sonuc(null) } }
+    }
+
+    fun gonderenTemizle(hesapId: String, adres: String) {
+        val h = hesap(hesapId) ?: return
+        if (temizleniyor != null) return
+        temizleniyor = adres
+        is_.launch {
+            withContext(Dispatchers.IO) { runCatching { Posta.gonderenTemizle(h, adres) } }.onSuccess { n ->
+                mesaj("$n e-posta çöp kutusuna taşındı")
+                gonderenler = gonderenler?.filter { !(it.hesap == hesapId && it.adres.equals(adres, true)) }
+                if (acik?.kimdenAdres.equals(adres, true)) kapat()
+                yenile()
+            }.onFailure { mesaj(Posta.hata(it)) }
+            temizleniyor = null
+        }
+    }
+
+    fun abonelikBitir(hesapId: String, adres: String, x: Cikis) {
+        val h = hesap(hesapId) ?: return
+        is_.launch {
+            withContext(Dispatchers.IO) { runCatching { Posta.abonelikBitir(h, x) } }.onSuccess { oldu ->
+                if (oldu) { cikilan = cikilan + adres.lowercase(); mesaj("Abonelikten çıkma isteği gönderildi") } else siteyiAc(x)
+            }.onFailure { if (x.adres != null) siteyiAc(x) else mesaj(Posta.hata(it)) }
+        }
+    }
+
+    private fun siteyiAc(x: Cikis) {
+        mesaj("Çıkmak için açılan sayfada onayla")
+        runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(x.adres)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { mesaj("Sayfa açılamadı") }
+    }
 
     // ---- Taslaklar ----
 
