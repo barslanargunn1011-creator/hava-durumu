@@ -38,7 +38,7 @@ x=agac()
 if "Ana şifreyi yaz" in x or "Parmak" in x: sh("input keyevent 4"); time.sleep(2)
 var("Kodlar","kasa açıldı")
 bas("Kodlar",2); var("İki adımlı giriş kodların burada","boş ekran")
-sh(f"am start -a android.intent.action.VIEW -d 'otpauth://totp/Deneme:burak@x.com?secret={S}\\&issuer=Deneme' {P}"); time.sleep(3)
+sh(f"am start -a android.intent.action.VIEW -d 'otpauth://totp/Deneme:burak@x.com?secret={S}&issuer=Deneme' {P}"); time.sleep(3)
 var("Kod eklensin mi?","bağlantı onay soruyor"); bas("Ekle",3,True)
 x=agac(); k=[kod(S,-1),kod(S),kod(S,1)]; print("TAMAM kod doğru" if any(f"Kod {q}" in x for q in k) else "EKSIK kod yanlış", k, re.findall(r'content-desc="(Kod [^"]+)"',x))
 # yeniden açılınca duruyor mu
