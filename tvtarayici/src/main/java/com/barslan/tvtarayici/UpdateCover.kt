@@ -69,14 +69,20 @@ class UpdateCover : Activity() {
                 clipToOutline = true
             }, LinearLayout.LayoutParams((104 * dp).toInt(), (104 * dp).toInt()).apply { bottomMargin = (30 * dp).toInt() })
             addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }, (44 * dp).toInt(), (44 * dp).toInt())
-            addView(TextView(context).apply {
-                text = "Prizma Home güncelleniyor…"
-                textSize = 22f
-                // Dikey LinearLayout yazıyı tam genişlikte tutar; ortalamak için yazının kendi hizası gerekir
+            // Ayarlar'daki yazı stili: Inter, "Prizma" kalın, gerisi ince
+            addView(LinearLayout(context).apply {
                 gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
-                setPadding(0, (18 * dp).toInt(), 0, 0)
-            })
+                setPadding(0, (20 * dp).toInt(), 0, 0)
+                fun yazi(t: String, kalinlik: Int, renk: Int) = addView(TextView(context).apply {
+                    text = t
+                    textSize = 24f
+                    typeface = resources.getFont(R.font.inter)
+                    fontVariationSettings = "'wght' $kalinlik"
+                    setTextColor(renk)
+                })
+                yazi("Prizma", 700, Color.WHITE)
+                yazi(" Home güncelleniyor…", 400, 0xCCFFFFFF.toInt())
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         })
         begin(intent)
     }
