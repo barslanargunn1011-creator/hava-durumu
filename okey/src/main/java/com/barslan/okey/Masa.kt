@@ -223,7 +223,7 @@ private val SIRA = listOf(2, 3, 1, 0)
 /** Oturma yerine göre oyuncu rengi: ben, sağ, karşı, sol */
 private val OYUNCU_RENK = intArrayOf(0xFF4FC3F7.toInt(), 0xFFFF8A65.toInt(), 0xFFBA8CFF.toInt(), 0xFF9CCC65.toInt())
 
-private class MasaDuzeni(val yer: List<Pair<Offset, Float>>, val kutu: List<Pair<Int, Rect>>)
+class MasaDuzeni(val yer: List<Pair<Offset, Float>>, val kutu: List<Pair<Int, Rect>>)
 
 private class Hedef(val id: Int, val yuz: Int, val x: Float, val y: Float, val w: Float, val kaynak: Offset?)
 
