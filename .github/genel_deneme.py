@@ -6,10 +6,11 @@ def sh(c, t=120):
 aapt = sorted(glob.glob("/usr/local/lib/android/sdk/build-tools/*/aapt"))[-1]
 kotu = []
 for a in sorted(glob.glob("*/build/outputs/apk/debug/*-debug.apk")):
+    sh("adb wait-for-device", 60)
     b = sh(f"{aapt} dump badging {a}"); pkg = re.search(r"package: name='([^']+)'", b).group(1)
     dbg = "application-debuggable" in b
     k = subprocess.run(f"adb install -r -g {a}", shell=True, capture_output=True, text=True, timeout=180)
-    if "Success" not in k.stdout: print("KURULAMADI", pkg, (k.stdout + k.stderr)[-200:].strip()); continue
+    if "Success" not in k.stdout: print("KURULAMADI", pkg, (k.stdout + k.stderr)[-400:].replace(chr(10),' ')); continue
     act = sh(f"adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {pkg}").strip().splitlines()[-1]
     sh("adb logcat -b all -c")
     acilis = "-"
