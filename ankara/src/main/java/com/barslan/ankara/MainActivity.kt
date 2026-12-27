@@ -51,6 +51,10 @@ class Rota {
     var hata by mutableStateOf<String?>(null)
     var araniyor by mutableStateOf(false)
     var gercekBas by mutableStateOf<Yer?>(null)
+    /** Haritada gösterilen seçenek; null: ilki. */
+    var secili by mutableStateOf<String?>(null)
+    /** Adımları açık olan seçenek. */
+    var acik by mutableStateOf<String?>(null)
 }
 
 /** Açık sayfalar; tema değişimi gibi ekranın yeniden kurulduğu durumlarda kaybolmaz. */
