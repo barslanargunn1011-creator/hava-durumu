@@ -373,6 +373,7 @@ fun AllAppsScreen(s: LauncherState) {
     val first = rememberAutoFocus()
     val visible = s.apps.filter { s.showHidden || it.pkg !in s.hidden }
     Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 30.dp)) {
+        Marka(modifier = Modifier.padding(bottom = 10.dp))
         Text("Tüm uygulamalar (${visible.size})", fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Text("OK: aç · Basılı tut: ana ekrana ekle, taşı, kaldır, gizle", fontSize = 14.sp, color = Faint, modifier = Modifier.padding(bottom = 12.dp))
         LazyVerticalGrid(

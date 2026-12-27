@@ -135,6 +135,7 @@ private fun TopBar(s: LauncherState) {
         }
     }
     Row(Modifier.fillMaxWidth().height(BAR_H), verticalAlignment = Alignment.CenterVertically) {
+        Marka(32.dp, Modifier.padding(end = 14.dp))
         Row(
             Modifier.height(BAR_H).glass(RoundedCornerShape(24.dp)).padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

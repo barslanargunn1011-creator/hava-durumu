@@ -108,6 +108,7 @@ fun SettingsScreen(s: LauncherState) {
 
     Row(Modifier.fillMaxSize().padding(start = 56.dp, end = 40.dp, top = 36.dp, bottom = 24.dp)) {
         Column(Modifier.width(420.dp).fillMaxHeight()) {
+            Marka(modifier = Modifier.padding(bottom = 12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp))
