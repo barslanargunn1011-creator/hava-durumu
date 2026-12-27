@@ -382,6 +382,10 @@ internal class SafeActions(private val a: KeyboardActions, private val onError: 
     override fun aiFix() = guard { a.aiFix() }
     override fun aiTool(id: String) = guard { a.aiTool(id) }
     override fun spaceHold() = guard { a.spaceHold() }
+    override fun sesBas() = guard { a.sesBas() }
+    override fun sesBirak(bolge: String) = guard { a.sesBirak(bolge) }
+    override fun sesDuraklat() = guard { a.sesDuraklat() }
+    override fun sesIslem(id: String) = guard { a.sesIslem(id) }
     override fun backspaceSelect(words: Int) = guard { a.backspaceSelect(words) }
     override fun backspaceSelectDone(delete: Boolean) = guard { a.backspaceSelectDone(delete) }
     override fun scriptPromptDone(submit: Boolean) = guard { a.scriptPromptDone(submit) }
