@@ -22,7 +22,7 @@ object Yuruyus {
                 c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("User-Agent", "AnkaraUlasim/1.0 (Android)")
                 oku(JSONObject(c.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }))
             } finally { c.disconnect() }
-        }.getOrNull()?.also { bellek[k] = it }
+        }.getOrNull()?.takeIf { it.metre <= a.metre(b) * 4 + 600 }?.also { bellek[k] = it } // Hedef yolun ortasına düşünce sunucu kilometrelerce dolaştırıyor
     }
 
     private fun oku(j: JSONObject): YuruYol {
