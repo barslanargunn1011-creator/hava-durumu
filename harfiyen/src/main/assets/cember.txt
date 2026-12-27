@@ -1,0 +1,452 @@
+miesr resim,0,4,0 resmi,3,0,1 esir,0,0,0 emir,3,1,0
+ireds sedir,0,3,0 esir,3,1,1 ders,0,0,1 deri,2,1,0
+rpşaa şarap,0,2,0 para,2,0,1 arpa,4,0,1 ara,4,0,0
+umapk pamuk,0,3,0 kamp,0,0,1 kap,0,0,0 kum,3,2,1
+yşkou yokuş,0,2,0 kuş,2,2,1 koş,0,4,0 koşu,4,0,1
+akyka kayak,0,1,0 kaya,1,0,1 yaka,0,3,0 ayak,3,1,1
+neiym yemin,0,5,0 nem,2,3,1 mine,0,3,0 yeni,1,0,1
+igmez gizem,0,3,0 ezgi,1,0,1 gezi,0,0,0 gemi,4,1,1
+enisk sinek,0,1,0 ekin,4,0,1 inek,2,0,1 eski,0,0,1
+meyüz yüzme,0,2,0 müze,2,0,1 yüz,0,2,1 üye,4,0,1
+ezsik sekiz,0,4,0 eski,2,2,1 zeki,1,2,0 kez,1,0,1
+takab tabak,0,3,0 atak,4,0,1 ata,3,1,0 kat,0,1,1
+ttraı tartı,0,2,0 arı,4,0,1 tat,0,0,1 art,2,1,1
+tvaal tavla,0,0,0 alt,1,0,1 tava,1,2,0 ata,4,0,1
+nkeet keten,0,2,0 kent,4,0,1 etek,1,0,0 tekne,2,2,1
+iatfr iftar,0,1,0 tarif,3,0,1 raf,1,4,0 art,1,3,1
+fhera ferah,0,0,0 raf,2,0,1 fare,2,2,0 harf,4,0,1
+keasm maske,1,3,0 sema,2,0,1 kase,5,0,1 kas,0,0,0
+stike istek,0,3,0 etki,0,0,1 set,2,1,1 eski,4,1,1
+avanh havan,0,0,0 hava,0,0,1 vaha,0,2,0 han,2,2,1
+krami ikram,0,1,0 kar,3,0,1 kira,0,0,1 ark,0,3,0
+eetlk tekel,0,0,0 tel,0,0,1 etek,3,0,1 leke,0,2,0
+aamyş yaşam,1,1,0 maaş,2,0,1 maya,4,0,1 yaş,0,3,0
+ügnlö gönül,0,2,0 göl,4,0,1 gün,2,0,1 gül,0,2,1
+yrüek yürek,0,0,0 üye,1,0,1 küre,4,0,1 yer,3,3,0
+alçta çatal,0,2,0 alt,1,2,1 taç,1,4,0 ata,3,0,1
+trşaı tıraş,0,2,0 arı,3,2,1 art,0,0,1 taş,4,0,1
+utrat tutar,0,1,0 tur,1,0,1 art,4,0,1 tat,4,2,0
+kstia taksi,0,2,0 tas,3,0,1 kat,1,0,0 kas,2,2,1
+yışar yarış,0,2,0 arı,2,1,1 ayı,0,1,1 yaş,4,0,1
+klüpu kulüp,0,0,0 pul,4,0,1 küp,0,0,1 kül,2,2,0
+apkla plaka,0,2,0 kap,0,0,1 kal,0,0,0 kalp,4,1,1
+amals masal,0,3,0 mal,1,2,1 asma,3,0,1 masa,0,0,0
+aımks kasım,0,5,0 kas,2,3,1 akım,1,3,0 kısa,1,0,1
+aiknt nakit,0,1,0 kan,1,0,1 tank,4,1,1 kat,4,4,0
+rdeka kader,0,1,0 dar,2,1,1 kar,0,1,1 ark,4,0,1
+ysaar saray,3,2,0 yasa,3,0,1 yara,3,0,0 ara,6,0,1 arsa,0,3,0
+lusko soluk,0,2,0 okul,3,0,1 sol,2,0,0 kol,1,1,1
+olbta tablo,1,3,0 olta,2,0,1 bal,0,1,0 alt,4,2,1
+oadsy dosya,2,1,0 oda,3,1,1 oya,5,0,1 soyad,0,3,0
+aasrm sarma,0,1,0 asma,0,0,1 arsa,2,0,1 ara,0,3,0 masa,4,0,1
+kşfei keşif,1,0,0 fiş,5,0,1 ekşi,2,0,1 eşik,0,3,0
+kluom lokum,0,2,0 okul,2,1,1 kol,0,4,0 kum,4,0,1
+aayçm yamaç,0,2,0 çay,4,2,1 çam,2,0,1 maç,0,0,0 maya,0,0,1
+hırsa hasır,1,2,0 sıra,5,0,1 sarı,2,1,1 arı,0,4,0 sır,5,0,0
+klebi bilek,0,4,0 kil,2,2,1 ilke,0,2,0 bel,1,0,1
+minal liman,0,1,0 ilan,0,0,1 mal,2,1,1 nal,0,3,0
+naarz nazar,0,2,0 ara,3,0,1 zar,2,0,0 nar,1,1,1
+iklde dilek,0,1,0 kedi,4,1,1 dil,0,1,1 ilke,2,0,1 kil,3,4,0
+eygün güney,0,2,0 gün,2,0,1 üye,4,1,1 gen,0,2,1
+tığka kağıt,2,3,0 takı,5,0,1 kıta,3,0,1 kat,3,0,0 atkı,0,1,0
+uçval çuval,0,3,0 avlu,1,0,1 çul,4,1,1 avuç,3,3,1
+aaçrp parça,0,1,0 ara,4,1,1 çapa,1,3,0 arpa,2,0,1 para,3,3,1
+lthai talih,0,2,0 hal,2,0,1 hat,2,0,0 alt,0,0,1
+amdta damat,0,1,0 ada,1,1,1 dam,0,3,0 ata,4,0,1
+fahta hafta,0,1,0 ata,1,1,1 hat,4,0,1 hata,0,3,0
+adulv davul,2,0,0 dal,2,0,1 avlu,0,2,0 dua,0,0,1
+iekrt tekir,1,0,0 etki,2,0,1 erik,0,3,0 ter,0,2,1
+anatç çanta,0,0,0 çan,0,0,1 ata,4,0,1 taç,3,2,0
+dlama damla,0,1,0 ada,0,0,1 dal,4,0,1 mal,2,1,1 dam,4,0,0
+öykür yörük,0,2,0 köy,1,1,1 öykü,4,0,1 kör,3,0,0
+mkuoş komşu,0,2,0 koşu,0,2,1 kuş,4,1,1 kum,2,0,1 koş,4,1,0
+şkıak kaşık,0,1,0 aşk,2,0,1 kış,4,1,1 kaş,0,1,1
+radma damar,1,1,0 dam,4,0,1 ada,2,1,1 ara,0,3,0 dar,0,2,1
+aaknz kazan,0,3,0 kan,4,1,1 kaza,1,0,1 kaz,0,1,0
+aedsr adres,1,0,0 ders,2,0,1 sade,2,3,0 dar,0,2,0
+lopat palto,0,2,0 olta,2,1,1 alt,2,4,0 top,0,0,1
+aslon salon,0,0,0 nal,4,0,1 sol,2,2,0 son,0,0,1
+meidr demir,0,3,0 mide,2,3,1 deri,1,6,0 emir,4,0,1
+uratn turna,0,2,0 art,4,2,1 nar,2,0,1 tur,0,2,1
+nocya yonca,0,2,0 yan,4,1,1 oya,0,1,1 can,2,0,1
+drkie direk,3,2,0 erik,5,1,1 kedi,3,0,1 deri,0,3,0
+tspao posta,0,2,0 top,0,0,1 sap,4,1,1 tas,0,0,0 sopa,4,1,0
+çüneg üçgen,0,3,0 genç,1,0,1 gen,0,1,0 güç,2,3,1 gün,4,1,1
+lrike kiler,0,5,0 ilke,3,2,1 kil,1,3,0 erik,1,0,1
+elmat metal,3,1,0 mal,3,1,1 tel,5,1,1 alt,7,0,1 elma,0,2,0
+srtau surat,2,3,0 art,6,1,1 tas,2,1,1 usta,0,1,0 tur,0,0,1
+iiklt kilit,0,2,0 ilik,1,0,1 kil,0,0,0 tilki,3,1,1
+uykat yakut,0,2,0 yat,0,2,1 tay,0,4,0 kat,4,0,1
+ırtam martı,0,2,0 tarım,3,2,1 art,2,4,0 arı,4,0,1
+izfli filiz,0,0,0 zil,4,0,1 fiil,1,2,0 fil,1,2,1
+aırbs sabır,0,1,0 sarı,1,0,1 sır,0,3,0 arı,4,0,1 sıra,0,3,1
+aşakp şapka,0,3,0 kap,3,3,1 kaş,1,2,1 şaka,4,0,1 aşk,3,0,0
+nutor torun,0,0,0 not,4,0,1 onur,1,0,1 tur,0,2,0
+atarş taşra,2,2,0 art,5,1,1 ata,2,1,1 ara,0,1,0 taş,0,0,1
+rrdaa radar,0,2,0 ada,2,1,1 ara,0,1,1 dar,4,0,1
+emniç çimen,0,2,0 mine,4,0,1 nem,2,0,0 çim,1,1,1
+naybo banyo,0,0,0 boya,0,0,1 yan,0,2,0 oya,4,0,1
+stmea temas,0,3,0 sema,2,1,1 semt,0,0,1 tas,4,1,1 set,2,1,0
+vatan tavan,0,3,0 tava,1,0,1 vatan,0,1,0 ata,3,1,1
+ntkoa nokta,0,1,0 not,0,1,1 kan,2,1,1 kat,4,0,1 tank,0,3,0
+eihss hisse,0,0,0 his,0,0,1 ses,2,0,1 sis,0,2,0
+ılatn altın,0,2,0 alt,0,2,1 anıt,4,1,1 nal,1,0,1
+aants sanat,0,1,0 saat,3,0,1 tas,1,0,1 ata,2,3,0
+ryoad radyo,0,0,0 oda,4,0,1 oya,2,2,0 dar,4,1,0
+aşkaf şafak,0,2,0 aşk,0,1,1 şaka,4,0,1 kaş,2,0,0 kafa,2,0,1
+athıl tahıl,0,3,0 hal,1,2,1 halı,4,1,1 alt,4,2,0 hat,6,0,1
+miikl iklim,0,3,0 ilim,4,0,1 kilim,2,1,0 kil,2,1,1 ilik,0,1,1
+ırkha hırka,0,0,0 kar,3,0,1 hak,0,0,1 ark,2,2,0 arı,2,2,1 kır,1,4,0
+rtala tarla,0,1,0 alt,3,0,1 art,1,1,1 ata,0,3,0 ara,0,3,1
+ataps pasta,0,2,0 tas,1,1,1 saat,4,0,1 ata,4,1,0 sap,6,0,1
+kaipr rakip,0,0,0 kira,2,0,1 kar,0,2,0 ark,2,3,0 park,4,0,1 kap,0,2,1
+kznae enkaz,2,1,0 kan,5,0,1 kez,2,0,1 kaz,0,2,0 zeka,0,0,1
+urkal kural,0,3,0 kral,4,0,1 kura,2,1,1 kar,2,1,0 kal,0,3,1 ark,4,2,0
+şamuk kumaş,1,3,0 kaş,5,1,1 kum,3,1,1 kuş,5,1,0 uşak,0,1,0 aşk,7,0,1
+yşıal yaşlı,2,2,0 yalı,2,2,1 yaş,4,0,1 ayı,3,0,0 şal,0,4,0 yıl,6,1,1
+lkelye leylek,0,2,0 leke,5,0,1 yel,3,0,0 yelek,3,0,1
+azray yazar,0,2,0 zar,4,0,1 ara,4,1,0 yara,6,0,1 yaz,2,0,0
+lekma emlak,0,2,0 kal,4,2,1 mal,2,4,0 elma,0,2,1 kalem,2,0,1 kale,2,0,0
+klana kanal,0,2,0 kal,4,0,1 nal,1,1,1 alan,3,2,1 kan,1,5,0
+ıkrab bakır,0,4,0 kır,4,2,1 ark,2,2,0 arı,1,4,1 kar,3,0,1
+malse elmas,0,3,0 mal,2,3,1 selam,0,5,0 sel,1,1,1 elma,3,0,1 sema,4,3,1
+aslak sakal,0,2,0 kasa,2,2,1 saka,0,2,1 kal,4,0,1 kas,0,4,0
+grsenü sünger,1,0,0 süre,1,0,1 gün,4,0,1 gen,0,3,0
+gzörü özgür,0,3,0 göz,2,3,1 güz,0,5,0 özür,4,0,1 örgü,0,3,1
+şkaku kuşak,0,3,0 aşk,0,1,1 kuş,2,1,1 uşak,4,0,1 kaş,2,1,0
+epkezm pekmez,0,2,0 meze,5,0,1 kez,1,1,1 emek,4,0,0
+kloba kablo,0,3,0 bal,2,3,1 kal,0,3,1 kol,4,2,1 kola,1,0,1
+hatal halat,0,2,0 alt,2,1,1 hata,4,0,1 hal,4,0,0 hat,0,2,1 ata,4,3,0
+tuzka tuzak,1,2,0 kaz,3,0,1 tuz,1,2,1 kat,5,2,1 uzak,0,0,0
+aılbk balık,0,4,0 kıl,2,2,1 kal,2,2,0 akıl,1,4,1 bal,4,0,1
+nsaogr garson,0,2,0 son,5,0,1 nar,2,0,1 gar,0,2,1
+loyke kolye,0,2,0 yel,2,0,1 kol,0,2,1 yol,2,0,0 ekol,4,2,1
+ragko kargo,1,2,0 roka,1,0,1 orak,0,0,0 gar,4,2,1 kar,3,0,1 ark,3,4,0
+akmzba zambak,0,3,0 kaz,0,1,1 kazma,0,1,0 kaza,4,0,1
+zrpaa pazar,0,3,0 arpa,3,0,1 zar,1,1,0 para,0,3,1 ara,0,6,0
+amurk kuram,3,2,0 kar,6,1,1 ark,3,0,1 kura,0,0,0 kum,0,0,1
+bkaaş başak,0,3,0 şaka,1,0,1 aşk,4,1,1 kaş,0,1,0 baş,0,3,1
+krmea merak,0,2,0 krem,4,2,1 kar,2,0,1 ark,0,0,0 mera,0,2,1
+thaat tahta,0,2,0 ata,1,2,1 hata,0,4,0 hat,0,0,1 tat,4,1,1
+mbtuar tambur,0,2,0 art,5,1,1 tur,0,2,1 armut,2,0,1
+elşta telaş,0,2,0 taş,4,0,1 ateş,1,0,1 tel,4,0,0 alt,3,2,1 şal,0,0,0
+ieklç çelik,1,1,0 ilke,3,0,1 çilek,1,1,1 kil,5,1,1 keçi,1,5,0 ilçe,0,3,0
+rtdfee defter,0,2,0 ter,3,2,1 dert,1,4,0 dere,5,0,1
+saiyna sanayi,0,1,0 yasa,1,0,1 ayna,4,0,1 yan,3,3,0
+iasklk klasik,0,1,0 kal,2,0,1 kas,5,1,1 kil,0,1,1
+saekr asker,2,0,0 ark,2,0,1 kas,2,2,0 kar,0,1,0 kase,4,0,1
+refza zafer,0,2,0 zarf,0,2,1 fare,2,2,1 zar,4,0,1 raf,2,4,0
+rğıaç çağrı,0,3,0 ağrı,4,0,1 arı,4,0,0 çığ,2,1,1 çağ,2,1,0
+kinet tekin,2,3,0 inek,4,0,1 kent,2,1,0 ekin,3,3,1 etki,0,5,0
+silte liste,3,2,0 sel,3,0,1 tel,7,1,1 set,3,0,0 lise,0,1,0
+apaks kasap,0,1,0 kas,0,1,1 saka,0,3,0 kap,2,3,1 sap,0,5,0 kasa,3,0,1
+ntaka kanat,2,2,0 kat,6,0,1 atak,3,0,0 ata,3,0,1 kan,2,2,1 tank,0,4,0
+brato torba,1,2,0 rota,3,2,1 art,3,5,0 orta,1,0,1 bora,0,0,0
+klası ıslak,0,3,0 kıl,2,1,1 kısa,2,1,0 kas,5,0,1 akıl,0,1,1 kal,4,3,1
+yaath hayat,0,2,0 yat,4,0,1 tay,2,0,0 hata,1,1,1 hat,0,4,0 ata,4,1,0
+alkpı kalıp,3,1,0 kıl,6,0,1 kalp,4,0,1 kap,2,3,0 kapı,2,3,1 akıl,0,6,0 kal,0,5,1
+elmbte tembel,0,1,0 bel,4,0,1 temel,1,0,1 tel,0,3,0
+mıakt takım,3,2,0 takı,5,0,1 kat,3,0,0 kıta,3,0,1 atkı,0,1,0 akım,0,1,1
+amaks makas,0,3,0 masa,3,0,1 kasa,0,1,0 saka,1,0,1 kas,2,3,1 asma,1,5,0
+nimsae sinema,0,0,0 mine,4,0,1 sema,0,0,1 nem,3,3,0
+etivad tedavi,0,3,0 davet,1,0,1 vadi,0,1,0 vida,3,0,1
+ptheis tespih,0,0,0 set,2,0,1 tepsi,2,2,0 his,5,0,1
+ukktol koltuk,0,0,0 koku,0,0,1 kol,5,0,1 okul,2,2,0
+çlakı çakıl,0,3,0 çalı,3,0,1 kıl,2,3,1 kal,0,5,0 akıl,3,1,0 çakı,0,3,1
+kyloa kolay,2,3,0 kola,2,3,1 kol,4,1,1 olay,6,0,1 kal,4,1,0 yol,0,5,0 oya,0,4,1
+belesi elbise,0,0,0 bel,2,0,1 sel,4,0,1 lise,4,2,0
+sahta hasat,3,4,0 saha,6,1,1 saat,4,2,0 hasta,4,0,1 hata,1,1,0 hat,1,1,1 ata,0,3,0
+nyeelk yelken,0,2,0 yel,0,2,1 leke,0,4,0 yelek,2,0,1
+rgaüzr rüzgar,0,2,0 gaz,2,0,1 gar,2,0,0 güz,3,2,1 zar,0,0,1
+rukad durak,0,0,0 kar,4,0,1 dar,2,2,0 ark,4,1,0 dua,0,0,1 kura,6,1,1
+emodki komedi,0,1,0 kedi,3,0,1 ekim,0,0,1 mide,2,3,0
+resta teras,2,2,0 tas,6,0,1 art,2,0,1 sert,4,0,1 ter,0,1,0 set,4,0,0
+nelmiz menzil,2,2,0 zemin,2,0,1 zil,5,2,1 mine,0,4,0 nem,0,2,1
+klüüng günlük,0,2,0 ünlü,3,0,1 gül,2,0,0 gün,0,2,1 kül,5,2,1
+krfıa fıkra,0,2,0 kar,3,0,1 ark,1,0,0 kır,2,2,1 arı,1,0,1 raf,2,4,0
+aıknl kalın,0,2,0 kına,4,0,1 nal,1,1,1 kan,4,0,0 akıl,4,3,0 kıl,7,1,1 kal,5,3,1
+ireokd orkide,0,4,0 kedi,4,2,1 erik,1,2,0 direk,2,0,1 deri,2,0,0
+zrkai kiraz,3,4,0 ark,3,2,1 kar,6,3,1 kira,0,2,0 kaz,0,2,1 zar,2,0,1
+akmra marka,0,4,0 rakam,4,1,1 arka,1,2,0 ara,1,2,1 kar,2,0,1 kara,4,3,0 ark,0,0,0
+ratak tarak,1,2,0 atak,2,2,1 ata,2,4,0 kar,3,0,1 art,1,0,1 arka,1,0,0 ark,0,5,0
+kselme meslek,0,3,0 sel,3,1,1 emek,5,0,1 leke,1,0,1 melek,0,3,1
+tmiess sistem,0,1,0 sis,2,1,1 set,2,3,0 semt,4,0,1 ses,0,1,1
+aknşı nakış,3,2,0 aşk,4,2,1 kaş,4,4,0 kan,3,0,1 kış,3,0,0 kına,0,1,0
+çklığı çığlık,0,0,0 kılıç,5,0,1 kıl,3,2,0 çığ,0,0,1
+aarüzf zürafa,0,2,0 zar,2,0,1 raf,4,0,1 zarf,2,0,0 ara,5,2,1
+ahülk külah,0,2,0 hal,2,0,1 kül,0,2,1 hak,2,0,0 halk,4,2,1 kal,2,4,0
+msrsae ressam,0,1,0 mera,5,1,1 sema,3,1,1 ses,1,0,1
+onoatb otoban,0,2,0 oto,2,0,1 bant,5,0,1 not,1,0,0
+çoağpa poğaça,0,1,0 çapa,5,0,1 ağa,3,1,1 ağaç,3,3,0 çağ,5,0,0
+enşiöm şömine,0,1,0 mine,2,1,1 nem,2,3,0 önem,4,0,1
+ktalı kalıt,0,4,0 alt,2,3,1 atkı,4,3,1 kal,0,4,1 akıl,4,3,0 takı,6,0,1 kat,4,0,0
+ölemkg gömlek,0,2,0 gök,5,0,1 göl,3,0,1 köle,1,1,1
+ütrülk kültür,1,3,0 türkü,1,0,1 ütü,5,1,1 kül,3,1,1 türk,0,1,0
+mozkai mozaik,0,0,0 azim,3,0,1 kaz,5,0,1 imza,3,2,0
+aeknr ekran,1,4,0 renk,3,4,1 karne,0,6,0 kenar,1,3,1 kan,5,2,1 kar,5,2,0 nar,7,0,1
+rıtsa satır,2,0,0 tas,4,0,1 sır,2,0,1 sıra,4,2,0 arı,0,1,0 art,0,1,1 sarı,7,1,1
+nkıay yakın,2,2,0 yan,2,2,1 yankı,0,4,0 kına,6,0,1 ayı,0,3,1 kan,3,4,1
+aşırk şarkı,0,2,0 kır,3,2,1 aşk,1,2,1 kış,0,0,1 kar,1,4,0 kaş,0,0,0 ark,2,4,1
+omkla lokma,0,3,0 kal,2,3,1 kol,0,5,0 mola,4,0,1 mal,0,1,1 kola,3,1,0
+anmdey meydan,2,4,0 yan,7,2,1 dam,2,2,1 maden,0,2,0 nem,0,0,1
+iesvrs servis,0,3,0 esir,2,0,1 veri,4,0,1 sis,0,1,0 ses,0,1,1
+tsmaa tasma,1,3,0 tas,1,3,1 asma,0,5,0 saat,3,3,1 ata,5,3,1 masa,2,0,1
+mglnaa mangal,0,1,0 alan,4,1,1 mal,3,3,0 nal,1,0,1
+akrmı ırmak,0,3,0 kır,4,3,1 akım,2,0,1 kar,2,5,0 arı,0,1,1 ark,0,1,0
+rşkaa kaşar,3,3,0 şaka,6,0,1 kara,4,0,1 ark,2,0,0 aşk,2,0,1 kaş,0,1,0 ara,4,1,0
+iriznc zincir,1,1,0 izin,1,0,1 inci,3,0,1 incir,0,3,0
+skzaı sakız,0,4,0 kısa,0,2,1 saz,4,2,1 kız,0,2,0 kas,2,4,1 kaz,2,0,1
+rasta astar,0,2,0 art,3,2,1 arsa,0,2,1 saat,0,4,0 tas,1,0,1 ara,2,4,1 ata,2,6,0
+üökzsl sözlük,0,3,0 kül,5,3,1 söz,0,3,1 öküz,2,0,1
+aatkl takla,0,2,0 kal,3,0,1 atak,0,0,0 alt,0,0,1 kat,2,2,1 ata,1,4,0
+aıaşrb başarı,0,0,0 arı,3,0,1 barış,0,2,0 baş,0,2,1 ara,1,0,1
+rinpey peynir,0,2,0 yer,5,0,1 peri,0,2,1 yeni,2,2,1
+arayn ayran,0,3,0 yan,1,3,1 nar,1,5,0 ara,0,1,1 yara,3,0,1 ayna,0,1,0
+aavşkk kavşak,0,1,0 kavak,1,0,1 kaş,5,1,1 şaka,3,1,1 aşk,1,3,0
+rktaı katır,3,2,0 art,5,0,1 ark,5,0,0 kar,7,0,1 atkı,3,0,1 takı,0,3,0 kır,2,3,1
+rtepol petrol,0,1,0 otel,2,0,1 top,4,0,1 tel,0,3,0 ter,0,3,1
+elpnzi zeplin,0,0,0 pelin,2,0,1 pil,1,3,0 zil,0,0,1
+nyaokm kamyon,0,3,0 yan,3,3,1 oya,1,1,1 kan,0,3,1 mayo,4,0,1
+tlautk tutkal,2,2,0 kal,7,0,1 alt,4,0,1 tat,2,0,1 kat,0,0,0
+aalkkb bakkal,0,4,0 kal,3,4,1 bal,1,6,0 kabak,2,0,1
+yaınl yılan,0,2,0 nal,4,2,1 yan,0,2,1 ayı,4,3,0 yalı,2,0,1 yıl,6,2,1
+amşagl şalgam,0,1,0 maaş,4,0,1 mal,1,0,1 şal,4,3,0
+remske kermes,0,6,0 krem,1,4,1 kemer,1,4,0 emek,4,4,1 semer,5,0,1
+melayi maliye,0,1,0 elma,2,0,1 mal,0,1,1 yel,4,1,1 aile,2,3,0
+yuolkk yokluk,1,0,0 kol,3,0,1 okul,0,2,0 yol,0,1,1 koku,6,0,1
+eygenç yengeç,0,1,0 gen,3,1,1 çene,1,3,0 genç,1,0,1
+zlögme gözlem,1,2,0 göz,1,2,1 özlem,0,4,0 göl,4,0,1 özel,0,4,1
+tobüso otobüs,2,2,0 oto,2,0,1 üst,0,1,0 süt,0,0,1
+tbgeur gurbet,0,2,0 tur,2,0,1 ebru,4,2,1 ter,2,4,0
+aeghzt tezgah,0,2,0 gaz,3,2,1 taze,1,4,0 hat,0,0,1
+lhyeke heykel,1,3,0 yel,6,1,1 leke,2,0,1 yelek,0,0,0
+asatk sakat,0,2,0 kasa,3,1,1 atak,1,4,0 tas,0,0,1 ata,1,2,1 kat,4,4,1 saat,1,6,0
+kaaabs kasaba,0,1,0 kas,0,1,1 saka,0,3,0 kasa,3,0,1
+kiiyli iyilik,0,2,0 kil,3,0,1 ilik,0,0,0 iyi,0,0,1
+kgraa karga,0,2,0 ark,0,0,1 kar,2,0,1 gar,4,1,1 ara,1,2,1 arka,0,0,0 kara,0,4,0
+nsıaçb basınç,0,3,0 çan,1,2,1 saç,5,1,1 basın,3,0,1
+mniare minare,0,3,0 mine,5,0,1 emir,3,1,0 mera,3,0,1 nem,1,0,0 nar,2,3,1
+pmüask kampüs,0,5,0 kap,1,4,1 kas,5,3,1 sap,3,3,1 küp,5,3,0 kamp,7,0,1
+fsanay fayans,0,3,0 sayfa,0,0,1 yasa,3,0,1 ayna,0,1,0 yan,3,0,0
+aelndt dantel,0,3,0 tane,4,0,1 dal,3,1,0 nal,1,2,1 tel,3,3,1 alt,2,5,0
+fiasimr misafir,0,3,0 miras,3,0,1 raf,6,3,1 isim,0,0,0
+usrlmou sorumlu,0,3,0 soru,3,0,1 sol,5,1,1 som,5,1,0
+cpaarn pancar,0,2,0 ara,4,2,1 para,1,4,0 arpa,1,2,1 nar,5,0,1 can,3,0,0
+ukumyr yumruk,1,1,0 uyum,5,1,1 uyku,2,3,0 kurum,2,0,1 kum,0,4,0 kuyu,0,4,1
+alamtpa patlama,0,0,0 alt,1,0,1 mal,5,0,1 ata,0,2,0
+yainpgo piyango,0,0,0 oya,6,0,1 piyano,0,0,1 yan,2,0,1
+aktya yatak,0,3,0 yaka,1,0,1 ayak,1,1,0 kat,4,3,1 kaya,3,0,1 yat,2,5,0 tay,2,3,1
+ıyaksı kayısı,0,3,0 sayı,3,0,1 ısı,5,1,1 ayı,3,1,0 kas,1,0,0 kısa,1,0,1
+zagıar ızgara,1,2,0 arı,1,0,1 gar,5,0,1 gaz,0,0,0 zar,2,2,1 ara,4,2,1
+bieştre tebeşir,0,2,0 şerbet,6,0,1 ter,1,1,1 şerit,2,5,0
+rcnaem mercan,0,3,0 cam,0,1,1 nar,2,1,1 can,0,1,0 mera,4,0,1 nem,5,3,1
+asrnasö asansör,0,2,0 ara,0,0,1 arsa,0,0,0 nar,6,0,1
+anhala lahana,0,1,0 hal,2,1,1 han,5,0,1 alan,0,0,1 nal,0,3,0
+ntbaos bostan,2,2,0 bant,6,1,1 not,4,4,0 son,4,2,1 soba,2,0,1 tas,0,0,0
+ydrıma yardım,1,2,0 adım,4,1,1 arı,2,2,1 ayı,0,4,0 dam,6,0,1 dar,0,3,1
+nnigez zengin,0,3,0 gezi,0,1,1 nine,2,1,1 gen,0,1,0 ezgi,4,0,1
+rgaoyn yorgan,2,0,0 nar,7,0,1 gar,5,2,0 yan,2,0,1 oya,0,1,0
+rkana akran,2,0,0 kar,3,0,1 ara,5,0,1 arka,2,2,0 ark,2,2,1 kan,2,4,0 nar,0,3,0
+tusnla sultan,2,3,0 nal,4,1,1 usta,6,0,1 tas,2,1,1 alt,0,1,0
+mlkiki kimlik,2,4,0 kilim,3,1,1 iklim,3,2,0 ilim,6,2,1 kil,5,0,1 ilik,0,1,0
+ibtrke tebrik,0,4,0 ter,0,4,1 etki,5,2,1 tekir,3,0,1 erik,0,2,0
+rkeedn dernek,0,0,0 renk,2,0,1 dere,0,0,1 rende,0,2,0 erken,4,2,1
+engris nergis,0,4,0 sergi,4,0,1 esir,2,1,1 gen,0,2,1 serin,2,2,0
+tkıya kayıt,3,4,0 yat,7,2,1 atkı,3,2,1 kıta,0,2,0 tay,5,2,1 takı,0,5,0 ayı,1,0,1
+reagdn gerdan,0,2,0 gar,2,0,1 dar,4,1,1 gen,0,2,1 nar,0,4,0
+ıagçdl dalgıç,0,4,0 gıda,3,4,1 çalı,5,4,1 algı,1,4,1 dal,3,6,0 çalgı,4,0,1
+amrayb bayram,0,3,0 maya,1,0,1 ambar,1,1,0 ara,4,1,1 yara,2,3,1
+ldoam dolma,3,3,0 mal,7,2,1 dal,5,1,1 moda,3,1,1 dam,1,1,0 mola,0,4,0 oda,1,0,1
+maraec macera,0,1,0 cam,2,1,1 ara,5,1,1 amca,0,0,1 mera,2,3,0
+lneimd mendil,0,2,0 din,3,2,1 mine,1,4,0 nem,0,0,1 mide,1,4,1 dil,1,6,0
+salaat salata,0,1,0 alt,3,1,1 saat,0,3,0 tas,5,0,1 ata,1,1,1
+biurahm muhabir,0,2,0 bira,5,1,1 hamur,0,0,1 hurma,0,0,0
+bdauyğ buğday,0,2,0 yağ,2,0,1 dua,4,0,1 bağ,0,2,1 dağ,3,2,1
+avşnta tavşan,0,4,0 tavan,5,0,1 taş,3,2,1 ata,4,0,0 vatan,1,1,1 tava,3,2,0
+tkpaia patika,0,2,0 kat,2,0,1 kap,0,0,1 kitap,2,0,0 ata,5,0,1 atak,1,2,1
+aledat adalet,0,2,0 dal,3,0,1 tel,5,2,1 ada,0,0,1 ata,2,2,1 alt,4,4,0
+syaraa yarasa,0,3,0 yara,1,2,1 arsa,1,5,0 ara,3,1,1 yasa,2,1,0 saray,5,0,1
+kkaamy kaymak,2,5,0 yaka,2,3,1 ayak,6,3,1 kaya,4,3,1 kayak,0,3,0 maya,3,0,1
+akatuv avukat,0,2,0 tava,5,2,1 tavuk,3,4,0 atak,0,2,1 ata,4,0,1 kat,3,2,1
+vrmeaes semaver,1,0,0 mera,3,0,1 semer,1,0,1 sema,0,3,0
+kaankl kalkan,0,2,0 kanal,5,0,1 nal,3,4,0 kal,0,2,1 alan,4,4,1 kan,3,2,1
+kleama makale,2,5,0 kale,6,3,1 elma,2,3,1 mal,0,4,0 kalem,0,0,1 kal,0,0,0 emlak,2,3,0
+atsdne destan,0,2,0 tas,2,0,1 dans,5,0,1 tane,3,2,1 set,0,0,0 sade,0,0,1
+trhiaa harita,2,2,0 hata,6,0,1 tarih,2,0,0 ata,3,0,1 hat,2,2,1 ara,0,3,0 art,0,3,1
+rıthaa hatıra,0,4,0 hata,5,1,1 ata,1,2,1 ara,1,2,0 arı,3,2,1 art,5,2,0 hat,7,0,1
+şmeysei şemsiye,0,0,0 yemiş,5,0,1 meşe,3,4,0 şey,0,0,1
+nleripe pelerin,0,4,0 pelin,6,0,1 peri,4,2,1 pil,4,2,0
+çlsüta sütlaç,2,0,0 tas,4,0,1 alt,6,0,1 saç,2,0,1 süt,4,2,0 taç,0,2,0 üst,0,0,1
+meşişk şimşek,1,3,0 ekim,3,0,1 eşik,0,1,0 ekşi,3,0,0 şiş,1,1,1 şişe,5,0,1
+keemham mahkeme,0,2,0 hak,3,0,1 emek,6,0,1 hakem,3,0,0
+dklreeu kurdele,0,3,0 kule,6,0,1 leke,4,0,0 dere,2,1,1
+zçlegei çizelge,0,2,0 ilçe,1,2,1 gezi,0,5,0 ezgi,3,2,1 zil,4,0,1
+ukmsal kumsal,2,2,0 kal,2,2,1 kas,6,1,1 kum,4,0,1 mal,0,4,0 sumak,0,0,0
+atelba tabela,0,1,0 tel,3,0,1 bal,5,0,1 alt,1,1,1 ata,0,3,0 bel,5,0,0
+etmeeşn menteşe,0,1,0 nem,6,0,1 neşe,4,0,1 meşe,1,3,0
+merezk merkez,0,5,0 krem,1,3,1 emek,4,3,1 kemer,1,3,0 meze,2,0,1 kez,1,1,0
+oenfelt telefon,0,2,0 not,6,2,1 otel,0,1,1 fon,4,2,1 tel,2,0,1
+kbleeke kelebek,0,0,0 kek,6,0,1 bel,4,0,1 leke,4,2,0
+tetabl tablet,0,2,0 bal,2,2,1 tel,0,4,0 alt,5,0,1 bel,3,0,1 tat,0,2,1
+apatayp papatya,0,1,0 ata,6,1,1 yat,5,3,0 tay,1,0,1
+öegçmn göçmen,0,3,0 gen,5,1,1 genç,2,0,1 göç,2,0,0 önem,1,3,1 nem,0,5,0
+slukoy yoksul,0,4,0 yol,1,3,1 okul,4,2,1 soluk,3,2,0 sol,5,0,1 kol,7,2,1
+rtişea işaret,1,2,0 ateş,6,1,1 taş,4,4,0 şerit,4,0,1 art,5,4,1 şair,2,2,1 ter,0,5,0
+lansad sandal,1,3,0 alan,6,2,1 aslan,2,5,0 dans,1,0,1 ada,2,3,1 dal,4,3,1 nal,0,1,0
+elgenek gelenek,0,2,0 leke,6,0,1 engel,2,0,0 gen,4,0,1
+leemşa meşale,1,3,0 şema,4,0,1 mal,1,3,1 meşe,6,2,1 elma,0,5,0 şal,4,0,0
+ziaetr terazi,1,3,0 zar,4,2,1 ter,1,3,1 art,0,5,0 taze,2,0,1 terzi,2,0,0
+ielkem emekli,2,1,0 ekim,5,0,1 kil,7,0,1 kelime,1,3,0 leke,2,0,1 emek,6,3,1 ilke,4,3,1 melek,0,5,0
+aagykn kaygan,1,4,0 ayna,6,2,1 kaya,3,2,1 yan,5,2,0 ayak,0,2,0 yaka,1,2,1 kan,7,0,1
+ieksil kilise,0,0,0 ilik,1,0,1 kil,0,2,0 eski,5,0,1 lise,4,3,0 sel,5,1,0 ilke,7,0,1
+veldeni eldiven,0,2,0 din,3,1,1 deve,5,1,1 dil,1,0,1
+yknaka kaynak,2,0,0 kan,2,0,1 ayna,6,0,1 kayak,3,3,0 yaka,4,0,1 kaya,3,3,1 ayak,2,5,0 yan,0,2,0
+liişdfi fildişi,0,5,0 fiil,2,2,1 fiş,5,3,1 fil,2,2,0 diş,3,5,1 dil,4,0,1
+onsyear senaryo,0,4,0 nar,4,2,1 yer,1,3,1 yan,2,2,0 son,6,3,1 oya,3,0,1
+raadkb bardak,0,4,0 ara,4,2,1 arka,1,2,0 dar,3,4,1 kara,1,6,0 ada,1,2,1 kar,2,0,1 ark,0,0,0
+fatiyze ziyafet,0,2,0 yat,2,2,1 tay,2,4,0 fiyat,4,2,1 taze,6,2,1 yaz,0,0,1
+şedkar kardeş,0,4,0 dar,3,4,1 kar,1,6,0 ark,1,4,1 kaş,5,2,1 kader,2,0,1 aşk,2,1,0
+öyanilb banliyö,0,2,0 yan,2,0,1 ilan,4,2,1 bina,1,4,0 bal,1,4,1 nal,4,5,0
+ımnoand donanım,0,0,0 don,0,0,1 adım,3,0,1 moda,3,3,0 dam,6,2,1 oda,4,3,1
+srigetö gösteri,0,2,0 ter,5,0,1 set,3,0,1 esir,4,2,1 sert,2,2,1 sergi,0,4,0
+ataknp kaptan,0,2,0 tank,1,1,1 ata,4,2,1 kanat,1,4,0 atak,2,4,1 kat,2,7,0 kan,5,0,1 kap,5,0,0
+ineğröc öğrenci,0,4,0 öneri,6,0,1 ince,3,2,0 ciğer,3,1,1 iğne,1,3,1
+yzüeyrü yeryüzü,0,1,0 üye,0,0,1 yüzey,4,0,1 yüz,6,0,1 yer,4,4,0
+kobşul boşluk,0,3,0 koşu,5,3,1 koş,3,5,0 kol,1,2,1 kuş,3,5,1 boş,1,7,0 okul,3,0,1
+aftrau fatura,0,2,0 art,1,2,1 tur,1,4,0 fuar,3,1,1 ara,5,2,1 ata,5,4,0 raf,0,0,1
+ağalbam bağlama,0,2,0 ağa,1,0,1 bal,3,0,1 lamba,0,0,0 mal,6,1,1 bağ,0,2,1
+blşaon şablon,0,4,0 balon,5,0,1 baş,0,2,1 şal,3,2,1 boş,5,0,0 bal,2,4,1 nal,0,6,0
+tlskai lastik,0,4,0 taksi,4,0,1 alt,2,0,0 kil,0,2,1 tas,2,2,1 kas,4,2,0 kal,5,4,1 kat,0,2,0
+uucmkuy kuyumcu,0,3,0 kum,4,1,1 uyum,1,1,1 kuyu,4,1,0 uyku,6,0,1
+şubalmu buluşma,0,4,0 baş,4,2,1 bal,4,2,0 şal,2,2,1 mal,6,0,1
+heeynca heyecan,0,3,0 han,5,2,1 yan,2,3,1 can,0,5,0 hece,0,3,1 hane,1,0,1
+eitkkn teknik,0,1,0 inek,3,0,1 tekin,1,3,0 kent,1,0,1 ekin,5,0,1 etki,2,3,1 kek,0,5,0
+elikse iskele,0,1,0 leke,3,0,1 ilke,0,3,0 sel,1,1,1 eski,5,1,1 lise,4,4,0 kil,2,3,1
+nimeety emniyet,0,3,0 nem,2,3,1 yemin,0,5,0 yeni,4,3,1 metin,6,1,1 mine,0,0,1
+soğuats ağustos,0,1,0 sos,5,0,1 sağ,0,0,1 usta,3,0,1 tas,2,3,0
+ayahnv hayvan,2,6,0 ayva,6,3,1 havan,3,3,0 hava,3,3,1 yan,7,1,1 ayna,4,0,1 han,3,0,0 vaha,0,4,0
+mkaara makara,0,6,0 kar,4,4,1 ark,2,4,1 marka,1,4,0 kara,5,1,1 rakam,1,0,1 ara,0,0,0 arka,3,1,0
+enekety yetenek,0,0,0 kent,6,0,1 keten,2,2,0 tekne,2,0,1 etek,2,4,0
+rmaals sarmal,0,6,0 mal,1,5,1 sarma,3,3,1 asma,2,3,0 arsa,5,0,1 masal,2,0,0 masa,2,0,1 ara,0,1,0
+nskiejo oksijen,0,4,0 son,6,2,1 sinek,1,0,1 eski,3,1,1 inek,1,1,0 ekin,5,4,1
+çrtnaı tarçın,2,2,0 arı,3,2,1 taç,5,0,1 çan,7,0,1 anıt,2,0,0 art,2,0,1 nar,0,1,0 çatı,0,4,0
+rptako toprak,1,4,0 kat,5,3,1 art,1,2,1 kart,0,2,0 kar,2,0,1 top,3,2,1 ark,0,0,1 orta,2,4,1 orak,0,7,0
+yaakbr bayrak,1,2,0 kar,4,0,1 ara,2,0,1 ark,2,0,0 kara,6,2,1 arka,3,5,0 kaya,3,4,1 yaka,2,7,0 ayak,0,4,0
+ükömrce örümcek,1,5,0 krem,4,2,1 kömür,0,3,0 kör,4,2,0 küre,6,0,1 ömür,2,2,1
+iimtrza izmarit,0,0,0 art,3,0,1 ritim,1,2,0 imza,4,2,1 azim,3,4,0 zar,1,0,1
+rmakap parmak,2,3,0 para,6,0,1 rakam,3,1,0 arka,3,0,1 kap,7,3,1 park,2,3,1 kara,2,6,0 arpa,0,0,0 ark,0,0,1
+elhalma mahalle,0,5,0 lale,6,2,1 elma,3,2,1 helal,2,2,0 mal,1,4,1 hal,4,0,1
+kaoşkl kaşkol,2,0,0 kola,5,0,1 koş,2,0,1 aşk,5,3,0 kaş,0,2,0 kal,0,2,1 kol,7,3,1 şal,5,5,0
+klarem reklam,1,1,0 kar,3,1,1 merak,1,3,0 emlak,2,3,1 kral,5,3,1 krem,1,0,1 kale,4,5,0 kalem,7,2,1 ark,0,7,0
+uzprak karpuz,2,3,0 zar,4,1,1 park,2,0,1 kaz,7,1,1 uzak,6,3,1 kar,5,5,0 ark,3,3,1 kap,0,0,0 kura,0,0,1
+rıstfa fırsat,0,5,0 tas,3,3,1 satır,1,3,0 sıra,2,0,1 raf,2,5,1 sıfat,0,7,0 arı,0,1,0 art,4,5,1 sır,5,1,1
+tünrgüö görüntü,0,2,0 ütü,3,0,1 örtü,0,0,0 örgü,0,0,1 ürün,6,0,1 gün,5,0,0
+hamebar merhaba,0,1,0 mera,0,1,1 ambar,0,4,0 haber,4,0,1 bahar,6,0,1 ara,2,0,1
+lkıvar varlık,1,4,0 akıl,2,4,1 arı,0,6,0 kal,0,5,1 ark,6,2,1 kral,4,2,0 kar,5,0,1 kır,5,0,0 kıl,4,2,1
+sufyale fasulye,0,4,0 yel,5,4,1 laf,5,6,0 sel,2,4,1 fal,0,6,0 yulaf,0,0,1
+kneiam makine,0,3,0 nem,4,3,1 inek,2,0,1 ekin,0,0,0 keman,2,5,0 mine,5,0,1 ekim,0,0,1 kan,2,5,1
+çivansd sandviç,0,2,0 dans,2,0,1 çan,6,2,1 vadi,0,0,0 saç,0,2,1 din,4,4,0 vida,4,2,1
+taıyks yastık,0,5,0 kat,5,5,1 tay,3,5,1 ayı,1,5,1 yat,3,7,0 kas,2,3,1 kısa,2,3,0 kıta,5,0,1 kayıt,2,1,0
+brsetse serbest,1,4,0 ter,3,2,1 set,7,2,1 sert,0,2,0 ses,5,2,0 beste,5,0,1
+imednr minder,2,4,0 emir,2,3,1 din,5,4,1 nem,5,6,0 deri,0,6,0 demir,7,0,1 derin,4,0,1 mine,1,1,0 mide,0,4,1
+ayprka yaprak,1,7,0 para,2,4,1 kar,4,5,1 park,6,4,1 ark,2,5,0 kap,0,4,0 arpa,1,1,1 arka,0,2,0 ara,3,0,1
+agranit garanti,1,2,0 gar,3,0,1 nar,5,2,1 ara,2,2,1 ata,0,4,0 art,6,0,1 gitar,3,0,0
+ülkgzö gözlük,0,5,0 gök,0,5,1 güz,4,4,1 kül,0,7,0 öküz,2,2,1 göl,1,2,0 gül,3,0,1 göz,3,0,0
+nieötym yönetim,0,3,0 nem,2,3,1 mine,2,5,0 yeni,0,3,1 önem,6,0,1 metin,4,1,1 yemin,2,1,0
+arotın orantı,0,4,0 arı,5,2,1 rota,2,2,0 orta,2,1,1 art,4,0,1 anıt,4,0,0 nar,3,4,1 not,0,3,1
+ayıkzl yazlık,2,5,0 kız,4,3,1 akıl,3,3,0 yıl,2,5,1 yazı,5,0,1 ayı,5,1,0 yalı,0,7,0 kaz,7,5,1 yaz,5,7,0
+lıakms salkım,2,3,0 mal,4,1,1 kal,5,3,1 ıslak,3,5,0 kıl,7,5,1 akıl,3,3,1 akım,7,0,1 kasım,0,1,0 kısa,0,1,1
+ndamla mandal,0,4,0 dam,0,2,1 damla,0,2,0 alan,4,2,1 dal,3,0,1 nal,2,4,1 manda,0,0,0 ada,1,0,1 mal,0,6,0
+rntkıa tırnak,0,6,0 kar,2,4,1 kına,2,4,0 kat,0,4,1 ark,5,4,1 takı,3,1,1 arı,3,2,0 kart,0,1,0 tank,1,0,1
+milirge gerilim,0,6,0 gemi,3,3,1 emir,3,4,0 ilim,5,4,1 ilgi,0,4,1 gelir,6,0,1
+uacnosl solucan,0,0,0 salon,0,0,1 nal,0,4,0 can,4,0,1 son,2,2,0 sol,2,2,1
+lrakaı aralık,2,3,0 ara,2,3,1 arka,2,5,0 ark,4,3,1 kar,7,3,1 kır,0,4,0 akıl,0,3,1 kral,5,0,1 kara,3,1,0
+nmraaaz manzara,0,1,0 nazar,4,0,1 zar,2,4,0 ara,4,3,0 nar,1,0,1 zaman,6,0,1
+rhiatiy ihtiyar,1,3,0 yat,5,3,1 tay,3,3,1 art,7,2,1 tarih,1,0,1 hat,0,1,0 iyi,4,1,1
+askırk kısrak,0,4,0 sarı,2,4,1 sıra,0,6,0 kas,0,4,1 kısa,5,4,1 kır,3,2,1 ark,1,2,0 kar,2,0,1 arı,1,2,1
+nıdask sandık,0,2,0 kas,0,0,1 dans,2,0,1 kadın,0,0,0 kına,5,2,1 kan,3,4,0 kısa,3,4,1 sadık,2,7,0
+pkaanl kaplan,2,3,0 plan,7,0,1 kalp,4,0,1 kap,3,1,0 kal,2,3,1 nal,0,5,0 kanal,0,3,1 alan,6,3,1 kan,5,5,0
+lieavd valide,1,3,0 dal,5,3,1 vali,3,5,0 alev,3,2,1 vadi,1,3,1 aile,6,0,1 dil,0,6,0 vida,3,0,0
+ltielse teselli,0,2,0 lise,6,1,1 sel,2,2,1 liste,2,4,0 set,0,0,1 tel,4,0,1
+kiemnoo ekonomi,0,3,0 ekin,3,0,1 inek,1,0,1 nem,5,1,1 ekim,0,3,1 mine,0,0,0
+knuurga kanguru,0,1,0 gar,3,1,1 kar,1,3,0 kura,6,0,1 kan,5,3,0 ark,1,1,1 nar,7,3,1
+rtlaak kartal,1,0,0 alt,2,0,1 ata,1,2,0 ark,5,0,1 ara,1,2,1 art,3,2,1 kart,0,4,0 kat,5,2,0 takla,7,2,1
+emşenke menekşe,0,3,0 emek,1,1,1 meşe,0,1,0 eşek,6,1,1 neşe,3,0,1 nem,3,0,0
+ınlzay yalnız,0,5,0 yazı,5,3,1 yıl,2,3,1 yaz,0,5,1 ayı,1,3,0 nal,3,5,1 yan,5,3,0 yalı,3,0,1 yılan,3,0,0
+lretki terlik,2,7,0 ilke,3,4,1 erik,7,4,1 ter,5,5,0 tel,5,5,1 tekir,0,4,0 etki,0,3,1 kiler,4,0,1 kil,4,0,0
+knaçıks kıskanç,1,1,0 çakı,5,0,1 kısa,2,0,1 kas,1,3,0 kına,1,3,1 kan,0,6,0 saç,3,3,1 çan,7,1,1
+septaat patates,0,3,0 pasta,4,0,1 set,2,1,1 sap,0,1,1 saat,2,1,0 ata,1,3,1 tas,0,5,0 tat,0,5,1
+egnainr enginar,0,5,0 gen,0,4,1 nane,4,3,1 nine,4,3,0 nar,6,3,1 anne,7,0,1 gar,2,5,1
+kreaims seramik,0,7,0 resmi,5,3,1 kase,1,4,1 ikram,3,3,0 erik,3,1,1 kira,6,0,1 emir,0,2,0 mera,7,3,1
+aşnbka başkan,0,5,0 kan,5,3,1 kaban,0,3,1 başak,2,3,1 banka,2,3,0 aşk,4,5,1 şaka,3,0,1 kaş,4,7,0 baş,2,1,0
+oanlkb balkon,0,5,0 kol,2,3,1 nal,5,5,1 balon,3,7,0 kal,2,3,0 kan,7,5,1 kola,3,0,1 bal,0,5,1 kablo,3,0,0
+lidkan kandil,0,4,0 kan,2,2,1 kil,2,2,0 dil,4,0,1 din,4,0,0 kal,0,4,1 nal,6,0,1 ilan,5,3,1 dal,3,4,1
+ögızşay gözyaşı,0,5,0 yaz,3,5,1 gaz,0,5,1 göz,2,3,1 yaş,5,3,1 ayı,4,3,0 yazı,6,0,1
+alrhımu ıhlamur,0,3,0 hal,3,2,1 halı,0,0,1 hurma,0,0,0 marul,6,1,1 mal,4,5,0 hamur,1,3,1 arı,0,7,0
+arçkda çardak,0,3,0 ada,4,3,1 kara,1,5,0 dar,2,1,1 ark,1,3,1 çark,5,0,1 ara,2,5,1 arka,2,7,0 kar,4,1,0
+ıçşlaam çalışma,0,1,0 maç,1,0,1 mal,6,0,1 şal,4,1,1 çalı,2,3,0 çam,2,3,1 maaş,2,5,0
+atrfik trafik,0,2,0 kira,1,0,1 kar,1,0,0 kat,5,2,1 ark,5,3,0 kart,2,4,0 raf,3,0,1 art,3,4,1 iftar,1,6,0
+afayıkd kadayıf,0,2,0 ayı,5,0,1 kafa,2,0,0 ada,3,0,1 kaya,1,1,1 ayak,1,4,0 yaka,4,2,1
+vkaart kravat,0,2,0 tava,4,1,1 tarak,1,4,0 kar,1,0,1 atak,2,2,1 kat,1,0,0 kara,5,4,1 ata,3,7,0 ara,5,5,0
+rmaçaış çamaşır,0,2,0 çarşı,0,2,1 maaş,2,2,1 marş,6,0,1 arı,2,4,0 ara,1,0,1 çam,4,0,0 maç,0,0,0
+alkzkao kozalak,0,1,0 kaz,5,0,1 kaza,3,0,1 kazak,0,3,0 kola,1,0,1 kal,0,3,1 kol,4,3,1
+rıftanı fırtına,1,2,0 art,3,1,1 raf,7,1,1 arı,5,0,1 fırın,1,2,1 nar,4,0,0 anıt,0,6,0
+amkudna kumanda,0,2,0 kum,0,2,1 manda,0,4,0 duman,2,0,1 kan,4,0,1 dua,6,0,1 dam,3,4,1 ada,1,4,1
+netarlk klarnet,0,3,0 kan,0,3,1 kal,2,2,1 kat,6,1,1 tren,4,0,1 ekran,5,3,1 kar,3,5,0 kart,1,0,0 ark,5,6,0
+abkıarn barınak,0,5,0 banka,5,1,1 kar,2,3,1 arı,5,2,0 akran,1,3,0 arka,1,0,1 bakır,0,0,0 kan,6,5,1 kaban,2,7,0
+eekrzvi kereviz,1,4,0 zeki,6,1,1 zevk,1,1,1 zirve,4,0,1 vezir,0,2,0 kez,2,0,0 veri,5,4,1 erik,2,4,1
+akuabmr kumbara,0,2,0 kar,5,0,1 kum,2,0,1 kuram,0,2,1 rakam,0,4,0 ambar,6,2,1 kara,4,6,0 ark,0,0,0 kura,2,4,1
+yrttiao tiyatro,0,5,0 rota,4,3,1 tat,0,3,1 tay,0,3,0 oya,6,5,1 yat,2,5,1 art,0,7,0 orta,1,0,1
+lakroak karakol,0,0,0 kol,4,0,1 kar,0,0,1 kola,2,2,0 roka,2,0,1 ark,5,2,1 arka,3,4,0 ara,3,4,1 orak,1,6,0
+sıatarm tasarım,1,1,0 sarı,4,0,1 satır,1,3,0 tas,1,1,1 martı,7,1,1 art,2,3,1 astar,0,5,0 saat,0,4,1 tasma,0,7,0
+uamkuşy yumuşak,0,2,0 kaş,4,0,1 aşk,2,0,0 kuyu,0,0,1 kumaş,6,2,1 uyku,3,2,1 kuş,2,5,0 kum,2,5,1 yumak,0,7,0
+albaomt tombala,0,3,0 mal,2,3,1 alt,6,3,1 olta,4,5,0 mola,4,0,1 bal,0,5,0 lamba,2,0,0 ata,7,5,1 tablo,0,3,1
+kiresad karides,1,3,0 kas,1,3,1 eski,0,5,0 direk,5,3,1 asker,3,7,0 sedir,7,3,1 sade,6,0,1 kira,2,0,1 daire,0,1,0
+akyrnaa kanarya,0,5,0 ara,6,5,1 ark,3,5,1 kar,0,5,1 arka,1,2,1 ayran,1,2,0 ayak,4,0,1 yara,1,0,0 kaya,3,7,0
+raabifk fabrika,1,5,0 ark,2,5,1 kira,2,7,0 kar,7,4,1 bira,5,4,1 raf,1,3,1 ara,0,3,0 arka,0,0,1 kara,2,0,1
+ektesil iskelet,0,4,0 lise,4,4,1 sel,4,6,0 leke,1,7,0 istek,2,0,1 kil,0,3,1 liste,5,0,1 tel,6,4,1 ilke,4,0,0
+zeeaknt nezaket,1,6,0 zeka,4,3,1 kat,7,4,1 enkaz,0,3,0 kent,0,2,1 tank,2,0,1 keten,0,0,0 etek,4,4,0 taze,6,1,1
+ınrcaka karınca,0,4,0 kara,6,1,1 nar,2,2,1 kına,0,2,0 arka,4,1,0 can,5,4,1 kır,0,4,1 arı,1,0,1 kanca,3,6,0
+iagftnr rafting,1,4,0 gitar,1,0,1 raf,3,2,1 art,2,4,1 nar,6,4,1 gar,1,0,0 tarif,1,2,0 iftar,0,6,0
+atseenk kestane,0,3,0 tank,4,2,1 kan,0,3,1 tekne,2,5,0 kase,6,0,1 etek,3,0,0 tane,1,0,1 tas,0,1,0 set,2,3,1
+eibklzi bilezik,1,2,0 kez,5,0,1 zeki,3,0,0 ilke,2,2,1 ikiz,7,1,1 zil,3,0,1 bez,1,5,0 bel,1,5,1 ilik,0,7,0
+öüykzgü gökyüzü,1,2,0 güz,7,1,1 yüzük,5,1,1 öykü,2,4,0 gök,3,0,1 köy,5,5,0 yüz,3,4,1 öküz,0,6,0 göz,0,5,1
+atiodkl daktilo,0,3,0 kal,5,1,1 oda,1,1,1 kil,5,1,0 kol,0,1,0 olta,6,3,1 kat,4,5,0 dil,0,3,1 alt,7,0,1
+akbmsaa basamak,0,2,0 kas,6,2,1 kasa,4,4,0 makas,4,2,1 masa,1,5,0 asma,7,4,1 kasaba,2,0,1 saka,0,0,0
+laamtuk kutlama,0,1,0 takla,6,0,1 alt,4,1,1 atak,2,0,1 kum,0,1,1 mal,5,4,0 kat,2,3,0 ata,3,3,1 kal,2,5,0
+utmyuar yumurta,0,3,0 tur,4,1,1 tay,0,1,1 yat,2,1,0 uyum,2,0,1 armut,6,3,1 art,4,7,0 umut,3,3,1 yurt,0,6,0
+aoyludn dolunay,1,1,0 dal,6,0,1 dolu,2,0,1 dua,4,0,1 oyun,0,3,0 odun,0,3,1 nal,3,3,1 olay,2,5,0 oda,2,5,1
+atçnars satranç,0,2,0 sanat,0,2,1 çan,6,2,1 taç,0,6,0 saç,2,4,1 çanta,4,1,1 ara,2,5,0 art,2,0,1 tas,1,0,0
+kvzılua kılavuz,0,4,0 kal,0,4,1 kıl,2,2,1 kaz,2,2,0 uzak,6,3,1 akıl,3,4,1 avlu,1,7,0 kız,4,0,1
+aşftiel şeftali,0,2,0 tel,3,2,1 fal,1,4,0 aile,6,1,1 fiş,0,0,1 laf,2,0,1 fil,0,0,0 alt,2,4,1 taş,2,6,0
+akuycon oyuncak,1,2,0 yan,2,2,1 yonca,0,4,0 koyun,7,2,1 ocak,1,4,1 oyun,4,6,0 can,0,6,0 kan,4,0,1 oya,5,5,1
+rcihaat ihracat,0,3,0 hata,3,0,1 tarih,2,1,0 hat,6,1,1 art,5,3,1 harita,1,5,0 ata,2,5,1 ara,2,7,0
+paıckal kaplıca,0,2,0 kıl,3,0,1 kap,3,0,0 akıl,0,1,1 kapı,6,1,1 kalıp,3,4,0 kalp,3,4,1 kal,1,6,0 plaka,3,7,0
+spaaıkn ıspanak,1,5,0 kap,3,3,1 kasap,3,3,0 kısa,1,4,1 kas,7,5,1 kına,6,0,1 kapı,3,1,0 kasa,4,0,1 sap,0,7,0
+aurçtmu uçurtma,0,4,0 maç,5,4,1 taç,3,6,0 tur,0,3,1 çamur,2,1,1 armut,2,2,0 umut,4,1,1 art,6,0,1 çam,5,0,0
+hratana anahtar,1,2,0 hat,5,0,1 art,7,1,1 ara,3,0,1 hata,0,0,0 han,4,2,1 ata,1,0,1 nar,4,4,0
+kptınaa tapınak,1,5,0 takı,2,4,1 kat,7,5,1 kıta,1,7,0 kaptan,5,0,1 kap,3,2,0 atkı,3,0,1 anıt,0,1,0 kanat,0,0,1
+nkyleai nakliye,0,2,0 yeni,6,1,1 inek,0,1,1 nal,3,0,1 yan,1,0,0 ekin,4,4,0 kale,2,2,1 kil,0,4,0 kan,5,4,1
+khetrae hareket,0,4,0 kat,1,3,1 ark,4,2,1 kart,3,2,0 etek,3,4,1 ter,6,4,1 hak,1,7,0 art,5,6,0 kar,5,0,1
+setmaod domates,1,1,0 moda,3,1,1 dost,3,3,0 semt,6,0,1 sema,0,4,0 oda,1,0,1 set,5,3,1 sade,0,4,1 tas,5,5,0
+aonyolk kolonya,0,5,0 olay,6,3,1 kolay,2,3,1 kol,0,5,1 yol,2,7,0 nal,4,5,1 kal,2,3,0 kola,3,0,1 kan,3,0,0
+ltoknaa lokanta,1,6,0 kal,1,4,1 alan,4,4,1 kanat,1,4,0 kola,7,3,1 not,5,2,1 tank,3,2,0 alt,3,0,1 olta,0,0,0
+rtnlaas santral,1,3,0 alan,3,0,1 saat,1,0,0 nar,5,1,1 alt,7,2,1 aslan,1,2,1 sanat,0,5,0 art,3,5,1 tarla,3,7,0
+naoymal manolya,1,3,0 olay,6,0,1 ayna,2,0,1 mola,4,1,0 mal,1,0,0 maya,1,3,1 oya,4,3,1 mayo,3,5,0 nal,0,6,0
+manraka makarna,1,4,0 kar,7,3,1 marka,5,2,1 makara,0,6,0 arka,2,4,1 ark,3,2,1 kara,0,2,0 nar,2,0,1 kan,0,0,0
+ykklote kokteyl,0,6,0 yel,6,4,1 otel,4,4,1 yol,1,5,1 kolye,3,4,0 ekol,5,1,1 kol,5,2,0 tel,7,0,1 kek,3,2,1
+şlibike bileşik,0,4,0 beşik,1,1,1 ilik,5,2,1 bel,1,1,0 ekşi,3,4,1 bilek,2,7,0 kişi,4,2,0 eşik,7,0,1 ilke,4,0,0
+kbuğara kurbağa,0,2,0 ark,6,2,1 arka,4,4,0 kura,0,2,1 bağ,5,0,1 kar,2,0,1 ara,0,5,0 ağa,4,2,1 kara,2,4,1
+vaoknza kavanoz,1,1,0 kovan,1,1,1 kaz,4,0,1 vazo,0,4,0 ozan,7,0,1 kova,3,3,1 kan,5,3,0 kaza,2,6,0 kazan,5,3,1
+itzarey ziyaret,0,5,0 yaz,0,3,1 taze,5,2,1 art,3,2,0 ter,6,5,1 tay,2,3,1 zar,4,7,0 yer,4,0,1 yat,0,3,0
+pütraaş paraşüt,1,0,0 arpa,2,0,1 art,4,0,1 taş,4,2,0 ata,0,3,0 taşra,0,2,1 ara,0,6,0 şarap,6,2,1 para,3,5,0
+ytarakı yaratık,0,5,0 kaya,1,4,1 kat,6,5,1 ata,3,5,1 kart,4,2,1 kır,4,2,0 yaka,0,7,0 kar,6,0,1 takı,4,0,0
+bilyaom mobilya,1,3,0 boya,7,0,1 bal,5,1,1 mal,1,3,1 mayo,2,0,1 yol,6,3,1 mola,4,5,0 olay,0,1,0 oya,5,5,1
+ısınrag ısırgan,0,5,0 sınır,3,1,1 sarı,3,1,0 nar,3,3,0 sıra,0,4,1 sır,6,0,1 ısı,2,5,1 gar,4,5,1 arı,0,7,0
+kvaraan karavan,0,4,0 ark,5,4,1 arka,3,6,0 kan,0,4,1 ara,3,4,1 akran,6,0,1 kara,3,0,0 kar,4,2,0 nar,2,2,1
+cyınlaa yalancı,1,4,0 yalı,1,4,1 alan,4,4,1 nal,3,6,0 ayı,7,2,1 ayna,4,2,0 yıl,0,7,0 yan,5,2,1 can,6,0,1
+ytaaseh seyahat,0,2,0 tas,0,0,1 hat,6,0,1 tay,2,0,1 hasat,4,2,1 saat,1,6,0 ata,4,5,0 saha,6,4,1 yasa,1,4,1
+ısragak kasırga,1,6,0 arka,1,4,1 arı,4,4,1 karga,0,4,0 kar,7,5,1 ark,0,2,1 sır,2,2,1 arsa,0,2,0 ara,3,0,1
+atnahes hastane,0,4,0 hane,5,2,1 hat,3,2,1 set,2,4,1 tas,2,6,0 saha,0,2,1 han,5,2,0 tane,7,0,1 hasat,3,0,0
+raakşda arkadaş,0,5,0 ada,0,3,1 kaş,6,3,1 ara,0,3,0 arka,4,3,0 ark,2,3,1 kar,1,1,1 şaka,4,0,1 aşk,3,0,0
+nkuasyo okyanus,0,5,0 oya,3,3,1 yan,2,5,1 son,2,3,0 yosun,6,3,1 konu,0,4,1 oyun,4,0,1 kas,2,1,1 koyun,2,1,0
