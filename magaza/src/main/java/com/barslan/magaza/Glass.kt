@@ -15,12 +15,12 @@ import dev.chrisbanes.haze.HazeState
 
 /** HyperOS 4 "Soft Light Glass" renkleri. */
 class Pal(val dark: Boolean) {
-    val bg = if (dark) Color(0xFF0B0D12) else Color(0xFFF3F4F7)
-    val card = if (dark) Color(0xFF171A21) else Color.White
+    val bg = if (dark) Color(0xFF000000) else Color(0xFFF2F2F7)
+    val card = if (dark) Color(0xFF1C1C22) else Color.White
     val ink = if (dark) Color(0xFFF2F4F8) else Color(0xFF14161C)
     val muted = if (dark) Color(0xFF9AA1AE) else Color(0xFF6B7280)
-    val line = if (dark) Color(0x1AFFFFFF) else Color(0x14000000)
-    val accent = if (dark) Color(0xFF8AB4FF) else Color(0xFF2563EB)
+    val line = if (dark) Color(0x0FFFFFFF) else Color(0x14000000)
+    val accent = if (dark) Color(0xFF4D8DFF) else Color(0xFF2563EB)
     /** Dolu düğme (Yükle / Güncelle). */
     val fill = Color(0xFF2B6FEA)
     val good = if (dark) Color(0xFF5FD98A) else Color(0xFF1B8A45)
