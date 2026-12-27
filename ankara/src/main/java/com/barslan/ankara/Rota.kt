@@ -8,6 +8,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,7 +71,7 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
     LaunchedEffect(r.tur) {
         val son = r.son ?: return@LaunchedEffect
         if (r.sonuc != null && !r.araniyor) return@LaunchedEffect
-        r.araniyor = true; r.hata = null
+        r.araniyor = true; r.hata = null; r.secili = null; r.acik = null
         try {
             val bas = r.bas ?: Konum.al(c)?.let { Yer("Konumum", it) }
             if (bas == null) r.hata = if (Konum.izin(c)) "Konumun bulunamadı. Telefonun konumunu aç ya da başlangıç yerini seç." else "Konum izni kapalı. Başlangıç yerini seç ya da izin ver."
@@ -85,61 +93,102 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
     }
     if (r.son == null) { AnaSayfa(r, izin, ac, sec = { sec = it }, yenile = ::yenile); return }
     BackHandler { r.son = null; r.sonuc = null; r.hata = null }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK) { r.son = null; r.sonuc = null; r.hata = null }; Spacer(Modifier.width(12.dp)); Title("Rotalar") } }
-        Takip.durum?.let { d -> item {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.accent).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(d.substringBefore('\n'), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(d.substringAfter('\n'), color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp)
+    val x = r.sonuc; val sonY = r.son!!; val basY = r.gercekBas ?: r.bas
+    val secili = x?.secenekler?.let { l -> l.firstOrNull { it.kimlik == r.secili } ?: l.firstOrNull() }
+    val yol = remember(secili, basY, sonY) { if (secili != null && basY != null) Sayfa.YolS(secili, basY, sonY) else null }
+    val veri = remember(yol) { yol?.let(YolVeri::al) }
+    LaunchedEffect(yol) { if (yol != null) { delay(250); veri?.yukle(yol) } }
+    val cizgiler = remember(yol, veri?.bacaklar, veri?.yuru) { if (yol == null) emptyList() else yolCizgileri(yol, veri?.bacaklar, veri?.yuru.orEmpty()) }
+    val isaretler = remember(yol, veri?.bacaklar, sonY) { if (yol == null) listOf(Isaret(sonY.nokta, Color(0xFF30B158), sonY.ad.substringBefore(',').take(28), buyuk = true)) else yolIsaretleri(yol, veri?.bacaklar) }
+    val sinir = remember(basY, sonY) { listOfNotNull(basY?.nokta, sonY.nokta) }
+    val liste = rememberLazyListState()
+    val fav = remember(r.bas, sonY) { FavRota(r.bas, sonY) }; val favMi = Depo.rotalar.any { it.ayni(fav) }
+    fun kapat() { r.son = null; r.sonuc = null; r.hata = null }
+
+    Box(Modifier.fillMaxSize()) {
+        // Harita listenin arkasında durur ve onunla birlikte yukarı kayar
+        Harita(Modifier.fillMaxWidth().height(HARITA_BOY).graphicsLayer { translationY = if (liste.firstVisibleItemIndex == 0) -liste.firstVisibleItemScrollOffset.toFloat() else -size.height }.clip(RoundedCornerShape(bottomStart = 38.dp, bottomEnd = 38.dp)),
+            isaretler, cizgiler, sinir, ben = basY?.nokta, etkilesim = false, altBosluk = 74.dp, duzBasla = true)
+        LazyColumn(Modifier.fillMaxSize(), liste, contentPadding = PaddingValues(bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                    // Haritaya dokununca yolculuk tam haritayla açılır
+                    Box(Modifier.fillMaxWidth().height(HARITA_BOY - 62.dp).clickable(remember { MutableInteractionSource() }, null, enabled = yol != null) { yol?.let(ac) })
+                    Column(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        RoundIcon(Line.GEAR) { ac(Sayfa.AyarS) }; RoundIcon(Line.WARNING, tint = Color(0xFFFFB800)) { ac(Sayfa.DuyuruS) }
+                    }
+                    Box(Modifier.padding(top = HARITA_BOY - 78.dp)) {
+                        Row(Modifier.padding(top = 16.dp).fillMaxWidth().glass(p, RoundedCornerShape(30.dp)).background(p.bg.copy(alpha = .35f)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                YerSatiri(Line.LOCATION, "Nereden", r.bas?.ad ?: "Konumum") { sec = 1 }
+                                Box(Modifier.padding(start = 44.dp)) { Ayirici() }
+                                YerSatiri(Line.PIN, "Nereye", sonY.ad) { sec = 2 }
+                            }
+                            RoundIcon(Line.SWAP) {
+                                val a = r.bas ?: r.gercekBas; val b = r.son
+                                if (b != null) { r.bas = b; r.son = a; if (a != null) yenile() else r.sonuc = null }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Box(Modifier.align(Alignment.TopEnd).clip(CircleShape).background(p.bg)) { RoundIcon(Line.CLOSE, 34) { kapat() } }
+                    }
                 }
-                Text("Bitir", Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.22f)).clickable { Takip.bitir(c) }.padding(horizontal = 14.dp, vertical = 9.dp), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
-        } }
-        item {
-            Column(Modifier.fillMaxWidth().glass(p).padding(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            Takip.durum?.let { d -> item {
+                Row(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.accent).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        YerSatiri(Line.LOCATION, "Nereden", r.bas?.ad ?: "Konumum") { sec = 1 }
-                        YerSatiri(Line.PIN, "Nereye", r.son?.ad ?: "Durak, adres ya da yer ara") { sec = 2 }
+                        Text(d.substringBefore('\n'), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text(d.substringAfter('\n'), color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp)
                     }
-                    RoundIcon(Line.SWAP) {
-                        val a = r.bas ?: r.gercekBas; val b = r.son
-                        if (b != null) { r.bas = b; r.son = a; if (a != null) yenile() else r.sonuc = null }
-                    }
-                    Spacer(Modifier.width(8.dp))
+                    Text("Bitir", Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.22f)).clickable { Takip.bitir(c) }.padding(horizontal = 14.dp, vertical = 9.dp), color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                }
+            } }
+            item {
+                Row(Modifier.padding(start = 22.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Rota seçenekleri", Modifier.weight(1f), color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.size(44.dp).clip(CircleShape).clickable { Depo.rotaDegistir(fav); Toast.makeText(c, if (favMi) "Favorilerden çıkarıldı" else "Rota favorilere eklendi", Toast.LENGTH_SHORT).show() }, contentAlignment = Alignment.Center) { LineIcon(if (favMi) Line.HEART_ON else Line.HEART, if (favMi) p.red else p.muted, 23.dp) }
                 }
             }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Hap("Şimdi", r.zaman == null) { r.zaman = null; yenile() }
-                Hap(r.zaman?.let { "Çıkış ${Saat.yaz(it)}" } ?: "Saat seç", r.zaman != null) {
+            item {
+                Row(Modifier.padding(horizontal = 18.dp).fillMaxWidth().glass(p, CircleShape).clickable {
                     val s = (r.zaman ?: Saat.simdi()) % 1440
                     TimePickerDialog(c, { _, h, m ->
                         val t = Saat.kaydir(h * 60 + m)
                         if (t < Saat.simdi() && !Saat.gece()) Toast.makeText(c, "Bu saat geçti. EGO yalnızca bugünün seferlerini veriyor.", Toast.LENGTH_LONG).show()
                         else { r.zaman = t; yenile() }
                     }, s / 60, s % 60, true).show()
+                }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LineIcon(Line.CLOCK, p.ink, 19.dp); Spacer(Modifier.width(10.dp))
+                    Text(r.zaman?.let { "Çıkış ${Saat.yaz(it)}" } ?: "Ne zaman çıksam?", Modifier.weight(1f), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    if (r.zaman != null) Text("Şimdi", Modifier.clip(CircleShape).clickable { r.zaman = null; yenile() }.padding(horizontal = 8.dp), color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-        }
-        val x = r.sonuc
-        when {
-            r.araniyor -> item { Bekle("Seferler aranıyor") }
-            r.hata != null -> item { BosKart(r.hata!!, "Yeniden dene") { yenile() } }
-            x != null -> {
-                x.yuruyerek?.let { item { Row(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.WALK, p.accent); Spacer(Modifier.width(12.dp)); Text("Yürüyerek yaklaşık $it dk", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) } } }
-                if (x.secenekler.isEmpty() && r.zaman == null && Saat.gece()) item { BosKart("Bu saatte uygun sefer yok. Sabahın ilk seferlerine bakabilirsin.", "Sabah seferleri") { r.zaman = 6 * 60; yenile() } }
-                else if (x.secenekler.isEmpty()) item { BosKart("İki saat içinde doğrudan ya da tek aktarmalı sefer bulunamadı. Daha merkezî bir başlangıç ya da başka saat dene.") }
-                items(x.secenekler, key = { it.kimlik }) { s ->
-                    SecenekKarti(s, s === x.secenekler.first()) { ac(Sayfa.YolS(s, r.gercekBas ?: return@SecenekKarti, r.son ?: return@SecenekKarti)) }
+            when {
+                r.araniyor -> item { Bekle("Seferler aranıyor") }
+                r.hata != null -> item { Yanli { BosKart(r.hata!!, "Yeniden dene") { yenile() } } }
+                x != null -> {
+                    if (x.secenekler.isEmpty() && r.zaman == null && Saat.gece()) item { Yanli { BosKart("Bu saatte uygun sefer yok. Sabahın ilk seferlerine bakabilirsin.", "Sabah seferleri") { r.zaman = 6 * 60; yenile() } } }
+                    else if (x.secenekler.isEmpty()) item { Yanli { BosKart("İki saat içinde doğrudan ya da tek aktarmalı sefer bulunamadı. Daha merkezî bir başlangıç ya da başka saat dene.") } }
+                    val enAz = x.secenekler.minByOrNull { it.yurume }
+                    itemsIndexed(x.secenekler, key = { _, s -> s.kimlik }) { i, s ->
+                        Yanli {
+                            SecenekKarti(s, if (i == 0) "En hızlı" else if (s === enAz && s.yurume < x.secenekler[0].yurume) "Az yürüme" else null, s === secili, r.acik == s.kimlik, basY?.ad ?: "Konumum", sonY.ad,
+                                sec = { r.acik = if (r.acik == s.kimlik) null else s.kimlik; r.secili = s.kimlik },
+                                git = { ac(Sayfa.YolS(s, r.gercekBas ?: return@SecenekKarti, r.son ?: return@SecenekKarti)) })
+                        }
+                    }
+                    x.yuruyerek?.let { item { Yanli { Row(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.WALK, p.accent); Spacer(Modifier.width(12.dp)); Text("Yürüyerek yaklaşık $it dk", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) } } } }
+                    if (x.secenekler.isNotEmpty()) item { Hint("Yeşil saatler canlı otobüs konumundan, ~ işaretliler sefer çizelgesinden tahmindir.", Modifier.padding(horizontal = 24.dp)) }
                 }
-                if (x.secenekler.isNotEmpty()) item { Hint("Yeşil saatler canlı otobüs konumundan, ~ işaretliler sefer çizelgesinden tahmindir.", Modifier.padding(horizontal = 6.dp)) }
             }
         }
     }
 }
+
+private val HARITA_BOY = 340.dp
+
+@Composable
+private fun Yanli(icerik: @Composable () -> Unit) = Box(Modifier.padding(horizontal = 18.dp)) { icerik() }
 
 @Composable
 fun YerSatiri(i: Line, ust: String, ad: String, tikla: () -> Unit) {
@@ -171,32 +220,47 @@ fun Hap(ad: String, on: Boolean, tikla: () -> Unit) {
 @Composable
 fun canliRenk() = if (LocalPal.current.dark) Color(0xFF30D158) else Color(0xFF178A3A)
 
-@OptIn(ExperimentalLayoutApi::class)
+private val Secenek.yurume get() = yuruBas + aktarmaYuru + yuruSon
+
+/** Bir rota: süresi, hareketli yol şeridi ve özeti. Dokununca haritada gösterilir, adımları açılır. */
 @Composable
-private fun SecenekKarti(s: Secenek, enHizli: Boolean, tikla: () -> Unit) {
-    val p = LocalPal.current; val b = s.bacaklar.first()
-    Column(Modifier.fillMaxWidth().glass(p).clickable(onClick = tikla).padding(16.dp)) {
+private fun SecenekKarti(s: Secenek, etiket: String?, secili: Boolean, acik: Boolean, basAd: String, sonAd: String, sec: () -> Unit, git: () -> Unit) {
+    val p = LocalPal.current; val b = s.bacaklar.first(); val l = remember(s) { asamalar(s) }
+    Column(Modifier.fillMaxWidth().glass(p).clickable(onClick = sec).padding(16.dp).animateContentSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(Saat.sure(s.sure), color = p.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            if (enHizli) Text("En hızlı", Modifier.padding(start = 10.dp).clip(CircleShape).background(p.accent.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(Saat.sure(s.sure), color = p.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            if (etiket != null) Text(etiket, Modifier.padding(start = 10.dp).clip(CircleShape).background(p.accent).padding(horizontal = 10.dp, vertical = 3.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Spacer(Modifier.weight(1f))
-            Text("${Saat.yaz(s.cikis)} – ~${Saat.yaz(s.varis)}", color = p.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Column(horizontalAlignment = Alignment.End) {
+                Text("Varış ~${Saat.yaz(s.varis)}", color = p.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                if (Depo.kart != Kart.ABONMAN) Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.CARD, p.red, 15.dp); Text(Ucret.yaz(Ucret.hesapla(s)), Modifier.padding(start = 5.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+            }
         }
-        FlowRow(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Yuru(s.yuruBas)
-            s.bacaklar.forEachIndexed { i, x -> if (i > 0 && s.aktarmaYuru > 0) Yuru(s.aktarmaYuru); HatEtiketi(x.hat) }
-            Yuru(s.yuruSon)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text((if (b.canli) "" else "~") + "${Saat.yaz(b.kalkis)} · ${b.bin.ad}", Modifier.weight(1f), color = if (b.canli) canliRenk() else p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (Depo.kart != Kart.ABONMAN) Text(Ucret.yaz(Ucret.hesapla(s)), Modifier.padding(start = 10.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        }
+        YolSeridi(l, secili, Modifier.padding(vertical = 12.dp))
+        val kala = s.cikis - Saat.simdi()
+        Text(buildAnnotatedString {
+            withStyle(SpanStyle(color = p.ink, fontWeight = FontWeight.SemiBold)) { append(if (kala <= 1) "Hemen çık" else if (kala < 60) "Yaklaşık $kala dk sonra çık" else "Çıkış ${Saat.yaz(s.cikis)}") }
+            append(" · ${if (s.bacaklar.size > 1) "${s.bacaklar.size - 1} aktarma" else "Aktarmasız"} · ${s.yurume} dk yürüme")
+        }, color = p.muted, fontSize = 14.sp, lineHeight = 20.sp)
+        Text((if (b.canli) "" else "~") + "${Saat.yaz(b.kalkis)} · ${b.bin.ad}", Modifier.padding(top = 3.dp), color = if (b.canli) canliRenk() else p.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (s.sonSefer == b.kalkis) Text("Bu son sefer", color = p.red, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+        if (acik) Column(Modifier.padding(top = 16.dp)) {
+            fun yuru(dk: Int) = if (dk > 0) "$dk dk yürü" else "Hemen yanında"
+            Cizelge(basAd, "~${Saat.yaz(s.cikis)}", YURU_RENK, true) { Hint(yuru(s.yuruBas), Modifier.padding(top = 4.dp, bottom = 14.dp)) }
+            s.bacaklar.forEachIndexed { i, x ->
+                Cizelge(x.bin.ad, (if (x.canli) "" else "~") + Saat.yaz(x.kalkis), hatRengi(x.hat), false) {
+                    Row(Modifier.padding(top = 6.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) { HatEtiketi(x.hat); Text("${x.durakSayisi} durak · ${x.sure} dk", Modifier.padding(start = 10.dp), color = p.muted, fontSize = 14.sp) }
+                }
+                Cizelge(x.inis.ad, "~${Saat.yaz(x.varis)}", YURU_RENK, true) { Hint(yuru(if (i < s.bacaklar.lastIndex) s.aktarmaYuru else s.yuruSon), Modifier.padding(top = 4.dp, bottom = 14.dp)) }
+            }
+            Cizelge(sonAd, "~${Saat.yaz(s.varis)}", null, false) {}
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (acik) "Adımları gizle" else "Adımları gör", color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold); Spacer(Modifier.weight(1f))
+            Row(Modifier.clip(CircleShape).background(p.accent).clickable(onClick = git).padding(horizontal = 22.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.ROUTE, Color.White, 17.dp); Spacer(Modifier.width(8.dp)); Text("Yolculuğu aç", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+        }
     }
 }
-
-@Composable
-private fun Yuru(dk: Int) = Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.WALK, LocalPal.current.muted, 16.dp); Text(" $dk dk", color = LocalPal.current.muted, fontSize = 13.sp) }
 
 @Composable
 fun AramaKutusu(q: String, ipucu: String, modifier: Modifier = Modifier, odakla: Boolean = false, degis: (String) -> Unit) {

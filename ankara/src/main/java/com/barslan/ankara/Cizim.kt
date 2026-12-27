@@ -44,8 +44,10 @@ fun DrawScope.aracOn(t: Tur, govde: Color = t.c, cam: Color = Color.White) {
     drawCircle(cam, 1.1f * k, Offset(8 * k, 15.8f * k)); drawCircle(cam, 1.1f * k, Offset(16 * k, 15.8f * k))
 }
 
+fun aracResmi(t: Tur) = when (t) { Tur.OTOBUS -> R.drawable.arac_otobus; Tur.METRO -> R.drawable.arac_metro; Tur.ANKARAY -> R.drawable.arac_ankaray; Tur.BASKENTRAY -> R.drawable.arac_baskentray }
+
 @Composable
-fun AracResmi(t: Tur, modifier: Modifier = Modifier) = Image(painterResource(when (t) { Tur.OTOBUS -> R.drawable.arac_otobus; Tur.METRO -> R.drawable.arac_metro; Tur.ANKARAY -> R.drawable.arac_ankaray; Tur.BASKENTRAY -> R.drawable.arac_baskentray }), null, modifier, contentScale = ContentScale.FillWidth)
+fun AracResmi(t: Tur, modifier: Modifier = Modifier) = Image(painterResource(aracResmi(t)), null, modifier, contentScale = ContentScale.FillWidth)
 
 /** Liste satırlarındaki tür simgesi. */
 @Composable
