@@ -111,7 +111,7 @@ fun TasimaEkrani(dark: Boolean, geri: () -> Unit) {
     var mod by remember { mutableIntStateOf(0) } // 1 eski, 2 yeni telefon
     BackHandler { if (mod == 0) geri() else mod = 0 }
     DisposableEffect(Unit) { v.keepScreenOn = true; onDispose { v.keepScreenOn = false } }
-    val yasam = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val yasam = androidx.compose.ui.platform.LocalLifecycleOwner.current
     DisposableEffect(yasam) { val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) { Alici.dene(c); if (mod == 0 && (Alici.durum != null || Alici.bekleyen.isNotEmpty())) mod = 2 } }; yasam.lifecycle.addObserver(o); onDispose { yasam.lifecycle.removeObserver(o) } }
     Column(Modifier.fillMaxSize().background(bg).systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
