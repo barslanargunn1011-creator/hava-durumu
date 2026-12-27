@@ -27,6 +27,6 @@ jobs:
           script: python3 .github/tarayici_deneme.py
       - if: always()
         run: |
-          sudo apt-get -qq install -y imagemagick >/dev/null; cd ekran; mogrify -format jpg -resize 540x -quality 82 *.png; rm *.png
+          sudo apt-get -qq install -y imagemagick >/dev/null; cd ekran; mogrify -format jpg -resize 540x -quality 82 *.png || true; rm *.png
           git init -q -b tarayici-ekran; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm ekran
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tarayici-ekran
