@@ -16,18 +16,15 @@ Y={}
 P="com.barslan.tarayici"
 def ac(*e): sh("shell","am","start","-W","-n",f"{P}/.MainActivity",*e)
 sh("install","-r","tarayici/build/outputs/apk/debug/tarayici-debug.apk"); sh("shell","cmd","uimode","night","no")
-ac(); time.sleep(14); cek("01-ana"); bas("Menü"); sh("shell","input","keyevent","4"); time.sleep(1.5)
-for t,n,s in [("Ankara","02-hava",4),("Haberler","03-haber",9),("Araçlar","04-arac",2),("Afet","05-afet",7),("R. Gazete","06-gazete",7)]:
-    bas(t,s); cek(n); sh("shell","input","keyevent","4"); time.sleep(1.5)
-bas("Araçlar"); bas("Aylık brüt maaş (₺)"); sh("shell","input","text","100000"); time.sleep(2); cek("07-maas"); sh("shell","input","keyevent","4"); bas("Döviz",5); cek("08-doviz"); sh("shell","input","keyevent","4"); time.sleep(1.5)
-bas("Ara",2); sh("shell","input","text","100%sdolar"); time.sleep(5); cek("09-dolar"); sh("shell","input","keyevent","4"); sh("shell","input","keyevent","4"); time.sleep(1)
-ac("-a","android.intent.action.VIEW","-d","https://tr.wikipedia.org/wiki/Ankara"); time.sleep(14); cek("10-site")
-bas("Menü"); cek("11-menu"); sh("shell","input","keyevent","4"); time.sleep(1); 
-sh("shell","input","keyevent","4"); time.sleep(1); ac("-a","com.barslan.tarayici.YENI"); time.sleep(3); sh("shell","input","swipe","500","1800","500","900"); time.sleep(1); cek("12-ana-alt")
-x=re.search(r'text="(\d+)"[^>]*bounds="\[(8|9)', sh("shell","cat","/sdcard/u.xml")); sh("shell","input","tap",str(Y["Menü"][0]-147),str(Y["Menü"][1])); time.sleep(3); cek("13-sekme"); sh("shell","input","keyevent","4")
-sh("shell","cmd","uimode","night","yes"); time.sleep(4); sh("shell","input","swipe","500","900","500","1900"); time.sleep(1); cek("14-gece")
-bas("Menü"); cek("15-gece-menu"); sh("shell","input","keyevent","4"); time.sleep(1); bas("Haberler",7); cek("16-gece-haber"); sh("shell","input","keyevent","4"); time.sleep(1)
-for t,n in [("Süper Lig","17-mac")]:
-    bas(t,5); cek(n); sh("shell","input","keyevent","4"); time.sleep(1)
-ac("-a","com.barslan.tarayici.GIZLI"); time.sleep(3); print(re.findall(r'text="([^"]+)"', sh("shell","cat","/sdcard/u.xml"))[:3])
-open("ekran/log.txt","w").write(sh("logcat","-d","-t","4000","AndroidRuntime:E","*:S")); print(open("ekran/log.txt").read()[-3000:])
+ac(); time.sleep(20); bas("Wait",1); bas("Menü"); bas("Ayarlar",3)
+for _ in range(8):
+    sh("shell","uiautomator","dump","/sdcard/u.xml")
+    if "arama çubuğu ekle" in sh("shell","cat","/sdcard/u.xml"): break
+    sh("shell","input","swipe","500","1800","500","1100","600"); time.sleep(1.5)
+cek("20-ayar"); bas("Ana ekrana arama çubuğu ekle",4); cek("21-pencere"); 
+bas("Add to home screen",3) or bas("Add automatically",3)
+sh("shell","input","keyevent","3"); time.sleep(4); cek("22-widget"); sh("shell","input","swipe","900","1200","100","1200"); time.sleep(3); cek("23-widget2")
+for e in ("ARA","ZEKA","SES"):
+    ac("-a","com.barslan.tarayici."+e); time.sleep(4); cek("24-"+e); sh("shell","input","keyevent","4"); time.sleep(1); sh("shell","input","keyevent","4"); time.sleep(1)
+ac(); time.sleep(2); bas("İkindi",5) or bas("Akşam",5) or bas("Yatsı",5); cek("25-namaz"); sh("shell","input","keyevent","4")
+open("ekran/log.txt","w").write(sh("logcat","-d","-t","4000","AndroidRuntime:E","*:S"))

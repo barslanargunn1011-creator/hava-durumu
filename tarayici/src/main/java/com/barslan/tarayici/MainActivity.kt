@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
             "com.barslan.tarayici.YENI" -> { motor.yeni(); return }
             "com.barslan.tarayici.GIZLI" -> { motor.yeni(gizli = true); return }
             "com.barslan.tarayici.SES" -> { konus(); return }
+            "com.barslan.tarayici.ARA", "com.barslan.tarayici.ZEKA" -> { if (!motor.sekme.ev || motor.sekme.gizli) motor.yeni(); motor.acilacak = if (i.action!!.endsWith("ARA")) "adres" else "zeka"; return }
             "com.barslan.tarayici.HABER" -> { motor.acilacak = "haber"; return }
         }
         val t = when (i?.action) {
