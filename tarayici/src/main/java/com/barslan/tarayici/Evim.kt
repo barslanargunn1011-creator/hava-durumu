@@ -45,8 +45,9 @@ fun Cubuk(m: Motor, s: Sekme, ac: (String) -> Unit) {
         Row(Modifier.weight(1f).height(48.dp).shadow(golge, CircleShape).clip(CircleShape).background(kart)
             .pointerInput(Unit) { var x = 0f; detectHorizontalDragGestures({ x = 0f }, { if (x > 140) m.yan(-1) else if (x < -140) m.yan(1) }) { _, d -> x += d } }
             .clickable { ac("adres") }, verticalAlignment = Alignment.CenterVertically) {
+            if (!s.ev) Dugme(Icons.Outlined.Home, "Ana sayfa", renk, m = Modifier.width(44.dp)) { m.eve(s) }
             val kapali = !s.ev && a.kapaliMi(s.host); val r = if (s.gizli) Color(0xFF9CC2FF) else Mavi
-            Row(Modifier.fillMaxHeight().clip(CircleShape).clickable { ac(if (s.ev) "ayar" else "kalkan") }.padding(start = 14.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxHeight().clip(CircleShape).clickable { ac(if (s.ev) "ayar" else "kalkan") }.padding(start = if (s.ev) 14.dp else 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (kapali) Icons.Outlined.RemoveModerator else Icons.Outlined.Shield, "Koruma", Modifier.size(22.dp), tint = if (kapali) renk.copy(alpha = 0.5f) else r)
                 if (!s.ev && !kapali && s.engel > 0) Text("${s.engel}", Modifier.padding(start = 3.dp), color = r, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }

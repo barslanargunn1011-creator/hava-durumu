@@ -66,9 +66,9 @@ class Motor(val act: MainActivity) {
         // Önceki oturumun gizli verisi hiçbir zaman kalmasın
         if (cokProfil) runCatching { ProfileStore.getInstance().deleteProfile("gizli") }
         if (ayar.cikinca) { temizle(gecmis = true, cerez = true, onbellek = true); degis { it.copy(sekmeler = emptyList()) } }
-        veri.sekmeler.forEach { sekmeler += Sekme(++no, false, it.url, it.ad) }
-        if (sekmeler.isEmpty()) sekmeler += Sekme(++no, false)
-        secili = sekmeler[veri.secili.coerceIn(sekmeler.indices)].id
+        // Açılışta hep boş sekme görünür; önceki sekmeler sekme listesinde durur
+        veri.sekmeler.filter { it.url.isNotEmpty() }.forEach { sekmeler += Sekme(++no, false, it.url, it.ad) }
+        sekmeler += Sekme(++no, false); secili = sekmeler.last().id
         Koruma.baslat(act.applicationContext, ayar)
         if (ayar.vpn != 0 && ayar.vpnOto) vpnAc() else { if (ayar.vpn != 0) vpnDurum = "Kapalı"; dnsKur() }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_BASIC_USAGE) && WebViewFeature.isFeatureSupported(WebViewFeature.SERVICE_WORKER_SHOULD_INTERCEPT_REQUEST))
