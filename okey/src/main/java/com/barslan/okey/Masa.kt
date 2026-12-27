@@ -167,6 +167,9 @@ fun MasaEkrani() {
         var kare by remember { mutableIntStateOf(0) }
         val siraBende = o.durum == 0 && o.sira == ben
 
+        /** Okey elde ve yerde ters durur; atılırsa yüzü görünür. */
+        fun yuz(t: Int) = if (o.kural.okey(t)) -1 else t
+
         fun hedefler(): List<Hedef> {
             val l = ArrayList<Hedef>()
             for (q in 0..3) {
@@ -174,9 +177,9 @@ fun MasaEkrani() {
                 val a = y.atik[q]
                 o.atilan[p].takeLast(2).forEachIndexed { i, t -> l.add(Hedef(t, t, a.left - if (i == 0 && o.atilan[p].size > 1) 3 * dp else 0f, a.top - if (i == 0 && o.atilan[p].size > 1) 2 * dp else 0f, a.width, if (q == 0) null else y.avatar[q])) }
             }
-            o.masa.forEachIndexed { i, p -> val (k, t) = masaYer[i]; p.taslar.forEachIndexed { j, x -> l.add(Hedef(x, x, k.x + j * (t + dp), k.y, t, if (p.sahip == ben) null else y.avatar[(p.sahip - ben + 4) % 4])) } }
-            raf.forEachIndexed { i, t -> if (t >= 0 && t != surukle) { val g = y.goz(i); l.add(Hedef(t, t, g.left, g.top - if (t == Kontrol.secili) 7 * dp else 0f, g.width, y.deste.topLeft)) } }
-            if (surukle >= 0) l.add(Hedef(surukle, surukle, parmak.x - y.tas * .6f, parmak.y - y.tasH * .95f, y.tas * 1.12f, null))
+            o.masa.forEachIndexed { i, p -> val (k, t) = masaYer[i]; p.taslar.forEachIndexed { j, x -> l.add(Hedef(x, yuz(x), k.x + j * (t + dp), k.y, t, if (p.sahip == ben) null else y.avatar[(p.sahip - ben + 4) % 4])) } }
+            raf.forEachIndexed { i, t -> if (t >= 0 && t != surukle) { val g = y.goz(i); l.add(Hedef(t, yuz(t), g.left, g.top - if (t == Kontrol.secili) 7 * dp else 0f, g.width, y.deste.topLeft)) } }
+            if (surukle >= 0) l.add(Hedef(surukle, yuz(surukle), parmak.x - y.tas * .6f, parmak.y - y.tasH * .95f, y.tas * 1.12f, null))
             return l
         }
 
