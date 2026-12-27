@@ -218,7 +218,7 @@ class Motor(val act: MainActivity) {
             if (s.gizli) cacheMode = WebSettings.LOAD_NO_CACHE
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
-            WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, mesaj, _, _, _ -> val t = mesaj.data ?: ""; if (t.startsWith("D:")) dosyaGeldi(t) else if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
+            WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, mesaj, _, _, _ -> val t = mesaj.data ?: ""; if (t.startsWith("D:")) dosyaGeldi(t) else if (t == "T:yatay") { if (tam != null) act.yatay() } else if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, tamJs, setOf("*"))
         w.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         uygula(s, w)

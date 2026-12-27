@@ -17,19 +17,34 @@
     ['touchstart','touchend','pointerdown','pointerup','mousedown','mouseup'].forEach(function(o){dug.addEventListener(o,function(e){e.stopPropagation()},{passive:true})});
     dug.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();ac()});
   }
+  // Tam ekran izni olmayan çerçeve, üst sayfadan kendisini büyütmesini ister
+  var dolu=null;
+  function doldur(w){if(dolu)return;dolu={w:w,c:w.getAttribute('style'),k:w.controls};w.controls=true;
+    var o={position:'fixed',left:0,top:0,width:'100vw',height:'100vh','max-width':'none','max-height':'none',margin:0,transform:'none',background:'#000','object-fit':'contain','z-index':2147483646};
+    for(var a in o)w.style.setProperty(a,o[a]+'','important');yon(w)}
+  function bosalt(){if(!dolu)return;var d=dolu;dolu=null;if(d.c===null)d.w.removeAttribute('style');else d.w.setAttribute('style',d.c);d.w.controls=d.k}
+  function yon(w){if(w.videoWidth>w.videoHeight)setTimeout(function(){try{bkoruma.postMessage('T:yatay')}catch(e){}},200)}
+  window.addEventListener('message',function(e){
+    var d=e.data;if(typeof d!=='string'||d.indexOf('btam:')!==0)return;e.stopImmediatePropagation();
+    if(e.source===window.parent&&window.parent!==window){if(d==='btam:oldu'&&v)doldur(v);else if(d==='btam:bitti')bosalt();return}
+    if(d!=='btam:iste')return;
+    var l=document.getElementsByTagName('iframe'),f=null;for(var i=0;i<l.length;i++)if(l[i].contentWindow===e.source)f=l[i];
+    if(!f||tam()||!f.requestFullscreen)return;var c=e.source,p=f.requestFullscreen();
+    if(p&&p.then)p.then(function(){c.postMessage('btam:oldu','*');document.addEventListener('fullscreenchange',function b(){if(tam()!==f){document.removeEventListener('fullscreenchange',b);c.postMessage('btam:bitti','*')}})},function(){})
+  },true);
   function ac(){
-    if(!v)return; var w=v,eski=w.controls,izinli=document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false;
-    // Oynatıcı çerçevesine izin verilmemişse onu kendi sekmesinde aç, orada tam ekran olur
-    if(!izinli&&window.top!==window){window.open(location.href,'_blank');return}
+    if(!v||dolu)return; var w=v,eski=w.controls,izinli=document.fullscreenEnabled!==false&&document.webkitFullscreenEnabled!==false;
+    // Oynatıcı çerçevesine izin verilmemişse üst sayfa büyütsün
+    if(!izinli&&window.top!==window){window.parent.postMessage('btam:iste','*');gizle();return}
     var f=w.requestFullscreen||w.webkitRequestFullscreen; if(!f){if(w.webkitEnterFullscreen)w.webkitEnterFullscreen();return}
     function don(){if(tam()!==w){w.controls=eski;document.removeEventListener('fullscreenchange',don)}}
     w.controls=true; var r=f.call(w); document.addEventListener('fullscreenchange',don);
-    if(r&&r.catch)r.catch(function(){w.controls=eski;document.removeEventListener('fullscreenchange',don);if(window.top!==window)window.open(location.href,'_blank')});
+    if(r&&r.catch)r.catch(function(){w.controls=eski;document.removeEventListener('fullscreenchange',don);if(window.top!==window)window.parent.postMessage('btam:iste','*')});
     gizle()
   }
   function gizle(){if(kutu)kutu.style.display='none'}
   function yer(){
-    if(yt)return; // YouTube'un kendi düğmesi var, üstünü kapatma
+    if(dolu)return gizle();if(yt)return; // YouTube'un kendi düğmesi var, üstünü kapatma
     if(!v||!v.isConnected||v.ended||tam()||Date.now()-son>4500){gizle();if(!v||!v.isConnected){clearInterval(say);say=null}return}
     var r=v.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight;
     if(r.width<150||r.height<90||r.bottom<70||r.top>H-60||r.right<60||r.left>W-60){gizle();return}
@@ -40,7 +55,7 @@
   document.addEventListener('play',function(e){var t=e.target;if(!t||t.tagName!=='VIDEO'||(t.loop&&t.muted))return;v=t;goster()},true);
   document.addEventListener('playing',function(e){if(e.target&&e.target.tagName==='VIDEO'&&!(e.target.loop&&e.target.muted)&&v!==e.target){v=e.target;goster()}},true);
   ['touchstart','pointerdown'].forEach(function(o){document.addEventListener(o,function(){if(v)goster()},{passive:true,capture:true})});
-  document.addEventListener('fullscreenchange',function(){if(tam())gizle()});
+  document.addEventListener('fullscreenchange',function(){var f=tam();if(f){gizle();var w=f.tagName==='VIDEO'?f:f.querySelector&&f.querySelector('video');if(w)yon(w)}});
   // Oynayan videonun görüntüsüne dokununca tam ekran; oynatıcının düğmeleri ve alt çubuğu eskisi gibi çalışır
   var bas=null;
   function hedef(x,y){
@@ -49,7 +64,7 @@
       if(!w.paused&&!w.ended&&!w.muted&&r.width>=150&&r.height>=90&&x>r.left&&x<r.right&&y>r.top&&y<r.bottom-Math.max(56,r.height*.22))return w}
     return null
   }
-  document.addEventListener('pointerdown',function(e){bas=e.isPrimary&&!tam()?hedef(e.clientX,e.clientY):null},true);
+  document.addEventListener('pointerdown',function(e){bas=e.isPrimary&&!tam()&&!dolu?hedef(e.clientX,e.clientY):null},true);
   document.addEventListener('click',function(e){
     var w=bas;bas=null; if(!w||!e.isTrusted||tam()||e.target===kutu||hedef(e.clientX,e.clientY)!==w)return;
     if(yt&&!/^\/(watch|embed)/.test(location.pathname))return;
