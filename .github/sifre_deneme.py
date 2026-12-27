@@ -47,7 +47,7 @@ if "Ana şifre" in x: f=alanlar(x); dok(f[0],1); sh("input text denemesifresi1")
 bas("Kodlar",2); var("Deneme","kapatıp açınca kod duruyor")
 # siteyi yaz
 x=agac(); m=re.search(r'content-desc="Kod \d+"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
-w=int(re.search(r'(\d+)x',sh("wm size")).group(1)); b=(int(m.group(2))+int(m.group(4)))//2-40; dok((w-100,b),2); var("Site adresi","hesap ekranı"); f=alanlar(agac()); dok(f[1],1); sh("input text http://10.0.2.2:8000"); time.sleep(1); sh("input keyevent 111"); time.sleep(1)
+w=int(re.search(r'(\d+)x',sh("wm size")).group(1)); b=(int(m.group(2))+int(m.group(4)))//2-40; dok((w-100,b),2); var("Site adresi","hesap ekranı"); f=alanlar(agac()); dok(f[1],1); sh("input text http://localhost:8000"); time.sleep(1); sh("input keyevent 111"); time.sleep(1)
 for _ in range(4):
     if bul("Kaydet",agac()): break
     sh(f"input swipe {w//2} 1500 {w//2} 700 300"); time.sleep(1)
@@ -60,8 +60,8 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(s): s.send_response(200); s.send_header("Content-Type","text/html"); s.end_headers(); s.wfile.write(HTML)
     def log_message(s,*a): pass
 threading.Thread(target=http.server.HTTPServer(("0.0.0.0",8000),H).serve_forever,daemon=True).start()
-sh(f"settings put secure autofill_service {P}/.FillService"); time.sleep(1)
-sh("am start -W -a android.intent.action.VIEW -d http://10.0.2.2:8000/ com.barslan.tarayici"); time.sleep(12); os.makedirs("ekran",exist_ok=True); subprocess.run("adb exec-out screencap -p > ekran/sayfa.png",shell=True); x=agac(); f=alanlar(x) or [(w//2,560)]; print("alan",f,re.findall(r'text="([^"]+)"',x)[:10])
+subprocess.run(["adb","reverse","tcp:8000","tcp:8000"]); sh(f"settings put secure autofill_service {P}/.FillService"); time.sleep(1)
+sh("am start -W -a android.intent.action.VIEW -d http://localhost:8000/ com.barslan.tarayici"); time.sleep(12); os.makedirs("ekran",exist_ok=True); subprocess.run("adb exec-out screencap -p > ekran/sayfa.png",shell=True); x=agac(); f=alanlar(x) or [(w//2,560)]; print("alan",f,re.findall(r'text="([^"]+)"',x)[:10])
 if not f: print("EKSIK sayfa açılmadı",re.findall(r'text="([^"]+)"',x)[:15])
 else:
     dok(f[-1],4); x=agac(); p=bul("Kod: ",x)
