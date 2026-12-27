@@ -4,7 +4,13 @@ def sh(c,t=90):
     try: return subprocess.run(["adb","shell",c],capture_output=True,text=True,timeout=t).stdout
     except subprocess.TimeoutExpired: return ""
 def cek(a): open(f"ekran/{a}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
-def agac(): sh("uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
+def agac(n=0):
+    sh("uiautomator dump /sdcard/u.xml"); x=sh("cat /sdcard/u.xml")
+    if "responding" in x and n<6:
+        q=bul("Wait",x)
+        if q: sh(f"input tap {q[0]} {q[1]}"); time.sleep(3)
+        return agac(n+1)
+    return x
 def bul(t,x):
     m=re.search(r'(?:text|content-desc)="[^"]*'+t+r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
     if m: a,b,c,d=map(int,m.groups()); return (a+c)//2,(b+d)//2
