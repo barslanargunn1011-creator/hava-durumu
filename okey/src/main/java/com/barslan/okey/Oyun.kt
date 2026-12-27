@@ -4,6 +4,8 @@ import kotlin.random.Random
 
 const val CEK = 0
 const val AT = 1
+/** Kimse bitiremezse 101 eli en geç bu kadar atıştan sonraki ilk taş bitiminde kapanır. */
+const val EN_COK_TUR = 300
 
 /** Masanın tamamı. Bütün hamleler buradan geçer; geçersiz hamle null dışında bir açıklama döndürür, durumu değiştirmez. */
 class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlamali: Boolean, val zorluk: Int, val adlar: Array<String>, val bot: BooleanArray) {
@@ -89,9 +91,18 @@ class Oyun(val yuzbir: Boolean, val esli: Boolean, val elSayisi: Int, val katlam
             else if (islek(t)) { ceza[p] += 101; haber = "${adlar[p]} işlek taş attı: 101 ceza" }
         }
         no++
+        if (deste.isEmpty() && yuzbir && tur < EN_COK_TUR) karistir()
         if (deste.isEmpty()) { if (yuzbir) bitir101(-1, -1) else { elSonu(-1, "Taş bitti, el berabere") }; return null }
         sira = (p + 1) % 4; asama = CEK; tur++
         return null
+    }
+
+    /** 101'de ortadaki taş bitince el kapanmaz: herkesin son attığı kalır, alttakiler karışıp yeniden ortaya konur. */
+    private fun karistir() {
+        val t = ArrayList<Int>()
+        for (a in atilan) while (a.size > 1) t.add(a.removeAt(0))
+        if (t.isEmpty()) return
+        deste = ArrayList(t.shuffled()); haber = "Taşlar karıştırıldı, oyun sürüyor"
     }
 
     // ---- 101 ----

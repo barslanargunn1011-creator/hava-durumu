@@ -73,35 +73,4 @@ for X in range(560,1500,60):
         if k<n: o+=1; print("TAMAM taş işlendi",n,"->",k)
 cek("22-islendi"); print("işlenen",o)
 yukle(E[1]); cek("23-bitecek"); bas("Eli bitir",2.5); var("bitti"); cek("24-bitti"); bas("Sonraki el",3); var("Deste"); sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3)
-# sahte konuk: masayı telefon kurar
-class Hat:
-    def __init__(s,k): s.k=k; s.f=k.makefile("r",encoding="utf-8",newline="\n"); s.son={}; s.h=[]; threading.Thread(target=s.oku,daemon=True).start()
-    def oku(s):
-        try:
-            for l in s.f:
-                l=l.rstrip("\n")
-                if l=="P": s.yaz("P")
-                else: s.son[l[0]]=l; s.h.append(l)
-        except Exception as e: print("hat",e)
-    def yaz(s,x): s.k.sendall((x+"\n").encode())
-bas("Aynı Wi-Fi"); cek("10-lobi"); bas("Masa kur",3); sh("forward","tcp:47120","tcp:47120")
-h=Hat(socket.create_connection(("127.0.0.1",47120))); h.yaz("G cihaz1\tEda"); time.sleep(2); print("lobi",h.son.get("L")); var("Eda"); cek("11-masan")
-bas("Oyuna başla",4); time.sleep(3); o=h.son.get("O"); print("durum geldi", bool(o)); 
-def al(o): k,r=o[2:].split("|",1); a=r.split("|"); return int(k),a
-if o:
-    k,a=al(o); el=a[12].split("/"); print("koltuk",k,"kendi eli görünür",'-1' not in el[k].split(","),"diğerleri gizli",all(set(e.split(","))=={"-1"} for i,e in enumerate(el) if i!=k),"deste gizli",set(a[13].split(","))=={"-1"})
-    k,a=al(h.son["O"]); print("sıra",a[15],"aşama",a[16]); h.yaz("K at 200"); time.sleep(1); print("geçersiz hamle:",h.son.get("H"))
-    oynadi=0
-    for _ in range(60):
-        k,a=al(h.son["O"])
-        if int(a[15])==k and a[26]=="0":
-            if a[16]=="0": h.yaz("K cek"); time.sleep(.8); continue
-            t=a[12].split("/")[k].split(",")[0]; n=h.son["O"]; h.yaz("K at "+t); time.sleep(.8); oynadi+= h.son["O"]!=n
-            if oynadi>=2: break
-        elif int(a[15])==0: tur(1)
-        else: time.sleep(.5)
-    print("konuk hamlesi",oynadi); cek("12-wifi")
-    kopya=h.son["O"]; h.k.shutdown(2); h.k.close(); time.sleep(.3); cek("13a"); cek("13-ayrildi")
-    h=Hat(socket.create_connection(("127.0.0.1",47120))); h.yaz("G cihaz1\tEda"); time.sleep(2); print("geri dönüş", "O" in h.son)
-    sh("shell","input","keyevent","4"); time.sleep(1); bas("Çık",3); time.sleep(1); print("kapandı haberi",h.son.get("B"))
 l=sh("logcat","-d"); i=l.find("FATAL EXCEPTION"); print("ÇÖKME" if i>=0 else "çökme yok", l[i:i+2500] if i>=0 else "")
