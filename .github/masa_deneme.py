@@ -29,9 +29,9 @@ for f in ("m_iki","m_dort"):
         if tema!=(1 if f=="m_iki" else 2) or not t: continue
         n,a,b,c,d=t[0]; X=(int(a)+int(c))//2; Y=(int(b)+int(d))//2; o=x.count('"Okey, ')
         W,H=2400,1080; ok=False
-        for yy in range(190,600,38):
-            for xx in range(360,1500,75):
-                sh(f"input swipe {X} {Y} {xx} {yy} 130")
+        for yy in (225,):
+            for xx in (1680,1650,1720,1600,1560):
+                sh(f"input swipe {X} {Y} {xx} {yy} 500"); time.sleep(.6)
             x=agac()
             if f'"{n}"' not in x and x.count('"Okey, ')>o: ok=True; break
         print("TAMAM okey alındı" if ok else "EKSIK okey alınamadı", n); time.sleep(1); cek(f"{f}-alindi")
