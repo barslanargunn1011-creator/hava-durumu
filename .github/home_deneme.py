@@ -21,4 +21,6 @@ for i in range(8):
     if bas("Ayarlar"): break
     tus(20); [tus(22,.2) for _ in range(6)]
 cek("5-ayarlar"); [tus(20,.3) for _ in range(5)]; tus(22,1); [tus(20,.3) for _ in range(12)]; cek("6-simge")
+tus(21,1); [tus(19,.3) for _ in range(12)]; [tus(20,.4) for _ in range(10)]; time.sleep(8); cek("7-guncelleme"); tus(22,1.5); cek("8-guncelleme2")
+sh("install","-r","-g",glob.glob("tvtarayici/build/outputs/apk/debug/*.apk")[0],t=300); sh("shell","am","start","-W","-n","com.barslan.tvtarayici/.UpdateCover"); time.sleep(4); cek("9-surerken")
 print("ÇÖKME:", sh("logcat","-d","-b","crash")[-3000:] or "yok")

@@ -55,6 +55,19 @@ class UpdateCover : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF221B31.toInt(), 0xFF443650.toInt(), 0xFF7E6264.toInt()))
+            // Prizma Home simgesi, yuvarlak köşeli
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(R.drawable.prizma_simge)
+                scaleX = 1.3f; scaleY = 1.3f
+                val kutu = this
+                (kutu as android.view.View).outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(v: android.view.View, o: android.graphics.Outline) {
+                        val k = (v.width * 0.115f).toInt()
+                        o.setRoundRect(k, k, v.width - k, v.height - k, v.width * 0.22f)
+                    }
+                }
+                clipToOutline = true
+            }, LinearLayout.LayoutParams((104 * dp).toInt(), (104 * dp).toInt()).apply { bottomMargin = (30 * dp).toInt() })
             addView(ProgressBar(context).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }, (44 * dp).toInt(), (44 * dp).toInt())
             addView(TextView(context).apply {
                 text = "Prizma Home güncelleniyor…"
