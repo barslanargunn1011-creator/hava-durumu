@@ -100,7 +100,7 @@ object Merkez {
             if (son == 0L || eski || yerel.getString("iz-" + k.id, "") != iz(k)) runCatching { indir(k) }.onFailure { e -> ana.post { hata = "${k.ad}: ${hataYazisi(e)}" } }
             if (System.currentTimeMillis() - yerel.getLong("e-" + k.id, 0) > 12 * 3_600_000) runCatching { epgIndir(k) }
         }
-        runCatching { takimTara() }; runCatching { bolumTara() }; runCatching { Indir.kuralTara() }
+        runCatching { bitisTara() }; runCatching { takimTara() }; runCatching { bolumTara() }; runCatching { Indir.kuralTara() }
         durumYaz("")
     }
     private fun iz(k: Kaynak) = M3u.iz(k.url + k.kullanici + k.sifre)
@@ -185,6 +185,21 @@ object Merkez {
     data class Acilis(val bas: Long, val bit: Long, val oto: Boolean)
     fun acilis(dizi: String): Acilis? = kay.oku("acilis:$dizi")?.let { JSONObject(it) }?.let { Acilis(it.optLong("b"), it.optLong("s"), it.optBoolean("o")) }
     fun acilisYaz(dizi: String, a: Acilis?) = yaz("acilis:$dizi", a?.let { JSONObject().put("b", it.bas).put("s", it.bit).put("o", it.oto).toString() })
+
+    /** Süresi bitmek üzere olan hesaplar için ana sayfada görünen uyarı. */
+    var bitis by mutableStateOf(""); private set
+    fun bitisTara() {
+        val bugun = java.time.LocalDate.now(); val u = ArrayList<String>()
+        kaynaklar.filter { it.acik && it.xtream }.forEach { k -> runCatching {
+            if (yerel.getString("btg-" + k.id, "") != "$bugun") { val s = Xtream(k).hesap().getJSONObject("user_info").optString("exp_date").toLongOrNull() ?: 0; yerel.edit().putLong("bt-" + k.id, s).putString("btg-" + k.id, "$bugun").apply() }
+            val s = yerel.getLong("bt-" + k.id, 0); if (s == 0L) return@runCatching
+            val gun = java.time.temporal.ChronoUnit.DAYS.between(bugun, java.time.Instant.ofEpochSecond(s).atZone(java.time.ZoneId.systemDefault()).toLocalDate()).toInt(); if (gun > 7) return@runCatching
+            val y = if (gun < 0) "${k.ad} aboneliğinin süresi doldu" else if (gun == 0) "${k.ad} aboneliği bugün bitiyor" else "${k.ad} aboneliğinin bitmesine $gun gün kaldı"; u.add(y)
+            val esik = if (gun <= 0) 0 else if (gun == 1) 1 else if (gun <= 3) 3 else 7
+            if (yerel.getString("btu-" + k.id, "") != "$s-$esik") { yerel.edit().putString("btu-" + k.id, "$s-$esik").apply(); Hatirlat.bildir(ctx, ("bt" + k.id).hashCode(), "Abonelik", y, "hatir") }
+        } }
+        ana.post { bitis = u.joinToString("\n") }
+    }
 
     /** Aynı kanalın listedeki başka kopyaları (başka kalite ya da başka sağlayıcı). */
     fun yedekler(o: Oge): List<Oge> { val iz = Metin.kanalIzi(o.ad); return kat.ara(Metin.temizAd(o.ad), CANLI, 200).filter { it.anahtar != o.anahtar && Metin.kanalIzi(it.ad) == iz } }

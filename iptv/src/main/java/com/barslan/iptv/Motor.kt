@@ -229,6 +229,9 @@ class OynatServis : MediaSessionService() {
 object Yazi {
     /** Ekrana bizim çizeceğimiz yazı; null ise oynatıcının kendi altyazısı görünür. */
     var metin by mutableStateOf<String?>(null); private set
+    /** Çift altyazıda çevirinin üstünde görünen özgün satır. */
+    var ozgun by mutableStateOf(""); private set
+    val cift get() = Merkez.ayar("cift", "0") == "1"
     var dis by mutableStateOf<List<Satir>?>(null); private set
     var disAd by mutableStateOf(""); private set
     var kayma by mutableLongStateOf(0L)
@@ -249,7 +252,7 @@ object Yazi {
     fun zaman(ms: Long) { val l = dis ?: return; val s = Altyazi.simdi(l, ms - kayma); if (s != son || metin == null) goster(s) }
 
     private fun goster(s: String) {
-        son = s; if (s.isEmpty()) { metin = ""; return }
+        son = s; ozgun = s; if (s.isEmpty()) { metin = ""; return }
         if (!ceviri) { metin = s; return }
         val k = dil.take(2).lowercase().takeIf { it.length == 2 && it != "un" } ?: tanim
         if (k == null) { com.google.mlkit.nl.languageid.LanguageIdentification.getClient().identifyLanguage(s.replace('\n', ' ')).addOnSuccessListener { d -> if (d != "und" && s.length > 12) tanim = d.take(2); if (son == s) cevir(s, if (d == "und") "en" else d.take(2)) }.addOnFailureListener { if (son == s) metin = s }; return }

@@ -86,7 +86,8 @@ fun Goruntu(x: ExoPlayer?, m: Modifier, sigdir: Int = AspectRatioFrameLayout.RES
 @Composable
 fun BoxScope.CeviriYazi(ust: Boolean) { val t = Yazi.metin; if (t.isNullOrEmpty()) return
     val boy = (Merkez.ayar("yaziboy", "1").toFloatOrNull() ?: 1f) * (LocalConfiguration.current.screenHeightDp * 0.052f).coerceIn(16f, 30f)
-    Text(t, Modifier.align(Alignment.BottomCenter).padding(horizontal = 40.dp).padding(bottom = if (ust) 150.dp else 30.dp).then(if (Merkez.ayar("yazizemin", "0") == "1") Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xB0000000)).padding(horizontal = 10.dp, vertical = 4.dp) else Modifier),
+    val ust2 = if (Yazi.cift && Yazi.ceviri && Yazi.ozgun.isNotEmpty() && Yazi.ozgun != t) Yazi.ozgun else null
+    Text(androidx.compose.ui.text.buildAnnotatedString { if (ust2 != null) { pushStyle(androidx.compose.ui.text.SpanStyle(Color(0xFFFFE08A), (boy * 0.78f).sp, FontWeight.SemiBold)); append(ust2 + "\n"); pop() }; append(t) }, Modifier.align(Alignment.BottomCenter).padding(horizontal = 40.dp).padding(bottom = if (ust) 150.dp else 30.dp).then(if (Merkez.ayar("yazizemin", "0") == "1") Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xB0000000)).padding(horizontal = 10.dp, vertical = 4.dp) else Modifier),
         textAlign = TextAlign.Center, style = TextStyle(Color.White, boy.sp, FontWeight.Bold, lineHeight = (boy * 1.25f).sp, shadow = Shadow(Color.Black, blurRadius = 8f)))
 }
 
@@ -122,6 +123,7 @@ fun OynaticiEkran(git: (Ekran) -> Unit) {
             n.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || n.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || n.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE || n.keyCode == KeyEvent.KEYCODE_SPACE -> { if (asagi) { Motor.durdurDevam(); kontrol = true }; true }
             n.keyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (asagi && !Motor.canli) atla(30_000); true }
             n.keyCode == KeyEvent.KEYCODE_MEDIA_REWIND -> { if (asagi && !Motor.canli) atla(-30_000); true }
+            n.keyCode in RENKLI -> { if (asagi && n.repeatCount == 0) renkliTus(RENKLI.indexOf(n.keyCode), o, { liste = !liste; if (liste) kontrol = false }, { sigdir = (sigdir + 1) % 3; iz = listOf("Sığdır", "Kırparak doldur", "Esnet")[sigdir] }, { yaziMenu { } }, git); true }
             n.keyCode == KeyEvent.KEYCODE_LAST_CHANNEL -> { if (asagi) Motor.oncekine(); true }
             o.tur == CANLI && r in 0..9 -> { if (asagi && n.repeatCount == 0 && sayi.length < 5) sayi += r; true }
             kontrol || liste -> false
@@ -209,6 +211,7 @@ fun yaziMenu(dosyaAc: () -> Unit) { Menu.ac("Altyazı ve çeviri", buildList {
     if (Yazi.dis != null) add(Sec(Yazi.disAd.ifEmpty { "Altyazı dosyası" }, Icons.Outlined.Subtitles, secili = true) {})
     if (!TV) add(Sec("Altyazı dosyası aç", Icons.Outlined.FolderOpen, alt = "SRT, VTT ya da ASS") { dosyaAc() })
     add(Sec(if (Yazi.ceviri) "Çeviriyi kapat" else "${DILLER.firstOrNull { it.first == Yazi.hedef }?.second ?: "Türkçe"} diline çevir", Icons.Outlined.Translate, secili = Yazi.ceviri, alt = "Yazılı altyazıyı izlerken çevirir. Resim olarak gelen altyazılar çevrilemez.") { Yazi.ceviriYap(!Yazi.ceviri) })
+    add(Sec("Çift altyazı", Icons.Outlined.ClosedCaption, secili = Yazi.cift, alt = "Özgün dil ve çeviri birlikte görünür") { val a = !Yazi.cift; Merkez.ayarYaz("cift", if (a) "1" else "0"); if (a && !Yazi.ceviri) Yazi.ceviriYap(true) })
     add(Sec("Çeviri dili", Icons.Outlined.Language, alt = DILLER.firstOrNull { it.first == Yazi.hedef }?.second, kapat = false) { Menu.ac("Çeviri dili", DILLER.map { (k, a) -> Sec(a, secili = k == Yazi.hedef) { Merkez.ayarYaz("cevdil", k); Yazi.ceviriYap(true) } }) })
     if (Yazi.dis != null) { add(Sec("Altyazıyı geciktir (+0,5 sn)", Icons.Outlined.Add, alt = "Şu an %.1f sn".format(Metin.TR, Yazi.kayma / 1000f), kapat = false) { Yazi.kayma += 500; yaziMenu(dosyaAc) }); add(Sec("Altyazıyı öne al (−0,5 sn)", Icons.Outlined.Remove, kapat = false) { Yazi.kayma -= 500; yaziMenu(dosyaAc) }) }
     add(Sec("Yazı boyutu", Icons.Outlined.FormatSize, kapat = false) { Menu.ac("Yazı boyutu", listOf("0.75" to "Küçük", "1" to "Normal", "1.3" to "Büyük", "1.6" to "Çok büyük").map { (k, a) -> Sec(a, secili = Merkez.ayar("yaziboy", "1") == k) { Merkez.ayarYaz("yaziboy", k) } }) })
@@ -230,6 +233,18 @@ private fun digerMenu(o: Oge, sigdir: Int, sd: (Int) -> Unit, bilgi: Boolean, bi
     add(Sec("Başka oynatıcıyla aç", Icons.Outlined.OpenInNew) { disOynat(o); Motor.kapat() })
     if (!TV) add(Sec("Kapat", Icons.Outlined.Close, renk = Renk.kirmizi) { Motor.kapat() })
 })
+
+private val RENKLI = listOf(KeyEvent.KEYCODE_PROG_RED, KeyEvent.KEYCODE_PROG_GREEN, KeyEvent.KEYCODE_PROG_YELLOW, KeyEvent.KEYCODE_PROG_BLUE)
+val TUS_ADI = listOf("Kırmızı tuş", "Yeşil tuş", "Sarı tuş", "Mavi tuş")
+val TUS_RENK = listOf(Color(0xFFFF5A66), Color(0xFF3DDC97), Color(0xFFFFC24B), Color(0xFF5B8CFF))
+val TUS_ILK = listOf("favori", "onceki", "yazi", "akis")
+val TUS_IS = listOf("favori" to "Favorilere ekle ya da çıkar", "onceki" to "Önceki kanala dön", "yazi" to "Altyazı ve çeviri", "ceviri" to "Çeviriyi aç ya da kapat", "akis" to "Yayın akışı", "liste" to "Kanal listesi", "kayit" to "Kaydı başlat ya da bitir", "boyut" to "Görüntü boyutu", "duraklat" to "Durdur ya da sürdür", "yok" to "Boş")
+private fun renkliTus(i: Int, o: Oge, liste: () -> Unit, boyut: () -> Unit, yazi: () -> Unit, git: (Ekran) -> Unit) { when (Merkez.yerel("tus$i", TUS_ILK[i])) {
+    "favori" -> { val f = Merkez.favori(o); Merkez.favoriCevir(o); Merkez.ileti(if (f) "Favorilerden çıkarıldı" else "Favorilere eklendi") }
+    "onceki" -> Motor.oncekine(); "yazi" -> yazi(); "ceviri" -> { Yazi.ceviriYap(!Yazi.ceviri); Merkez.ileti(if (Yazi.ceviri) "Çeviri açık" else "Çeviri kapalı") }
+    "akis" -> if (o.tur == CANLI) { Motor.kapat(); git(Akis(o)) }; "liste" -> if (o.tur == CANLI) liste(); "boyut" -> boyut(); "duraklat" -> Motor.durdurDevam()
+    "kayit" -> if (o.tur == CANLI) { val k = Indir.kayitta(o); if (k != null) Indir.durdur(k) else { val t = System.currentTimeMillis(); Indir.kaydet(o, Merkez.ad(o) + " · " + gun(t) + " " + saat(t), t, t + 2 * 3_600_000L) } }
+} }
 
 @Composable
 private fun BilgiKutusu(m: Modifier) { var l by remember { mutableStateOf(Motor.bilgi()) }; LaunchedEffect(Unit) { while (true) { delay(1000); l = Motor.bilgi() } }

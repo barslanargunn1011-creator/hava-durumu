@@ -53,6 +53,7 @@ fun AyarlarSayfa(git: (Ekran) -> Unit) {
         item { Baslik("Altyazı ve ses") }
         item { AyarAnahtar(Icons.Outlined.ClosedCaption, "Altyazıyı kendiliğinden aç", null, "altyazi", "1") }
         item { AyarAnahtar(Icons.Outlined.Translate, "Altyazıyı çevir", "Yabancı altyazıyı izlerken çevirir. Dil bir kez indirilir, sonra internetsiz çalışır.", "ceviri", "0") }
+        item { AyarAnahtar(Icons.Outlined.ClosedCaption, "Çift altyazı", "Çeviri açıkken özgün satır da görünür", "cift", "0") }
         item { AyarSatiri(Icons.Outlined.Language, "Çeviri dili", deger = DILLER.firstOrNull { it.first == Yazi.hedef }?.second) { secim("Çeviri dili", "cevdil", "tr", DILLER) } }
         item { AyarSatiri(Icons.Outlined.Audiotrack, "Tercih edilen ses", deger = DILLER.firstOrNull { it.first == Merkez.ayar("sesdil", "tr") }?.second) { secim("Tercih edilen ses", "sesdil", "tr", DILLER) } }
         item { AyarSatiri(Icons.Outlined.FormatSize, "Yazı boyutu", deger = mapOf("0.75" to "Küçük", "1" to "Normal", "1.3" to "Büyük", "1.6" to "Çok büyük")[Merkez.ayar("yaziboy", "1")]) { secim("Yazı boyutu", "yaziboy", "1", listOf("0.75" to "Küçük", "1" to "Normal", "1.3" to "Büyük", "1.6" to "Çok büyük")) } }
@@ -66,6 +67,7 @@ fun AyarlarSayfa(git: (Ekran) -> Unit) {
         if (!TV) item { AyarAnahtar(Icons.Outlined.Headphones, "Arka planda çal", "Ekran kapalıyken ses sürer", "arka", "1") }
         item { AyarSatiri(Icons.Outlined.Speed, "Ön yükleme", "Donma olursa Yüksek seç; kanal geçişi için Düşük", mapOf("0" to "Düşük", "1" to "Normal", "2" to "Yüksek")[Merkez.yerel("tampon", "1")]) { secim("Ön yükleme", "tampon", "1", listOf("0" to "Düşük", "1" to "Normal", "2" to "Yüksek"), true) } }
         item { AyarSatiri(Icons.Outlined.SwapHoriz, "Canlı yayın biçimi", "Xtream hesaplarında", if (Merkez.yerel("hls") == "1") "HLS" else "TS") { secim("Canlı yayın biçimi", "hls", "0", listOf("0" to "TS (hızlı açılır)", "1" to "HLS (zayıf internette daha kararlı)"), true) } }
+        if (TV) { item { Baslik("Kumandanın renkli tuşları") }; items(4) { i -> val v = Merkez.yerel("tus$i", TUS_ILK[i]); AyarSatiri(Icons.Outlined.Circle, TUS_ADI[i], TUS_IS.firstOrNull { it.first == v }?.second, renk = TUS_RENK[i]) { Menu.ac(TUS_ADI[i], TUS_IS.map { (k, a) -> Sec(a, secili = k == v) { Merkez.yerelYaz("tus$i", k) } }, "Yayın izlerken çalışır") } } }
         item { Baslik("Takip") }
         item { AyarSatiri(Icons.Outlined.SportsSoccer, "Takımım", "Yayın akışında maçı bulununca önceden haber verir", Merkez.ayar("takim").ifEmpty { "Seç" }) { takim = true } }
         item { Baslik("Görünüm") }
