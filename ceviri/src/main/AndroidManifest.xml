@@ -20,5 +20,12 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+        <activity android:name=".CevirPopup" android:exported="true" android:label="Çevir" android:theme="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
