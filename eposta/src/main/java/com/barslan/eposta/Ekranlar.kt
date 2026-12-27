@@ -56,7 +56,7 @@ private fun ac(c: Context, u: Uri) { runCatching { c.startActivity(Intent(Intent
 
 @Composable
 fun Uygulama() {
-    if (Kilit.kilitli) { KilitEkrani(); return }
+    if (UygKilit.kilitli) { KilitEkrani(); return }
     when {
         M.taslak != null -> Yaz()
         M.acik != null -> Oku()
@@ -70,11 +70,11 @@ fun Uygulama() {
 @Composable
 private fun KilitEkrani() {
     val c = LocalContext.current
-    LaunchedEffect(Unit) { (c as? androidx.fragment.app.FragmentActivity)?.let { Kilit.ac(it) {} } }
+    LaunchedEffect(Unit) { (c as? androidx.fragment.app.FragmentActivity)?.let { UygKilit.ac(it) {} } }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("E-posta kilitli", color = Look.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
-        Button({ (c as? androidx.fragment.app.FragmentActivity)?.let { Kilit.ac(it) {} } }) { Text("Kilidi aç") }
+        Button({ (c as? androidx.fragment.app.FragmentActivity)?.let { UygKilit.ac(it) {} } }) { Text("Kilidi aç") }
     }
 }
 
@@ -665,15 +665,15 @@ private fun Ayarlar() {
                 Text("Xiaomi'de ayrıca Uygulama bilgisi sayfasında Otomatik başlatma'yı aç.", Modifier.padding(top = 4.dp), color = Look.muted, fontSize = 13.sp)
             }
             Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(16.dp)) {
-                var kilit by remember { mutableStateOf(Kilit.acik(c)) }
+                var kilit by remember { mutableStateOf(UygKilit.acik(c)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Uygulama kilidi", color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("Uygulamaya dönünce parmak izi ya da ekran kilidi istenir.", color = Look.muted, fontSize = 13.sp)
                     }
                     Switch(kilit, { on ->
-                        if (on && !Kilit.kullanilabilir(c)) M.mesaj("Telefonda parmak izi ya da ekran kilidi kurulu değil")
-                        else { kilit = on; Kilit.ayarla(c, on) }
+                        if (on && !UygKilit.kullanilabilir(c)) M.mesaj("Telefonda parmak izi ya da ekran kilidi kurulu değil")
+                        else { kilit = on; UygKilit.ayarla(c, on) }
                     })
                 }
             }

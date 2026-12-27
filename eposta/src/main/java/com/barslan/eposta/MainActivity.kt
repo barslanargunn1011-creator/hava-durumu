@@ -27,7 +27,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         M.baslat(this)
-        Kilit.kilitli = Kilit.acik(this)
+        UygKilit.kilitli = UygKilit.acik(this)
         if (M.hesaplar.isNotEmpty()) { Kontrol.kur(this); Dinle.baslat(this) }
         if (Build.VERSION.SDK_INT >= 33) izin.launch(Manifest.permission.POST_NOTIFICATIONS)
         if (savedInstanceState == null) { oku(intent); M.kurtar() }
@@ -41,7 +41,7 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    override fun onStop() { super.onStop(); if (Kilit.acik(this)) Kilit.kilitli = true }
+    override fun onStop() { super.onStop(); if (UygKilit.acik(this)) UygKilit.kilitli = true }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); oku(intent) }
 

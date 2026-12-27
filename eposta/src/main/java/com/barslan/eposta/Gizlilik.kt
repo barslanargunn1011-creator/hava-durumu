@@ -24,7 +24,7 @@ object Gizlilik {
 }
 
 /** Uygulama kilidi: parmak izi veya ekran kilidi. */
-object Kilit {
+object UygKilit {
     var kilitli by mutableStateOf(false)
 
     fun acik(c: Context) = c.getSharedPreferences("kilit", 0).getBoolean("on", false)
