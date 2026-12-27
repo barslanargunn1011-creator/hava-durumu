@@ -42,7 +42,7 @@ import java.util.concurrent.Executors
 fun QrEkrani() {
     val c = LocalContext.current
     var sekme by remember { mutableStateOf(0) }
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         TabRow(selectedTabIndex = sekme) {
             listOf("Tara", "Oluştur", "Geçmiş").forEachIndexed { i, ad ->
                 Tab(selected = sekme == i, onClick = { sekme = i }, text = { Text(ad) })
@@ -77,7 +77,7 @@ private fun TaraSekmesi() {
     Box(Modifier.fillMaxSize()) {
         if (izinVar) {
             AndroidView(factory = { ctx ->
-                val onizleme = PreviewView(ctx)
+                val onizleme = PreviewView(ctx).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
                 val saglayici = ProcessCameraProvider.getInstance(ctx)
                 saglayici.addListener({
                     val cihaz = saglayici.get()
