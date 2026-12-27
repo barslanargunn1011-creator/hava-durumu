@@ -97,7 +97,7 @@ object Bilgi {
     /** "BEŞİKTAŞ A.Ş." -> "Beşiktaş A.ş." */
     private fun yazim(a: String) = a.split(' ').filter { it.isNotEmpty() }.joinToString(" ") { k -> k.lowercase(TR).replaceFirstChar { it.titlecase(TR) } }
     /** Sponsor ve şirket eki olmadan takım adı. */
-    fun takim(a: String) = a.replace(Regex("\\s*(A\\.?Ş\\.?|Futbol Kulübü|Sportif Faaliyetler|F\\.?K\\.?)(?=\\s|$)", RegexOption.IGNORE_CASE), "").replace(Regex("^(Tümosan|Corendon|Çaykur|Arca|Rams|Zecorner|İkas|Hesap\\.com|Bitexen|Trendyol|Mondihome|Net Global|Onvo|Atakaş|Bellona|Siltaş|Yılport)\\s+", RegexOption.IGNORE_CASE), "").trim()
+    fun takim(a: String) = a.replace(Regex("\\s+(A\\.?Ş\\.?|Futbol Kulübü|Sportif Faaliyetler|F\\.?K\\.?)(?=\\s|$)", RegexOption.IGNORE_CASE), "").replace(Regex("^(Tümosan|Corendon|Çaykur|Arca|Rams|Zecorner|İkas|Hesap\\.com|Bitexen|Trendyol|Mondihome|Net Global|Onvo|Atakaş|Bellona|Siltaş|Yılport)\\s+", RegexOption.IGNORE_CASE), "").trim()
     suspend fun maclar(c: Context) = al(c, "maclar", "https://www.tff.org/Default.aspx?pageID=198", 60, 3000) { t -> maclariCoz(t).ifEmpty { null } }
 
     fun duz(h: String) = Html.fromHtml(h, Html.FROM_HTML_MODE_LEGACY).toString().replace('\uFFFC', ' ').replace('\u00A0', ' ').replace(Regex("\\s+"), " ").trim()

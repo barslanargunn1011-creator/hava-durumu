@@ -1,3 +1,4 @@
+Yeni ana sayfa ve gece teması: favoriler, hava, namaz, maç, haberler, Resmî Gazete, depremler ve hesap araçları. Arama kutusu döviz, hesap ve sözlük yanıtı verir. Adres çubuğu üste taşındı.
 Ayarlardan Reklam Engel bağlantısı kaldırıldı; tarayıcının kendi reklam engeli aynen çalışır.
 Yeni simge: turkuaz zeminde Türk mavisi Türkiye haritası.
 Yeni simge: mavi zeminde beyaz dünya.

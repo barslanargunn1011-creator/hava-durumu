@@ -34,7 +34,7 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 **Şarj Ekranı** (`sarj/`): Şarja takınca açılan tam ekran halka, yüzde ve kalan süre; yatayda büyük saat. Şarjı dinlemek için sessiz bir servis açık kalır (`SarjServis.kt`).
 
 
-**Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
+**Tarayıcı** (`tarayici/`): Android WebView tabanlı telefon tarayıcısı. Reklam, izleyici ve sosyal medya engeli (`Koruma.kt`), çerez pencerelerini reddeden betik (`assets/cerez.js`), HTTPS yükseltme, ayrı profilli gizli sekme, okuma modu, ana sayfada bilgi kartları (`Evim.kt`, `Sayfalar.kt`; kaynaklar `Bilgi.kt`: Open-Meteo, Aladhan, TFF, TRT Haber, AFAD, Resmî Gazete, Truncgil, TDK), anlık yanıtlar (`Anlik.kt`), Tor (Orbot) ya da kendi sunucun üzerinden bağlantı. Engel listeleri: StevenBlack hosts (MIT), sıkı modda HaGeZi (GPL-3.0); ikisi de telefonda indirilir.
 
 **E-posta** (`eposta/`): Gmail, Yahoo, iCloud, Yandex ve diğer IMAP hesapları için reklamsız e-posta. Doğrudan IMAP/SMTP (TLS) ile bağlanır, arada sunucu yoktur; uygulama şifresi Android Keystore ile kilitlenir. İleti içinde JavaScript kapalı, uzak resimler izinle açılır. Yeni posta IMAP IDLE ile anında (`Dinle.kt`), yedek olarak 15 dakikada bir (`Kontrol.kt`) denetlenir. Geri alma ve zamanlı gönderme `Giden.kt` içindedir.
 
