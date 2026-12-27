@@ -165,7 +165,7 @@ fun CeviriEkrani(gelen: String) {
 }
 
 @Composable
-private fun DilSec(baslik: String, kapat: () -> Unit, sec: (String) -> Unit) {
+internal fun DilSec(baslik: String, kapat: () -> Unit, sec: (String) -> Unit) {
     var ara by remember { mutableStateOf("") }
     AlertDialog(onDismissRequest = kapat, title = { Text(baslik) },
         text = {
