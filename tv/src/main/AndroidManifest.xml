@@ -51,7 +51,7 @@
         android:allowBackup="false"
         android:banner="@drawable/banner"
         android:icon="@drawable/ic_launcher"
-        android:label="BuGök"
+        android:label="Prizma Home"
         android:supportsRtl="true"
         android:theme="@style/Theme.TvBaslatici">
         <activity
@@ -65,10 +65,35 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Seçilebilir simge: ikisinden biri açıktır (Simge.kt) -->
+        <activity-alias
+            android:name=".SimgeKoyu"
+            android:banner="@drawable/banner"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".SimgeAcik"
+            android:banner="@drawable/banner_acik"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_acik"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <!-- Telefondan dosya gelince ekranda soran pencere. -->
         <activity
             android:name=".ReceiveActivity"
@@ -107,7 +132,7 @@
         <service
             android:name=".TvListener"
             android:exported="true"
-            android:label="BuGök"
+            android:label="Prizma Home"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

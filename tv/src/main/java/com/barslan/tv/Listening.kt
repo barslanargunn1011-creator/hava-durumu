@@ -16,7 +16,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 
 /**
- * Telefonu dinleyen bağlantıyı açık tutar. Bu olmadan Android, başka uygulama açıkken BuGök'ü uyutur
+ * Telefonu dinleyen bağlantıyı açık tutar. Bu olmadan Android, başka uygulama açıkken Prizma Home'u uyutur
  * ve telefondan gelen istek ancak ana ekrana dönünce görünür.
  */
 class ListeningService : Service() {
@@ -48,7 +48,7 @@ class ListeningService : Service() {
     }
 }
 
-/** TV açılınca ve BuGök güncellenince telefon bağlantısı yeniden açılır. */
+/** TV açılınca ve Prizma Home güncellenince telefon bağlantısı yeniden açılır. */
 class StartReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) Comeback.afterUpdate(c)

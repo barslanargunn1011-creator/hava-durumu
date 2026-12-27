@@ -32,7 +32,7 @@ fun TransferScreen(files: List<File>, onTvSend: () -> Unit, onTvFiles: () -> Uni
     val rows: List<Pair<Triple<Line, String, String>, () -> Unit>> = if (files.isNotEmpty()) listOf(
         Triple(Line.PHONE_DEVICE, "Yakındaki telefona", "Karşı telefonda da Gönder ve al › Telefon açık olsun") to { sendToPhone(c, files); onBack() },
         Triple(Line.GLOBE, "iPhone'a veya bilgisayara", "QR kodu okutur, dosya tarayıcıdan iner") to { sendToPhone(c, files, web = true); onBack() },
-        Triple(Line.TV, "TV'ye", "BuGök kurulu TV'ye; fotoğraf ve video TV'de hemen açılır") to onTvSend,
+        Triple(Line.TV, "TV'ye", "Prizma Home kurulu TV'ye; fotoğraf ve video TV'de hemen açılır") to onTvSend,
     ) else listOf(
         Triple(Line.PHONE_DEVICE, "Telefon", "Yakındaki telefona gönder ya da ondan al") to { sendToPhone(c, emptyList()) },
         Triple(Line.GLOBE, "iPhone, iPad veya bilgisayar", "Tarayıcıdan telefonundaki dosyaları aç, indir, yükle") to onLan,

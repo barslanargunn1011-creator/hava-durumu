@@ -64,7 +64,7 @@ val APPS = listOf(
     "com.barslan.galeri" to "Galeri", "com.barslan.dosyalar" to "Dosya Yöneticisi", "com.barslan.video" to "Video Oynatıcı",
     "com.barslan.kulaklik" to "Kulaklık", "com.barslan.spamengel" to "Spam Engel",
     "com.barslan.piyasa" to "Altın ve Döviz", "com.barslan.hesap" to "Hesap Makinesi", "com.barslan.sistem" to "Sistem Bilgisi",
-    "com.barslan.anaekran" to "BuGök (TV)",
+    "com.barslan.anaekran" to "Prizma Home (TV)",
     "com.barslan.kumanda" to "TV Kumandası", "com.barslan.duvar" to "Duvar Kâğıdı", "com.barslan.sifre" to "Şifreler",
     "com.barslan.ankara" to "Ankara Ulaşım", "com.barslan.mesai" to "Mesailerim", "com.barslan.arac" to "Araç Takip", "com.barslan.tarayici" to "Tarayıcı", "com.barslan.ev" to "Ev Masrafları", "com.barslan.klavye" to "Klavye", "com.barslan.eposta" to "BMail",)
 

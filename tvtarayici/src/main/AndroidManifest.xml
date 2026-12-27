@@ -25,7 +25,7 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- BuGök güncellenirken önde durur, bitince BuGök'ü açar. -->
+        <!-- Prizma Home güncellenirken önde durur, bitince Prizma Home'u açar. -->
         <activity
             android:name=".UpdateCover"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

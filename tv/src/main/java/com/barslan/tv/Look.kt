@@ -23,6 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,7 +49,7 @@ import kotlinx.coroutines.withContext
 object Look {
     const val PHOTO = -1
 
-    /** Sol üstten sağ alta renk geçişleri. İlki BuGök'ün kendi arka planı. */
+    /** Sol üstten sağ alta renk geçişleri. İlki Prizma Home'un kendi arka planı. */
     val WALLS: List<List<Color>> = listOf(
         listOf(Color(0xFF221B31), Color(0xFF443650), Color(0xFF7E6264), Color(0xFFA08074)),
         listOf(Color(0xFF07090F), Color(0xFF10141F), Color(0xFF1A2130), Color(0xFF242C3D)),
@@ -124,6 +126,11 @@ fun LookSettings(s: LauncherState, first: FocusRequester) {
             item { Action("Başlangıç: %02d:00".format(s.nightStart)) { s.setNight(start = (s.nightStart + 1) % 24) } }
             item { Action("Bitiş: %02d:00".format(s.nightEnd)) { s.setNight(end = (s.nightEnd + 1) % 24) } }
             item { Action("Karartma: ${Look.DIM[s.nightDim].second}") { s.setNight(dim = (s.nightDim + 1) % Look.DIM.size) } }
+        }
+        item { Text("Uygulama simgesi", fontSize = 15.sp, color = Faint, modifier = Modifier.padding(top = 6.dp)) }
+        item {
+            var acik by remember { mutableStateOf(Simge.acikMi(ctx)) }
+            Action("Prizma Home simgesi: " + if (acik) "Aydınlık" else "Koyu") { acik = !acik; Simge.sec(ctx, acik) }
         }
         item { Text("Maç kartı", fontSize = 15.sp, color = Faint, modifier = Modifier.padding(top = 6.dp)) }
         item { Action("Beşiktaş ve milli maçlar: " + if (s.matchesOn) "Açık" else "Kapalı") { s.toggleMatches() } }

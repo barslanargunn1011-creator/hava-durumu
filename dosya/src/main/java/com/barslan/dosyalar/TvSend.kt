@@ -39,7 +39,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 // =====================================================================
-// TV'ye gönder: aynı Wi-Fi'daki BuGök'ü bulur, dosyaları gönderir (APK ise TV kurulumu açar).
+// TV'ye gönder: aynı Wi-Fi'daki Prizma Home'u bulur, dosyaları gönderir (APK ise TV kurulumu açar).
 // TV her gönderimde ekranda onay sorar. TV'deki dosyalar: TV'den izin alıp gelen dosyaları indirir.
 // =====================================================================
 
@@ -115,7 +115,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
 
         val running = jobs
         if (running == null) {
-            Text("Telefon ve TV aynı Wi-Fi'da olmalı, TV'de BuGök (eski adı TV Başlatıcı) kurulu olmalı.",
+            Text("Telefon ve TV aynı Wi-Fi'da olmalı, TV'de Prizma Home (eski adı BuGök) kurulu olmalı.",
                 Modifier.padding(horizontal = 24.dp, vertical = 8.dp), fontSize = 13.sp, color = T_MUTED)
             Column(Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(22.dp)).background(T_CARD).padding(8.dp)) {
                 tvs.forEach { tv ->
@@ -135,7 +135,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (searching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = T_ACCENT)
                         Text(
-                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de BuGök'ü bir kez aç, sonra tekrar dene.",
+                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de Prizma Home'u bir kez aç, sonra tekrar dene.",
                             Modifier.padding(start = 12.dp), color = T_MUTED, fontSize = 14.sp
                         )
                     }
@@ -179,7 +179,7 @@ fun TvSendScreen(files: List<File>, onBack: () -> Unit) {
     }
 }
 
-/** BuGök kurulu TV'leri ağda arar; bulduğu her TV için [onFound] ana iş parçacığında çağrılır. Durdurmak için dönen fonksiyonu çağır. */
+/** Prizma Home kurulu TV'leri ağda arar; bulduğu her TV için [onFound] ana iş parçacığında çağrılır. Durdurmak için dönen fonksiyonu çağır. */
 private fun discoverTvs(context: Context, onFound: (Tv) -> Unit): () -> Unit {
     val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     val main = Handler(Looper.getMainLooper())
@@ -372,7 +372,7 @@ fun TvFilesScreen(onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (searching) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = T_ACCENT)
                         Text(
-                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de BuGök açık olmalı.",
+                            if (searching) "TV aranıyor…" else "TV bulunamadı. TV'de Prizma Home açık olmalı.",
                             Modifier.padding(start = 12.dp), color = T_MUTED, fontSize = 14.sp
                         )
                     }
@@ -411,7 +411,7 @@ private fun requestBrowse(context: Context, tv: Tv): String {
             200 -> { TvTrust.keep(context, tv, c); c.inputStream.bufferedReader().readText().trim() }
             403 -> { TvTrust.forget(context, tv); throw IOException("TV'de izin verilmedi") }
             409 -> throw IOException("TV şu an başka bir istekle meşgul")
-            404 -> throw IOException("TV'deki BuGök'ü güncelle (bu özellik yeni sürümde)")
+            404 -> throw IOException("TV'deki Prizma Home'u güncelle (bu özellik yeni sürümde)")
             else -> throw IOException("TV yanıt vermedi (${c.responseCode})")
         }
     } catch (e: java.net.ConnectException) {

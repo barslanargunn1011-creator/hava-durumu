@@ -194,6 +194,7 @@ fun FilesScreen(s: LauncherState) {
     var menu by remember { mutableStateOf<File?>(null) }
     val first = rememberAutoFocus()
     Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 32.dp)) {
+        Marka(modifier = Modifier.padding(bottom = 10.dp))
         Text("Gelen dosyalar", fontSize = 34.sp, fontWeight = FontWeight.Bold)
         Text(
             "Telefonda Dosya Yöneticisi › Gönder ve al. Fotoğraf ve videolar burada açılır; ◀ ▶ gez, OK gösteriyi başlatır." +

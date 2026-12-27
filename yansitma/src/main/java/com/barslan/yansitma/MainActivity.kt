@@ -133,7 +133,7 @@ private fun Screen() {
             Text("TV ile birlikte kullanım", color = INK, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
             Text(
-                "TV'de BuGök Ana Ekran'daki Ekran yansıtma kısayolunu açın, sonra bu telefonda TV'yi seçin.",
+                "TV'de Prizma Home'daki Ekran yansıtma kısayolunu açın, sonra bu telefonda TV'yi seçin.",
                 color = MUTED, fontSize = 13.sp
             )
         }

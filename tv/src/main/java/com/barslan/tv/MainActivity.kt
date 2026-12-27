@@ -159,7 +159,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Ana ekran şu an görünüyor mu (görünmüyorsa Android ekran açmayı kısıtlar). */
         @Volatile var visible = false
-        /** En son açık olan uygulama BuGök mü; ekran kapanınca değişmez. */
+        /** En son açık olan uygulama Prizma Home mü; ekran kapanınca değişmez. */
         @Volatile var front = false
     }
 

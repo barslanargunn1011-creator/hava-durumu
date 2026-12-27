@@ -108,6 +108,7 @@ fun SettingsScreen(s: LauncherState) {
 
     Row(Modifier.fillMaxSize().padding(start = 56.dp, end = 40.dp, top = 36.dp, bottom = 24.dp)) {
         Column(Modifier.width(420.dp).fillMaxHeight()) {
+            Marka(modifier = Modifier.padding(bottom = 12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(46.dp).glass(RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Settings, null, tint = Color.White, modifier = Modifier.size(24.dp))
@@ -270,7 +271,7 @@ private fun Panel(s: LauncherState, item: SettingsItem, first: FocusRequester, p
         SettingsItem.About -> {
             InfoLine("Cihaz", Device.model)
             InfoLine("Sistem", Device.android)
-            InfoLine("BuGök", BuildConfig.VERSION_NAME)
+            InfoLine("Prizma Home", BuildConfig.VERSION_NAME)
             InfoLine("Hava verisi", "Open-Meteo (CC BY 4.0)")
             Spacer(Modifier.height(12.dp))
             Action("Cihaz bilgisi", first) { open(Settings.ACTION_DEVICE_INFO_SETTINGS) }
@@ -414,7 +415,7 @@ private fun TransferSettings(s: LauncherState, first: FocusRequester) {
                     val uri = android.net.Uri.parse("package:${ctx.packageName}")
                     s.start(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, uri), Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
                 }
-                Info("Açılan ekranda BuGök'e izin ver. Bu izin yokken istekler yalnızca ana ekrandayken görünür. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
+                Info("Açılan ekranda Prizma Home'a izin ver. Bu izin yokken istekler yalnızca ana ekrandayken görünür. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
             }
         }
         item {
@@ -458,7 +459,7 @@ private fun UpdateSettings(s: LauncherState, first: FocusRequester) {
             }
             else Column {
                 Action("Ana ekrana dön iznini aç") { Comeback.openPermission(s, ctx) }
-                Info("İzin yokken güncelleme bitince TV en son açık uygulamaya döner. Açılan ekranda BuGök'e izin ver. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
+                Info("İzin yokken güncelleme bitince TV en son açık uygulamaya döner. Açılan ekranda Prizma Home'a izin ver. Ekran açılmazsa bilgisayardan:\nadb shell appops set ${ctx.packageName} SYSTEM_ALERT_WINDOW allow")
             }
         }
         item {

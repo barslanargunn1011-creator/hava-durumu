@@ -160,7 +160,7 @@ class Inbox private constructor(context: Context) {
     private fun announce(port: Int) {
         val nsd = appContext.getSystemService(Context.NSD_SERVICE) as NsdManager
         val info = NsdServiceInfo().apply {
-            serviceName = "BuGök (${Build.MODEL})"
+            serviceName = "Prizma Home (${Build.MODEL})"
             serviceType = SERVICE_TYPE
             setPort(port)
         }
@@ -200,7 +200,7 @@ class Inbox private constructor(context: Context) {
                     parts[0] == "POST" && uri.path == "/launch" -> launch(uri, trust, out)
                     parts[0] == "GET" && uri.path == "/list" -> list(uri, out)
                     parts[0] == "GET" && uri.path == "/download" -> download(uri, out)
-                    parts[0] == "GET" && uri.path == "/ping" -> respond(out, 200, "BuGök")
+                    parts[0] == "GET" && uri.path == "/ping" -> respond(out, 200, "Prizma Home")
                     else -> respond(out, 404, "")
                 }
             } catch (e: Exception) {
