@@ -150,11 +150,15 @@ private val TR = Locale("tr")
 private fun plain(s: String) = java.text.Normalizer.normalize(s.trim().lowercase(TR).replace('ı', 'i'), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 private fun matches(a: App, q: String) = plain(q).let { k -> listOf(a.name, a.about, a.category).any { plain(it).contains(k) } }
 
+/** Tema seçimi: -1 henüz okunmadı, 0 sistem, 1 açık, 2 koyu. */
+private val temaMod = mutableIntStateOf(-1)
+
 @Composable
 private fun Root(startTab: MutableIntState) {
-    val dark = isSystemInDarkTheme()
-    val p = remember(dark) { Pal(dark) }
     val c = LocalContext.current
+    if (temaMod.intValue < 0) temaMod.intValue = c.getSharedPreferences("magaza", 0).getInt("tema", 0)
+    val dark = when (temaMod.intValue) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
+    val p = remember(dark) { Pal(dark) }
     var tab by startTab
     var section by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
@@ -621,6 +625,15 @@ private fun Prefs(p: Pal) {
             SwitchRow(p, "Otomatik güncelle", "Altı saatte bir kontrol eder, yeni sürümleri kendi kurar", auto) { auto = it; Store.setAutoUpdate(c, it) }
             HorizontalDivider(Modifier.padding(horizontal = 18.dp), color = p.line)
             SwitchRow(p, "Yalnızca Wi-Fi'de", "Mobil veri harcamasın", wifi) { wifi = it; Store.setWifiOnly(c, it) }
+        }
+        Text("Tema", Modifier.padding(start = 8.dp, top = 22.dp, bottom = 8.dp), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Sistem", "Açık", "Koyu").forEachIndexed { i, ad ->
+                FilterChip(selected = temaMod.intValue == i, onClick = {
+                    temaMod.intValue = i
+                    c.getSharedPreferences("magaza", 0).edit().putInt("tema", i).apply()
+                }, label = { Text(ad) }, modifier = Modifier.weight(1f))
+            }
         }
         Store.tick.value // ayarlardan dönünce izin durumu yenilensin
         Text("Başka uygulamadayken", Modifier.padding(start = 8.dp, top = 22.dp, bottom = 8.dp), color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
