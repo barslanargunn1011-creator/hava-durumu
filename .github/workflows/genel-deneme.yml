@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - run: sed -i 's/"arm64-v8a"/"arm64-v8a", "x86_64"/' ankara/build.gradle.kts arac/build.gradle.kts dosya/build.gradle.kts ev/build.gradle.kts iptv/build.gradle.kts
+      - run: sed -i -E 's/abiFilters \+= .*/abiFilters += listOf("x86_64") }/' ankara/build.gradle.kts arac/build.gradle.kts dosya/build.gradle.kts ev/build.gradle.kts iptv/build.gradle.kts
       - run: gradle :telefon:assembleDebug :tvtarayici:assembleDebug :video:assembleDebug :yansitma:assembleDebug :yedek:assembleDebug :ankara:assembleDebug :arac:assembleDebug :dosya:assembleDebug :ev:assembleDebug :iptv:assembleDebug
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
