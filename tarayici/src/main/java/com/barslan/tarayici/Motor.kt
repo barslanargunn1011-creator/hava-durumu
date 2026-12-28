@@ -29,6 +29,8 @@ class Sekme(val id: Long, val gizli: Boolean, url: String = "", baslik: String =
     var web by mutableStateOf<WebView?>(null); var resim by mutableStateOf<Bitmap?>(null)
     var durum: Bundle? = null; var son = 0L; var sonArama = ""; var sonDeneme = 0L; var belge: ScriptHandler? = null; var gpc: ScriptHandler? = null; var zum: ScriptHandler? = null
     @Volatile var host = ""
+    /** Sayfada oynayan ya da küçük pencereden duraklatılan video. */
+    var video: Oynayan? = null
     /** Bu sayfada görülen videolar. */
     val videolar = mutableStateListOf<Bulunan>()
     val ev get() = url.isEmpty()
@@ -53,11 +55,14 @@ class Motor(val act: MainActivity) {
     var gizliAcik by mutableStateOf(false); private val bekleyen = HashMap<String, Pair<String, String>>()
     /** Kısayoldan gelen, açılacak pano. */
     var acilacak by mutableStateOf("")
+    /** Uygulama küçük pencerede. */
+    var kucuk by mutableStateOf(false)
     var bulunan by mutableStateOf(""); var vpnDurum by mutableStateOf("")
     private var no = System.currentTimeMillis()
     private val yukseltilen = HashMap<String, Long>(); private val httpKalan = HashSet<String>()
     private val js: String by lazy { act.assets.open("cerez.js").bufferedReader().readText() }
     private val tamJs: String by lazy { act.assets.open("tam.js").bufferedReader().readText() }
+    private val kucukJs: String by lazy { act.assets.open("kucuk.js").bufferedReader().readText() }
     private val cokProfil = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
 
     private var vekil: DnsVekil? = null; private var dnsBekle = false; private var vekilVar = false
@@ -136,7 +141,7 @@ class Motor(val act: MainActivity) {
         val w = s.web ?: return
         s.durum = if (sakla) Bundle().also { w.saveState(it) } else null
         if (s.gizli && !sakla) w.clearCache(true)
-        s.web = null; s.belge = null; s.gpc = null; s.zum = null; (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy()
+        s.web = null; s.video = null; s.belge = null; s.gpc = null; s.zum = null; (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy()
     }
     /** En çok 6 sayfa bellekte durur; eskiler kapatılır, dönünce yeniden açılır. */
     private fun ayikla() { val canli = sekmeler.filter { it.web != null && it.id != secili }.sortedBy { it.son }; canli.take(maxOf(0, canli.size - 5)).forEach { yokEt(it, true) } }
@@ -205,6 +210,13 @@ class Motor(val act: MainActivity) {
             if (ayar.gpc) s.gpc = WebViewCompat.addDocumentStartJavaScript(w, "try{if(!/(^|\\.)google\\./.test(location.hostname))Object.defineProperty(Navigator.prototype,'globalPrivacyControl',{get:function(){return true},configurable:true})}catch(e){}", setOf("*"))
         }
     }
+    /** V:1:çerçeve:en:boy oynuyor, V:0:çerçeve durdu. */
+    private fun videoGeldi(s: Sekme, t: String, kanal: androidx.webkit.JavaScriptReplyProxy) {
+        val p = t.split(':'); val no = p.getOrNull(2) ?: return; val e = s.video
+        if (p[1] == "1") s.video = Oynayan(no, p.getOrNull(3)?.toIntOrNull() ?: 0, p.getOrNull(4)?.toIntOrNull() ?: 0, true, kanal)
+        else if (e?.no == no) s.video = Oynayan(no, e.en, e.boy, false, e.kanal) else return
+        if (s === sekme) act.kucuk.yenile()
+    }
     private fun betik() = js.replace("__KAPALI__", JSONArray(ayar.kapali.toList()).toString())
     private fun cerezci(s: Sekme, w: WebView): CookieManager = if (s.gizli && cokProfil) WebViewCompat.getProfile(w).cookieManager else CookieManager.getInstance()
 
@@ -218,8 +230,8 @@ class Motor(val act: MainActivity) {
             if (s.gizli) cacheMode = WebSettings.LOAD_NO_CACHE
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
-            WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, mesaj, _, _, _ -> val t = mesaj.data ?: ""; if (t.startsWith("D:")) dosyaGeldi(t) else if (t == "T:yatay") { if (tam != null) act.yatay() } else if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(w, tamJs, setOf("*"))
+            WebViewCompat.addWebMessageListener(w, "bkoruma", setOf("*")) { _, mesaj, _, _, kanal -> val t = mesaj.data ?: ""; if (t.startsWith("V:")) videoGeldi(s, t, kanal) else if (t.startsWith("D:")) dosyaGeldi(t) else if (t == "T:yatay") { if (tam != null) act.yatay() } else if (!s.cerez) { s.cerez = true; degis { it.copy(cerez = it.cerez + 1) } } }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) { WebViewCompat.addDocumentStartJavaScript(w, tamJs, setOf("*")); WebViewCompat.addDocumentStartJavaScript(w, kucukJs, setOf("*")) }
         w.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
         uygula(s, w)
         w.webViewClient = istemci(s); w.webChromeClient = krom(s)
@@ -260,6 +272,7 @@ class Motor(val act: MainActivity) {
         override fun onPageStarted(v: WebView, u: String, f: Bitmap?) {
             if (u.startsWith("http")) { s.host = Uri.parse(u).host?.lowercase() ?: ""; s.url = u }
             s.engel = 0; s.cerez = false; s.hata = null; s.ilerleme = 5; s.videolar.clear()
+            if (s.video != null) { s.video = null; if (s === sekme) act.kucuk.yenile() }
             // Google'ın "JavaScript'i etkinleştirin" sayfası: scriptler açıksa aramaya kendiliğinden geri dön
             if (u.contains("google.") && u.contains("/enablejs")) {
                 if (ayar.jsVar(s.host) && System.currentTimeMillis() - s.sonDeneme > 20_000) { s.sonDeneme = System.currentTimeMillis(); val hedef = s.sonArama.ifEmpty { "https://${s.host}/" }; ana.post { js(v, s.host); v.loadUrl(hedef) } }
@@ -290,7 +303,7 @@ class Motor(val act: MainActivity) {
             } + if (vpnDurum == "Açık") " VPN açık; Orbot'un ya da sunucunun çalıştığını kontrol et." else if (vekil != null) " Özel DNS açık: site bulunamamış, engellenmiş ya da DNS yanıt vermemiş olabilir." else ""
         }
         override fun onReceivedSslError(v: WebView, h: SslErrorHandler, e: SslError) { h.cancel(); if (e.url == v.url || Uri.parse(e.url).host == s.host) s.hata = "Bu sitenin güvenlik sertifikası geçersiz. Bilgilerin çalınabileceği için açılmadı." }
-        override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { if (s.web === v) { s.web = null; s.belge = null; s.gpc = null; s.zum = null; s.hata = "Sayfa beklenmedik şekilde kapandı." }; (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy(); return true }
+        override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { if (s.web === v) { s.web = null; s.video = null; s.belge = null; s.gpc = null; s.zum = null; s.hata = "Sayfa beklenmedik şekilde kapandı." }; (v.parent as? android.view.ViewGroup)?.removeView(v); v.destroy(); return true }
     }
 
     private fun krom(s: Sekme) = object : WebChromeClient() {

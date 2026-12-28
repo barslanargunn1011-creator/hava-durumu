@@ -242,6 +242,7 @@ fun Ayarlar(m: Motor, kapat: () -> Unit) {
                 var iller by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth().clickable { iller = true }.padding(vertical = 14.dp)) { Text("İl (hava ve namaz için)", Modifier.weight(1f), color = Yazi, fontSize = 16.sp); Text(a.il, color = Mavi, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
                 if (iller) IlListesi(m) { iller = false }
+                Anahtar("Küçük pencerede video", "Başka uygulamaya geçince oynayan video köşede sürer.", a.kucuk) { v -> d { it.copy(kucuk = v) } }
                 Anahtar("Veri ve pil tasarrufu", "Resimler ve kendiliğinden başlayan videolar yüklenmez.", a.tasarruf) { v -> d { it.copy(tasarruf = v) } }
                 Anahtar("Karanlık sayfa", "Açık renkli siteleri koyulaştırır.", a.karanlik) { v -> d { it.copy(karanlik = v) } }
                 Anahtar("Her sitede yakınlaştırabil", "Yakınlaştırmayı engelleyen sitelerde de.", a.zum) { v -> d { it.copy(zum = v) } }

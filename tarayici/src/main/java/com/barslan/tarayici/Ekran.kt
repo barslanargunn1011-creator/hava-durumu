@@ -66,6 +66,7 @@ fun Ekran(m: Motor) {
     val s = m.sekme; val a = m.veri.ayar
     var pano by remember { mutableStateOf("") }
     LaunchedEffect(m.secili) { m.hazirla() }
+    LaunchedEffect(m.secili, s.ev, a.kucuk) { m.act.kucuk.yenile() }
     // Gizli sekmede ekran görüntüsü alınamaz, son uygulamalarda görünmez
     LaunchedEffect(s.gizli) { m.act.window.run { if (s.gizli) addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } }
     LaunchedEffect(m.acilacak) { if (m.acilacak.isNotEmpty()) { pano = m.acilacak.removePrefix("-"); m.acilacak = "" } }
@@ -76,8 +77,8 @@ fun Ekran(m: Motor) {
 
     Box(Modifier.fillMaxSize().background(zemin)) {
         if (s.ev && !s.gizli) Gokyuzu(Modifier.fillMaxWidth().height(330.dp))
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            if (!a.altta) Cubuk(m, s) { pano = it }
+        Column(if (m.kucuk) Modifier.fillMaxSize().background(Color.Black) else Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+            if (!a.altta && !m.kucuk) Cubuk(m, s) { pano = it }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (s.ev) AnaSayfa(m, s) { pano = it }
                 else {
@@ -87,18 +88,18 @@ fun Ekran(m: Motor) {
                     }
                     s.hata?.let { h -> Hata(m, h) }
                 }
-                if (s.ilerleme < 100 && !s.ev) LinearProgressIndicator({ s.ilerleme / 100f }, Modifier.fillMaxWidth().height(3.dp).align(if (a.altta) Alignment.BottomCenter else Alignment.TopCenter), color = Mavi, trackColor = Color.Transparent, drawStopIndicator = {})
+                if (s.ilerleme < 100 && !s.ev && !m.kucuk) LinearProgressIndicator({ s.ilerleme / 100f }, Modifier.fillMaxWidth().height(3.dp).align(if (a.altta) Alignment.BottomCenter else Alignment.TopCenter), color = Mavi, trackColor = Color.Transparent, drawStopIndicator = {})
             }
-            if (!s.ev && s.hata == null && !a.jsVar(s.host)) Row(Modifier.fillMaxWidth().background(Color(0xFFFFE9C7)).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!m.kucuk && !s.ev && s.hata == null && !a.jsVar(s.host)) Row(Modifier.fillMaxWidth().background(Color(0xFFFFE9C7)).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Scriptler kapalı, sayfa düzgün çalışmayabilir", Modifier.weight(1f), color = Koyu, fontSize = 14.sp); TextButton({ m.scriptAc() }) { Text("Aç") }
             }
-            if (!s.ev && a.tasarruf) Row(Modifier.fillMaxWidth().background(AcikMavi).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text("Veri tasarrufu açık, resimler yüklenmiyor", Modifier.weight(1f), color = Yazi, fontSize = 14.sp); TextButton({ m.ayarla { it.copy(tasarruf = false) }; m.yenile() }) { Text("Kapat") } }
-            if (pano == "bul") Bul(m, s) { pano = "" }
-            if (a.altta) Cubuk(m, s) { pano = it }
+            if (!m.kucuk && !s.ev && a.tasarruf) Row(Modifier.fillMaxWidth().background(AcikMavi).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) { Text("Veri tasarrufu açık, resimler yüklenmiyor", Modifier.weight(1f), color = Yazi, fontSize = 14.sp); TextButton({ m.ayarla { it.copy(tasarruf = false) }; m.yenile() }) { Text("Kapat") } }
+            if (pano == "bul" && !m.kucuk) Bul(m, s) { pano = "" }
+            if (a.altta && !m.kucuk) Cubuk(m, s) { pano = it }
         }
-        BackHandler { if (!m.geri()) m.act.moveTaskToBack(true) }
+        BackHandler { if (!m.geri() && !m.act.kucuk.gir()) m.act.moveTaskToBack(true) }
 
-        when (pano) {
+        when (if (m.kucuk) "" else pano) {
             "adres" -> AdresYaz(m, s, false, { pano = it }, kapat)
             "zeka" -> AdresYaz(m, s, true, { pano = it }, kapat)
             "haber" -> Haberler(m, kapat)
@@ -117,7 +118,7 @@ fun Ekran(m: Motor) {
             "video" -> Videolar(m, s, kapat)
             "kalkan" -> Kalkan(m, s, { pano = it }, kapat)
         }
-        m.kapandi?.let { y -> Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 90.dp, start = 16.dp, end = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (gece) Color(0xFF3A4150) else Koyu).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!m.kucuk) m.kapandi?.let { y -> Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 90.dp, start = 16.dp, end = 16.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (gece) Color(0xFF3A4150) else Koyu).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Kapatıldı: ${y.ad}", Modifier.weight(1f), color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis); TextButton({ m.geriAc(y); pano = "" }) { Text("Geri aç", color = Color(0xFF9CC2FF)) } } }
         if (m.kilitli) Column(Modifier.fillMaxSize().background(Mor).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}, verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.Lock, null, Modifier.size(56.dp), tint = Color.White); Text("Gizli sekmeler kilitli", Modifier.padding(16.dp), color = Color.White, fontSize = 20.sp)
@@ -126,7 +127,7 @@ fun Ekran(m: Motor) {
         }
         m.tam?.let { v -> AndroidView({ v }, Modifier.fillMaxSize().background(Color.Black)); BackHandler { m.geri() } }
         m.soru?.let { q -> AlertDialog({ m.soru = null; q.yanit(false) }, { TextButton({ m.soru = null; q.yanit(true) }) { Text(q.evet) } }, dismissButton = { TextButton({ m.soru = null; q.yanit(false) }) { Text("Vazgeç") } }, text = { Text(q.metin, fontSize = 16.sp) }) }
-        m.uzun?.let { u -> UzunBas(m, s, u) }
+        if (!m.kucuk) m.uzun?.let { u -> UzunBas(m, s, u) }
     }
 }
 

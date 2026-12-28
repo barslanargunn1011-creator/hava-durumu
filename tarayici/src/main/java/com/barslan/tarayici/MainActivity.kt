@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
     lateinit var motor: Motor
+    lateinit var kucuk: Kucuk
     private var dosyaCb: ValueCallback<Array<Uri>>? = null
     private var izinCb: (() -> Unit)? = null
     private val dosya = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bar = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT); enableEdgeToEdge(bar, bar)
-        motor = Motor(this)
+        motor = Motor(this); kucuk = Kucuk(this, motor)
         if (savedInstanceState == null) al(intent)
         setContent {
             val g = when (motor.veri.ayar.tema) { 1 -> false; 2 -> true; else -> androidx.compose.foundation.isSystemInDarkTheme() }
@@ -70,7 +71,13 @@ class MainActivity : ComponentActivity() {
         if (u != null) motor.mesaj(runCatching { val l = ImDosya.oku(contentResolver.openInputStream(u)!!.use { it.readBytes() }.toString(Charsets.UTF_8)); val yeni = l.filter { y -> motor.veri.imler.none { it.url == y.url } }
             motor.degis { it.copy(imler = it.imler + yeni) }; if (l.isEmpty()) "Bu dosyada yer imi yok" else "${yeni.size} yer imi eklendi" }.getOrDefault("Dosya okunamadı"))
     }
-    override fun onDestroy() { motor.yikil(); super.onDestroy() }
+    // Android 12 ve sonrası küçük pencereyi kendisi açar (Kucuk.ayar); öncekilerde ana ekrana dönerken biz açarız
+    override fun onUserLeaveHint() { super.onUserLeaveHint(); if (android.os.Build.VERSION.SDK_INT < 31) kucuk.gir() }
+    override fun onPictureInPictureModeChanged(acik: Boolean, yeni: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(acik, yeni)
+        kucuk.degisti(acik, !acik && !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
+    }
+    override fun onDestroy() { kucuk.birak(); motor.yikil(); super.onDestroy() }
 
     fun dosyaSec(cb: ValueCallback<Array<Uri>>, p: WebChromeClient.FileChooserParams): Boolean {
         dosyaCb?.onReceiveValue(null); dosyaCb = cb

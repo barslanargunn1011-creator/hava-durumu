@@ -22,7 +22,7 @@ data class Ayar(
     val vpn: Int = 0, val vpnOto: Boolean = true, val sunucu: String = "",
     /** [dns] seçili sunucu, [dnsKendi] kullanıcının yazdığı; ikincisi yalnızca kullanıcı silince silinir */
     val dnsAcik: Boolean = false, val dns: String = "", val dnsKendi: String = "",
-    val oneri: Boolean = true, val takip: Boolean = true, val kilit: Boolean = false, val zum: Boolean = true, val tasarruf: Boolean = false, val gecis: Boolean = true,
+    val oneri: Boolean = true, val takip: Boolean = true, val kilit: Boolean = false, val zum: Boolean = true, val tasarruf: Boolean = false, val kucuk: Boolean = true, val gecis: Boolean = true,
     /** Korumanın kapatıldığı ve scriptin engellendiği siteler */
     val kapali: Set<String> = emptySet(), val scriptsiz: Set<String> = emptySet(),
     /** 0 sistem, 1 gündüz, 2 gece */
@@ -34,7 +34,7 @@ data class Ayar(
     fun ara(q: String, gizli: Boolean) = MOTORLAR[(if (gizli) gizliMotor else motor).coerceIn(MOTORLAR.indices)].second + URLEncoder.encode(q, "UTF-8")
     fun json() = JSONObject().put("engel", engel).put("cerez", cerez).put("ucuncu", ucuncu).put("https", https).put("sadeceHttps", sadeceHttps).put("script", script).put("gpc", gpc).put("pencere", pencere)
         .put("sosyal", JSONArray(sosyal.toList())).put("guvenli", guvenli).put("motor", motor).put("gizliMotor", gizliMotor).put("altta2", altta).put("karanlik", karanlik).put("yazi", yazi).put("masaustu", masaustu)
-        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu).put("dns", dns).put("dnsAcik", dnsAcik).put("dnsKendi", dnsKendi).put("oneri", oneri).put("takip", takip).put("kilit", kilit).put("zum", zum).put("tasarruf", tasarruf).put("gecis", gecis)
+        .put("otoOynat", otoOynat).put("cikinca", cikinca).put("gecmisTut", gecmisTut).put("uygulama", uygulama).put("vpn", vpn).put("vpnOto", vpnOto).put("sunucu", sunucu).put("dns", dns).put("dnsAcik", dnsAcik).put("dnsKendi", dnsKendi).put("oneri", oneri).put("takip", takip).put("kilit", kilit).put("zum", zum).put("tasarruf", tasarruf).put("kucuk", kucuk).put("gecis", gecis)
         .put("kapali", JSONArray(kapali.toList())).put("scriptsiz", JSONArray(scriptsiz.toList())).put("tema", tema).put("il", il).put("kartlar", kartlar)
     companion object {
         fun aramaMi(h: String) = Regex("(www\\.)?google\\.[a-z.]{2,6}").matches(h) || h in setOf("duckduckgo.com", "search.brave.com", "www.bing.com", "yandex.com.tr", "www.startpage.com", "translate.google.com", "consent.google.com")
@@ -42,7 +42,7 @@ data class Ayar(
         fun oku(o: JSONObject) = Ayar(o.optInt("engel", 1), o.optBoolean("cerez", true), o.optBoolean("ucuncu", true), o.optBoolean("https", true), o.optBoolean("sadeceHttps"), o.optBoolean("script"),
             o.optBoolean("gpc", true), o.optBoolean("pencere", true), o.set("sosyal"), o.optBoolean("guvenli", true), o.optInt("motor"), o.optInt("gizliMotor", 1), o.optBoolean("altta2", false), o.optBoolean("karanlik"),
             o.optInt("yazi", 100), o.optBoolean("masaustu"), o.optBoolean("otoOynat"), o.optBoolean("cikinca"), o.optBoolean("gecmisTut", true), o.optBoolean("uygulama", true), o.optInt("vpn"), o.optBoolean("vpnOto", true),
-            o.optString("sunucu"), o.optBoolean("dnsAcik", o.optString("dns").isNotEmpty()), o.optString("dns"), o.optString("dnsKendi", o.optString("dns").let { d -> if (HAZIR_DNS.any { it.second == d }) "" else d }), o.optBoolean("oneri", true), o.optBoolean("takip", true), o.optBoolean("kilit"), o.optBoolean("zum", true), o.optBoolean("tasarruf"), o.optBoolean("gecis", true), o.set("kapali"), o.set("scriptsiz"), o.optInt("tema"), o.optString("il", "Ankara"), o.optBoolean("kartlar", true))
+            o.optString("sunucu"), o.optBoolean("dnsAcik", o.optString("dns").isNotEmpty()), o.optString("dns"), o.optString("dnsKendi", o.optString("dns").let { d -> if (HAZIR_DNS.any { it.second == d }) "" else d }), o.optBoolean("oneri", true), o.optBoolean("takip", true), o.optBoolean("kilit"), o.optBoolean("zum", true), o.optBoolean("tasarruf"), o.optBoolean("kucuk", true), o.optBoolean("gecis", true), o.set("kapali"), o.set("scriptsiz"), o.optInt("tema"), o.optString("il", "Ankara"), o.optBoolean("kartlar", true))
     }
 }
 
