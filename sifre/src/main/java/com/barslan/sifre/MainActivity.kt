@@ -221,7 +221,7 @@ private fun ImportCard() {
 private fun DeleteAsk() {
     val c = LocalContext.current; val u = Aktarim.dosya ?: return
     AlertDialog(onDismissRequest = {}, title = { Text(Aktarim.sonuc) }, text = { Text("Şimdi dışa aktarılan dosyayı sil. İçinde bütün şifrelerin açık olarak yazıyor, başka uygulamalar da okuyabilir.") },
-        confirmButton = { TextButton({ val ok = runCatching { DocumentsContract.deleteDocument(c.contentResolver, u) }.getOrDefault(false); toast(c, if (ok) "Dosya silindi. Çöp kutusunda kaldıysa oradan da sil." else "Silinemedi. Dolap'tan elle sil."); Aktarim.dosya = null }) { Text("Dosyayı sil") } },
+        confirmButton = { TextButton({ val ok = runCatching { DocumentsContract.deleteDocument(c.contentResolver, u) }.getOrDefault(false); toast(c, if (ok) "Dosya silindi. Çöp kutusunda kaldıysa oradan da sil." else "Silinemedi. Dosya Yöneticisi'nden elle sil."); Aktarim.dosya = null }) { Text("Dosyayı sil") } },
         dismissButton = { TextButton({ Aktarim.dosya = null }) { Text("Ben silerim") } })
 }
 

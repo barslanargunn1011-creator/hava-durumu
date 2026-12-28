@@ -35,18 +35,21 @@ private fun ikonCiz(c: Context): ImageBitmap = ikon ?: Bitmap.createBitmap(432, 
 
 /** Ana ekranın üstündeki isim şeridi: uygulamanın adı, kısa özet, varsa düğmeler ve sağ köşeden taşan ikon. */
 @Composable
-fun IsimSeridi(ad: String, alt: String, sol: Long, sag: Long, m: Modifier = Modifier, dugme: @Composable RowScope.() -> Unit = {}) {
+fun IsimSeridi(ad: String, alt: String, sol: Long, sag: Long, m: Modifier = Modifier, dugme: (@Composable RowScope.() -> Unit)? = null) {
     val c = LocalContext.current
     Box(m.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(listOf(Color(sol), Color(sag))))) {
-        Box(Modifier.align(Alignment.TopEnd).wrapContentSize(Alignment.TopEnd, unbounded = true).offset(6.dp, (-22).dp).rotate(-12f).size(116.dp).clip(RoundedCornerShape(31.dp)), contentAlignment = Alignment.Center) {
-            Image(remember { ikonCiz(c) }, null, Modifier.requiredSize(174.dp))
-        }
-        Row(Modifier.fillMaxSize().padding(start = 18.dp, end = 124.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Sırayla: yazı, ikon, en sonda düğmeler. Düğme yoksa ikon köşeden taşar
+        Row(Modifier.fillMaxSize().padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(ad, color = Color.White, fontSize = if (ad.length > 14) 18.5.sp else 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(alt, color = Color(0xE6FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            dugme()
+            Box(Modifier.width(if (dugme == null) 106.dp else 112.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).offset(if (dugme == null) 1.dp else 0.dp, (-22).dp).rotate(-12f).size(116.dp).clip(RoundedCornerShape(31.dp)), contentAlignment = Alignment.Center) {
+                    Image(remember { ikonCiz(c) }, null, Modifier.requiredSize(174.dp))
+                }
+            }
+            if (dugme != null) Row(Modifier.padding(start = 6.dp, end = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { dugme() }
         }
     }
 }
