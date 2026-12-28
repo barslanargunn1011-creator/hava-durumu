@@ -101,8 +101,8 @@ fun Kok() {
 }
 
 @Composable
-private fun AltMenu(sek: Int, sec: (Int) -> Unit) = Row(Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(14.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Renk.panel.copy(alpha = 0.97f)).border(1.dp, Renk.kenar, RoundedCornerShape(30.dp)).padding(5.dp)) {
-    SEKME.forEachIndexed { i, (a, ik) -> Column(Modifier.weight(1f).clip(RoundedCornerShape(25.dp)).background(if (i == sek) Renk.dolu else Color.Transparent).clickable { sec(i) }.padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(ik, null, Modifier.size(25.dp), tint = if (i == sek) Color.White else Renk.yazi); Yazi1(if (i == 0) "Ana" else a, 11.sp, if (i == sek) Color.White else Renk.yazi, if (i == sek) FontWeight.Bold else FontWeight.Medium, satir = 1) } } }
+private fun AltMenu(sek: Int, sec: (Int) -> Unit) { val cam = rememberSiviCam(); Row(Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(14.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp)).background(Renk.panel.copy(alpha = 0.97f)).border(1.dp, Renk.kenar, RoundedCornerShape(30.dp)).padding(5.dp).siviCam(cam, sek, Renk.vurgu, Renk.koyu)) {
+    SEKME.forEachIndexed { i, (a, ik) -> Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(25.dp)).clickable { sec(i) }.padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) { Icon(ik, null, Modifier.size(25.dp), tint = if (i == sek) Renk.vurgu else Renk.yazi); Yazi1(if (i == 0) "Ana" else a, 11.sp, if (i == sek) Renk.vurgu else Renk.yazi, if (i == sek) FontWeight.Bold else FontWeight.Medium, satir = 1) } } } }
 
 /** TV yan menüsü: odak içerikteyken yalnız ikonlar, menüye gelince adlarıyla açılır ve içeriğin üstüne taşar. */
 @Composable

@@ -174,12 +174,12 @@ private fun App(openTarget: String?, crash: String?) {
                 contentAlignment = Alignment.Center
             ) { LineIcon(Line.PLUS, Color.White, 28.dp) }
             // Yüzen cam alt kapsül
+            val cam = rememberSiviCam()
             Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth()
-                .glass(RoundedCornerShape(32.dp), elevation = 14.dp).padding(5.dp)) {
+                .glass(RoundedCornerShape(32.dp), elevation = 14.dp).padding(5.dp).siviCam(cam, tab.ordinal, RED, false)) {
                 Tab.values().forEach { t ->
                     val on = tab == t
-                    val pill by animateColorAsState(if (on) RED.copy(alpha = 0.16f) else Color.Transparent, label = "hap")
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(pill).clickable { tab = t }.padding(vertical = 6.dp),
+                    Column(Modifier.weight(1f).camYer(cam, t.ordinal).clip(RoundedCornerShape(28.dp)).clickable { tab = t }.padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         LineIcon(when (t) { Tab.Month -> Line.GRID; Tab.Week -> Line.COLUMNS; Tab.Day -> Line.LIST; Tab.Matches -> Line.BALL; Tab.Settings -> Line.GEAR },
                             if (on) RED else Color(0xFF8E8E93), 22.dp)
