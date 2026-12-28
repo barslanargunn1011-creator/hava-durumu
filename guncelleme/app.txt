@@ -1,3 +1,4 @@
+Yeni: Bugün ne yapmalı. Şemsiye al, mont giy, araba yıkama gibi kısa öneriler; akşam 20.00'den sonra yarını söyler.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Yeni: Güneş ve Ay kartı. Gün doğumu, gün batımı, gündüz süresi, ayın evresi, sıradaki dolunay ve yeni ay.
 2×1 widget yenilendi: derece üstte, konum adı tam olarak altında, don ve sis gibi uyarılar en altta; hepsi ortalı ve daha büyük.

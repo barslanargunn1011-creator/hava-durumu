@@ -87,7 +87,7 @@ fun CalcApp() {
     var deg by remember { mutableStateOf(Hist.deg(c)) }
     var sciToggle by remember { mutableStateOf(Hist.sci(c)) }
     var hist by remember { mutableStateOf(Hist.load(c)) }
-    var page by remember { mutableIntStateOf(0) }   // 0 hesap, 1 geçmiş, 2 çevirici
+    var page by remember { mutableIntStateOf(0) }   // 0 hesap, 1 geçmiş, 2 çevirici, 3 kredi
     val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val sci = land || sciToggle
 
@@ -143,15 +143,18 @@ fun CalcApp() {
         when (page) {
             1 -> { HistoryPage(hist, onPick = { expr = it.replace(".", ""); done = true; page = 0 }, onClear = { hist = emptyList(); Hist.save(c, hist) }) { page = 0 }; BackHandler { page = 0 } }
             2 -> { ConverterPage(live) { page = 0 }; BackHandler { page = 0 } }
+            3 -> { ParaSayfasi { page = 0 }; BackHandler { page = 0 } }
             else -> Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = if (land) 12.dp else 16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Pill("☰ Geçmiş") { page = 1 }
                     Spacer(Modifier.width(8.dp))
                     Pill("⇄ Döviz / Birim") { page = 2 }
+                    if (land) { Spacer(Modifier.width(8.dp)); Pill("Kredi, taksit, KDV") { page = 3 } }
                     Spacer(Modifier.weight(1f))
                     if (sci) Pill(if (deg) "DEG" else "RAD") { deg = !deg; Hist.setDeg(c, deg) }
                     if (!land) { Spacer(Modifier.width(8.dp)); Pill(if (sciToggle) "Basit" else "Bilimsel") { sciToggle = !sciToggle; Hist.setSci(c, sciToggle) } }
                 }
+                if (!land) Row(Modifier.padding(top = 8.dp)) { Pill("Kredi, taksit, KDV") { page = 3 } }
                 // Ekran
                 Column(Modifier.fillMaxWidth().weight(1f).combinedClickable(onClick = {}, onLongClick = {
                     val t = live?.let { fmt(it) } ?: return@combinedClickable
