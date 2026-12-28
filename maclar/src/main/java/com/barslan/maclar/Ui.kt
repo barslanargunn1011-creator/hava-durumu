@@ -152,11 +152,11 @@ fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) 
 }
 
 @Composable
-fun Dugme(i: Ik, renk: Color = R_.yazi, bas: () -> Unit) = if (LocalSerit.current) SeritDugme(i, if (renk == R_.vurgu) Color(0xFFFFD54A) else Color.White, bas) else Box(Modifier.size(44.dp).clip(CircleShape).background(R_.kart).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk) }
+fun Dugme(i: Ik, renk: Color = R_.yazi, bas: () -> Unit) = if (LocalSerit.current) SeritDugme(i, if (renk == R_.vurgu) Color(0xFFFFD54A) else Color.White, bas = bas) else Box(Modifier.size(44.dp).clip(CircleShape).background(R_.kart).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk) }
 /** Şeridin içindeyken düğmeler saydam camdır. */
 val LocalSerit = staticCompositionLocalOf { false }
 @Composable
-fun SeritDugme(i: Ik, renk: Color = Color.White, bas: () -> Unit) = Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0x5C0C1016)).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk, 20.dp) }
+fun SeritDugme(i: Ik, renk: Color = Color.White, zemin: Color = Color(0x5C0C1016), bas: () -> Unit) = Box(Modifier.size(42.dp).clip(CircleShape).background(zemin).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk, 20.dp) }
 
 /** İçerideki sayfanın sabit şeritte görünen başlığı ve düğmeleri. */
 class SayfaBasligi(val ad: String, val geri: () -> Unit, val ara: Boolean, val sag: @Composable RowScope.() -> Unit)

@@ -2,6 +2,7 @@ package com.barslan.maclar
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -20,17 +21,17 @@ import androidx.compose.ui.unit.sp
 
 /** Ana ekranların üstündeki isim şeridi: uygulamanın adı, kısa özet ve sağ köşeden taşan ikonu. */
 @Composable
-fun Serit(ad: String, alt: String, renkler: List<Color>, m: Modifier = Modifier, geri: (() -> Unit)? = null, dugme: @Composable () -> Unit = {}) =
-    Box(m.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(renkler))) {
+fun Serit(ad: String, alt: String, renkler: List<Color>, acik: Boolean, m: Modifier = Modifier, geri: (() -> Unit)? = null, dugme: @Composable () -> Unit = {}) =
+    Box(m.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(renkler)).then(if (acik) Modifier.border(1.dp, Color(0xFFE2E6ED), RoundedCornerShape(24.dp)) else Modifier)) {
         Box(Modifier.align(Alignment.TopEnd).wrapContentSize(Alignment.TopEnd, unbounded = true).offset(12.dp, (-27).dp).rotate(-12f).size(128.dp), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.serit_logo), null, Modifier.requiredSize(192.dp))
+            Image(painterResource(if (acik) R.drawable.serit_logo_acik else R.drawable.serit_logo), null, Modifier.requiredSize(192.dp))
         }
         if (geri != null) Row(Modifier.align(Alignment.CenterStart).padding(start = 13.dp, end = 122.dp), verticalAlignment = Alignment.CenterVertically) {
-            SeritDugme(Ik.GERI, bas = geri); Spacer(Modifier.width(11.dp))
-            Text(ad, color = Color.White, fontSize = if (ad.length > 24) 14.sp else if (ad.length > 14) 16.sp else 19.sp, lineHeight = if (ad.length > 24) 17.sp else if (ad.length > 14) 19.sp else 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            SeritDugme(Ik.GERI, if (acik) Color(0xFF11151D) else Color.White, if (acik) Color(0xFFEDF0F5) else Color(0x33FFFFFF), geri); Spacer(Modifier.width(11.dp))
+            Text(ad, color = if (acik) Color(0xFF11151D) else Color.White, fontSize = if (ad.length > 24) 14.sp else if (ad.length > 14) 16.sp else 19.sp, lineHeight = if (ad.length > 24) 17.sp else if (ad.length > 14) 19.sp else 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         } else Column(Modifier.align(Alignment.CenterStart).padding(start = 18.dp, end = 128.dp)) {
-            Text(ad, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-            Text(alt, color = Color(0xE0FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ad, color = if (acik) Color(0xFF11151D) else Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            Text(alt, color = if (acik) Color(0xFF626B78) else Color(0xE0FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         androidx.compose.runtime.CompositionLocalProvider(LocalSerit provides true) { Row(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { dugme() } }
     }
