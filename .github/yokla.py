@@ -9,19 +9,24 @@ def al(u,n=None,b=False):
     if n: open("c/"+n,"wb").write(d)
     return d if b else d.decode("utf8","replace")
 T="https://www.tbf.org.tr"
+import sys; sys.path.insert(0,".github")
+from nuxt import coz,sh
 def nuxt(n,h):
-    m=re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>',h,re.S); print("  NUXT",n,len(m[1]) if m else 0)
-    if m: open("c/"+n+".json","w").write(m[1])
-nuxt("tbf_ana",al(T+"/")); h=al(T+"/ligler/bsl-2026-2027/takim-detay/265990/maclar"); nuxt("tbf_tmac",h); nuxt("tbf_tkad",al(T+"/ligler/bsl-2026-2027/takim-detay/265990/kadro"))
-i=re.findall(r'mac-detay/(\d+)',h); print("MAC",i[:5])
+    m=re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>',h,re.S)
+    if not m: print("NUXT YOK",n); return {}
+    open("/tmp/"+n+".json","w").write(m[1]); d=coz("/tmp/"+n+".json")["data"]; print("NUXT",n,list(d)); return d
+d=nuxt("ana",al(T+"/")); mid=None
+for k,v in d.items():
+    if "atch" in k: print("--",k); sh(v); a=json.dumps(v,default=str); m=re.findall(r'"(?:matchId|macId|mac_ID|musabaka_ID|id)": (\d+)',a); print(m[:10]); mid=mid or (m and m[0])
+if mid:
+    for u in ("/mac-detay/"+mid,"/ligler/bsl-2026-2027/mac-detay/"+mid):
+        d=nuxt("mac",al(T+u))
+        for k,v in d.items():
+            if "match" in k: print("--",k); sh(v)
 B="https://www.championsleague.basketball"
 def rsc(h): return "".join(json.loads('"'+x+'"') for x in re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)',h))
-def cek(t,k,b):
-    i=t.find(k+b)
-    try: return json.JSONDecoder().raw_decode(t[i+len(k):])[0] if i>=0 else None
-    except Exception as e: return str(e)
-from collections import Counter
-t=rsc(al(B+"/en/games")); g=cek(t,'"games":','[{"gameId"'); print(type(g),len(g or [])); json.dump(g,open("c/bcl_games.json","w"))
-if isinstance(g,list): print(Counter((x["round"]["roundName"],x["statusCode"],x["liveGameStatus"]) for x in g))
-t=rsc(al(B+"/en/games/136223-VILN-SAB")); print("MACANAHTAR",len(t),[k for k,_ in Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(260)]); open("c/bcl_mac.txt","w").write(re.sub(r'AIza[\w-]+|[A-Fa-f0-9]{32}','X',t))
-t=rsc(al(B+"/en/standings")); i=t.find('"standings"'); print("PUAN",[k for k,_ in Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(120)],t[i:i+900]); open("c/bcl_puan.txt","w").write(re.sub(r'AIza[\w-]+|[A-Fa-f0-9]{32}','X',t))
+t=rsc(al(B+"/en/games/136223-VILN-SAB"))
+for k in ('"Starter"','"HalfTimeScore"','"FGIM"','"periods"','"referees"','istransformedheadshot','"statistics":','"winLoss"'):
+    i=t.find(k); print("@@",k,i,t.count(k),t[max(0,i-1300):i+1500].replace("\n"," "))
+t=rsc(al(B+"/en/standings"))
+for k in ('"gamesWon"',): i=t.find(k); print("@@",k,i,t.count(k),t[max(0,i-900):i+900])
