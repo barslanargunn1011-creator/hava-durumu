@@ -8,9 +8,10 @@ def al(u,g=0):
     print("AL",s,len(d),t,w[:140],flush=True); x=d.decode("utf8","replace")
     if g and d: print("    ",re.sub(r"\s+"," ",x[:g]))
     return x
-for h in ("www.tvf.org.tr","tvf.org.tr","fikstur.tvf.org.tr","www.voleybolunsultanlari.com","www.cev.eu","www.volleyballworld.com","en.volleyballworld.com","www.formula1.com","api.jolpi.ca","api.openf1.org","www.motogp.com","api.motogp.pulselive.com","www.atptour.com","www.wtatennis.com","api.wtatennis.com","www.flashscore.com.tr"): al(f"https://{h}/robots.txt",700)
-al("https://api.jolpi.ca/ergast/f1/current/driverstandings.json",500); al("https://api.jolpi.ca/ergast/f1/2026/results.json?limit=5",300); al("https://api.openf1.org/v1/sessions?year=2026&session_type=Race",400)
-h=al("https://beinsports.com.tr/formula-1/yaris-takvimi"); h=al("https://beinsports.com.tr/formula-1/puan-durumu")
-al("https://api.motogp.pulselive.com/motogp/v1/results/seasons",300)
-for u in ("https://www.tvf.org.tr/","https://fikstur.tvf.org.tr/","https://tvf.org.tr/fikstur"): 
-    h=al(u); print("    ",sorted(set(x for x in re.findall(r'href="([^"]+)"',h) if re.search("fikst|puan|lig|sultan|efeler|mac|sonuc",x,re.I)))[:40])
+def lk(h,p): print("     LINK",sorted(set(x for x in re.findall(r'href="([^"]+)"',h) if re.search(p,x,re.I)))[:45])
+for h in ("www.tjk.org","www.thf.gov.tr","www.eurohandball.com","www.ehfcl.com","www.nfl.com","www.ufc.com","www.ufc.com.tr","www.tennisexplorer.com","www.rolandgarros.com","www.ittf.com","www.daviscup.com"): al(f"https://{h}/robots.txt",1000)
+h=al("https://www.thf.gov.tr/"); lk(h,"lig|fikst|puan|musab")
+h=al("https://www.nfl.com/schedules/"); print("NFL",len(re.findall("__NEXT_DATA__|nfl-o-matchup",h))); h=al("https://www.nfl.com/scores/"); h=al("https://www.nfl.com/standings/")
+h=al("https://www.ufc.com/events"); lk(h,"/event/")
+h=al("https://www.tjk.org/TR/YarisSever/Info/Page/GunlukYarisProgrami"); lk(h,"program|sonuc")
+h=al("https://www.atptour.com/en/scores/current"); h=al("https://www.wtatennis.com/scores"); al("https://api.wtatennis.com/tennis/tournaments/?page=0&pageSize=5&from=2026-12-20&to=2027-01-10",600)
