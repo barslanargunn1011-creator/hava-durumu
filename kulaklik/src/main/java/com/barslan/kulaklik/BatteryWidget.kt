@@ -166,7 +166,7 @@ open class BatteryWidget : AppWidgetProvider() {
         private fun onlySingle(st: Last.State) = st.left < 0 && st.right < 0 && st.case < 0 && st.single >= 0
 
         /** 2×1: koyu kartta üstte kulaklığın adı, altında kulaklık ve kutu resimli üç pil halkası; tek pilli kulaklıkta halka ve ad. */
-        private fun drawRings(c: Context, wDp: Int, hRaw: Int): Bitmap {
+        fun drawRings(c: Context, wDp: Int, hRaw: Int): Bitmap {
             val d = c.resources.displayMetrics.density
             val hDp = hRaw.coerceAtLeast(50)
             val b = Bitmap.createBitmap((wDp * d).toInt(), (hDp * d).toInt(), Bitmap.Config.ARGB_8888)
