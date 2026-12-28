@@ -100,7 +100,6 @@ fun UcretEkrani(aktarma0: Int, geri: () -> Unit) {
     fun ay(x: Kart, ozel: Boolean) = Ucret.aylik(x, yolculuk, aktarma, gun, sabah && sabahVar, if (ozel) Depo.ozelBinis else null, if (ozel) Depo.ozelAktarma else null)
     val aylik = ay(k, true)
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.width(12.dp)); Title("Ücret hesabı") }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(p.accent).padding(20.dp)) {
             Text("Aylık yol parası", color = Color.White.copy(alpha = .85f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text(Ucret.yaz(aylik), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold)

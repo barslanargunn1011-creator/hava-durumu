@@ -77,7 +77,6 @@ fun AraEkrani(ac: (Sayfa) -> Unit) {
             .sortedBy { if (t.isNotEmpty() && it.kod.lowercase(tr) == t) 0 else if (it.kod.lowercase(tr).startsWith(t)) 1 else 2 }.take(60)
     }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Title("Ara") }
         item { AramaKutusu(q, "Hat no, durak adı ya da durak no") { q = it } }
         if (hata) item { BosKart("Hat listesi alınamadı.", "Yeniden dene") { tur++ } }
         else if (hatlar == null) item { Bekle("Hatlar yükleniyor") }
@@ -314,7 +313,6 @@ fun FavoriEkrani(ac: (Sayfa) -> Unit, git: (Yer) -> Unit, rotayaGit: (FavRota) -
         return
     }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Title("Favoriler") }
         listOf(Triple(1, Line.HOME, "Ev"), Triple(2, Line.WORK, "İş")).forEach { (k, i, ad) ->
             val y = if (k == 1) Depo.ev else Depo.isYeri
             item(key = ad) {

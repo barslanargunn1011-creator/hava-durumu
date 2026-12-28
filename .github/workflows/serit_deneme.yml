@@ -1,7 +1,7 @@
 name: Serit deneme
 on:
   push:
-    branches: [serit-deneme]
+    branches: [serit2-deneme]
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - run: gradle --continue :arac:assembleDebug :ev:assembleDebug :mesai:assembleDebug :abonelik:assembleDebug :market:assembleDebug :sifre:assembleDebug 
+      - run: gradle --continue :ankara:assembleDebug :dosya:assembleDebug :notlar:assembleDebug :magaza:assembleDebug :saglik:assembleDebug :piyasa:assembleDebug :eposta:assembleDebug 
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -29,5 +29,5 @@ jobs:
       - if: always()
         run: |
           cd ekran; mogrify -format jpg -resize 60% -quality 85 *.png || true; rm -f *.png
-          git init -q -b serit-ekran; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm ekran
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" serit-ekran
+          git init -q -b serit2-ekran; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm ekran
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" serit2-ekran

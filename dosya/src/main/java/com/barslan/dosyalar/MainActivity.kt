@@ -357,6 +357,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     Aurora()
     Column(Modifier.fillMaxSize()) {
         if (atHome && !selecting) IsimSeridi("Dosya Yöneticisi", remember(reload, resumes) { runCatching { Formatter.formatShortFileSize(context, android.os.StatFs(root.path).availableBytes) + " boş" }.getOrDefault("Dosyaların tek yerde") }, 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) { SeritDugme({ searching = true }) { SearchIcon(Color.White, 21.dp) } }
+        // Klasörlerin ve öbür sekmelerin içinde şerit geri düğmesini ve sayfanın adını taşır
+        if (!atHome && !selecting && !searching) IsimSeridi(when { kind != null -> kind!!.title; tab == 0 -> "Son açılanlar"; tab == 2 -> "Silinenler"; tab == 3 -> "Kategoriler"; else -> dir.name }, "", 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+            { when { kind != null -> kind = null; tab == 0 -> tab = 1; tab == 2 -> tab = 3; tab == 3 -> tab = 1; else -> go(dir.parentFile ?: root) } }) { SeritDugme({ searching = true }) { SearchIcon(Color.White, 21.dp) } }
         // Üst çubuk: özet ve araçlarda gereken tek düğme arama, o da şeritte
         if (!atHome || selecting || listing) Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -375,19 +378,8 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     )
                 )
             } else {
-                if (!atHome) {
-                    TextButton(onClick = {
-                        when {
-                            kind != null -> kind = null
-                            tab == 0 -> tab = 1
-                            tab == 2 -> tab = 3
-                            tab == 3 -> tab = 1
-                            else -> go(dir.parentFile ?: root)
-                        }
-                    }) { Text("‹", fontSize = 28.sp, color = Color.White) }
-                }
                 Spacer(Modifier.weight(1f))
-                if (!atHome || selecting) IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
+                if (selecting) IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
                 if (tab != 3 && listing) Box {
                     var choosing by remember { mutableStateOf(false) }
                     IconBox({ choosing = true }) { LineIcon(view.icon, Color.White, 24.dp) }
@@ -455,19 +447,6 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 )
             }
         } else if (!searching) {
-            val title = when {
-                kind != null -> kind!!.title
-                tab == 0 -> "Son açılanlar"
-                tab == 2 -> "Silinenler"
-                tab == 3 -> "Kategoriler"
-                dir == root -> "Depolama"
-                else -> dir.name
-            }
-            if (!atHome) Text(
-                title, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 4.dp),
-                fontSize = 30.sp, fontWeight = FontWeight.Bold,
-                color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
             if (atHome) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(4.dp)) {
                 HOME_PAGES.forEachIndexed { i, name ->
                     val on = pager.currentPage == i

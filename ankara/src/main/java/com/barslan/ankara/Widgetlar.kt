@@ -220,7 +220,6 @@ fun WidgetEkrani(geri: () -> Unit) {
     val c = LocalContext.current; val p = LocalPal.current; val veri = remember { mutableStateMapOf<WTur, WVeri>() }; val secim = remember { mutableStateMapOf<WTur, String>() }
     WTur.entries.forEach { t -> LaunchedEffect(t, secim[t]) { denet { WCek.veri(c, t, secim[t]) }?.let { veri[t] = it } } }
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.width(12.dp)); Title("Widget'lar") } }
         items(WTur.entries) { t ->
             Column(Modifier.fillMaxWidth().glass(p).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column { Text(t.ad, color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold); Hint(t.aciklama) }

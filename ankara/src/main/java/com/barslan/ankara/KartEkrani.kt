@@ -106,7 +106,6 @@ fun KartEkrani(izin: Boolean, geri: () -> Unit, ac: (Sayfa) -> Unit, git: (Yer) 
         val x = denet { Ego.bayiler(n, 1500).ifEmpty { Ego.bayiler(n, 6000) } }; hata = x == null; bayi = x
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.width(12.dp)); Title("Başkent Kart") }
         // Uygulamaya özel kart çizimi
         Box(Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFFF0506A), Color(0xFF9E1038))))) {
             SiluetBandi(Modifier.align(Alignment.BottomCenter), Color.White.copy(alpha = .2f))

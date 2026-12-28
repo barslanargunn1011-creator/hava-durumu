@@ -192,7 +192,7 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
             val haze = remember { HazeState() }
             val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val head = when (tab) { HOME -> 140.dp; SEARCH -> 72.dp; else -> 64.dp }
+            val head = when (tab) { HOME -> 140.dp; SEARCH -> 152.dp; else -> 88.dp }
             val pad = PaddingValues(top = status + head + 8.dp, bottom = nav + 104.dp)
 
             Box(Modifier.fillMaxSize().hazeSource(haze)) {
@@ -226,11 +226,8 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
                         Spacer(Modifier.weight(1f))
                         Tabs(p, listOf("Sana özel", "Kategoriler", "Tümü"), section) { section = it }
                     }
-                    SEARCH -> SearchField(p, query) { query = it }
-                    else -> Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Uygulamalarım", Modifier.weight(1f), color = p.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        IconBtn(p, Line.GEAR, "Ayarlar") { stack.add(Page.Prefs) }
-                    }
+                    SEARCH -> { IsimSeridi("Burak Store", "Ara", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)); SearchField(p, query) { query = it } }
+                    else -> IsimSeridi("Burak Store", "Uygulamalarım", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) { SeritDugme({ stack.add(Page.Prefs) }) { LineIcon(Line.GEAR, Color.White, 20.dp) } }
                 }
             }
 
@@ -543,17 +540,14 @@ private fun Overlay(p: Pal, title: String, back: () -> Unit, content: LazyListSc
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) {}) {
         Box(Modifier.fillMaxSize().hazeSource(haze)) {
             Aurora(p)
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = status + 64.dp, bottom = nav + 28.dp), content = content)
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = status + 96.dp, bottom = nav + 28.dp), content = content)
         }
-        Row(Modifier.fillMaxWidth().frost(p, haze, RectangleShape, border = false).statusBarsPadding().height(56.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(p, Line.BACK, "Geri", back)
-            Text(title, Modifier.padding(start = 4.dp), color = p.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        Box(Modifier.fillMaxWidth().frost(p, haze, RectangleShape, border = false).statusBarsPadding().padding(bottom = 8.dp)) { IsimSeridi(title, "", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), back) }
     }
 }
 
 @Composable
-private fun Detail(p: Pal, app: App, back: () -> Unit, open: (App) -> Unit) = Overlay(p, "", back) {
+private fun Detail(p: Pal, app: App, back: () -> Unit, open: (App) -> Unit) = Overlay(p, app.name, back) {
     item {
         val c = LocalContext.current
         val scope = rememberCoroutineScope()

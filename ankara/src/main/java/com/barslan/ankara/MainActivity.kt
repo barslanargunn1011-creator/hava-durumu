@@ -164,16 +164,16 @@ private fun Uygulama(d: Durum) {
         is Sayfa.HatS -> key(s.kod, s.durak) { HatEkrani(s, geri, ac) }
         is Sayfa.YolS -> key(s.s.kimlik) { YolEkrani(s, geri, ac) }
         is Sayfa.HaritaS -> key(s.durak) { HaritaEkrani(s.durak, izin, geri, ac) }
-        Sayfa.AyarS -> AyarEkrani(geri, ac)
+        Sayfa.AyarS -> SeritliSayfa("Ayarlar", geri = geri) { AyarEkrani(geri, ac) }
         Sayfa.DuyuruS -> DuyuruEkrani(geri)
-        Sayfa.WidgetS -> WidgetEkrani(geri)
-        Sayfa.KartS -> KartEkrani(izin, geri, ac, ::git)
-        is Sayfa.UcretS -> UcretEkrani(s.aktarma, geri)
+        Sayfa.WidgetS -> SeritliSayfa("Widget'lar", geri = geri) { WidgetEkrani(geri) }
+        Sayfa.KartS -> SeritliSayfa("Başkent Kart", geri = geri) { KartEkrani(izin, geri, ac, ::git) }
+        is Sayfa.UcretS -> SeritliSayfa("Ücret hesabı", geri = geri) { UcretEkrani(s.aktarma, geri) }
         null -> Box(Modifier.fillMaxSize()) {
             when (sekme) {
                 0 -> RotaEkrani(rota, izin, ac)
-                1 -> FavoriEkrani(ac, ::git, ::rotayaGit)
-                else -> AraEkrani(ac)
+                1 -> SeritliSayfa("Durak", "Favoriler") { FavoriEkrani(ac, ::git, ::rotayaGit) }
+                else -> SeritliSayfa("Durak", "Ara") { AraEkrani(ac) }
             }
             AltCubuk(sekme, Modifier.align(Alignment.BottomCenter), hatlar = { d.hatlar = true }) { sekme = it }
             // Bir hat açılıp geri gelince liste yerinde durur

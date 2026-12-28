@@ -143,9 +143,8 @@ private fun JobSheet(j: Job) {
 }
 
 @Composable
-private fun Header(t: String, onBack: () -> Unit, tail: @Composable () -> Unit = {}) = Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-    RoundIcon(Line.BACK, onClick = onBack); Title(t, Modifier.padding(start = 12.dp).weight(1f)); tail()
-}
+private fun Header(t: String, onBack: () -> Unit, tail: @Composable () -> Unit = {}) =
+    com.barslan.dosyalar.IsimSeridi(t, "", 0xFF168A3C, 0xFF35B95D, Modifier.padding(vertical = 8.dp), onBack) { tail() }
 
 @Composable
 private fun Home(reading: Boolean, load: (List<Uri>) -> Unit, onApps: () -> Unit, onWeb: () -> Unit) {

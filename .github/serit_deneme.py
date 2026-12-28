@@ -45,14 +45,17 @@ def sifre():
 def gez(m,*l):
     for t in l:
         if bas(t,son=True): time.sleep(1.5); ek(m+'_'+re.sub(r'[^a-zA-Z]','',t))
-def a2(): arac(); time.sleep(2); ek('arac_ozet'); gez('arac','Bakım','Daha'); kaydir2(); bas('Belgeler'); ek('arac_ic')
-def e2(): ev(); time.sleep(2); gez('ev','Kayıtlar','Aylar','Ayarlar'); bas('Özet'); bas('Masraf ekle'); ek('ev_ic')
-def m2(): gez('mesai','İzin','Rapor','Ayarlar')
-def o2(): ek('odeme_ozet'); sh('input tap 940 2010'); time.sleep(2); ek('odeme_ic'); kapat(); kapat()
-def k2(): gez('market','Takip','Sepet','Ayarlar'); bas('Ara'); bas('Süt'); time.sleep(9); ek('market_sonuc'); sh('input tap 500 1100'); time.sleep(5); ek('market_urun'); kaydir2(); ek('market_kay')
-def s2(): sifre(); gez('sifre','Kodlar','Kontrol','Ayarlar'); bas('Şifreler'); sh('input tap 930 230'); time.sleep(2); ek('sifre_yeni')
+def tik(x,y,t=3): sh(f'input tap {x} {y}'); time.sleep(t)
+def u2(): time.sleep(14); ek('durak_ana'); gez('durak','Favoriler','Ara'); bas('Ana sayfa'); bas('Başkent Kart'); time.sleep(4); ek('durak_kart'); geri2(); tik(950,230); ek('durak_ayar'); geri2()
+def geri2(): sh('input keyevent 4'); time.sleep(2)
+def d2(): sh('mkdir -p /sdcard/Documents/Is; echo a > /sdcard/Documents/Is/a.txt'); ek('dosya_ana'); gez('dosya','Klasörler'); bas('Documents'); time.sleep(2); ek('dosya_ic'); geri2(); bas('Kategoriler'); time.sleep(2); ek('dosya_kat')
+def n2(): ek('not_ana'); tik(940,2150); time.sleep(2); sh('input text deneme'); ek('not_yeni'); kapat(); geri2(); geri2(); ek('not_liste')
+def g2(): ek('store_ana'); bas('Uygulamalarım'); time.sleep(2); ek('store_benim'); bas('Ara',son=True); time.sleep(2); ek('store_ara'); kapat(); geri2(); time.sleep(1); bas('Hava Durumu'); time.sleep(3); ek('store_detay')
+def h2(): ek('saglik'); kaydir2(); ek('saglik_kay')
+def p2(): ek('piyasa')
+def m3(): ek('mektup')
 def kaydir2(): sh('input swipe 540 1700 540 900 400'); time.sleep(1.5)
-L=[('arac','com.barslan.arac','',a2),('ev','com.barslan.ev','',e2),('mesai','com.barslan.mesai','',m2),('abonelik','com.barslan.abonelik','',o2),('market','com.barslan.market','',k2),('sifre','com.barslan.sifre','',s2)]
+L=[('ankara','com.barslan.ankara','',u2),('dosya','com.barslan.dosyalar','',d2),('notlar','com.barslan.notlar','',n2),('magaza','com.barslan.magaza','',g2),('saglik','com.barslan.saglik','',h2),('piyasa','com.barslan.piyasa','',p2),('eposta','com.barslan.eposta','',m3)]
 sh('wm density 440')
 sh('settings put global window_animation_scale 0'); sh('settings put global hide_error_dialogs 1'); sh('service call alarm 3 s16 Europe/Istanbul'); sh('setprop persist.sys.timezone Europe/Istanbul'); sh('cmd uimode night no'); sh('logcat -c'); time.sleep(15)
 for m,pk,ad,ilk in L:

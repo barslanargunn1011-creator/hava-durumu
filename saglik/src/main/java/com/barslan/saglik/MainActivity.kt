@@ -103,14 +103,13 @@ private fun Screen(dark: Boolean, version: Int) {
     val hasSensor = remember { Steps.hasSensor(c) }
     val granted = Build.VERSION.SDK_INT < 29 || c.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
 
-    LazyColumn(Modifier.fillMaxSize().background(bg), contentPadding = PaddingValues(bottom = 40.dp)) {
-        item {
+    Column(Modifier.fillMaxSize().background(bg)) {
             IsimSeridi("Sağlık", today.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", TR)), 0xFFD9143F, 0xFFFF4D72, Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
                 SeritDugme({ showSettings = true }) { Canvas(Modifier.size(20.dp)) { val u = size.width / 24f; val k = Stroke(2 * u, cap = StrokeCap.Round)
                     fun yol(x1: Float, x2: Float, y: Float) = drawLine(Color.White, Offset(x1 * u, y * u), Offset(x2 * u, y * u), 2 * u, StrokeCap.Round)
                     yol(4f, 12f, 7f); yol(18f, 20f, 7f); yol(4f, 6f, 17f); yol(12f, 20f, 17f); drawCircle(Color.White, 2.6f * u, Offset(15 * u, 7 * u), style = k); drawCircle(Color.White, 2.6f * u, Offset(9 * u, 17 * u), style = k) } }
             }
-        }
+    LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 40.dp)) {
         if (!hasSensor || !granted) item {
             Box(Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(card).padding(16.dp)) {
                 Text(if (!hasSensor) "Bu telefonda adım sayacı sensörü bulunamadı." else "Adımları sayabilmem için \"Fiziksel aktivite\" iznini ver.",
@@ -267,7 +266,7 @@ private fun Screen(dark: Boolean, version: Int) {
             Text("Adımlar telefonun kendi sayacından okunur; internet ve hesap gerekmez. Xiaomi'de doğru sayım için uygulamaya pil kısıtlaması koyma.",
                 color = muted, fontSize = 12.sp, textAlign = TextAlign.Start, modifier = Modifier.padding(horizontal = 20.dp))
         }
-    }
+    } }
     if (showSettings) SettingsDialog { showSettings = false; settingsVer++ }
 }
 
