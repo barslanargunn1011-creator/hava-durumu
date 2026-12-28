@@ -231,7 +231,8 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
                 }
                 val x = o.sezonlar[n.coerceIn(o.sezonlar.indices)]
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { x.ozet.chunked(3).forEach { s3 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s3.forEach { (a, v) -> Column(Modifier.weight(1f).kart(r, 18.dp).padding(8.dp, 13.dp), horizontalAlignment = Alignment.CenterHorizontally) { Yazi(v, boy = 23.sp, kalin = FontWeight.ExtraBold); Yazi(a.replace("Oynanan Maç", "Maç"), renk = r.soluk, boy = 12.sp) } } } } }
-                x.gruplar.forEach { (a, l) -> Column(Modifier.kart(r).padding(16.dp, 6.dp)) { Yazi(a, Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold); l.forEach { (b, v) -> Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Yazi(b, Modifier.weight(1f), boy = 14.sp); Yazi((if ("Yüzde" in b) "%" else "") + v, boy = 14.sp, kalin = FontWeight.Bold) } } } }
+                x.gruplar.forEach { (a, l) -> Column(Modifier.kart(r)) { val (ik, rn) = when (a) { "Hücum" -> Ik.HEDEF to Color(0xFFE0303F); "Takım oyunu" -> Ik.PAS to Color(0xFF2B6FE0); "Savunma" -> Ik.KALKAN to Color(0xFF16915A); else -> Ik.KART to Color(0xFFE08A12) }
+                    BolumBasligi(a, ik, rn); Column(Modifier.padding(16.dp, 2.dp)) { l.forEachIndexed { sira, (b, v) -> if (sira > 0) Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Yazi(b, Modifier.weight(1f), boy = 14.sp); Yazi((if ("Yüzde" in b) "%" else "") + v, boy = 14.sp, kalin = FontWeight.Bold) } } } } }
             } } } }
     }
 }

@@ -94,8 +94,8 @@ fun AraEkrani(geri: () -> Unit) {
     fun ac(k: Dizin.Kayit) { klavye.clearFocus(); Depo.aramaYaz(k.ad)
         when { k.lig != null -> Yol.lig(k.lig); k.tff != null -> Yol.git(Sayfa.TffS(k.tff)); k.bLig != null -> Yol.git(Sayfa.BLigS(k.bLig)); k.takim != null -> Yol.takim(k.takim); k.bTakim != null -> Yol.git(Sayfa.BTakimS(k.bTakim)); else -> Yol.oyuncu(Kisi(0, k.ad, k.slug)) } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).imePadding()) {
+        UstCubuk("Ara", geri, ara = false)
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Dugme(Ik.GERI, bas = geri); Spacer(Modifier.width(10.dp))
             Row(Modifier.weight(1f).kart(r, 22.dp).padding(start = 14.dp, end = 4.dp).height(46.dp), verticalAlignment = Alignment.CenterVertically) {
                 Ikon(Ik.ARA, r.soluk, 19.dp); Spacer(Modifier.width(9.dp))
                 Box(Modifier.weight(1f)) { if (q.isEmpty()) Yazi("Takım, futbolcu ya da lig", renk = r.soluk); BasicTextField(q, { q = it }, Modifier.fillMaxWidth().focusRequester(odak), singleLine = true, textStyle = TextStyle(r.yazi, 16.sp), cursorBrush = SolidColor(r.vurgu), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { klavye.clearFocus() })) }

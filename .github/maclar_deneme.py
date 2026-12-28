@@ -55,9 +55,9 @@ try:
             if bul('Favoriler'): break
             geri()
         onde(); bas(k); time.sleep(2)
-    sh('wm density 440'); ac(); time.sleep(10); x=agac(); print('ALARM izin', 'Allow' in x); bas('Allow') if bul('Allow',x) else 0
-    for q,ad in (('trossard','trossard'),('kilicsoy','semih'),('osimhen','osimhen'),('ozkan%skarabulut','pgl')):
-        sh('input tap 940 230'); time.sleep(3); sh(f"input text '{q}'"); time.sleep(4); x=agac(); m=re.findall(r'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"',x); sh('input tap 400 640'); time.sleep(40); ek(ad); x=agac(); print('ALARM',ad,[t for t in re.findall(r'text="([^"]+)"',x)][:32]); geri(); geri(); geri(); onde(); time.sleep(2)
+    sh('wm density 440'); ac(); time.sleep(10); x=agac(); sh('input tap 940 230'); time.sleep(3); ek('ara'); sh("input text 'trossard'"); time.sleep(4); bas('Leandro Trossard'); time.sleep(14); ek('oyuncu'); kaydir(1200); kaydir(500); ek('oyuncu_alt'); geri(); geri(); geri(); onde(); time.sleep(2)
+    bas('Ligler'); bas2('LaLiga'); time.sleep(8); ek('lig'); bas('Barcelona'); time.sleep(9); ek('takim'); don('Maçlar'); time.sleep(3); bas('Braga'); time.sleep(9); ek('mac'); kaydir(900); ek('mac_kay'); don('Ligler'); kaydir(-1500); bas('Basketbol'); time.sleep(3); bas('EuroLeague'); time.sleep(9); ek('basket')
+    don('Favoriler'); bas('Keçiören',tam=False); time.sleep(9); ek('pgl'); sh('cmd uimode night yes'); time.sleep(5); ek('pgl_koyu')
 except Exception: traceback.print_exc()
 print('CIKIS '+sh(f'dumpsys activity exit-info {PK}')[:2500].replace(chr(10),chr(10)+'CIKIS ')); print('ANR '+sh('logcat -d | grep -E "ANR in|Reason:|CPU usage|macskor.*(died|kill)" | head -20').replace(chr(10),chr(10)+'ANR ')); t=sh('ls /data/anr; cat /data/anr/* 2>/dev/null | grep -A25 "\"main\"" | head -60'); print('ANR '+t.replace(chr(10),chr(10)+'ANR '))
 print('ALARM '+open('/tmp/sahte.log').read().replace(chr(10),chr(10)+'ALARM '))

@@ -1,10 +1,10 @@
 package com.barslan.maclar
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,8 +64,8 @@ fun OyuncuKunyesi(o: OyuncuBilgi, slug: String) { val r = R_; val tff = slug.sta
                 Row(Modifier.padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) { if (k.resim.isNotEmpty()) Resim(k.resim, 24.dp) else Ikon(k.ikon, if (var_) r.vurgu else r.soluk, 24.dp)
                     Yazi(if (var_) k.deger else if (k.bitti) "Bilinmiyor" else "…", Modifier.padding(start = 10.dp), if (var_) r.yazi else r.soluk, 14.sp, if (var_) FontWeight.SemiBold else FontWeight.Normal, satir = 2) }
             } } } }
-        if (o.kariyer.isNotEmpty()) Column(Modifier.kart(r).padding(16.dp, 8.dp)) { Yazi("Kariyeri", Modifier.padding(vertical = 6.dp), r.soluk, 13.sp, FontWeight.Bold)
-            o.kariyer.forEach { (t, tur, g) -> Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Yazi(t, boy = 14.sp, kalin = FontWeight.SemiBold); Yazi(tur, renk = r.soluk, boy = 12.sp) }; Yazi(tarihYazi(g), renk = r.soluk, boy = 12.sp) } } }
+        if (o.kariyer.isNotEmpty()) Column(Modifier.kart(r)) { BolumBasligi("Kariyeri", Ik.TRANSFER, Color(0xFF7A52D6)); Column(Modifier.padding(16.dp, 2.dp)) {
+            o.kariyer.forEachIndexed { sira, (t, tur, g) -> if (sira > 0) Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Yazi(t, boy = 14.sp, kalin = FontWeight.SemiBold); Yazi(tur, renk = r.soluk, boy = 12.sp) }; Yazi(tarihYazi(g), renk = r.soluk, boy = 12.sp) } } } }
     }
 }
 private data class Kutucuk(val ad: String, val deger: String, val ikon: Ik, val resim: String = "", val bitti: Boolean = true)
