@@ -64,6 +64,17 @@ object Dizin {
             Transfer(g, k, if (f) Tff.baslik(a) else a, adla[x]?.takim, ad(x), adla[y]?.takim, ad(y), adla[y]?.alt.orEmpty()) }.toList()
         return Veri(e.sortedWith(compareBy(java.text.Collator.getInstance(TR)) { it.ulke + " " + it.ad }), t, o, tr, gun(m))
     }
+    private val MILLI = setOf("UEFA Uluslar Ligi", "2026 Dünya Kupası")
+    /** Kaynak bazen oyuncunun takımı olarak milli takımını verir; o zaman kulübü kadro listesinden, yoksa son sezonundan bulunur. */
+    fun kulupluHali(o: OyuncuBilgi, slug: String): OyuncuBilgi {
+        val v = veri; val milliler = v?.takim.orEmpty().filter { it.alt in MILLI }.map { it.ad }.toSet() + o.ulke
+        if (o.takim != null && o.takim.ad !in milliler) return o
+        if (slug.startsWith("tff:")) return o
+        fun bul(ad: String) = v?.takim.orEmpty().firstOrNull { it.ad == ad && it.alt !in MILLI }?.takim
+        val t = v?.oyuncu.orEmpty().firstOrNull { it.slug == slug }?.alt?.let(::bul)
+            ?: o.sezonlar.firstOrNull { it.takim.isNotEmpty() && it.takim !in milliler }?.let { bul(it.takim) ?: Takim(0, it.takim, "", it.logo, "") }
+        return o.copy(takim = t)
+    }
     /** Basketbol takımları puan durumlarından; gelene kadar aramada yoktur. */
     var basket by mutableStateOf<Map<BLig, List<Kayit>>>(emptyMap()); private set
     suspend fun basketAl() { for (l in BLig.entries) if (l !in basket) runCatching { Depo.io { Basket.puan(l) } }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.let { p -> basket = basket + (l to p.flatMap { it.second }.map { it.takim }.distinctBy { it.kod }.map { Kayit(it.ad, l.ad, bTakim = it) }) } }

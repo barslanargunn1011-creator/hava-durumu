@@ -55,10 +55,9 @@ try:
             if bul('Favoriler'): break
             geri()
         onde(); bas(k); time.sleep(2)
-    sh('wm density 440'); ac(); time.sleep(12); ek('ana'); bas('Ligler'); time.sleep(4); ek('ligler'); bas('Transferler'); time.sleep(3); ek('transfer'); geri(); bas2('LaLiga'); time.sleep(8); ek('lig')
-    sh('input tap 890 217'); time.sleep(4); bak('sayfadan arama','Futbolcular'); ek('ara'); geri(); geri(); don('Favoriler'); time.sleep(4); bas('Beşiktaş'); time.sleep(8); ek('takim'); geri(); bas('Ligler'); 
-    for _ in range(6): kaydir(1000)
-    ek('diger'); bak('ek ligler','Rusya'); bas('Rusya Premier Ligi'); time.sleep(9); ek('rusya')
+    sh('wm density 440'); ac(); time.sleep(10); x=agac(); print('ALARM izin', 'Allow' in x); bas('Allow') if bul('Allow',x) else 0
+    for q,ad in (('trossard','trossard'),('kilicsoy','semih'),('osimhen','osimhen'),('ozkan%skarabulut','pgl')):
+        sh('input tap 940 230'); time.sleep(3); sh(f"input text '{q}'"); time.sleep(4); x=agac(); m=re.findall(r'bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"',x); sh('input tap 400 640'); time.sleep(40); ek(ad); x=agac(); print('ALARM',ad,[t for t in re.findall(r'text="([^"]+)"',x)][:32]); geri(); geri(); geri(); onde(); time.sleep(2)
 except Exception: traceback.print_exc()
 print('CIKIS '+sh(f'dumpsys activity exit-info {PK}')[:2500].replace(chr(10),chr(10)+'CIKIS ')); print('ANR '+sh('logcat -d | grep -E "ANR in|Reason:|CPU usage|macskor.*(died|kill)" | head -20').replace(chr(10),chr(10)+'ANR ')); t=sh('ls /data/anr; cat /data/anr/* 2>/dev/null | grep -A25 "\"main\"" | head -60'); print('ANR '+t.replace(chr(10),chr(10)+'ANR '))
 print('ALARM '+open('/tmp/sahte.log').read().replace(chr(10),chr(10)+'ALARM '))
