@@ -236,6 +236,14 @@ private fun whenText(millis: Long): String {
     }
 }
 
+/** Aynı gün, aynı numara ve aynı yöndeki (giden / gelen / cevapsız) aramaların ortak anahtarı; gizli numarada boş. */
+private fun repeatKey(e: CallEntry): String {
+    val n = e.number.filter(Char::isDigit).takeLast(10)
+    if (n.isEmpty()) return ""
+    val type = if (e.type == CallLog.Calls.REJECTED_TYPE) CallLog.Calls.MISSED_TYPE else e.type
+    return "$n|$type|${Instant.ofEpochMilli(e.date).atZone(ZoneId.systemDefault()).toLocalDate()}"
+}
+
 @Composable
 private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> Unit) {
     val context = LocalContext.current
@@ -262,6 +270,7 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
         query.isBlank() || it.name.contains(query, true) ||
             (query.any(Char::isDigit) && it.number.filter(Char::isDigit).contains(query.filter(Char::isDigit)))
     }
+    val repeats = remember(all) { all.groupingBy(::repeatKey).eachCount() }
     if (showBlocked) { BlockedList { showBlocked = false; onChanged() }; return }
     Column {
         BasicTextField(
@@ -372,10 +381,18 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                         contentAlignment = Alignment.Center) { if (e.id in picked) LineIcon(Line.CHECK, Color.White, 16.dp) }
                     Avatar(e.name.ifBlank { companyName(e.number) ?: e.number }, 48, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        // Aynı gün birden çok arama: adın yanında "(2)"; uzun ad kısalır, sayı hep görünür
+                        val times = repeatKey(e).let { if (it.isEmpty()) 1 else repeats[it] ?: 1 }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f, fill = false)) {
                         if (e.name.isBlank() && companyName(e.number) == null && splitNumber(e.number) != null)
                             PhoneNumber(e.number, if (missed || spam) RED else INK, 17.sp, Look.field)
                         else Text(e.name.ifBlank { companyName(e.number) ?: e.number.ifBlank { "Bilinmeyen" } }, color = if (missed || spam) RED else INK, fontSize = 17.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (times > 1) Text("($times)", Modifier.padding(start = 5.dp), color = if (missed || spam) RED else INK, fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        }
                         Text(kind + if (e.duration > 0) " · %d:%02d".format(e.duration / 60, e.duration % 60) else "", color = MUTED, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
