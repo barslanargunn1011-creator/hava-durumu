@@ -85,8 +85,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun TabelaSeridi() { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
-    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) { Box(Modifier.size(42.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x5C0C1016)).border(1.dp, Color(0x55FFFFFF), androidx.compose.foundation.shape.CircleShape).clickable { Yol.git(Sayfa.AraS) }, contentAlignment = Alignment.Center) { Ikon(Ik.ARA, Color.White, 20.dp) } } }
+private fun TabelaSeridi(sayfa: SayfaBasligi? = null) { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
+    val renk = if (r.koyu) listOf(Color(0xFF161D25), Color(0xFF232C36), Color(0xFF323D49)) else listOf(Color.White, Color(0xFFF4F6F9)); val m = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)
+    if (sayfa != null) Serit(sayfa.ad, "", renk, !r.koyu, m, sayfa.geri) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (sayfa.ara) SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; sayfa.sag(this) } }
+    else Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", renk, !r.koyu, m) { SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) } } }
 
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 
@@ -97,13 +99,14 @@ fun Kok() {
     val geri = { if (Yol.yigin.isNotEmpty()) { tut.removeState("s${Yol.yigin.lastIndex}"); Yol.geri() } }
     if (ust != null) tut.SaveableStateProvider("s${Yol.yigin.lastIndex}") {
         key(ust) {
-            Box(Modifier.fillMaxSize().statusBarsPadding()) {
+            // Şerit her sayfada üstte sabit; içerik altında kayar
+            Column(Modifier.fillMaxSize().statusBarsPadding()) { TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true) {}); Box(Modifier.weight(1f)) {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
                     is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
                     is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
                 }
-            }
+            } }
         }
     } else Box(Modifier.fillMaxSize()) {
         tut.SaveableStateProvider("k${Yol.sekme}") {

@@ -1,3 +1,5 @@
+Şerit bütün sayfalarda üstte sabit; açık temada beyaz, koyuda siyah. Hücum, Takım oyunu, Savunma gibi başlıklar renkli ve ikonlu. Simge yenilendi: kırmızı ve siyah kart.
+Oyuncu sayfaları aynı düzende. Milli oyuncularda kulüp yerine milli takım yazması düzeldi, sözleşme bilgisi de geliyor.
 Arama düğmesi bütün sayfalarda; şeritte sağda, logonun üstünde ve saydam.
 Arama geldi: şeritteki büyüteçten takım, futbolcu ya da lig bul (2. Lig, 3. Lig ve PGL dahil). Ligler'de Transferler sayfası var. Rusya ve Brezilya ligleri eklendi.
 Yeni adı Tabela. Karşılaştır sekmesi (son 5 maç, iç saha ve deplasman, aralarındaki maçlar), her oyuncuya dokununca bilgileri, bütün liglerde ve PGL'de dolu istatistikler. Yedekler forma numarasına göre.

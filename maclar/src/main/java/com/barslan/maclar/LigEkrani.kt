@@ -211,13 +211,13 @@ fun TakimEkrani(t0: Takim, geri: () -> Unit) {
 // ---- Oyuncu
 @Composable
 fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by rememberSaveable { mutableIntStateOf(0) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { UstCubuk(s.ad, geri) }
-        item { Goster(yukle(s.slug) { Depo.oyuncu(s.slug) }) { o -> if (o == null) Bos("Bu oyuncunun sayfası yok.") else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    UstCubuk(s.ad, geri)
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Goster(yukle(s.slug) { Depo.oyuncu(s.slug) }) { o0 -> val o = remember(o0, Dizin.veri) { o0?.let { Dizin.kulupluHali(it, s.slug) } }; if (o == null) Bos("Bu oyuncunun sayfası yok.") else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(r.afis).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Foto(o.foto, 96.dp, o.no, Color.White); Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) { Yazi(o.ad, renk = Color.White, boy = 20.sp, kalin = FontWeight.ExtraBold, satir = 2); Yazi(listOf(if (o.no > 0) "#${o.no}" else "", o.mevki, if (o.yas > 0) "${o.yas} yaş" else "").filter { it.isNotEmpty() }.joinToString("  ·  "), Modifier.padding(top = 4.dp), Color(0xCCFFFFFF), 14.sp)
-                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 18.dp); Spacer(Modifier.width(6.dp)) }; Yazi(o.ulke, renk = Color(0xCCFFFFFF), boy = 13.sp) } }
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 18.dp); Spacer(Modifier.width(6.dp)) }; Yazi(listOf(o.ulke, if (o.takim?.logo.isNullOrEmpty()) o.takim?.ad.orEmpty() else "").filter { it.isNotEmpty() }.joinToString("  ·  "), renk = Color(0xCCFFFFFF), boy = 13.sp, satir = 2) } }
                 if (o.takim != null) Box(Modifier.clip(CircleShape).clickable { Yol.takim(o.takim) }) { Logo(o.takim, 44.dp) }
             }
             OyuncuKunyesi(o, s.slug)
@@ -231,7 +231,8 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
                 }
                 val x = o.sezonlar[n.coerceIn(o.sezonlar.indices)]
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { x.ozet.chunked(3).forEach { s3 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s3.forEach { (a, v) -> Column(Modifier.weight(1f).kart(r, 18.dp).padding(8.dp, 13.dp), horizontalAlignment = Alignment.CenterHorizontally) { Yazi(v, boy = 23.sp, kalin = FontWeight.ExtraBold); Yazi(a.replace("Oynanan Maç", "Maç"), renk = r.soluk, boy = 12.sp) } } } } }
-                x.gruplar.forEach { (a, l) -> Column(Modifier.kart(r).padding(16.dp, 6.dp)) { Yazi(a, Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold); l.forEach { (b, v) -> Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Yazi(b, Modifier.weight(1f), boy = 14.sp); Yazi((if ("Yüzde" in b) "%" else "") + v, boy = 14.sp, kalin = FontWeight.Bold) } } } }
+                x.gruplar.forEach { (a, l) -> Column(Modifier.kart(r)) { val (ik, rn) = when (a) { "Hücum" -> Ik.HEDEF to Color(0xFFE0303F); "Takım oyunu" -> Ik.PAS to Color(0xFF2B6FE0); "Savunma" -> Ik.KALKAN to Color(0xFF16915A); else -> Ik.KART to Color(0xFFE08A12) }
+                    BolumBasligi(a, ik, rn); Column(Modifier.padding(16.dp, 2.dp)) { l.forEachIndexed { sira, (b, v) -> if (sira > 0) Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Yazi(b, Modifier.weight(1f), boy = 14.sp); Yazi((if ("Yüzde" in b) "%" else "") + v, boy = 14.sp, kalin = FontWeight.Bold) } } } } }
             } } } }
     }
 }

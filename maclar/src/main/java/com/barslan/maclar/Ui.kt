@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -114,7 +115,7 @@ fun Sekmeler(l: List<String>, secili: Int, m: Modifier = Modifier, sec: (Int) ->
     }
 }
 
-enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO, KURE, KONUM, TAKVIM, BOY, SAHA, KRAMPON, KALKAN, EURO, ARA, KAPAT, KISI, TRANSFER }
+enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO, KURE, KONUM, TAKVIM, BOY, SAHA, KRAMPON, KALKAN, EURO, ARA, KAPAT, KISI, TRANSFER, HEDEF, PAS, KART }
 
 @Composable
 fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) = Canvas(m.size(boy)) {
@@ -141,6 +142,9 @@ fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) 
         Ik.EURO -> { cember(12f, 12f, 9f); drawArc(renk, 50f, 260f, false, Offset(8.5f * s, 7.8f * s), androidx.compose.ui.geometry.Size(8.4f * s, 8.4f * s), style = k); yol(6.8f, 10.8f, 12.5f, 10.8f); yol(6.8f, 13.4f, 12f, 13.4f) }
         Ik.ARA -> { cember(10.5f, 10.5f, 6.8f); yol(15.6f, 15.6f, 20.5f, 20.5f) }
         Ik.TRANSFER -> { yol(4f, 8.5f, 20f, 8.5f, 16f, 4.5f); yol(20f, 15.5f, 4f, 15.5f, 8f, 19.5f) }
+        Ik.HEDEF -> { cember(12f, 12f, 9f); cember(12f, 12f, 4.6f); drawCircle(renk, 1.5f * s, Offset(12f * s, 12f * s)) }
+        Ik.PAS -> { cember(5.5f, 17f, 2.6f); cember(18.5f, 7f, 2.6f); yol(8f, 15.3f, 16f, 8.7f); yol(14.5f, 17f, 20.5f, 17f, 18f, 14.5f); yol(20.5f, 17f, 18f, 19.5f) }
+        Ik.KART -> { yol(4.5f, 6.5f, 12f, 4.5f, 15.5f, 17.5f, 8f, 19.5f, kapa = true); yol(15f, 6f, 20f, 7f, 17.6f, 17.8f) }
         Ik.KAPAT -> { yol(6f, 6f, 18f, 18f); yol(18f, 6f, 6f, 18f) }
         Ik.KISI -> { cember(12f, 8f, 4f); drawArc(renk, 180f, 180f, false, Offset(4.5f * s, 14.5f * s), androidx.compose.ui.geometry.Size(15f * s, 12f * s), style = k) }
         Ik.VIDEO -> { cember(12f, 12f, 9f); yol(10f, 8.4f, 16f, 12f, 10f, 15.6f, kapa = true, dolu = true) }
@@ -148,14 +152,25 @@ fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) 
 }
 
 @Composable
-fun Dugme(i: Ik, renk: Color = R_.yazi, bas: () -> Unit) = Box(Modifier.size(44.dp).clip(CircleShape).background(R_.kart).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk) }
-
+fun Dugme(i: Ik, renk: Color = R_.yazi, bas: () -> Unit) = if (LocalSerit.current) SeritDugme(i, if (renk == R_.vurgu) Color(0xFFFFD54A) else Color.White, bas = bas) else Box(Modifier.size(44.dp).clip(CircleShape).background(R_.kart).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk) }
+/** Şeridin içindeyken düğmeler saydam camdır. */
+val LocalSerit = staticCompositionLocalOf { false }
 @Composable
-fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, sag: @Composable RowScope.() -> Unit = {}) =
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Dugme(Ik.GERI, bas = geri); Spacer(Modifier.width(12.dp)); if (resim != null) { resim(); Spacer(Modifier.width(10.dp)) }
-        Yazi(baslik, Modifier.weight(1f), boy = if (baslik.length > 22) 17.sp else 20.sp, kalin = FontWeight.Bold, satir = 2); if (ara) { Dugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; Spacer(Modifier.width(8.dp)) }; sag()
-    }
+fun SeritDugme(i: Ik, renk: Color = Color.White, zemin: Color = Color(0x5C0C1016), bas: () -> Unit) = Box(Modifier.size(42.dp).clip(CircleShape).background(zemin).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk, 20.dp) }
+
+/** İçerideki sayfanın sabit şeritte görünen başlığı ve düğmeleri. */
+class SayfaBasligi(val ad: String, val geri: () -> Unit, val ara: Boolean, val sag: @Composable RowScope.() -> Unit)
+object Baslik { var su by mutableStateOf<SayfaBasligi?>(null) }
+/** Kendisi çizilmez: adı, geri ve sağ düğmeleri üstteki sabit şeride verir. */
+@Composable
+fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, sag: @Composable RowScope.() -> Unit = {}) { SideEffect { Baslik.su = SayfaBasligi(baslik, geri, ara, sag) }; Spacer(Modifier.height(8.dp)) }
+
+/** Kart içi bölüm başlığı: renkli zemin, ikon ve ad. */
+@Composable
+fun BolumBasligi(ad: String, ik: Ik, renk: Color) = Row(Modifier.fillMaxWidth().background(renk.copy(alpha = if (R_.koyu) .20f else .11f)).padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Box(Modifier.size(30.dp).clip(RoundedCornerShape(10.dp)).background(renk), contentAlignment = Alignment.Center) { Ikon(ik, Color.White, 18.dp) }
+    Yazi(ad, Modifier.padding(start = 11.dp), if (R_.koyu) androidx.compose.ui.graphics.lerp(renk, Color.White, .45f) else androidx.compose.ui.graphics.lerp(renk, Color.Black, .22f), 15.sp, FontWeight.ExtraBold)
+}
 
 /** Yanıp sönen canlı noktası. */
 @Composable
