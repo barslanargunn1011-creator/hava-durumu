@@ -24,7 +24,7 @@ fun oneriler(w: Weather): List<Oneri> {
     // Dışarıda olunan saatler
     val l = gunlu.filter { (d, h) -> d == g && (if (yarin) sa(h) in 7..19 else sa(h) in 6..23) }.map { it.second }.ifEmpty { w.hours.take(6) }
     val gun = w.days[g]; val out = mutableListOf<Oneri>()
-    fun islak(h: Hour) = h.rain >= 40 && (h.code in YAGMUR || h.code in KAR || h.mm >= 0.2)
+    fun islak(h: Hour) = h.rain >= 60 || h.rain >= 40 && (h.code in YAGMUR || h.code in KAR || h.mm >= 0.2)
     fun ne(h: Hour) = if (!yarin && h === w.hours[0]) "Şu an" else "${h.time} gibi"
 
     val yagis = l.firstOrNull(::islak); val kar = l.firstOrNull { islak(it) && it.code in KAR }
