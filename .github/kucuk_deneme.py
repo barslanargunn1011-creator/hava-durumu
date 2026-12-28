@@ -68,7 +68,7 @@ for ad in ("yok","cerceve","kendi"):
         say(hareket(b),ad+" oynuyor")
         dok(((b[0]+b[2])//2,(b[1]+b[3])//2),1); cek(ad+"-2")
         if ad=="yok":
-            p=((b[0]+b[2])//2,b[3]-62); dok(p,1); cek("yok-dur"); time.sleep(6); say(not hareket(b),"duraklat düğmesi")
+            p=((b[0]+b[2])//2,b[3]-62); dok(p,1); cek("yok-dur"); print("LOG pip",pip(),kutu()); [print("LOG",z[:230]) for z in subprocess.run(["adb","logcat","-d","-b","all","-t","2500"],capture_output=True,text=True,errors="replace").stdout.splitlines() if re.search(r"wm_|PipTask|pip|KUCUK|am_",z,re.I) and (P in z or "ip" in z)][-60:]; time.sleep(6); say(not hareket(b),"duraklat düğmesi")
             dok(((b[0]+b[2])//2,(b[1]+b[3])//2),1); dok(p,1); time.sleep(6); say(hareket(b),"oynat düğmesi")
         if ad=="kendi":
             time.sleep(5); dok(((b[0]+b[2])//2,(b[1]+b[3])//2),1); dok((b[2]-62,b[1]+62),3); say(not pip(),"çarpı kapattı")
