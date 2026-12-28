@@ -1,9 +1,0 @@
-name: Yokla
-on: {push: {branches: [veri-yokla2]}}
-permissions: {contents: write}
-jobs:
-  y:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 .github/yokla.py | tee /tmp/l; cp /tmp/l c/log.txt; cd c; git init -qb yokla-cikti2; git add -A; git -c user.name=ci -c user.email=c@i commit -qm c; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" yokla-cikti2
