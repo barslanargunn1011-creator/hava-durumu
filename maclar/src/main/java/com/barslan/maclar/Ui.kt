@@ -151,10 +151,10 @@ fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) 
 fun Dugme(i: Ik, renk: Color = R_.yazi, bas: () -> Unit) = Box(Modifier.size(44.dp).clip(CircleShape).background(R_.kart).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk) }
 
 @Composable
-fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, sag: @Composable RowScope.() -> Unit = {}) =
+fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, sag: @Composable RowScope.() -> Unit = {}) =
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Dugme(Ik.GERI, bas = geri); Spacer(Modifier.width(12.dp)); if (resim != null) { resim(); Spacer(Modifier.width(10.dp)) }
-        Yazi(baslik, Modifier.weight(1f), boy = if (baslik.length > 22) 17.sp else 20.sp, kalin = FontWeight.Bold, satir = 2); sag()
+        Yazi(baslik, Modifier.weight(1f), boy = if (baslik.length > 22) 17.sp else 20.sp, kalin = FontWeight.Bold, satir = 2); if (ara) { Dugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; Spacer(Modifier.width(8.dp)) }; sag()
     }
 
 /** Yanıp sönen canlı noktası. */

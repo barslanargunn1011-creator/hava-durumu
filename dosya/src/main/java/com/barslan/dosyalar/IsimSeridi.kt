@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -46,12 +47,13 @@ fun IsimSeridi(ad: String, alt: String, sol: Long, sag: Long, m: Modifier = Modi
                 Text(ad, color = Color.White, fontSize = if (ad.length > 14) 18.5.sp else 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(alt, color = Color(0xE6FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            dugme()
         }
+        // Düğmeler sağda, ikonun üstünde saydam durur
+        Row(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { dugme() }
     }
 }
 
 /** Şeridin üstündeki yuvarlak düğme. */
 @Composable
 fun SeritDugme(tik: () -> Unit, simge: @Composable () -> Unit) =
-    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x38FFFFFF)).clickable(onClick = tik), contentAlignment = Alignment.Center) { simge() }
+    Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0x5C0C1016)).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = tik), contentAlignment = Alignment.Center) { simge() }

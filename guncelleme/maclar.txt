@@ -1,3 +1,4 @@
+Arama düğmesi bütün sayfalarda; şeritte sağda, logonun üstünde ve saydam.
 Arama geldi: şeritteki büyüteçten takım, futbolcu ya da lig bul (2. Lig, 3. Lig ve PGL dahil). Ligler'de Transferler sayfası var. Rusya ve Brezilya ligleri eklendi.
 Yeni adı Tabela. Karşılaştır sekmesi (son 5 maç, iç saha ve deplasman, aralarındaki maçlar), her oyuncuya dokununca bilgileri, bütün liglerde ve PGL'de dolu istatistikler. Yedekler forma numarasına göre.
 Yeni ana ekran: yıldızlı takımının maçı büyük afişte, diğer maçlar tek satırda. Birden fazla yıldızlı maç varsa yana kaydır. Lig adına dokununca puan durumu açılır.

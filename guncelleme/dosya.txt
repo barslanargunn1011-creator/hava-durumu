@@ -1,3 +1,4 @@
+Şeritteki düğmeler sağda, logonun üstünde ve saydam.
 Arama düğmesi şeridin içinde.
 Adı yeniden Dosya Yöneticisi.
 Yeni adı Dolap. Ana ekranın üstünde isim şeridi. Boş alan şeritte yazıyor.

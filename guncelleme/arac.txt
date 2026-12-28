@@ -1,3 +1,4 @@
+Şeritteki düğmeler sağda, logonun üstünde ve saydam.
 Yeni adı Garaj. Ana ekranın üstünde isim şeridi. Araç değiştirme düğmesi şeridin içinde.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Uygulamanın simgesi yenilendi: ışıklı gösterge.

@@ -25,9 +25,9 @@ fun Serit(ad: String, alt: String, renkler: List<Color>, ikonZemin: Color, m: Mo
         Box(Modifier.align(Alignment.TopEnd).wrapContentSize(Alignment.TopEnd, unbounded = true).offset(6.dp, (-22).dp).rotate(-12f).size(116.dp).clip(RoundedCornerShape(31.dp)).background(ikonZemin), contentAlignment = Alignment.Center) {
             Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(174.dp))
         }
-        Box(Modifier.align(Alignment.CenterEnd).padding(end = 126.dp)) { dugme() }
-        Column(Modifier.align(Alignment.CenterStart).padding(start = 18.dp, end = 172.dp)) {
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 18.dp, end = 128.dp)) {
             Text(ad, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             Text(alt, color = Color(0xE0FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        Box(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp)) { dugme() }
     }

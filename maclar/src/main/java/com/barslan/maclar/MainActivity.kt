@@ -14,6 +14,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -85,7 +86,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TabelaSeridi() { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
-    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) { Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x38FFFFFF)).clickable { Yol.git(Sayfa.AraS) }, contentAlignment = Alignment.Center) { Ikon(Ik.ARA, Color.White, 20.dp) } } }
+    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) { Box(Modifier.size(42.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x5C0C1016)).border(1.dp, Color(0x55FFFFFF), androidx.compose.foundation.shape.CircleShape).clickable { Yol.git(Sayfa.AraS) }, contentAlignment = Alignment.Center) { Ikon(Ik.ARA, Color.White, 20.dp) } } }
 
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 

@@ -1,2 +1,3 @@
+Şeritteki düğmeler sağda, logonun üstünde ve saydam.
 Yeni adı Etiket. Ana ekranın üstünde isim şeridi. Konum düğmesi şeridin içinde.
 Yeni uygulama: A101, BİM, ŞOK, Migros, CarrefourSA ve Tarım Kredi fiyatları yan yana. Fiyat düşünce haber verir, sepetin hangi markette ucuz gösterir.
