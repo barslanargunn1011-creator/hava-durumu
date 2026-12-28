@@ -199,7 +199,7 @@ fun TakimEkrani(t0: Takim, geri: () -> Unit) {
                 items(listOf("K" to "Kaleciler", "D" to "Defans", "O" to "Orta saha", "F" to "Forvet", "" to "Diğer").map { (h, a) -> a to l.filter { if (h.isEmpty()) it.mevki !in setOf("K", "D", "O", "F") else it.mevki == h } }.filter { it.second.isNotEmpty() }) { (a, x) ->
                     Column(Modifier.kart(r).padding(14.dp, 4.dp)) { Row(Modifier.padding(vertical = 9.dp)) { Yazi(a, Modifier.weight(1f), r.soluk, 13.sp, FontWeight.Bold); for (b in listOf("Maç", "Gol", "Ast")) Yazi(b, Modifier.width(36.dp), r.soluk, 12.sp, hiza = TextAlign.Center) }
                         x.sortedByDescending { it.mac }.forEach { o -> Cizgi(); Row(Modifier.fillMaxWidth().clickable(o.kisi.slug.isNotEmpty()) { Yol.oyuncu(o.kisi) }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Foto(o.foto, 42.dp, o.no); Spacer(Modifier.width(11.dp)); Column(Modifier.weight(1f)) { Yazi(o.kisi.ad, kalin = FontWeight.SemiBold); Row(verticalAlignment = Alignment.CenterVertically) { if (o.no > 0) Yazi("#${o.no}  ", renk = r.vurgu, boy = 12.sp, kalin = FontWeight.Bold); if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 14.dp); Spacer(Modifier.width(5.dp)) }; Yazi(listOf(o.ulke, if (o.yas > 0) "${o.yas} yaş" else "").filter { it.isNotEmpty() }.joinToString(", "), renk = r.soluk, boy = 12.sp) } }
+                            Foto(Fotolar.sec(o.kisi.slug, o.foto), 42.dp, o.no); Spacer(Modifier.width(11.dp)); Column(Modifier.weight(1f)) { Yazi(o.kisi.ad, kalin = FontWeight.SemiBold); Row(verticalAlignment = Alignment.CenterVertically) { if (o.no > 0) Yazi("#${o.no}  ", renk = r.vurgu, boy = 12.sp, kalin = FontWeight.Bold); if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 14.dp); Spacer(Modifier.width(5.dp)) }; Yazi(listOf(o.ulke, if (o.yas > 0) "${o.yas} yaş" else "").filter { it.isNotEmpty() }.joinToString(", "), renk = r.soluk, boy = 12.sp) } }
                             for (v in listOf(o.mac, o.gol, o.asist)) Yazi("$v", Modifier.width(36.dp), if (v == 0) r.soluk else r.yazi, 14.sp, FontWeight.SemiBold, TextAlign.Center)
                         } } }
                 } } }
@@ -215,12 +215,13 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Goster(yukle(s.slug) { Depo.oyuncu(s.slug) }) { o0 -> val o = remember(o0, Dizin.veri) { o0?.let { Dizin.kulupluHali(it, s.slug) } }; if (o == null) Bos("Bu oyuncunun sayfası yok.") else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(r.afis).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Foto(o.foto, 96.dp, o.no, Color.White); Spacer(Modifier.width(16.dp))
+                Foto(Fotolar.sec(s.slug, o.foto), 96.dp, o.no, Color.White); Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) { Yazi(o.ad, renk = Color.White, boy = 20.sp, kalin = FontWeight.ExtraBold, satir = 2); Yazi(listOf(if (o.no > 0) "#${o.no}" else "", o.mevki, if (o.yas > 0) "${o.yas} yaş" else "").filter { it.isNotEmpty() }.joinToString("  ·  "), Modifier.padding(top = 4.dp), Color(0xCCFFFFFF), 14.sp)
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 18.dp); Spacer(Modifier.width(6.dp)) }; Yazi(listOf(o.ulke, if (o.takim?.logo.isNullOrEmpty()) o.takim?.ad.orEmpty() else "").filter { it.isNotEmpty() }.joinToString("  ·  "), renk = Color(0xCCFFFFFF), boy = 13.sp, satir = 2) } }
                 if (o.takim != null) Box(Modifier.clip(CircleShape).clickable { Yol.takim(o.takim) }) { Logo(o.takim, 44.dp) }
             }
             OyuncuKunyesi(o, s.slug)
+            Fotolar.commons(s.slug)?.let { d -> val c = LocalContext.current; Yazi("Fotoğraf: Wikimedia Commons, yazarı ve lisansı", Modifier.clip(RoundedCornerShape(10.dp)).clickable { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://commons.wikimedia.org/wiki/File:" + android.net.Uri.encode(d)))) } }.padding(6.dp, 3.dp), r.soluk, 12.sp) }
             if (o.sezonlar.isEmpty()) { if (o.kariyer.isEmpty()) Bos("Bu oyuncu için istatistik yok.") } else {
                 val yillar = o.sezonlar.map { sezonYili(it.ad) }.distinct(); val yil = sezonYili(o.sezonlar[n.coerceIn(o.sezonlar.indices)].ad)
                 val buYil = o.sezonlar.withIndex().filter { sezonYili(it.value.ad) == yil }

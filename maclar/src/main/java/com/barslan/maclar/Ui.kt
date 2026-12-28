@@ -82,15 +82,24 @@ fun Cizgi() = Box(Modifier.fillMaxWidth().height(1.dp).background(R_.cizgi))
 @Composable
 fun Logo(t: Takim, boy: Dp, m: Modifier = Modifier) = Resim(t.logo, boy, m, t.kisa.ifEmpty { t.ad.take(3) }.uppercase(TR), hale = R_.koyu)
 
+/** Logo koyu zeminde kaybolur mu: dolu piksellerin çoğu çok karanlıksa evet. Her logo bir kez ölçülür. */
+object KoyuLogo { private val m = mutableStateMapOf<String, Boolean>(); operator fun get(u: String) = m[u]
+    fun bak(u: String, d: android.graphics.drawable.Drawable) { if (u in m) return
+        m[u] = runCatching { val b = android.graphics.Bitmap.createBitmap(24, 24, android.graphics.Bitmap.Config.ARGB_8888); val k = d.constantState?.newDrawable()?.mutate() ?: d; k.setBounds(0, 0, 24, 24); k.draw(android.graphics.Canvas(b)); val p = IntArray(576); b.getPixels(p, 0, 24, 0, 0, 24, 24)
+            var dolu = 0; var kara = 0; for (x in p) if (x ushr 24 > 128) { dolu++; if (((x shr 16 and 255) * 3 + (x shr 8 and 255) * 6 + (x and 255)) / 10 < 62) kara++ }; dolu > 0 && kara > dolu * .55f }.getOrDefault(false) } }
+
 @Composable
 fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false) {
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(m.size(boy), contentAlignment = Alignment.Center) {
         if (yok) { if (yedek.isNotEmpty()) Box(Modifier.fillMaxSize().clip(CircleShape).background(R_.kart2), contentAlignment = Alignment.Center) { Yazi(yedek.take(3), renk = R_.soluk, boy = (boy.value * .3f).sp, kalin = FontWeight.Bold) } }
         else {
-            // Siyah logolar koyu zeminde kaybolmasın: arkasında aynı resmin açık renkli, biraz büyük hâli
-            if (hale) AsyncImage(url, null, Modifier.fillMaxSize().scale(1.08f), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(Color(0xB3FFFFFF)))
-            AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, onError = { yok = true })
+            // Koyu temada yalnız siyaha çalan logolar açık renkli yuvarlak zemine oturur; ötekiler olduğu gibi durur
+            val siyah = hale && KoyuLogo[url] == true
+            val c = androidx.compose.ui.platform.LocalContext.current
+            AsyncImage(remember(url, hale) { if (hale) coil.request.ImageRequest.Builder(c).data(url).allowHardware(false).build() else url }, null,
+                if (siyah) Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFFF1F4F7)).padding(boy * .13f) else Modifier.fillMaxSize(), contentScale = ContentScale.Fit,
+                onSuccess = { if (hale) KoyuLogo.bak(url, it.result.drawable) }, onError = { yok = true })
         }
     }
 }
@@ -219,4 +228,4 @@ fun <T> Goster(y: Pair<Yuk<T>, () -> Unit>, icerik: @Composable (T) -> Unit) = w
 
 /** Şeritteki lig logosu; logosu olmayan ligde kupa. */
 @Composable
-fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else Resim(url, 60.dp, hale = R_.koyu)
+fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else if (R_.koyu) Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFF1F4F7)), contentAlignment = Alignment.Center) { Resim(url, 40.dp) } else Resim(url, 60.dp)

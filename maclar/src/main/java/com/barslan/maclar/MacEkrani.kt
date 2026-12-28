@@ -84,7 +84,7 @@ private fun Afis(m: Mac, d: Detay?, simdi: Long) {
         if (m.hafta > 0) Yazi("${m.hafta}. hafta", Modifier.padding(bottom = 10.dp), soluk, 13.sp)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             @Composable fun RowScope.takim(t: Takim) = Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable { Yol.takim(t) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(76.dp).clip(CircleShape).background(Color(0x1FFFFFFF)), contentAlignment = Alignment.Center) { Logo(t, 58.dp) }
+                Box(Modifier.size(76.dp).clip(CircleShape).background(Color(0xFFF1F4F7)), contentAlignment = Alignment.Center) { Resim(t.logo, 50.dp, yedek = t.kisa.uppercase(TR)) }
                 Yazi(t.ad, Modifier.padding(top = 8.dp), ak, 15.sp, FontWeight.Bold, TextAlign.Center, 2)
             }
             takim(m.ev)
@@ -206,7 +206,7 @@ private fun SahaSirasi(l: List<Oyuncu>, d: Detay) = Row(Modifier.fillMaxWidth().
     l.forEach { o -> val z = remember(d, o) { izler(d, o.kisi.id) }
         Column(Modifier.weight(1f).clickable(o.kisi.slug.isNotEmpty()) { Yol.oyuncu(o.kisi) }, horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.width(66.dp).height(46.dp), contentAlignment = Alignment.TopCenter) {
-                Foto(o.foto, 44.dp, o.no, Color.White)
+                Foto(Fotolar.sec(o.kisi.slug, o.foto), 44.dp, o.no, Color.White)
                 Box(Modifier.align(Alignment.BottomStart).padding(start = 3.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xE6101418)).padding(4.dp, 0.dp)) { Yazi("${o.no}", renk = Color.White, boy = 10.sp, kalin = FontWeight.Bold) }
                 Row(Modifier.align(Alignment.TopEnd)) { if (z.kirmizi || z.sari) Isaret(if (z.kirmizi) Tur.KIRMIZI else Tur.SARI) }
                 if (z.gol + z.kendi > 0) Row(Modifier.align(Alignment.BottomEnd).clip(CircleShape).background(Color.White).padding(2.dp), verticalAlignment = Alignment.CenterVertically) { Ikon(Ik.TOP, if (z.gol > 0) Color(0xFF101418) else Color(0xFFD3122A), 13.dp); if (z.gol > 1) Yazi("${z.gol}", Modifier.padding(horizontal = 2.dp), Color(0xFF101418), 10.sp, FontWeight.Bold) }
@@ -222,7 +222,7 @@ private fun Listeler(d: Detay, ilk: Boolean) { val r = R_
         Yazi(t.ad + if (ilk) " ilk 11" else " yedekler", Modifier.padding(vertical = 6.dp), r.soluk, 12.sp, FontWeight.Bold)
         z.oyuncular.filter { it.ilk == ilk }.sortedBy { o -> if (ilk) 0 else if (o.no > 0) o.no else 999 }.forEach { o -> val i = izler(d, o.kisi.id)
             Row(Modifier.fillMaxWidth().clickable(o.kisi.slug.isNotEmpty()) { Yol.oyuncu(o.kisi) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Foto(o.foto, 32.dp, o.no); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Yazi(soyad(o.kisi.ad), boy = 13.sp, kalin = FontWeight.Medium); Row { if (o.no > 0) Yazi("${o.no}", Modifier.padding(end = 6.dp), r.soluk, 11.sp, FontWeight.Bold); if (i.girdi > 0) Yazi("↑ ${i.girdi}'", Modifier.padding(end = 6.dp), r.yesil, 11.sp); if (i.cikti > 0) Yazi("↓ ${i.cikti}'", renk = r.kirmizi, boy = 11.sp) } }
+                Foto(Fotolar.sec(o.kisi.slug, o.foto), 32.dp, o.no); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Yazi(soyad(o.kisi.ad), boy = 13.sp, kalin = FontWeight.Medium); Row { if (o.no > 0) Yazi("${o.no}", Modifier.padding(end = 6.dp), r.soluk, 11.sp, FontWeight.Bold); if (i.girdi > 0) Yazi("↑ ${i.girdi}'", Modifier.padding(end = 6.dp), r.yesil, 11.sp); if (i.cikti > 0) Yazi("↓ ${i.cikti}'", renk = r.kirmizi, boy = 11.sp) } }
                 if (i.gol > 0) Isaret(Tur.GOL); if (i.kirmizi) Isaret(Tur.KIRMIZI) else if (i.sari) Isaret(Tur.SARI)
             } }
         if (z.hoca.isNotEmpty() && !ilk) { Cizgi(); Yazi("Teknik direktör", Modifier.padding(top = 8.dp), r.soluk, 11.sp); Yazi(z.hoca, Modifier.padding(bottom = 6.dp), boy = 13.sp, kalin = FontWeight.SemiBold, satir = 2) }

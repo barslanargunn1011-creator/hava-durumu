@@ -186,9 +186,8 @@ private fun App(openTarget: String?, crash: String?) {
                     val on = tab == t
                     Column(Modifier.weight(1f).camYer(cam, t.ordinal).clip(RoundedCornerShape(28.dp)).clickable { tab = t }.padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        LineIcon(when (t) { Tab.Month -> Line.GRID; Tab.Week -> Line.COLUMNS; Tab.Day -> Line.LIST; Tab.Matches -> Line.BALL; Tab.Settings -> Line.GEAR },
-                            if (on) Look.ink else MUT, 22.dp)
-                        Text(t.title, fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        CubukIkon(t.ordinal, if (on) Look.ink else MUT, if (on) RED else MUT, 27.dp)
+                        Text(t.title, Modifier.padding(top = 2.dp), fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                             color = if (on) Look.ink else MUT)
                     }
                 }
@@ -237,7 +236,7 @@ private fun Ok(i: Line, tik: () -> Unit) = Box(Modifier.size(38.dp).clip(CircleS
 @Composable
 private fun EtkinlikSatiri(item: DayItem, logo: androidx.compose.ui.graphics.ImageBitmap, onEdit: (Event) -> Unit) = Row(
     Modifier.fillMaxWidth().copyOnTap(enabled = item.event != null, text = listOf(item.title, item.subtitle).filter { it.isNotBlank() }.joinToString("\n")) { item.event?.let(onEdit) }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-    if (item.match != null) Image(logo, null, Modifier.size(28.dp)) else Box(Modifier.size(4.dp, 32.dp).background(if (item.holiday) RED else MUT.copy(alpha = .6f), RoundedCornerShape(2.dp)))
+    if (item.match != null) Image(logo, null, Modifier.size(46.dp)) else Box(Modifier.size(4.dp, 32.dp).background(if (item.holiday) RED else MUT.copy(alpha = .6f), RoundedCornerShape(2.dp)))
     Column(Modifier.weight(1f).padding(start = 12.dp)) {
         Text(item.title, color = Look.ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (item.subtitle.isNotBlank()) Text(item.subtitle, color = MUT, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -251,7 +250,7 @@ private fun EtkinlikKarti(l: List<DayItem>, logo: androidx.compose.ui.graphics.I
 
 @Composable
 private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMonth) -> Unit, onPick: (LocalDate) -> Unit, onEdit: (Event) -> Unit, onLook: () -> Unit, onSearch: () -> Unit) {
-    val context = LocalContext.current; val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }; val today = LocalDate.now(); var drag by remember { mutableFloatStateOf(0f) }
+    val context = LocalContext.current; val logo = remember(Look.dark) { Fixtures.logo(context, 160, Look.dark).asImageBitmap() }; val today = LocalDate.now(); var drag by remember { mutableFloatStateOf(0f) }
     val bugun = remember(Changes.version) { Agenda.items(context, today).size }; val gun = remember(selected, Changes.version) { Agenda.items(context, selected) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Serit("${monthName(month.monthValue)} ${month.year}", if (bugun == 0) "Bugün etkinlik yok" else "Bugün $bugun etkinlik") { SeritDugme(Line.SEARCH, onSearch); SeritDugme(Line.CONTRAST, onLook) }
@@ -270,16 +269,19 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
             }, label = "ay") { ay ->
                 val start = gridStart(ay.atDay(1))
                 Column(Modifier.fillMaxWidth()) {
-                    for (w in 0 until weeksIn(ay.atDay(1))) Row(Modifier.fillMaxWidth().height(54.dp)) {
+                    for (w in 0 until weeksIn(ay.atDay(1))) Row(Modifier.fillMaxWidth().height(60.dp)) {
                         for (d in 0 until 7) {
                             val day = start.plusDays((w * 7 + d).toLong()); val icinde = YearMonth.from(day) == ay
                             Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp)).clickable(enabled = icinde) { onPick(day) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 if (icinde) {
                                     val l = remember(day, Changes.version) { Agenda.items(context, day) }; val mac = l.any { it.match != null }; val secili = day == selected
-                                    Box(Modifier.size(34.dp).clip(CircleShape).background(if (day == today) RED else Color.Transparent).border(if (secili && day != today) 1.5.dp else 0.dp, if (secili && day != today) Look.ink else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
+                                    // Maç günü: büyük logo, altında günün sayısı
+                                    if (mac) { Image(logo, null, Modifier.size(38.dp))
+                                        Text("${day.dayOfMonth}", Modifier.clip(CircleShape).background(if (day == today) RED else if (secili) Look.ink else Color.Transparent).padding(horizontal = 7.dp), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = if (day == today) Color.White else if (secili) KART else Look.ink) }
+                                    else Box(Modifier.size(34.dp).clip(CircleShape).background(if (day == today) RED else Color.Transparent).border(if (secili && day != today) 1.5.dp else 0.dp, if (secili && day != today) Look.ink else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
                                         Text("${day.dayOfMonth}", fontSize = 16.sp, fontWeight = if (day == today || secili) FontWeight.Bold else FontWeight.Medium, color = if (day == today) Color.White else if (l.any { it.holiday }) RED else if (d >= 5) MUT else Look.ink)
                                     }
-                                    if (mac) Image(logo, null, Modifier.padding(top = 1.dp).size(15.dp)) else Row(Modifier.padding(top = 3.dp).height(13.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(l.size.coerceAtMost(3)) { Box(Modifier.size(5.dp).clip(CircleShape).background(MUT.copy(alpha = .75f))) } }
+                                    if (!mac) Row(Modifier.padding(top = 3.dp).height(13.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(l.size.coerceAtMost(3)) { Box(Modifier.size(5.dp).clip(CircleShape).background(MUT.copy(alpha = .75f))) } }
                                 }
                             }
                         }
@@ -294,7 +296,7 @@ private fun MonthScreen(month: YearMonth, selected: LocalDate, onMonth: (YearMon
 
 @Composable
 private fun DayScreen(day: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, onEdit: (Event) -> Unit) {
-    val context = LocalContext.current; val items = remember(day, Changes.version) { Agenda.items(context, day) }; val logo = remember { Fixtures.logo(context, 64).asImageBitmap() }
+    val context = LocalContext.current; val items = remember(day, Changes.version) { Agenda.items(context, day) }; val logo = remember(Look.dark) { Fixtures.logo(context, 160, Look.dark).asImageBitmap() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Serit(if (day == LocalDate.now()) "Bugün" else dayName(day.dayOfWeek), "${day.dayOfMonth} ${monthName(day.monthValue)} ${day.year}") { SeritDugme(Line.BACK, onPrev); SeritDugme(Line.NEXT, onNext) }
         Spacer(Modifier.height(12.dp)); EtkinlikKarti(items, logo, onEdit); Spacer(Modifier.height(86.dp))
@@ -304,7 +306,7 @@ private fun DayScreen(day: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, on
 /** Haftalık görünüm: üstte yedi gün, altında dolu günlerin etkinlikleri. */
 @Composable
 private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit, onPick: (LocalDate) -> Unit, onEdit: (Event) -> Unit) {
-    val context = LocalContext.current; val pzt = anchor.with(DayOfWeek.MONDAY); val paz = pzt.plusDays(6); val bugun = LocalDate.now(); val logo = remember { Fixtures.logo(context, 64).asImageBitmap() }
+    val context = LocalContext.current; val pzt = anchor.with(DayOfWeek.MONDAY); val paz = pzt.plusDays(6); val bugun = LocalDate.now(); val logo = remember(Look.dark) { Fixtures.logo(context, 160, Look.dark).asImageBitmap() }
     val gunler = remember(pzt, Changes.version) { (0L..6L).map { pzt.plusDays(it).let { d -> d to Agenda.items(context, d) } } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Serit(if (bugun in pzt..paz) "Bu hafta" else "Hafta", "${pzt.dayOfMonth} ${monthName(pzt.monthValue)} - ${paz.dayOfMonth} ${monthName(paz.monthValue)}") { SeritDugme(Line.BACK, onPrev); SeritDugme(Line.NEXT, onNext) }
@@ -313,7 +315,7 @@ private fun WeekScreen(anchor: LocalDate, onPrev: () -> Unit, onNext: () -> Unit
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (on) RED else Color.Transparent).clickable { onPick(d) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")[i], color = if (on) Color(0xD9FFFFFF) else MUT, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     Text("${d.dayOfMonth}", color = if (on) Color.White else Look.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Box(Modifier.padding(top = 3.dp).size(5.dp).clip(CircleShape).background(if (l.isEmpty()) Color.Transparent else if (on) Color.White else MUT))
+                    if (l.any { it.match != null }) Image(logo, null, Modifier.padding(top = 2.dp).size(28.dp)) else Box(Modifier.padding(top = 3.dp).size(5.dp).clip(CircleShape).background(if (l.isEmpty()) Color.Transparent else if (on) Color.White else MUT))
                 }
             }
         }
@@ -470,7 +472,7 @@ private fun MatchesScreen() {
     var busy by remember { mutableStateOf(false) }
     var info by remember { mutableStateOf(Store.string(context, "sync_info")) }
     val matches = remember(Changes.version) { Store.matches(context) }
-    val logo = remember { Fixtures.logo(context, 56).asImageBitmap() }
+    val logo = remember(Look.dark) { Fixtures.logo(context, 160, Look.dark).asImageBitmap() }
     val today = LocalDate.now()
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Serit("Maçlar", if (busy) "Güncelleniyor…" else "Beşiktaş fikstürü") { SeritDugme(Line.REFRESH) { if (!busy) { busy = true
@@ -485,7 +487,7 @@ private fun MatchesScreen() {
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .background(if (m.date == today) Color(0xFF000000) else KART)
                     .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(logo, null, Modifier.size(34.dp))
+                    Image(logo, null, Modifier.size(44.dp))
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(m.label, fontWeight = FontWeight.SemiBold, color = if (m.date == today) Color.White else MaterialTheme.colorScheme.onSurface)
                         Text("${m.whenText} · ${m.competition}",
@@ -558,7 +560,7 @@ private fun SettingRow(label: String, value: Boolean, onChange: (Boolean) -> Uni
 private fun DaySheet(day: LocalDate, onDismiss: () -> Unit, onEdit: (Event) -> Unit, onAdd: () -> Unit) {
     val context = LocalContext.current
     val list = remember(day, Changes.version) { Agenda.items(context, day) }
-    val logo = remember { Fixtures.logo(context, 96).asImageBitmap() }
+    val logo = remember(Look.dark) { Fixtures.logo(context, 160, Look.dark).asImageBitmap() }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 28.dp)) {
             Text(dayName(day.dayOfWeek), color = RED, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -580,7 +582,7 @@ private fun DaySheet(day: LocalDate, onDismiss: () -> Unit, onEdit: (Event) -> U
                                 else -> Color(item.color)
                             }), contentAlignment = Alignment.Center) {
                             when {
-                                item.match != null -> Image(logo, null, Modifier.size(34.dp))
+                                item.match != null -> Image(logo, null, Modifier.size(44.dp))
                                 item.holiday -> Text("★", color = Color.White, fontSize = 20.sp)
                                 else -> Text(item.title.take(1).uppercase(TR), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             }

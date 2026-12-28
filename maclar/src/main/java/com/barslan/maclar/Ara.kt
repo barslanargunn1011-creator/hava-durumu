@@ -98,8 +98,13 @@ object Dizin {
 
 /** Oyuncu fotoğrafları; satır görününce bir kez aranır, telefonda saklanan sayfadan gelir. */
 object Fotolar { private val m = mutableStateMapOf<String, String>(); private val kapi = kotlinx.coroutines.sync.Semaphore(3)
-    operator fun get(s: String) = m[s]
-    suspend fun al(s: String) { if (s in m || s.startsWith("tff:")) return; kotlinx.coroutines.delay(200); kapi.acquire(); try { m[s] = Depo.oyuncu(s)?.foto.orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { kapi.release() } } }
+    operator fun get(s: String) = commons(s)?.let(::adres) ?: m[s]
+    /** Kaynakta fotoğrafı olmayan oyuncuların Wikimedia Commons'taki dosyaları (assets/foto.tsv). */
+    private val ek by lazy { runCatching { Depo.varlik("foto.tsv").bufferedReader().useLines { l -> l.map { it.split('\t') }.filter { it.size == 2 }.associate { it[0] to it[1] } } }.getOrDefault(emptyMap()) }
+    fun commons(s: String): String? = ek[s]
+    private fun adres(d: String) = "https://commons.wikimedia.org/wiki/Special:FilePath/" + android.net.Uri.encode(d) + "?width=240"
+    fun sec(slug: String, url: String) = commons(slug)?.let(::adres) ?: url
+    suspend fun al(s: String) { if (s in m || commons(s) != null || s.startsWith("tff:")) return; kotlinx.coroutines.delay(200); kapi.acquire(); try { m[s] = Depo.oyuncu(s)?.foto.orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { kapi.release() } } }
 @Composable
 fun OyuncuFoto(slug: String, boy: androidx.compose.ui.unit.Dp) { LaunchedEffect(slug) { Fotolar.al(slug) }; Foto(Fotolar[slug].orEmpty(), boy) }
 
