@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -98,24 +99,34 @@ fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale
 fun Foto(url: String, boy: Dp, no: Int = 0, halka: Color? = null) {
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(Modifier.size(boy).clip(CircleShape).background(halka ?: R_.kart2).padding(if (halka != null) 1.5.dp else 0.dp).clip(CircleShape).background(Color(0xFFDDE3EA)), contentAlignment = Alignment.Center) {
-        if (yok) Yazi(if (no > 0) "$no" else "", renk = Color(0xFF39424E), boy = (boy.value * .38f).sp, kalin = FontWeight.Bold)
+        if (yok && no <= 0) Ikon(Ik.KISI, Color(0xFF8A96A5), boy * .62f) else if (yok) Yazi("$no", renk = Color(0xFF39424E), boy = (boy.value * .38f).sp, kalin = FontWeight.Bold)
         else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { yok = true })
     }
 }
 
 @Composable
 fun Sekmeler(l: List<String>, secili: Int, m: Modifier = Modifier, sec: (Int) -> Unit) {
-    val r = R_
-    Row(m.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val r = R_; val cam = rememberSiviCam()
+    Row(m.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(r.kart).padding(4.dp).siviCam(cam, secili, r.vurgu, r.koyu)) {
         l.forEachIndexed { i, t ->
-            Box(Modifier.weight(if (l.size > 4) 4f + t.length else 1f).clip(RoundedCornerShape(15.dp)).background(if (i == secili) r.vurgu else r.kart).clickable { sec(i) }.padding(vertical = 11.dp, horizontal = 2.dp), contentAlignment = Alignment.Center) {
-                Yazi(t, renk = if (i == secili) r.vurguUstu else r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold)
+            Box(Modifier.weight(if (l.size > 4) 4f + t.length else 1f).camYer(cam, i).clip(RoundedCornerShape(18.dp)).clickable { sec(i) }.padding(vertical = 11.dp, horizontal = 2.dp), contentAlignment = Alignment.Center) {
+                Yazi(t, renk = if (i == secili) r.vurgu else r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold)
             }
         }
     }
 }
 
-enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO, KURE, KONUM, TAKVIM, BOY, SAHA, KRAMPON, KALKAN, EURO, ARA, KAPAT, KISI, TRANSFER, HEDEF, PAS, KART }
+enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO, KURE, KONUM, TAKVIM, BOY, SAHA, KRAMPON, KALKAN, EURO, ARA, KAPAT, KISI, TRANSFER, HEDEF, PAS, KART, HABER, MIK, EL, KUPA }
+
+/** Eğrili ikonlar (Lucide, ISC lisansı); ilk çizimde bir kez çözülür. */
+private val EGRI by lazy { fun y(vararg p: String) = Path().apply { p.forEach { addPath(androidx.compose.ui.graphics.vector.PathParser().parsePathString(it).toPath()) } }
+    mapOf(Ik.EL to y("m11 17 2 2a1 1 0 1 0 3-3", "m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4", "m21 3 1 11h-2", "M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3", "M3 4h8"),
+        Ik.HABER to y("M15 18h-5", "M18 14h-8", "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2", "M10 6h8v4h-8z"),
+        Ik.KUPA to y("M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978", "M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978", "M18 9h1.5a1 1 0 0 0 0-5H18", "M4 22h16", "M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z", "M6 9H4.5a1 1 0 0 1 0-5H6")) }
+
+/** Sayfanın kendi simgesi, şeridin sağında büyük. */
+@Composable
+fun SeritSimge(i: Ik) = Ikon(i, if (i == Ik.YILDIZ_DOLU) Color(0xFFFFB800) else R_.vurgu, 54.dp, Modifier.rotate(-10f))
 
 @Composable
 fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) = Canvas(m.size(boy)) {
@@ -145,6 +156,8 @@ fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) 
         Ik.HEDEF -> { cember(12f, 12f, 9f); cember(12f, 12f, 4.6f); drawCircle(renk, 1.5f * s, Offset(12f * s, 12f * s)) }
         Ik.PAS -> { cember(5.5f, 17f, 2.6f); cember(18.5f, 7f, 2.6f); yol(8f, 15.3f, 16f, 8.7f); yol(14.5f, 17f, 20.5f, 17f, 18f, 14.5f); yol(20.5f, 17f, 18f, 19.5f) }
         Ik.KART -> { yol(4.5f, 6.5f, 12f, 4.5f, 15.5f, 17.5f, 8f, 19.5f, kapa = true); yol(15f, 6f, 20f, 7f, 17.6f, 17.8f) }
+        Ik.HABER, Ik.EL, Ik.KUPA -> androidx.compose.ui.graphics.drawscope.Stroke(1.9f, cap = StrokeCap.Round, join = StrokeJoin.Round).let { c -> drawContext.canvas.save(); drawContext.transform.scale(s, s, Offset.Zero); drawPath(EGRI.getValue(i), renk, style = c); drawContext.canvas.restore() }
+        Ik.MIK -> { drawRoundRect(renk, Offset(9f * s, 3f * s), androidx.compose.ui.geometry.Size(6f * s, 11f * s), androidx.compose.ui.geometry.CornerRadius(3f * s)); drawArc(renk, 0f, 180f, false, Offset(5.5f * s, 5.5f * s), androidx.compose.ui.geometry.Size(13f * s, 12f * s), style = k); yol(12f, 17.5f, 12f, 21f); yol(8.5f, 21f, 15.5f, 21f) }
         Ik.KAPAT -> { yol(6f, 6f, 18f, 18f); yol(18f, 6f, 6f, 18f) }
         Ik.KISI -> { cember(12f, 8f, 4f); drawArc(renk, 180f, 180f, false, Offset(4.5f * s, 14.5f * s), androidx.compose.ui.geometry.Size(15f * s, 12f * s), style = k) }
         Ik.VIDEO -> { cember(12f, 12f, 9f); yol(10f, 8.4f, 16f, 12f, 10f, 15.6f, kapa = true, dolu = true) }
@@ -159,11 +172,11 @@ val LocalSerit = staticCompositionLocalOf { false }
 fun SeritDugme(i: Ik, renk: Color = Color.White, zemin: Color = Color(0x5C0C1016), bas: () -> Unit) = Box(Modifier.size(42.dp).clip(CircleShape).background(zemin).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk, 20.dp) }
 
 /** İçerideki sayfanın sabit şeritte görünen başlığı ve düğmeleri. */
-class SayfaBasligi(val ad: String, val geri: () -> Unit, val ara: Boolean, val sag: @Composable RowScope.() -> Unit)
+class SayfaBasligi(val ad: String, val geri: () -> Unit, val ara: Boolean, val logo: (@Composable () -> Unit)? = null, val sag: (@Composable RowScope.() -> Unit)?)
 object Baslik { var su by mutableStateOf<SayfaBasligi?>(null) }
 /** Kendisi çizilmez: adı, geri ve sağ düğmeleri üstteki sabit şeride verir. */
 @Composable
-fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, sag: @Composable RowScope.() -> Unit = {}) { SideEffect { Baslik.su = SayfaBasligi(baslik, geri, ara, sag) }; Spacer(Modifier.height(8.dp)) }
+fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, sag: (@Composable RowScope.() -> Unit)? = null) { SideEffect { Baslik.su = SayfaBasligi(baslik, geri, ara, resim, sag) }; Spacer(Modifier.height(8.dp)) }
 
 /** Kart içi bölüm başlığı: renkli zemin, ikon ve ad. */
 @Composable
@@ -203,3 +216,7 @@ fun <T> yukle(vararg k: Any?, al: suspend () -> T): Pair<Yuk<T>, () -> Unit> {
 fun <T> Goster(y: Pair<Yuk<T>, () -> Unit>, icerik: @Composable (T) -> Unit) = when (val s = y.first) {
     Yuk.Bekliyor -> Bekle(); Yuk.Hata -> Bos("Veri alınamadı. İnternetini kontrol et.", dugme = "Tekrar dene", bas = y.second); is Yuk.Tamam -> icerik(s.v)
 }
+
+/** Şeritteki lig logosu; logosu olmayan ligde kupa. */
+@Composable
+fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else Resim(url, 60.dp, hale = R_.koyu)

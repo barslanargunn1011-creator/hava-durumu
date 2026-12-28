@@ -48,6 +48,7 @@ sealed interface Sayfa {
     data object TakimSec : Sayfa
     data object AraS : Sayfa
     data object TransferS : Sayfa
+    data class HaberS(val h: Haber) : Sayfa
     data class TffS(val l: TffLig, val grup: Int = 0) : Sayfa
     data class TffTakimS(val t: Takim) : Sayfa
     data class BMacS(val m: BMac) : Sayfa
@@ -87,10 +88,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun TabelaSeridi(sayfa: SayfaBasligi? = null) { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
     val renk = if (r.koyu) listOf(Color(0xFF161D25), Color(0xFF232C36), Color(0xFF323D49)) else listOf(Color.White, Color(0xFFF4F6F9)); val m = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)
-    if (sayfa != null) Serit(sayfa.ad, "", renk, !r.koyu, m, sayfa.geri) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (sayfa.ara) SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; sayfa.sag(this) } }
+    if (sayfa != null) Serit(sayfa.ad, "", renk, !r.koyu, m, sayfa.geri, sayfa.logo, sayfa.ara && sayfa.sag != null) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (sayfa.ara) SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; sayfa.sag?.invoke(this) } }
+    else if (Yol.sekme > 0) { val (ad, alt, ik) = listOf(Triple("Ligler", "Puan, fikstür, krallık", Ik.KUPA), Triple("Haberler", "Türk ve Avrupa spor basını", Ik.HABER), Triple("Favoriler", "Yıldızladıkların", Ik.YILDIZ_DOLU), Triple("Ayarlar", "Görünüm ve bildirimler", Ik.AYAR))[Yol.sekme - 1]
+        Serit(ad, alt, renk, !r.koyu, m, null, { SeritSimge(ik) }, Yol.sekme == 3) { if (Yol.sekme == 3) SeritDugme(Ik.ARTI) { Yol.git(Sayfa.TakimSec) }; SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) } } }
     else Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", renk, !r.koyu, m) { SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) } } }
 
-private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
+private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.KUPA to "Ligler", Ik.HABER to "Haberler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 
 @Composable
 fun Kok() {
@@ -100,23 +103,23 @@ fun Kok() {
     if (ust != null) tut.SaveableStateProvider("s${Yol.yigin.lastIndex}") {
         key(ust) {
             // Şerit her sayfada üstte sabit; içerik altında kayar
-            Column(Modifier.fillMaxSize().statusBarsPadding()) { TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true) {}); Box(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding()) { if (ust != Sayfa.AraS) TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true, sag = null)); Box(Modifier.weight(1f)) {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
-                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
+                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); is Sayfa.HaberS -> HaberEkrani(ust.h, geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
                     is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
                 }
             } }
         }
     } else Box(Modifier.fillMaxSize()) {
         tut.SaveableStateProvider("k${Yol.sekme}") {
-            Column(Modifier.fillMaxSize().statusBarsPadding()) { TabelaSeridi(); Box(Modifier.weight(1f)) { when (Yol.sekme) { 0 -> MaclarEkrani(); 1 -> LiglerEkrani(); 2 -> FavorilerEkrani(); else -> AyarlarEkrani() } } }
+            Column(Modifier.fillMaxSize().statusBarsPadding()) { TabelaSeridi(); Box(Modifier.weight(1f)) { when (Yol.sekme) { 0 -> MaclarEkrani(); 1 -> LiglerEkrani(); 2 -> HaberlerEkrani(); 3 -> FavorilerEkrani(); else -> AyarlarEkrani() } } }
         }
-        val r = R_
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(if (r.koyu) Color(0xF5222A30) else Color(0xF7FFFFFF)).padding(6.dp)) {
+        val r = R_; val cam = rememberSiviCam()
+        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(if (r.koyu) Color(0xD9222A30) else Color(0xE0FFFFFF)).padding(6.dp).siviCam(cam, Yol.sekme, r.vurgu, r.koyu)) {
             SEKME.forEachIndexed { i, (ik, ad) ->
                 val s = i == Yol.sekme
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if (s) r.vurgu.copy(alpha = .14f) else Color.Transparent).clickable { Yol.sekme = i }.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(24.dp)).clickable { Yol.sekme = i }.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Ikon(ik, if (s) r.vurgu else r.soluk); Yazi(ad, Modifier.padding(top = 2.dp), if (s) r.vurgu else r.soluk, 11.sp, FontWeight.SemiBold)
                 }
             }
@@ -128,7 +131,7 @@ fun Kok() {
 private fun AyarlarEkrani() {
     val r = R_; val c = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        Yazi("Ayarlar", Modifier.padding(start = 4.dp, top = 12.dp, bottom = 14.dp), boy = 27.sp, kalin = FontWeight.ExtraBold)
+        Spacer(Modifier.height(10.dp))
         Yazi("Görünüm", Modifier.padding(start = 6.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
         Sekmeler(listOf("Telefona göre", "Açık", "Koyu"), Depo.tema) { Depo.temaSec(it) }
         Yazi("Favori takımların bildirimleri", Modifier.padding(start = 6.dp, top = 22.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)

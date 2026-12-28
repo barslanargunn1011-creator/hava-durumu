@@ -1,6 +1,7 @@
 package com.barslan.maclar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -31,7 +33,8 @@ import kotlinx.coroutines.withContext
 
 /** Aranan şeyler: beIN kadroları ve tff.org maç kadrolarından derlenen liste. İçindeki hâli assets/arama.tsv; yenisi .github/arama.py ile toplanıp depodan iner. */
 object Dizin {
-    class Kayit(val ad: String, val alt: String, val takim: Takim? = null, val lig: Lig? = null, val tff: TffLig? = null, val bLig: BLig? = null, val bTakim: BTakim? = null, val slug: String = "") { val duz = sade(ad) }
+    class Kayit(val ad: String, val alt: String, val takim: Takim? = null, val lig: Lig? = null, val tff: TffLig? = null, val bLig: BLig? = null, val bTakim: BTakim? = null, val slug: String = "") { val duz = sade(ad); val basket get() = bLig != null || bTakim != null
+        val anahtar get() = if (slug.isNotEmpty()) "O:$slug" else if (tff != null) "L:tff${tff.sayfa}" else if (bLig != null) "L:b${bLig.name}" else "L:${lig?.slug}" }
     fun sade(s: String): String = java.text.Normalizer.normalize(s.lowercase(TR).replace('ı', 'i').replace('ø', 'o').replace('ł', 'l').replace("ß", "ss"), java.text.Normalizer.Form.NFD).replace(ISARET, "").trim()
     private val ISARET = Regex("[\\p{Mn}'’.]+")
 
@@ -79,59 +82,84 @@ object Dizin {
     var basket by mutableStateOf<Map<BLig, List<Kayit>>>(emptyMap()); private set
     suspend fun basketAl() { for (l in BLig.entries) if (l !in basket) runCatching { Depo.io { Basket.puan(l) } }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.let { p -> basket = basket + (l to p.flatMap { it.second }.map { it.takim }.distinctBy { it.kod }.map { Kayit(it.ad, l.ad, bTakim = it) }) } }
 
+    /** Arama kutusu boşken görünenler: dünyada ve Türkiye'de en çok bakılan takımlar, oyuncular ve ligler. */
+    private val ONE_TAKIM = listOf(1650 to "Türkiye", 2223 to "Türkiye", 439 to "Türkiye", 429 to "Türkiye", 425 to "Türkiye", 2311 to "Türkiye", 4633 to "Türkiye", 2221 to "İspanya", 1850 to "İspanya", 458 to "İtalya", 1638 to "İngiltere", 2224 to "İngiltere", 2338 to "İngiltere", 263 to "Almanya", 464 to "Fransa")
+    private val ONE_OYUNCU = listOf("arda-guler", "hakan-calhanoglu", "ferdi-kadioglu", "victor-osimhen", "mason-greenwood", "leandro-trossard", "mohamed-salah-hamed-mahrous-ghaly", "cristiano-ronaldo-dos-santos-aveiro", "erling-haaland", "kylian-mbappe", "jamal-musiala")
+    fun one(): Sonuc { val v = veri; val t = v?.takim.orEmpty().filter { it.takim != null }.associateBy { it.takim!!.id }; val o = v?.oyuncu.orEmpty().associateBy { it.slug }
+        return Sonuc(sabitLig, ONE_TAKIM.mapNotNull { (id, u) -> t[id]?.let { Kayit(it.ad, u, takim = it.takim) } }, ONE_OYUNCU.mapNotNull { o[it] }) }
+    /** Yıldızlanan ligin adresinden sayfası. */
+    fun lig(k: String): Kayit? = (sabitLig + ekLig.map { Kayit(it.ad, it.ulke, lig = it) }).firstOrNull { it.anahtar == k }
+
     private fun sec(l: List<Kayit>, q: String, n: Int): List<Kayit> { val k = q.split(' ').filter { it.isNotEmpty() }
         return l.mapNotNull { x -> val p = x.duz.split(' '); val s = when { x.duz == q -> 0; x.duz.startsWith(q) -> 1; k.all { a -> p.any { it.startsWith(a) } } -> 2; q.length > 2 && q in x.duz -> 3; else -> return@mapNotNull null }; x to s }.sortedBy { it.second }.take(n).map { it.first } }
     class Sonuc(val lig: List<Kayit>, val takim: List<Kayit>, val oyuncu: List<Kayit>) { val bos get() = lig.isEmpty() && takim.isEmpty() && oyuncu.isEmpty() }
     suspend fun ara(s: String, bt: List<Kayit>): Sonuc = withContext(Dispatchers.Default) { val q = sade(s); val v = veri; Sonuc(sec(sabitLig + v?.ekLig.orEmpty().map { Kayit(it.ad, it.ulke, lig = it) }, q, 12), sec(v?.takim.orEmpty() + bt, q, 40), sec(v?.oyuncu.orEmpty(), q, 80)) }
 }
 
+/** Oyuncu fotoğrafları; satır görününce bir kez aranır, telefonda saklanan sayfadan gelir. */
+object Fotolar { private val m = mutableStateMapOf<String, String>(); private val kapi = kotlinx.coroutines.sync.Semaphore(3)
+    operator fun get(s: String) = m[s]
+    suspend fun al(s: String) { if (s in m || s.startsWith("tff:")) return; kotlinx.coroutines.delay(200); kapi.acquire(); try { m[s] = Depo.oyuncu(s)?.foto.orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { kapi.release() } } }
+@Composable
+fun OyuncuFoto(slug: String, boy: androidx.compose.ui.unit.Dp) { LaunchedEffect(slug) { Fotolar.al(slug) }; Foto(Fotolar[slug].orEmpty(), boy) }
+
+fun kayitAc(k: Dizin.Kayit) = when { k.lig != null -> Yol.lig(k.lig); k.tff != null -> Yol.git(Sayfa.TffS(k.tff)); k.bLig != null -> Yol.git(Sayfa.BLigS(k.bLig)); k.takim != null -> Yol.takim(k.takim); k.bTakim != null -> Yol.git(Sayfa.BTakimS(k.bTakim)); else -> Yol.oyuncu(Kisi(0, k.ad, k.slug)) }
+
 @Composable
 fun AraEkrani(geri: () -> Unit) {
-    val r = R_; var q by rememberSaveable { mutableStateOf("") }; var tur by rememberSaveable { mutableIntStateOf(0) }; val odak = remember { FocusRequester() }; val klavye = LocalFocusManager.current
-    val bt = Dizin.basket.values.flatten(); var s by remember { mutableStateOf<Dizin.Sonuc?>(null) }
-    LaunchedEffect(Unit) { if (q.isEmpty()) runCatching { odak.requestFocus() }; Dizin.basketAl() }
+    val r = R_; var q by rememberSaveable { mutableStateOf("") }; var spor by rememberSaveable { mutableIntStateOf(0) }; var tur by rememberSaveable { mutableIntStateOf(0) }; val odak = remember { FocusRequester() }; val klavye = LocalFocusManager.current; val c = LocalContext.current
+    val bt = Dizin.basket.values.flatten(); var s by remember { mutableStateOf<Dizin.Sonuc?>(null) }; val one = remember(Dizin.veri) { Dizin.one() }
+    LaunchedEffect(Unit) { Dizin.basketAl() }
     LaunchedEffect(q, bt.size, Dizin.veri) { s = if (Dizin.sade(q).length < 2) null else Dizin.ara(q, bt) }
-    fun ac(k: Dizin.Kayit) { klavye.clearFocus(); Depo.aramaYaz(k.ad)
-        when { k.lig != null -> Yol.lig(k.lig); k.tff != null -> Yol.git(Sayfa.TffS(k.tff)); k.bLig != null -> Yol.git(Sayfa.BLigS(k.bLig)); k.takim != null -> Yol.takim(k.takim); k.bTakim != null -> Yol.git(Sayfa.BTakimS(k.bTakim)); else -> Yol.oyuncu(Kisi(0, k.ad, k.slug)) } }
+    val ses = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { it.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { t -> q = t } }
+    fun dinle() { runCatching { ses.launch(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR").putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Takım, lig ya da oyuncu söyle")) }.onFailure { android.widget.Toast.makeText(c, "Bu telefonda sesle yazma yok", android.widget.Toast.LENGTH_SHORT).show() } }
+    fun ac(k: Dizin.Kayit) { klavye.clearFocus(); Depo.aramaYaz(k.ad); kayitAc(k) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).imePadding()) {
-        UstCubuk("Ara", geri, ara = false)
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).kart(r, 22.dp).padding(start = 14.dp, end = 4.dp).height(46.dp), verticalAlignment = Alignment.CenterVertically) {
-                Ikon(Ik.ARA, r.soluk, 19.dp); Spacer(Modifier.width(9.dp))
-                Box(Modifier.weight(1f)) { if (q.isEmpty()) Yazi("Takım, futbolcu ya da lig", renk = r.soluk); BasicTextField(q, { q = it }, Modifier.fillMaxWidth().focusRequester(odak), singleLine = true, textStyle = TextStyle(r.yazi, 16.sp), cursorBrush = SolidColor(r.vurgu), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { klavye.clearFocus() })) }
-                if (q.isNotEmpty()) Box(Modifier.size(38.dp).clip(RoundedCornerShape(19.dp)).clickable { q = ""; runCatching { odak.requestFocus() } }, contentAlignment = Alignment.Center) { Ikon(Ik.KAPAT, r.soluk, 17.dp) }
+        Row(Modifier.padding(top = 8.dp).fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(if (r.koyu) Color(0xFF161D25) else Color.White).padding(start = 13.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            SeritDugme(Ik.GERI, if (r.koyu) Color.White else Color(0xFF11151D), if (r.koyu) Color(0x33FFFFFF) else Color(0xFFEDF0F5), geri); Spacer(Modifier.width(10.dp))
+            val y = Color(0xFF11151D)
+            Row(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(17.dp)).background(if (r.koyu) Color.White else Color(0xFFEDF0F5)).padding(start = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Ikon(Ik.ARA, y, 20.dp); Spacer(Modifier.width(10.dp))
+                Box(Modifier.weight(1f)) { if (q.isEmpty()) Yazi("Takım, lig, oyuncu", renk = Color(0xFF4B5563), boy = 16.sp, kalin = FontWeight.SemiBold); BasicTextField(q, { q = it }, Modifier.fillMaxWidth().focusRequester(odak), singleLine = true, textStyle = TextStyle(y, 16.sp, FontWeight.SemiBold), cursorBrush = SolidColor(Color(0xFFE30B2C)), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { klavye.clearFocus() })) }
+                Box(Modifier.size(46.dp).clip(RoundedCornerShape(23.dp)).clickable { if (q.isEmpty()) dinle() else { q = ""; runCatching { odak.requestFocus() } } }, contentAlignment = Alignment.Center) { Ikon(if (q.isEmpty()) Ik.MIK else Ik.KAPAT, y, if (q.isEmpty()) 22.dp else 17.dp) }
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) { listOf("Hepsi", "Takımlar", "Futbolcular", "Ligler").forEachIndexed { i, t -> Cip(t, tur == i) { tur = i } } }
-        val x = s
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = 40.dp)) {
-            if (x == null) {
-                if (Depo.aramalar.isEmpty()) item { Bos("Takımın, futbolcunun ya da ligin adını yaz. 2. Lig, 3. Lig ve PGL de var.") }
-                else { item { Row(Modifier.padding(start = 6.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Yazi("Son aramalar", Modifier.weight(1f), r.soluk, 13.sp, FontWeight.SemiBold); Yazi("Temizle", Modifier.clip(RoundedCornerShape(10.dp)).clickable { Depo.aramaSil() }.padding(8.dp, 4.dp), r.vurgu, 13.sp, FontWeight.SemiBold) } }
-                    itemsIndexed(Depo.aramalar) { i, a -> Satir(r, i, Depo.aramalar.size, { q = a; klavye.clearFocus() }) { Ikon(Ik.ARA, r.soluk, 18.dp); Spacer(Modifier.width(12.dp)); Yazi(a, Modifier.weight(1f)) } } }
-            } else {
-                val lig = x.lig.takeIf { tur == 0 || tur == 3 }.orEmpty(); val tk = x.takim.takeIf { tur == 0 || tur == 1 }.orEmpty().let { if (tur == 0) it.take(6) else it }; val oy = x.oyuncu.takeIf { tur == 0 || tur == 2 }.orEmpty().let { if (tur == 0) it.take(12) else it }
-                if (lig.isEmpty() && tk.isEmpty() && oy.isEmpty()) item { Bos("\"${q.trim()}\" bulunamadı.") }
-                bolum("Ligler", lig, { null }, ::ac); bolum("Takımlar", tk, { if (tur == 0 && x.takim.size > 6) ({ tur = 1 }) else null }, ::ac); bolum("Futbolcular", oy, { if (tur == 0 && x.oyuncu.size > 12) ({ tur = 2 }) else null }, ::ac)
-            }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Tümü", "Futbol", "Basketbol").forEachIndexed { i, t -> Hap(spor == i, { spor = i }) { Yazi(t, renk = it, kalin = FontWeight.Bold) } } }
+        if (q.isEmpty() && Depo.aramalar.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Yazi("Son", renk = r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold); Depo.aramalar.forEach { a -> Cip(a, false) { q = a } }; Yazi("Temizle", Modifier.clip(RoundedCornerShape(12.dp)).clickable { Depo.aramaSil() }.padding(8.dp, 7.dp), r.vurgu, 13.sp, FontWeight.SemiBold) }
+        val x = s ?: one; fun uy(k: Dizin.Kayit) = spor == 0 || (spor == 2) == k.basket
+        val lig = x.lig.filter(::uy).takeIf { tur == 0 || tur == 2 }.orEmpty(); val hepT = (if (s == null && spor == 2) bt else x.takim).filter(::uy); val hepO = x.oyuncu.filter(::uy); val ac0 = s != null && tur == 0
+        val tk = hepT.takeIf { tur == 0 || tur == 1 }.orEmpty().let { if (ac0) it.take(6) else it }; val oy = hepO.takeIf { tur == 0 || tur == 3 }.orEmpty().let { if (ac0) it.take(12) else it }
+        LazyColumn(Modifier.weight(1f, false).padding(bottom = 12.dp).navigationBarsPadding().clip(RoundedCornerShape(26.dp)).background(r.kart), contentPadding = PaddingValues(14.dp)) {
+            item("tur") { Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Hap(tur == 0, { tur = 0 }) { Yazi("Tümü", renk = it, kalin = FontWeight.Bold) }; listOf(Ik.KALKAN to "Takımlar", Ik.KUPA to "Ligler", Ik.KISI to "Oyuncular").forEachIndexed { i, (ik, ad) -> Hap(tur == i + 1, { tur = i + 1 }) { Ikon(ik, it, 19.dp); if (tur == i + 1) Yazi(ad, Modifier.padding(start = 7.dp), it, kalin = FontWeight.Bold) } } } }
+            if (Dizin.veri == null) { item { Bekle() }; return@LazyColumn }
+            if (lig.isEmpty() && tk.isEmpty() && oy.isEmpty()) item { Yazi(if (s != null) "\"${q.trim()}\" bulunamadı." else "Burada gösterilecek bir şey yok.", Modifier.padding(6.dp, 22.dp), r.soluk) }
+            bolum("Takımlar", tk, if (ac0 && hepT.size > 6) ({ tur = 1 }) else null, ::ac); bolum("Oyuncular", oy, if (ac0 && hepO.size > 12) ({ tur = 3 }) else null, ::ac); bolum("Ligler", lig, null, ::ac)
         }
     }
 }
 
 @Composable
-private fun Satir(r: Renk, i: Int, n: Int, bas: () -> Unit, ic: @Composable RowScope.() -> Unit) { val u = if (i == 0) 20.dp else 0.dp; val a = if (i == n - 1) 20.dp else 0.dp
-    Column(Modifier.clip(RoundedCornerShape(u, u, a, a)).background(r.kart).clickable(onClick = bas)) { if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }; Row(Modifier.fillMaxWidth().padding(14.dp, 11.dp), verticalAlignment = Alignment.CenterVertically, content = ic) } }
+private fun Hap(secili: Boolean, bas: () -> Unit, ic: @Composable RowScope.(Color) -> Unit) { val r = R_
+    Row(Modifier.height(42.dp).clip(RoundedCornerShape(21.dp)).background(if (secili) r.vurgu else Color.Transparent).border(1.dp, if (secili) Color.Transparent else r.soluk.copy(alpha = .45f), RoundedCornerShape(21.dp)).clickable(onClick = bas).padding(horizontal = 17.dp), verticalAlignment = Alignment.CenterVertically) { ic(if (secili) r.vurguUstu else r.yazi) } }
 
-private fun LazyListScope.bolum(ad: String, l: List<Dizin.Kayit>, hepsi: () -> (() -> Unit)?, ac: (Dizin.Kayit) -> Unit) {
+private fun LazyListScope.bolum(ad: String, l: List<Dizin.Kayit>, hepsi: (() -> Unit)?, ac: (Dizin.Kayit) -> Unit) {
     if (l.isEmpty()) return
-    item { val r = R_; Row(Modifier.padding(start = 6.dp, top = 10.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) { Yazi(ad, Modifier.weight(1f), r.soluk, 13.sp, FontWeight.SemiBold); hepsi()?.let { Yazi("Hepsini gör", Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = it).padding(8.dp, 4.dp), r.vurgu, 13.sp, FontWeight.SemiBold) } } }
-    itemsIndexed(l) { i, k -> val r = R_; val c = LocalContext.current
-        Satir(r, i, l.size, { ac(k) }) {
-            val t = k.takim ?: k.bTakim?.t
-            when { t != null -> Logo(t, 32.dp); k.slug.isNotEmpty() -> Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.KISI, r.soluk, 18.dp) }; else -> Resim(k.lig?.logo ?: k.bLig?.logo.orEmpty(), 32.dp, yedek = k.ad) }
-            Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Yazi(k.ad, kalin = FontWeight.SemiBold); if (k.alt.isNotEmpty()) Yazi(k.alt, renk = r.soluk, boy = 13.sp) }
-            k.takim?.let { x -> val f = Depo.favori(x.id); Box(Modifier.size(40.dp).clip(RoundedCornerShape(20.dp)).clickable { Depo.favoriDegis(c, x) }, contentAlignment = Alignment.Center) { Ikon(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) } } ?: Ikon(Ik.ILERI, r.soluk, 18.dp)
-        }
-    }
-    item { Spacer(Modifier.height(8.dp)) }
+    item { val r = R_; Row(Modifier.padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) { Yazi(ad, Modifier.weight(1f), boy = 21.sp, kalin = FontWeight.ExtraBold); hepsi?.let { Yazi("Hepsini gör", Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = it).padding(8.dp, 4.dp), r.vurgu, 13.sp, FontWeight.SemiBold) } } }
+    itemsIndexed(l) { i, k -> if (i > 0) Cizgi(); KayitSatiri(k) { ac(k) } }
 }
+
+/** Logo ya da fotoğraf, ad, altında ülkesi ya da kulübü, sağda yıldız. */
+@Composable
+fun KayitSatiri(k: Dizin.Kayit, bas: () -> Unit) { val r = R_; val c = LocalContext.current; val t = k.takim ?: k.bTakim?.t
+    Row(Modifier.fillMaxWidth().clickable(onClick = bas).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        when { t != null -> Logo(t, 42.dp); k.slug.isNotEmpty() -> OyuncuFoto(k.slug, 42.dp); else -> Box(Modifier.size(42.dp).clip(RoundedCornerShape(21.dp)).background(Color(0xFFF1F4F7)), contentAlignment = Alignment.Center) { val u = k.lig?.logo ?: k.bLig?.logo.orEmpty(); if (u.isEmpty()) Ikon(Ik.KUPA, Color(0xFF5B6675), 21.dp) else Resim(u, 29.dp) } }
+        Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f)) { Yazi(k.ad, boy = 16.sp, kalin = FontWeight.SemiBold); if (k.alt.isNotEmpty()) Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) { Ikon(Ik.TOP, r.soluk, 14.dp); Yazi(k.alt, Modifier.padding(start = 5.dp), r.soluk, 13.sp) } }
+        val f = if (k.takim != null) Depo.favori(k.takim.id) else if (k.bTakim != null) "${k.bTakim.lig}:${k.bTakim.kod}" in Depo.bFav else Depo.yildizli(k.anahtar)
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(21.dp)).clickable { if (k.takim != null) Depo.favoriDegis(c, k.takim) else if (k.bTakim != null) Depo.bFavDegis(c, k.bTakim) else Depo.yildizDegis(k.anahtar, k.ad, k.alt) }, contentAlignment = Alignment.Center) { Ikon(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) Color(0xFFFFB800) else r.soluk, 23.dp) }
+    } }
+
+/** Favoriler sayfasında yıldızlanan oyuncular ve ligler. */
+@Composable
+fun YildizListesi() { val r = R_; val hepsi = Depo.yildizlar.mapNotNull { x -> val p = x.split('\t'); if (p[0].startsWith("O:")) Dizin.Kayit(p[1], p.getOrElse(2) { "" }, slug = p[0].drop(2)) else Dizin.lig(p[0]) }; if (hepsi.isEmpty()) return
+    Column(Modifier.kart(r).padding(horizontal = 14.dp, vertical = 8.dp)) { for ((ad, l) in listOf("Oyuncular" to hepsi.filter { it.slug.isNotEmpty() }, "Ligler" to hepsi.filter { it.slug.isEmpty() })) if (l.isNotEmpty()) { Yazi(ad, Modifier.padding(vertical = 6.dp), r.soluk, 13.sp, FontWeight.Bold); l.forEachIndexed { i, k -> if (i > 0) Cizgi(); KayitSatiri(k) { kayitAc(k) } } } } }

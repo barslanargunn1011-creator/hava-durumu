@@ -99,7 +99,7 @@ fun BMacEkrani(m0: BMac, geri: () -> Unit) { val r = R_; val yasam = LocalLifecy
     LaunchedEffect(tur) { yasam.repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { try { d = Depo.io { Basket.detay(d?.mac ?: m0) }; hata = false } catch (e: CancellationException) { throw e } catch (e: Exception) { hata = d == null }
         val m = d?.mac ?: m0; delay(if (m.canli) 20_000 else if (yakin(listOf(m))) 40_000 else 600_000) } } }
     val m = d?.mac ?: m0
-    UstCubuk(m.lig.ad, geri) { Dugme(Ik.LIG) { Yol.git(Sayfa.BLigS(m.lig)) } }
+    UstCubuk(m.lig.ad, geri, { SeritLogo(m.lig.logo) }) { Dugme(Ik.LIG) { Yol.git(Sayfa.BLigS(m.lig)) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp)) {
         item { BAfis(m, simdi) }
         item { Sekmeler(listOf("Oyuncular", "İstatistik", "Puan", "Bilgi"), sekme, Modifier.padding(vertical = 12.dp)) { sekme = it } }
@@ -170,7 +170,7 @@ fun BPuan(lig: BLig, p: List<Pair<String, List<BSira>>>, one: Set<String> = empt
 @Composable
 fun BLigEkrani(l: BLig, geri: () -> Unit) { val r = R_; var sekme by rememberSaveable { mutableIntStateOf(0) }; val sek = listOf("Puan", "Fikstür") + if (l == BLig.EL || l == BLig.EC || l == BLig.BSL) listOf("Liderler") else emptyList()
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(l.ad, geri, if (l.logo.isEmpty()) null else { { LigLogo(l.logo, 34.dp) } }); Sekmeler(sek, sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
+        UstCubuk(l.ad, geri, { SeritLogo(l.logo) }); Sekmeler(sek, sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) { item { when (sek[sekme]) {
             "Puan" -> Goster(yukle("p", l) { Depo.io { Basket.puan(l) } }) { p -> if (p.all { it.second.isEmpty() }) Bos("Puan durumu yok.") else BPuan(l, p) }
             "Liderler" -> Goster(yukle("l", l) { Depo.io { Basket.lider(l) } }) { Kralliklar(it, "Maç başına ortalama") }
@@ -197,7 +197,7 @@ private fun BslFikstur() = Goster(yukle("b") { Depo.io { Basket.bslHaftalar() } 
 @Composable
 fun BTakimEkrani(t: BTakim, geri: () -> Unit) { val r = R_; val c: Context = LocalContext.current; val simdi = simdiki(); var sekme by rememberSaveable { mutableIntStateOf(0) }; val f = bFavori(t); val el = t.lig == BLig.EL || t.lig == BLig.EC
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(t.ad, geri, { BLogo(t, 36.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.bFavDegis(c, t) } }
+        UstCubuk(t.ad, geri, { BLogo(t, 60.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.bFavDegis(c, t) } }
         if (el) Sekmeler(listOf("Maçlar", "Kadro"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         if (t.lig == BLig.NBA) Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { Yazi("Son ve sıradaki maçları", Modifier.padding(start = 6.dp), r.soluk, 13.sp, FontWeight.SemiBold)
             Goster(yukle("nt", t.kod) { Depo.io { val b = System.currentTimeMillis(); (-6..5).flatMap { g -> runCatching { Basket.gun(BLig.NBA, gunBasi(gunEkle(b, g)), 30 * 60_000L) }.getOrDefault(emptyList()) }.filter { it.ev.kod == t.kod || it.dep.kod == t.kod } } }) { l -> LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) { item { if (l.isEmpty()) Bos("Yakında maçı yok.") else Column(Modifier.kart(r).padding(14.dp, 4.dp)) { l.forEach { BMacSatiri(it, simdi, tarih = true) } } } } } }

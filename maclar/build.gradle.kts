@@ -36,5 +36,6 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0") // logolar ve oyuncu fotoğrafları
     implementation("io.coil-kt:coil-svg:2.7.0") // NBA logoları
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("com.google.mlkit:translate:17.0.3") // yabancı haberler Türkçeye telefonda çevrilir
     implementation(project(":yedekbag"))
 }

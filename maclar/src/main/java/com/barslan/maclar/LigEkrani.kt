@@ -41,7 +41,7 @@ import kotlinx.coroutines.CancellationException
 @Composable
 fun LiglerEkrani() { val r = R_
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp)) {
-        item { Yazi("Ligler", Modifier.padding(start = 4.dp, top = 12.dp, bottom = 12.dp), boy = 27.sp, kalin = FontWeight.ExtraBold) }
+        item { Spacer(Modifier.height(8.dp)) }
         item("spor") { Sekmeler(listOf("Futbol", "Basketbol"), Yol.spor, Modifier.padding(bottom = 16.dp)) { Yol.spor = it } }
         if (Yol.spor == 1) { item("basket") { Column(Modifier.kart(r).padding(vertical = 4.dp)) { BLig.entries.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
             Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.BLigS(x)) }.padding(14.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { if (x.logo.isNotEmpty()) LigLogo(x.logo, 34.dp) else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 18.dp) }; Spacer(Modifier.width(12.dp)); Yazi(x.ad, Modifier.weight(1f), kalin = FontWeight.SemiBold); Ikon(Ik.ILERI, r.soluk, 16.dp) } } } }; return@LazyColumn }
@@ -68,7 +68,7 @@ fun LiglerEkrani() { val r = R_
 fun TffEkrani(s: Sayfa.TffS, geri: () -> Unit) { val r = R_; var grup by rememberSaveable { mutableIntStateOf(s.grup) }; var hafta by rememberSaveable { mutableIntStateOf(0) }; var sekme by rememberSaveable { mutableIntStateOf(0) }; val simdi = simdiki()
     var son by remember { mutableStateOf<TffSayfa?>(null) }; val y = yukle(grup, if (sekme != 1) 0 else hafta) { Depo.io { Tff.sayfa(s.l, grup, if (sekme != 1) 0 else hafta, 60_000) }.also { son = it } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(s.l.ad, geri)
+        UstCubuk(s.l.ad, geri, { SeritLogo("") })
         son?.let { p -> if (p.gruplar.size > 1) LazyRow(Modifier.padding(vertical = 6.dp), rememberLazyListState((p.gruplar.indexOfFirst { it.first == p.grup } - 1).coerceAtLeast(0)), horizontalArrangement = Arrangement.spacedBy(7.dp)) { items(p.gruplar, key = { it.first }) { (i, ad) -> Cip(ad, i == (if (grup > 0) grup else p.grup)) { grup = i; hafta = 0 } } } }
         Sekmeler(listOf("Puan", "Fikstür", "Goller", "İstatistik"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) { item {
@@ -85,7 +85,7 @@ fun LigEkrani(s: Sayfa.LigS, geri: () -> Unit) {
     val sek = if (lig.basket) listOf("Puan", "Fikstür", "Takımlar") else listOf("Puan", "Fikstür", "Krallık", "İstatistik", "Takımlar")
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         val f = lig.id in Depo.ligler
-        UstCubuk(lig.ad, geri, { LigLogo(lig.logo, 34.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.ligDegis(lig.id) } }
+        UstCubuk(lig.ad, geri, { SeritLogo(lig.logo) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.ligDegis(lig.id) } }
         Sekmeler(sek, sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) {
             when (sek[sekme]) {
@@ -168,7 +168,7 @@ fun Kralliklar(l: List<Krallik>, not: String = "") { val r = R_; if (l.isEmpty()
 @Composable
 fun TffTakimEkrani(t: Takim, geri: () -> Unit) { val r = R_; val c = LocalContext.current; val simdi = simdiki(); val f = Depo.favori(t.id); val p = t.slug.split(":"); val l = TFF_LIGLER.first { it.sayfa == p[1].toInt() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(t.ad, geri, { Logo(t, 36.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.favoriDegis(c, t) } }
+        UstCubuk(t.ad, geri, { Logo(t, 60.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.favoriDegis(c, t) } }
         var sekme by rememberSaveable { mutableIntStateOf(0) }; Sekmeler(listOf("Maçlar", "İstatistik"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         Goster(yukle(t.id) { Depo.io { Tff.sayfa(l, p[2].toInt(), 0, 120_000) to Tff.takimMaclari(t.id, t.slug, 120_000) } }) { (s, m) ->
             if (sekme == 1) { val b = remember(m) { Kiyas.buSezon(m) }; if (b.isEmpty()) Bos("Henüz oynanmış maç yok.") else LazyColumn(contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) { item { SezonKarnesi(b, t.id) } }; return@Goster }
@@ -187,7 +187,7 @@ fun TffTakimEkrani(t: Takim, geri: () -> Unit) { val r = R_; val c = LocalContex
 fun TakimEkrani(t0: Takim, geri: () -> Unit) {
     val r = R_; val c = LocalContext.current; val simdi = simdiki(); var sekme by rememberSaveable { mutableIntStateOf(0) }; val k = yukle(t0.slug) { Depo.kadro(t0.slug) }; val t = (k.first as? Yuk.Tamam)?.v?.first?.takeIf { it.id > 0 } ?: t0; val f = Depo.favori(t.id)
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(t.ad, geri, { Logo(t, 36.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.favoriDegis(c, t) } }
+        UstCubuk(t.ad, geri, { Logo(t, 60.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.favoriDegis(c, t) } }
         Sekmeler(listOf("Maçlar", "Kadro", "İstatistik"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         when (sekme) {
             0 -> Goster(yukle("m", t.id) { Depo.takimMaclari(t.id) }) { l ->
@@ -211,7 +211,7 @@ fun TakimEkrani(t0: Takim, geri: () -> Unit) {
 // ---- Oyuncu
 @Composable
 fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by rememberSaveable { mutableIntStateOf(0) }
-    UstCubuk(s.ad, geri)
+    UstCubuk(s.ad, geri, { OyuncuFoto(s.slug, 62.dp) })
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Goster(yukle(s.slug) { Depo.oyuncu(s.slug) }) { o0 -> val o = remember(o0, Dizin.veri) { o0?.let { Dizin.kulupluHali(it, s.slug) } }; if (o == null) Bos("Bu oyuncunun sayfası yok.") else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(r.afis).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {

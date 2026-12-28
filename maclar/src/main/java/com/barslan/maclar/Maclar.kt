@@ -76,6 +76,7 @@ fun MaclarEkrani() {
             }
         }
     }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(1500); Haberler.iste() }
     LaunchedEffect(Gun.secili, tur, Yol.spor, Depo.favoriler) {
         if (Yol.spor == 1 || Depo.favoriler.none { it.id < 0 }) return@LaunchedEffect
         yasam.repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { Gun.altAl(Gun.secili); delay(120_000) } }
@@ -99,6 +100,10 @@ fun MaclarEkrani() {
         LaunchedEffect(Gun.secili) { kay.scrollToItem(0) }
         LaunchedEffect(Gun.secili, favVar) { if (favVar) { withFrameNanos { }; if (kay.firstVisibleItemIndex <= 1 && kay.firstVisibleItemScrollOffset < 40) kay.scrollToItem(0) } }
         LazyColumn(Modifier.fillMaxSize(), kay, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (Gun.secili == bugun && !Gun.yalnizCanli) {
+                Haberler.liste?.firstOrNull { it.resim.isNotEmpty() && it.url !in Depo.kapali }?.takeIf { "haber" + bugun !in Depo.kapali }?.let { h -> item("haber") { HaberKarti(h) { Depo.kapat("haber" + bugun) } } }
+                Dizin.veri?.transfer?.firstOrNull { it.eskiAd.isNotEmpty() && simdi - tarihTs(it.gun) < 4 * 86_400_000L }?.takeIf { "tr" + it.slug + it.gun !in Depo.kapali }?.let { t -> item("transfer") { TransferKarti(t, false) { Depo.kapat("tr" + t.slug + t.gun) } } }
+            }
             if (veri == null) { item { if (Gun.hata) Bos("Maçlar alınamadı. İnternetini kontrol et.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }
             val suz = if (Gun.yalnizCanli) veri.map { it.copy(maclar = it.maclar.filter { m -> m.canli }) }.filter { it.maclar.isNotEmpty() } else veri
             if (suz.isEmpty()) { item { if (Gun.yalnizCanli) Bos("Şu an oynanan maç yok.", dugme = "Bütün maçlar") { Gun.yalnizCanli = false } else Bos("Bu gün için maç yok.") }; return@LazyColumn }
@@ -229,10 +234,11 @@ fun MacSatiri(m: Mac, simdi: Long, lig: Boolean = false, tarih: Boolean = false)
 fun FavorilerEkrani() {
     val r = R_; val simdi = simdiki()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) { Yazi("Favoriler", Modifier.weight(1f), boy = 27.sp, kalin = FontWeight.ExtraBold); Dugme(Ik.ARTI, r.vurgu) { Yol.git(Sayfa.TakimSec) } } }
+        item { Spacer(Modifier.height(1.dp)) }
         if (Depo.favoriler.isEmpty()) item { Bos("Takımını ekle; maçları en üstte görünür, golleri bildirim olarak gelir.", dugme = "Takım seç") { Yol.git(Sayfa.TakimSec) } }
         item("basket") { val b by produceState<List<BMac>>(emptyList(), Depo.bFav, Depo.favoriler) { value = try { Depo.io { Basket.yaklasan() } } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() } }
             if (b.isNotEmpty()) Column(Modifier.kart(r).padding(14.dp, 6.dp)) { Yazi("Basketbol, bugün ve yarın", Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold); b.forEach { BMacSatiri(it, simdi, lig = true, tarih = true) } } }
+        item("yildiz") { YildizListesi() }
         items(Depo.favoriler, key = { it.id }) { t ->
             Column(Modifier.kart(r).padding(14.dp, 10.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { Yol.takim(t) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Logo(t, 40.dp); Spacer(Modifier.width(12.dp)); Yazi(t.ad, Modifier.weight(1f), boy = 18.sp, kalin = FontWeight.Bold); Ikon(Ik.ILERI, r.soluk, 18.dp) }
@@ -251,7 +257,7 @@ fun TakimSecEkrani(geri: () -> Unit) {
     val r = R_; val c = LocalContext.current; var lig by rememberSaveable { mutableIntStateOf(0) }; var ara by rememberSaveable { mutableStateOf("") }
     val sec = remember { LIGLER.filter { !it.basket } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk("Takım seç", geri)
+        UstCubuk("Takım seç", geri, { SeritSimge(Ik.KALKAN) })
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) { sec.forEachIndexed { i, l -> Cip(l.ad.removePrefix("Trendyol ").removePrefix("UEFA ").removePrefix("Ziraat "), i == lig) { lig = i } } }
         Box(Modifier.fillMaxWidth().padding(vertical = 6.dp).kart(r, 16.dp).padding(14.dp, 12.dp)) { if (ara.isEmpty()) Yazi("Bu ligde ara", renk = r.soluk); BasicTextField(ara, { ara = it }, Modifier.fillMaxWidth(), singleLine = true, textStyle = TextStyle(r.yazi, 15.sp), cursorBrush = SolidColor(r.vurgu)) }
         Goster(yukle(lig) { Depo.lig(sec[lig].slug, 24 * 3_600_000L) }) { b ->

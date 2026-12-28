@@ -34,16 +34,14 @@ object Depo {
     fun kur(c: Context) {
         if (::sp.isInitialized) return
         uyg = c.applicationContext; sp = uyg.getSharedPreferences("maclar", 0); klasor = File(c.cacheDir, "veri").apply { mkdirs() }
-        favoriler = runCatching { JSONArray(sp.getString("fav", null) ?: ILK).nesneler().map { Coz.takim(it) } }.getOrDefault(emptyList())
-        if (!sp.getBoolean("baglum", false)) { if (!favori(-1000)) favoriler = favoriler + Coz.takim(JSONObject(BAGLUM)); yaz(); sp.edit().putBoolean("baglum", true).putString("tl1000", "https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg").apply() }
+        favoriler = runCatching { JSONArray(sp.getString("fav", null) ?: "[]").nesneler().map { Coz.takim(it) } }.getOrDefault(emptyList())
         ligler = (sp.getStringSet("lig", null) ?: setOf("18")).mapNotNull { it.toIntOrNull() }.toSet()
         bFav = sp.getStringSet("bFav", null)?.toSet() ?: emptySet()
+        yildizlar = runCatching { JSONArray(sp.getString("yildiz", "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } }.getOrDefault(emptyList()); kapali = sp.getStringSet("kapali", null)?.toSet() ?: emptySet()
         aramalar = runCatching { JSONArray(sp.getString("aramalar", "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } }.getOrDefault(emptyList())
         ekAnahtar = sp.getString("ekAnahtar", "").orEmpty(); ekKredi = sp.getInt("ekKredi", -1)
         tema = sp.getInt("tema", 0); bGol = sp.getBoolean("bGol", true); bBasla = sp.getBoolean("bBasla", true); bBitti = sp.getBoolean("bBitti", true); bKart = sp.getBoolean("bKart", true)
     }
-    private const val BAGLUM = """{"id":-1000,"name":"Keçiören Belediyesi Bağlum Spor","abbreviation":"KBB","logo":"https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg","rewriteId":"tff:1596:3944"}"""
-    private const val ILK = """[{"id":439,"name":"Beşiktaş","abbreviation":"BJK","logo":"https://media03.tr.beinsports.com/img/teams/1/F439.png","rewriteId":"besiktas"},$BAGLUM]"""
 
     private fun yaz() { sp.edit().putString("fav", JSONArray(favoriler.map { JSONObject().put("id", it.id).put("name", it.ad).put("abbreviation", it.kisa).put("logo", it.logo).put("rewriteId", it.slug) }).toString()).apply() }
     fun favori(id: Int) = favoriler.any { it.id == id }
@@ -66,6 +64,17 @@ object Depo {
     var ekAnahtar by mutableStateOf(""); private set
     var ekKredi by mutableStateOf(-1); private set
     fun ekAnahtarYaz(s: String) { ekAnahtar = s.trim(); ekKredi = -1; sp.edit().putString("ekAnahtar", ekAnahtar).remove("ekKredi").apply() }
+    /** Yıldızlanan oyuncular ("O:slug", ad, alt yazı) ve ligler ("L:adres", ad, alt yazı); sekmeyle ayrılmış. */
+    var yildizlar by mutableStateOf<List<String>>(emptyList()); private set
+    fun yildizli(k: String) = yildizlar.any { it.startsWith(k + "\t") }
+    fun yildizDegis(k: String, ad: String, alt: String) { yildizlar = if (yildizli(k)) yildizlar.filter { !it.startsWith(k + "\t") } else yildizlar + "$k\t$ad\t$alt"; sp.edit().putString("yildiz", JSONArray(yildizlar).toString()).apply() }
+    /** Ana sayfada kapatılan haber ve transfer kartları. */
+    var kapali by mutableStateOf<Set<String>>(emptySet()); private set
+    fun kapat(k: String) { kapali = (kapali.toList().takeLast(40) + k).toSet(); sp.edit().putStringSet("kapali", kapali).apply() }
+    fun wifi(): Boolean = uyg.getSystemService(android.net.ConnectivityManager::class.java).let { m -> m.getNetworkCapabilities(m.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true }
+    private fun cevDosya(u: String) = File(klasor, "cev_" + u.hashCode().toUInt().toString(36) + "_" + u.length)
+    fun ceviriOku(u: String): Pair<String, String>? = cevDosya(u).takeIf { it.exists() }?.readText()?.split('\n')?.takeIf { it.size == 2 }?.let { it[0] to it[1] }
+    fun ceviriYaz(u: String, a: String, b: String) { runCatching { cevDosya(u).writeText(a.replace('\n', ' ') + "\n" + b.replace('\n', ' ')) } }
     /** Aramada açılan son sekiz şey. */
     var aramalar by mutableStateOf<List<String>>(emptyList()); private set
     fun aramaYaz(s: String) { aramalar = (listOf(s) + (aramalar - s)).take(8); sp.edit().putString("aramalar", JSONArray(aramalar).toString()).apply() }
