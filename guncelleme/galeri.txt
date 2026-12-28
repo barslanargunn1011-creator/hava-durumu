@@ -1,3 +1,4 @@
+Sil düğmesi artık fotoğrafın altında, doğrudan ekranda. Silinen yine çöp kutusuna gider.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Fotoğraf Stüdyosu: araç simgeleri tek düzen ve biraz kalın, yazılar büyütüldü.
 Yeni düzenleyici: Geliştir (otomatik, gölge, ayrıntı, seçmeli nokta, eğri, perspektif), eski fotoğraf onarma ve çok daha doğal Nesne sil. Kayıt 4000 piksele çıktı.

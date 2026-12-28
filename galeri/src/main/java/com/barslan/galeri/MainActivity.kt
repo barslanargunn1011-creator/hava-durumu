@@ -925,11 +925,12 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     context.startActivity(Intent.createChooser(send, "Paylaş"))
                 }
-                ViewerAction(if (item.favorite) "Favoriden çıkar" else "Favori", VIEW_TEXT, { HeartIcon(it, item.favorite) }) {
+                ViewerAction("Favori", VIEW_TEXT, { HeartIcon(it, item.favorite) }) {
                     run(MediaStore.createFavoriteRequest(resolver, listOf(item.uri), !item.favorite))
                 }
                 if (!item.video) ViewerAction("Düzenle", VIEW_TEXT, { LineIcon(Line.SPARKLE, it, 24.dp) }) { editing = true }
-                // Sağdaki açılır menü: duvar kağıdı, bilgi ve çöp
+                ViewerAction("Sil", VIEW_RED, { TrashIcon(it) }) { run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) }
+                // Sağdaki açılır menü: duvar kağıdı, konumsuz paylaşma ve bilgi
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     ViewerButton(Modifier.fillMaxWidth(), "Daha", VIEW_TEXT, { LineIcon(Line.DOTS, it, 22.dp) }) { moreMenu = true }
                     DropdownMenu(
@@ -951,11 +952,6 @@ private fun Viewer(list: List<Media>, start: Int, onDeleted: () -> Unit) {
                             text = { Text("Bilgi", color = VIEW_TEXT) },
                             leadingIcon = { LineIcon(Line.INFO, VIEW_TEXT, 24.dp) },
                             onClick = { moreMenu = false; info = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Çöpe at", color = VIEW_RED) },
-                            leadingIcon = { TrashIcon(VIEW_RED) },
-                            onClick = { moreMenu = false; run(MediaStore.createTrashRequest(resolver, listOf(item.uri), true)) },
                         )
                     }
                 }
