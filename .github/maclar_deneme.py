@@ -43,7 +43,7 @@ try:
         x=agac()
         for _ in range(8):
             if bul(g,x): break
-            sh('input swipe 300 385 700 385 300'); time.sleep(1.2); x=agac()
+            sh('input swipe 300 605 700 605 300'); time.sleep(1.2); x=agac()
         bas(g); time.sleep(8)
     def bas2(t,n=4,**k):
         for _ in range(n):
@@ -55,12 +55,14 @@ try:
             if bul('Favoriler'): break
             geri()
         onde(); bas(k); time.sleep(2)
-    ac(); time.sleep(8); gunsec('27'); time.sleep(25); bas('Bağlum',tam=False); time.sleep(8); bas('Karşılaştır'); time.sleep(12); ek('tff_kiyas'); bas('Kadro'); time.sleep(3); bas2('Karabulut'); time.sleep(14); bak('tff oyuncu','Kariyeri','Doğum yeri'); ek('tff_oyuncu'); kaydir(900); ek('tff_oyuncu2')
-    don('Ayarlar'); kaydir(500); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); ek('ayar'); bas('Kaydet'); don('Ligler'); bas2('LaLiga'); time.sleep(6); bas('Fikstür'); time.sleep(6); p=bul('MS')
-    for _ in range(2):
-        if p: break
-        sh('input tap 90 475'); time.sleep(5); p=bul('MS')
-    if p: sh(f'input tap 500 {p[1]}'); time.sleep(7); bas('İstatistik'); time.sleep(9); bak('ek istatistik','İsabetli Şut','kalan kredi 498'); ek('ek')
+    ac(); time.sleep(12); ek('ana'); bak('şerit','Tabela')
+    kaydir(900); ek('ana_kaydir'); kaydir(-900)
+    for k in ('Ligler','Favoriler','Ayarlar'): bas(k); time.sleep(4); bak('şerit '+k,'Tabela'); ek(k[:3])
+    bas('Maçlar'); gunsec('27'); time.sleep(25); bas('Bağlum',tam=False); time.sleep(8); bas('Karşılaştır'); time.sleep(12)
+    t=time.time()
+    while time.time()-t<120 and 'Geçmiş sezonlar getiriliyor' in agac(): time.sleep(4)
+    print('ALARM karşılaştır saniye',int(time.time()-t)+12); ek('kiyas'); kaydir(1000); ek('kiyas2')
+    don('Maçlar'); sh('cmd uimode night yes'); time.sleep(6); onde(); time.sleep(4); ek('koyu')
 except Exception: traceback.print_exc()
 print('CIKIS '+sh(f'dumpsys activity exit-info {PK}')[:2500].replace(chr(10),chr(10)+'CIKIS ')); print('ANR '+sh('logcat -d | grep -E "ANR in|Reason:|CPU usage|macskor.*(died|kill)" | head -20').replace(chr(10),chr(10)+'ANR ')); t=sh('ls /data/anr; cat /data/anr/* 2>/dev/null | grep -A25 "\"main\"" | head -60'); print('ANR '+t.replace(chr(10),chr(10)+'ANR '))
 print('ALARM '+open('/tmp/sahte.log').read().replace(chr(10),chr(10)+'ALARM '))

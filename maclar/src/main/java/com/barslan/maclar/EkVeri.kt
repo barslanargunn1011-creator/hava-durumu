@@ -18,7 +18,7 @@ import kotlin.math.abs
 object EkVeri {
     class Sonuc(val ista: List<Ista>, val kanallar: List<String>)
     class Hata(m: String) : Exception(m)
-    private const val KOK = "http://10.0.2.2:8099/api/v1/"
+    private const val KOK = "https://live-football-api.com/api/v1/"
     private val AD = mapOf("possession" to "Topla Oynama", "shots" to "Toplam Şut", "shots_on_target" to "İsabetli Şut", "corners" to "Korner", "fouls" to "Faul", "offsides" to "Ofsayt", "yellow_cards" to "Sarı Kart", "red_cards" to "Kırmızı Kart", "saves" to "Kurtarış", "passes" to "Pas")
 
     private fun cek(yol: String): String {

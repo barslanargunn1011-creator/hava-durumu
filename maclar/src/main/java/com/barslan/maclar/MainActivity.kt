@@ -80,6 +80,10 @@ class MainActivity : ComponentActivity() {
         i?.getIntArrayExtra("m")?.let { Yol.git(Sayfa.MacS(it[0], it[1], it[2], i.getStringExtra("t")?.let { s -> Tff.bos(it[0], s) })) } }
 }
 
+@Composable
+private fun TabelaSeridi() { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
+    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) }
+
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 
 @Composable
@@ -99,7 +103,7 @@ fun Kok() {
         }
     } else Box(Modifier.fillMaxSize()) {
         tut.SaveableStateProvider("k${Yol.sekme}") {
-            Box(Modifier.fillMaxSize().statusBarsPadding()) { when (Yol.sekme) { 0 -> MaclarEkrani(); 1 -> LiglerEkrani(); 2 -> FavorilerEkrani(); else -> AyarlarEkrani() } }
+            Column(Modifier.fillMaxSize().statusBarsPadding()) { TabelaSeridi(); Box(Modifier.weight(1f)) { when (Yol.sekme) { 0 -> MaclarEkrani(); 1 -> LiglerEkrani(); 2 -> FavorilerEkrani(); else -> AyarlarEkrani() } } }
         }
         val r = R_
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(if (r.koyu) Color(0xF5222A30) else Color(0xF7FFFFFF)).padding(6.dp)) {
