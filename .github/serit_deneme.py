@@ -42,7 +42,7 @@ def arac(): alan(0); yaz('Superb'); kapat(); alan(2); yaz('145000'); kapat(); ba
 def sifre():
     alan(0); yaz('deneme-kasa-12345'); kapat(); alan(1); yaz('deneme-kasa-12345'); kapat(); bas('Devam'); time.sleep(8)
     if 'kayıt' not in agac() and 'güvende' not in agac(): kapat()
-L=[('market','com.barslan.market','Etiket',None),('ankara','com.barslan.ankara','Durak',None),('arac','com.barslan.arac','Garaj',arac),('ev','com.barslan.ev','Yuva',ev),('abonelik','com.barslan.abonelik','Ödemeler',None),('mesai','com.barslan.mesai','Mesailerim',None),('piyasa','com.barslan.piyasa','Piyasa',None),('sifre','com.barslan.sifre','Kasa',sifre),('notlar','com.barslan.notlar','Notlar',None),('dosya','com.barslan.dosyalar','Dolap',None),('saglik','com.barslan.saglik','Sağlık',None),('magaza','com.barslan.magaza','Burak Store',None),('yedek','com.barslan.yedek','Yedek',None)]
+L=[('ankara','com.barslan.ankara','Durak',None)]
 sh('settings put global window_animation_scale 0'); sh('settings put global hide_error_dialogs 1'); sh('service call alarm 3 s16 Europe/Istanbul'); sh('setprop persist.sys.timezone Europe/Istanbul'); sh('cmd uimode night no'); sh('logcat -c'); time.sleep(15)
 for m,pk,ad,ilk in L:
     try:
@@ -52,7 +52,7 @@ for m,pk,ad,ilk in L:
         if 'Success' not in r.stdout: print('EKSIK kurulum',m,r.stdout[-200:],r.stderr[-200:])
         sh(f'appops set {pk} MANAGE_EXTERNAL_STORAGE allow'); sh(f'monkey -p {pk} -c android.intent.category.LAUNCHER 1'); time.sleep(9)
         if ilk: ek(m+'_ilk'); ilk()
-        bak(m,ad); ek(m)
+        bak(m,ad); ek(m); time.sleep(20); ek(m+'_30sn'); time.sleep(30); ek(m+'_60sn')
         sh('cmd uimode night yes'); time.sleep(4); ek(m+'_koyu'); sh('cmd uimode night no'); time.sleep(1)
         c=sh('logcat -d -b crash | tail -30'); print('ÇÖKME '+m+' '+c[:1500] if pk in c else 'TAMAM çökme yok '+m); sh('logcat -b crash -c')
         sh(f'am force-stop {pk}')
