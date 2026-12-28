@@ -486,15 +486,14 @@ private val Tints = listOf(Color(0xFF30D158), Color(0xFF0A84FF), Color(0xFFFF9F0
 
 @Composable
 private fun Hero(picked: Int, total: Int, period: Int, last: String?) {
+    Column(Modifier.statusBarsPadding()) {
+    IsimSeridi("Yedekle", "Verilerin tek dosyada, güvende", 0xFF1FA84A, 0xFF0A84FF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
     Box(
-        Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+        Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
             .background(Brush.linearGradient(listOf(Green, Teal, Blue)))
-            .padding(20.dp)
+            .padding(16.dp)
     ) {
         Column {
-            Text("Yedekle", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-            Text("Uygulamalarının verileri tek dosyada, güvende", color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
-            Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 HeroStat("Seçili", "$picked / $total", Modifier.weight(1f))
                 HeroStat("Otomatik", when (period) { 1 -> "Her gün"; 7 -> "Her hafta"; else -> "Kapalı" }, Modifier.weight(1f))
@@ -504,6 +503,7 @@ private fun Hero(picked: Int, total: Int, period: Int, last: String?) {
                 Text("Son otomatik yedek: $last", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
             }
         }
+    }
     }
 }
 

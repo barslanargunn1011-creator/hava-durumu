@@ -99,10 +99,9 @@ private fun App() {
 
 @Composable
 private fun Header(title: String, sub: String? = null) {
-    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)) {
-        Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        if (sub != null) Text(sub, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
-    }
+    val kisa = sub != null && sub.length <= 24
+    IsimSeridi(title, if (kisa) sub!! else "", 0xFFD9344A, 0xFFFF7A4A, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp))
+    if (sub != null && !kisa) Text(sub, Modifier.padding(horizontal = 22.dp), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
 }
 
 @Composable

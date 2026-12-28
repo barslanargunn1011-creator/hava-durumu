@@ -458,11 +458,8 @@ private fun TvPicker(onDone: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (canClose) { RoundIcon(Line.BACK) { onDone() }; Spacer(Modifier.width(12.dp)) }
-            Title("TV Kumandası")
-        }
+    Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        IsimSeridi("TV Kumandası", if (canClose) "" else "TV'ni seç", 0xFF1E3A8A, 0xFF3B82F6, geri = if (canClose) ({ onDone() }) else null)
         err?.let { Text(it, color = p.red, fontSize = 14.sp) }
         val pr = pairing
         if (pr != null) {

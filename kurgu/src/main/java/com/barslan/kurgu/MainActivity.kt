@@ -74,9 +74,9 @@ private fun tahmin(k: Klip): Oran { val o = k.en.toFloat() / k.boy; return if (o
 @Composable
 private fun AnaEkran(l: List<Proje>, mesgul: Boolean, yeni: (List<Uri>) -> Unit, ac: (Proje) -> Unit, sil: (Proje) -> Unit) {
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { yeni(it) }; var silinecek by remember { mutableStateOf<Proje?>(null) }
-    LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(18.dp, 18.dp, 18.dp, 60.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 60.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(span = { GridItemSpan(2) }) { Column {
-            Text("Video Düzenleyici", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            IsimSeridi("Video Düzenleyici", "Filigransız", 0xFFE0365F, 0xFF7A35E6)
             Row(Modifier.padding(top = 18.dp, bottom = 10.dp).fillMaxWidth().height(128.dp).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFFFF4D6D), Color(0xFF8A3FFC)))).clickable(enabled = !mesgul) { sec.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }.padding(22.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(60.dp).clip(CircleShape).background(Color.White.copy(alpha = .22f)), contentAlignment = Alignment.Center) { if (mesgul) CircularProgressIndicator(Modifier.size(28.dp), Color.White) else Simge(S.ARTI, boy = 30.dp) }
                 Column(Modifier.padding(start = 18.dp)) { Text(if (mesgul) "Hazırlanıyor" else "Yeni video", fontSize = 22.sp, fontWeight = FontWeight.Bold); Text("Fotoğraf ve videoları seç", fontSize = 15.sp, color = Color.White.copy(alpha = .88f)) }

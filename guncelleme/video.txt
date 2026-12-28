@@ -1,2 +1,3 @@
+Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Video Oynatıcı: ekolayzır, uyku zamanlayıcısı, çalma listeleri (çoklu seçim) ve bağlantıdan m3u/canlı yayın oynatma.

@@ -161,8 +161,8 @@ private fun Phone(dialNumber: String?) {
 }
 
 @Composable
-private fun Title(text: String) =
-    Text(text, Modifier.padding(start = 20.dp, top = 12.dp, bottom = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
+private fun Title(text: String, alt: String = "", geri: (() -> Unit)? = null) =
+    IsimSeridi(text, alt, 0xFF0F8A52, 0xFF35C877, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), geri)
 
 /** Kişi fotoğrafı > firma logosu > baş harfler. */
 @Composable
@@ -200,7 +200,7 @@ private fun Avatar(name: String, size: Int = 42, id: Long = 0, number: String = 
 private fun Favorites(list: List<Contact>, onOpen: (Contact) -> Unit) {
     val context = LocalContext.current
     Column {
-        Title("Favoriler")
+        Title("Favoriler", if (list.isEmpty()) "" else "${list.size} kişi")
         if (list.isEmpty()) Text("Bir kişinin kartında yıldıza dokununca burada görünür.", Modifier.padding(20.dp), color = MUTED)
         // iOS gibi dört sütunlu kutucuklar: dokun ara, basılı tut kişi kartı
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
@@ -275,9 +275,10 @@ private fun Recents(all: List<CallEntry>, onCard: (Contact) -> Unit, onChanged: 
     fun groupOf(e: CallEntry) = groups[repeatKey(e)] ?: listOf(e)
     if (showBlocked) { BlockedList { showBlocked = false; onChanged() }; return }
     Column {
+        Title(if (filter == 2) "Spam aramalar" else "Son aramalar", if (all.isEmpty()) "" else "${all.size} arama")
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(GREEN),
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
             decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Ara", color = MUTED); inner() } } }
         )
         val cam = rememberSiviCam()
@@ -303,7 +304,6 @@ private fun Recents(all: List<CallEntry>, onCard: (Contact) -> Unit, onChanged: 
                 color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             if (look) LookDialog { look = false }
         }
-        Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
         if (filter == 2) Text(
             "Spam Kalkanı ya da engel listen tarafından durdurulan aramalar.", Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 13.sp
         )
@@ -545,8 +545,7 @@ private fun BlockedList(onBack: () -> Unit) {
     var list by remember { mutableStateOf(blockedNumbers(context)) }
     androidx.activity.compose.BackHandler(onBack = onBack)
     Column {
-        Text("‹ Geri", color = GREEN, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onBack).padding(16.dp))
-        Title("Engellenenler")
+        Title("Engellenenler", geri = onBack)
         Text("Bu numaralar seni arayamaz ve SMS gönderemez.", Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 13.sp)
         if (list.isEmpty()) Text("Engellenen numara yok.", Modifier.padding(20.dp), color = MUTED)
         LazyColumn {

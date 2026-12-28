@@ -147,20 +147,8 @@ fun App(tick: Int) {
             contentPadding = WindowInsets.systemBars.asPaddingValues(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Üst bilgi: başlık ve kısa özet
-            item {
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(52.dp).clip(RoundedCornerShape(18.dp))
-                            .background(Brush.linearGradient(listOf(Color(0xFF3D7BF0), Color(0xFF8E5CF6)))),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Rounded.Headphones, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
-                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Text("Kulaklık", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        Text("${saved.size} kayıtlı · $connected bağlı", color = Sub, fontSize = 14.sp)
-                    }
-                }
-            }
+            // Üst bilgi: isim şeridi
+            item { IsimSeridi("Kulaklık", "${saved.size} kayıtlı · $connected bağlı", 0xFF2747C9, 0xFF5B8CFF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
 
             // Kurulum: eksik olan adımlar tek kartta
             if (!hasBt || !overlay || (needScan && !hasScan) || isXiaomi()) item {

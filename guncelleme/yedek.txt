@@ -1,3 +1,4 @@
+Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Dosya Yöneticisi adı geri geldi.
 Yeni uygulama isimleri listede.

@@ -1,3 +1,4 @@
+Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

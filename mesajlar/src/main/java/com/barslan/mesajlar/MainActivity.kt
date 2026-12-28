@@ -243,10 +243,7 @@ private fun StarredList(onBack: () -> Unit, onOpen: (Starred) -> Unit) {
     val list = remember(tick) { loadStarred(context) }
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().padding(top = 24.dp)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp)) { LineIcon(Line.BACK, ACCENT, 22.dp) }
-            Text("Yıldızlı mesajlar", Modifier.padding(start = 8.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK)
-        }
+        IsimSeridi("Yıldızlı mesajlar", "", 0xFF1E5BD6, 0xFF45A6FF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), onBack)
         if (list.isEmpty()) Text("Yıldızlı mesaj yok. Bir mesajı uzun basıp Yıldızla diyerek buraya ekleyebilirsin.",
             Modifier.padding(20.dp), color = MUTED, fontSize = 14.sp)
         LazyColumn(contentPadding = PaddingValues(12.dp)) {
@@ -292,34 +289,14 @@ private fun ThreadList(
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
-        // Üst çubuk
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            when {
-                selecting -> Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { selected = emptySet() }.padding(10.dp))
-                onBack != null -> Row(Modifier.clickable(onClick = onBack).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(38.dp).glass(CircleShape, elevation = 4.dp), contentAlignment = Alignment.Center) {
-                        LineIcon(Line.BACK, ACCENT, 20.dp)
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text("Mesajlar", color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        // Üst çubuk: seçim yokken isim şeridi
+        if (!selecting) { if (screen == Screen.MAIN) IsimSeridi(title, threads.sumOf { it.unreadCount }.let { if (it > 0) "$it okunmamış" else "Hepsi okundu" }, 0xFF1E5BD6, 0xFF45A6FF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+                SeritDugme(onCompose) {
+                    LineIcon(Line.HDR_COMPOSE, Color.White, 22.dp)
                 }
-                // Ana ekranda büyük başlık simgelerle aynı satırda: liste ekranın en üstünden başlar
-                screen == Screen.MAIN -> Text(title, Modifier.padding(start = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Spacer(Modifier.weight(1f))
-            if (selecting) {
-                val all = selected.size == shown.size
-                Text(if (all) "Hiçbiri" else "Tümü", color = ACCENT, fontSize = 17.sp,
-                    modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
-            } else if (screen == Screen.MAIN) {
-                Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable(onClick = onCompose), contentAlignment = Alignment.Center) {
-                    LineIcon(Line.HDR_COMPOSE, ACCENT, 22.dp)
-                }
-                Spacer(Modifier.width(8.dp))
                 Box {
-                    Box(Modifier.size(42.dp).glass(CircleShape, elevation = 4.dp).clickable { menu = true }, contentAlignment = Alignment.Center) {
-                        LineIcon(Line.HDR_MORE, ACCENT, 22.dp)
+                    SeritDugme({ menu = true }) {
+                        LineIcon(Line.HDR_MORE, Color.White, 22.dp)
                     }
                     DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(26.dp), containerColor = menuGlass(),
                         tonalElevation = 0.dp, shadowElevation = 18.dp, border = BorderStroke(0.8.dp, menuEdge())) {
@@ -347,9 +324,29 @@ private fun ThreadList(
                         }
                     }
                 }
+        } else IsimSeridi(title, "", 0xFF1E5BD6, 0xFF45A6FF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), onBack) }
+        else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            when {
+                selecting -> Text("Vazgeç", color = ACCENT, fontSize = 17.sp, modifier = Modifier.clickable { selected = emptySet() }.padding(10.dp))
+                onBack != null -> Row(Modifier.clickable(onClick = onBack).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(38.dp).glass(CircleShape, elevation = 4.dp), contentAlignment = Alignment.Center) {
+                        LineIcon(Line.BACK, ACCENT, 20.dp)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text("Mesajlar", color = INK, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                }
+                // Ana ekranda büyük başlık simgelerle aynı satırda: liste ekranın en üstünden başlar
+                screen == Screen.MAIN -> Text(title, Modifier.padding(start = 12.dp), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Spacer(Modifier.weight(1f))
+            if (selecting) {
+                val all = selected.size == shown.size
+                Text(if (all) "Hiçbiri" else "Tümü", color = ACCENT, fontSize = 17.sp,
+                    modifier = Modifier.clickable { selected = if (all) emptySet() else shown.map { it.id }.toSet() }.padding(10.dp))
             }
         }
-        if (selecting || screen != Screen.MAIN) Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 34.sp,
+        if (selecting) Text(if (selecting) "${selected.size} seçildi" else title, Modifier.padding(start = 20.dp), fontSize = 34.sp,
             fontWeight = FontWeight.Bold, color = INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (note != null) Text(note, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), color = MUTED, fontSize = 13.sp)
         BasicTextField(

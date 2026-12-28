@@ -114,10 +114,7 @@ private fun Izgara(l: List<Kagit>, state: LazyGridState = rememberLazyGridState(
 @Composable
 private fun Cizimler(l: MutableList<Kagit>, state: LazyGridState, onClick: (Kagit) -> Unit) {
     val scope = rememberCoroutineScope()
-    Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Title("Duvar Kâğıdı", Modifier.weight(1f))
-        RoundIcon(Line.REFRESH) { l.clear(); l.addAll(yeniCizimler(24)); scope.launch { state.scrollToItem(0) } }
-    }
+    IsimSeridi("Duvar Kâğıdı", "Çizimler", 0xFF5B5FE0, 0xFFA98BFF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) { SeritDugme({ l.clear(); l.addAll(yeniCizimler(24)); scope.launch { state.scrollToItem(0) } }) { LineIcon(Line.REFRESH, Color.White, 21.dp) } }
     Izgara(l, state, son = { if (l.size < 600) l.addAll(yeniCizimler(12).filter { y -> l.none { it.id == y.id } }) }, onClick = onClick)
 }
 
@@ -126,7 +123,7 @@ private fun Fotograflar(onClick: (Kagit) -> Unit) {
     val c = LocalContext.current; val scope = rememberCoroutineScope(); val state = rememberLazyGridState()
     var konu by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(Depo.KONULAR[0]) }
     val l by produceState(emptyList<Kagit>(), konu) { value = withContext(Dispatchers.IO) { Depo.fotolar(c, konu) } }
-    Title("Fotoğraf", Modifier.padding(start = 20.dp, top = 18.dp))
+    IsimSeridi("Fotoğraf", konu, 0xFF5B5FE0, 0xFFA98BFF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp))
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Depo.KONULAR.forEach { k -> Secim(k, k == konu) { konu = k; scope.launch { state.scrollToItem(0) } } }
     }
@@ -146,10 +143,7 @@ private fun Favoriler(fav: List<Kagit>, onClick: (Kagit) -> Unit) {
     val sec = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u ->
         if (u != null) { runCatching { c.contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) }; onClick(Kagit(uri = u.toString())) }
     }
-    Row(Modifier.padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Title("Favoriler", Modifier.weight(1f))
-        Btn("Fotoğrafım", icon = Line.PLUS, filled = false) { sec.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    }
+    IsimSeridi("Favoriler", "${fav.size} duvar kâğıdı", 0xFF5B5FE0, 0xFFA98BFF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) { SeritDugme({ sec.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { LineIcon(Line.PLUS, Color.White, 21.dp) } }
     Izgara(fav, alt = { if (fav.isEmpty()) Hint("Beğendiğin duvar kâğıdını açıp kalbe dokun, burada birikir. Kendi fotoğrafını da yukarıdan seçebilirsin.", Modifier.padding(12.dp)) }, onClick = onClick)
 }
 
@@ -222,8 +216,8 @@ private fun Otomatik() {
         Label(baslik)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { l.forEach { (v, t) -> Secim(t, v == sec) { on(v); kaydet() } } }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 130.dp)) {
-        Title("Otomatik", Modifier.padding(start = 4.dp, bottom = 4.dp))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 130.dp)) {
+        IsimSeridi("Otomatik", "Kendiliğinden değişir", 0xFF5B5FE0, 0xFFA98BFF, Modifier.padding(bottom = 10.dp))
         Hint("Duvar kâğıdı sen uğraşmadan kendiliğinden değişir.", Modifier.padding(start = 4.dp))
         Label("Gündüz ve gece")
         GunGeceKart(gg) { gg = it; if (it) saat = 0 }

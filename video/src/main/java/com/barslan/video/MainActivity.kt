@@ -266,9 +266,8 @@ private fun Screen(incoming: Clip?, onExit: () -> Unit) {
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.padding(start = 12.dp, top = 18.dp, bottom = 6.dp)) {
-                    Text("Videolar", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text(if (list == null) "Yükleniyor…" else "${list.size} video", color = MUTED, fontSize = 14.sp)
+                Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 6.dp)) {
+                    IsimSeridi("Videolar", if (list == null) "Yükleniyor…" else "${list.size} video", 0xFFD83A5C, 0xFFFF7A45)
                     var auto by remember { mutableStateOf(autoNext(context)) }
                     Row(Modifier.padding(top = 8.dp).glass(RoundedCornerShape(16.dp)).clickable { auto = !auto; setAutoNext(context, auto) }
                         .padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {

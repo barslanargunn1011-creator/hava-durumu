@@ -420,8 +420,7 @@ private fun Screen(dark: Boolean) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Text("Sistem Bilgisi", color = p.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp))
+            IsimSeridi("Sistem Bilgisi", Build.MODEL, 0xFF0A5FD0, 0xFF3FA0FF, Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp))
         }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

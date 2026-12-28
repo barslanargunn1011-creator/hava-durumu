@@ -90,8 +90,7 @@ private fun Screen() {
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        Text("Telefon Yansıtma", color = INK, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("TV'ye yansıt ve Chromecast'i bağla", color = MUTED, fontSize = 13.sp)
+        IsimSeridi("Yansıtma", "TV'ye yansıt", 0xFF1F55C8, 0xFF5C93FF)
         Spacer(Modifier.height(18.dp))
 
         Column(

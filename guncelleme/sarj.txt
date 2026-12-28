@@ -1,3 +1,4 @@
+Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 İlk sürüm: şarja takınca ışıldayan halka, yüzde ve dolma süresi; telefonu yatay koyunca büyük saat.

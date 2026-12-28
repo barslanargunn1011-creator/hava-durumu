@@ -331,21 +331,17 @@ private fun PeopleList(people: List<Person>, onOpen: (Person) -> Unit, onAdd: ()
                 onShare = { shareContactIds(context, sel); sel = emptySet() },
                 onDelete = { confirmDelete = true },
                 onClose = { sel = emptySet() })
-        } else Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Kişiler", Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = INK)
-            var look by remember { mutableStateOf(false) }
-            Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { look = true }, contentAlignment = Alignment.Center) {
-                LineIcon(Line.CONTRAST, ACCENT, 21.dp)
+        } else {
+            var look by remember { mutableStateOf(false) }; var menu by remember { mutableStateOf(false) }
+            IsimSeridi("Kişiler", "${people.size} kişi", 0xFF2F5FD0, 0xFF6C9BFF, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+                SeritDugme(onAdd) { LineIcon(Line.PLUS, Color.White, 21.dp) }
+                Box { SeritDugme({ menu = true }) { LineIcon(Line.DOTS, Color.White, 21.dp) }
+                    DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(22.dp)) {
+                        listOf(Triple("Yinelenen kişiler", Line.PERSON, { onDuplicates() }), Triple("Hepsini paylaş", Line.SHARE, { shareAllContacts(context) }), Triple("Görünüm", Line.CONTRAST, { look = true })).forEach { (t, i, f) ->
+                            DropdownMenuItem(text = { Text(t, fontSize = 16.sp) }, leadingIcon = { LineIcon(i, ACCENT, 21.dp) }, onClick = { menu = false; f() }) }
+                    } }
             }
             if (look) LookDialog { look = false }
-            Text("Yinelenen", Modifier.padding(end = 10.dp).clip(RoundedCornerShape(18.dp)).glass(RoundedCornerShape(18.dp), elevation = 4.dp)
-                .clickable { onDuplicates() }.padding(horizontal = 12.dp, vertical = 9.dp), color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Box(Modifier.padding(end = 10.dp).size(42.dp).glass(CircleShape, elevation = 6.dp).clickable { shareAllContacts(context) }, contentAlignment = Alignment.Center) {
-                LineIcon(Line.SHARE, ACCENT, 21.dp)
-            }
-            Box(Modifier.size(42.dp).glass(CircleShape, elevation = 6.dp).clickable(onClick = onAdd), contentAlignment = Alignment.Center) {
-                LineIcon(Line.PLUS, ACCENT, 21.dp)
-            }
         }
         BasicTextField(
             query, { query = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = INK), cursorBrush = SolidColor(ACCENT),
@@ -1033,10 +1029,7 @@ private fun DuplicatesScreen(people: List<Person>, onBack: () -> Unit, onMerged:
     var groups by remember { mutableStateOf<List<DupGroup>?>(null) }
     LaunchedEffect(people) { groups = withContext(Dispatchers.IO) { findDuplicates(context, people) } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp)) { LineIcon(Line.BACK, ACCENT, 22.dp) }
-            Text("Yinelenen kişiler", Modifier.padding(start = 6.dp), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK)
-        }
+        IsimSeridi("Yinelenen kişiler", "", 0xFF2F5FD0, 0xFF6C9BFF, Modifier.padding(vertical = 8.dp), onBack)
         val list = groups
         when {
             list == null -> Text("Taranıyor…", color = MUTED, modifier = Modifier.padding(top = 12.dp))

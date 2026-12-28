@@ -69,8 +69,8 @@ private fun Ekran() {
     val iste = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { SarjServis.ayarla(c) }
 
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFCFF3E1), Color(0xFFE6F2F0), Color(0xFFF2F6F8))))
-        .verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Şarj Ekranı", color = Ink, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+        .verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        IsimSeridi("Şarj Ekranı", if (acik) "Şarja takınca açılır" else "Kapalı", 0xFF0B7F5C, 0xFF3FC48F)
         Kart {
             Anahtar("Şarja takınca aç", "Halka, yüzde ve dolma süresi", acik) { acik = it; Ayar.yaz(c, "acik", it); SarjServis.ayarla(c) }
             Cizgi()
