@@ -192,14 +192,13 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
             val haze = remember { HazeState() }
             val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val head = when (tab) { HOME -> 120.dp; SEARCH -> 72.dp; else -> 64.dp }
+            val head = when (tab) { HOME -> 140.dp; SEARCH -> 72.dp; else -> 64.dp }
             val pad = PaddingValues(top = status + head + 8.dp, bottom = nav + 104.dp)
 
             Box(Modifier.fillMaxSize().hazeSource(haze)) {
                 Aurora(p)
                 when (tab) {
                     HOME -> LazyColumn(state = lists[section], contentPadding = pad, modifier = Modifier.fillMaxSize()) {
-                        item { IsimSeridi("Burak Store", if (updates.isNotEmpty()) "${updates.size} güncelleme var" else "${CATALOG.size} uygulama, reklamsız", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) }
                         notices(p)
                         when (section) {
                             0 -> forYou(p, updates, { tab = MINE }, open) { stack.add(it) }
@@ -220,15 +219,9 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
             Column(Modifier.fillMaxWidth().frost(p, haze, RectangleShape, border = false).statusBarsPadding().height(head)) {
                 when (tab) {
                     HOME -> {
-                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp)).background(p.card).clickable { tab = SEARCH }.padding(start = 8.dp, end = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                AppIcon(CATALOG.first { it.pkg == "com.barslan.magaza" }, 36)
-                                Text("Uygulama ara", Modifier.weight(1f).padding(start = 12.dp), color = p.muted, fontSize = 16.sp)
-                                if (Store.loading.value) CircularProgressIndicator(Modifier.size(18.dp), color = p.accent, strokeWidth = 2.dp)
-                                else LineIcon(Line.SEARCH, p.muted, 21.dp)
-                            }
-                            IconBtn(p, Line.GEAR, "Ayarlar") { stack.add(Page.Prefs) }
+                        IsimSeridi("Burak Store", if (updates.isNotEmpty()) "${updates.size} güncelleme" else "${CATALOG.size} uygulama", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                            SeritDugme({ tab = SEARCH }) { if (Store.loading.value) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp) else LineIcon(Line.SEARCH, Color.White, 20.dp) }
+                            SeritDugme({ stack.add(Page.Prefs) }) { LineIcon(Line.GEAR, Color.White, 20.dp) }
                         }
                         Spacer(Modifier.weight(1f))
                         Tabs(p, listOf("Sana özel", "Kategoriler", "Tümü"), section) { section = it }
