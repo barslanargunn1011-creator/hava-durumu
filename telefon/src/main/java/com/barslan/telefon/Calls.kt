@@ -204,17 +204,17 @@ private fun CallScreen(call: Call?) {
     val photo by produceState<android.graphics.Bitmap?>(null, number) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { photoFor(context, number) }
     }
-    // Kişiye özel seçim > rehber fotoğrafı > herkes için tema
+    // Kişiye özel seçim > herkes için seçilen ekran (rehber fotoğrafı yalnızca seçilirse tam ekran olur)
     val secim = remember(number) { AramaTemasi.oku(context, number) }
     val ozel by produceState<android.graphics.Bitmap?>(null, secim) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AramaTemasi.resim(context, secim) }
     }
-    // Fotoğrafı olmayanlarda "herkes için" seçilen fotoğraf
+    // "Herkes için" seçilen fotoğraf
     val herkes by produceState<android.graphics.Bitmap?>(null, Unit) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { AramaTemasi.resim(context, AramaTemasi.genel(context)) }
     }
-    val zemin = ozel ?: if (secim == null) photo ?: herkes else null
-    val tema = remember(secim) { AramaTemasi.tema(secim) ?: AramaTemasi.tema(AramaTemasi.genel(context)) ?: TEMALAR.last() }
+    val zemin = ozel ?: when (secim) { null -> herkes; AramaTemasi.REHBER -> photo ?: herkes; else -> null }
+    val tema = remember(secim) { AramaTemasi.tema(secim) ?: AramaTemasi.tema(AramaTemasi.genel(context)) ?: TEMALAR[4] }
     val kaydir = remember { AramaTemasi.kaydir(context) }
     val state = Calls.state
     var keypad by remember { mutableStateOf(false) }
