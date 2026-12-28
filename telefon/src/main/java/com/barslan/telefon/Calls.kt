@@ -27,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -303,23 +304,19 @@ private fun CallScreen(call: Call?) {
                 }
             }
         } else {
-            // Görüşme: sol üstte kişi kartı, altında süre ve durum
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(68.dp).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
-                    photo?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                    if (photo == null) {
-                        if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                        else PersonGlyph(Color.White, 30.dp)
-                    }
-                }
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(name ?: fallbackTitle, color = Color.White, fontSize = 26.sp,
-                        fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 15.sp, Color(0x33FFFFFF))
-                    Text(status, Modifier.padding(top = 2.dp), color = Color(0xFFB0B6BF), fontSize = 15.sp, maxLines = 1)
+            // Görüşme: ortada kişi, altında numara ve süre; tuşlar açıkken yer kalsın diye küçülür
+            val b = if (keypad) 64.dp else 104.dp
+            Box(Modifier.padding(top = if (keypad) 0.dp else 24.dp).size(b).clip(CircleShape).background(avatarColor(name ?: number)), contentAlignment = Alignment.Center) {
+                photo?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                if (photo == null) {
+                    if (initials(name ?: "").isNotEmpty()) Text(initials(name ?: ""), color = Color.White, fontSize = if (keypad) 24.sp else 38.sp, fontWeight = FontWeight.SemiBold)
+                    else DolguIkon(Dolgu.KISI, Color.White, if (keypad) 30.dp else 48.dp)
                 }
             }
+            Text(name ?: fallbackTitle, Modifier.fillMaxWidth().padding(top = 12.dp), color = Color.White, fontSize = if (keypad) 24.sp else 34.sp, lineHeight = if (keypad) 28.sp else 39.sp,
+                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (keypad) 1 else 2, overflow = TextOverflow.Ellipsis)
+            if (number.isNotBlank()) PhoneNumber(number, Color(0xFFD0D5DC), 16.sp, Color(0x33FFFFFF), Modifier.fillMaxWidth().padding(top = 4.dp), center = true)
+            Text(status, Modifier.padding(top = 4.dp), color = Color(0xFFC3C9D2), fontSize = 17.sp, maxLines = 1)
         }
         if (keypad) Text(typed.takeLast(16), Modifier.padding(top = 12.dp), color = Color.White, fontSize = 28.sp, maxLines = 1)
         Spacer(Modifier.weight(1f))
@@ -351,9 +348,9 @@ private fun CallScreen(call: Call?) {
             } else {
                 val holding = state == Call.STATE_HOLDING
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Toggle("Sessiz", Line.MUTE, Calls.muted) { Calls.service?.setMuted(!Calls.muted) }
-                    Toggle("Tuşlar", Line.KEYPAD, false) { keypad = true }
-                    Toggle("Hoparlör", Line.SPEAKER, Calls.speaker) {
+                    Toggle("Sessiz", Dolgu.SESSIZ, Calls.muted) { Calls.service?.setMuted(!Calls.muted) }
+                    Toggle("Tuşlar", Dolgu.TUSLAR, false) { keypad = true }
+                    Toggle("Hoparlör", Dolgu.HOPARLOR, Calls.speaker) {
                         Calls.service?.setAudioRoute(if (Calls.speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER)
                     }
                 }
@@ -362,16 +359,16 @@ private fun CallScreen(call: Call?) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     if (other != null && call != null) {
                         // İki görüşme varken: konferans (birleştir) ve aralarında geçiş
-                        Toggle("Birleştir", Line.PLUS, false) {
+                        Toggle("Birleştir", Dolgu.BIRLESTIR, false) {
                             call.conference(other)
                             if (call.details.can(Call.Details.CAPABILITY_MERGE_CONFERENCE)) call.mergeConference()
                         }
-                        Toggle("Değiştir", Line.UNDO, false) { call.hold(); other.unhold() }
-                    } else Toggle("Beklet", Line.HOLD, holding) { if (holding) call?.unhold() else call?.hold() }
-                    Toggle("Kişiler", Line.PERSON, false) {
+                        Toggle("Değiştir", Dolgu.DEGISTIR, false) { call.hold(); other.unhold() }
+                    } else Toggle("Beklet", Dolgu.BEKLET, holding) { if (holding) call?.unhold() else call?.hold() }
+                    Toggle("Kişiler", Dolgu.KISI, false) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.provider.ContactsContract.Contacts.CONTENT_URI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
-                    if (other == null) Toggle("Arama ekle", Line.PERSON_ADD, false) {
+                    if (other == null) Toggle("Arama ekle", Dolgu.KISI_EKLE, false) {
                         // Telefon'un tuş takımı açılır; yeni arama başlayınca ilki beklemeye alınır, sonra Birleştir çıkar
                         runCatching { context.startActivity(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_DIAL)
                             .setData(android.net.Uri.parse("tel:")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -396,7 +393,7 @@ private fun CallScreen(call: Call?) {
 }
 
 @Composable
-private fun Toggle(label: String, icon: Line, on: Boolean, onClick: () -> Unit) {
+private fun Toggle(label: String, icon: Dolgu, on: Boolean, onClick: () -> Unit) {
     // Açılıp kapanırken renk ve boyut yumuşakça değişir
     val bg by androidx.compose.animation.animateColorAsState(if (on) Color.White else Color(0x30FFFFFF), label = "bg")
     val scale by androidx.compose.animation.core.animateFloatAsState(if (on) 1.06f else 1f,
@@ -408,22 +405,24 @@ private fun Toggle(label: String, icon: Line, on: Boolean, onClick: () -> Unit) 
                 .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.05f))), CircleShape)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
-        ) { LineIcon(icon, if (on) Color.Black else Color.White, 30.dp) }
-        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
+        ) { DolguIkon(icon, if (on) Color(0xFF11151D) else Color.White, 32.dp) }
+        Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
     }
 }
 
 @Composable
 fun RoundButton(label: String, color: Color, icon: String, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(76.dp).clip(CircleShape).background(color).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        val kirmizi = color.red > 0.8f && color.green < 0.5f
+        val ton = if (kirmizi) listOf(Color(0xFFFF6259), Color(0xFFE8352C)) else if (color.green > color.red) listOf(Color(0xFF46DB7C), Color(0xFF1FA855)) else listOf(color, color)
+        Box(Modifier.size(78.dp).shadow(14.dp, CircleShape, ambientColor = ton[1], spotColor = ton[1]).clip(CircleShape).background(Brush.verticalGradient(ton)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
             when (icon) {
                 // Ahize: dolu, ortalanmış; kapatma düğmesinde yatık
-                "✆" -> Box(Modifier.graphicsLayer(rotationZ = if (color.red > 0.8f && color.green < 0.5f) 135f else 0f)) { PhoneGlyph(Color.White, 34.dp, filled = true) }
+                "✆" -> DolguIkon(if (kirmizi) Dolgu.KAPAT else Dolgu.ARA, Color.White, 36.dp)
                 else -> Text(icon, fontSize = 30.sp, color = Color.White)
             }
         }
-        if (label.isNotEmpty()) Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 13.sp, maxLines = 1, softWrap = false)
+        if (label.isNotEmpty()) Text(label, Modifier.padding(top = 6.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
     }
 }
 
@@ -447,8 +446,8 @@ fun Keys(small: Boolean = false, dark: Boolean = true, onLong0: (() -> Unit)? = 
                             ),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                     ) {
-                        Text(d, fontSize = if (small) 28.sp else 34.sp, color = if (dark) Color.White else Color.Black)
-                        if (letters.isNotEmpty()) Text(letters, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCCD2DA) else Color(0xFF55595F))
+                        Text(d, fontSize = if (small) 30.sp else 38.sp, lineHeight = if (small) 32.sp else 40.sp, fontWeight = FontWeight.Normal, color = if (dark) Color.White else Color.Black)
+                        if (letters.isNotEmpty()) Text(letters, fontSize = 10.sp, lineHeight = 12.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFCCD2DA) else Color(0xFF55595F))
                     }
                 }
             }

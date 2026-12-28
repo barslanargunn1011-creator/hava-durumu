@@ -148,10 +148,10 @@ private fun Phone(dialNumber: String?) {
         val cam = rememberSiviCam()
         Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth()
             .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp).siviCam(cam, tab, GREEN, CARD.red < .5f)) {
-            listOf(Line.STAR to "Favoriler", Line.CLOCK to "Son aramalar", Line.KEYPAD to "Tuş takımı").forEachIndexed { i, (icon, title) ->
+            listOf(Dolgu.YILDIZ to "Favoriler", Dolgu.SAAT to "Son aramalar", Dolgu.TUSLAR to "Tuş takımı").forEachIndexed { i, (icon, title) ->
                 Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(28.dp))
                     .clickable { tab = i }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) GREEN else MUTED, 24.dp)
+                    DolguIkon(icon, if (tab == i) GREEN else MUTED, 24.dp)
                     Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
@@ -609,7 +609,7 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                 Spacer(Modifier.width(80.dp))
                 Box(Modifier.padding(horizontal = 26.dp)) { RoundButton("", GREEN, "✆") { if (number.isNotBlank()) call(context, number) } }
                 Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.clip(CircleShape).clickable { onChange(number.dropLast(1)) }.padding(12.dp)) { LineIcon(Line.BACKSPACE, MUTED, 28.dp) }
+                    Box(Modifier.clip(CircleShape).clickable { onChange(number.dropLast(1)) }.padding(12.dp)) { DolguIkon(Dolgu.SIL, MUTED, 30.dp) }
                 }
             }
         }
@@ -667,7 +667,7 @@ private fun Dialer(number: String, onChange: (String) -> Unit, contacts: List<Co
                 }
             }
             Box(Modifier.width(80.dp), contentAlignment = Alignment.Center) {
-                if (number.isNotEmpty()) Box(Modifier.clip(CircleShape).clickable { onChange(number.dropLast(1)) }.padding(12.dp)) { LineIcon(Line.BACKSPACE, MUTED, 28.dp) }
+                if (number.isNotEmpty()) Box(Modifier.clip(CircleShape).clickable { onChange(number.dropLast(1)) }.padding(12.dp)) { DolguIkon(Dolgu.SIL, MUTED, 30.dp) }
             }
         }
     }

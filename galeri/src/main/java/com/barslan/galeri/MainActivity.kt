@@ -272,7 +272,11 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                     )
                     IconSlot({ searching = false; query = "" }) { CloseIcon(Color.White) }
                 } else {
-                    Spacer(Modifier.weight(1f))
+                    // Sayfanın adı arama ve daha fazla düğmeleriyle aynı hizada
+                    Column(Modifier.weight(1f).padding(start = if (back != null || selecting) 8.dp else 14.dp, end = 8.dp)) {
+                        Text(if (selecting) "${selected.size} öge seçildi" else title, fontSize = if (back != null || selecting) 25.sp else 33.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (subtitle != null && !selecting) Text(subtitle, color = MUTED, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     if (!selecting) IconSlot({ searching = true }) { SearchIcon(Color.White) }
                     if (!selecting) IconSlot({ viewMenu = true }) { LineIcon(Line.DOTS, Color.White, 22.dp) }
                 }
@@ -288,14 +292,6 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                     else "✦ Fotoğraflar taranıyor: ${AiIndex.indexed} / ${AiIndex.total} · arama tarandıkça gelişir",
                     Modifier.padding(horizontal = 20.dp), color = MUTED, fontSize = 12.sp
                 )
-            }
-            if (!searching || selecting) {
-                Text(
-                    if (selecting) "${selected.size} öge seçildi" else title,
-                    Modifier.padding(start = 24.dp, top = 12.dp, end = 16.dp),
-                    fontSize = 36.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
-                if (subtitle != null && !selecting) Text(subtitle, Modifier.padding(start = 24.dp), color = MUTED, fontSize = 14.sp)
             }
             if (tab == 0 || album != null) {
                 // Türe göre süz: seçince o türün hepsi tek dokunuşla seçilip silinebilir
