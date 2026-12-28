@@ -120,6 +120,10 @@ fun App(openId: Long, consumed: () -> Unit) {
         val detail = detailId?.let { id -> subs.firstOrNull { it.id == id } }
         val card = cardId?.let { id -> cards.firstOrNull { it.id == id } }
         fun billOf(k: PayCardInfo) = if (k.subId == 0L) null else subs.firstOrNull { it.id == k.subId }
+        // Şerit her sayfada üstte sabit; içerik altında kayar
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Baslik.su?.let { b -> IsimSeridi(b.ad, b.alt, 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), b.geri) { b.sag(this) } }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         when {
             cardEdit != null -> CardEditor(cardEdit!!, billOf(cardEdit!!), st, onCancel = { cardEdit = null }) { k, debt, remind ->
                 saveCard(k, debt, remind); cardEdit = null
@@ -171,6 +175,7 @@ fun App(openId: Long, consumed: () -> Unit) {
                 PillNav(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
             }
         }
+        } }
         BackHandler(enabled = cardEdit != null || cardId != null || expEdit != null || editing != null || detailId != null || tab != 0) {
             when {
                 cardEdit != null -> cardEdit = null
@@ -248,22 +253,9 @@ fun Chips(options: List<String>, selected: String, onPick: (String) -> Unit) {
 }
 
 @Composable
-fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (onBack != null) {
-            Box(
-                Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.8f)).clickable(onClick = onBack),
-                contentAlignment = Alignment.Center
-            ) { Text("‹", fontSize = 26.sp, color = Ink) }
-            Spacer(Modifier.width(12.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (sub != null) Text(sub, fontSize = 13.sp, color = Muted)
-        }
-        trailing()
-    }
-}
+fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}) =
+    // Başlık üstteki sabit şeritte yazar
+    if (onBack == null) SeritBaslik("Ödemeler", listOf(title.takeIf { it != "Ödemeler" || sub == "Ay ay ödeme takibi" }, sub).filterNotNull().joinToString(" · "), null, trailing) else SeritBaslik(title, sub.orEmpty(), onBack, trailing)
 
 @Composable
 fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
@@ -313,11 +305,11 @@ fun SubRow(s: Sub, st: Settings, ops: Ops, right: String? = null, sub: String? =
 }
 
 @Composable
-fun SmallBtn(text: String, color: Color = Accent, onClick: () -> Unit) {
+fun SmallBtn(text: String, color: Color = Accent, onClick: () -> Unit) { val serit = LocalSerit.current
     Box(
-        Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.12f)).clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 7.dp)
-    ) { Text(text, color = color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        Modifier.clip(RoundedCornerShape(50)).background(if (serit) Color(0x5C0C1016) else color.copy(alpha = 0.12f)).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = if (serit) 10.dp else 7.dp)
+    ) { Text(text, color = if (serit) Color.White else color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
 }
 
 fun daysText(d: LocalDate, today: LocalDate = LocalDate.now()): String {
@@ -350,7 +342,7 @@ fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
     LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
         item {
             val ozet = when { late.isNotEmpty() -> "${late.size} gecikmiş ödeme"; upcoming.isNotEmpty() -> upcoming.first().let { (s, d) -> "Sıradaki: ${s.name}, ${daysText(d)}" }; else -> today.format(trFmt) }
-            IsimSeridi("Ödemeler", ozet, 0xFF4B49D1, 0xFF7E78F2, Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
+            SeritBaslik("Ödemeler", ozet)
         }
         item {
             Hero(Modifier.padding(horizontal = 16.dp)) {

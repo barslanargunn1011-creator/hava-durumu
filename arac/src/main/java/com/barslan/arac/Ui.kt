@@ -47,25 +47,23 @@ fun Glass(modifier: Modifier = Modifier, pad: Int = 16, content: @Composable Col
 
 @Composable
 fun Page(title: String, sub: String? = null, onBack: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}, serit: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
-        if (serit != null) Box(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) { serit() }
-        else Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) {
-                Round(Icons.Outlined.ArrowBackIosNew, "Geri", onBack); Spacer(Modifier.width(12.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, fontSize = if (onBack == null) 32.sp else 24.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (sub != null) Text(sub, fontSize = 15.sp, color = Muted)
-            }
-            trailing()
+    // Şerit her sayfada üstte sabit; içerik altında kayar
+    Column(Modifier.fillMaxSize().imePadding()) {
+        Box(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+            if (serit != null) serit()
+            else if (onBack != null) IsimSeridi(title, sub.orEmpty(), 0xFF0B5F42, 0xFF169A6C, geri = onBack) { trailing() }
+            else IsimSeridi("Garaj", listOf(title.takeIf { it != "Garaj" }, sub).filterNotNull().joinToString(" · "), 0xFF0B5F42, 0xFF169A6C) { trailing() }
         }
-        content()
-        Spacer(Modifier.height(136.dp))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Spacer(Modifier.height(4.dp))
+            content()
+            Spacer(Modifier.height(136.dp))
+        }
     }
 }
 
 @Composable
-fun Round(icon: ImageVector, desc: String, onClick: () -> Unit) = Box(
+fun Round(icon: ImageVector, desc: String, onClick: () -> Unit) = if (LocalSerit.current) SeritDugme(onClick) { Icon(icon, desc, Modifier.size(21.dp), tint = Color.White) } else Box(
     Modifier.size(50.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.9f)).clickable(onClick = onClick), contentAlignment = Alignment.Center
 ) { Icon(icon, desc, Modifier.size(28.dp), tint = Ink) }
 

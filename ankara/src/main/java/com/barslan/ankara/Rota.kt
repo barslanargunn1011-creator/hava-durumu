@@ -310,8 +310,8 @@ fun YerSec(baslik: String, konumVar: Boolean, kapat: () -> Unit, sec: (Yer?) -> 
         }
         return
     }
+    SeritliSayfa(baslik, geri = kapat) {
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().imePadding(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = kapat); Spacer(Modifier.width(12.dp)); Title(baslik) } }
         item { AramaKutusu(q, "Durak, adres ya da yer", odakla = true) { q = it } }
         if (q.trim().length < 2) {
             if (konumVar) item { YerKarti(Line.LOCATION, "Konumum") { sec(null) } }
@@ -325,6 +325,7 @@ fun YerSec(baslik: String, konumVar: Boolean, kapat: () -> Unit, sec: (Yer?) -> 
             if (adresler.isNotEmpty()) { item { Label("Yerler") }; items(adresler) { y -> YerKarti(Line.LOCATION, y.ad) { sec(y) } } }
             if (duraklar.isNotEmpty()) { item { Label("Durak ve istasyonlar") }; items(duraklar) { d -> YerKarti(if (d.istasyon) Line.TRAIN else Line.BUS, d.ad, listOf(if (d.istasyon) "" else d.no, d.yer).filter { it.isNotBlank() }.joinToString(" · ")) { sec(Yer(d.ad, d.nokta!!)) } } }
         }
+    }
     }
 }
 

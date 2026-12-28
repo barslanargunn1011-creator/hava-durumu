@@ -1,3 +1,4 @@
+Şerit üstte sabit; sayfa altından kayıyor.
 Şeritteki düğmeler sağda, logonun üstünde ve saydam.
 Ana ekranın üstünde isim şeridi.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.

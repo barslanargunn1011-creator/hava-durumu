@@ -108,7 +108,7 @@ fun Kodlar(l: List<Entry>, kopya: (String) -> Unit, onOpen: (Entry) -> Unit) {
     val p = LocalPal.current; val c = LocalContext.current; var ekle by remember { mutableStateOf(false) }; var q by remember { mutableStateOf("") }
     val kodlu = remember(l, q) { find(l, q).mapNotNull { e -> Otp.of(e.otp)?.let { e to it } } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Row(Modifier.padding(top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) { Title("Kodlar", Modifier.weight(1f)); RoundIcon(Line.PLUS) { ekle = true } } }
+        item { SeritBaslik("Kasa", "Kodlar") { RoundIcon(Line.PLUS) { ekle = true } } }
         if (kodlu.size > 6 || q.isNotEmpty()) item { Search(q) { q = it } }
         if (kodlu.isEmpty() && q.isEmpty()) item {
             Column(Modifier.fillMaxWidth().glass(p).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

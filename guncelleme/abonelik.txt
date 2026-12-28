@@ -1,3 +1,4 @@
+Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte.
 Ana ekranın üstünde isim şeridi. Sıradaki ya da geciken ödeme şeritte yazıyor.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Ödendi dediğin faturalar Ev Masrafları uygulamasına kendiliğinden geçiyor.

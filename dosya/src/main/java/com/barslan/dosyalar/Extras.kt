@@ -57,11 +57,8 @@ private fun toast(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_SHO
 
 @Composable
 fun Header(title: String, sub: String, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) { Text("‹", fontSize = 28.sp, color = Color.White) }
-    }
-    Text(title, Modifier.padding(horizontal = 24.dp), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    Text(sub, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), fontSize = 13.sp, color = X_MUTED)
+    IsimSeridi(title, "", 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp), onBack)
+    if (sub.isNotEmpty()) Text(sub, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), fontSize = 13.sp, color = X_MUTED)
 }
 
 @Composable

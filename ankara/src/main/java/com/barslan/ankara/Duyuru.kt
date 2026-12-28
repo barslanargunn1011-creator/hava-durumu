@@ -106,8 +106,8 @@ fun DuyuruKarti(d: Duyuru, hatlar: List<String>, acikBasla: Boolean = false) {
 fun DuyuruEkrani(geri: () -> Unit) {
     val p = LocalPal.current; var tur by remember { mutableIntStateOf(0) }
     LaunchedEffect(tur) { Duyurular.yenile(tur > 0) }
+    SeritliSayfa("Hat durumu", geri = geri, sag = { RoundIcon(Line.REFRESH) { tur++ } }) {
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Row(verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.width(12.dp)); Title("Hat durumu", Modifier.weight(1f)); RoundIcon(Line.REFRESH) { tur++ } } }
         val l = Duyurular.liste
         if (Depo.hatlar.isNotEmpty() && l != null) item {
             Column(Modifier.fillMaxWidth().glass(p).padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -125,5 +125,6 @@ fun DuyuruEkrani(geri: () -> Unit) {
         else if (l.isEmpty()) item { BosKart("EGO'nun şu anda yayında duyurusu yok.") }
         items(Duyurular.sirali(), key = { it.first.id }) { (d, h) -> DuyuruKarti(d, h) }
         item { Hint("Yalnızca EGO'nun yayınladığı duyurular gösterilir; anlık arızalar burada görünmeyebilir.", Modifier.padding(horizontal = 6.dp)) }
+    }
     }
 }
