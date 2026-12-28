@@ -92,6 +92,7 @@ fun Btn(text: String, modifier: Modifier = Modifier, icon: Line? = null, filled:
 
 @Composable
 fun RoundIcon(icon: Line, size: Int = 44, tint: Color = LocalPal.current.ink, onClick: () -> Unit) {
+    if (LocalSerit.current) { SeritDugme(onClick) { LineIcon(icon, Color.White, 20.dp) }; return }
     val p = LocalPal.current
     Box(Modifier.size(size.dp).glass(p, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) { LineIcon(icon, tint, (size * 0.48f).dp) }
 }

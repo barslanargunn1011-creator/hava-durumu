@@ -42,7 +42,17 @@ def arac(): alan(0); yaz('Superb'); kapat(); alan(2); yaz('145000'); kapat(); ba
 def sifre():
     alan(0); yaz('deneme-kasa-12345'); kapat(); alan(1); yaz('deneme-kasa-12345'); kapat(); bas('Devam'); time.sleep(8)
     if 'kayıt' not in agac() and 'güvende' not in agac(): kapat()
-L=[('dosya','com.barslan.dosyalar','Dosya Yöneticisi',None),('sifre','com.barslan.sifre','Kasa',sifre),('saglik','com.barslan.saglik','Sağlık',None),('market','com.barslan.market','Etiket',None),('ankara','com.barslan.ankara','Durak',None),('arac','com.barslan.arac','Garaj',arac),('ev','com.barslan.ev','Yuva',ev),('piyasa','com.barslan.piyasa','Piyasa',None)]
+def gez(m,*l):
+    for t in l:
+        if bas(t,son=True): time.sleep(1.5); ek(m+'_'+re.sub(r'[^a-zA-Z]','',t))
+def a2(): arac(); time.sleep(2); ek('arac_ozet'); gez('arac','Bakım','Daha'); kaydir2(); bas('Belgeler'); ek('arac_ic')
+def e2(): ev(); time.sleep(2); gez('ev','Kayıtlar','Aylar','Ayarlar'); bas('Özet'); bas('Masraf ekle'); ek('ev_ic')
+def m2(): gez('mesai','İzin','Rapor','Ayarlar')
+def o2(): ek('odeme_ozet'); sh('input tap 940 2010'); time.sleep(2); ek('odeme_ic'); kapat(); kapat()
+def k2(): gez('market','Takip','Sepet','Ayarlar'); bas('Ara'); bas('Süt'); time.sleep(9); ek('market_sonuc'); sh('input tap 500 1100'); time.sleep(5); ek('market_urun'); kaydir2(); ek('market_kay')
+def s2(): sifre(); gez('sifre','Kodlar','Kontrol','Ayarlar'); bas('Şifreler'); sh('input tap 930 230'); time.sleep(2); ek('sifre_yeni')
+def kaydir2(): sh('input swipe 540 1700 540 900 400'); time.sleep(1.5)
+L=[('arac','com.barslan.arac','',a2),('ev','com.barslan.ev','',e2),('mesai','com.barslan.mesai','',m2),('abonelik','com.barslan.abonelik','',o2),('market','com.barslan.market','',k2),('sifre','com.barslan.sifre','',s2)]
 sh('wm density 440')
 sh('settings put global window_animation_scale 0'); sh('settings put global hide_error_dialogs 1'); sh('service call alarm 3 s16 Europe/Istanbul'); sh('setprop persist.sys.timezone Europe/Istanbul'); sh('cmd uimode night no'); sh('logcat -c'); time.sleep(15)
 for m,pk,ad,ilk in L:
@@ -53,7 +63,7 @@ for m,pk,ad,ilk in L:
         if 'Success' not in r.stdout: print('EKSIK kurulum',m,r.stdout[-200:],r.stderr[-200:])
         sh(f'appops set {pk} MANAGE_EXTERNAL_STORAGE allow'); sh(f'monkey -p {pk} -c android.intent.category.LAUNCHER 1'); time.sleep(9)
         if ilk: ilk()
-        bak(m,ad); ek(m)
+        bak(m,ad)
         pass
         c=sh('logcat -d -b crash | tail -30'); print('ÇÖKME '+m+' '+c[:1500] if pk in c else 'TAMAM çökme yok '+m); sh('logcat -b crash -c')
         sh(f'am force-stop {pk}')

@@ -171,13 +171,14 @@ private fun Home(a: SecureActivity) {
         AlertDialog(onDismissRequest = { GelenKod.uri = null }, title = { Text(if (k == null) "Kod eklenemedi" else if (k.kodlar.size > 1) "${k.kodlar.size} kod eklensin mi?" else "Kod eklensin mi?") },
             text = { Text(if (k == null) hata(o.exceptionOrNull()!!) else k.kodlar.joinToString("\n") { listOf(it.issuer, it.name).filter { s -> s.isNotEmpty() }.joinToString(", ").ifEmpty { "Adsız kod" } } + "\n\nBunu sen başlatmadıysan ekleme.") },
             confirmButton = { if (k != null) TextButton({ GelenKod.uri = null; toast(c, runCatching { kodEkle(u) }.getOrElse { hata(it) }); tab = 1 }) { Text("Ekle") } }, dismissButton = { TextButton({ GelenKod.uri = null }) { Text(if (k == null) "Kapat" else "Vazgeç") } }) }
-    edit?.let { e -> Edit(e) { edit = null }; return }
-    Box(Modifier.fillMaxSize()) {
+    // Şerit her sayfada üstte sabit; içerik altında kayar
+    Column(Modifier.fillMaxSize()) {
+    Baslik.su?.let { b -> IsimSeridi(b.ad, b.alt, 0xFF1F3B73, 0xFF4468B4, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), b.geri) { b.sag(this) } }
+    Box(Modifier.weight(1f).fillMaxWidth()) {
+        edit?.let { e -> Edit(e) { edit = null }; return@Column }
         when (tab) {
             0 -> Column(Modifier.padding(horizontal = 16.dp)) {
-                IsimSeridi("Kasa", if (l.isEmpty()) "Şifrelerin güvende" else "${l.size} kayıt", 0xFF1F3B73, 0xFF4468B4, Modifier.padding(top = 10.dp, bottom = 12.dp)) {
-                    SeritDugme({ Kasa.lock() }) { LineIcon(Line.LOCK, Color.White, 20.dp) }; SeritDugme({ edit = Entry("", "", "", "") }) { LineIcon(Line.PLUS, Color.White, 20.dp) }
-                }
+                SeritBaslik("Kasa", if (l.isEmpty()) "Şifrelerin güvende" else "${l.size} kayıt") { SeritDugme({ Kasa.lock() }) { LineIcon(Line.LOCK, Color.White, 20.dp) }; SeritDugme({ edit = Entry("", "", "", "") }) { LineIcon(Line.PLUS, Color.White, 20.dp) } }
                 if (l.isNotEmpty()) Search(q) { q = it }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (l.isEmpty()) item { ImportCard() }
@@ -190,7 +191,7 @@ private fun Home(a: SecureActivity) {
             else -> Ayarlar(a)
         }
         PillNav(listOf(Line.LOCK to "Şifreler", Line.TIMER to "Kodlar", Line.SHIELD to "Kontrol", Line.GEAR to "Ayarlar"), tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
-    }
+    } }
 }
 
 private fun toast(c: Context, t: String) = Toast.makeText(c, t, Toast.LENGTH_LONG).show()
@@ -243,7 +244,7 @@ private fun Edit(e: Entry, onBack: () -> Unit) {
     fun back() { if (dirty) quit = true else onBack() }
     BackHandler { back() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK) { back() }; Title(if (new) "Yeni hesap" else e.title, Modifier.weight(1f).padding(start = 12.dp)); if (!new) RoundIcon(Line.TRASH, tint = p.red) { del = true } }
+        SeritBaslik(if (new) "Yeni hesap" else e.title, geri = { back() }) { if (!new) RoundIcon(Line.TRASH, tint = p.red) { del = true } }
         Field("Ad (ör. e-Devlet)", t) { t = it }
         Field("Site adresi", w) { w = it }
         Row(verticalAlignment = Alignment.CenterVertically) { Field("Kullanıcı adı", u, Modifier.weight(1f)) { u = it }; if (u.isNotEmpty()) { Spacer(Modifier.width(8.dp)); RoundIcon(Line.COPY) { copy(c, u, false) } } }
@@ -279,7 +280,7 @@ private fun Check(l: List<Entry>, onOpen: (Entry) -> Unit) {
     val same = remember(l) { l.filter { it.pass.isNotEmpty() }.groupBy { it.pass }.values.filter { g -> g.size > 1 }.sortedByDescending { it.size } }
     val weak = remember(l) { l.filter { it.pass.isNotEmpty() && (it.pass.length < 8 || it.pass.all(Char::isDigit)) } }
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Title("Kontrol", Modifier.padding(top = 18.dp)); Hint("Telefonunda yapılır, hiçbir yere gönderilmez.", Modifier.padding(top = 4.dp)) }
+        item { SeritBaslik("Kasa", "Kontrol"); Hint("Telefonunda yapılır, hiçbir yere gönderilmez.", Modifier.padding(top = 4.dp)) }
         if (same.isEmpty() && weak.isEmpty()) item { Text(if (l.isEmpty()) "Henüz kayıtlı şifre yok." else "Tekrarlanan veya zayıf şifre yok.", Modifier.padding(top = 20.dp), color = p.ink) }
         if (weak.isNotEmpty()) { item { Label("Zayıf (${weak.size})") }; items(weak, key = { "z" + it.id }) { EntryRow(it) { onOpen(it) } } }
         same.forEachIndexed { i, g -> item { Label("Aynı şifre, ${g.size} hesapta") }; items(g, key = { "a$i" + it.id }) { EntryRow(it) { onOpen(it) } } }
@@ -306,7 +307,7 @@ private fun Ayarlar(a: SecureActivity) {
     val ex = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { u -> out(u) { Csv.write(Kasa.entries).toByteArray() } }
     val rs = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) runCatching { c.contentResolver.openInputStream(u)!!.use { it.readBytes() } }.onSuccess { res = it }.onFailure { toast(c, "Dosya okunamadı") } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Title("Ayarlar", Modifier.padding(top = 18.dp))
+        SeritBaslik("Kasa", "Ayarlar")
         Label("Kendiliğinden doldurma")
         Satir(if (on) "Açık" else "1. Bu uygulamayı seç", if (on) "Tarayıcılarda ve uygulamalarda şifrelerin çıkar" else "Google yerine Kasa'yı seç", Line.CHECK) { runCatching { Kasa.hold(); setAf.launch(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:${c.packageName}"))) }.onFailure { toast(c, "Ayarlar'da \"Otomatik doldurma\" diye ara") } }
         Satir("2. Chrome'da aç", "\"Başka bir hizmetle otomatik doldur\"u seç, Chrome'u yeniden başlat", Line.GLOBE) {

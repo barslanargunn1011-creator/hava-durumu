@@ -109,11 +109,14 @@ object Ekran {
 private fun Kok() {
     val c = LocalContext.current; val u = Ekran.urun
     LaunchedEffect(Unit) { Ekran.tazele(c) }
-    Box(Modifier.fillMaxSize().statusBarsPadding()) {
-        if (u != null) { BackHandler { Ekran.ac(null) }; UrunEkrani(u); return@Box }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        // Şerit her sayfada üstte sabit; içerik altında kayar
+        Baslik.su?.let { b -> IsimSeridi(b.ad, b.alt, 0xFF0B7D65, 0xFF17A587, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), b.geri) { b.sag(this) } }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        if (u != null) { BackHandler { Ekran.ac(null) }; UrunEkrani(u); return@Column }
         when (Ekran.sekme) { 0 -> Ara(); 1 -> TakipEkrani(); 2 -> SepetEkrani(); else -> Ayarlar() }
         PillNav(listOf(Line.SEARCH to "Ara", Line.CHART to "Takip", Line.LIST_CHECK to "Sepet", Line.GEAR to "Ayarlar"), Ekran.sekme, Modifier.align(Alignment.BottomCenter)) { Ekran.sekme = it }
-    }
+    } }
 }
 
 @Composable
@@ -136,7 +139,7 @@ private fun Ara() {
     if (yer) YerSec { yer = false }
     LazyColumn(Modifier.fillMaxSize().imePadding(), liste, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            IsimSeridi("Etiket", Depo.konum?.ad?.let { "$it çevresi" } ?: "Konumunu seç", 0xFF0B7D65, 0xFF17A587, Modifier.padding(top = 10.dp, bottom = 12.dp)) { SeritDugme({ yer = true }) { LineIcon(Line.LOCATION, Color.White, 20.dp) } }
+            SeritBaslik("Etiket", Depo.konum?.ad?.let { "$it çevresi" } ?: "Konumunu seç") { SeritDugme({ yer = true }) { LineIcon(Line.LOCATION, Color.White, 20.dp) } }
             OutlinedTextField(Ekran.q, { Ekran.q = it }, Modifier.fillMaxWidth(), placeholder = { Text("Ürün ara: bez, süt, çay") }, singleLine = true, shape = RoundedCornerShape(24.dp), leadingIcon = { LineIcon(Line.SEARCH, p.muted, 20.dp) },
                 trailingIcon = if (Ekran.q.isNotEmpty()) ({ Box(Modifier.size(44.dp).clip(CircleShape).clickable { Ekran.temizle() }, contentAlignment = Alignment.Center) { LineIcon(Line.CLOSE, p.muted, 18.dp) } }) else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { odak.clearFocus(); Ekran.ara(Ekran.q) }))
@@ -178,7 +181,7 @@ private fun UrunEkrani(u0: Urun) {
     val izin = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (!it) de(c, "Bildirim kapalı. Fiyat düşünce yalnızca uygulamada görürsün.") }
     var hedefSor by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) { RoundIcon(Line.BACK) { Ekran.ac(null) }; Spacer(Modifier.weight(1f)); RoundIcon(Line.SHARE) { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u.ad + "\n" + l.joinToString("\n") { "${marketAdi(it.market)}: ${lira(it.fiyat)}" }), null)) } }
+        SeritBaslik("Fiyatlar", geri = { Ekran.ac(null) }) { RoundIcon(Line.SHARE) { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u.ad + "\n" + l.joinToString("\n") { "${marketAdi(it.market)}: ${lira(it.fiyat)}" }), null)) } }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { Resim(u, 190); Text(u.ad, color = p.ink, fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Btn(if (t == null) "Takip et" else "Takipte", Modifier.weight(1f), if (t == null) Line.CHART else Line.CHECK, filled = t == null) { if (t == null) { Depo.takipEt(u); if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) izin.launch(Manifest.permission.POST_NOTIFICATIONS) else de(c, "Fiyat düşünce haber veririm") } else Depo.takipBirak(u.id) }
@@ -227,7 +230,7 @@ private fun Gecmis(t: Takip) { val p = LocalPal.current; val g = t.gecmis
 
 private fun once(ms: Long): String { if (ms == 0L) return ""; val d = (System.currentTimeMillis() - ms) / 60_000; return when { d < 2 -> "Az önce yenilendi"; d < 60 -> "$d dakika önce yenilendi"; d < 1440 -> "${d / 60} saat önce yenilendi"; else -> "${d / 1440} gün önce yenilendi" } }
 @Composable
-private fun Ust(t: String, dolu: Boolean) { val c = LocalContext.current; Row(Modifier.padding(top = 14.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Title(t); if (dolu) Hint(if (Ekran.tazeleniyor) "Fiyatlar yenileniyor…" else once(Depo.yenilendi)) }; if (dolu) { if (Ekran.tazeleniyor) CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp) else RoundIcon(Line.REFRESH) { Ekran.tazele(c, true) } } } }
+private fun Ust(t: String, dolu: Boolean) { val c = LocalContext.current; SeritBaslik("Etiket", listOf(t, if (!dolu) "" else if (Ekran.tazeleniyor) "yenileniyor…" else once(Depo.yenilendi).replaceFirstChar { it.lowercase() }).filter { it.isNotEmpty() }.joinToString(" · ")) { if (dolu) { if (Ekran.tazeleniyor) CircularProgressIndicator(Modifier.size(28.dp), Color.White, strokeWidth = 3.dp) else RoundIcon(Line.REFRESH) { Ekran.tazele(c, true) } } } }
 @Composable
 private fun Bos(b: String, t: String) { val p = LocalPal.current; Column(Modifier.fillMaxWidth().glass(p).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(b, color = p.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold); Hint(t); Btn("Ürün ara", Modifier.fillMaxWidth(), Line.SEARCH) { Ekran.sekme = 0 } } }
 
@@ -255,7 +258,7 @@ private fun SepetEkrani() { val p = LocalPal.current; val c = LocalContext.curre
 @Composable
 private fun Ayarlar() { val p = LocalPal.current; val c = LocalContext.current; var yer by remember { mutableStateOf(false) }; if (yer) YerSec { yer = false }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Title("Ayarlar", Modifier.padding(top = 14.dp)); Label("Konum")
+        SeritBaslik("Etiket", "Ayarlar"); Label("Konum")
         Row(Modifier.fillMaxWidth().glass(p, RoundedCornerShape(20.dp)).clickable { yer = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.LOCATION, p.accent, 24.dp); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(Depo.konum?.ad ?: "Seçilmedi", color = p.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold); Text("Fiyatlar bu yerin yakınındaki şubelerden gelir", color = p.muted, fontSize = 13.sp) }; LineIcon(Line.NEXT, p.muted, 16.dp) }
         Label("Ne kadar uzaktaki marketler?"); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(1, 3, 5, 10).forEach { n -> Cip("$n km", Depo.km == n) { Depo.kmYaz(n); Ekran.konumDegisti(c) } } }
         Label("Hakkında"); Hint("Veri: marketfiyati.org.tr (Sanayi ve Teknoloji Bakanlığı, TÜBİTAK BİLGEM). Bu uygulama onların resmî uygulaması değildir. Marketler fiyatlarını günde bir gönderir; şubeye ve kampanyaya göre kasada farklı olabilir.\n\nTakip ettiklerin günde iki kez denetlenir. Listen ve konumun telefonda durur; fiyat sorulurken yalnızca konum ve aranan ürün o servise gider.", Modifier.padding(horizontal = 6.dp))
