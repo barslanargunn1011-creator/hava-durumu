@@ -8,22 +8,20 @@ def al(u,n=None,b=False):
     print("AL",s,len(d),t,u[:150],flush=True)
     if n: open("c/"+n,"wb").write(d)
     return d if b else d.decode("utf8","replace")
-T="https://www.tbf.org.tr"; h=al(T+"/ligler/bsl-2026-2027/maclar")
-t=al(T+"/_nuxt/Q42suTnw.js"); print("ROTA",sorted(set(re.findall(r'path:[`"]([^`"]*(?:mac|oyuncu|takim)[^`"]*)[`"]',t)))[:40])
-for x in ("DTi_SUxQ","BNn8VO4w","Dz2UsV8K","CSkfhw8U","D7N5E3Ls"): print(x,sorted(set(re.findall(r'[`"](/?[^`"\s]*mac-?[Dd]etay[^`"\s]*)[`"]',al(T+f"/_nuxt/{x}.js"))))[:10])
-for u in ("https://cdn.nba.com/headshots/nba/latest/260x190/201142.png","https://cdn.nba.com/logos/nba/1610612745/primary/L/logo.svg","https://cdn.nba.com/logos/nba/1610612745/global/L/logo.svg","https://cdn.nba.com/logos/nba/1610612745/primary/L/logo.png"): al(u)
+T="https://www.tbf.org.tr"
+def nuxt(n,h):
+    m=re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>',h,re.S); print("  NUXT",n,len(m[1]) if m else 0)
+    if m: open("c/"+n+".json","w").write(m[1])
+nuxt("tbf_ana",al(T+"/")); h=al(T+"/ligler/bsl-2026-2027/takim-detay/265990/maclar"); nuxt("tbf_tmac",h); nuxt("tbf_tkad",al(T+"/ligler/bsl-2026-2027/takim-detay/265990/kadro"))
+i=re.findall(r'mac-detay/(\d+)',h); print("MAC",i[:5])
 B="https://www.championsleague.basketball"
 def rsc(h): return "".join(json.loads('"'+x+'"') for x in re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)',h))
-def cek(t,k):
-    i=t.find(k)
-    if i<0: return None
-    i=t.index(t[i+len(k)],i+len(k)); 
-    try: return json.JSONDecoder().raw_decode(t[i:])[0]
+def cek(t,k,b):
+    i=t.find(k+b)
+    try: return json.JSONDecoder().raw_decode(t[i+len(k):])[0] if i>=0 else None
     except Exception as e: return str(e)
-t=rsc(al(B+"/en/games")); g=cek(t,'"games":'); print(type(g),len(g or [])); json.dump(g,open("c/bcl_games.json","w"))
 from collections import Counter
-print(Counter((x["round"]["roundName"],x["statusCode"],x["liveGameStatus"]) for x in g))
-print("ANAHTAR",Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(120))
-t=rsc(al(B+"/en/games/136223-VILN-SAB")); print("MACANAHTAR",len(t),Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(200))
-t=rsc(al(B+"/en/standings")); print("PUANANAHTAR",len(t),Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(120)); i=t.find('"standings"'); print(t[i:i+1500])
-print(re.findall(r'https://assets\.fiba\.basketball/image/upload/[^"\\\s]{0,60}(?:136223|680|logo)[^"\\\s]*',t)[:6])
+t=rsc(al(B+"/en/games")); g=cek(t,'"games":','[{"gameId"'); print(type(g),len(g or [])); json.dump(g,open("c/bcl_games.json","w"))
+if isinstance(g,list): print(Counter((x["round"]["roundName"],x["statusCode"],x["liveGameStatus"]) for x in g))
+t=rsc(al(B+"/en/games/136223-VILN-SAB")); print("MACANAHTAR",len(t),[k for k,_ in Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(260)]); open("c/bcl_mac.txt","w").write(re.sub(r'AIza[\w-]+|[A-Fa-f0-9]{32}','X',t))
+t=rsc(al(B+"/en/standings")); i=t.find('"standings"'); print("PUAN",[k for k,_ in Counter(re.findall(r'"([A-Za-z]{4,30})":',t)).most_common(120)],t[i:i+900]); open("c/bcl_puan.txt","w").write(re.sub(r'AIza[\w-]+|[A-Fa-f0-9]{32}','X',t))
