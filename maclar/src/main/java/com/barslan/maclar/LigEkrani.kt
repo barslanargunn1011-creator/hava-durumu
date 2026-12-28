@@ -45,7 +45,7 @@ fun LiglerEkrani() { val r = R_
         item("spor") { Sekmeler(listOf("Futbol", "Basketbol"), Yol.spor, Modifier.padding(bottom = 16.dp)) { Yol.spor = it } }
         if (Yol.spor == 1) { item("basket") { Column(Modifier.kart(r).padding(vertical = 4.dp)) { BLig.entries.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
             Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.BLigS(x)) }.padding(14.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { if (x.logo.isNotEmpty()) LigLogo(x.logo, 34.dp) else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 18.dp) }; Spacer(Modifier.width(12.dp)); Yazi(x.ad, Modifier.weight(1f), kalin = FontWeight.SemiBold); Ikon(Ik.ILERI, r.soluk, 16.dp) } } } }; return@LazyColumn }
-        val ek = Dizin.ekLig; val sabit = (LIGLER + ek).filter { it.id in Depo.ligler }; val gr = listOf("Yıldızlı" to sabit, "Türkiye ve Avrupa kupaları" to LIGLER.filter { it.ulke == "Türkiye" || it.ulke == "Avrupa" } - sabit.toSet(), "Avrupa ligleri" to LIGLER.filter { it.ulke !in setOf("Türkiye", "Avrupa", "Milli takımlar") } - sabit.toSet(), "Milli takımlar" to LIGLER.filter { it.ulke == "Milli takımlar" } - sabit.toSet(), "Diğer ülkeler ve kupalar" to ek - sabit.toSet())
+        val ek = Dizin.ekLig; val sabit = (LIGLER + ek).filter { it.id in Depo.ligler }; val gr = listOf("Yıldızlı" to sabit, "Türkiye ve Avrupa kupaları" to LIGLER.filter { it.ulke == "Türkiye" || it.ulke == "Avrupa" } - sabit.toSet(), "Avrupa ligleri" to LIGLER.filter { it.ulke !in setOf("Türkiye", "Avrupa", "Milli takımlar") + Hesap.DUNYA } - sabit.toSet(), "Dünya ligleri" to LIGLER.filter { it.ulke in Hesap.DUNYA } - sabit.toSet(), "Milli takımlar" to LIGLER.filter { it.ulke == "Milli takımlar" } - sabit.toSet(), "Diğer ülkeler ve kupalar" to ek - sabit.toSet())
         item("transfer") { Row(Modifier.padding(bottom = 16.dp).fillMaxWidth().kart(r).clickable { Yol.git(Sayfa.TransferS) }.padding(14.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.vurgu.copy(alpha = .14f)), contentAlignment = Alignment.Center) { Ikon(Ik.TRANSFER, r.vurgu, 19.dp) }; Spacer(Modifier.width(12.dp)); Yazi("Transferler", Modifier.weight(1f), kalin = FontWeight.SemiBold); Ikon(Ik.ILERI, r.soluk, 16.dp) } }
         gr.filter { it.second.isNotEmpty() }.forEach { (ad, l) -> item(ad) {
 
@@ -82,7 +82,7 @@ fun TffEkrani(s: Sayfa.TffS, geri: () -> Unit) { val r = R_; var grup by remembe
 @Composable
 fun LigEkrani(s: Sayfa.LigS, geri: () -> Unit) {
     val r = R_; var sekme by rememberSaveable { mutableIntStateOf(s.sekme) }; val lig = LIGLER.firstOrNull { it.id == s.lig.id } ?: s.lig; val y = yukle(s.lig.slug) { Depo.lig(s.lig.slug) }
-    val sek = if (lig.basket) listOf("Puan", "Fikstür", "Takımlar") else listOf("Puan", "Fikstür", "Krallık", "İstatistik", "Takımlar")
+    val sek = if (lig.basket) listOf("Puan", "Fikstür", "Takımlar") else if (lig.slug.startsWith(Hesap.ON)) listOf("Puan", "Fikstür", "İstatistik", "Takımlar") else listOf("Puan", "Fikstür", "Krallık", "İstatistik", "Takımlar")
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         val f = lig.id in Depo.ligler
         UstCubuk(lig.ad, geri, { SeritLogo(lig.logo) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.ligDegis(lig.id) } }
@@ -94,6 +94,7 @@ fun LigEkrani(s: Sayfa.LigS, geri: () -> Unit) {
                     if (b == null) Bos("Puan durumu bulunamadı.") else if (b.genel.isEmpty()) Column { Yazi("Bu kupada puan tablosu yok, maçlar:", Modifier.padding(start = 6.dp, top = 4.dp, bottom = 12.dp), r.soluk, 13.sp); if (b.haftalar.isNotEmpty()) Fikstur(b, lig) } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) { listOf("Genel", "İç saha", "Dış saha").forEachIndexed { i, t -> Cip(t, yer == i) { yer = i } }; Spacer(Modifier.weight(1f)); Yazi(b.sezonAd, renk = r.soluk, boy = 12.sp) }
                         PuanTablosu(listOf(b.genel, b.ic, b.dis)[yer], Depo.favoriler.map { it.id }.toSet(), lig.basket, yer == 0)
+                        if (lig.id in Hesap.TABLO) Yazi("Tablo oynanan maçlardan hesaplandı. Ceza puanları ve ligin kendi eşitlik kuralı işlenmez.", Modifier.padding(horizontal = 6.dp), r.soluk, 12.sp, satir = 3)
                     } } }
                 "Fikstür" -> item { Goster(y) { b -> if (b == null || b.haftalar.isEmpty()) Bos("Fikstür bulunamadı.") else Fikstur(b, lig) } }
                 "Krallık" -> item { Goster(yukle("k" + lig.slug) { Depo.krallik(s.lig.slug) }) { Kralliklar(it) } }

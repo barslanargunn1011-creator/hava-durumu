@@ -113,7 +113,7 @@ fun MaclarEkrani() {
                 .sortedBy { (if (it.lig.id in Depo.ligler) 0 else 1000) + (LIG_SIRA[it.lig.id] ?: 500) }
             items(kalan, key = { it.lig.id.toString() + it.lig.slug }) { l ->
                 // Sayfası olan ligler hep açık, başlığı ligin sayfasına götürür; ötekiler başlığa dokununca açılır
-                val sayfa = LIGLER.any { it.id == l.lig.id } || l.lig.slug.startsWith("tff:")
+                val sayfa = LIGLER.any { it.id == l.lig.id && !it.slug.startsWith(Hesap.ON) } || l.lig.slug.startsWith("tff:")
                 val acik = sayfa || Gun.yalnizCanli || (Gun.acik[l.lig.id] ?: l.maclar.any { it.canli })
                 Column(Modifier.animateItem().kart(r)) {
                     LigBasligi(l.lig.logo, l.lig.ad, l.maclar.size, l.maclar.count { it.canli }, if (sayfa) Ik.ILERI else if (acik) Ik.YUKARI else Ik.ASAGI) { if (sayfa) Yol.lig(l.lig) else Gun.acik[l.lig.id] = !acik }

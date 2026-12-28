@@ -90,6 +90,7 @@ object KoyuLogo { private val m = mutableStateMapOf<String, Boolean>(); operator
 
 @Composable
 fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false) {
+    if (url.startsWith(Hesap.BAYRAK)) { Box(m.size(boy), contentAlignment = Alignment.Center) { Text(url.removePrefix(Hesap.BAYRAK), fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (boy * .72f).toSp() }, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) }; return }
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(m.size(boy), contentAlignment = Alignment.Center) {
         if (yok) { if (yedek.isNotEmpty()) Box(Modifier.fillMaxSize().clip(CircleShape).background(R_.kart2), contentAlignment = Alignment.Center) { Yazi(yedek.take(3), renk = R_.soluk, boy = (boy.value * .3f).sp, kalin = FontWeight.Bold) } }

@@ -21,7 +21,7 @@ data class Mac(
     val bitti get() = durum == "matchEnded" || durum == "decided"
     val baslamadi get() = !canli && !bitti
     /** Saati açıklanmamış maç gece yarısı (UTC) olarak gelir; Avrupa liglerinde o saatte maç olmaz. */
-    val saatsiz get() = durum == "preMatch" && ts % 86_400_000L == 0L && (lig == null || LIGLER.any { it.id == lig.id || it.slug == lig.slug })
+    val saatsiz get() = durum == "preMatch" && ts % 86_400_000L == 0L && (lig == null || lig.slug.startsWith(Hesap.ON) || LIGLER.any { it.id == lig.id || it.slug == lig.slug })
     val skorlu get() = (canli || bitti) && skorEv != null && skorDep != null
 }
 data class LigMac(val lig: Lig, val maclar: List<Mac>)
@@ -67,7 +67,7 @@ object Coz {
     fun takimAd(s: String) = s.replace(Regex("^(Corendon|Tümosan|Arca|Eminevim|Fibabanka|Hesap\\.com) "), "").replace("Amed Sportif Faaliyetler", "Amedspor").replace(Regex("\\s+"), " ").trim()
 
     fun takim(j: JSONObject) = Takim(j.n("id"), takimAd(j.y("name")), j.y("abbreviation"), j.y("logo"), j.y("rewriteId"))
-    fun lig(j: JSONObject) = Lig(j.n("id"), j.y("name"), j.y("rewriteId"), j.y("logo"), j.o("country").y("name"), j.n("sportId") == 23)
+    fun lig(j: JSONObject) = Lig(j.n("id"), j.y("name"), Hesap.adres(j.n("id")) ?: j.y("rewriteId"), Hesap.logo(j.n("id")) ?: j.y("logo"), j.o("country").y("name"), j.n("sportId") == 23)
     fun mac(j: JSONObject, lig: Lig? = null): Mac {
         val s = j.o("score")
         return Mac(

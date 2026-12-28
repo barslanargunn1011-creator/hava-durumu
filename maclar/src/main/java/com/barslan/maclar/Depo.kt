@@ -116,7 +116,7 @@ object Depo {
     }
     private fun al(yol: String, omur: Long, html: Boolean = false) = JSONObject(metin(yol, omur) { if (html) sayfaVerisi(it) else it })
     fun ligSayfa(slug: String): JSONObject = al("/lig/$slug/puan-durumu", 5 * DK, true)
-    fun haftaAl(b: LigBilgi, h: Hafta, omur: Long): List<Mac> = al("/api/fixture?a=l&o=${b.lig}&s=${b.sezon}&r=${h.no}&st=${h.asama}", omur).liste("Data").map { Coz.mac(it) }.sortedBy { it.ts }
+    fun haftaAl(b: LigBilgi, h: Hafta, omur: Long): List<Mac> = if (h.asama == Hesap.HESAP_ASAMA) Hesap.hafta(b.lig, h.no) else al("/api/fixture?a=l&o=${b.lig}&s=${b.sezon}&r=${h.no}&st=${h.asama}", omur).liste("Data").map { Coz.mac(it) }.sortedBy { it.ts }
     fun tffLogo(id: Int): String = sp.getString("tl$id", "").orEmpty()
     fun tffLogoYaz(id: Int, u: String) { if (tffLogo(id) != u) sp.edit().putString("tl$id", u).apply() }
     fun temizle() { val s = System.currentTimeMillis() - 45L * 86_400_000; klasor.listFiles()?.forEach { if (it.lastModified() < s) it.delete() } }
@@ -132,7 +132,11 @@ object Depo {
     fun detayAl(id: Int, ev: Int, dep: Int, omur: Long): Detay? = Coz.detay(al("/api/livescore/detail?i=$id&ai=$dep&hi=$ev", omur))
     suspend fun detay(id: Int, ev: Int, dep: Int, omur: Long) = io { detayAl(id, ev, dep, omur) }
     suspend fun ozetYolu(id: Int): String = io { runCatching { al("/api/livescore/matchevents?i=$id", 30 * DK).y("highlightPageLink") }.getOrDefault("") }
-    suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
+    suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { val n = Hesap.eksik(slug); if (n != null) Hesap.lig("${Hesap.ON}$n") else if (slug.startsWith(Hesap.ON)) Hesap.lig(slug) else Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
+    fun gunAl(t: Long): List<LigMac> = Coz.gun(al("/api/livescore?d=${bic(t, "yyyy-MM-dd")}&s=0", 2 * DK))
+    /** Bağlantı takılırsa birkaç kez denenir; yine olmazsa uygulamayla gelen liste açılır. */
+    fun hesapDosya(u: String): String { repeat(3) { n -> try { return metin(u, 3 * 60 * DK) { if (!it.startsWith("L\t")) error("Eksik liste"); it } } catch (e: Exception) { if (n < 2) Thread.sleep(700) } }
+        return varlik("lig/" + u.substringAfterLast('/')).bufferedReader().use { it.readText() } }
     suspend fun hafta(b: LigBilgi, h: Hafta): List<Mac> = io { haftaAl(b, h, DK) }
     /** Ligin bu aşamada bugüne kadar oynanan bütün haftaları; geçmiş haftalar telefonda kalır. */
     suspend fun ligMaclari(b: LigBilgi): List<Mac> = io { val i = b.haftalar.indexOfFirst { it.simdi }.let { if (it < 0) b.haftalar.lastIndex else it }; if (i < 0) return@io emptyList()
@@ -171,6 +175,6 @@ val LIGLER = listOf(
     l(8, "LaLiga 2", "ispanya-2-ligi", "84.png", "İspanya"), l(40, "Serie B", "italya-serie-b-ligi", "12.png", "İtalya"), l(12, "Ligue 2", "fransa-ligue-2", "O12.png", "Fransa"),
 Lig(15, "Belçika 1. Ligi", "belcika-1-ligi", "", "Belçika"),
     Lig(4, "UEFA Uluslar Ligi", "uefa-uluslar-ligi", "", "Milli takımlar"), Lig(418, "2026 Dünya Kupası", "2026-dunya-kupasi", "https://media02.tr.beinsports.com/img/org/1/O418.png", "Milli takımlar"),
-)
+) + Hesap.LIGLER
 private fun l(id: Int, ad: String, slug: String, logo: String, ulke: String) = Lig(id, ad, slug, "https://media02.tr.beinsports.com/img/org/1/$logo", ulke)
 val LIG_SIRA = LIGLER.withIndex().associate { it.value.id to it.index }
