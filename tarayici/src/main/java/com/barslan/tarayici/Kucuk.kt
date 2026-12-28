@@ -11,6 +11,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.SystemClock
 import android.util.Rational
 import androidx.core.content.ContextCompat
 import androidx.webkit.JavaScriptReplyProxy
@@ -50,16 +51,21 @@ class Kucuk(private val act: MainActivity, private val m: Motor) {
     /** Pencerede sayfanın yalnızca videosu kalsın. Pencereye geçerken WebView tam ekrandan kendiliğinden çıkabiliyor, o zaman da çağrılır. */
     fun daralt() { if (!m.kucuk) return; val s = m.sekme; val o = s.video ?: return; s.web?.evaluateJavascript("window.__bkucukIzin=1", null); komut(o, "ac") }
 
-    fun degisti(acik: Boolean, kapatildi: Boolean) {
-        m.kucuk = acik; val s = m.sekme; val o = s.video
+    private var cikis = 0L
+
+    fun degisti(acik: Boolean) {
+        m.kucuk = acik; if (!acik) cikis = SystemClock.elapsedRealtime(); val s = m.sekme; val o = s.video
         if (acik) {
             // Tam ekrandaki video zaten pencereyi dolduruyor
             if (m.tam == null) daralt()
         } else {
             s.web?.evaluateJavascript("window.__bkucukIzin=0", null)
-            if (o != null) { if (kapatildi) komut(o, "dur"); komut(o, "kapa") }
+            if (o != null) komut(o, "kapa")
         }
     }
+
+    /** Pencere çarpıyla kapatılınca ya da ekran kilitlenince video arkada sürmesin. Kapanışta iki olayın sırası telefona göre değişiyor. */
+    fun gizlendi() { if (m.kucuk || SystemClock.elapsedRealtime() - cikis < 1500) m.sekme.video?.let { if (it.oynuyor) komut(it, "dur") } }
 
     companion object { private const val DUGME = "com.barslan.tarayici.KUCUK_DUGME" }
 }
