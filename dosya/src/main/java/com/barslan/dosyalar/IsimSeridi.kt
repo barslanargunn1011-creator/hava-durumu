@@ -43,7 +43,7 @@ fun IsimSeridi(ad: String, alt: String, sol: Long, sag: Long, m: Modifier = Modi
         }
         Row(Modifier.fillMaxSize().padding(start = 18.dp, end = 124.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(ad, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(ad, color = Color.White, fontSize = if (ad.length > 14) 18.5.sp else 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(alt, color = Color(0xE6FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             dugme()

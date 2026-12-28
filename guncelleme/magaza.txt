@@ -1,3 +1,4 @@
+Arama ve ayarlar şeridin içinde.
 Dolap'ın adı yeniden Dosya Yöneticisi.
 Ana ekranın üstünde isim şeridi. Yeni isimler: Etiket, Durak, Garaj, Yuva, Piyasa, Kasa ve Dolap.
 Maçlar artık Tabela, BMail artık Mektup.

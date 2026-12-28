@@ -114,7 +114,7 @@ fun Sekmeler(l: List<String>, secili: Int, m: Modifier = Modifier, sec: (Int) ->
     }
 }
 
-enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO, KURE, KONUM, TAKVIM, BOY, SAHA, KRAMPON, KALKAN, EURO }
+enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO, KURE, KONUM, TAKVIM, BOY, SAHA, KRAMPON, KALKAN, EURO, ARA, KAPAT, KISI, TRANSFER }
 
 @Composable
 fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) = Canvas(m.size(boy)) {
@@ -139,6 +139,10 @@ fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) 
         Ik.KRAMPON -> { yol(4f, 5f, 9.5f, 5f, 12f, 10f, 19f, 12f, 21f, 15.5f, 3f, 15.5f, kapa = true); for (x in listOf(5.5f, 10f, 14.5f, 18.5f)) yol(x, 16f, x, 19f) }
         Ik.KALKAN -> yol(12f, 3f, 20f, 6f, 19f, 14f, 12f, 21f, 5f, 14f, 4f, 6f, kapa = true)
         Ik.EURO -> { cember(12f, 12f, 9f); drawArc(renk, 50f, 260f, false, Offset(8.5f * s, 7.8f * s), androidx.compose.ui.geometry.Size(8.4f * s, 8.4f * s), style = k); yol(6.8f, 10.8f, 12.5f, 10.8f); yol(6.8f, 13.4f, 12f, 13.4f) }
+        Ik.ARA -> { cember(10.5f, 10.5f, 6.8f); yol(15.6f, 15.6f, 20.5f, 20.5f) }
+        Ik.TRANSFER -> { yol(4f, 8.5f, 20f, 8.5f, 16f, 4.5f); yol(20f, 15.5f, 4f, 15.5f, 8f, 19.5f) }
+        Ik.KAPAT -> { yol(6f, 6f, 18f, 18f); yol(18f, 6f, 6f, 18f) }
+        Ik.KISI -> { cember(12f, 8f, 4f); drawArc(renk, 180f, 180f, false, Offset(4.5f * s, 14.5f * s), androidx.compose.ui.geometry.Size(15f * s, 12f * s), style = k) }
         Ik.VIDEO -> { cember(12f, 12f, 9f); yol(10f, 8.4f, 16f, 12f, 10f, 15.6f, kapa = true, dolu = true) }
     }
 }

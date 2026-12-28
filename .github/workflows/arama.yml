@@ -1,0 +1,25 @@
+name: Tabela arama listesi
+# Transfer dönemlerinde her gün, öbür aylarda haftada bir
+on:
+  schedule:
+    - cron: '17 3 * 1,2,6-9 *'
+    - cron: '17 3 * 3-5,10-12 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tabela-veri
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: tabela-veri, path: veri }
+      - run: python3 -u .github/arama.py
+        env: { ESKI: veri, CIKTI: yeni }
+      - run: |
+          cp yeni/*.tsv veri/; cd veri; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Liste $(date +%F)" || exit 0
+          git push -q origin HEAD:tabela-veri

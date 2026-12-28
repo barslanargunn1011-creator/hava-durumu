@@ -38,6 +38,7 @@ object Depo {
         if (!sp.getBoolean("baglum", false)) { if (!favori(-1000)) favoriler = favoriler + Coz.takim(JSONObject(BAGLUM)); yaz(); sp.edit().putBoolean("baglum", true).putString("tl1000", "https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg").apply() }
         ligler = (sp.getStringSet("lig", null) ?: setOf("18")).mapNotNull { it.toIntOrNull() }.toSet()
         bFav = sp.getStringSet("bFav", null)?.toSet() ?: emptySet()
+        aramalar = runCatching { JSONArray(sp.getString("aramalar", "[]")).let { a -> (0 until a.length()).map { a.getString(it) } } }.getOrDefault(emptyList())
         ekAnahtar = sp.getString("ekAnahtar", "").orEmpty(); ekKredi = sp.getInt("ekKredi", -1)
         tema = sp.getInt("tema", 0); bGol = sp.getBoolean("bGol", true); bBasla = sp.getBoolean("bBasla", true); bBitti = sp.getBoolean("bBitti", true); bKart = sp.getBoolean("bKart", true)
     }
@@ -65,6 +66,10 @@ object Depo {
     var ekAnahtar by mutableStateOf(""); private set
     var ekKredi by mutableStateOf(-1); private set
     fun ekAnahtarYaz(s: String) { ekAnahtar = s.trim(); ekKredi = -1; sp.edit().putString("ekAnahtar", ekAnahtar).remove("ekKredi").apply() }
+    /** Aramada açılan son sekiz şey. */
+    var aramalar by mutableStateOf<List<String>>(emptyList()); private set
+    fun aramaYaz(s: String) { aramalar = (listOf(s) + (aramalar - s)).take(8); sp.edit().putString("aramalar", JSONArray(aramalar).toString()).apply() }
+    fun aramaSil() { aramalar = emptyList(); sp.edit().remove("aramalar").apply() }
     fun ekKrediYaz(n: Int) { if (n >= 0) { ekKredi = n; sp.edit().putInt("ekKredi", n).apply() } }
     /** Kredi harcayan istekler için: süresi dolmadıysa saklanan cevap; hata olursa saklananla idare edilmez, hata gösterilir. */
     fun metinAra(ad: String, omur: Long, al: () -> String): String { val f = File(klasor, "ek_" + ad.hashCode().toUInt().toString(36) + "_" + ad.length)
@@ -139,6 +144,12 @@ object Depo {
     /** Kaynak, sayfası olmayan oyuncuda 404 ya da 500 verir; bu durumda null. */
     suspend fun oyuncu(slug: String): OyuncuBilgi? = io { if (slug.startsWith("tff:")) Tff.oyuncu(slug.removePrefix("tff:")) else try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
     fun varlik(ad: String) = uyg.assets.open(ad)
+    // Arama ve transfer listesi: günde en çok bir kez yenisine bakılır
+    fun uzakMetin(u: String) = cek(u)
+    fun dizinOku(ad: String): String? = File(uyg.filesDir, ad).takeIf { it.exists() }?.readText()
+    fun dizinYaz(ad: String, s: String) { val g = File(uyg.filesDir, "$ad.yeni"); g.writeText(s); g.renameTo(File(uyg.filesDir, ad)) }
+    fun dizinBak() = System.currentTimeMillis() - sp.getLong("dizin", 0) !in 0 until 20 * 3_600_000L
+    fun dizinBakildi() { sp.edit().putLong("dizin", System.currentTimeMillis()).apply() }
 }
 
 /** Ligler sekmesindeki ligler, önem sırasıyla. Günün maçlarında da bu sıra kullanılır. */

@@ -1,3 +1,4 @@
+Görünüm ve menü düğmeleri şeridin içinde.
 Ana ekranın üstünde isim şeridi. Not ve yapılacak sayısı şeritte yazıyor.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

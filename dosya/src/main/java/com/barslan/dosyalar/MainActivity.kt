@@ -356,9 +356,9 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     Box(Modifier.fillMaxSize()) {
     Aurora()
     Column(Modifier.fillMaxSize()) {
-        if (atHome && !selecting) IsimSeridi("Dosya Yöneticisi", remember(reload, resumes) { runCatching { Formatter.formatShortFileSize(context, android.os.StatFs(root.path).availableBytes) + " boş" }.getOrDefault("Dosyaların tek yerde") }, 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp))
-        // Üst çubuk
-        Row(
+        if (atHome && !selecting) IsimSeridi("Dosya Yöneticisi", remember(reload, resumes) { runCatching { Formatter.formatShortFileSize(context, android.os.StatFs(root.path).availableBytes) + " boş" }.getOrDefault("Dosyaların tek yerde") }, 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) { SeritDugme({ searching = true }) { SearchIcon(Color.White, 21.dp) } }
+        // Üst çubuk: özet ve araçlarda gereken tek düğme arama, o da şeritte
+        if (!atHome || selecting || listing) Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -387,7 +387,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                     }) { Text("‹", fontSize = 28.sp, color = Color.White) }
                 }
                 Spacer(Modifier.weight(1f))
-                IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
+                if (!atHome || selecting) IconBox({ searching = true }) { SearchIcon(Color.White, 24.dp) }
                 if (tab != 3 && listing) Box {
                     var choosing by remember { mutableStateOf(false) }
                     IconBox({ choosing = true }) { LineIcon(view.icon, Color.White, 24.dp) }

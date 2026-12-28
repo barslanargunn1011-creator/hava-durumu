@@ -277,29 +277,28 @@ private fun Home(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             if (selected.isEmpty()) { val yap = todos.count { !it.done }
-                IsimSeridi("Notlar", "${notes.count { !it.trashed }} not" + if (yap > 0) ", $yap yapılacak" else "", 0xFFC47F00, 0xFFEFAF1F, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IsimSeridi("Notlar", "${notes.count { !it.trashed }} not" + if (yap > 0) ", $yap yapılacak" else "", 0xFFC47F00, 0xFFEFAF1F, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                    if (tab == 0) SeritDugme({ grid = !grid; prefs.edit().putBoolean("izgara", grid).apply() }) { if (grid) ListIcon(Color.White, 20.dp) else GridIcon(Color.White, 20.dp) }
+                    Box {
+                        SeritDugme({ menu = true }) { LineIcon(Line.DOTS, Color.White, 20.dp) }
+                        DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(22.dp), containerColor = Color.White.copy(alpha = 0.96f),
+                            tonalElevation = 0.dp, shadowElevation = 16.dp, border = BorderStroke(0.8.dp, Color(0x14000000))) {
+                            DropdownMenuItem(text = { Text("Çöp kutusu") }, leadingIcon = { LineIcon(Line.TRASH, INK, 20.dp) }, onClick = { menu = false; openTrash() })
+                            if (tab == 1) DropdownMenuItem(text = { Text("Tamamlananları sil") }, leadingIcon = { LineIcon(Line.CHECK, INK, 20.dp) }, onClick = { menu = false; saveTodos(todos.filter { !it.done }) })
+                        }
+                    }
+                } }
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (selected.isNotEmpty()) {
                     Text("${selected.size} not seçildi", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK, modifier = Modifier.weight(1f).padding(start = 8.dp))
                     Text("Bitti", Modifier.glass(RoundedCornerShape(20.dp), elevation = 3.dp).clickable { selected = emptySet() }
                         .padding(horizontal = 16.dp, vertical = 8.dp), color = ACCENT, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 } else {
                     // Notlar / Yapılacaklar: cam hap sekmeler
-                    Row(Modifier.glass(RoundedCornerShape(26.dp), elevation = 4.dp).padding(4.dp)) {
+                    Row(Modifier.weight(1f).glass(RoundedCornerShape(26.dp), elevation = 4.dp).padding(4.dp)) {
                         listOf("Notlar", "Yapılacaklar").forEachIndexed { i, t ->
-                            Text(t, Modifier.clip(RoundedCornerShape(22.dp)).background(if (tab == i) INK else Color.Transparent).clickable { setTab(i) }
-                                .padding(horizontal = 18.dp, vertical = 9.dp), color = if (tab == i) Color.White else INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (tab == 0) GlassIcon({ grid = !grid; prefs.edit().putBoolean("izgara", grid).apply() }) { if (grid) ListIcon(INK, 20.dp) else GridIcon(INK, 20.dp) }
-                    Spacer(Modifier.width(8.dp))
-                    Box {
-                        GlassIcon({ menu = true }) { LineIcon(Line.DOTS, INK, 20.dp) }
-                        DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(22.dp), containerColor = Color.White.copy(alpha = 0.96f),
-                            tonalElevation = 0.dp, shadowElevation = 16.dp, border = BorderStroke(0.8.dp, Color(0x14000000))) {
-                            DropdownMenuItem(text = { Text("Çöp kutusu") }, leadingIcon = { LineIcon(Line.TRASH, INK, 20.dp) }, onClick = { menu = false; openTrash() })
-                            if (tab == 1) DropdownMenuItem(text = { Text("Tamamlananları sil") }, leadingIcon = { LineIcon(Line.CHECK, INK, 20.dp) }, onClick = { menu = false; saveTodos(todos.filter { !it.done }) })
+                            Text(t, Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(if (tab == i) INK else Color.Transparent).clickable { setTab(i) }
+                                .padding(horizontal = 18.dp, vertical = 9.dp), color = if (tab == i) Color.White else INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         }
                     }
                 }

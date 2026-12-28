@@ -45,6 +45,8 @@ sealed interface Sayfa {
     data class TakimS(val takim: Takim) : Sayfa
     data class OyuncuS(val slug: String, val ad: String) : Sayfa
     data object TakimSec : Sayfa
+    data object AraS : Sayfa
+    data object TransferS : Sayfa
     data class TffS(val l: TffLig, val grup: Int = 0) : Sayfa
     data class TffTakimS(val t: Takim) : Sayfa
     data class BMacS(val m: BMac) : Sayfa
@@ -70,6 +72,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val koyu = when (Depo.tema) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
             LaunchedEffect(koyu) { val s = if (koyu) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0); enableEdgeToEdge(s, s) }
+            LaunchedEffect(Unit) { Dizin.baslat() }
             Tema(koyu) { Kok() }
         }
     }
@@ -82,7 +85,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TabelaSeridi() { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
-    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) }
+    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) { Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0x38FFFFFF)).clickable { Yol.git(Sayfa.AraS) }, contentAlignment = Alignment.Center) { Ikon(Ik.ARA, Color.White, 20.dp) } } }
 
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 
@@ -96,7 +99,7 @@ fun Kok() {
             Box(Modifier.fillMaxSize().statusBarsPadding()) {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
-                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
+                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
                     is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
                 }
             }
