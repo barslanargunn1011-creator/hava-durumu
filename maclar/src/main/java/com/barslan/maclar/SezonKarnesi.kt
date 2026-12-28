@@ -17,18 +17,24 @@ import androidx.compose.ui.unit.sp
 /** Takımın oynadığı maçların skorlarından telefonda hesaplanan istatistikler. [l] yeniden eskiye sıralı, biten maçlar. */
 class SezonHesap(private val l: List<Mac>, private val id: Int) {
     val mac = l.size
-    private fun yuzde(f: (Mac) -> Boolean) = if (mac == 0) 0 else Math.round(l.count(f) * 100f / mac)
-    private fun ort(f: (Mac) -> Int) = if (mac == 0) 0.0 else l.sumOf(f).toDouble() / mac
-    private fun at(m: Mac) = Kiyas.gol(m, id); private fun ye(m: Mac) = Kiyas.yenen(m, id)
-    val g = l.count { Kiyas.harf(it, id) == "W" }; val b = l.count { Kiyas.harf(it, id) == "D" }; val m = mac - g - b
-    val atilan = ort(::at); val yenen = ort(::ye); val puan = if (mac == 0) 0.0 else (g * 3 + b).toDouble() / mac
+    private fun yuzde(f: (Mac) -> Boolean): Int = if (mac == 0) 0 else Math.round(l.count(f) * 100f / mac)
+    private fun ort(f: (Mac) -> Int): Double = if (mac == 0) 0.0 else l.sumOf(f).toDouble() / mac
+    private fun at(x: Mac): Int = Kiyas.gol(x, id)
+    private fun ye(x: Mac): Int = Kiyas.yenen(x, id)
+    val g: Int = l.count { Kiyas.harf(it, id) == "W" }
+    val b: Int = l.count { Kiyas.harf(it, id) == "D" }
+    val m: Int = mac - g - b
+    val atilan: Double = ort { at(it) }
+    val yenen: Double = ort { ye(it) }
+    val puan: Double = if (mac == 0) 0.0 else (g * 3 + b).toDouble() / mac
     // İlk yarı skoru yazılmamış maçlar bu hesaba girmez
     private val iy = l.filter { it.iyEv != null && it.iyDep != null }
     val iyVar = iy.isNotEmpty(); val iyGol = if (iy.isEmpty()) 0.0 else iy.sumOf { it.iyEv!! + it.iyDep!! }.toDouble() / iy.size
-    val yuzdeler = listOf("Galibiyet" to yuzde { at(it) > ye(it) }, "1,5 üst" to yuzde { at(it) + ye(it) > 1 }, "2,5 üst" to yuzde { at(it) + ye(it) > 2 }, "3,5 üst" to yuzde { at(it) + ye(it) > 3 }, "İki takım da gol attı" to yuzde { at(it) > 0 && ye(it) > 0 }, "Gol yemedi" to yuzde { ye(it) == 0 }, "Gol atamadı" to yuzde { at(it) == 0 })
-    val seriler = listOf("galip" to l.takeWhile { at(it) > ye(it) }.size, "yenilmiyor" to l.takeWhile { at(it) >= ye(it) }.size, "kazanamıyor" to l.takeWhile { at(it) <= ye(it) }.size, "gol atıyor" to l.takeWhile { at(it) > 0 }.size, "gol yemiyor" to l.takeWhile { ye(it) == 0 }.size)
+    val yuzdeler: List<Pair<String, Int>> = listOf("Galibiyet" to yuzde { at(it) > ye(it) }, "1,5 üst" to yuzde { at(it) + ye(it) > 1 }, "2,5 üst" to yuzde { at(it) + ye(it) > 2 }, "3,5 üst" to yuzde { at(it) + ye(it) > 3 }, "İki takım da gol attı" to yuzde { at(it) > 0 && ye(it) > 0 }, "Gol yemedi" to yuzde { ye(it) == 0 }, "Gol atamadı" to yuzde { at(it) == 0 })
+    val seriler: List<String> = listOf("galip" to l.takeWhile { at(it) > ye(it) }.size, "yenilmiyor" to l.takeWhile { at(it) >= ye(it) }.size, "kazanamıyor" to l.takeWhile { at(it) <= ye(it) }.size, "gol atıyor" to l.takeWhile { at(it) > 0 }.size, "gol yemiyor" to l.takeWhile { ye(it) == 0 }.size)
         .filter { it.second >= 3 }.let { s -> if (s.any { it.first == "galip" }) s.filter { it.first != "yenilmiyor" } else s }.map { (a, n) -> if (a == "galip") "$n maçtır kazanıyor" else "$n maçtır $a" }
-    val enFarkli = l.filter { at(it) > ye(it) }.maxByOrNull { (at(it) - ye(it)) * 100 + at(it) }; val enAgir = l.filter { at(it) < ye(it) }.maxByOrNull { (ye(it) - at(it)) * 100 + ye(it) }
+    val enFarkli: Mac? = l.filter { at(it) > ye(it) }.maxByOrNull { (at(it) - ye(it)) * 100 + at(it) }
+    val enAgir: Mac? = l.filter { at(it) < ye(it) }.maxByOrNull { (ye(it) - at(it)) * 100 + ye(it) }
 }
 private fun s1(d: Double) = "%.2f".format(TR, d)
 
