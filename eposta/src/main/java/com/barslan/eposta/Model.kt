@@ -54,6 +54,8 @@ object M {
     var giden by mutableStateOf<List<Bekleyen>>(emptyList())
     var geriAlinir by mutableStateOf<String?>(null)
     var liste by mutableStateOf<List<Ileti>>(emptyList())
+    var gruplar by mutableStateOf<List<Grup>>(emptyList())
+    var sayilar by mutableStateOf<Map<Kutu, Int>>(emptyMap())
     var yukleniyor by mutableStateOf(false)
     var hata by mutableStateOf<String?>(null)
     var arama by mutableStateOf("")
@@ -84,7 +86,7 @@ object M {
     val baslik get() = etiket?.third ?: kategori?.ad ?: kutu.ad
     fun gmailVar() = gorunen().any { it.gmail }
 
-    fun sec(id: String?, k: Kutu, kat: Kategori? = null, et: Triple<String, String, String>? = null) { secili = id; kutu = k; kategori = kat; etiket = et; adet = 50; arama = ""; aramada = false; liste = emptyList(); yenile() }
+    fun sec(id: String?, k: Kutu, kat: Kategori? = null, et: Triple<String, String, String>? = null) { if (id != secili) { gruplar = emptyList(); sayilar = emptyMap() }; secili = id; kutu = k; kategori = kat; etiket = et; adet = 50; arama = ""; aramada = false; liste = emptyList(); yenile() }
 
     fun yenile() {
         listeIsi?.cancel()
@@ -96,17 +98,36 @@ object M {
             yukleniyor = true; hata = null
             if (soz == null && kat == null && et == null && liste.isEmpty()) liste = withContext(Dispatchers.IO) { hs.flatMap { Onbellek.oku(c, it.id, k) } }.sortedByDescending { it.tarih }
             // Bir hesap hata verirse ötekiler yine görünür
+            val toplu = java.util.concurrent.ConcurrentHashMap<String, List<Grup>>()
             val sonuc = hs.map { h ->
-                async(Dispatchers.IO) { h to runCatching { when { soz != null -> Posta.ara(h, k, soz); et != null -> Posta.klasorListesi(h, et.second, n); kat != null -> Posta.kategori(h, kat, n); else -> Posta.liste(h, k, n).also { Onbellek.yaz(c, h.id, k, it) } } } }
+                async(Dispatchers.IO) { h to runCatching { when { soz != null -> Posta.ara(h, k, soz); et != null -> Posta.klasorListesi(h, et.second, n); kat != null -> Posta.kategori(h, kat, n); k == Kutu.GELEN && h.gmail -> runCatching { Posta.akilli(h, n) }.getOrNull()?.let { (l, g) -> toplu[h.id] = g; l.also { Onbellek.yaz(c, h.id, k, it) } } ?: Posta.liste(h, k, n)
+                    else -> Posta.liste(h, k, n).also { Onbellek.yaz(c, h.id, k, it) } } } }
             }.awaitAll()
             val eski = liste
             liste = sonuc.flatMap { (h, r) -> r.getOrElse { if (soz == null) eski.filter { it.hesap == h.id } else emptyList() } }.sortedByDescending { it.tarih }
+            if (k == Kutu.GELEN && soz == null && kat == null && et == null) gruplar = toplu.values.flatten().groupBy { it.kategori }.map { (g, l) -> Grup(g, l.sumOf { it.yeni }, l.maxOf { it.son }, l.flatMap { it.kimden }.distinct()) }.sortedByDescending { it.son }
             hata = sonuc.firstNotNullOfOrNull { (h, r) -> r.exceptionOrNull()?.let { (if (hs.size > 1) "${h.adres}: " else "") + Posta.hata(it) } }
             yukleniyor = false
         }
     }
 
+    /** Yan menü açılırken sayılar tazelenir. */
+    fun sayilariGetir() { val hs = gorunen(); is_.launch { withContext(Dispatchers.IO) { runCatching { hs.map { Posta.sayilar(it) } } }.onSuccess { l -> sayilar = l.flatMap { it.entries }.groupBy({ it.key }, { it.value }).mapValues { it.value.sum() } } } }
+
     fun dahaFazla() { if (!yukleniyor && !aramada && liste.size >= adet) { adet += 50; yenile() } }
+
+    /** Silmeden önce sorulacak gerçek sayı; listede yalnızca son 50 ileti görünür. */
+    fun copSay(sonuc: (Int) -> Unit) { is_.launch { val hs = gorunen(); withContext(Dispatchers.IO) { runCatching { hs.sumOf { Posta.copSay(it) } } }.onSuccess(sonuc).onFailure { mesaj(Posta.hata(it)) } } }
+    var bosaltiliyor by mutableStateOf(false)
+    fun copBosalt() {
+        if (bosaltiliyor) return
+        bosaltiliyor = true; val hs = gorunen()
+        is_.launch {
+            val r = hs.map { h -> async(Dispatchers.IO) { runCatching { Posta.copBosalt(h) } } }.awaitAll()
+            r.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { mesaj(Posta.hata(it)) } ?: mesaj("${r.sumOf { it.getOrDefault(0) }} e-posta kalıcı olarak silindi")
+            bosaltiliyor = false; if (kutu == Kutu.COP) { secimTemizle(); if (r.all { it.isSuccess }) liste = emptyList(); yenile() }
+        }
+    }
 
     /** Arka planda yeni posta bulununca, liste açıksa tazelenir. */
     fun yeniGeldi() { is_.launch { if (::c.isInitialized && kutu == Kutu.GELEN && !aramada && etiket == null && !yukleniyor) yenile() } }

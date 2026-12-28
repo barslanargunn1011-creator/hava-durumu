@@ -1,3 +1,4 @@
+Yeni ana ekran: kutular soldaki menüde, tanıtım ve sosyal e-postalar tek satırda toplanıyor. Çöp kutusunda Tümünü sil düğmesi var; silmezsen 30 günde kendi silinir.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Yeni: Temizlik ve abonelikler. Aynı gönderenden gelenlerin hepsini birden sil, bültenlerden tek dokunuşla çık.
 Anında bildirim, Gmail'le ortak taslaklar, etiketler ve kategoriler, gönderimi geri alma, zamanlı gönderme; bildirimden okundu, arşivle ve sil.

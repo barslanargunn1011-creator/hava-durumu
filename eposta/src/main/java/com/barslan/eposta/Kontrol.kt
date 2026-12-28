@@ -22,7 +22,7 @@ class Kontrol(c: Context, p: WorkerParameters) : Worker(c, p) {
     override fun doWork(): Result {
         val c = applicationContext
         Dinle.baslat(c)
-        Hesaplar.oku(c).forEach { h -> runCatching { denetle(c, h) } }
+        Hesaplar.oku(c).forEach { h -> runCatching { denetle(c, h) }; runCatching { copDenetle(c, h) } }
         return Result.success()
     }
 
@@ -43,6 +43,16 @@ class Kontrol(c: Context, p: WorkerParameters) : Worker(c, p) {
             if (ayar.contains(k)) yeni.take(6).forEach { bildir(c, h, it) }
             ayar.edit().putLong(k, maxOf(son, ayar.getLong(k, 0))).apply()
             if (yeni.isNotEmpty()) M.yeniGeldi()
+        }
+
+        /** Günde bir: çöpte 30 günü dolanlar silinir. Gmail bunu kendisi yapar. */
+        private fun copDenetle(c: Context, h: Hesap) {
+            if (h.gmail) return
+            val ayar = c.getSharedPreferences("cop", Context.MODE_PRIVATE); val simdi = System.currentTimeMillis()
+            if (simdi - ayar.getLong("son_${h.id}", 0) in 0 until 20L * 3_600_000) return
+            val j = org.json.JSONObject(ayar.getString("g_${h.id}", null) ?: "{}")
+            val (v, g) = Posta.copEskiler(h, j.keys().asSequence().associate { it.toLong() to j.getLong(it) }, ayar.getLong("v_${h.id}", -1), simdi)
+            ayar.edit().putLong("son_${h.id}", simdi).putLong("v_${h.id}", v).putString("g_${h.id}", org.json.JSONObject().apply { g.forEach { (u, t) -> put("$u", t) } }.toString()).apply()
         }
 
         /** İletiye bağlı olmayan kısa uyarı. */

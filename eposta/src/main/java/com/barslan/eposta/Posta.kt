@@ -63,6 +63,9 @@ data class Cikis(val adres: String?, val posta: String?, val tekTik: Boolean)
 /** Gelen kutusunda aynı adresten gelenler. */
 data class Gonderen(val hesap: String, val ad: String, val adres: String, val sayi: Int, val son: Long, val cikis: Cikis?)
 
+/** Gelen kutusunda tek satırda toplanan kategori. */
+data class Grup(val kategori: Kategori, val yeni: Int, val son: Long, val kimden: List<String>)
+
 data class Ek(val ad: String, val tur: String, val boyut: Long, val yol: String)
 class Govde(val html: String?, val duz: String, val ekler: List<Ek>, val kime: List<String>, val bilgi: List<String>, val yanit: List<String>,
     val mesajId: String, val referans: String, val gizli: List<String> = emptyList(), val yanitId: String = "", val cikis: Cikis? = null)
@@ -211,17 +214,35 @@ object Posta {
 
     /** Gmail'in kendi arama diliyle arar (kategori sekmeleri ve arama kutusu). */
     private fun gmailAra(h: Hesap, f: IMAPFolder, soz: String, adet: Int): List<Ileti> {
+        val ms = f.getMessagesByUID(gmailUid(f, soz).sorted().takeLast(adet).toLongArray()).filterNotNull()
+        return if (ms.isEmpty()) emptyList() else cevir(h, f, ms.toTypedArray())
+    }
+
+    private fun gmailUid(f: IMAPFolder, soz: String): List<Long> {
         @Suppress("UNCHECKED_CAST")
-        val uidler = f.doCommand { p ->
+        return f.doCommand { p ->
             val arg = com.sun.mail.iap.Argument().apply { writeAtom("X-GM-RAW"); writeString(soz, "UTF-8") }
             val r = p.command("UID SEARCH CHARSET UTF-8", arg)
             val l = ArrayList<Long>()
             if (r.last().isOK) r.forEach { x -> if (x is com.sun.mail.imap.protocol.IMAPResponse && x.keyEquals("SEARCH")) while (true) { val n = x.readLong(); if (n == -1L) break; l += n } }
             p.notifyResponseHandlers(r); p.handleResult(r.last()); l
         } as List<Long>
-        val ms = f.getMessagesByUID(uidler.sorted().takeLast(adet).toLongArray()).filterNotNull()
-        return if (ms.isEmpty()) emptyList() else cevir(h, f, ms.toTypedArray())
     }
+
+    /** Gmail gelen kutusu: tanıtım ve sosyal dışındakiler, ayrıca bu ikisinin özeti. */
+    fun akilli(h: Hesap, adet: Int): Pair<List<Ileti>, List<Grup>> = calis(h) { s -> ac(s, "INBOX", false) { f ->
+        val gruplar = listOf(Kategori.TANITIM, Kategori.SOSYAL).mapNotNull { k ->
+            val son = gmailAra(h, f, "category:${k.soz}", 5)
+            if (son.isEmpty()) null else Grup(k, gmailUid(f, "category:${k.soz} is:unread").size, son.first().tarih, son.map { it.kimden }.distinct())
+        }
+        gmailAra(h, f, "-category:promotions -category:social", adet) to gruplar
+    } }
+
+    /** Yan menüdeki sayılar: gelen kutusunda okunmamış, taslaklarda duran. */
+    fun sayilar(h: Hesap): Map<Kutu, Int> = calis(h) { s -> buildMap {
+        put(Kutu.GELEN, s.getFolder("INBOX").unreadMessageCount.coerceAtLeast(0))
+        bul(s, h, Kutu.TASLAK)?.let { put(Kutu.TASLAK, s.getFolder(it).messageCount.coerceAtLeast(0)) }
+    } }
 
     fun kategori(h: Hesap, k: Kategori, adet: Int): List<Ileti> = calis(h) { s -> ac(s, "INBOX", false) { f -> gmailAra(h, f, "category:${k.soz}", adet) } }
 
@@ -320,6 +341,36 @@ object Posta {
         ac(s, i.klasor, true) { f ->
             val m = f.getMessageByUID(i.uid) ?: return@ac
             m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)); Unit
+        }
+    }
+
+    private fun kalicilar(f: IMAPFolder, ms: List<Message>) = ms.chunked(200).reversed().forEach { l ->
+        val a = l.toTypedArray(); f.setFlags(a, Flags(Flags.Flag.DELETED), true); runCatching { f.expunge(a) }.getOrElse { f.expunge() }
+    }
+
+    fun copSay(h: Hesap): Int = calis(h) { s -> bul(s, h, Kutu.COP)?.takeIf { !it.equals("INBOX", true) }?.let { ac(s, it, false) { f -> f.messageCount.coerceAtLeast(0) } } ?: 0 }
+
+    /** Çöp kutusundakilerin hepsini kalıcı siler; silinen sayıyı döndürür. */
+    fun copBosalt(h: Hesap): Int = calis(h) { s ->
+        val ad = bul(s, h, Kutu.COP)?.takeIf { !it.equals("INBOX", true) } ?: return@calis 0
+        ac(s, ad, true) { f -> val ms = f.messages.toList(); kalicilar(f, ms); ms.size }
+    }
+
+    /**
+     * Çöpte 30 günü dolanları siler. Sunucu iletinin çöpe ne zaman atıldığını söylemez; bu yüzden her iletinin
+     * çöpte ilk görüldüğü gün [gorulen]'de tutulur ve süre oradan sayılır, eski tarihli bir posta hemen silinmez.
+     */
+    fun copEskiler(h: Hesap, gorulen: Map<Long, Long>, gecerlilik: Long, simdi: Long): Pair<Long, Map<Long, Long>> = calis(h) { s ->
+        val ad = bul(s, h, Kutu.COP)?.takeIf { !it.equals("INBOX", true) } ?: return@calis gecerlilik to gorulen
+        ac(s, ad, true) { f ->
+            val onceki = if (f.uidValidity == gecerlilik) gorulen else emptyMap()
+            val ms = f.messages; f.fetch(ms, FetchProfile().apply { add(UIDFolder.FetchProfileItem.UID) })
+            val ilk = ms.associateWith { m -> onceki[f.getUID(m)] ?: simdi }
+            val eski = ilk.filter { simdi - it.value >= 30L * 86_400_000 }.keys
+            val kalan = ilk.filter { it.key !in eski }.entries.associate { f.getUID(it.key) to it.value }
+            val v = f.uidValidity
+            if (eski.isNotEmpty()) kalicilar(f, eski.toList())
+            v to kalan
         }
     }
 
