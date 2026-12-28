@@ -31,7 +31,7 @@ data class App(
 val CATALOG = listOf(
     App("com.barslan.havadurumu", "hava-durumu.apk", "Hava Durumu", "Reklamsız hava durumu, widget'lar, uyarılar ve yağış radarı", 0xFF2F7BF6, "Araçlar"),
     App("com.barslan.galeri", "galeri.apk", "Galeri", "Fotoğraf ve videolar, albümler, Yerler haritası, AI düzenleme", 0xFFFF9F0A, "Medya"),
-    App("com.barslan.dosyalar", "dosyalar.apk", "Dolap", "Dosyalar, temizlik, bulut, telefona ve TV'ye gönderme, zip/rar", 0xFF34C759, "Araçlar"),
+    App("com.barslan.dosyalar", "dosyalar.apk", "Dosya Yöneticisi", "Dosyalar, temizlik, bulut, telefona ve TV'ye gönderme, zip/rar", 0xFF34C759, "Araçlar"),
     App("com.barslan.notlar", "notlar.apk", "Notlar", "Notlar ve yapılacaklar, #etiketler, hatırlatıcılar", 0xFFFFCC00, "Verimlilik"),
     App("com.barslan.video", "video-oynatici.apk", "Video Oynatıcı", "Kaldığın yerden devam, otomatik sıradaki video", 0xFFFF453A, "Medya"),
     App("com.barslan.iptv", "prizma-tv.apk", "Prizma TV", "IPTV oynatıcı: canlı TV, film ve diziler; altyazı çevirisi, kayıt, telefon ve TV eşit", 0xFF6A5BFF, "Medya"),

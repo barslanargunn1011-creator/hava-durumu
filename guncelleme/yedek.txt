@@ -1,3 +1,4 @@
+Dosya Yöneticisi adı geri geldi.
 Yeni uygulama isimleri listede.
 Tabela ve Mektup yeni adlarıyla listede.
 Video Düzenleyici yedek listesine eklendi.

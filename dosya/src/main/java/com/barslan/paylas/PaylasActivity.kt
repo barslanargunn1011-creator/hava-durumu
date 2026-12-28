@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** Dolap'tan seçilen dosyaları yakındaki telefona gönderir; dosya verilmezse alma/gönderme ekranı açılır. */
+/** Dosya Yöneticisi'nden seçilen dosyaları yakındaki telefona gönderir; dosya verilmezse alma/gönderme ekranı açılır. */
 fun sendToPhone(c: Context, files: List<File>, web: Boolean = false) {
     PaylasActivity.web = web
     PaylasActivity.chosen.value = files.filter { it.isFile }.map { f ->
@@ -195,7 +195,7 @@ private fun Home(reading: Boolean, load: (List<Uri>) -> Unit, onApps: () -> Unit
                     }
                 }
             }
-        } else item { Hint("Diğer telefonda da Dolap › Gönder ve al › Telefon'i aç, iki telefon aynı Wi-Fi'da olsun. Gelen dosyalar İndirilenler/Paylaş klasörüne kaydedilir.", Modifier.padding(8.dp)) }
+        } else item { Hint("Diğer telefonda da Dosya Yöneticisi › Gönder ve al › Telefon'i aç, iki telefon aynı Wi-Fi'da olsun. Gelen dosyalar İndirilenler/Paylaş klasörüne kaydedilir.", Modifier.padding(8.dp)) }
     }
     if (naming) AlertDialog(onDismissRequest = { naming = false }, title = { Text("Bu telefonun adı") }, text = { OutlinedTextField(name, { name = it.take(30) }, singleLine = true) },
         confirmButton = { TextButton({ if (name.isNotBlank()) Hub.name = name; name = Hub.name; naming = false }) { Text("Kaydet") } })
@@ -229,7 +229,7 @@ private fun Send(l: List<Item>, onBack: () -> Unit, onWeb: () -> Unit) {
         if (Hub.peers.isEmpty()) Row(Modifier.fillMaxWidth().glass(p).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp); Text("Yakındaki telefonlar aranıyor…", Modifier.padding(start = 14.dp), color = p.muted, fontSize = 14.sp)
         }
-        Hint("Diğer telefonda Dolap › Gönder ve al › Telefon açık ve aynı Wi-Fi'da olmalı.", Modifier.padding(start = 6.dp))
+        Hint("Diğer telefonda Dosya Yöneticisi › Gönder ve al › Telefon açık ve aynı Wi-Fi'da olmalı.", Modifier.padding(start = 6.dp))
         Btn("Uygulaması yoksa QR kodla gönder", Modifier.fillMaxWidth(), Line.GLOBE, onClick = onWeb)
         Label("Listede yoksa IP adresi")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

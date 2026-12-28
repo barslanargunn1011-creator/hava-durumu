@@ -41,7 +41,7 @@ class SaveActivity : ComponentActivity() {
         val title = intent?.getStringExtra(Intent.EXTRA_TITLE)?.takeIf { it.isNotBlank() } ?: "dosya"
         val mime = intent?.type ?: "application/octet-stream"
         if (!Environment.isExternalStorageManager()) {
-            Toast.makeText(this, "Önce Dolap'ı açıp tüm dosyalara erişim izni ver.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Önce Dosya Yöneticisi'ni açıp tüm dosyalara erişim izni ver.", Toast.LENGTH_LONG).show()
             setResult(RESULT_CANCELED)
             finish()
             return

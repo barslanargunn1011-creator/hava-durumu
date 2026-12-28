@@ -125,7 +125,7 @@ fun TasimaEkrani(dark: Boolean, geri: () -> Unit) {
                     Hairline(muted)
                     ActionRow("↓", Blue, "Bu yeni telefonum", "Eski telefondaki karekodu okutacağım", true, ink, muted) { mod = 2 }
                 }
-                Not("İki telefon aynı Wi-Fi'da olmalı. Wi-Fi yoksa birinde internet paylaşımını aç, ötekini ona bağla. Veriler telefondan telefona şifreli geçer, internete çıkmaz.\n\nFotoğraf, SMS, arama kaydı ve rehber taşınmaz. Fotoğrafları Dolap › Telefona gönder ile atabilirsin.", muted)
+                Not("İki telefon aynı Wi-Fi'da olmalı. Wi-Fi yoksa birinde internet paylaşımını aç, ötekini ona bağla. Veriler telefondan telefona şifreli geçer, internete çıkmaz.\n\nFotoğraf, SMS, arama kaydı ve rehber taşınmaz. Fotoğrafları Dosya Yöneticisi › Telefona gönder ile atabilirsin.", muted)
             }
             1 -> Eski(card, ink, muted)
             else -> Yeni(card, ink, muted)

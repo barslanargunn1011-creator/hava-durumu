@@ -1,3 +1,4 @@
+Dosya Yöneticisi adı geri geldi.
 Yeni adı Kasa. Ana ekranın üstünde isim şeridi. Kilitle ve ekle düğmeleri şeridin içinde.
 Yeni: İki adımlı giriş kodları. Kodlar sekmesinden karekod okut, Google Authenticator'dan toplu taşı; site kodu sorunca klavyenin üstünde çıkar.
 Yeni Tarayıcı uygulamasında da şifreleri kendiliğinden doldurur.

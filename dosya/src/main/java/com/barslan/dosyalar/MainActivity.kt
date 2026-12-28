@@ -356,7 +356,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
     Box(Modifier.fillMaxSize()) {
     Aurora()
     Column(Modifier.fillMaxSize()) {
-        if (atHome && !selecting) IsimSeridi("Dolap", remember(reload, resumes) { runCatching { Formatter.formatShortFileSize(context, android.os.StatFs(root.path).availableBytes) + " boş" }.getOrDefault("Dosyaların tek yerde") }, 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp))
+        if (atHome && !selecting) IsimSeridi("Dosya Yöneticisi", remember(reload, resumes) { runCatching { Formatter.formatShortFileSize(context, android.os.StatFs(root.path).availableBytes) + " boş" }.getOrDefault("Dosyaların tek yerde") }, 0xFF168A3C, 0xFF35B95D, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp))
         // Üst çubuk
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
