@@ -34,17 +34,28 @@ object Depo {
         if (::sp.isInitialized) return
         sp = c.applicationContext.getSharedPreferences("maclar", 0); klasor = File(c.cacheDir, "veri").apply { mkdirs() }
         favoriler = runCatching { JSONArray(sp.getString("fav", null) ?: ILK).nesneler().map { Coz.takim(it) } }.getOrDefault(emptyList())
+        if (!sp.getBoolean("baglum", false)) { if (!favori(-1000)) favoriler = favoriler + Coz.takim(JSONObject(BAGLUM)); yaz(); sp.edit().putBoolean("baglum", true).putString("tl1000", "https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg").apply() }
         ligler = (sp.getStringSet("lig", null) ?: setOf("18")).mapNotNull { it.toIntOrNull() }.toSet()
+        bFav = sp.getStringSet("bFav", null)?.toSet() ?: emptySet()
         tema = sp.getInt("tema", 0); bGol = sp.getBoolean("bGol", true); bBasla = sp.getBoolean("bBasla", true); bBitti = sp.getBoolean("bBitti", true); bKart = sp.getBoolean("bKart", true)
     }
-    private const val ILK = """[{"id":439,"name":"Beşiktaş","abbreviation":"BJK","logo":"https://media03.tr.beinsports.com/img/teams/1/F439.png","rewriteId":"besiktas"}]"""
+    private const val BAGLUM = """{"id":-1000,"name":"Keçiören Belediyesi Bağlum Spor","abbreviation":"KBB","logo":"https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg","rewriteId":"tff:1596:3944"}"""
+    private const val ILK = """[{"id":439,"name":"Beşiktaş","abbreviation":"BJK","logo":"https://media03.tr.beinsports.com/img/teams/1/F439.png","rewriteId":"besiktas"},$BAGLUM]"""
 
+    private fun yaz() { sp.edit().putString("fav", JSONArray(favoriler.map { JSONObject().put("id", it.id).put("name", it.ad).put("abbreviation", it.kisa).put("logo", it.logo).put("rewriteId", it.slug) }).toString()).apply() }
     fun favori(id: Int) = favoriler.any { it.id == id }
     fun favoriDegis(c: Context, t: Takim) {
         favoriler = if (favori(t.id)) favoriler.filter { it.id != t.id } else favoriler + t
-        sp.edit().putString("fav", JSONArray(favoriler.map { JSONObject().put("id", it.id).put("name", it.ad).put("abbreviation", it.kisa).put("logo", it.logo).put("rewriteId", it.slug) }).toString()).apply()
+        yaz()
         Planci.simdi(c)
     }
+    /** Yıldızla eklenen basketbol takımları: "NBA:1610612745" gibi. */
+    var bFav by mutableStateOf<Set<String>>(emptySet()); private set
+    fun bFavDegis(c: Context, t: BTakim) { val k = "${t.lig}:${t.kod}"; bFav = if (k in bFav) bFav - k else bFav + k; sp.edit().putStringSet("bFav", bFav).apply(); Planci.simdi(c) }
+    fun bMacYaz(m: BMac): String { fun t(x: BTakim) = JSONObject().put("k", x.kod).put("a", x.ad).put("s", x.kisa).put("l", x.logo)
+        return JSONObject().put("g", m.lig.name).put("i", m.id).put("e", t(m.ev)).put("d", t(m.dep)).put("t", m.ts).put("h", m.hafta).put("n", m.haftaSira).toString() }
+    fun bMacOku(s: String): BMac? = runCatching { val j = JSONObject(s); val l = BLig.valueOf(j.getString("g")); fun t(x: JSONObject) = BTakim(l, x.y("k"), x.y("a"), x.y("s"), x.y("l"))
+        BMac(l, j.y("i"), t(j.o("e")), t(j.o("d")), j.getLong("t"), 0, null, null, emptyList(), emptyList(), 0, "", j.y("h"), j.n("n")) }.getOrNull()
     fun ligDegis(id: Int) { ligler = if (id in ligler) ligler - id else ligler + id; sp.edit().putStringSet("lig", ligler.map { "$it" }.toSet()).apply() }
     fun temaSec(i: Int) { tema = i; sp.edit().putInt("tema", i).apply() }
     fun bildirim(k: String, v: Boolean) { when (k) { "bGol" -> bGol = v; "bBasla" -> bBasla = v; "bBitti" -> bBitti = v; "bKart" -> bKart = v }; sp.edit().putBoolean(k, v).apply() }
@@ -53,40 +64,55 @@ object Depo {
 
     // ---- ağ ve saklama
     private fun cek(yol: String): String {
-        val c = URL(SITE + yol).openConnection() as HttpURLConnection
+        val c = URL(if (yol.startsWith("http")) yol else SITE + yol).openConnection() as HttpURLConnection
         c.connectTimeout = 12_000; c.readTimeout = 20_000; c.setRequestProperty("User-Agent", KIMLIK)
-        try { if (c.responseCode != 200) error("HTTP ${c.responseCode}"); return c.inputStream.bufferedReader().readText() } finally { c.disconnect() }
+        try { if (c.responseCode != 200) error("HTTP ${c.responseCode}"); return c.inputStream.bufferedReader(if ("tff.org" in yol) java.nio.charset.Charset.forName("windows-1254") else Charsets.UTF_8).readText() } finally { c.disconnect() }
     }
-    private val GOVDE = Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-    /** Sayfanın içindeki veri; menü ve reklam bölümleri atılır. */
-    private fun sayfa(yol: String): String {
-        val j = JSONObject(GOVDE.find(cek(yol))?.groupValues?.get(1) ?: error("Sayfa değişmiş")).getJSONObject("props").getJSONObject("pageProps")
+    /** Next.js sayfasının içindeki veri; [tut] verilirse yalnızca o bölümler, verilmezse menü ve reklam dışındakiler. */
+    fun sayfaVerisi(h: String, tut: List<String>? = null): String {
+        val b = h.indexOf("id=\"__NEXT_DATA__\""); if (b < 0) error("Sayfa değişmiş"); val i = h.indexOf('>', b) + 1
+        val j = JSONObject(h.substring(i, h.indexOf("</script>", i))).getJSONObject("props").getJSONObject("pageProps")
+        if (tut != null) return JSONObject().apply { tut.forEach { if (!j.isNull(it)) put(it, j.get(it)) } }.toString()
         for (k in listOf("layout", "blocks", "menus", "activeLeagues", "seo", "jsonLd")) j.remove(k)
         return j.toString()
     }
     /** Süresi dolmadıysa saklanan, dolduysa yenisi; ağ yoksa eskisi. */
-    private fun al(yol: String, omur: Long, html: Boolean = false): JSONObject {
+    fun metin(yol: String, omur: Long, cevir: (String) -> String = { it }): String {
         val f = File(klasor, yol.hashCode().toUInt().toString(36) + "_" + yol.length)
-        val yas = System.currentTimeMillis() - f.lastModified()
-        if (f.exists() && yas in 0 until omur) runCatching { return JSONObject(f.readText()) }
-        return try {
-            val t = if (html) sayfa(yol) else cek(yol); val j = JSONObject(t)
-            val g = File(klasor, f.name + "." + Thread.currentThread().id); g.writeText(t); g.renameTo(f); j
-        } catch (e: Exception) { if (f.exists()) JSONObject(f.readText()) else throw e }
+        // Aynı sayfayı aynı anda isteyenler tek indirmeyi bekler
+        return synchronized(kilit.getOrPut(f.name) { Any() }) { metinAl(f, yol, omur, cevir) }
     }
+    private val kilit = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private fun metinAl(f: File, yol: String, omur: Long, cevir: (String) -> String): String {
+        val yas = System.currentTimeMillis() - f.lastModified()
+        if (f.exists() && yas in 0 until omur) return f.readText()
+        return try {
+            val t = cevir(cek(yol)); val g = File(klasor, f.name + "." + Thread.currentThread().id); g.writeText(t); g.renameTo(f); t
+        } catch (e: Exception) { if (f.exists()) f.readText() else throw e }
+    }
+    private fun al(yol: String, omur: Long, html: Boolean = false) = JSONObject(metin(yol, omur) { if (html) sayfaVerisi(it) else it })
+    fun ligSayfa(slug: String): JSONObject = al("/lig/$slug/puan-durumu", 5 * DK, true)
+    fun haftaAl(b: LigBilgi, h: Hafta, omur: Long): List<Mac> = al("/api/fixture?a=l&o=${b.lig}&s=${b.sezon}&r=${h.no}&st=${h.asama}", omur).liste("Data").map { Coz.mac(it) }.sortedBy { it.ts }
+    fun tffLogo(id: Int): String = sp.getString("tl$id", "").orEmpty()
+    fun tffLogoYaz(id: Int, u: String) { if (tffLogo(id) != u) sp.edit().putString("tl$id", u).apply() }
     fun temizle() { val s = System.currentTimeMillis() - 6L * 86_400_000; klasor.listFiles()?.forEach { if (it.lastModified() < s) it.delete() } }
 
-    private suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { f() }
+    suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { f() }
     private const val DK = 60_000L
 
-    suspend fun gun(t: Long, omur: Long): List<LigMac> = io { Coz.gun(al("/api/livescore?d=${bic(t, "yyyy-MM-dd")}&s=0", omur)) }
+    suspend fun gun(t: Long, omur: Long): List<LigMac> = io {
+        Coz.gun(al("/api/livescore?d=${bic(t, "yyyy-MM-dd")}&s=0", omur)) }
+    /** Favori alt lig takımlarının o günkü maçları; federasyon sitesi yavaş olduğu için günün listesinden ayrı gelir. */
+    suspend fun altGun(t: Long, yakin: Boolean): List<LigMac> = io {
+        favoriler.filter { it.id < 0 }.flatMap { f -> runCatching { if (yakin) Tff.yakinMaclar(f.id, f.slug, 2 * DK) else Tff.takimMaclari(f.id, f.slug, 2 * DK) }.getOrDefault(emptyList()) }.filter { it.ts in t until gunEkle(t, 1) }.distinctBy { it.id }.groupBy { it.lig!! }.map { LigMac(it.key, it.value) } }
     fun detayAl(id: Int, ev: Int, dep: Int, omur: Long): Detay? = Coz.detay(al("/api/livescore/detail?i=$id&ai=$dep&hi=$ev", omur))
     suspend fun detay(id: Int, ev: Int, dep: Int, omur: Long) = io { detayAl(id, ev, dep, omur) }
     suspend fun ozetYolu(id: Int): String = io { runCatching { al("/api/livescore/matchevents?i=$id", 30 * DK).y("highlightPageLink") }.getOrDefault("") }
     suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
-    suspend fun hafta(b: LigBilgi, h: Hafta): List<Mac> = io { al("/api/fixture?a=l&o=${b.lig}&s=${b.sezon}&r=${h.no}&st=${h.asama}", DK).liste("Data").map { Coz.mac(it) }.sortedBy { it.ts } }
+    suspend fun hafta(b: LigBilgi, h: Hafta): List<Mac> = io { haftaAl(b, h, DK) }
     suspend fun krallik(slug: String): List<Krallik> = io { Coz.krallik(al("/lig/$slug/istatistikler", 30 * DK, true).liste("data")) }
     fun takimMaclariAl(id: Int, omur: Long): List<Mac> {
+        if (id < 0) return favoriler.firstOrNull { it.id == id }?.let { Tff.takimMaclari(id, it.slug, omur) }.orEmpty()
         val c = Calendar.getInstance(); val yil = c.get(Calendar.YEAR) - if (c.get(Calendar.MONTH) < Calendar.JULY) 1 else 0
         return al("/api/fixture/team?s=$yil&t=$id", omur).liste("Data").map { Coz.mac(it) }.distinctBy { it.id }.sortedBy { it.ts }
     }
@@ -104,8 +130,8 @@ val LIGLER = listOf(
     l(11, "Bundesliga", "almanya-bundesliga", "5.png", "Almanya"), l(88, "Ligue 1", "fransa-ligue-1", "O88.png", "Fransa"), l(56, "Portekiz Ligi", "portekiz-super-ligi", "O56.png", "Portekiz"),
     l(1, "Eredivisie", "hollanda-eredivisie-ligi", "O1.png", "Hollanda"), l(31, "Championship", "ingiltere-sampiyonluk-ligi", "9.png", "İngiltere"), l(10, "2. Bundesliga", "almanya-bundesliga-2-ligi", "14.png", "Almanya"),
     l(8, "LaLiga 2", "ispanya-2-ligi", "84.png", "İspanya"), l(40, "Serie B", "italya-serie-b-ligi", "12.png", "İtalya"), l(12, "Ligue 2", "fransa-ligue-2", "O12.png", "Fransa"),
-    Lig(15, "Belçika 1. Ligi", "belcika-1-ligi", "", "Belçika"), Lig(79, "İskoçya Premiership", "iskocya-premier-ligi", "", "İskoçya"), Lig(65, "Yunanistan Süper Ligi", "yunanistan-super-ligi", "", "Yunanistan"),
-    Lig(393, "Basketbol Süper Ligi", "basketbol-super-ligi", "https://media02.tr.beinsports.com/img/org/23/O393.png", "Basketbol", true), Lig(394, "EuroLeague", "euroleague", "https://media02.tr.beinsports.com/img/org/23/O394.png", "Basketbol", true),
+Lig(15, "Belçika 1. Ligi", "belcika-1-ligi", "", "Belçika"),
+    Lig(4, "UEFA Uluslar Ligi", "uefa-uluslar-ligi", "", "Milli takımlar"), Lig(418, "2026 Dünya Kupası", "2026-dunya-kupasi", "https://media02.tr.beinsports.com/img/org/1/O418.png", "Milli takımlar"),
 )
 private fun l(id: Int, ad: String, slug: String, logo: String, ulke: String) = Lig(id, ad, slug, "https://media02.tr.beinsports.com/img/org/1/$logo", ulke)
 val LIG_SIRA = LIGLER.withIndex().associate { it.value.id to it.index }

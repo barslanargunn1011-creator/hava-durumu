@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.sp
 
 /** Logolar ve fotoğraflar telefonda saklanır; her açılışta yeniden inmez. */
 class Uygulama : Application(), coil.ImageLoaderFactory {
-    override fun newImageLoader() = coil.ImageLoader.Builder(this)
+    override fun newImageLoader() = coil.ImageLoader.Builder(this).components { add(coil.decode.SvgDecoder.Factory()) }
         .okHttpClient { okhttp3.OkHttpClient.Builder().addInterceptor { z -> z.proceed(z.request().newBuilder().header("User-Agent", KIMLIK).build()) }.build() }
         .diskCache { coil.disk.DiskCache.Builder().directory(cacheDir.resolve("resim")).maxSizeBytes(80L shl 20).build() }.respectCacheHeaders(false).crossfade(true).build()
 }
@@ -45,15 +45,21 @@ sealed interface Sayfa {
     data class TakimS(val takim: Takim) : Sayfa
     data class OyuncuS(val slug: String, val ad: String) : Sayfa
     data object TakimSec : Sayfa
+    data class TffS(val l: TffLig, val grup: Int = 0) : Sayfa
+    data class TffTakimS(val t: Takim) : Sayfa
+    data class BMacS(val m: BMac) : Sayfa
+    data class BLigS(val l: BLig) : Sayfa
+    data class BTakimS(val t: BTakim) : Sayfa
 }
 object Yol {
+    var spor by mutableIntStateOf(0) // 0 futbol, 1 basketbol
     var sekme by mutableIntStateOf(0); val yigin = mutableStateListOf<Sayfa>()
     fun git(s: Sayfa) { if (yigin.lastOrNull() != s) yigin.add(s) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
     fun mac(m: Mac) { if (m.lig?.basket != true) git(Sayfa.MacS(m.id, m.ev.id, m.dep.id, m)) }
-    fun takim(t: Takim) { if (t.slug.isNotEmpty()) git(Sayfa.TakimS(t)) }
+    fun takim(t: Takim) { if (t.slug.isNotEmpty()) git(if (t.id < 0) Sayfa.TffTakimS(t) else Sayfa.TakimS(t)) }
     fun oyuncu(k: Kisi) { if (k.slug.isNotEmpty()) git(Sayfa.OyuncuS(k.slug, k.ad)) }
-    fun lig(l: Lig, sekme: Int = 0) { if (l.slug.isNotEmpty()) git(Sayfa.LigS(l, sekme)) }
+    fun lig(l: Lig, sekme: Int = 0) { if (l.slug.startsWith("tff:")) { val p = l.slug.split(":"); TFF_LIGLER.firstOrNull { it.sayfa == p[1].toInt() }?.let { git(Sayfa.TffS(it, p[2].toInt())) } } else if (l.slug.isNotEmpty()) git(Sayfa.LigS(l, sekme)) }
 }
 
 class MainActivity : ComponentActivity() {
@@ -69,7 +75,9 @@ class MainActivity : ComponentActivity() {
     }
     override fun onStart() { super.onStart(); Planci.simdi(this) }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); al(i) }
-    private fun al(i: Intent?) { i?.getIntArrayExtra("m")?.let { Yol.git(Sayfa.MacS(it[0], it[1], it[2])) } }
+    private fun al(i: Intent?) {
+        i?.getStringExtra("b")?.let { k -> Yol.spor = 1; Yol.sekme = 0; Depo.bMacOku(k)?.let { Yol.git(Sayfa.BMacS(it)) } }
+        i?.getIntArrayExtra("m")?.let { Yol.git(Sayfa.MacS(it[0], it[1], it[2], i.getStringExtra("t")?.let { s -> Tff.bos(it[0], s) })) } }
 }
 
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
@@ -84,7 +92,8 @@ fun Kok() {
             Box(Modifier.fillMaxSize().statusBarsPadding()) {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
-                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri)
+                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
+                    is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
                 }
             }
         }
@@ -113,13 +122,13 @@ private fun AyarlarEkrani() {
         Sekmeler(listOf("Telefona göre", "Açık", "Koyu"), Depo.tema) { Depo.temaSec(it) }
         Yazi("Favori takımların bildirimleri", Modifier.padding(start = 6.dp, top = 22.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
         Column(Modifier.kart(r).padding(horizontal = 16.dp, vertical = 4.dp)) {
-            for ((k, ad, v) in listOf(Triple("bGol", "Gol", Depo.bGol), Triple("bKart", "Kırmızı kart", Depo.bKart), Triple("bBasla", "Maç başladı", Depo.bBasla), Triple("bBitti", "Maç bitti", Depo.bBitti)))
+            for ((k, ad, v) in listOf(Triple("bGol", "Gol ve çeyrek sonu", Depo.bGol), Triple("bKart", "Kırmızı kart", Depo.bKart), Triple("bBasla", "Maç başladı", Depo.bBasla), Triple("bBitti", "Maç bitti", Depo.bBitti)))
                 Row(Modifier.fillMaxWidth().clickable { Depo.bildirim(k, !v); Planci.simdi(c) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Yazi(ad, Modifier.weight(1f)); Switch(v, { Depo.bildirim(k, it); Planci.simdi(c) }, colors = SwitchDefaults.colors(checkedTrackColor = r.vurgu, checkedThumbColor = r.vurguUstu))
                 }
         }
         Yazi("Maç sürerken bildirim çubuğunda canlı skor da görünür.", Modifier.padding(6.dp, 10.dp), r.soluk, 13.sp, satir = 3)
-        Yazi("Veriler beinsports.com.tr sitesinden gelir. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 4)
+        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
         Spacer(Modifier.height(130.dp))
     }
 }

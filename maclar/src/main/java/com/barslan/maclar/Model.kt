@@ -17,7 +17,7 @@ data class Mac(
     val id: Int, val ev: Takim, val dep: Takim, val durum: String, val ts: Long, val skorEv: Int?, val skorDep: Int?,
     val iyEv: Int?, val iyDep: Int?, val lig: Lig?, val hafta: Int, val ilkBas: Long, val ikinciBas: Long, val detay: Boolean, val dakika: Int = 0,
 ) {
-    val canli get() = durum == "firstHalf" || durum == "halfTime" || durum == "secondHalf" || durum == "extraTime"
+    val canli get() = durum == "firstHalf" || durum == "halfTime" || durum == "secondHalf" || durum == "extraTime" || durum == "live"
     val bitti get() = durum == "matchEnded" || durum == "decided"
     val baslamadi get() = !canli && !bitti
     /** Saati açıklanmamış maç gece yarısı (UTC) olarak gelir; Avrupa liglerinde o saatte maç olmaz. */
@@ -38,17 +38,17 @@ data class Detay(
 )
 
 data class Form(val harf: String, val yazi: String)
-data class Sira(val takim: Takim, val sira: Int, val degisim: Int, val o: Int, val g: Int, val b: Int, val m: Int, val at: Int, val ye: Int, val av: Int, val p: Int, val form: List<Form>, val hak: String, val hakAd: String)
+data class Sira(val takim: Takim, val sira: Int, val degisim: Int, val o: Int, val g: Int, val b: Int, val m: Int, val at: Int, val ye: Int, val av: Int, val p: Int, val form: List<Form>, val hak: String, val hakAd: String, val grup: String = "")
 data class Hafta(val no: Int, val asama: Int, val ad: String, val simdi: Boolean)
 data class LigBilgi(val lig: Int, val sezon: Int, val sezonAd: String, val genel: List<Sira>, val ic: List<Sira>, val dis: List<Sira>, val haftalar: List<Hafta>, val takimlar: List<Takim>)
 data class Krallik(val ad: String, val birim: String, val satir: List<KralSatir>)
-data class KralSatir(val ad: String, val sayi: String, val resim: String, val slug: String)
+data class KralSatir(val ad: String, val sayi: String, val resim: String, val slug: String, val alt: String = "")
 data class KadroOyuncu(val kisi: Kisi, val no: Int, val foto: String, val mevki: String, val yas: Int, val ulke: String, val bayrak: String, val mac: Int, val gol: Int, val asist: Int, val sari: Int, val kirmizi: Int)
 data class OyuncuBilgi(val ad: String, val foto: String, val no: Int, val yas: Int, val ulke: String, val bayrak: String, val mevki: String, val takim: Takim?, val sezonlar: List<SezonIsta>)
 data class SezonIsta(val ad: String, val lig: String, val takim: String, val logo: String, val ozet: List<Pair<String, String>>, val gruplar: List<Pair<String, List<Pair<String, String>>>>)
 
 // ---- JSON yardımcıları: alan yoksa ya da null ise boş döner
-fun JSONObject.y(k: String): String = if (isNull(k)) "" else optString(k).trim()
+fun JSONObject.y(k: String): String = if (isNull(k)) "" else optString(k).trim().let { if (it == "\$undefined") "" else it }
 fun JSONObject.n(k: String): Int = if (isNull(k)) 0 else optDouble(k, 0.0).let { if (it.isNaN()) 0 else it.toInt() }
 fun JSONObject.sayi(k: String): Int? = if (isNull(k)) null else optInt(k)
 fun JSONObject.o(k: String): JSONObject = optJSONObject(k) ?: BOS
@@ -133,13 +133,13 @@ object Coz {
     private fun sira(j: JSONObject) = Sira(
         takim(j.o("team")), j.n("position"), j.n("position_change"), j.n("played"), j.n("won"), j.n("draw"), j.n("lost"), j.n("goals_scored"), j.n("goals_against"), j.n("goals_average"), j.n("point"),
         j.liste("lastMatches").map { Form(it.y("displayText"), "${takimAd(it.y("homeTeamName"))} ${it.n("homeTeamScore")}-${it.n("awayTeamScore")} ${takimAd(it.y("awayTeamName"))}") },
-        j.o("qualification").y("qualify"), j.o("qualification").y("description"),
+        j.o("qualification").y("qualify"), j.o("qualification").y("description"), j.o("stage").y("name").replace("Group ", "").replace("League ", "Lig "),
     )
     fun ligBilgi(p: JSONObject): LigBilgi? {
         val o = p.optJSONObject("orgData") ?: return null; val d = p.optJSONObject("data") ?: BOS; val r = o.o("activeRound")
         return LigBilgi(
             o.o("activeOrganization").n("id"), o.o("activeSeason").n("id"), o.o("activeSeason").y("name").removePrefix("Season "),
-            d.liste("general").map(::sira), d.liste("home").map(::sira), d.liste("away").map(::sira),
+            d.liste("general").filter { "3rds" !in it.toString() }.map(::sira), d.liste("home").map(::sira), d.liste("away").map(::sira),
             o.liste("rounds").map { Hafta(it.n("round"), it.n("stageId"), it.y("weekName").replace(Regex(" \\((Regular Season|Normal Sezon)\\)"), "").replace("(Round of 16)", "(Son 16)"), it.optBoolean("currentWeekForFixture") || (it.n("round") == r.n("round") && it.n("stageId") == r.n("stageId"))) },
             p.liste("teams").map(::takim),
         ).takeIf { it.lig > 0 }
@@ -203,7 +203,7 @@ fun dakikaYazi(m: Mac, simdi: Long): String {
     return when (m.durum) {
         "firstHalf" -> if (m.ilkBas > 0) ((simdi - m.ilkBas) / 60_000 + 1).coerceAtLeast(1).let { if (it > 45) "45+" else "$it'" } else "1Y"
         "secondHalf" -> if (m.ikinciBas > 0) ((simdi - m.ikinciBas) / 60_000 + 46).coerceAtLeast(46).let { if (it > 90) "90+" else "$it'" } else "2Y"
-        "halfTime" -> "İY"; "extraTime" -> "UZ"; else -> ""
+        "halfTime" -> "İY"; "extraTime" -> "UZ"; "live" -> "Canlı"; else -> ""
     }
 }
 fun durumYazi(m: Mac, simdi: Long): String = when {

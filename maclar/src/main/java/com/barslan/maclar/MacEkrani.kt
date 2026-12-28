@@ -48,13 +48,13 @@ fun MacEkrani(s: Sayfa.MacS, geri: () -> Unit) {
     LaunchedEffect(tur) { yasam.repeatOnLifecycle(Lifecycle.State.STARTED) {
         var ilk = true
         while (true) {
-            try { d = Depo.detay(s.id, s.ev, s.dep, if (ilk) 20_000 else 0) ?: d; hata = d == null } catch (e: CancellationException) { throw e } catch (e: Exception) { hata = d == null }
+            try { d = (if ((s.ilk?.lig?.id ?: 0) < 0) Depo.io { Tff.detay(s.id, d?.mac ?: s.ilk) } else Depo.detay(s.id, s.ev, s.dep, if (ilk) 20_000 else 0)) ?: d; hata = d == null } catch (e: CancellationException) { throw e } catch (e: Exception) { hata = d == null }
             ilk = false; val m = d?.mac; val t = System.currentTimeMillis()
             delay(if (m == null) 15_000 else if (m.canli || (m.baslamadi && t > m.ts - 300_000 && t < m.ts + 5_400_000)) 20_000 else if (m.bitti) 600_000 else 120_000)
         }
     } }
     val bitti = d?.mac?.bitti == true
-    LaunchedEffect(bitti) { if (bitti) ozet = Depo.ozetYolu(s.id) }
+    LaunchedEffect(bitti) { if (bitti && (s.ilk?.lig?.id ?: 0) >= 0) ozet = Depo.ozetYolu(s.id) }
     // Ayrıntıda takımın lig sıralaması için sayfa adı yoksa listeden gelen lig kullanılır
     val m = d?.mac?.let { if (it.lig?.slug.isNullOrEmpty() && s.ilk?.lig != null) it.copy(lig = s.ilk.lig) else it } ?: s.ilk
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
@@ -69,9 +69,9 @@ fun MacEkrani(s: Sayfa.MacS, geri: () -> Unit) {
                 if (ozet.isNotEmpty()) item { Row(Modifier.padding(bottom = 12.dp).fillMaxWidth().kart(r, 18.dp).clickable { runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SITE + ozet))) } }.padding(16.dp, 13.dp), verticalAlignment = Alignment.CenterVertically) { Ikon(Ik.VIDEO, r.vurgu); Spacer(Modifier.width(10.dp)); Yazi("Maç özetini izle", Modifier.weight(1f), kalin = FontWeight.SemiBold); Yazi("beIN Sports", renk = r.soluk, boy = 12.sp) } }
                 if (x.olaylar.isEmpty()) { if (m.baslamadi) item { MacOncesi(m, simdi) } else item { Bos("Bu maç için olay bilgisi yok.") } } else item { Olaylar(x) }
             }
-            1 -> if (x.ev.oyuncular.isEmpty() && x.dep.oyuncular.isEmpty()) item { Bos(if (m.baslamadi) "Kadrolar maça yaklaşık bir saat kala açıklanır." else "Bu maç için kadro yok.") } else { item { Saha(x) }; item { Yedekler(x) } }
-            2 -> if (x.ista.isEmpty()) item { Bos(if (m.baslamadi) "İstatistikler maç başlayınca gelir." else "Kaynak bu maç için istatistik vermiyor.") } else item { Istatistik(x) }
-            3 -> if (m.lig == null || m.lig.slug.isEmpty()) item { Bos("Bu lig için puan durumu yok.") } else item { Goster(yukle(m.lig.slug) { Depo.lig(m.lig.slug) }) { b -> if (b == null || b.genel.isEmpty()) Bos("Bu kupada puan tablosu yok.") else PuanTablosu(b.genel, setOf(m.ev.id, m.dep.id), false) } }
+            1 -> if (x.ev.oyuncular.isEmpty() && x.dep.oyuncular.isEmpty()) item { Bos(if (m.baslamadi) "Kadrolar maça yaklaşık bir saat kala açıklanır." else "Bu maç için kadro yok.") } else { if ((x.ev.oyuncular + x.dep.oyuncular).any { it.yer > 0 }) item { Saha(x) } else item { Listeler(x, true) }; item { Listeler(x, false) } }
+            2 -> if (x.ista.isEmpty()) item { Bos(if (m.baslamadi) "İstatistikler maç başlayınca gelir." else "Kaynak bu maç için istatistik vermiyor.") } else item { IstaKarti(x.ista) }
+            3 -> if (m.lig == null || m.lig.slug.isEmpty()) item { Bos("Bu lig için puan durumu yok.") } else if (m.lig.id < 0) item { val p = m.lig.slug.split(":"); Goster(yukle(m.lig.slug) { Depo.io { Tff.sayfa(TFF_LIGLER.first { it.sayfa == p[1].toInt() }, p[2].toInt(), 0, 300_000) } }) { PuanTablosu(it.puan, setOf(m.ev.id, m.dep.id), false) } } else item { Goster(yukle(m.lig.slug) { Depo.lig(m.lig.slug) }) { b -> if (b == null || b.genel.isEmpty()) Bos("Bu kupada puan tablosu yok.") else PuanTablosu(b.genel, setOf(m.ev.id, m.dep.id), false) } }
             4 -> item { Bilgi(x) }
         }
     }
@@ -113,7 +113,7 @@ private fun MacOncesi(m: Mac, simdi: Long) {
             Yazi("Maça kalan", renk = r.soluk, boy = 13.sp); val g = k / 86_400_000; val s = k / 3_600_000 % 24; val dk = k / 60_000 % 60
             Yazi(if (g > 0) "$g gün $s saat" else if (s > 0) "$s saat $dk dakika" else "$dk dakika", boy = 24.sp, kalin = FontWeight.ExtraBold)
         }
-        if (m.lig?.slug?.isNotEmpty() == true) Goster(yukle(m.lig.slug) { Depo.lig(m.lig.slug) }) { b ->
+        if (m.lig?.slug?.isNotEmpty() == true && m.lig.id > 0) Goster(yukle(m.lig.slug) { Depo.lig(m.lig.slug) }) { b ->
             val l = listOf(m.ev, m.dep).mapNotNull { t -> b?.genel?.firstOrNull { it.takim.id == t.id } }
             if (l.size == 2) Column(Modifier.kart(r).padding(14.dp, 6.dp)) { Yazi("Son maçları", Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold)
                 l.forEach { x -> Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { Logo(x.takim, 28.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { Yazi(x.takim.ad, kalin = FontWeight.SemiBold); Yazi("${x.sira}. sıra, ${x.p} puan", renk = r.soluk, boy = 12.sp) }; FormCizgisi(x.form, 22) } } }
@@ -211,22 +211,22 @@ private fun SahaSirasi(l: List<Oyuncu>, d: Detay) = Row(Modifier.fillMaxWidth().
     }
 }
 @Composable
-private fun Yedekler(d: Detay) { val r = R_
+private fun Listeler(d: Detay, ilk: Boolean) { val r = R_
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { for ((t, z) in listOf(d.mac.ev to d.ev, d.mac.dep to d.dep)) Column(Modifier.weight(1f).kart(r).padding(12.dp, 8.dp)) {
-        Yazi("${t.ad} yedekler", Modifier.padding(vertical = 6.dp), r.soluk, 12.sp, FontWeight.Bold)
-        z.oyuncular.filter { !it.ilk }.sortedBy { o -> izler(d, o.kisi.id).girdi.let { if (it == 0) 999 else it } }.forEach { o -> val i = izler(d, o.kisi.id)
+        Yazi(t.ad + if (ilk) " ilk 11" else " yedekler", Modifier.padding(vertical = 6.dp), r.soluk, 12.sp, FontWeight.Bold)
+        z.oyuncular.filter { it.ilk == ilk }.sortedBy { o -> if (ilk) 0 else izler(d, o.kisi.id).girdi.let { if (it == 0) 999 else it } }.forEach { o -> val i = izler(d, o.kisi.id)
             Row(Modifier.fillMaxWidth().clickable(o.kisi.slug.isNotEmpty()) { Yol.oyuncu(o.kisi) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Foto(o.foto, 32.dp, o.no); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Yazi(soyad(o.kisi.ad), boy = 13.sp, kalin = FontWeight.Medium); Yazi(if (i.girdi > 0) "↑ ${i.girdi}'" else "${o.no}", renk = if (i.girdi > 0) r.yesil else r.soluk, boy = 11.sp) }
+                Foto(o.foto, 32.dp, o.no); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Yazi(soyad(o.kisi.ad), boy = 13.sp, kalin = FontWeight.Medium); Yazi(if (i.girdi > 0) "↑ ${i.girdi}'" else if (i.cikti > 0) "↓ ${i.cikti}'" else "${o.no}", renk = if (i.girdi > 0) r.yesil else if (i.cikti > 0) r.kirmizi else r.soluk, boy = 11.sp) }
                 if (i.gol > 0) Isaret(Tur.GOL); if (i.kirmizi) Isaret(Tur.KIRMIZI) else if (i.sari) Isaret(Tur.SARI)
             } }
-        if (z.hoca.isNotEmpty()) { Cizgi(); Yazi("Teknik direktör", Modifier.padding(top = 8.dp), r.soluk, 11.sp); Yazi(z.hoca, Modifier.padding(bottom = 6.dp), boy = 13.sp, kalin = FontWeight.SemiBold, satir = 2) }
+        if (z.hoca.isNotEmpty() && !ilk) { Cizgi(); Yazi("Teknik direktör", Modifier.padding(top = 8.dp), r.soluk, 11.sp); Yazi(z.hoca, Modifier.padding(bottom = 6.dp), boy = 13.sp, kalin = FontWeight.SemiBold, satir = 2) }
     } }
 }
 
 @Composable
-private fun Istatistik(d: Detay) { val r = R_
-    Column(Modifier.kart(r).padding(16.dp, 10.dp)) { d.ista.forEach { i ->
-        val a = i.ev.replace(",", ".").toFloatOrNull() ?: 0f; val b = i.dep.replace(",", ".").toFloatOrNull() ?: 0f; val yuz = if (i.ad == "Topla Oynama") "%" else ""
+fun IstaKarti(ista: List<Ista>) { val r = R_
+    Column(Modifier.kart(r).padding(16.dp, 10.dp)) { ista.forEach { i ->
+        val a = i.ev.removePrefix("%").replace(",", ".").toFloatOrNull() ?: 0f; val b = i.dep.removePrefix("%").replace(",", ".").toFloatOrNull() ?: 0f; val yuz = if (i.ad == "Topla Oynama") "%" else ""
         Column(Modifier.padding(vertical = 9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) { Yazi(yuz + i.ev.removeSuffix(".0"), Modifier.width(64.dp), boy = 16.sp, kalin = if (a >= b) FontWeight.ExtraBold else FontWeight.Medium); Yazi(i.ad, Modifier.weight(1f), r.soluk, 13.sp, hiza = TextAlign.Center); Yazi(yuz + i.dep.removeSuffix(".0"), Modifier.width(64.dp), boy = 16.sp, kalin = if (b >= a) FontWeight.ExtraBold else FontWeight.Medium, hiza = TextAlign.End) }
             Row(Modifier.padding(top = 6.dp).fillMaxWidth().height(7.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) { val t = (a + b).takeIf { it > 0 } ?: 1f

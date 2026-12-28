@@ -42,8 +42,12 @@ import kotlinx.coroutines.CancellationException
 fun LiglerEkrani() { val r = R_
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp)) {
         item { Yazi("Ligler", Modifier.padding(start = 4.dp, top = 12.dp, bottom = 12.dp), boy = 27.sp, kalin = FontWeight.ExtraBold) }
-        val sabit = LIGLER.filter { it.id in Depo.ligler }; val gr = listOf("Yıldızlı" to sabit, "Türkiye ve Avrupa kupaları" to LIGLER.filter { it.ulke == "Türkiye" || it.ulke == "Avrupa" } - sabit.toSet(), "Avrupa ligleri" to LIGLER.filter { it.ulke !in setOf("Türkiye", "Avrupa", "Basketbol") } - sabit.toSet(), "Basketbol" to LIGLER.filter { it.basket } - sabit.toSet())
+        item("spor") { Sekmeler(listOf("Futbol", "Basketbol"), Yol.spor, Modifier.padding(bottom = 16.dp)) { Yol.spor = it } }
+        if (Yol.spor == 1) { item("basket") { Column(Modifier.kart(r).padding(vertical = 4.dp)) { BLig.entries.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
+            Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.BLigS(x)) }.padding(14.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { if (x.logo.isNotEmpty()) LigLogo(x.logo, 34.dp) else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 18.dp) }; Spacer(Modifier.width(12.dp)); Yazi(x.ad, Modifier.weight(1f), kalin = FontWeight.SemiBold); Ikon(Ik.ILERI, r.soluk, 16.dp) } } } }; return@LazyColumn }
+        val sabit = LIGLER.filter { it.id in Depo.ligler }; val gr = listOf("Yıldızlı" to sabit, "Türkiye ve Avrupa kupaları" to LIGLER.filter { it.ulke == "Türkiye" || it.ulke == "Avrupa" } - sabit.toSet(), "Avrupa ligleri" to LIGLER.filter { it.ulke !in setOf("Türkiye", "Avrupa", "Milli takımlar") } - sabit.toSet(), "Milli takımlar" to LIGLER.filter { it.ulke == "Milli takımlar" } - sabit.toSet())
         gr.filter { it.second.isNotEmpty() }.forEach { (ad, l) -> item(ad) {
+
             Yazi(ad, Modifier.padding(start = 6.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
             Column(Modifier.padding(bottom = 16.dp).kart(r).padding(vertical = 4.dp)) { l.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
                 Row(Modifier.fillMaxWidth().clickable { Yol.lig(x) }.padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -51,6 +55,25 @@ fun LiglerEkrani() { val r = R_
                     Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Yazi(x.ad, kalin = FontWeight.SemiBold); if (!x.basket) Yazi(x.ulke, renk = r.soluk, boy = 12.sp) }
                     val f = x.id in Depo.ligler; Box(Modifier.size(44.dp).clip(CircleShape).clickable { Depo.ligDegis(x.id) }, contentAlignment = Alignment.Center) { Ikon(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk, 20.dp) }
                 } } }
+            if (ad.startsWith("Türkiye")) { Yazi("Türkiye'nin alt ligleri", Modifier.padding(start = 6.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
+                Column(Modifier.padding(bottom = 16.dp).kart(r).padding(vertical = 4.dp)) { TFF_LIGLER.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
+                    Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.TffS(x)) }.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 18.dp) }; Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Yazi(x.ad, kalin = FontWeight.SemiBold); Yazi(if (x.sayfa == 1596) "Eski BAL" else "Türkiye", renk = r.soluk, boy = 12.sp) }; Ikon(Ik.ILERI, r.soluk, 16.dp) } } } }
+        } }
+    }
+}
+
+/** Gruplu federasyon ligi: grup seçimi, puan durumu ve haftalık fikstür. */
+@Composable
+fun TffEkrani(s: Sayfa.TffS, geri: () -> Unit) { val r = R_; var grup by rememberSaveable { mutableIntStateOf(s.grup) }; var hafta by rememberSaveable { mutableIntStateOf(0) }; var sekme by rememberSaveable { mutableIntStateOf(0) }; val simdi = simdiki()
+    var son by remember { mutableStateOf<TffSayfa?>(null) }; val y = yukle(grup, if (sekme != 1) 0 else hafta) { Depo.io { Tff.sayfa(s.l, grup, if (sekme != 1) 0 else hafta, 60_000) }.also { son = it } }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        UstCubuk(s.l.ad, geri)
+        son?.let { p -> if (p.gruplar.size > 1) LazyRow(Modifier.padding(vertical = 6.dp), rememberLazyListState((p.gruplar.indexOfFirst { it.first == p.grup } - 1).coerceAtLeast(0)), horizontalArrangement = Arrangement.spacedBy(7.dp)) { items(p.gruplar, key = { it.first }) { (i, ad) -> Cip(ad, i == (if (grup > 0) grup else p.grup)) { grup = i; hafta = 0 } } } }
+        Sekmeler(listOf("Puan", "Fikstür", "Goller"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) { item {
+            if (sekme == 1) son?.let { p -> val h = if (hafta > 0) hafta else p.hafta; Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Dugme(Ik.GERI, if (h > 1) r.yazi else r.soluk.copy(alpha = .4f)) { if (h > 1) hafta = h - 1 }; Box(Modifier.weight(1f).padding(horizontal = 8.dp).kart(r, 16.dp).padding(12.dp), contentAlignment = Alignment.Center) { Yazi("$h. hafta", kalin = FontWeight.Bold) }; Dugme(Ik.ILERI, if (h < p.haftalar) r.yazi else r.soluk.copy(alpha = .4f)) { if (h < p.haftalar) hafta = h + 1 } } }
+            Goster(y) { p -> if (sekme == 2) Kralliklar(listOf(p.goller).filter { it.satir.isNotEmpty() }, "Ligin bütün gruplarının en golcüleri") else if (sekme == 0) { if (p.puan.isEmpty()) Bos("Puan durumu yok.") else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { PuanTablosu(p.puan, Depo.favoriler.map { it.id }.toSet(), false); if (p.cezalar.isNotEmpty()) Yazi("Puan cezası: " + p.cezalar.joinToString(", ") { "${it.first} ${it.second}" }, Modifier.padding(horizontal = 6.dp), r.soluk, 12.sp, satir = 6) } }
+                else if (p.maclar.isEmpty()) Bos("Bu haftanın maçları henüz belli değil.") else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { p.maclar.groupBy { gunBasi(it.ts) }.toSortedMap().forEach { (g, x) -> Column(Modifier.kart(r).padding(horizontal = 14.dp, vertical = 4.dp)) { Yazi(bic(g, "d MMMM EEEE"), Modifier.padding(vertical = 9.dp), r.soluk, 13.sp, FontWeight.Bold); x.sortedBy { it.ts }.forEach { MacSatiri(it, simdi) } } } } }
         } }
     }
 }
@@ -83,6 +106,8 @@ private fun hakRengi(h: String): Color? = when { h.isEmpty() -> null; "Relegatio
 
 @Composable
 fun PuanTablosu(l: List<Sira>, one: Set<Int>, basket: Boolean, form: Boolean = false) {
+    val gr = l.groupBy { it.grup }
+    if (gr.size > 1) { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { gr.toSortedMap().filter { (_, x) -> !form || one.isEmpty() || x.isNotEmpty() }.forEach { (g, x) -> Yazi(if (g.length == 1) "$g Grubu" else g, Modifier.padding(start = 6.dp), kalin = FontWeight.Bold); PuanTablosu(x.map { it.copy(grup = "") }.sortedBy { it.sira }, one, basket, form) } }; return }
     val r = R_; var genis by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.kart(r).padding(vertical = 6.dp)) {
         val bas = if (basket) listOf("O", "G", "M", "AV", "P") else if (genis) listOf("O", "G", "B", "M", "A", "Y", "AV", "P") else listOf("O", "AV", "P")
@@ -122,7 +147,7 @@ private fun Fikstur(b: LigBilgi, lig: Lig) {
 }
 
 @Composable
-fun Kralliklar(l: List<Krallik>) { val r = R_; if (l.isEmpty()) { Bos("Kaynak bu lig için istatistik vermiyor."); return }
+fun Kralliklar(l: List<Krallik>, not: String = "") { val r = R_; if (l.isEmpty()) { Bos("Kaynak bu lig için istatistik vermiyor."); return }
     val sirali = l.sortedBy { listOf("Gol Krallığı", "Asist Krallığı", "En Çok Kart").indexOf(it.ad).let { i -> if (i < 0) 9 else i } }; var i by rememberSaveable { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) { sirali.forEachIndexed { k, x -> Cip(x.ad, i == k) { i = k } } }
@@ -130,9 +155,26 @@ fun Kralliklar(l: List<Krallik>) { val r = R_; if (l.isEmpty()) { Bos("Kaynak bu
         Column(Modifier.kart(r).padding(14.dp, 4.dp)) { k.satir.forEachIndexed { n, s -> if (n > 0) Cizgi(); val oy = "/players/" in s.resim
             Row(Modifier.fillMaxWidth().clickable(oy && s.slug.isNotEmpty()) { Yol.oyuncu(Kisi(0, s.ad, s.slug)) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Yazi("${n + 1}", Modifier.width(26.dp), r.soluk, 14.sp, FontWeight.Bold); if (oy) Foto(s.resim, 42.dp) else Resim(s.resim, 34.dp); Spacer(Modifier.width(11.dp))
-                Column(Modifier.weight(1f)) { Yazi(Coz.takimAd(s.ad), kalin = FontWeight.SemiBold); Box(Modifier.padding(top = 6.dp, end = 14.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(r.kart2)) { Box(Modifier.fillMaxHeight().fillMaxWidth(((s.sayi.replace(",", ".").toFloatOrNull() ?: 0f) / enCok).coerceIn(0f, 1f)).clip(CircleShape).background(r.vurgu)) } }
+                Column(Modifier.weight(1f)) { Yazi(Coz.takimAd(s.ad), kalin = FontWeight.SemiBold); if (s.alt.isNotEmpty()) Yazi(s.alt, renk = r.soluk, boy = 12.sp); Box(Modifier.padding(top = 6.dp, end = 14.dp).fillMaxWidth().height(4.dp).clip(CircleShape).background(r.kart2)) { Box(Modifier.fillMaxHeight().fillMaxWidth(((s.sayi.replace(",", ".").toFloatOrNull() ?: 0f) / enCok).coerceIn(0f, 1f)).clip(CircleShape).background(r.vurgu)) } }
                 Yazi(s.sayi, boy = 19.sp, kalin = FontWeight.ExtraBold)
             } } }
+        if (not.isNotEmpty()) Yazi(not, Modifier.padding(horizontal = 6.dp), r.soluk, 12.sp)
+    }
+}
+
+/** Federasyon liglerinden bir takım: sıradaki yeri ve sezonun bütün maçları. */
+@Composable
+fun TffTakimEkrani(t: Takim, geri: () -> Unit) { val r = R_; val c = LocalContext.current; val simdi = simdiki(); val f = Depo.favori(t.id); val p = t.slug.split(":"); val l = TFF_LIGLER.first { it.sayfa == p[1].toInt() }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        UstCubuk(t.ad, geri, { Logo(t, 36.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.favoriDegis(c, t) } }
+        Goster(yukle(t.id) { Depo.io { Tff.sayfa(l, p[2].toInt(), 0, 120_000) to Tff.takimMaclari(t.id, t.slug, 120_000) } }) { (s, m) ->
+            val ay = m.groupBy { bic(it.ts, "LLLL yyyy") }.entries.toList(); val ilk = m.firstOrNull { it.baslamadi && it.ts > System.currentTimeMillis() - 86_400_000L }; val sira = s.puan.firstOrNull { it.takim.id == t.id }
+            LazyColumn(state = rememberLazyListState(if (ilk == null) ay.size else ay.indexOfFirst { ilk in it.value } + 1), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                item { Row(Modifier.fillMaxWidth().kart(r).clickable { Yol.git(Sayfa.TffS(l, p[2].toInt())) }.padding(16.dp, 13.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Yazi("${l.ad}, ${s.gruplar.firstOrNull { it.first == s.grup }?.second.orEmpty()}", kalin = FontWeight.SemiBold); if (sira != null) Yazi("${sira.sira}. sıra, ${sira.p} puan  ·  ${sira.g} galibiyet, ${sira.b} beraberlik, ${sira.m} mağlubiyet", Modifier.padding(top = 3.dp), r.soluk, 12.sp, satir = 2) }; Ikon(Ik.ILERI, r.soluk, 16.dp) } }
+                if (m.isEmpty()) item { Bos("Maçları bulunamadı.") }
+                items(ay, key = { it.key }) { (a, x) -> Column(Modifier.kart(r).padding(horizontal = 14.dp, vertical = 4.dp)) { Yazi(a.replaceFirstChar { it.titlecase(TR) }, Modifier.padding(vertical = 9.dp), r.soluk, 13.sp, FontWeight.Bold); x.forEach { MacSatiri(it, simdi, tarih = true) } } }
+            }
+        }
     }
 }
 
@@ -175,10 +217,34 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
                 if (o.takim != null) Box(Modifier.clip(CircleShape).clickable { Yol.takim(o.takim) }) { Logo(o.takim, 44.dp) }
             }
             if (o.sezonlar.isEmpty()) Bos("Bu oyuncu için istatistik yok.") else {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) { o.sezonlar.forEachIndexed { i, x -> Cip("${x.lig} ${x.ad}".replace("Trendyol ", "").replace("Ziraat ", ""), n == i) { n = i } } }
+                val yillar = o.sezonlar.map { sezonYili(it.ad) }.distinct(); val yil = sezonYili(o.sezonlar[n.coerceIn(o.sezonlar.indices)].ad)
+                val buYil = o.sezonlar.withIndex().filter { sezonYili(it.value.ad) == yil }
+                fun ligAdi(x: SezonIsta) = x.lig.replace("Trendyol ", "").replace("Ziraat ", "") + if (buYil.count { it.value.lig == x.lig } > 1) " (${x.takim})" else ""
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Secici("Sezon", yil, yillar, Modifier.weight(.8f)) { k -> n = o.sezonlar.indexOfFirst { sezonYili(it.ad) == yillar[k] } }
+                    Secici("Lig", ligAdi(o.sezonlar[n.coerceIn(o.sezonlar.indices)]), buYil.map { ligAdi(it.value) }, Modifier.weight(1.2f)) { k -> n = buYil[k].index }
+                }
                 val x = o.sezonlar[n.coerceIn(o.sezonlar.indices)]
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { x.ozet.chunked(3).forEach { s3 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { s3.forEach { (a, v) -> Column(Modifier.weight(1f).kart(r, 18.dp).padding(8.dp, 13.dp), horizontalAlignment = Alignment.CenterHorizontally) { Yazi(v, boy = 23.sp, kalin = FontWeight.ExtraBold); Yazi(a.replace("Oynanan Maç", "Maç"), renk = r.soluk, boy = 12.sp) } } } } }
                 x.gruplar.forEach { (a, l) -> Column(Modifier.kart(r).padding(16.dp, 6.dp)) { Yazi(a, Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold); l.forEach { (b, v) -> Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Yazi(b, Modifier.weight(1f), boy = 14.sp); Yazi((if ("Yüzde" in b) "%" else "") + v, boy = 14.sp, kalin = FontWeight.Bold) } } } }
             } } } }
+    }
+}
+
+/** "2026 Dünya Kupası" gibi adlardan yalnızca yıl kalır. */
+private fun sezonYili(ad: String) = Regex("\\d{4}(/\\d{2,4})?").find(ad)?.value ?: ad
+
+/** Dokununca liste açan küçük kutu; tek seçenek varsa yalnızca yazıdır. */
+@Composable
+private fun Secici(baslik: String, secili: String, secenek: List<String>, m: Modifier, sec: (Int) -> Unit) {
+    val r = R_; var acik by remember { mutableStateOf(false) }; val cok = secenek.size > 1
+    Box(m) {
+        Row(Modifier.fillMaxWidth().kart(r, 16.dp).clickable(enabled = cok) { acik = true }.padding(14.dp, 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Yazi(baslik, renk = r.soluk, boy = 11.sp); Yazi(secili, boy = 14.sp, kalin = FontWeight.Bold) }
+            if (cok) Ikon(Ik.ASAGI, r.vurgu, 16.dp)
+        }
+        androidx.compose.material3.DropdownMenu(acik, { acik = false }, Modifier.heightIn(max = 380.dp), shape = RoundedCornerShape(18.dp), containerColor = r.kart2) {
+            secenek.forEachIndexed { i, t -> androidx.compose.material3.DropdownMenuItem({ Yazi(t, renk = if (t == secili) r.vurgu else r.yazi, boy = 15.sp, kalin = if (t == secili) FontWeight.Bold else FontWeight.Normal) }, { acik = false; sec(i) }) }
+        }
     }
 }

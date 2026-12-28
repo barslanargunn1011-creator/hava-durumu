@@ -45,6 +45,8 @@ object Gun {
     var hata by mutableStateOf(false); private set
     var yalnizCanli by mutableStateOf(false)
     val acik = mutableStateMapOf<Int, Boolean>()
+    var alt by mutableStateOf<Pair<Long, List<LigMac>>?>(null); private set
+    suspend fun altAl(gun: Long) { if (alt?.first != gun) { val y = Depo.altGun(gun, true); if (y.isNotEmpty()) alt = gun to y }; val y = Depo.altGun(gun, false); alt = gun to y }
     val gol = mutableStateMapOf<Int, Long>() // az önce gol olan maçlar
     suspend fun al(gun: Long, omur: Long) {
         try {
@@ -62,7 +64,9 @@ fun simdiki(ms: Long = 15_000): Long { var t by remember { mutableLongStateOf(Sy
 @Composable
 fun MaclarEkrani() {
     val r = R_; val simdi = simdiki(); val bugun = gunBasi(simdi); val yasam = LocalLifecycleOwner.current; var tur by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Gun.secili, tur) {
+    if (Yol.spor == 1) BasketYukle(Gun.secili, tur)
+    LaunchedEffect(Gun.secili, tur, Yol.spor) {
+        if (Yol.spor == 1) return@LaunchedEffect
         yasam.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val g = Gun.secili; Gun.al(g, 60_000)
             while (true) {
@@ -72,13 +76,16 @@ fun MaclarEkrani() {
             }
         }
     }
-    val veri = Gun.veri?.takeIf { it.first == Gun.secili }?.second
-    val canliSay = veri.orEmpty().sumOf { l -> l.maclar.count { it.canli } }
+    LaunchedEffect(Gun.secili, tur, Yol.spor, Depo.favoriler) {
+        if (Yol.spor == 1 || Depo.favoriler.none { it.id < 0 }) return@LaunchedEffect
+        yasam.repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { Gun.altAl(Gun.secili); delay(120_000) } }
+    }
+    val veri = Gun.veri?.takeIf { it.first == Gun.secili }?.second?.let { v -> v + Gun.alt?.takeIf { it.first == Gun.secili }?.second.orEmpty().filter { a -> a.maclar.any { m -> Depo.favori(m.ev.id) || Depo.favori(m.dep.id) } } }
+    val canliSay = if (Yol.spor == 1) (if (BGun.gun == Gun.secili) BGun.veri.values.sumOf { l -> l.count { it.canli } } else 0) else veri.orEmpty().sumOf { l -> l.maclar.count { it.canli } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Yazi("Maçlar", Modifier.weight(1f), boy = 27.sp, kalin = FontWeight.ExtraBold)
-            if (Gun.secili != bugun) Cip("Bugün", false) { Gun.secili = bugun }
-            Spacer(Modifier.width(8.dp))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) { listOf("Futbol", "Basketbol").forEachIndexed { i, t -> Yazi(t, Modifier.clickable { Yol.spor = i }, if (Yol.spor == i) r.yazi else r.soluk.copy(alpha = .55f), 24.sp, FontWeight.ExtraBold) } }
+            if (Gun.secili != bugun) Cip("Bugün", false) { Gun.secili = bugun } else
             Row(Modifier.clip(RoundedCornerShape(16.dp)).background(if (Gun.yalnizCanli) r.vurgu else r.kart).clickable { Gun.yalnizCanli = !Gun.yalnizCanli }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 val y = if (Gun.yalnizCanli) r.vurguUstu else if (canliSay > 0) r.vurgu else r.soluk
                 if (canliSay > 0) { Nokta(y); Spacer(Modifier.width(7.dp)) }
@@ -86,7 +93,12 @@ fun MaclarEkrani() {
             }
         }
         GunSeridi(bugun)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (Yol.spor == 1) { BasketGunu(simdi) { tur++ }; return@Column }
+        // Takımın maçı sonradan gelirse listenin üstünde gizli kalmasın
+        val kay = rememberLazyListState(); val favVar = veri.orEmpty().any { l -> l.maclar.any { Depo.favori(it.ev.id) || Depo.favori(it.dep.id) } }
+        LaunchedEffect(Gun.secili) { kay.scrollToItem(0) }
+        LaunchedEffect(Gun.secili, favVar) { if (favVar) { withFrameNanos { }; if (kay.firstVisibleItemIndex <= 1 && kay.firstVisibleItemScrollOffset < 40) kay.scrollToItem(0) } }
+        LazyColumn(Modifier.fillMaxSize(), kay, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (veri == null) { item { if (Gun.hata) Bos("Maçlar alınamadı. İnternetini kontrol et.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }
             val suz = if (Gun.yalnizCanli) veri.map { it.copy(maclar = it.maclar.filter { m -> m.canli }) }.filter { it.maclar.isNotEmpty() } else veri
             if (suz.isEmpty()) { item { if (Gun.yalnizCanli) Bos("Şu an oynanan maç yok.", dugme = "Bütün maçlar") { Gun.yalnizCanli = false } else Bos("Bu gün için maç yok.") }; return@LazyColumn }
@@ -96,14 +108,14 @@ fun MaclarEkrani() {
                 fav.forEach { MacSatiri(it, simdi, lig = true) } } }
             val kalan = suz.map { it.copy(maclar = it.maclar - fav.toSet()) }.filter { it.maclar.isNotEmpty() }
                 .sortedBy { (if (it.lig.id in Depo.ligler) 0 else 1000) + (LIG_SIRA[it.lig.id] ?: 500) }
-            items(kalan, key = { it.lig.id }) { l ->
+            items(kalan, key = { it.lig.id.toString() + it.lig.slug }) { l ->
                 val acik = Gun.yalnizCanli || (Gun.acik[l.lig.id] ?: (l.lig.id in Depo.ligler || (LIG_SIRA[l.lig.id] ?: 99) < 11 || l.maclar.any { it.canli }))
                 Column(Modifier.animateItem().kart(r).padding(horizontal = 14.dp, vertical = 4.dp)) {
                     Row(Modifier.fillMaxWidth().clickable { Gun.acik[l.lig.id] = !acik }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (l.lig.logo.isNotEmpty()) { LigLogo(l.lig.logo, 24.dp); Spacer(Modifier.width(9.dp)) }
                         val c = l.maclar.count { it.canli }
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { Yazi(l.lig.ad, Modifier.weight(1f, false), boy = 14.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Yazi(if (c > 0) "$c canlı" else "${l.maclar.size}", renk = if (c > 0) r.vurgu else r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold) }
-                        if (l.lig.slug.isNotEmpty()) Yazi("Puan durumu", Modifier.clip(RoundedCornerShape(10.dp)).clickable { Yol.lig(l.lig) }.padding(8.dp, 4.dp), r.soluk, 12.sp, FontWeight.SemiBold)
+                        if (LIGLER.any { it.id == l.lig.id }) Yazi("Puan durumu", Modifier.clip(RoundedCornerShape(10.dp)).clickable { Yol.lig(l.lig) }.padding(8.dp, 4.dp), r.soluk, 12.sp, FontWeight.SemiBold)
                         Ikon(if (acik) Ik.YUKARI else Ik.ASAGI, r.soluk, 16.dp)
                     }
                     if (acik) l.maclar.forEach { MacSatiri(it, simdi) }
@@ -124,7 +136,7 @@ fun Cip(t: String, secili: Boolean, bas: () -> Unit) { val r = R_; Box(Modifier.
 private fun GunSeridi(bugun: Long) {
     val r = R_; val gunler = remember(bugun) { (-30..60).map { gunBasi(gunEkle(bugun + 43_200_000, it)) } }
     val s = rememberLazyListState((gunler.indexOf(Gun.secili) - 2).coerceAtLeast(0))
-    LaunchedEffect(Gun.secili) { gunler.indexOf(Gun.secili).let { if (it >= 0) s.animateScrollToItem((it - 2).coerceAtLeast(0)) } }
+    LaunchedEffect(Gun.secili) { if (Gun.secili != bugun) Gun.yalnizCanli = false; gunler.indexOf(Gun.secili).let { if (it >= 0) s.animateScrollToItem((it - 2).coerceAtLeast(0)) } }
     BoxWithConstraints { val en = (maxWidth - 32.dp - 28.dp) / 5
         LazyRow(state = s, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             items(gunler, key = { it }) { g -> val on = g == Gun.secili
@@ -166,6 +178,8 @@ fun FavorilerEkrani() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) { Yazi("Favoriler", Modifier.weight(1f), boy = 27.sp, kalin = FontWeight.ExtraBold); Dugme(Ik.ARTI, r.vurgu) { Yol.git(Sayfa.TakimSec) } } }
         if (Depo.favoriler.isEmpty()) item { Bos("Takımını ekle; maçları en üstte görünür, golleri bildirim olarak gelir.", dugme = "Takım seç") { Yol.git(Sayfa.TakimSec) } }
+        item("basket") { val b by produceState<List<BMac>>(emptyList(), Depo.bFav, Depo.favoriler) { value = try { Depo.io { Basket.yaklasan() } } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() } }
+            if (b.isNotEmpty()) Column(Modifier.kart(r).padding(14.dp, 6.dp)) { Yazi("Basketbol, bugün ve yarın", Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold); b.forEach { BMacSatiri(it, simdi, lig = true, tarih = true) } } }
         items(Depo.favoriler, key = { it.id }) { t ->
             Column(Modifier.kart(r).padding(14.dp, 10.dp)) {
                 Row(Modifier.fillMaxWidth().clickable { Yol.takim(t) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) { Logo(t, 40.dp); Spacer(Modifier.width(12.dp)); Yazi(t.ad, Modifier.weight(1f), boy = 18.sp, kalin = FontWeight.Bold); Ikon(Ik.ILERI, r.soluk, 18.dp) }

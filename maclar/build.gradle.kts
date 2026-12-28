@@ -34,6 +34,7 @@ dependencies {
     implementation("androidx.core:core:1.13.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("io.coil-kt:coil-compose:2.7.0") // logolar ve oyuncu fotoğrafları
+    implementation("io.coil-kt:coil-svg:2.7.0") // NBA logoları
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation(project(":yedekbag"))
 }
