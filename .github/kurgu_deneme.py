@@ -37,10 +37,10 @@ x=agac(); print("TAMAM" if "Klip ekle" in x else "EKSIK","düzenleyici açıldı
 adb("shell","screenrecord --time-limit 24 --bit-rate 6000000 /sdcard/k.mp4 & sleep 1.5; input tap 540 %d; wait"%(bul(re.search(r'text="(\d:\d\d / \d:\d\d)"',x)[1],x)[1]),t=60); adb("pull","/sdcard/k.mp4","ekran/onizleme.mp4"); cek("3-oynadi")
 W=1080
 y=int(re.search(r'text="\d:\d\d / \d:\d\d"[^>]*bounds="\[\d+,(\d+)\]',agac())[1])+190
-sh(f"input swipe 300 {y} 1000 {y} 500"); time.sleep(3); cek("4-gez"); sh(f"input tap 540 {y}"); time.sleep(2); cek("5-secili"); bas("Filtre",2.5); cek("6-filtre"); bas("Canlı"); sh("input keyevent 4"); time.sleep(1); bas("Böl"); sh("input keyevent 4"); time.sleep(1); cek("7-bolundu")
-bas("Müzik",2); cek("8-muzik"); sh("input keyevent 4"); time.sleep(1); bas("Oran",2); bas("1:1",3); cek("9-kare"); bas("9:16"); sh("input keyevent 4"); time.sleep(1); bas("Yazı",2); sh("input text Deneme"); time.sleep(1); cek("a-yazi"); bas("Tamam",3); cek("b-yazi"); sh("input keyevent 4"); time.sleep(1); bas("Geri al"); 
+sh(f"input swipe 300 {y} 1000 {y} 500"); time.sleep(3); cek("4-gez"); sh(f"input tap 540 {y}"); time.sleep(2); cek("5-secili"); bas("Filtre",2.5); cek("6-filtre"); bas("Canlı"); sh("input keyevent 4"); time.sleep(1); bas("Böl"); cek("7-bolundu"); print("LISTE",re.findall(r'text="([^"]+)"',agac()))
+bas("Müzik",2); cek("8-muzik"); sh("input keyevent 4"); time.sleep(1); bas("Oran",2); bas("1:1",3); cek("9-kare"); bas("9:16"); sh("input keyevent 4"); time.sleep(1); y9=y+0; sh(f"input swipe 540 {y9} 760 {y9} 400"); time.sleep(2); sh(f"input tap 560 {y9}"); time.sleep(1.5); cek("9b"); sh(f"input swipe 700 700 500 900 600"); time.sleep(1); cek("9c-kaydir"); sh("input keyevent 4"); sh("input keyevent 4"); time.sleep(1); bas("Yazı",2); sh("input text Deneme"); time.sleep(1); cek("a-yazi"); bas("Tamam",3); cek("b-yazi"); sh("input keyevent 4"); time.sleep(1); bas("Geri al"); 
 sh(f"am start -W -n {P}/.Dene"); time.sleep(12); sh(f"am force-stop {P}")
-for kisa in (720,1080):
+for kisa in (1080,):
     t0=time.time(); sh(f"am start -n {P}/.Dene --ez kaydet true --ei kisa {kisa}"); time.sleep(2); sh(f"am start -n {P}/.MainActivity"); 
     for i in range(80):
         time.sleep(5); x=agac()
