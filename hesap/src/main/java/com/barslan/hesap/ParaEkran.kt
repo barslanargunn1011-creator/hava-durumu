@@ -103,7 +103,7 @@ fun ParaSayfasi(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Row { Pill("‹ Geri", onBack) }
         Text("Kredi ve taksit", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
-        Secim(listOf("Kredi", "Peşin mi taksit mi", "KDV"), s) { s = it; p.edit().putInt("sekme", it).apply() }
+        Secim(listOf("Kredi", "Peşin, taksit", "KDV"), s) { s = it; p.edit().putInt("sekme", it).apply() }
         when (s) { 0 -> KrediSekme(p); 1 -> TaksitSekme(); else -> KdvSekme(p) }
         Spacer(Modifier.height(24.dp))
     }
