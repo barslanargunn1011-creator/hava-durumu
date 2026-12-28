@@ -99,8 +99,8 @@ fun BMacEkrani(m0: BMac, geri: () -> Unit) { val r = R_; val yasam = LocalLifecy
     LaunchedEffect(tur) { yasam.repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { try { d = Depo.io { Basket.detay(d?.mac ?: m0) }; hata = false } catch (e: CancellationException) { throw e } catch (e: Exception) { hata = d == null }
         val m = d?.mac ?: m0; delay(if (m.canli) 20_000 else if (yakin(listOf(m))) 40_000 else 600_000) } } }
     val m = d?.mac ?: m0
+    UstCubuk(m.lig.ad, geri) { Dugme(Ik.LIG) { Yol.git(Sayfa.BLigS(m.lig)) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
-        item { UstCubuk(m.lig.ad, geri) { Dugme(Ik.LIG) { Yol.git(Sayfa.BLigS(m.lig)) } } }
         item { BAfis(m, simdi) }
         item { Sekmeler(listOf("Oyuncular", "İstatistik", "Puan", "Bilgi"), sekme, Modifier.padding(vertical = 12.dp)) { sekme = it } }
         val x = d; if (x == null) { item { if (hata) Bos("Maç ayrıntısı alınamadı.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }

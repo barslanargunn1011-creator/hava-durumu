@@ -57,8 +57,8 @@ fun MacEkrani(s: Sayfa.MacS, geri: () -> Unit) {
     LaunchedEffect(bitti) { if (bitti && (s.ilk?.lig?.id ?: 0) >= 0) ozet = Depo.ozetYolu(s.id) }
     // Ayrıntıda takımın lig sıralaması için sayfa adı yoksa listeden gelen lig kullanılır
     val m = d?.mac?.let { if (it.lig?.slug.isNullOrEmpty() && s.ilk?.lig != null) it.copy(lig = s.ilk.lig) else it } ?: s.ilk
+    UstCubuk(m?.lig?.ad ?: "Maç", geri) { if (m?.lig?.slug?.isNotEmpty() == true) Dugme(Ik.LIG) { Yol.lig(m.lig!!) } }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
-        item { UstCubuk(m?.lig?.ad ?: "Maç", geri) { if (m?.lig?.slug?.isNotEmpty() == true) Dugme(Ik.LIG) { Yol.lig(m.lig!!) } } }
         if (m == null) { item { if (hata) Bos("Maç alınamadı.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }
         item { Afis(m, d, simdi) }
         val sek = listOf("Olaylar", "Kadro", "İstatistik", "Puan", "Karşılaştır")
