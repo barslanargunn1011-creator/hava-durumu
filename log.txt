@@ -1,0 +1,97 @@
+21 ['almanya-bundesliga', 'almanya-bundesliga-2-ligi', 'avrupa-basketbol-sampiyonasi', 'basketbol-super-ligi', 'euroleague', 'fiba-sampiyonlar-ligi', 'fransa-ligue-1', 'fransa-ligue-2', 'ingiltere-premier-ligi', 'ingiltere-sampiyonluk-ligi', 'ispanya-la-liga', 'italya-serie-a-ligi', 'nba', 'portekiz-super-ligi', 'sampiyonlar-ligi', 'super-lig', 'tff-1-lig', 'uefa-avrupa-ligi', 'uefa-konferans-ligi', 'uefa-uluslar-ligi', 'ziraat-turkiye-kupasi']
+aktif 22
+[{"name": "Trendyol Süper Lig", "rewriteId": "super-lig", "extraConfigKey": "broadcastleaguepage", "image": "https://media02.tr.beinsports.com/img/templates/trendyol-super-lig-3.png"}]
+  A None Trendyol Süper Lig super-lig None None
+  A None Trendyol 1. Lig tff-1-lig None None
+  A None Ziraat Türkiye Kupası ziraat-turkiye-kupasi None None
+  A None İngiltere Premier Lig ingiltere-premier-ligi None None
+  A None UEFA Şampiyonlar Ligi sampiyonlar-ligi None None
+  A None UEFA Avrupa Ligi uefa-avrupa-ligi None None
+  A None NBA nba None None
+  A None İtalya Serie A italya-serie-a-ligi None None
+  A None Portekiz Ligi portekiz-super-ligi None None
+  A None Fransa Ligue 1 fransa-ligue-1 None None
+  A None Almanya Bundesliga almanya-bundesliga None None
+  A None İspanya La Liga ispanya-la-liga None None
+  A None 2020 Avrupa Şampiyonası euro2020 None None
+  A None FIFA Kulüpler Dünya Şampiyonası fifa-kulupler-dunya-sampiyonasi None None
+  A None Türkiye Sigorta Basketbol Süper Ligi basketbol-super-ligi None None
+  A None EuroLeague euroleague None None
+  A None Avrupa Basketbol Şampiyonası avrupa-basketbol-sampiyonasi None None
+  A None FIBA Şampiyonlar Ligi fiba-sampiyonlar-ligi None None
+  A None UEFA Konferans Ligi uefa-konferans-ligi None None
+  A None İngiltere Championship ingiltere-sampiyonluk-ligi None None
+  A None Almanya 2. Bundesliga almanya-bundesliga-2-ligi None None
+  A None Fransa Ligue 2 fransa-ligue-2 None None
+  L almanya-bundesliga 11 Almanya Bundesliga 2026/2027 takim 18
+  L almanya-bundesliga-2-ligi 10 German Bundesliga Zwei 2026/2027 takim 18
+  L avrupa-basketbol-sampiyonasi 0 avrupa-basketbol-sampiyonasi None takim 0
+  L basketbol-super-ligi 393 Basketbol Süper Ligi 2026/2027 takim 17
+HATA 404 https://beinsports.com.tr/lig/euro2020/puan-durumu
+  L euro2020 None None None takim 0
+  L euroleague 394 THY Euroleague 2026/2027 takim 20
+  L fiba-sampiyonlar-ligi 395 Fiba Şampiyonlar ligi 2022/2023 takim 52
+HATA 404 https://beinsports.com.tr/lig/fifa-kulupler-dunya-sampiyonasi/puan-durumu
+  L fifa-kulupler-dunya-sampiyonasi None None None takim 0
+  L fransa-ligue-1 88 Fransa Ligi 2026/2027 takim 18
+  L fransa-ligue-2 12 French Ligue 2 2026/2027 takim 18
+  L ingiltere-premier-ligi 17 İngiltere Premier Ligi 2026/2027 takim 20
+  L ingiltere-sampiyonluk-ligi 31 English Football League - Championship 2026/2027 takim 24
+  L ispanya-la-liga 60 İspanya La Liga 2026/2027 takim 20
+  L italya-serie-a-ligi 20 İtalya Serie A Ligi 2026/2027 takim 20
+  L nba 0 nba None takim 0
+  L portekiz-super-ligi 56 Portekiz Süper Ligi 2026/2027 takim 18
+  L sampiyonlar-ligi 39 Şampiyonlar Ligi 2026/2027 takim 36
+  L super-lig 18 Türkiye Süper Lig 2026/2027 takim 18
+  L tff-1-lig 130 TFF 1. Lig 2026/2027 takim 20
+  L uefa-avrupa-ligi 46 Uefa Avrupa Ligi 2026/2027 takim 36
+  L uefa-konferans-ligi 410 Uefa Konferans Ligi 2026/2027 takim 36
+  L uefa-uluslar-ligi 4 UEFA Uluslar Ligi 2026/2027 takim 55
+  L ziraat-turkiye-kupasi 19 Ziraat Türkiye Kupası 2026/2027 takim 97
+HATA 500 https://beinsports.com.tr/api/livescore?d=2026-12-06&s=0
+HATA 500 https://beinsports.com.tr/api/livescore?d=2026-11-01&s=0
+HATA 500 https://beinsports.com.tr/api/livescore?d=2026-10-24&s=0
+  G ('A.B.D', 'Amerika Major Futbol Ligi (MLS)', '', 14)
+  G ('Almanya', 'Almanya 2. Bundesliga', 'almanya-bundesliga-2-ligi', 10)
+  G ('Almanya', 'Almanya Bundesliga', 'almanya-bundesliga', 11)
+  G ('Avustralya', 'Avustralya A-Ligi', 'avustralya-1-ligi', 55)
+  G ('Avusturya', 'Avusturya Bundesliga', '', 85)
+  G ('Belçika', 'Belçika 1. Ligi', 'belcika-1-ligi', 15)
+  G ('Brezilya', 'Brezilya Serie B', 'brezilya-serie-b', 76)
+  G ('Brezilya', 'Brezilya Série A', 'brezilya-serie-a', 16)
+  G ('Fransa', 'Fransa Ligue 1', 'fransa-ligue-1', 88)
+  G ('Fransa', 'Fransa Ligue 2', 'fransa-ligue-2', 12)
+  G ('Hollanda', 'Hollanda Eredivisie', 'hollanda-eredivisie-ligi', 1)
+  G ('Japan', 'Japonya J1 League', 'japonya-j-1-ligi', 92)
+  G ('Norveç', 'Norveç Eliteserien', 'spor-toto-super-lig', 87)
+  G ('Portekiz', 'Portekiz Ligi', 'portekiz-super-ligi', 56)
+  G ('Portekiz', 'Portekiz Segunda Liga', 'portekiz-2ligi', 103)
+  G ('Romanya', 'Romanya 1. Ligi', 'romanya-liga-1', 54)
+  G ('Rusya', 'Rusya Premier Ligi', 'rusya-premier-ligi', 7)
+  G ('Türkiye', 'Trendyol 1. Lig', 'tff-1-lig', 130)
+  G ('Türkiye', 'Trendyol Süper Lig', 'super-lig', 18)
+  G ('Ukrayna', 'Ukrayna Premier League', 'ukrayna-premier-ligi', 95)
+  G ('Uluslararası', 'FIFA Kulüpler Dünya Kupası', '', 59)
+  G ('Uluslararası', 'Libertadores Kupası ', 'libertadores-kupasi', 3)
+  G ('Uluslararası', 'UEFA Şampiyonlar Ligi', 'sampiyonlar-ligi', 39)
+  G ('Yunanistan', 'Yunanistan Super Lig', 'yunanistan-super-ligi', 65)
+  G ('İngiltere', 'EFL - League Two', '', 101)
+  G ('İngiltere', 'EFL League One - League One', 'ingiltere-1-ligi', 24)
+  G ('İngiltere', 'EFL Trophy', 'ingiltere-trophy-kupasi', 62)
+  G ('İngiltere', 'İngiltere Championship', 'ingiltere-sampiyonluk-ligi', 31)
+  G ('İngiltere', 'İngiltere FA Cup', 'ingiltere-federasyon-kupasi', 34)
+  G ('İngiltere', 'İngiltere Premier League', 'ingiltere-premier-ligi', 17)
+  G ('İskoçya', 'İskoçya Premiership', 'iskocya-premier-ligi', 79)
+  G ('İskoçya', 'İskoçya Şampiyonluk Ligi', 'iskocya-3-ligi', 102)
+  G ('İspanya', 'İspanya 2. Lig', 'ispanya-2-ligi', 8)
+  G ('İspanya', 'İspanya LaLiga', 'ispanya-la-liga', 60)
+  G ('İsveç', 'İsveç Superettan', 'isvec-2-ligi', 82)
+  G ('İsviçre', 'Swiss Super League', 'isvicre-super-ligi', 100)
+  G ('İtalya', 'İtalya Serie A', 'italya-serie-a-ligi', 20)
+  G ('İtalya', 'İtalya Serie B', 'italya-serie-b-ligi', 40)
+  G ('Şili', 'Şili Primera', '', 91)
+AL https://www.thesportsdb.com/robots.txt 353 User-agent: * Allow: / Content-Signal: ai-train=yes, search=yes, ai-input=yes  User-agent: GPTBot Disallow: /  User-agent: Slurp Disallow: /  User-agent: AhrefsBot Disallow: /  User-agent: Amazonbot Disallow: /  User-agent: Semrush Disallow: /  User-agent: SemrushBot Disallow: /  Sitemap: https://www.thesportsdb.com/sitemap.xml 
+AL https://www.thesportsdb.com/api/v1/json/123/all_leagues.php 750 {"leagues":[{"idLeague":"4328","strLeague":"English Premier League","strSport":"Soccer"},{"idLeague":"4329","strLeague":"English League Championship","strSport":"Soccer"},{"idLeague":"4330","strLeague":"Scottish Premier League","strSport":"Soccer"},{"idLeague":"4331","strLeague":"German Bundesliga","strSport":"Soccer"},{"idLeague":"4332","strLeague":"Italian Serie A","strSport":"Soccer"},{"idLeague":"4334","strLeague":"French Ligue 1","strSport":"Soccer"},{"idLeague":"4335","strLeague":"Spanish La Liga","strSport":"Soccer"},{"idLeague":"4336","strLeague":"Greek Super League 1","strSport":"Soccer"},{"idLeague":"4337","strLeague":"Dutch Eredivisie","strSport":"Soccer"},{"idLeague":"4338","strL
+AL https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4351&s=2026 2651 {"table":[{"idStanding":"10199644","intRank":"1","idTeam":"134287","strTeam":"Flamengo","strBadge":"https:\/\/r2.thesportsdb.com\/images\/media\/team\/badge\/syptwx1473538074.png\/tiny","idLeague":"4351","strLeague":"Brazilian Serie A","strSeason":"2026","strGroup":"Serie A","strForm":"DDDWW","strDescription":"Promotion - Copa Libertadores (Group Stage)","intPlayed":"38","intWin":"24","intLoss":"4","intDraw":"10","intGoalsFor":"76","intGoalsAgainst":"33","intGoalDifference":"43","intPoints":"82","dateUpdated":"2026-12-07 04:16:01"},{"idStanding":"10199645","intRank":"2","idTeam":"134465","strTeam":"Palmeiras","strBadge":"https:\/\/r2.thesportsdb.com\/images\/media\/team\/badge\/vsqwqp1473538
+AL https://www.thesportsdb.com/api/v1/json/123/search_all_teams.php?l=Brazilian%20Serie%20A 67166 {"teams":[{"idTeam":"134297","idESPN":"3458","idAPIfootball":"134","intLoved":null,"strTeam":"Athletico Paranaense","strTeamAlternate":"Club Athletico Paranaense, Atlético Paranaense","strTeamShort":"CAP","intFormedYear":"1924","strSport":"Soccer","strLeague":"Brazilian Serie A","idLeague":"4351","strLeague2":"Brazilian Campeonato Paranaense","idLeague2":"5766","strLeague3":"Copa do Brasil","idLeague3":"4725","strLeague4":"Copa Libertadores","idLeague4":"4501","strLeague5":"","idLeague5":null,"strLeague6":"","idLeague6":null,"strLeague7":"","idLeague7":null,"strDivision":null,"idVenue":"16471","strStadium":"Arena da Baixada","strKeywords":"","strRSS":"","strLocation":"Curitiba","strWebsite":
+AL https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=4351&s=2026 16002 {"events":[{"idEvent":"2398191","strEvent":"Atlético Mineiro vs Palmeiras","strEventAlternate":"Palmeiras @ Atlético Mineiro","strSeason":"2026","idLeague":"4351","strLeague":"Brazilian Serie A","strLeagueBadge":"https:\/\/r2.thesportsdb.com\/images\/media\/league\/badge\/lywv7t1766787179.png","strSport":"Soccer","strHomeTeam":"Atlético Mineiro","strAwayTeam":"Palmeiras","idHomeTeam":"134299","idAwayTeam":"134465","intRound":"1","intHomeScore":"2","intAwayScore":"2","strTimestamp":"2026-01-28T22:00:00","dateEvent":"2026-01-28","dateEventLocal":"2026-01-28","strTime":"22:00:00","strTimeLocal":"19:00:00","strHomeTeamBadge":"https:\/\/r2.thesportsdb.com\/images\/media\/team\/badge\/x5lixs174374
