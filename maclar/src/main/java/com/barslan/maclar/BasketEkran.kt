@@ -57,21 +57,18 @@ fun BasketYukle(gun: Long, tur: Int) { val yasam = LocalLifecycleOwner.current
 @Composable
 fun BLogo(t: BTakim, boy: androidx.compose.ui.unit.Dp) = Logo(t.t, boy)
 
+private fun kisaPeriyot(m: BMac) = if (m.saat == "Devre") "Devre" else listOf(if (m.periyot in 1..4) "${m.periyot}Ç" else if (m.periyot > 4) "UZ" else "Canlı", m.saat).filter { it.isNotEmpty() }.joinToString(" ")
+
 @Composable
 fun BasketGunu(simdi: Long, yenile: () -> Unit) { val r = R_
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val ayni = BGun.gun == Gun.secili; val hepsi = if (ayni) BLig.entries.associateWith { l -> BGun.veri[l].orEmpty().filter { !Gun.yalnizCanli || it.canli } } else emptyMap()
         val fav = hepsi.values.flatten().filter { bFavori(it.ev) || bFavori(it.dep) }.sortedBy { it.ts }
-        if (fav.isNotEmpty()) item("fav") { Column(Modifier.kart(r).padding(horizontal = 14.dp, vertical = 6.dp)) { Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Ikon(Ik.YILDIZ_DOLU, r.vurgu, 14.dp); Spacer(Modifier.width(7.dp)); Yazi("Takımın", renk = r.soluk, boy = 13.sp, kalin = FontWeight.Bold) }; fav.forEach { BMacSatiri(it, simdi, true) } } }
+        if (fav.isNotEmpty()) item("fav") { AfisSirasi(fav.sortedBy { if (it.canli) 0 else if (it.bitti) 2 else 1 }) { m, mod -> BuyukAfis(listOf(m.lig.ad, m.hafta).filter { it.isNotEmpty() }.joinToString("  ·  "), m.ev.t, m.dep.t, if (m.skorlu) "${m.sEv}-${m.sDep}" else if (m.saatsiz) "Saat ?" else saat(m.ts), if (m.canli) kisaPeriyot(m) else if (m.bitti) "Maç bitti" else if (m.durum == 3) "Ertelendi" else gunYazi(m.ts, simdi), m.canli, mod, { Yol.git(Sayfa.BMacS(m)) }) } }
         BLig.entries.forEach { l -> val x = hepsi[l].orEmpty() - fav.toSet()
-            if (x.isNotEmpty()) item(l.name) { val acik = BGun.acik[l] ?: true; val c = x.count { it.canli }
-                Column(Modifier.kart(r).padding(horizontal = 14.dp, vertical = 4.dp)) {
-                    Row(Modifier.fillMaxWidth().clickable { BGun.acik[l] = !acik }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (l.logo.isNotEmpty()) { LigLogo(l.logo, 24.dp); Spacer(Modifier.width(9.dp)) }
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { Yazi(l.ad, Modifier.weight(1f, false), boy = 14.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Yazi(if (c > 0) "$c canlı" else "${x.size}", renk = if (c > 0) r.vurgu else r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold) }
-                        Yazi("Puan durumu", Modifier.clip(RoundedCornerShape(10.dp)).clickable { Yol.git(Sayfa.BLigS(l)) }.padding(8.dp, 4.dp), r.soluk, 12.sp, FontWeight.SemiBold); Ikon(if (acik) Ik.YUKARI else Ik.ASAGI, r.soluk, 16.dp)
-                    }
-                    if (acik) x.forEach { BMacSatiri(it, simdi) } } } }
+            if (x.isNotEmpty()) item(l.name) { Column(Modifier.kart(r)) {
+                LigBasligi(l.logo, l.ad, x.size, x.count { it.canli }, Ik.ILERI) { Yol.git(Sayfa.BLigS(l)) }
+                x.forEach { m -> TekSatir(m.ev.t, m.dep.t, m.sEv.takeIf { m.skorlu }, m.sDep.takeIf { m.skorlu }, if (m.canli) kisaPeriyot(m) else if (m.bitti) (if (m.cEv.size > 4 || m.periyot > 4) "MS (UZ)" else "MS") else if (m.durum == 3) "Ert." else if (m.saatsiz) "Saat ?" else saat(m.ts), m.canli, m.bitti) { Yol.git(Sayfa.BMacS(m)) } } } } }
         val bekleyen = !ayni || BLig.entries.any { it !in BGun.veri && BGun.hata[it] != true }; val hatali = if (ayni) BLig.entries.filter { BGun.hata[it] == true } else emptyList()
         if (bekleyen) item("bekle") { Bekle() } else if (hatali.size == BLig.entries.size) item("hata") { Bos("Maçlar alınamadı. İnternetini kontrol et.", dugme = "Tekrar dene", bas = yenile) }
         else { if (hepsi.values.all { it.isEmpty() }) item("bos") { if (Gun.yalnizCanli) Bos("Şu an oynanan basketbol maçı yok.", dugme = "Bütün maçlar") { Gun.yalnizCanli = false } else Bos("Bu gün için basketbol maçı yok.") }; if (hatali.isNotEmpty()) item("eksik") { Bos("Alınamadı: " + hatali.joinToString(", ") { it.ad }, dugme = "Tekrar dene", bas = yenile) } }

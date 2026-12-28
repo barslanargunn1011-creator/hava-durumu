@@ -1,1 +1,1 @@
-Basketbol eklendi (BSL, EuroLeague, EuroCup, FIBA, NBA). 2. Lig, 3. Lig ve PGL geldi; Bağlumspor takipte. Oyuncu sayfasında sezon ve lig artık iki küçük kutudan seçiliyor.
+Yeni ana ekran: yıldızlı takımının maçı büyük afişte, diğer maçlar tek satırda. Birden fazla yıldızlı maç varsa yana kaydır. Lig adına dokununca puan durumu açılır.

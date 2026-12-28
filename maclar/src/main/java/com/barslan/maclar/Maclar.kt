@@ -103,26 +103,79 @@ fun MaclarEkrani() {
             val suz = if (Gun.yalnizCanli) veri.map { it.copy(maclar = it.maclar.filter { m -> m.canli }) }.filter { it.maclar.isNotEmpty() } else veri
             if (suz.isEmpty()) { item { if (Gun.yalnizCanli) Bos("Şu an oynanan maç yok.", dugme = "Bütün maçlar") { Gun.yalnizCanli = false } else Bos("Bu gün için maç yok.") }; return@LazyColumn }
             val fav = suz.flatMap { it.maclar }.filter { Depo.favori(it.ev.id) || Depo.favori(it.dep.id) }
-            if (fav.isNotEmpty()) item("fav") { Column(Modifier.kart(r).padding(horizontal = 14.dp, vertical = 6.dp)) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Ikon(Ik.YILDIZ_DOLU, r.vurgu, 14.dp); Spacer(Modifier.width(7.dp)); Yazi(if (Depo.favoriler.size > 1) "Takımların" else "Takımın", renk = r.soluk, boy = 13.sp, kalin = FontWeight.Bold) }
-                fav.forEach { MacSatiri(it, simdi, lig = true) } } }
+            if (fav.isNotEmpty()) item("fav") { AfisSirasi(fav.sortedBy { if (it.canli) 0 else if (it.baslamadi) 1 else 2 }) { m, mod -> MacAfisi(m, simdi, mod) } }
             val kalan = suz.map { it.copy(maclar = it.maclar - fav.toSet()) }.filter { it.maclar.isNotEmpty() }
                 .sortedBy { (if (it.lig.id in Depo.ligler) 0 else 1000) + (LIG_SIRA[it.lig.id] ?: 500) }
             items(kalan, key = { it.lig.id.toString() + it.lig.slug }) { l ->
-                val acik = Gun.yalnizCanli || (Gun.acik[l.lig.id] ?: (l.lig.id in Depo.ligler || (LIG_SIRA[l.lig.id] ?: 99) < 11 || l.maclar.any { it.canli }))
-                Column(Modifier.animateItem().kart(r).padding(horizontal = 14.dp, vertical = 4.dp)) {
-                    Row(Modifier.fillMaxWidth().clickable { Gun.acik[l.lig.id] = !acik }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (l.lig.logo.isNotEmpty()) { LigLogo(l.lig.logo, 24.dp); Spacer(Modifier.width(9.dp)) }
-                        val c = l.maclar.count { it.canli }
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) { Yazi(l.lig.ad, Modifier.weight(1f, false), boy = 14.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(8.dp)); Yazi(if (c > 0) "$c canlı" else "${l.maclar.size}", renk = if (c > 0) r.vurgu else r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold) }
-                        if (LIGLER.any { it.id == l.lig.id }) Yazi("Puan durumu", Modifier.clip(RoundedCornerShape(10.dp)).clickable { Yol.lig(l.lig) }.padding(8.dp, 4.dp), r.soluk, 12.sp, FontWeight.SemiBold)
-                        Ikon(if (acik) Ik.YUKARI else Ik.ASAGI, r.soluk, 16.dp)
-                    }
-                    if (acik) l.maclar.forEach { MacSatiri(it, simdi) }
+                // Sayfası olan ligler hep açık, başlığı ligin sayfasına götürür; ötekiler başlığa dokununca açılır
+                val sayfa = LIGLER.any { it.id == l.lig.id } || l.lig.slug.startsWith("tff:")
+                val acik = sayfa || Gun.yalnizCanli || (Gun.acik[l.lig.id] ?: l.maclar.any { it.canli })
+                Column(Modifier.animateItem().kart(r)) {
+                    LigBasligi(l.lig.logo, l.lig.ad, l.maclar.size, l.maclar.count { it.canli }, if (sayfa) Ik.ILERI else if (acik) Ik.YUKARI else Ik.ASAGI) { if (sayfa) Yol.lig(l.lig) else Gun.acik[l.lig.id] = !acik }
+                    if (acik) l.maclar.forEach { TekMac(it, simdi) }
                 }
             }
         }
     }
+}
+
+@Composable
+fun LigBasligi(logo: String, ad: String, sayi: Int, canli: Int, ikon: Ik, bas: () -> Unit) { val r = R_
+    Row(Modifier.fillMaxWidth().clickable(onClick = bas).padding(14.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (logo.isNotEmpty()) { LigLogo(logo, 24.dp); Spacer(Modifier.width(9.dp)) }
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Yazi(ad, Modifier.weight(1f, false), boy = 14.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(8.dp))
+            Yazi(if (canli > 0) "$canli canlı" else "$sayi", renk = if (canli > 0) r.vurgu else r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold)
+        }
+        Ikon(ikon, r.soluk, 16.dp)
+    } }
+
+/** Tek satırlık maç: takımlar iki yanda, skor ya da saat ortada. */
+@Composable
+fun TekSatir(ev: Takim, dep: Takim, se: Int?, sd: Int?, durum: String, canli: Boolean, bitti: Boolean, parla: Boolean = false, bas: () -> Unit) { val r = R_; val var_ = se != null && sd != null
+    Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
+    Row(Modifier.fillMaxWidth().background(if (parla) r.vurgu.copy(alpha = .13f) else Color.Transparent).clickable(onClick = bas).padding(10.dp, 9.dp).heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+        @Composable fun RowScope.ad(t: Takim, b: Int?, d: Int?, h: TextAlign) = Yazi(t.ad, Modifier.weight(1f), if (bitti && var_ && b!! < d!!) r.soluk else r.yazi, 13.5.sp, if (bitti && var_ && b!! > d!!) FontWeight.Bold else FontWeight.Medium, h, 2)
+        ad(ev, se, sd, TextAlign.End); Spacer(Modifier.width(8.dp)); Logo(ev, 24.dp)
+        Column(Modifier.widthIn(min = 68.dp).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (var_) { Yazi("$se - $sd", renk = if (canli) r.vurgu else r.yazi, boy = 17.sp, kalin = FontWeight.ExtraBold); Yazi(durum, renk = if (canli) r.vurgu else r.soluk, boy = 11.sp, kalin = FontWeight.SemiBold) }
+            else Yazi(durum, renk = if (canli) r.vurgu else r.yazi, boy = 14.sp, kalin = FontWeight.Bold)
+        }
+        Logo(dep, 24.dp); Spacer(Modifier.width(8.dp)); ad(dep, sd, se, TextAlign.Start)
+    } }
+
+@Composable
+fun TekMac(m: Mac, simdi: Long) { val gol = (Gun.gol[m.id] ?: 0) > simdi - 45_000
+    TekSatir(m.ev, m.dep, m.skorEv.takeIf { m.skorlu }, m.skorDep.takeIf { m.skorlu }, if (gol) "GOL" else durumYazi(m, simdi), m.canli, m.bitti, gol) { Yol.mac(m) } }
+
+/** Yıldızlı takımların günün maçı; birden çoksa yana kayar. */
+@Composable
+fun <T> AfisSirasi(l: List<T>, kart: @Composable (T, Modifier) -> Unit) {
+    if (l.size == 1) kart(l[0], Modifier.fillMaxWidth()) else BoxWithConstraints { val en = maxWidth * .9f
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) { l.forEach { kart(it, Modifier.width(en)) } } } }
+
+@Composable
+fun BuyukAfis(ust: String, ev: Takim, dep: Takim, orta: String, durum: String, canli: Boolean, m: Modifier, bas: () -> Unit, alt: @Composable () -> Unit = {}) { val r = R_; val ak = Color.White; val soluk = Color(0xCCFFFFFF)
+    Column(m.clip(RoundedCornerShape(26.dp)).background(r.afis).clickable(onClick = bas).padding(10.dp, 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Yazi(ust, Modifier.padding(horizontal = 8.dp), soluk, 12.sp)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            @Composable fun RowScope.takim(t: Takim) = Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0x1FFFFFFF)), contentAlignment = Alignment.Center) { Logo(t, 48.dp) }; Yazi(t.ad, Modifier.padding(top = 6.dp), ak, 14.sp, FontWeight.Bold, TextAlign.Center, 2) }
+            takim(ev)
+            Column(Modifier.widthIn(min = 104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Yazi(orta, renk = ak, boy = if (orta.length > 5) 30.sp else 38.sp, kalin = FontWeight.Black)
+                if (canli) Yazi(durum, Modifier.padding(top = 3.dp).clip(RoundedCornerShape(11.dp)).background(if (r.koyu) r.vurgu else Color(0xFFE30B2C)).padding(11.dp, 3.dp), if (r.koyu) r.vurguUstu else ak, 13.sp, FontWeight.Bold) else Yazi(durum, renk = soluk, boy = 13.sp, kalin = FontWeight.SemiBold)
+            }
+            takim(dep)
+        }
+        alt()
+    } }
+
+@Composable
+fun MacAfisi(m: Mac, simdi: Long, mod: Modifier) {
+    // Golleri atanlar için ayrıntı yalnızca skor değişince yeniden okunur
+    val d by produceState<Detay?>(null, m.id, m.skorEv, m.skorDep, m.bitti) { if (m.skorlu && (m.skorEv ?: 0) + (m.skorDep ?: 0) > 0) try { value = if ((m.lig?.id ?: 0) < 0) Depo.io { Tff.detay(m.id, m) } else Depo.detay(m.id, m.ev.id, m.dep.id, if (m.bitti) 1_800_000 else 0) } catch (e: CancellationException) { throw e } catch (e: Exception) { } }
+    BuyukAfis(listOf(m.lig?.ad.orEmpty(), if (m.hafta > 0) "${m.hafta}. hafta" else "").filter { it.isNotEmpty() }.joinToString("  ·  "), m.ev, m.dep, if (m.skorlu) "${m.skorEv}-${m.skorDep}" else if (m.saatsiz) "Saat ?" else saat(m.ts),
+        when { m.canli -> if (m.durum == "halfTime") "Devre arası" else dakikaYazi(m, simdi); m.bitti -> "Maç bitti"; m.durum == "postponed" -> "Ertelendi"; m.durum == "canceled" -> "İptal"; else -> gunYazi(m.ts, simdi) }, m.canli, mod, { Yol.mac(m) }) { GolSatiri(d, Color(0xCCFFFFFF)) }
 }
 
 /** Lig amblemleri koyu renkli; koyu görünümde açık bir zemine konur. */

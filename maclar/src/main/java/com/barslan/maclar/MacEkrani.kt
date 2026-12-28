@@ -97,12 +97,18 @@ private fun Afis(m: Mac, d: Detay?, simdi: Long) {
             }
             takim(m.dep)
         }
-        val goller = d?.olaylar.orEmpty().filter { it.tur == Tur.GOL || it.tur == Tur.PENALTI || it.tur == Tur.KENDI }
-        if (goller.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp)) { for (ev in listOf(true, false)) Column(Modifier.weight(1f), horizontalAlignment = if (ev) Alignment.End else Alignment.Start) {
-            goller.filter { it.ev == ev }.groupBy { it.kisi?.id to it.tur }.values.forEach { g -> Yazi(soyad(g[0].kisi?.ad.orEmpty()) + " " + g.joinToString(", ") { "${it.dk}'" } + when (g[0].tur) { Tur.PENALTI -> " (P)"; Tur.KENDI -> " (KK)"; else -> "" }, Modifier.padding(horizontal = 9.dp, vertical = 1.dp), soluk, 12.sp, satir = 2, hiza = if (ev) TextAlign.End else TextAlign.Start) } } }
+        GolSatiri(d, soluk)
         val alt = listOf(if (m.skorlu) bic(m.ts, "d MMMM HH:mm") else "", d?.stat.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  ")
         if (alt.isNotEmpty()) Yazi(alt, Modifier.padding(top = 12.dp), Color(0xB3FFFFFF), 12.sp)
     }
+}
+
+/** Golleri atanlar, iki yanda. */
+@Composable
+fun GolSatiri(d: Detay?, soluk: Color) {
+    val goller = d?.olaylar.orEmpty().filter { it.tur == Tur.GOL || it.tur == Tur.PENALTI || it.tur == Tur.KENDI }
+    if (goller.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp)) { for (ev in listOf(true, false)) Column(Modifier.weight(1f), horizontalAlignment = if (ev) Alignment.End else Alignment.Start) {
+        goller.filter { it.ev == ev }.groupBy { it.kisi?.id to it.tur }.values.forEach { g -> Yazi(soyad(g[0].kisi?.ad.orEmpty()) + " " + g.joinToString(", ") { "${it.dk}'" } + when (g[0].tur) { Tur.PENALTI -> " (P)"; Tur.KENDI -> " (KK)"; else -> "" }, Modifier.padding(horizontal = 9.dp, vertical = 1.dp), soluk, 12.sp, satir = 2, hiza = if (ev) TextAlign.End else TextAlign.Start) } } }
 }
 
 @Composable
