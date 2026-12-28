@@ -70,7 +70,7 @@ fun MacEkrani(s: Sayfa.MacS, geri: () -> Unit) {
                 if (x.olaylar.isEmpty()) { if (m.baslamadi) item { MacOncesi(m, simdi) } else item { Bos("Bu maç için olay bilgisi yok.") } } else item { Olaylar(x) }
             }
             1 -> if (x.ev.oyuncular.isEmpty() && x.dep.oyuncular.isEmpty()) item { Bos(if (m.baslamadi) "Kadrolar maça yaklaşık bir saat kala açıklanır." else "Bu maç için kadro yok.") } else { if ((x.ev.oyuncular + x.dep.oyuncular).any { it.yer > 0 }) item { Saha(x) } else item { Listeler(x, true) }; item { Listeler(x, false) } }
-            2 -> if (x.ista.isEmpty()) item { Bos(if (m.baslamadi) "İstatistikler maç başlayınca gelir." else "Kaynak bu maç için istatistik vermiyor.") } else item { IstaKarti(x.ista) }
+            2 -> if (x.ista.isEmpty()) item { if (m.baslamadi) Bos("İstatistikler maç başlayınca gelir.") else EkIstatistik(m) } else item { IstaKarti(x.ista) }
             3 -> if (m.lig == null || m.lig.slug.isEmpty()) item { Bos("Bu lig için puan durumu yok.") } else if (m.lig.id < 0) item { val p = m.lig.slug.split(":"); Goster(yukle(m.lig.slug) { Depo.io { Tff.sayfa(TFF_LIGLER.first { it.sayfa == p[1].toInt() }, p[2].toInt(), 0, 300_000) } }) { PuanTablosu(it.puan, setOf(m.ev.id, m.dep.id), false) } } else item { Goster(yukle(m.lig.slug) { Depo.lig(m.lig.slug) }) { b -> if (b == null || b.genel.isEmpty()) Bos("Bu kupada puan tablosu yok.") else PuanTablosu(b.genel, setOf(m.ev.id, m.dep.id), false) } }
             4 -> item { Bilgi(x) }
         }
@@ -239,6 +239,18 @@ fun IstaKarti(ista: List<Ista>) { val r = R_
                 Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(r.kart2), contentAlignment = Alignment.CenterEnd) { Box(Modifier.fillMaxHeight().fillMaxWidth(a / t).clip(CircleShape).background(if (a >= b) r.vurgu else r.soluk)) }
                 Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(r.kart2)) { Box(Modifier.fillMaxHeight().fillMaxWidth(b / t).clip(CircleShape).background(if (b >= a) r.vurgu else r.soluk)) } }
         } } }
+}
+
+/** Asıl kaynakta istatistik yoksa kişinin Football API hesabından. */
+@Composable
+private fun EkIstatistik(m: Mac) { val r = R_
+    if (Depo.ekAnahtar.isEmpty() || (m.lig?.id ?: 0) < 0) { Bos("Kaynak bu maç için istatistik vermiyor."); return }
+    var tur by remember { mutableIntStateOf(0) }; var s by remember { mutableStateOf<EkVeri.Sonuc?>(null) }; var hata by remember { mutableStateOf("") }
+    LaunchedEffect(tur, m.bitti) { hata = ""; try { s = Depo.io { EkVeri.al(m) } } catch (e: CancellationException) { throw e } catch (e: Exception) { hata = (e as? EkVeri.Hata)?.message ?: "Football API'ye ulaşılamadı." } }
+    val x = s
+    when { hata.isNotEmpty() -> Bos(hata, dugme = "Tekrar dene") { tur++ }; x == null -> Bekle(); x.ista.isEmpty() -> Bos("Football API'de de bu maçın istatistiği yok.")
+        else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { IstaKarti(x.ista)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) { Yazi("Football API" + if (Depo.ekKredi >= 0) ", kalan kredi ${Depo.ekKredi}" else "", Modifier.weight(1f), r.soluk, 12.sp); if (m.canli) Yazi("Yenile", Modifier.clip(RoundedCornerShape(10.dp)).clickable { tur++ }.padding(8.dp, 4.dp), r.vurgu, 13.sp, FontWeight.Bold) } } }
 }
 
 @Composable

@@ -37,6 +37,7 @@ object Depo {
         if (!sp.getBoolean("baglum", false)) { if (!favori(-1000)) favoriler = favoriler + Coz.takim(JSONObject(BAGLUM)); yaz(); sp.edit().putBoolean("baglum", true).putString("tl1000", "https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg").apply() }
         ligler = (sp.getStringSet("lig", null) ?: setOf("18")).mapNotNull { it.toIntOrNull() }.toSet()
         bFav = sp.getStringSet("bFav", null)?.toSet() ?: emptySet()
+        ekAnahtar = sp.getString("ekAnahtar", "").orEmpty(); ekKredi = sp.getInt("ekKredi", -1)
         tema = sp.getInt("tema", 0); bGol = sp.getBoolean("bGol", true); bBasla = sp.getBoolean("bBasla", true); bBitti = sp.getBoolean("bBitti", true); bKart = sp.getBoolean("bKart", true)
     }
     private const val BAGLUM = """{"id":-1000,"name":"Keçiören Belediyesi Bağlum Spor","abbreviation":"KBB","logo":"https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg","rewriteId":"tff:1596:3944"}"""
@@ -59,6 +60,14 @@ object Depo {
     fun ligDegis(id: Int) { ligler = if (id in ligler) ligler - id else ligler + id; sp.edit().putStringSet("lig", ligler.map { "$it" }.toSet()).apply() }
     fun temaSec(i: Int) { tema = i; sp.edit().putInt("tema", i).apply() }
     fun bildirim(k: String, v: Boolean) { when (k) { "bGol" -> bGol = v; "bBasla" -> bBasla = v; "bBitti" -> bBitti = v; "bKart" -> bKart = v }; sp.edit().putBoolean(k, v).apply() }
+    /** live-football-api.com anahtarı; yalnızca telefonda durur. Kredi bilinmiyorsa -1. */
+    var ekAnahtar by mutableStateOf(""); private set
+    var ekKredi by mutableStateOf(-1); private set
+    fun ekAnahtarYaz(s: String) { ekAnahtar = s.trim(); ekKredi = -1; sp.edit().putString("ekAnahtar", ekAnahtar).remove("ekKredi").apply() }
+    fun ekKrediYaz(n: Int) { if (n >= 0) { ekKredi = n; sp.edit().putInt("ekKredi", n).apply() } }
+    /** Kredi harcayan istekler için: süresi dolmadıysa saklanan cevap; hata olursa saklananla idare edilmez, hata gösterilir. */
+    fun metinAra(ad: String, omur: Long, al: () -> String): String { val f = File(klasor, "ek_" + ad.hashCode().toUInt().toString(36) + "_" + ad.length)
+        return synchronized(kilit.getOrPut(f.name) { Any() }) { if (f.exists() && System.currentTimeMillis() - f.lastModified() in 0 until omur) f.readText() else al().also { f.writeText(it) } } }
     val bildirimVar get() = bGol || bBasla || bBitti || bKart
     fun izinSoruldu(): Boolean = sp.getBoolean("izin", false).also { if (!it) sp.edit().putBoolean("izin", true).apply() }
 

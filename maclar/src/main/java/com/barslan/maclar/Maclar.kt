@@ -123,8 +123,10 @@ fun MaclarEkrani() {
 fun LigBasligi(logo: String, ad: String, sayi: Int, canli: Int, ikon: Ik, bas: () -> Unit) { val r = R_
     Row(Modifier.fillMaxWidth().clickable(onClick = bas).padding(14.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (logo.isNotEmpty()) { LigLogo(logo, 24.dp); Spacer(Modifier.width(9.dp)) }
-        Yazi(ad, Modifier.weight(1f, false), boy = 14.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(8.dp))
-        Yazi(if (canli > 0) "$canli canlı" else "$sayi", Modifier.weight(1f), if (canli > 0) r.vurgu else r.soluk, 12.sp, FontWeight.SemiBold)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Yazi(ad, Modifier.weight(1f, false), boy = 14.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(8.dp))
+            Yazi(if (canli > 0) "$canli canlı" else "$sayi", renk = if (canli > 0) r.vurgu else r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold)
+        }
         Ikon(ikon, r.soluk, 16.dp)
     } }
 

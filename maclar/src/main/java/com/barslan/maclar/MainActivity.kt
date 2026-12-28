@@ -128,6 +128,19 @@ private fun AyarlarEkrani() {
                 }
         }
         Yazi("Maç sürerken bildirim çubuğunda canlı skor da görünür.", Modifier.padding(6.dp, 10.dp), r.soluk, 13.sp, satir = 3)
+        Yazi("Ek istatistik: Football API anahtarı", Modifier.padding(start = 6.dp, top = 14.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
+        var anahtar by remember { mutableStateOf(Depo.ekAnahtar) }
+        Column(Modifier.kart(r).padding(16.dp, 12.dp)) {
+            androidx.compose.foundation.text.BasicTextField(anahtar, { anahtar = it }, Modifier.fillMaxWidth().padding(vertical = 6.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(r.yazi, 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(r.vurgu),
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false, keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
+                decorationBox = { ic -> Box { if (anahtar.isEmpty()) Yazi("Anahtarı buraya yapıştır", renk = r.soluk); ic() } })
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Yazi(if (Depo.ekAnahtar.isEmpty()) "Anahtar yok" else if (Depo.ekKredi >= 0) "Kalan kredi: ${Depo.ekKredi}" else "Kayıtlı", Modifier.weight(1f), r.soluk, 13.sp)
+                if (Depo.ekAnahtar.isNotEmpty()) Yazi("Sil", Modifier.clip(RoundedCornerShape(12.dp)).clickable { anahtar = ""; Depo.ekAnahtarYaz("") }.padding(14.dp, 8.dp), r.kirmizi, 14.sp, FontWeight.Bold)
+                if (anahtar.trim() != Depo.ekAnahtar) Yazi("Kaydet", Modifier.clip(RoundedCornerShape(12.dp)).background(r.vurgu).clickable { Depo.ekAnahtarYaz(anahtar) }.padding(14.dp, 8.dp), r.vurguUstu, 14.sp, FontWeight.Bold)
+            }
+        }
+        Yazi("Yalnızca beIN'de istatistiği olmayan bir maçın İstatistik sekmesini açınca kullanılır; maç başına en fazla 2 kredi gider. Anahtar telefonunda durur, yalnızca live-football-api.com'a gönderilir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
         Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
         Spacer(Modifier.height(130.dp))
     }
