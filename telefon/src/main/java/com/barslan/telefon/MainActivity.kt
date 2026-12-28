@@ -122,8 +122,6 @@ private fun Phone(dialNumber: String?) {
         withContext(Dispatchers.IO) { runCatching { refreshPhoneWidgets(context) } }
     }
 
-    var aramaEkrani by remember { mutableStateOf(false) }
-    if (aramaEkrani) { AramaEkraniListe(contacts) { aramaEkrani = false }; return }
     card?.let { c -> ContactCard(c, calls) { card = null; reload++ }; return }
     Box(Modifier.fillMaxSize()) {
     Aurora()
@@ -141,7 +139,7 @@ private fun Phone(dialNumber: String?) {
         Box(Modifier.weight(1f).padding(bottom = 84.dp)) {
             when (tab) {
                 0 -> Favorites(contacts.filter { it.starred }) { card = it }
-                1 -> Recents(calls, { aramaEkrani = true }) { reload++ }
+                1 -> Recents(calls, { card = it }) { reload++ }
                 else -> Dialer(number, { number = it }, contacts)
             }
         }
@@ -245,7 +243,7 @@ private fun repeatKey(e: CallEntry): String {
 }
 
 @Composable
-private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> Unit) {
+private fun Recents(all: List<CallEntry>, onCard: (Contact) -> Unit, onChanged: () -> Unit) {
     val context = LocalContext.current
     var filter by remember { mutableIntStateOf(0) }
     var info by remember { mutableStateOf<CallEntry?>(null) }
@@ -302,12 +300,6 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
             Text(if (selecting) "Bitti" else "Seç", Modifier.padding(start = 14.dp).clickable { selecting = !selecting; picked = emptySet(); expanded = null }.padding(vertical = 8.dp),
                 color = GREEN, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             if (look) LookDialog { look = false }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clip(RoundedCornerShape(18.dp)).background(GREEN.copy(alpha = 0.14f)).clickable(onClick = onLook)
-            .padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
-            LineIcon(Line.PHOTO, GREEN, 24.dp)
-            Text("Arama ekranı: fotoğraf ve tema seç", Modifier.weight(1f).padding(start = 12.dp), color = INK, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            LineIcon(Line.NEXT, MUTED, 18.dp)
         }
         Title(if (filter == 2) "Spam aramalar" else "Son aramalar")
         if (filter == 2) Text(
@@ -382,7 +374,10 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                     if (selecting) Box(Modifier.padding(end = 10.dp).size(24.dp).clip(CircleShape)
                         .background(if (e.id in picked) GREEN else Color.Transparent).border(1.5.dp, if (e.id in picked) GREEN else MUTED, CircleShape),
                         contentAlignment = Alignment.Center) { if (e.id in picked) LineIcon(Line.CHECK, Color.White, 16.dp) }
-                    Avatar(e.name.ifBlank { companyName(e.number) ?: e.number }, 48, number = e.number)
+                    // Kayıtlı kişinin resmine dokununca profili açılır
+                    Box(Modifier.clip(CircleShape).then(if (selecting || e.name.isBlank()) Modifier else Modifier.clickable(onClickLabel = "Profil") {
+                        scope.launch { withContext(Dispatchers.IO) { contactFor(context, e.number) }?.let(onCard) }
+                    })) { Avatar(e.name.ifBlank { companyName(e.number) ?: e.number }, 48, number = e.number) }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         // Aynı gün birden çok arama: adın yanında "(2)"; uzun ad kısalır, sayı hep görünür
                         val times = groupOf(e).size
@@ -417,6 +412,9 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                         add(Opt(Glyph.COPY, "Numarayı kopyala") { copyNumber(context, e.number) })
                         add(Opt(Glyph.CHAT, "Mesaj gönder") {
                             runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
+                        })
+                        if (saved) add(Opt(Glyph.PERSON, "Profil") {
+                            scope.launch { withContext(Dispatchers.IO) { contactFor(context, e.number) }?.let(onCard) }
                         })
                         add(Opt(Glyph.HISTORY, "Geçmiş") { history = e.number })
                         add(Opt(Glyph.NOTE, if (note.isBlank()) "Not ekle" else "Notu düzenle") { noteFor = noted })
@@ -690,7 +688,7 @@ fun PhoneGlyph(color: Color, size: androidx.compose.ui.unit.Dp, filled: Boolean 
     }
 }
 
-enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH, COPY, NOTE }
+enum class Glyph { PHONE, CHAT, HISTORY, ADD, BLOCK, TRASH, COPY, NOTE, PERSON }
 
 /** Görüşme notu düzenleme penceresi (not yalnızca bu cihazda tutulur). */
 @Composable
@@ -743,7 +741,7 @@ private fun ContactOptions(number: String) {
 @Composable
 private fun OptGlyph(g: Glyph, color: Color) = LineIcon(when (g) {
     Glyph.PHONE -> Line.PHONE; Glyph.CHAT -> Line.CHAT; Glyph.HISTORY -> Line.CLOCK; Glyph.ADD -> Line.PERSON_ADD
-    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH; Glyph.COPY -> Line.COPY; Glyph.NOTE -> Line.FILE
+    Glyph.BLOCK -> Line.BLOCK; Glyph.TRASH -> Line.TRASH; Glyph.COPY -> Line.COPY; Glyph.NOTE -> Line.FILE; Glyph.PERSON -> Line.PERSON
 }, color, 22.dp)
 
 /** Numarası kayıtlı olmayanlar için sade kişi simgesi. */

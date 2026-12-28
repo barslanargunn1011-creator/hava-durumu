@@ -62,6 +62,17 @@ fun deleteCalls(context: Context, ids: List<Long>): Int {
     }.getOrDefault(0)
 }
 
+/** Numaranın kayıtlı olduğu kişi (kayıtlı değilse null). */
+fun contactFor(context: Context, number: String): Contact? {
+    if (number.isBlank() || !has(context, Manifest.permission.READ_CONTACTS)) return null
+    return runCatching {
+        context.contentResolver.query(
+            Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
+            arrayOf(ContactsContract.PhoneLookup._ID, ContactsContract.PhoneLookup.DISPLAY_NAME, ContactsContract.PhoneLookup.STARRED), null, null, null
+        )?.use { if (it.moveToFirst()) Contact(it.getLong(0), it.getString(1).orEmpty(), number, it.getInt(2) == 1) else null }
+    }.getOrNull()
+}
+
 fun nameFor(context: Context, number: String): String? {
     if (number.isBlank() || !has(context, Manifest.permission.READ_CONTACTS)) return null
     return runCatching {
