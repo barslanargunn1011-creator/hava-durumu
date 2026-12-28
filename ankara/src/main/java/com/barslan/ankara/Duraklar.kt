@@ -217,8 +217,11 @@ fun HatEkrani(s: Sayfa.HatS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val isaretler = remember(noktalar, secili) {
         noktalar.map { (d, n) -> if (d.no == secili) Isaret(n, renk, d.ad, true, turu(s.kod)) { secili = d.no } else Isaret(n, renk) { secili = d.no } }
     }
-    val aracL = remember(otobusler, noktalar) { araclar(otobusler, noktalar.map { it.second }, null) }
-    val cizgi = remember(noktalar) { listOf(Cizgi(noktalar.map { it.second }, renk.copy(alpha = 0.7f))) }
+    val aracL = remember(otobusler, noktalar) { araclar(otobusler, noktalar.map { it.second }, null, sureli = false) }
+    // Bütün durakların yeri bilinince hat, yolların üstünden geçirilir
+    var sekil by remember { mutableStateOf<List<Nokta>?>(null) }
+    LaunchedEffect(noktalar.size, r) { val x = r ?: return@LaunchedEffect; if (!rayli(s.kod) && x.size > 1 && noktalar.size == x.size) sekil = YolSekli.al(noktalar.map { it.second }) }
+    val cizgi = remember(noktalar, sekil) { listOf(Cizgi(sekil ?: noktalar.map { it.second }, renk.copy(alpha = 0.7f))) }
     val sigdir = remember(noktalar.size / 20, r != null) { noktalar.map { it.second } }
     // Durakta aktarma yapılabilen raylı hatlar
     var aktarma by remember { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
@@ -237,7 +240,7 @@ fun HatEkrani(s: Sayfa.HatS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     }
     val dens = LocalDensity.current; val kus = remember(dens) { kusbakisi(Tur.OTOBUS, dens, 0).asImageBitmap() }
     LaunchedEffect(Unit) { Duyurular.yenile() }
-    PanelliHarita(.6f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgi, sigdir, araclar = aracL, altBosluk = bos, duzBasla = true) }, {
+    PanelliHarita(.5f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgi, sigdir, araclar = aracL, altBosluk = bos, duzBasla = true) }, {
             Row(Modifier.statusBarsPadding().padding(16.dp)) {
                 RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f))
                 val fav = Depo.hatlar.any { it.first == s.kod }

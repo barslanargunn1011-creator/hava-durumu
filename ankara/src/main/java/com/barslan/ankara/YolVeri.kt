@@ -9,6 +9,8 @@ val YURU_RENK = Color(0xFF8A94A6)
 class YolVeri {
     var bacaklar by mutableStateOf<List<TakipBacak>?>(null)
     var yuru by mutableStateOf<Map<Int, YuruYol>>(emptyMap())
+    /** Otobüs bacaklarının yol üstündeki izi; gelene kadar duraklar düz birleştirilir. */
+    var sekil by mutableStateOf<Map<Int, List<Nokta>>>(emptyMap())
     private var tamam = false
 
     suspend fun yukle(y: Sayfa.YolS) {
@@ -33,6 +35,7 @@ class YolVeri {
         }
         var eksik = k.any { it.second.isEmpty() }
         for ((i, a, b) in u) if (b != null && a.metre(b) > 25) Yuruyus.al(a, b)?.let { yuru = yuru + (i to it) } ?: run { eksik = true }
+        t.forEachIndexed { i, x -> if (!rayli(x.b.hat) && i !in sekil) YolSekli.al(x.duraklar.mapNotNull { it.second })?.let { sekil = sekil + (i to it) } ?: run { eksik = true } }
         tamam = !eksik
     }
 
@@ -42,10 +45,10 @@ class YolVeri {
     }
 }
 
-fun yolCizgileri(y: Sayfa.YolS, b: List<TakipBacak>?, yuru: Map<Int, YuruYol>): List<Cizgi> {
+fun yolCizgileri(y: Sayfa.YolS, b: List<TakipBacak>?, yuru: Map<Int, YuruYol>, sekil: Map<Int, List<Nokta>> = emptyMap()): List<Cizgi> {
     val l = b.orEmpty().map { t -> Cizgi(t.duraklar.mapNotNull { it.second }, hatRengi(t.b.hat)) }
     val uc = listOf(y.bas.nokta) + l.flatMap { listOfNotNull(it.noktalar.firstOrNull(), it.noktalar.lastOrNull()) } + y.son.nokta
-    return l + uc.chunked(2).mapIndexedNotNull { i, x -> (yuru[i]?.noktalar ?: x.takeIf { it.size == 2 })?.let { Cizgi(it, YURU_RENK, kesikli = true) } }
+    return l.mapIndexed { i, z -> sekil[i]?.let { z.copy(noktalar = it) } ?: z } + uc.chunked(2).mapIndexedNotNull { i, x -> (yuru[i]?.noktalar ?: x.takeIf { it.size == 2 })?.let { Cizgi(it, YURU_RENK, kesikli = true) } }
 }
 
 fun yolIsaretleri(y: Sayfa.YolS, b: List<TakipBacak>?): List<Isaret> =

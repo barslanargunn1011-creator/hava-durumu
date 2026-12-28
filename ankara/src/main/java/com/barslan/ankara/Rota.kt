@@ -98,7 +98,7 @@ fun RotaEkrani(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit) {
     val yol = remember(secili, basY, sonY) { if (secili != null && basY != null) Sayfa.YolS(secili, basY, sonY) else null }
     val veri = remember(yol) { yol?.let(YolVeri::al) }
     LaunchedEffect(yol) { if (yol != null) { delay(250); veri?.yukle(yol) } }
-    val cizgiler = remember(yol, veri?.bacaklar, veri?.yuru) { if (yol == null) emptyList() else yolCizgileri(yol, veri?.bacaklar, veri?.yuru.orEmpty()) }
+    val cizgiler = remember(yol, veri?.bacaklar, veri?.yuru, veri?.sekil) { if (yol == null) emptyList() else yolCizgileri(yol, veri?.bacaklar, veri?.yuru.orEmpty(), veri?.sekil.orEmpty()) }
     val isaretler = remember(yol, veri?.bacaklar, sonY) { if (yol == null) listOf(Isaret(sonY.nokta, Color(0xFF30B158), sonY.ad.substringBefore(',').take(28), buyuk = true)) else yolIsaretleri(yol, veri?.bacaklar) }
     val sinir = remember(basY, sonY) { listOfNotNull(basY?.nokta, sonY.nokta) }
     val liste = rememberLazyListState()

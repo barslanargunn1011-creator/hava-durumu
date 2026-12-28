@@ -68,7 +68,7 @@ import kotlin.math.sin
 data class Isaret(val nokta: Nokta, val renk: Color, val yazi: String = "", val buyuk: Boolean = false, val tur: Tur? = null, val tikla: (() -> Unit)? = null)
 data class Cizgi(val noktalar: List<Nokta>, val renk: Color, val kesikli: Boolean = false)
 /** Haritada hareket eden araç; [yon] kuzeyden saat yönünde derece. */
-data class Arac(val kimlik: String, val nokta: Nokta, val yon: Float, val hat: String)
+data class Arac(val kimlik: String, val nokta: Nokta, val yon: Float, val hat: String, val bilgi: String = "", val renk: Color = RENK)
 
 private const val BINA = "building-3d"
 private const val UC_ZUM = 15.3f
@@ -76,22 +76,34 @@ private fun Nokta.p(): Point = Point.fromLngLat(lng, lat)
 private fun Nokta.ll() = LatLng(lat, lng)
 private fun hex(c: Color) = String.format("#%06X", c.toArgb() and 0xFFFFFF)
 
-/**
- * OpenFreeMap verili 3B vektör harita (MapLibre). [sigdir] değişince görünüm oradaki noktalara ayarlanır.
- * [altBosluk]: üstüne binen panelin yüksekliği; ortalama buna göre kaydırılır.
- */
+/** Etkileşimli haritalar gerçekçi 3B şehirle açılır; "2B" düğmesi düz haritaya geçirir, seçim hatırlanır. */
 @Composable
 fun Harita(
     modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizgi> = emptyList(), sigdir: List<Nokta> = emptyList(), yakinlik: Double = 16.0,
     araclar: List<Arac> = emptyList(), ben: Nokta? = null, etkilesim: Boolean = true, altBosluk: Dp = 0.dp, bana: (() -> Unit)? = null,
     duzBasla: Boolean = false, durdu: ((Nokta, Double) -> Unit)? = null, uzunBas: ((Nokta) -> Unit)? = null
 ) {
+    val olur = etkilesim && uzunBas == null && !Sehir.bozuk
+    var sehir by remember { mutableStateOf(Depo.harita3b) }
+    if (olur && sehir) SehirHarita(modifier, isaretler, cizgiler, sigdir, araclar, ben, altBosluk, bana, durdu) { istek -> sehir = false; if (istek) Depo.harita3bYap(false) }
+    else DuzHarita(modifier, isaretler, cizgiler, sigdir, yakinlik, araclar, ben, etkilesim, altBosluk, bana, duzBasla, durdu, uzunBas, if (olur) ({ sehir = true; Depo.harita3bYap(true) }) else null)
+}
+
+/**
+ * OpenFreeMap verili 3B vektör harita (MapLibre). [sigdir] değişince görünüm oradaki noktalara ayarlanır.
+ * [altBosluk]: üstüne binen panelin yüksekliği; ortalama buna göre kaydırılır.
+ */
+@Composable
+private fun DuzHarita(
+    modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizgi>, sigdir: List<Nokta>, yakinlik: Double, araclar: List<Arac>, ben: Nokta?, etkilesim: Boolean, altBosluk: Dp,
+    bana: (() -> Unit)?, duzBasla: Boolean, durdu: ((Nokta, Double) -> Unit)?, uzunBas: ((Nokta) -> Unit)?, sehre: (() -> Unit)?
+) {
     val c = LocalContext.current; val p = LocalPal.current; val d = LocalDensity.current; val dpi = c.resources.displayMetrics.densityDpi
     val uzun by rememberUpdatedState(uzunBas); val durduS by rememberUpdatedState(durdu); val isaretS by rememberUpdatedState(isaretler)
     var harita by remember { mutableStateOf<MapLibreMap?>(null) }
     var stil by remember { mutableStateOf<Style?>(null) }
     // Hattın ya da yolun tamamı gösterilirken harita düz açılır; eğince uçlar ekrandan taşar
-    var uc3 by remember { mutableStateOf(!duzBasla && Depo.harita3b) }
+    var uc3 by remember { mutableStateOf(sehre == null && !duzBasla && Depo.harita3b) }
     var egik by remember { mutableStateOf(uc3) }
     var kare by remember { mutableIntStateOf(0) }
     /** Harita telefonun baktığı yöne döner ve bulunduğun yerde kalır; parmakla oynayınca kapanır. */
@@ -243,7 +255,7 @@ fun Harita(
             if (etkilesim) Column(Modifier.glass(p, RoundedCornerShape(24.dp)).background(p.bg.copy(alpha = 0.7f)), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (bana != null) Box(Modifier.size(46.dp).clickable(onClick = bana), contentAlignment = Alignment.Center) { LineIcon(Line.LOCATION, p.ink, 21.dp) }
                 if (bana != null) Box(Modifier.size(46.dp).background(if (pusula) p.accent.copy(alpha = .18f) else Color.Transparent).clickable { pusula = !pusula; if (!pusula) harita?.easeCamera(CameraUpdateFactory.bearingTo(0.0), 400) }, contentAlignment = Alignment.Center) { LineIcon(Line.COMPASS, if (pusula) p.accent else p.ink, 21.dp) }
-                Box(Modifier.size(46.dp).clickable { uc3 = !uc3; if (!duzBasla) Depo.harita3bYap(uc3) }, contentAlignment = Alignment.Center) { Text(if (uc3) "2B" else "3B", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                Box(Modifier.size(46.dp).clickable { if (sehre != null) { sehre(); return@clickable }; uc3 = !uc3; if (!duzBasla) Depo.harita3bYap(uc3) }, contentAlignment = Alignment.Center) { Text(if (uc3) "2B" else "3B", color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
             }
             Text("OpenFreeMap © OpenMapTiles © OpenStreetMap", Modifier.padding(top = 6.dp), color = p.muted, fontSize = 8.sp)
         }
@@ -313,8 +325,8 @@ private fun DrawScope.otobus3(q: PointF, yon: Float, dogu: Offset, kuzey: Offset
 }
 
 /** Otobüsün yönü: hattın en yakın parçasından; hat bilinmiyorsa [hedef]e doğru. */
-fun araclar(l: List<Otobus>, hat: List<Nokta>, hedef: Nokta?): List<Arac> = l.mapNotNull { o ->
+fun araclar(l: List<Otobus>, hat: List<Nokta>, hedef: Nokta?, sureli: Boolean = true): List<Arac> = l.mapNotNull { o ->
     val n = o.nokta ?: return@mapNotNull null
     val i = (0 until hat.size - 1).minByOrNull { j -> hat[j].metre(n) + hat[j + 1].metre(n) - hat[j].metre(hat[j + 1]) }
-    Arac(o.plaka, n, if (i != null) yon(hat[i], hat[i + 1]) else hedef?.let { yon(n, it) } ?: 0f, hatAdi(o.hat))
+    Arac(o.plaka, n, if (i != null) yon(hat[i], hat[i + 1]) else hedef?.let { yon(n, it) } ?: 0f, hatAdi(o.hat), if (sureli) Saat.gelis(o.saniye) else "", hatRengi(o.hat))
 }

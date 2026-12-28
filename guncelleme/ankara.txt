@@ -1,3 +1,4 @@
+Yeni 3B şehir haritası: gerçekçi binalar, ağaçlar, şeritli yollar ve gölgeler. Otobüsler yolda akıyor; birine dokununca harita onu izliyor. Koyu temada şehir gece oluyor.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte.
 Şeritteki düğmeler sağda, logonun üstünde ve saydam.

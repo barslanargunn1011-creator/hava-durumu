@@ -36,11 +36,12 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     if (!ilk.bin.istasyon) Yinele(ms = 15_000) { denet { Ego.gelisler(ilk.bin.no) }?.let { l -> gelen = l.firstOrNull { it.hat == ilk.hat }?.otobusler.orEmpty() } }
 
     val b = veri.bacaklar
-    val cizgiler = remember(b, yuru) { yolCizgileri(y, b, yuru) }
+    val cizgiler = remember(b, yuru, veri.sekil) { yolCizgileri(y, b, yuru, veri.sekil) }
     val isaretler = remember(b) { yolIsaretleri(y, b) }
     // Rotadaki saate denk gelen otobüs; çok önceki ya da sonraki başka seferdir
     val bizim = gelen?.filter { abs(Saat.simdi() + it.saniye / 60 - ilk.kalkis) <= 8 && it.saniye / 60 >= s.yuruBas - 1 }?.minByOrNull { abs(Saat.simdi() + it.saniye / 60 - ilk.kalkis) }
-    val aracL = remember(bizim, b) { araclar(listOfNotNull(bizim), emptyList(), b?.firstOrNull()?.duraklar?.firstOrNull()?.second) }
+    // Önce bizimki; aynı hattın öbür otobüsleri de yolda görünür
+    val aracL = remember(gelen, bizim, b) { araclar((listOfNotNull(bizim) + gelen.orEmpty().take(4)).distinctBy { it.plaka }, emptyList(), b?.firstOrNull()?.duraklar?.firstOrNull()?.second) }
     val sinir = remember { listOf(y.bas.nokta, y.son.nokta) }
     // Son yürüyüşün gerçek yolu ölçülünce varış da ona göre düzelir
     val sonYuru = maxOf(s.yuruSon, yuru[s.bacaklar.size]?.let { Math.round(it.metre / 80f) } ?: 0); val ek = sonYuru - s.yuruSon
@@ -48,7 +49,7 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
     val favMi = Depo.rotalar.any { it.ayni(fav) }
 
     Box(Modifier.fillMaxSize()) {
-        PanelliHarita(.58f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir, araclar = aracL, ben = y.bas.nokta, altBosluk = bos, duzBasla = true) }, {
+        PanelliHarita(.38f, { bos -> Harita(Modifier.fillMaxSize(), isaretler, cizgiler, sinir, araclar = aracL, ben = y.bas.nokta, altBosluk = bos, duzBasla = true) }, {
                 Row(Modifier.statusBarsPadding().padding(16.dp)) {
                     RoundIcon(Line.BACK, onClick = geri); Spacer(Modifier.weight(1f))
                     RoundIcon(if (favMi) Line.HEART_ON else Line.HEART, tint = if (favMi) p.red else p.ink) { Depo.rotaDegistir(fav); Toast.makeText(c, if (favMi) "Favorilerden çıkarıldı" else "Rota favorilere eklendi", Toast.LENGTH_SHORT).show() }
@@ -56,8 +57,20 @@ fun YolEkrani(y: Sayfa.YolS, geri: () -> Unit, ac: (Sayfa) -> Unit) {
                 }
         }) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Title(Saat.sure(s.sure + ek), Modifier.weight(1f)); Text("Varış ~${Saat.yaz(s.varis + ek)}", color = p.muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Title(Saat.sure(s.sure + ek), Modifier.weight(1f))
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("Varış ~${Saat.yaz(s.varis + ek)}", color = p.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            if (Depo.kart != Kart.ABONMAN) Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.CARD, p.red, 16.dp); Text(Ucret.yaz(Ucret.hesapla(s)), Modifier.padding(start = 5.dp), color = p.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                    YolSeridi(remember(s) { asamalar(s) }, false, Modifier.padding(top = 10.dp))
+                    val kala = s.cikis - Saat.simdi(); val metre = yuru.values.sumOf { it.metre }
+                    Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (kala in -5..5) Box(Modifier.padding(end = 7.dp).size(10.dp).clip(CircleShape).background(p.green))
+                        Text(listOfNotNull(if (kala in -5..1) "Şimdi çık" else if (kala in 2..59) "$kala dk sonra çık" else "Çıkış ${Saat.yaz(s.cikis)}", if (s.bacaklar.size > 1) "${s.bacaklar.size - 1} aktarma" else "Aktarmasız", if (metre > 0) "${uzaklik(metre)} yürüme" else null).joinToString(" · "), color = p.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 SiradakiArac(ilk, bizim)
                 Column(Modifier.fillMaxWidth().glass(p).padding(horizontal = 14.dp, vertical = 18.dp)) {
