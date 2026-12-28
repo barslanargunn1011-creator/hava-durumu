@@ -1,0 +1,11 @@
+name: Kaynak
+on: {push: {branches: [kaynak-al]}}
+permissions: {contents: write}
+jobs:
+  k:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir k; cd k; B=https://dl.google.com/android/maven2/androidx/media3
+          for V in 1.8.0 1.10.1; do for M in transformer effect common muxer; do mkdir -p $V/$M; curl -sfL $B/media3-$M/$V/media3-$M-$V-sources.jar -o s.jar && unzip -qo s.jar -d $V/$M; curl -sfL $B/media3-$M/$V/media3-$M-$V.pom -o $V/$M/pom.xml; curl -sfL $B/media3-$M/$V/media3-$M-$V.aar -o a.aar && unzip -qo -p a.aar META-INF/com/android/build/gradle/aar-metadata.properties > $V/$M/aar.txt; unzip -p a.aar AndroidManifest.xml > $V/$M/m.xml; done; done; rm -f s.jar a.aar
+          cat 1.*/*/aar.txt; git init -qb kaynak-dosya; git add -A; git -c user.name=ci -c user.email=c@i commit -qm k; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" kaynak-dosya
