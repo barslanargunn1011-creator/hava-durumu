@@ -1,3 +1,4 @@
+Sıvı cam: sekmeler arasında kayan saydam cam.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Prizma TV bölümü: favori kanallarını kumandadan aç, TV'de oynayanı gör ve yönet.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

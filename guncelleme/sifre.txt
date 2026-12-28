@@ -1,3 +1,4 @@
+Sıvı cam: sekmeler arasında kayan saydam cam.
 Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte. Ayarlarda sıkışan Kilitlenme satırı düzeldi.
 Şeritteki düğmeler sağda, logonun üstünde ve saydam.
 Dosya Yöneticisi adı geri geldi.

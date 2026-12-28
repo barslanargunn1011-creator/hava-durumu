@@ -80,12 +80,13 @@ private fun Ekran() {
         }
         Kart {
             Text("Ne kadar açık kalsın", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp))
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val cam = rememberSiviCam()
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp).clip(RoundedCornerShape(28.dp)).background(Color.White).padding(4.dp).siviCam(cam, listOf(10, 30, 60, 0).indexOf(sure), Yesil, false)) {
                 listOf(10 to "10 sn", 30 to "30 sn", 60 to "1 dk", 0 to "Hep").forEach { (s, ad) ->
                     val sec = s == sure
-                    Box(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(if (sec) Yesil else Color.White)
+                    Box(Modifier.weight(1f).height(46.dp).camYer(cam, listOf(10, 30, 60, 0).indexOf(s)).clip(RoundedCornerShape(24.dp))
                         .clickable(role = Role.RadioButton) { sure = s; Ayar.sureYaz(c, s) }, contentAlignment = Alignment.Center) {
-                        Text(ad, color = if (sec) Color.White else Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text(ad, color = if (sec) Yesil else Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

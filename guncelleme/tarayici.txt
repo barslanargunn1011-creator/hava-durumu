@@ -1,3 +1,4 @@
+Sıvı cam: sekmeler arasında kayan saydam cam.
 Yeni: Küçük pencere. Video oynarken başka uygulamaya geçince köşede oynamaya devam eder; Ayarlar'dan kapatılabilir.
 Yeni: Oynayan videonun görüntüsüne ya da köşesindeki düğmeye basınca tam ekran olur; geri tuşu kapatır.
 Yeni: Adresi kopyalama. Adres çubuğuna dokununca kopyala düğmesi çıkar; çubuğa basılı tutmak da kopyalar.

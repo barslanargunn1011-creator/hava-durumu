@@ -42,13 +42,13 @@ fun PanelliHarita(oran: Float, harita: @Composable (Dp) -> Unit, ust: @Composabl
 /** Hatlar düğmesi ve yanındaki üç sekme. */
 @Composable
 fun AltCubuk(sekme: Int, modifier: Modifier = Modifier, hatlar: () -> Unit, sec: (Int) -> Unit) {
-    val p = LocalPal.current
+    val p = LocalPal.current; val cam = rememberSiviCam()
     Row(modifier.navigationBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth().height(66.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(66.dp).glass(p, CircleShape).background(p.bg.copy(alpha = .85f)).clickable(onClickLabel = "Hatlar", onClick = hatlar), contentAlignment = Alignment.Center) { Canvas(Modifier.size(32.dp)) { aracOn(Tur.OTOBUS) } }
-        Row(Modifier.weight(1f).fillMaxHeight().glass(p, CircleShape).background(p.bg.copy(alpha = .85f)).padding(6.dp)) {
+        Row(Modifier.weight(1f).fillMaxHeight().glass(p, CircleShape).background(p.bg.copy(alpha = .7f)).padding(6.dp).siviCam(cam, sekme, p.accent, p.dark)) {
             listOf(Line.HOME to "Ana sayfa", Line.HEART to "Favoriler", Line.SEARCH to "Ara").forEachIndexed { i, (s, ad) ->
                 val on = i == sekme
-                Column(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(if (on) p.accent.copy(alpha = .16f) else Color.Transparent).clickable { sec(i) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Column(Modifier.weight(1f).fillMaxHeight().camYer(cam, i).clip(CircleShape).clickable { sec(i) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     LineIcon(s, if (on) p.accent else p.muted, 21.dp); Text(ad, Modifier.padding(top = 3.dp), color = if (on) p.accent else p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }

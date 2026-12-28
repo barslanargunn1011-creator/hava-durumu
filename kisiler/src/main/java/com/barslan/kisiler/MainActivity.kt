@@ -560,7 +560,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
                 // Seçimi varsayılan arama uygulaması olan Telefon tutar
                 Link("Arama ekranı") {
                     val ok = runCatching { context.startActivity(Intent("com.barslan.telefon.ARAMA_EKRANI").setPackage("com.barslan.telefon").putExtra("number", first)) }.isSuccess
-                    if (!ok) android.widget.Toast.makeText(context, "Önce Telefon'u Burak Store'dan güncelle", android.widget.Toast.LENGTH_LONG).show()
+                    if (!ok) android.widget.Toast.makeText(context, "Önce Telefon'u Prizma Store'dan güncelle", android.widget.Toast.LENGTH_LONG).show()
                 }
                 HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE)
             }

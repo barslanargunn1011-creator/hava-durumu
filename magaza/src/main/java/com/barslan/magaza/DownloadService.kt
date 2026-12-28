@@ -24,7 +24,7 @@ object Progress {
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).putExtra("tab", 1).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = Notification.Builder(c, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(app?.name ?: "Burak Store").setContentText(text).setContentIntent(open)
+            .setContentTitle(app?.name ?: "Prizma Store").setContentText(text).setContentIntent(open)
             .setProgress(100, maxOf(0, pct), pct < 0).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
             .setCategory(Notification.CATEGORY_PROGRESS)
         val waiting = Store.busy.count { it.value == "Sırada" }

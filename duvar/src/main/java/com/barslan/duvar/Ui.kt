@@ -64,12 +64,12 @@ fun Modifier.glass(p: Pal, shape: Shape = RoundedCornerShape(26.dp)): Modifier =
 
 @Composable
 fun PillNav(items: List<Pair<Line, String>>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
-    val p = LocalPal.current
+    val p = LocalPal.current; val cam = rememberSiviCam()
     Row(modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp).fillMaxWidth().glass(p, RoundedCornerShape(32.dp))
-        .background(p.bg.copy(alpha = 0.85f)).padding(6.dp)) {
+        .background(p.bg.copy(alpha = 0.6f)).padding(6.dp).siviCam(cam, selected, p.accent, p.dark)) {
         items.forEachIndexed { i, (icon, label) ->
             val on = i == selected
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(if (on) p.accent.copy(alpha = 0.18f) else Color.Transparent)
+            Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(26.dp))
                 .clickable { onSelect(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 LineIcon(icon, if (on) p.accent else p.muted, 22.dp)
                 Text(label, color = if (on) p.accent else p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 3.dp))

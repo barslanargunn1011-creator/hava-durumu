@@ -158,7 +158,7 @@ private fun Eski(card: Color, ink: Color, muted: Color) {
             if (durum == "koptu") Not("Bağlantı koptu. Yeni telefonda karekodu yeniden okut.", Color(0xFFFF453A))
             if (kurulu(c, "com.barslan.sifre")) Not("Önce şunu kontrol et: Kasa yeni telefonda ana şifreni sorar. Hatırlamıyorsan bu telefonu sıfırlama.", Color(0xFFFF9F0A))
             Head("1. Yeni telefona Yedekle'yi kur", muted)
-            Section(card) { ActionRow("⬇", Blue, if (magaza) "Karekodu gizle" else "Burak Store karekodunu göster", "Yeni telefonun kamerasıyla okut, Store'dan Yedekle'yi yükle", true, ink, muted) { magaza = !magaza }
+            Section(card) { ActionRow("⬇", Blue, if (magaza) "Karekodu gizle" else "Prizma Store karekodunu göster", "Yeni telefonun kamerasıyla okut, Store'dan Yedekle'yi yükle", true, ink, muted) { magaza = !magaza }
                 if (magaza) Box(Modifier.fillMaxWidth().padding(bottom = 20.dp), contentAlignment = Alignment.Center) { KareKutu(STORE, 210) } }
             Head("2. Bu karekodu yeni telefondan okut", muted)
             Section(card) { Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -191,7 +191,7 @@ private fun Yeni(card: Color, ink: Color, muted: Color) {
                 Text(ek.joinToString(", ") { ad(it) }, color = ink, fontSize = 15.sp, lineHeight = 21.sp)
                 Text("Verileri geldi, uygulamalar kurulunca kendiliğinden yerleşir.", color = muted, fontSize = 13.sp)
                 val store = kurulu(c, "com.barslan.magaza")
-                Button({ runCatching { c.startActivity(if (store) Intent().setClassName("com.barslan.magaza", "com.barslan.magaza.MainActivity").putExtra("kur", ek.toTypedArray()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else Intent(Intent.ACTION_VIEW, Uri.parse(STORE))) } }, Modifier.fillMaxWidth()) { Text(if (store) "Hepsini Burak Store'dan kur" else "Önce Burak Store'u indir") }
+                Button({ runCatching { c.startActivity(if (store) Intent().setClassName("com.barslan.magaza", "com.barslan.magaza.MainActivity").putExtra("kur", ek.toTypedArray()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else Intent(Intent.ACTION_VIEW, Uri.parse(STORE))) } }, Modifier.fillMaxWidth()) { Text(if (store) "Hepsini Prizma Store'dan kur" else "Önce Prizma Store'u indir") }
             } } }
         val not = listOfNotNull(
             "Kasa ilk açılışta ana şifreni sorar.".takeIf { "com.barslan.sifre" in al }, "Mektup'ta hesap şifresini bir kez yeniden gir.".takeIf { "com.barslan.eposta" in al }, "Ödemeler'deki kart numaralarını yeniden yaz; güvenlik için eski telefondan çıkmazlar.".takeIf { "com.barslan.abonelik" in al },

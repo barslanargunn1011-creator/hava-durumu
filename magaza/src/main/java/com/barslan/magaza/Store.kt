@@ -22,7 +22,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
 
-/** Burak Store'daki bir uygulama. */
+/** Prizma Store'daki bir uygulama. */
 data class App(
     val pkg: String, val apk: String, val name: String, val about: String, val color: Long, val category: String
 )
@@ -69,7 +69,7 @@ val CATALOG = listOf(
     App("com.barslan.sarj", "sarj-ekrani.apk", "Şarj Ekranı", "Şarja takınca ışıldayan halka, yüzde ve dolma süresi; yatayda büyük saat", 0xFF0B7F5C, "Araçlar"),
     App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı Türkçe klavye: kaydırarak yazma, öneriler, kısayollar, pano, temalar", 0xFF2B5BE0, "Araçlar"),
     App("com.barslan.belge", "belge.apk", "Belge Görüntüleyici", "PDF, Word, Excel, PowerPoint ve metin dosyalarını açar", 0xFF5AC8FA, "Araçlar"),
-    App("com.barslan.magaza", "burak-store.apk", "Burak Store", "Uygulamaları yükle ve güncelle", 0xFF5E5CE6, "Araçlar"),
+    App("com.barslan.magaza", "burak-store.apk", "Prizma Store", "Uygulamaları yükle ve güncelle", 0xFF6761E0, "Araçlar"),
 )
 
 /** apps.json'daki bilgi: sürüm numarası (her değişiklikte artar), son değişiklik ve boyut. */
@@ -101,7 +101,7 @@ object Store {
         if (Build.VERSION.SDK_INT >= 28) i.longVersionCode else @Suppress("DEPRECATION") i.versionCode.toLong()
     }.getOrNull()
 
-    /** MüzikTube kendi sürüm numarasını kullanır: onun için Burak Store'un son kurduğu sürüm saklanır. */
+    /** MüzikTube kendi sürüm numarasını kullanır: onun için Prizma Store'un son kurduğu sürüm saklanır. */
     private fun storedVersion(c: Context, pkg: String) = prefs(c).getLong("v_$pkg", -1)
     private fun ownVersioning(pkg: String) = pkg == "com.barslan.muziktube"
 
@@ -249,11 +249,11 @@ object Store {
             val pi = c.packageManager.packageInstaller
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
                 setAppPackageName(app.pkg)
-                // Android 12+: Burak Store'un kurduğu uygulamalar sonraki güncellemelerde onay istemeden güncellenir
+                // Android 12+: Prizma Store'un kurduğu uygulamalar sonraki güncellemelerde onay istemeden güncellenir
                 if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
                 if (Build.VERSION.SDK_INT >= 34) {
                     setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
-                    // Burak Store bu uygulamanın güncelleme sahibi olsun: sonraki güncellemeler onaysız
+                    // Prizma Store bu uygulamanın güncelleme sahibi olsun: sonraki güncellemeler onaysız
                     setRequestUpdateOwnership(true)
                 }
             }
@@ -484,7 +484,7 @@ class InstallReceiver : BroadcastReceiver() {
     }
 }
 
-/** Periyodik kontrol: sabit bildirimi yeniler, güncellemeleri indirip kurar (Android 12+ Burak Store'un kurduklarında onaysız). */
+/** Periyodik kontrol: sabit bildirimi yeniler, güncellemeleri indirip kurar (Android 12+ Prizma Store'un kurduklarında onaysız). */
 class UpdateJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         Thread {

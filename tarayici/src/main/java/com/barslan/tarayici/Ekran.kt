@@ -238,8 +238,9 @@ private fun Sekmeler(m: Motor, kapat: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Box(Modifier.size(52.dp).clip(CircleShape).background(Color(0xFF1F6FEB)).clickable { m.yeni(gizli = gizli); kapat() }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, if (gizli) "Yeni gizli sekme" else "Yeni sekme", Modifier.size(28.dp), tint = Color.White) }
-            Row(Modifier.clip(CircleShape).background(Kutu).padding(4.dp)) { listOf(false, true).forEach { g -> val n = m.sekmeler.count { it.gizli == g }
-                Row(Modifier.clip(CircleShape).background(if (g == gizli) Kart else Color.Transparent).clickable { gizli = g }.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { if (g) Icon(Icons.Outlined.VisibilityOff, null, Modifier.padding(end = 6.dp).size(18.dp), tint = Yazi); Text(if (g) "Gizli $n" else "$n sekme", color = Yazi, fontSize = 15.sp, fontWeight = if (g == gizli) FontWeight.Bold else FontWeight.Normal) } } }
+            val cam = rememberSiviCam()
+            Row(Modifier.clip(CircleShape).background(Kutu).padding(4.dp).siviCam(cam, if (gizli) 1 else 0, Mavi, Yazi.red > .5f, false)) { listOf(false, true).forEach { g -> val n = m.sekmeler.count { it.gizli == g }
+                Row(Modifier.camYer(cam, if (g) 1 else 0).clip(CircleShape).clickable { gizli = g }.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) { if (g) Icon(Icons.Outlined.VisibilityOff, null, Modifier.padding(end = 6.dp).size(18.dp), tint = Yazi); Text(if (g) "Gizli $n" else "$n sekme", color = Yazi, fontSize = 15.sp, fontWeight = if (g == gizli) FontWeight.Bold else FontWeight.Normal) } } }
             TextButton(kapat) { Text("Bitti", color = Mavi, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
         }
     }

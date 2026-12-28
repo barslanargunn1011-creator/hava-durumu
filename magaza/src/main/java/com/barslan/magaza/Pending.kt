@@ -59,7 +59,7 @@ class PendingReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == Pending.ALL) {
             if (Store.remote.isEmpty()) Store.loadCached(c)
-            // Burak Store en sona: kendini güncelleyince kapanır
+            // Prizma Store en sona: kendini güncelleyince kapanır
             Store.download(c.applicationContext, Store.updates(c).sortedBy { it.pkg == c.packageName })
         }
         Pending.update(c)

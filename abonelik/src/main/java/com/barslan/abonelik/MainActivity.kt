@@ -260,21 +260,21 @@ fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, tra
 @Composable
 fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
     val items = listOf("Özet", "Abonelik", "Fatura", "Kartlar", "Ödemeler", "Harcama", "Ayarlar")
-    val grad = Brush.horizontalGradient(listOf(Accent, Color(0xFF8B5CF6)))
+    val cam = rememberSiviCam()
     Row(
         modifier.navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 14.dp).shadow(16.dp, RoundedCornerShape(50))
-            .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.95f)).padding(6.dp),
+            .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(6.dp).siviCam(cam, tab, Accent, false),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items.forEachIndexed { i, t ->
             val sel = i == tab
             Row(
-                Modifier.clip(RoundedCornerShape(50)).then(if (sel) Modifier.background(grad) else Modifier)
+                Modifier.camYer(cam, i).clip(RoundedCornerShape(50))
                     .clickable { onTab(i) }.padding(horizontal = if (sel) 11.dp else 8.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(NAV_ICONS[i], t, Modifier.size(20.dp), tint = if (sel) Color.White else Muted)
-                if (sel) Text(t, Modifier.padding(start = 6.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Icon(NAV_ICONS[i], t, Modifier.size(20.dp), tint = if (sel) Accent else Muted)
+                if (sel) Text(t, Modifier.padding(start = 6.dp), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
         }
     }

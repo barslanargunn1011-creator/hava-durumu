@@ -89,15 +89,16 @@ fun EmptyState(icon: ImageVector, color: Color, title: String, text: String, act
 /** Ödeme sıklığı: Hafta / Ay / Yıl tek satırlık segment kontrolü. */
 @Composable
 fun CycleSegments(selected: Cycle, onPick: (Cycle) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x1216192B)).padding(4.dp)) {
+    val cam = rememberSiviCam()
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x1216192B)).padding(4.dp).siviCam(cam, selected.ordinal, Accent, false)) {
         Cycle.values().forEach { cy ->
             val on = selected == cy
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (on) Accent else Color.Transparent)
+                Modifier.weight(1f).camYer(cam, cy.ordinal).clip(RoundedCornerShape(12.dp))
                     .clickable { onPick(cy) }.padding(vertical = 11.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(cy.label, color = if (on) Color.White else Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(cy.label, color = if (on) Accent else Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
         }
     }

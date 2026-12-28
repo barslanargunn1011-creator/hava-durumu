@@ -1,3 +1,4 @@
+Sıvı cam: sekmeler arasında kayan saydam cam.
 Yeni: Kredi, taksit ve KDV. Aylık taksit, toplam faiz, ödeme planı ve peşin mi taksit mi karşılaştırması.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

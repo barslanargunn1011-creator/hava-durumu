@@ -1,3 +1,4 @@
+Sıvı cam: sekmeler arasında kayan saydam cam.
 Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte.
 Şeritteki düğmeler sağda, logonun üstünde ve saydam.
 Yeni adı Yuva. Ana ekranın üstünde isim şeridi.

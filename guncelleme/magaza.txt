@@ -1,3 +1,4 @@
+Yeni adı Prizma Store. Yeni simge, iki renkli üst ve alt çubuk, sekmeler arasında kayan sıvı cam.
 Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte. Ara, Uygulamalarım, Ayarlar ve uygulama sayfalarında da var.
 Arama ve ayarlar şeridin içinde.
 Dolap'ın adı yeniden Dosya Yöneticisi.

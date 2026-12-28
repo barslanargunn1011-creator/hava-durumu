@@ -177,16 +177,16 @@ private val NAV = listOf("Takvim" to Icons.Outlined.CalendarMonth, "İzin" to Ic
 
 /** Alt menü: ekran boyunca, büyük ikon ve altında her zaman adı. */
 @Composable
-fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) = Row(
+fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) { val cam = rememberSiviCam(); Row(
     modifier.navigationBarsPadding().padding(horizontal = 12.dp).padding(bottom = 10.dp).fillMaxWidth().shadow(16.dp, RoundedCornerShape(30.dp)).clip(RoundedCornerShape(30.dp))
-        .background(Color.White.copy(alpha = 0.97f)).padding(6.dp), verticalAlignment = Alignment.CenterVertically
+        .background(Color.White.copy(alpha = 0.9f)).padding(6.dp).siviCam(cam, tab, Accent, false), verticalAlignment = Alignment.CenterVertically
 ) {
     NAV.forEachIndexed { i, (t, ic) ->
         val sel = i == tab
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).then(if (sel) Modifier.background(HeroBrush) else Modifier).clickable { onTab(i) }
+        Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(24.dp)).clickable { onTab(i) }
             .padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(ic, null, Modifier.size(32.dp), tint = if (sel) Color.White else Ink)
-            Text(t, Modifier.padding(top = 2.dp), color = if (sel) Color.White else Ink, fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            Icon(ic, null, Modifier.size(32.dp), tint = if (sel) Accent else Ink)
+            Text(t, Modifier.padding(top = 2.dp), color = if (sel) Accent else Ink, fontSize = 13.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
         }
     }
-}
+} }

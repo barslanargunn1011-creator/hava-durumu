@@ -285,10 +285,11 @@ private fun Home(
                         .padding(horizontal = 16.dp, vertical = 8.dp), color = ACCENT, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 } else {
                     // Notlar / Yapılacaklar: cam hap sekmeler
-                    Row(Modifier.glass(RoundedCornerShape(26.dp), elevation = 4.dp).padding(4.dp)) {
+                    val cam = rememberSiviCam()
+                    Row(Modifier.glass(RoundedCornerShape(26.dp), elevation = 4.dp).padding(4.dp).siviCam(cam, tab, Color(0xFFB87300), false)) {
                         listOf("Notlar", "Yapılacaklar").forEachIndexed { i, t ->
-                            Text(t, Modifier.clip(RoundedCornerShape(22.dp)).background(if (tab == i) INK else Color.Transparent).clickable { setTab(i) }
-                                .padding(horizontal = 18.dp, vertical = 9.dp), color = if (tab == i) Color.White else INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                            Text(t, Modifier.camYer(cam, i).clip(RoundedCornerShape(22.dp)).clickable { setTab(i) }
+                                .padding(horizontal = 18.dp, vertical = 9.dp), color = INK, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     Spacer(Modifier.weight(1f))
@@ -631,8 +632,8 @@ private fun Editor(note: Note, onDone: (Note?) -> Unit, onDelete: () -> Unit, on
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             // Üst cam çubuk
+            IsimSeridi(if (secret) "Gizli not" else if (note.id == 0L) "Yeni not" else "Not", "", 0xFFC47F00, 0xFFEFAF1F, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), { finish() })
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassIcon({ finish() }) { LineIcon(Line.BACK, INK, 22.dp) }
                 Spacer(Modifier.weight(1f))
                 if (!secret) GlassIcon({ pickReminder() }) { LineIcon(Line.ALARM, INK, 20.dp) }
                 Spacer(Modifier.width(8.dp))
@@ -990,9 +991,9 @@ private fun Trash(list: List<Note>, onBack: () -> Unit, onRestore: (Note) -> Uni
     var empty by remember { mutableStateOf(false) }
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlassIcon(onBack) { Text("‹", fontSize = 28.sp, color = INK) }
-            Text("Çöp kutusu", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = INK, modifier = Modifier.weight(1f).padding(start = 12.dp))
+        IsimSeridi("Çöp kutusu", "", 0xFFC47F00, 0xFFEFAF1F, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), onBack)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(1f))
             if (list.isNotEmpty()) Text("Boşalt", Modifier.glass(RoundedCornerShape(20.dp), elevation = 3.dp).clickable { empty = true }
                 .padding(horizontal = 16.dp, vertical = 8.dp), color = RED, fontWeight = FontWeight.SemiBold)
         }
@@ -1090,10 +1091,7 @@ private fun SecretNotes(list: List<Note>, onBack: () -> Unit, onOpen: (Note) -> 
     val listState = rememberLazyStaggeredGridState()
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                GlassIcon(onBack) { Text("‹", fontSize = 26.sp, color = INK) }
-                Text("Gizli notlar", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = INK, modifier = Modifier.padding(start = 12.dp))
-            }
+            IsimSeridi("Gizli notlar", "", 0xFFC47F00, 0xFFEFAF1F, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), onBack)
             NotesGrid(live, live.size, grid, emptySet(), onOpen = onOpen, onSelect = {}, state = listState)
         }
         Box(

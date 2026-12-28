@@ -191,9 +191,10 @@ private fun Pad() {
     val p = LocalPal.current
     var touch by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(Modifier.glass(p, RoundedCornerShape(22.dp)).padding(4.dp)) {
+        val cam = rememberSiviCam()
+        Row(Modifier.glass(p, RoundedCornerShape(22.dp)).padding(4.dp).siviCam(cam, if (touch) 1 else 0, p.accent, p.dark)) {
             listOf("Tuşlar" to false, "Dokunmatik" to true).forEach { (t, v) ->
-                Text(t, Modifier.clip(RoundedCornerShape(18.dp)).background(if (touch == v) p.accent.copy(alpha = 0.3f) else Color.Transparent).clickable { touch = v }.padding(horizontal = 18.dp, vertical = 8.dp),
+                Text(t, Modifier.camYer(cam, if (v) 1 else 0).clip(RoundedCornerShape(18.dp)).clickable { touch = v }.padding(horizontal = 18.dp, vertical = 8.dp),
                     color = if (touch == v) Color.White else p.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }

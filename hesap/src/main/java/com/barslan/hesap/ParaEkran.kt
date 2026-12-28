@@ -79,10 +79,10 @@ private fun Alan(ad: String, birim: String, d: MutableState<String>, tamSayi: Bo
 }
 
 @Composable
-private fun Secim(l: List<String>, i: Int, sec: (Int) -> Unit) = Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(50)).background(Kart).padding(4.dp)) {
-    l.forEachIndexed { k, t -> Text(t, Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (k == i) Turuncu else Color.Transparent).clickable { sec(k) }.padding(vertical = 10.dp),
-        color = if (k == i) Color.Black else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1) }
-}
+private fun Secim(l: List<String>, i: Int, sec: (Int) -> Unit) { val cam = rememberSiviCam(); Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(50)).background(Kart).padding(4.dp).siviCam(cam, i, Turuncu, true)) {
+    l.forEachIndexed { k, t -> Text(t, Modifier.weight(1f).camYer(cam, k).clip(RoundedCornerShape(50)).clickable { sec(k) }.padding(vertical = 10.dp),
+        color = if (k == i) Turuncu else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1) }
+} }
 
 @Composable
 private fun Sonuc(baslik: String, buyuk: String, l: List<Pair<String, String>>, alt: @Composable ColumnScope.() -> Unit = {}) =

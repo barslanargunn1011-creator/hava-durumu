@@ -199,7 +199,7 @@ object Odemeler {
         if (runCatching { c.packageManager.getPackageInfo("com.barslan.abonelik", 0) }.exceptionOrNull() is PackageManager.NameNotFoundException) return "Ödemeler kurulu değil"
         val r = runCatching { c.contentResolver.call(Uri.parse("content://com.barslan.abonelik.ekle"), "fatura", null, Bundle().apply {
             putString("name", "MTV " + car.plate.ifBlank { car.name }); putDouble("amount", car.mtv); putLong("start", m.nominal.toEpochDay()); putInt("months", 6) }) }.getOrNull()
-        return when (r?.getString("sonuc")) { "eklendi" -> "Ödemeler'e eklendi"; "guncellendi" -> "Ödemeler'deki tutar güncellendi"; else -> "Eklenemedi. Ödemeler'i Burak Store'dan güncelle." }
+        return when (r?.getString("sonuc")) { "eklendi" -> "Ödemeler'e eklendi"; "guncellendi" -> "Ödemeler'deki tutar güncellendi"; else -> "Eklenemedi. Ödemeler'i Prizma Store'dan güncelle." }
     }
 }
 

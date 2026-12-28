@@ -20,9 +20,9 @@ class Pal(val dark: Boolean) {
     val ink = if (dark) Color(0xFFF2F4F8) else Color(0xFF14161C)
     val muted = if (dark) Color(0xFF9AA1AE) else Color(0xFF6B7280)
     val line = if (dark) Color(0x0FFFFFFF) else Color(0x14000000)
-    val accent = if (dark) Color(0xFF4D8DFF) else Color(0xFF2563EB)
+    val accent = if (dark) Color(0xFFA9A4FF) else Color(0xFF5750D6)
     /** Dolu düğme (Yükle / Güncelle). */
-    val fill = Color(0xFF2B6FEA)
+    val fill = Color(0xFF6761E0)
     val good = if (dark) Color(0xFF5FD98A) else Color(0xFF1B8A45)
     val bad = if (dark) Color(0xFFFF7A70) else Color(0xFFD3302A)
     val glassTop = if (dark) Color.White.copy(alpha = 0.13f) else Color.White.copy(alpha = 0.74f)

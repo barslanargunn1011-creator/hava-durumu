@@ -349,11 +349,12 @@ private fun Screen(dark: Boolean, tasi: () -> Unit) {
                 ActionRow("▤", Purple, "Klasör", folderName, true, ink, muted) { tree.launch(null) }
                 Hairline(muted)
                 Column(Modifier.padding(16.dp)) {
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(muted.copy(alpha = 0.15f)).padding(3.dp)) {
+                    val cam = rememberSiviCam()
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(muted.copy(alpha = 0.15f)).padding(3.dp).siviCam(cam, when (period) { 0 -> 0; 1 -> 1; else -> 2 }, ink, ink.red > .5f, false)) {
                         listOf(0 to "Kapalı", 1 to "Her gün", 7 to "Her hafta").forEach { (d, label) ->
                             val sel = period == d
                             Box(
-                                Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(if (sel) card else Color.Transparent)
+                                Modifier.weight(1f).camYer(cam, when (d) { 0 -> 0; 1 -> 1; else -> 2 }).clip(RoundedCornerShape(15.dp))
                                     .clickable(enabled = folder != null || d == 0) { setAuto(d) }
                                     .padding(vertical = 9.dp),
                                 contentAlignment = Alignment.Center

@@ -98,8 +98,9 @@ private fun Sayfa(t: Tema, baslik: String, geri: (() -> Unit)?, sag: @Composable
 
 @Composable
 private fun Secenek(l: List<String>, secili: Int, t: Tema, sec: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(t.dugme).padding(4.dp)) {
-        l.forEachIndexed { i, s -> Text(s, Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (i == secili) t.vurgu else Color.Transparent).clickable { sec(i) }.padding(vertical = 11.dp), color = if (i == secili) t.vurguYazi else t.yazi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1) }
+    val cam = rememberSiviCam()
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(t.dugme).padding(4.dp).siviCam(cam, secili, t.vurgu, t.yazi.red > .5f)) {
+        l.forEachIndexed { i, s -> Text(s, Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(50)).clickable { sec(i) }.padding(vertical = 11.dp), color = if (i == secili) t.vurgu else t.yazi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1) }
     }
 }
 

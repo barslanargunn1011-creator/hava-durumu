@@ -41,6 +41,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -219,15 +221,15 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
             Column(Modifier.fillMaxWidth().frost(p, haze, RectangleShape, border = false).statusBarsPadding().height(head)) {
                 when (tab) {
                     HOME -> {
-                        IsimSeridi("Burak Store", if (updates.isNotEmpty()) "${updates.size} güncelleme" else "${CATALOG.size} uygulama", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+                        IsimSeridi("Prizma Store", if (updates.isNotEmpty()) "${updates.size} güncelleme" else "${CATALOG.size} uygulama", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
                             SeritDugme({ tab = SEARCH }) { if (Store.loading.value) CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp) else LineIcon(Line.SEARCH, Color.White, 20.dp) }
                             SeritDugme({ stack.add(Page.Prefs) }) { LineIcon(Line.GEAR, Color.White, 20.dp) }
                         }
                         Spacer(Modifier.weight(1f))
                         Tabs(p, listOf("Sana özel", "Kategoriler", "Tümü"), section) { section = it }
                     }
-                    SEARCH -> { IsimSeridi("Burak Store", "Ara", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)); SearchField(p, query) { query = it } }
-                    else -> IsimSeridi("Burak Store", "Uygulamalarım", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) { SeritDugme({ stack.add(Page.Prefs) }) { LineIcon(Line.GEAR, Color.White, 20.dp) } }
+                    SEARCH -> { IsimSeridi("Prizma Store", "Ara", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)); SearchField(p, query) { query = it } }
+                    else -> IsimSeridi("Prizma Store", "Uygulamalarım", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) { SeritDugme({ stack.add(Page.Prefs) }) { LineIcon(Line.GEAR, Color.White, 20.dp) } }
                 }
             }
 
@@ -251,12 +253,12 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
 // ---- Çubuklar ----
 @Composable
 private fun Tabs(p: Pal, names: List<String>, sel: Int, set: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val cam = rememberSiviCam()
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp).clip(RoundedCornerShape(24.dp)).background(p.card).padding(4.dp).siviCam(cam, sel, p.accent, p.dark)) {
         names.forEachIndexed { i, n ->
             val on = i == sel
-            Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(if (on) p.accent else p.card)
-                .clickable(role = Role.Tab) { set(i) }, contentAlignment = Alignment.Center) {
-                Text(n, color = if (on) Color.White else p.ink, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            Box(Modifier.weight(1f).height(38.dp).camYer(cam, i).clip(RoundedCornerShape(19.dp)).clickable(role = Role.Tab) { set(i) }, contentAlignment = Alignment.Center) {
+                Text(n, color = if (on) p.accent else p.ink, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
             }
         }
     }
@@ -265,22 +267,23 @@ private fun Tabs(p: Pal, names: List<String>, sel: Int, set: (Int) -> Unit) {
 
 @Composable
 private fun NavPill(p: Pal, haze: HazeState, tab: Int, badge: Int, m: Modifier, set: (Int) -> Unit) {
+    val cam = rememberSiviCam()
     Row(m.navigationBarsPadding().padding(horizontal = 28.dp, vertical = 12.dp).fillMaxWidth().widthIn(max = 420.dp)
-        .frost(p, haze, RoundedCornerShape(34.dp)).padding(6.dp)) {
+        .shadow(12.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).drawBehind { ikiRenk(.665f) }.padding(6.dp).siviCam(cam, listOf(HOME, SEARCH, MINE).indexOf(tab), if (tab == MINE) MOR else Color.White, tab != MINE, false)) {
         listOf(Triple(Nav.IZGARA, "Uygulamalar", HOME), Triple(Nav.ARA, "Ara", SEARCH), Triple(Nav.INDIRME, "Uygulamalarım", MINE)).forEach { (ic, label, i) ->
-            val on = tab == i
-            Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Tab) { set(i) }.padding(vertical = 5.dp),
+            val renk = if (i == MINE) MOR else SEFTALI
+            Column(Modifier.weight(1f).camYer(cam, listOf(HOME, SEARCH, MINE).indexOf(i)).clip(RoundedCornerShape(28.dp)).clickable(role = Role.Tab) { set(i) }.padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Box {
-                    Box(Modifier.size(56.dp, 30.dp).clip(CircleShape).background(if (on) p.accent.copy(alpha = 0.20f) else Color.Transparent), contentAlignment = Alignment.Center) {
-                        NavIkon(ic, if (on) p.accent else p.muted, 22.dp)
+                    Box(Modifier.size(56.dp, 30.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
+                        NavIkon(ic, renk, 22.dp)
                     }
                     if (i == MINE && badge > 0) Box(Modifier.align(Alignment.TopEnd).height(17.dp).widthIn(min = 17.dp).clip(CircleShape)
                         .background(Color(0xFFD3302A)).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                         Text("$badge", color = Color.White, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                Text(label, Modifier.padding(top = 2.dp), color = if (on) p.ink else p.muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(label, Modifier.padding(top = 2.dp), color = renk, fontSize = 11.sp, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1)
             }
         }
     }
@@ -647,7 +650,7 @@ private fun Prefs(p: Pal) {
                 go(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName))
             }
         }
-        Text("İlk güncellemede Android bir kez \"Güncelle\" onayı isteyebilir. Burak Store'dan kurulan uygulamalar (Android 12 ve üstü) sonraki güncellemelerde onaysız güncellenir.\n\nXiaomi'de otomatik güncellemenin kaçmaması için: Ayarlar › Uygulamalar › Burak Store › Otomatik başlatma'yı aç ve pil kısıtlamasını kaldır.",
+        Text("İlk güncellemede Android bir kez \"Güncelle\" onayı isteyebilir. Prizma Store'dan kurulan uygulamalar (Android 12 ve üstü) sonraki güncellemelerde onaysız güncellenir.\n\nXiaomi'de otomatik güncellemenin kaçmaması için: Ayarlar › Uygulamalar › Prizma Store › Otomatik başlatma'yı aç ve pil kısıtlamasını kaldır.",
             Modifier.padding(8.dp, 16.dp), color = p.muted, fontSize = 13.sp, lineHeight = 19.sp)
     }
 }
@@ -745,7 +748,7 @@ private fun ActionButton(p: Pal, app: App, m: Modifier = Modifier, openFilled: B
 
 private fun updateAll(c: Context, list: List<App>) {
     if (!Store.hasPermission(c)) { askPermission(c); return }
-    // Burak Store en sona: kendini güncelleyince kapanır
+    // Prizma Store en sona: kendini güncelleyince kapanır
     Store.download(c.applicationContext, list.sortedBy { it.pkg == c.packageName })
 }
 
