@@ -53,6 +53,10 @@ object Tff {
     private fun durum(skor: Boolean, ts: Long) = if (!skor) "preMatch" else if (System.currentTimeMillis() < ts + 112 * 60_000L) "live" else "matchEnded"
     private fun parca(slug: String): Pair<TffLig, Int>? { val p = slug.split(":"); return TFF_LIGLER.firstOrNull { p.size == 3 && it.sayfa == p[1].toIntOrNull() }?.let { it to p[2].toInt() } }
     fun bos(id: Int, slug: String): Mac? = parca(slug)?.let { (l, _) -> val t = Takim(0, "", "", "", ""); Mac(id, t, t, "preMatch", 0, null, null, null, null, l.lig.copy(slug = slug), 0, 0, 0, true) }
+    /** Grubun oynanmış haftalarındaki bütün maçlar. */
+    fun grupMaclari(l: TffLig, grup: Int): List<Mac> { val s = sayfa(l, grup, 0, 300_000); val havuz = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }
+        try { return s.maclar + (1 until s.hafta).map { h -> havuz.submit(java.util.concurrent.Callable { runCatching { sayfa(l, s.grup, h, if (h < s.hafta - 1) 20L * 86_400_000 else 3_600_000L).maclar }.getOrDefault(emptyList()) }) }.flatMap { it.get() } } finally { havuz.shutdown() }
+    }
     /** Bu haftayla bir öncesi ve sonrası; bütün sezon inene kadar günün listesi bununla dolar. */
     fun yakinMaclar(id: Int, slug: String, omur: Long): List<Mac> {
         val (l, g) = parca(slug) ?: return emptyList(); val s = sayfa(l, g, 0, omur)
@@ -62,6 +66,41 @@ object Tff {
     fun takimMaclari(id: Int, slug: String, omur: Long): List<Mac> {
         val (l, g) = parca(slug) ?: return emptyList(); val s = sayfa(l, g, 0, omur); val havuz = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }
         try { return (1..s.haftalar).map { h -> havuz.submit(java.util.concurrent.Callable { if (h == s.hafta) s.maclar else runCatching { sayfa(l, g, h, if (h < s.hafta - 1) 20L * 86_400_000 else if (h <= s.hafta + 1) 3_600_000L else 24 * 3_600_000L).maclar }.getOrDefault(emptyList()) }) }.flatMap { it.get() }.filter { it.ev.id == id || it.dep.id == id }.distinctBy { it.id }.sortedBy { it.ts } } finally { havuz.shutdown() }
+    }
+
+    private val BILGI = Regex("OyuncuDisplay1_oyuncuBilgileri_([\\w]+)\"[^>]*>([^<]*)<")
+    private val AYLAR = listOf("ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık")
+    /** "28 Ocak 2000" ya da "28.01.2000" -> "2000-01-28" */
+    private fun isoTarih(s: String): String { val p = s.trim().split(" ", "."); if (p.size != 3) return ""; val ay = p[1].toIntOrNull() ?: (AYLAR.indexOf(p[1].lowercase(TR)) + 1); return if (ay in 1..12) "%04d-%02d-%02d".format(Locale.US, p[2].toIntOrNull() ?: return "", ay, p[0].toIntOrNull() ?: return "") else "" }
+    /** Federasyonun futbolcu sayfası: doğum yeri, sözleşme ve bugüne kadarki lisans hareketleri. */
+    fun oyuncu(id: String): OyuncuBilgi? {
+        val j = JSONObject(Depo.metin("${KOK}30&kisiId=$id", 3L * 86_400_000) { h ->
+            val b = BILGI.findAll(h).associate { it.groupValues[1].substringAfterLast("_") to duz(it.groupValues[2]) }; if (b["lblAdi"].isNullOrEmpty()) error("Sayfa değişmiş")
+            val i = h.indexOf("Yurt Dışına Çıkış Tarihi"); val t = if (i < 0) "" else h.substring(i); val l = JSONArray()
+            for (r in Regex("<tr[^>]*>(.*?)</tr>", RegexOption.DOT_MATCHES_ALL).findAll(t)) { val c = Regex("<td[^>]*>(.*?)</td>", RegexOption.DOT_MATCHES_ALL).findAll(r.groupValues[1]).map { duz(it.groupValues[1]) }.toList(); if (c.size >= 5 && Regex("\\d\\d\\.\\d\\d\\.\\d{4}").matches(c[4])) l.put(JSONArray(c.take(5))) }
+            JSONObject().put("ad", b["lblAdi"]).put("yer", b["Label1"].orEmpty()).put("dogum", b["Label2"].orEmpty()).put("ulke", b["Label3"].orEmpty()).put("kulup", b["Label5"].orEmpty()).put("bitis", b["Label9"].orEmpty()).put("k", l).toString() })
+        val k = j.getJSONArray("k").let { a -> (0 until a.length()).map { a.getJSONArray(it) } }.map { Triple(takimAd(it.getString(0)), baslik(it.getString(3)), isoTarih(it.getString(4))) }.filter { !it.second.startsWith("Vize") && !it.second.endsWith("Vize") }.sortedByDescending { it.third }
+        val dogum = isoTarih(j.y("dogum")); val yas = runCatching { java.time.Period.between(java.time.LocalDate.parse(dogum), java.time.LocalDate.now()).years }.getOrDefault(0)
+        return OyuncuBilgi(baslik(j.y("ad")), "", 0, yas, if (j.y("ulke") == "TC") "Türkiye" else j.y("ulke"), "", "", j.y("kulup").takeIf { it.isNotEmpty() }?.let { Takim(0, takimAd(it), kisa(it), "", "") }, emptyList(), dogum, baslik(j.y("yer")), isoTarih(j.y("bitis")), k)
+    }
+
+    /**
+     * Süper Lig ve 1. Lig oyuncusunun federasyondaki sözleşme bitişi. Federasyonun arama sayfası olmadığından oyuncu,
+     * takımının son maçlarının kadrosunda adıyla bulunur; doğum tarihi tutmuyorsa kabul edilmez.
+     */
+    fun sozlesme(takim: String, ad: String, dogum: String): String {
+        val adlar = EkVeri.sade(ad); if (adlar.isEmpty() || dogum.isEmpty()) return ""
+        for (l in listOf(TffLig(198, "Süper Lig"), TffLig(142, "1. Lig"))) {
+            val ilk = runCatching { sayfa(l, 0, 0, 6 * 3_600_000L) }.getOrNull() ?: continue
+            if (ilk.puan.none { EkVeri.benzer(it.takim.ad, takim) > 0 }) continue
+            for (h in ilk.hafta downTo maxOf(1, ilk.hafta - 3)) {
+                val m = (if (h == ilk.hafta) ilk.maclar else runCatching { sayfa(l, 0, h, 6 * 3_600_000L).maclar }.getOrDefault(emptyList())).firstOrNull { it.skorlu && (EkVeri.benzer(it.ev.ad, takim) > 0 || EkVeri.benzer(it.dep.ad, takim) > 0) } ?: continue
+                val d = runCatching { detay(m.id, m) }.getOrNull() ?: continue
+                val aday = (d.ev.oyuncular + d.dep.oyuncular).map { it.kisi }.distinctBy { it.id }.map { it to EkVeri.sade(it.ad).count { x -> x in adlar } }.filter { it.second > 0 }.sortedByDescending { it.second }.take(3)
+                for ((k, _) in aday) { val o = runCatching { oyuncu("${k.id}") }.getOrNull() ?: continue; if (o.dogum == dogum) return o.sozlesme }
+            }
+        }
+        return ""
     }
 
     private val ALAN = Regex("<(?:span|a|img)\\s+id=\"[^\"]*?(MacBilgiDisplay1|grdTakim1|grdTakim2)_([^\"]+)\"([^>]*)>([^<]*)")
@@ -75,13 +114,13 @@ object Tff {
         val l1 = j.y("l1").split(" ", limit = 2); val l2 = j.y("l2").split(" ", limit = 2); for (l in listOf(l1, l2)) if (l.size == 2 && l[0].toIntOrNull() != null) Depo.tffLogoYaz(l[0].toInt(), l[1])
         val t = Regex("([\\d.]{10})(?: - ([\\d:]+))?").find(ilk("lblTarih")); val s1 = ilk("lblTakim1Skor").toIntOrNull(); val s2 = ilk("Label12").toIntOrNull(); val ts = t?.let { tarih(it.groupValues[1], it.groupValues[2]) } ?: onceki?.ts ?: 0
         val mac = Mac(id, takim(l1[0].toIntOrNull() ?: 0, ilk("lnkTakim1"), onceki?.lig?.slug.orEmpty()), takim(l2[0].toIntOrNull() ?: 0, ilk("lnkTakim2"), onceki?.lig?.slug.orEmpty()), durum(s1 != null && s2 != null, ts), ts, s1, s2, null, null, onceki?.lig, onceki?.hafta ?: 0, 0, 0, true)
-        fun k(x: A) = Kisi(x.k, baslik(x.t), "")
+        fun k(x: A) = Kisi(x.k, baslik(x.t), "tff:${x.k}")
             fun dk(s: String) = Regex("(\\d+)(?:\\+(\\d+))?\\.dk").find(s)?.let { (it.groupValues[1].toInt()) to (it.groupValues[2].toIntOrNull() ?: 0) } ?: (0 to 0)
         val olay = ArrayList<Olay>(); val diz = ArrayList<Dizilis>()
         for ((n, ev) in listOf("1" to true, "2" to false)) { val x = a.filter { it.yan == n && it.ad.startsWith("rpt") }
             fun sat(b: String) = x.filter { it.ad.startsWith(b) }.groupBy { it.ad.substringAfter("ctl").substringBefore("_") }.toSortedMap().values.filter { s -> s.any { it.k > 0 } }
             fun ek(tur: Tur, kisi: Kisi, d: Pair<Int, Int>, diger: Kisi? = null) { olay += Olay(tur, ev, d.first + d.second, d.first * 100 + d.second, if (d.first > 45) 1 else 0, kisi, diger, "") }
-            for (s in sat("rptGoller")) { val z = s.first { it.k > 0 }; ek(when { "(K)" in z.t -> Tur.KENDI; "(P)" in z.t -> Tur.PENALTI; "(S)" in z.t -> Tur.SERI; else -> Tur.GOL }, Kisi(z.k, baslik(z.t.substringBefore(",")), ""), dk(z.t)) }
+            for (s in sat("rptGoller")) { val z = s.first { it.k > 0 }; ek(when { "(K)" in z.t -> Tur.KENDI; "(P)" in z.t -> Tur.PENALTI; "(S)" in z.t -> Tur.SERI; else -> Tur.GOL }, Kisi(z.k, baslik(z.t.substringBefore(",")), "tff:${z.k}"), dk(z.t)) }
             for (s in sat("rptKartlar")) { val z = s.first { it.k > 0 }; val tip = s.firstOrNull { it.ad.endsWith("_k") }?.t.orEmpty(); ek(if (tip.startsWith("sarikirmizi")) Tur.IKINCI_SARI else if (tip.startsWith("kirmizi")) Tur.KIRMIZI else Tur.SARI, k(z), dk(s.firstOrNull { it.ad.endsWith("_d") }?.t.orEmpty())) }
             // Giren ve çıkan ayrı listelerde; aynı dakikadakiler sırayla eşlenir
             val cikan = sat("rptCikanlar").map { s -> k(s.first { it.k > 0 }) to dk(s.firstOrNull { it.ad.endsWith("_oc") }?.t.orEmpty()) }.toMutableList()

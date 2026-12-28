@@ -21,6 +21,7 @@ const val KIMLIK = "BurakMaclar/1.0 (kisisel Android uygulamasi)"
 object Depo {
     private lateinit var sp: SharedPreferences
     private lateinit var klasor: File
+    private lateinit var uyg: Context
 
     var favoriler by mutableStateOf<List<Takim>>(emptyList()); private set
     var ligler by mutableStateOf<Set<Int>>(emptySet()); private set
@@ -32,11 +33,12 @@ object Depo {
 
     fun kur(c: Context) {
         if (::sp.isInitialized) return
-        sp = c.applicationContext.getSharedPreferences("maclar", 0); klasor = File(c.cacheDir, "veri").apply { mkdirs() }
+        uyg = c.applicationContext; sp = uyg.getSharedPreferences("maclar", 0); klasor = File(c.cacheDir, "veri").apply { mkdirs() }
         favoriler = runCatching { JSONArray(sp.getString("fav", null) ?: ILK).nesneler().map { Coz.takim(it) } }.getOrDefault(emptyList())
         if (!sp.getBoolean("baglum", false)) { if (!favori(-1000)) favoriler = favoriler + Coz.takim(JSONObject(BAGLUM)); yaz(); sp.edit().putBoolean("baglum", true).putString("tl1000", "https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg").apply() }
         ligler = (sp.getStringSet("lig", null) ?: setOf("18")).mapNotNull { it.toIntOrNull() }.toSet()
         bFav = sp.getStringSet("bFav", null)?.toSet() ?: emptySet()
+        ekAnahtar = sp.getString("ekAnahtar", "").orEmpty(); ekKredi = sp.getInt("ekKredi", -1)
         tema = sp.getInt("tema", 0); bGol = sp.getBoolean("bGol", true); bBasla = sp.getBoolean("bBasla", true); bBitti = sp.getBoolean("bBitti", true); bKart = sp.getBoolean("bKart", true)
     }
     private const val BAGLUM = """{"id":-1000,"name":"Keçiören Belediyesi Bağlum Spor","abbreviation":"KBB","logo":"https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg","rewriteId":"tff:1596:3944"}"""
@@ -59,6 +61,14 @@ object Depo {
     fun ligDegis(id: Int) { ligler = if (id in ligler) ligler - id else ligler + id; sp.edit().putStringSet("lig", ligler.map { "$it" }.toSet()).apply() }
     fun temaSec(i: Int) { tema = i; sp.edit().putInt("tema", i).apply() }
     fun bildirim(k: String, v: Boolean) { when (k) { "bGol" -> bGol = v; "bBasla" -> bBasla = v; "bBitti" -> bBitti = v; "bKart" -> bKart = v }; sp.edit().putBoolean(k, v).apply() }
+    /** live-football-api.com anahtarı; yalnızca telefonda durur. Kredi bilinmiyorsa -1. */
+    var ekAnahtar by mutableStateOf(""); private set
+    var ekKredi by mutableStateOf(-1); private set
+    fun ekAnahtarYaz(s: String) { ekAnahtar = s.trim(); ekKredi = -1; sp.edit().putString("ekAnahtar", ekAnahtar).remove("ekKredi").apply() }
+    fun ekKrediYaz(n: Int) { if (n >= 0) { ekKredi = n; sp.edit().putInt("ekKredi", n).apply() } }
+    /** Kredi harcayan istekler için: süresi dolmadıysa saklanan cevap; hata olursa saklananla idare edilmez, hata gösterilir. */
+    fun metinAra(ad: String, omur: Long, al: () -> String): String { val f = File(klasor, "ek_" + ad.hashCode().toUInt().toString(36) + "_" + ad.length)
+        return synchronized(kilit.getOrPut(f.name) { Any() }) { if (f.exists() && System.currentTimeMillis() - f.lastModified() in 0 until omur) f.readText() else al().also { f.writeText(it) } } }
     val bildirimVar get() = bGol || bBasla || bBitti || bKart
     fun izinSoruldu(): Boolean = sp.getBoolean("izin", false).also { if (!it) sp.edit().putBoolean("izin", true).apply() }
 
@@ -95,7 +105,7 @@ object Depo {
     fun haftaAl(b: LigBilgi, h: Hafta, omur: Long): List<Mac> = al("/api/fixture?a=l&o=${b.lig}&s=${b.sezon}&r=${h.no}&st=${h.asama}", omur).liste("Data").map { Coz.mac(it) }.sortedBy { it.ts }
     fun tffLogo(id: Int): String = sp.getString("tl$id", "").orEmpty()
     fun tffLogoYaz(id: Int, u: String) { if (tffLogo(id) != u) sp.edit().putString("tl$id", u).apply() }
-    fun temizle() { val s = System.currentTimeMillis() - 6L * 86_400_000; klasor.listFiles()?.forEach { if (it.lastModified() < s) it.delete() } }
+    fun temizle() { val s = System.currentTimeMillis() - 45L * 86_400_000; klasor.listFiles()?.forEach { if (it.lastModified() < s) it.delete() } }
 
     suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { f() }
     private const val DK = 60_000L
@@ -110,7 +120,14 @@ object Depo {
     suspend fun ozetYolu(id: Int): String = io { runCatching { al("/api/livescore/matchevents?i=$id", 30 * DK).y("highlightPageLink") }.getOrDefault("") }
     suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
     suspend fun hafta(b: LigBilgi, h: Hafta): List<Mac> = io { haftaAl(b, h, DK) }
+    /** Ligin bu aşamada bugüne kadar oynanan bütün haftaları; geçmiş haftalar telefonda kalır. */
+    suspend fun ligMaclari(b: LigBilgi): List<Mac> = io { val i = b.haftalar.indexOfFirst { it.simdi }.let { if (it < 0) b.haftalar.lastIndex else it }; if (i < 0) return@io emptyList()
+        val asama = b.haftalar[i].asama; val havuz = java.util.concurrent.Executors.newFixedThreadPool(4) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }
+        try { b.haftalar.take(i + 1).withIndex().filter { it.value.asama == asama }.map { (n, h) -> havuz.submit(java.util.concurrent.Callable { runCatching { haftaAl(b, h, if (n < i - 2) 20L * 86_400_000 else 10 * DK) }.getOrDefault(emptyList()) }) }.flatMap { it.get() } } finally { havuz.shutdown() } }
     suspend fun krallik(slug: String): List<Krallik> = io { Coz.krallik(al("/lig/$slug/istatistikler", 30 * DK, true).liste("data")) }
+    fun sezon(t: Long): Int { val c = Calendar.getInstance().apply { timeInMillis = t }; return c.get(Calendar.YEAR) - if (c.get(Calendar.MONTH) < Calendar.JULY) 1 else 0 }
+    /** Biten sezonun maçları değişmez; bir kez indirilip telefonda tutulur. */
+    fun takimSezon(id: Int, yil: Int): List<Mac> = al("/api/fixture/team?s=$yil&t=$id", if (yil < sezon(System.currentTimeMillis())) 40L * 86_400_000 else 10 * DK).liste("Data").filter { it.o("league").n("sportId") in 0..1 }.map { Coz.mac(it) }
     fun takimMaclariAl(id: Int, omur: Long): List<Mac> {
         if (id < 0) return favoriler.firstOrNull { it.id == id }?.let { Tff.takimMaclari(id, it.slug, omur) }.orEmpty()
         val c = Calendar.getInstance(); val yil = c.get(Calendar.YEAR) - if (c.get(Calendar.MONTH) < Calendar.JULY) 1 else 0
@@ -119,7 +136,9 @@ object Depo {
     suspend fun takimMaclari(id: Int) = io { takimMaclariAl(id, 2 * DK) }
     suspend fun kadro(slug: String): Pair<Takim, List<KadroOyuncu>> = io { val p = al("/takim/$slug/kadro", 3 * 60 * DK, true); Coz.takim(p.o("selectedTeam")) to Coz.kadro(p) }
     suspend fun takimIsta(slug: String): List<Krallik> = io { Coz.krallik(al("/takim/$slug/istatistikler", 60 * DK, true).liste("data1")) }
-    suspend fun oyuncu(slug: String): OyuncuBilgi? = io { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) }
+    /** Kaynak, sayfası olmayan oyuncuda 404 ya da 500 verir; bu durumda null. */
+    suspend fun oyuncu(slug: String): OyuncuBilgi? = io { if (slug.startsWith("tff:")) Tff.oyuncu(slug.removePrefix("tff:")) else try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
+    fun varlik(ad: String) = uyg.assets.open(ad)
 }
 
 /** Ligler sekmesindeki ligler, önem sırasıyla. Günün maçlarında da bu sıra kullanılır. */

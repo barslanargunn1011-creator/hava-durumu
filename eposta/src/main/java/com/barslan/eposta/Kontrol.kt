@@ -81,7 +81,7 @@ class Kontrol(c: Context, p: WorkerParameters) : Worker(c, p) {
             nm.notify(no, NotificationCompat.Builder(c, KANAL).setSmallIcon(R.drawable.ic_bildirim).setColor(0xFFD93A54.toInt())
                 .setContentTitle(i.kimden).setContentText(i.konu).setSubText(h.adres).setWhen(i.tarih).setShowWhen(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(ac).setAutoCancel(true)
-                .addAction(0, "Okundu", dugme("okundu")).addAction(0, "Arşivle", dugme("arsiv")).addAction(0, "Sil", dugme("sil")).build())
+                .addAction(R.drawable.ic_okundu, "Okundu", dugme("okundu")).addAction(R.drawable.ic_arsiv, "Arşivle", dugme("arsiv")).addAction(R.drawable.ic_sil, "Sil", dugme("sil")).build())
         }
     }
 }

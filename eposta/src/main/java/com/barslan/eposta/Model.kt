@@ -110,6 +110,7 @@ object M {
             val eski = liste
             liste = sonuc.flatMap { (h, r) -> r.getOrElse { if (soz == null) eski.filter { it.hesap == h.id } else emptyList() } }.sortedByDescending { it.tarih }
             if (soz == null) bellek[yer] = liste
+            if (k == Kutu.GELEN && soz == null) sayilariGetir()
             if (k == Kutu.GELEN && soz == null && kat == null && et == null) launch { val g = hs.filter { it.gmail }.map { h -> async(Dispatchers.IO) { runCatching { Posta.gruplar(h) }.getOrNull() } }.awaitAll(); if (g.all { it != null }) gruplar = g.filterNotNull().flatten().groupBy { it.kategori }.map { (g, l) -> Grup(g, l.sumOf { it.yeni }, l.maxOf { it.son }, l.flatMap { it.kimden }.distinct()) }.sortedByDescending { it.son } }
             hata = sonuc.firstNotNullOfOrNull { (h, r) -> r.exceptionOrNull()?.let { (if (hs.size > 1) "${h.adres}: " else "") + Posta.hata(it) } }
             yukleniyor = false
@@ -194,11 +195,13 @@ object M {
     /** Seçilenleri siler: çöp kutusundakiler kalıcı silinir, diğerleri çöpe taşınır. */
     fun topluSil() = toplu("kalıcı olarak silindi", { h, k, u -> Posta.topluKaliciSil(h, k, u) })
     fun hepsiniSec(l: Set<String>) { secilenler = l }
-    fun topluTasi(hedef: Kutu) = toplu(when (hedef) { Kutu.COP -> "çöp kutusuna taşındı"; Kutu.ARSIV -> "arşivlendi"; else -> "gelen kutusuna taşındı" }, { h, k, u -> Posta.topluTasi(h, k, u, hedef) })
-    fun topluOkundu() {
-        val s = liste.filter { it.anahtar in secilenler && !it.okundu }; secimTemizle(); if (s.isEmpty()) return
-        val a = s.map { it.anahtar }.toSet(); liste = liste.map { if (it.anahtar in a) it.copy(okundu = true) else it }
-        is_.launch { withContext(Dispatchers.IO) { runCatching { s.groupBy { it.hesap to it.klasor }.forEach { (y, l) -> hesap(y.first)?.let { Posta.topluOkundu(it, y.second, l.map { x -> x.uid }) } } } }.onSuccess { s.forEach { Kontrol.kaldir(c, it) } }.onFailure { mesaj(Posta.hata(it)); yenile() } }
+    fun topluTasi(hedef: Kutu) = toplu(when (hedef) { Kutu.COP -> "çöp kutusuna taşındı"; Kutu.ARSIV -> "arşivlendi"; Kutu.SPAM -> "spam kutusuna taşındı"; else -> "gelen kutusuna taşındı" }, { h, k, u -> Posta.topluTasi(h, k, u, hedef) })
+    /** Seçilenleri okundu/okunmadı ya da yıldızlı/yıldızsız yapar. */
+    fun topluBayrak(okundu: Boolean? = null, yildiz: Boolean? = null) {
+        val s = liste.filter { it.anahtar in secilenler }; secimTemizle(); if (s.isEmpty()) return
+        val a = s.map { it.anahtar }.toSet(); liste = liste.map { if (it.anahtar in a) it.copy(okundu = okundu ?: it.okundu, yildiz = yildiz ?: it.yildiz) else it }
+        is_.launch { withContext(Dispatchers.IO) { runCatching { s.groupBy { it.hesap to it.klasor }.forEach { (y, l) -> hesap(y.first)?.let { h -> val u = l.map { x -> x.uid }; okundu?.let { Posta.topluBayrak(h, y.second, u, Flags.Flag.SEEN, it) }; yildiz?.let { Posta.topluBayrak(h, y.second, u, Flags.Flag.FLAGGED, it) } } } } }
+            .onSuccess { if (okundu == true) s.forEach { Kontrol.kaldir(c, it) } }.onFailure { mesaj(Posta.hata(it)); yenile() } }
     }
     /** Seçilenler listeden hemen kalkar, sunucuda tek seferde işlenir; olmazsa geri gelir. */
     private fun toplu(bilgi: String, yap: (Hesap, String, List<Long>) -> Unit) {

@@ -1,3 +1,4 @@
+Yeni adı Mektup. Üstte isim şeridi, her yerde aynı ince ikonlar ve yenilenen seçim çubuğu.
 Daha akıcı: liste ve kutular daha hızlı açılıyor. Birini seçince Tümünü seç, Okundu, Arşivle ve Sil çıkıyor; toplu silme tek seferde.
 Yeni ana ekran: kutular soldaki menüde, tanıtım ve sosyal e-postalar tek satırda toplanıyor. Çöp kutusunda Tümünü sil düğmesi var; silmezsen 30 günde kendi silinir.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.

@@ -194,7 +194,7 @@ private fun Yeni(card: Color, ink: Color, muted: Color) {
                 Button({ runCatching { c.startActivity(if (store) Intent().setClassName("com.barslan.magaza", "com.barslan.magaza.MainActivity").putExtra("kur", ek.toTypedArray()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else Intent(Intent.ACTION_VIEW, Uri.parse(STORE))) } }, Modifier.fillMaxWidth()) { Text(if (store) "Hepsini Burak Store'dan kur" else "Önce Burak Store'u indir") }
             } } }
         val not = listOfNotNull(
-            "Şifreler ilk açılışta ana şifreni sorar.".takeIf { "com.barslan.sifre" in al }, "BMail'de hesap şifresini bir kez yeniden gir.".takeIf { "com.barslan.eposta" in al }, "Ödemeler'deki kart numaralarını yeniden yaz; güvenlik için eski telefondan çıkmazlar.".takeIf { "com.barslan.abonelik" in al },
+            "Şifreler ilk açılışta ana şifreni sorar.".takeIf { "com.barslan.sifre" in al }, "Mektup'ta hesap şifresini bir kez yeniden gir.".takeIf { "com.barslan.eposta" in al }, "Ödemeler'deki kart numaralarını yeniden yaz; güvenlik için eski telefondan çıkmazlar.".takeIf { "com.barslan.abonelik" in al },
             "Uygulamalar izinleri yeniden sorar, ana ekran araçlarını da yeniden eklemen gerekir.")
         Not(not.joinToString("\n"), muted)
         if (ek.isEmpty() && bek.isEmpty()) TextButton({ Alici.sil(c) }, Modifier.padding(horizontal = 24.dp)) { Text("Listeyi temizle") }

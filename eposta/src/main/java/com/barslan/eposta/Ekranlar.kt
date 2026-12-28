@@ -73,20 +73,20 @@ private fun KilitEkrani() {
     val c = LocalContext.current
     LaunchedEffect(Unit) { (c as? androidx.fragment.app.FragmentActivity)?.let { UygKilit.ac(it) {} } }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text("BMail kilitli", color = Look.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("Mektup kilitli", color = Look.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
         Button({ (c as? androidx.fragment.app.FragmentActivity)?.let { UygKilit.ac(it) {} } }) { Text("Kilidi aç") }
     }
 }
 
 @Composable
-private fun Dugme(i: Line, r: Color = VURGU, acik: Boolean = true, f: () -> Unit) =
-    Box(Modifier.clip(CircleShape).clickable(enabled = acik, onClick = f).padding(10.dp)) { LineIcon(i, if (acik) r else Look.muted, 23.dp) }
+private fun Dugme(i: Im, r: Color = VURGU, acik: Boolean = true, dolu: Boolean = false, f: () -> Unit) =
+    Box(Modifier.clip(CircleShape).clickable(enabled = acik, onClick = f).padding(10.dp)) { Simge(i, if (acik) r else Look.muted, 23.dp, dolu = dolu) }
 
 @Composable
 private fun Baslik(ad: String, geri: () -> Unit, sag: @Composable RowScope.() -> Unit = {}) =
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Dugme(Line.BACK) { geri() }
+        Dugme(Im.GERI) { geri() }
         Text(ad, Modifier.weight(1f).padding(start = 4.dp), color = Look.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         sag()
     }
@@ -115,6 +115,8 @@ private fun Liste() {
     ModalNavigationDrawer({ YanMenu({ kapatMenu() }, { etiketSec = true }, { look = true }) }, drawerState = cekmece, gesturesEnabled = cekmece.isOpen) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
+            if (!M.aramada) { val n = M.sayilar[Kutu.GELEN]
+                Serit("Mektup", if (n == null) "Bütün e-postaların tek yerde" else if (n > 0) "$n okunmamış e-posta" else "Okunmamış e-posta yok", listOf(Color(0xFF2458B8), Color(0xFF3F7DE8)), Color.White, Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp).glass(RoundedCornerShape(27.dp), elevation = 4.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.clip(CircleShape).clickable { is_.launch { cekmece.open() } }.padding(13.dp)) { Column(verticalArrangement = Arrangement.spacedBy(5.dp)) { listOf(20, 20, 13).forEach { Box(Modifier.size(it.dp, 2.dp).clip(CircleShape).background(Look.ink)) } } }
                 BasicTextField(M.arama, { M.arama = it; if (it.isEmpty() && M.aramada) { M.aramada = false; M.yenile() } }, singleLine = true,
@@ -123,46 +125,49 @@ private fun Liste() {
                     keyboardActions = KeyboardActions(onSearch = { if (M.arama.trim().length >= 2) { M.aramada = true; M.liste = emptyList(); M.yenile(); defaultKeyboardAction(ImeAction.Done) } }),
                     modifier = Modifier.weight(1f).padding(vertical = 15.dp),
                     decorationBox = { ic -> Box { if (M.arama.isEmpty()) Text("E-postalarda ara", color = Look.muted, fontSize = 16.sp); ic() } })
-                if (M.yukleniyor) CircularProgressIndicator(Modifier.padding(11.dp).size(20.dp), color = VURGU, strokeWidth = 2.dp) else Dugme(Line.REFRESH) { M.yenile() }
+                if (M.yukleniyor) CircularProgressIndicator(Modifier.padding(11.dp).size(20.dp), color = VURGU, strokeWidth = 2.dp) else Dugme(Im.YENILE) { M.yenile() }
                 Box {
                     val h = M.secili?.let { M.hesap(it) } ?: M.hesaplar.firstOrNull()
                     Box(Modifier.padding(6.dp).size(34.dp).clip(CircleShape).background(if (M.secili == null && M.hesaplar.size > 1) VURGU else renk(h?.adres.orEmpty())).clickable { hesapMenu = true }, contentAlignment = Alignment.Center) {
-                        if (M.secili == null && M.hesaplar.size > 1) LineIcon(Line.MAIL, Color.White, 18.dp) else Text(h?.adres?.take(1)?.uppercase().orEmpty(), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        if (M.secili == null && M.hesaplar.size > 1) Simge(Im.GELEN, Color.White, 18.dp) else Text(h?.adres?.take(1)?.uppercase().orEmpty(), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     DropdownMenu(hesapMenu, { hesapMenu = false }) {
-                        if (M.hesaplar.size > 1) DropdownMenuItem({ Text("Bütün hesaplar") }, { hesapMenu = false; M.sec(null, M.kutu) }, leadingIcon = { LineIcon(Line.MAIL, VURGU, 20.dp) })
-                        M.hesaplar.forEach { x -> DropdownMenuItem({ Text(x.adres) }, { hesapMenu = false; M.sec(x.id, M.kutu) }, leadingIcon = { LineIcon(Line.PERSON, renk(x.adres), 20.dp) }) }
-                        DropdownMenuItem({ Text("Hesap ekle") }, { hesapMenu = false; M.sayfa = Sayfa.HESAP_EKLE }, leadingIcon = { LineIcon(Line.PLUS, VURGU, 20.dp) })
+                        if (M.hesaplar.size > 1) DropdownMenuItem({ Text("Bütün hesaplar") }, { hesapMenu = false; M.sec(null, M.kutu) }, leadingIcon = { Simge(Im.GELEN, VURGU, 20.dp) })
+                        M.hesaplar.forEach { x -> DropdownMenuItem({ Text(x.adres) }, { hesapMenu = false; M.sec(x.id, M.kutu) }, leadingIcon = { Simge(Im.KISI, renk(x.adres), 20.dp) }) }
+                        DropdownMenuItem({ Text("Hesap ekle") }, { hesapMenu = false; M.sayfa = Sayfa.HESAP_EKLE }, leadingIcon = { Simge(Im.ARTI, VURGU, 20.dp) })
                     }
                 }
             }
             // Gelen kutusu başlıksız; başka yerdeyken nerede olunduğu ve dönüş düğmesi görünür
             if (!M.aramada && (M.kutu != Kutu.GELEN || M.kategori != null || M.etiket != null)) Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Dugme(Line.BACK) { M.sec(M.secili, Kutu.GELEN) }
+                Dugme(Im.GERI) { M.sec(M.secili, Kutu.GELEN) }
                 Text(M.baslik, Modifier.weight(1f), color = Look.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             val erCtx = LocalContext.current
             val akilli = !M.aramada && M.kutu == Kutu.GELEN && M.kategori == null && M.etiket == null
             // Toplu satır, içindeki en yeni e-postanın sırasında durur
             val sirali: List<Any> = remember(M.liste, M.gruplar, akilli) { (M.liste.filterNot { Erteleme.gizli(erCtx, it.anahtar) } + if (akilli) M.gruplar else emptyList()).sortedByDescending { if (it is Grup) it.son else (it as Ileti).tarih } }
-            if (M.secilenler.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp), strong = true).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                val hepsi = sirali.filterIsInstance<Ileti>().map { it.anahtar }.toSet(); val tamam = hepsi.isNotEmpty() && M.secilenler.containsAll(hepsi)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Dugme(Line.CLOSE, Look.ink) { M.secimTemizle() }
-                    Text("${M.secilenler.size} seçili", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    TextButton({ if (tamam) M.secimTemizle() else M.hepsiniSec(hepsi) }) { LineIcon(Line.LIST_CHECK, VURGU, 19.dp); Text(if (tamam) "Seçimi kaldır" else "Tümünü seç", Modifier.padding(start = 6.dp), color = VURGU, fontWeight = FontWeight.Bold) }
+            if (M.secilenler.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).glass(RoundedCornerShape(26.dp), strong = true).padding(horizontal = 10.dp, vertical = 9.dp)) {
+                val hepsi = sirali.filterIsInstance<Ileti>().map { it.anahtar }.toSet(); val tamam = hepsi.isNotEmpty() && M.secilenler.containsAll(hepsi); val secili = M.liste.filter { it.anahtar in M.secilenler }
+                Row(Modifier.padding(bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Dugme(Im.KAPAT, Look.ink) { M.secimTemizle() }
+                    Text("${M.secilenler.size} seçili", Modifier.weight(1f).padding(start = 2.dp), color = Look.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Row(Modifier.clip(RoundedCornerShape(15.dp)).background(VURGU.copy(alpha = 0.1f)).clickable { if (tamam) M.secimTemizle() else M.hepsiniSec(hepsi) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { Simge(Im.HEPSI, VURGU, 19.dp); Text(if (tamam) "Seçimi kaldır" else "Tümünü seç", Modifier.padding(start = 7.dp), color = VURGU, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
                 }
-                Row(Modifier.fillMaxWidth()) {
-                    @Composable fun is_(i: Line, ad: String, renk: Color = Look.ink, f: () -> Unit) = Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClick = f).padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { LineIcon(i, renk, 18.dp); Text(ad, Modifier.padding(start = 6.dp), color = renk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
-                    is_(Line.M_DONE_ALL, "Okundu") { M.topluOkundu() }
-                    if (M.kutu == Kutu.GELEN || M.kutu == Kutu.YILDIZLI) is_(Line.ARCHIVE, "Arşivle") { M.topluTasi(Kutu.ARSIV) } else if (M.kutu == Kutu.COP || M.kutu == Kutu.SPAM || M.kutu == Kutu.ARSIV) is_(Line.UNDO, "Gelene taşı") { M.topluTasi(Kutu.GELEN) }
-                    is_(Line.TRASH, "Sil", KIRMIZI) { if (M.kutu == Kutu.COP) topluSor = true else M.topluTasi(Kutu.COP) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    @Composable fun is_(i: Im, ad: String, renk: Color = Look.ink, f: () -> Unit) = Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (renk == KIRMIZI) KIRMIZI.copy(alpha = 0.1f) else Look.field.copy(alpha = 0.55f)).clickable(onClick = f).padding(vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) { Simge(i, renk, 23.dp); Text(ad, Modifier.padding(top = 5.dp), color = renk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                    val okunmamis = secili.any { !it.okundu }; val yildizsiz = secili.any { !it.yildiz }
+                    is_(if (okunmamis) Im.OKUNDU else Im.ZARF, if (okunmamis) "Okundu" else "Okunmadı") { M.topluBayrak(okundu = okunmamis) }
+                    is_(Im.YILDIZ, if (yildizsiz) "Yıldız" else "Yıldızı al") { M.topluBayrak(yildiz = yildizsiz) }
+                    if (M.kutu == Kutu.COP || M.kutu == Kutu.SPAM || M.kutu == Kutu.ARSIV) is_(Im.GELEN, "Gelene") { M.topluTasi(Kutu.GELEN) } else if (M.kutu == Kutu.GELEN || M.kutu == Kutu.YILDIZLI) is_(Im.ARSIV, "Arşivle") { M.topluTasi(Kutu.ARSIV) }
+                    if (M.kutu == Kutu.GELEN || M.kutu == Kutu.ARSIV) is_(Im.SPAM, "Spam") { M.topluTasi(Kutu.SPAM) }
+                    is_(Im.COP, "Sil", KIRMIZI) { if (M.kutu == Kutu.COP) topluSor = true else M.topluTasi(Kutu.COP) }
                 }
             }
             if (M.giden.isNotEmpty()) {
                 val hatali = M.giden.count { it.hata != null }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background((if (hatali > 0) KIRMIZI else Color(0xFF2F7BF6)).copy(alpha = 0.14f)).clickable { gidenAc = true }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LineIcon(if (hatali > 0) Line.WARNING else Line.CLOCK, if (hatali > 0) KIRMIZI else Color(0xFF2F7BF6), 18.dp)
+                    Simge(if (hatali > 0) Im.UYARI else Im.SAAT, if (hatali > 0) KIRMIZI else Color(0xFF2F7BF6), 18.dp)
                     Text(if (hatali > 0) "$hatali e-posta gönderilemedi" else "${M.giden.size} e-posta gönderilmeyi bekliyor", Modifier.weight(1f).padding(start = 8.dp), color = Look.ink, fontSize = 14.sp)
                     Text("Göster ›", color = VURGU, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
@@ -174,7 +179,7 @@ private fun Liste() {
                 Text("30 gün sonra kendiliğinden silinir", Modifier.weight(1f), color = Look.muted, fontSize = 13.sp)
                 if (M.bosaltiliyor) CircularProgressIndicator(Modifier.padding(10.dp).size(20.dp), color = KIRMIZI, strokeWidth = 2.dp)
                 else Row(Modifier.clip(RoundedCornerShape(14.dp)).background(KIRMIZI.copy(alpha = 0.14f)).clickable { M.copSay { copSor = it } }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LineIcon(Line.TRASH, KIRMIZI, 17.dp); Text("Tümünü sil", Modifier.padding(start = 6.dp), color = KIRMIZI, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Simge(Im.COP, KIRMIZI, 17.dp); Text("Tümünü sil", Modifier.padding(start = 6.dp), color = KIRMIZI, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
             LazyColumn(Modifier.weight(1f), state = durum, contentPadding = PaddingValues(top = 4.dp, bottom = 100.dp)) {
@@ -188,7 +193,7 @@ private fun Liste() {
                         background = { sag ->
                             Row(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(22.dp)).background(if (sag) KIRMIZI else Color(0xFF2F7BF6)).padding(horizontal = 22.dp),
                                 horizontalArrangement = if (sag) Arrangement.Start else Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                                LineIcon(if (sag) Line.TRASH else if (M.kutu == Kutu.GELEN) Line.ARCHIVE else Line.UNDO, Color.White, 22.dp)
+                                Simge(if (sag) Im.COP else if (M.kutu == Kutu.GELEN) Im.ARSIV else Im.GENEAL, Color.White, 22.dp)
                                 Text(if (sag) "Sil" else when (M.kutu) { Kutu.GELEN -> "Arşivle"; Kutu.ARSIV, Kutu.COP, Kutu.SPAM -> "Gelene taşı"; else -> "Okundu / okunmadı" }, Modifier.padding(start = 8.dp), color = Color.White, fontWeight = FontWeight.Bold)
                             }
                         }) { Satir(i) }
@@ -205,7 +210,7 @@ private fun Liste() {
             }
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(18.dp).shadow(14.dp, RoundedCornerShape(22.dp), ambientColor = VURGU, spotColor = VURGU).clip(RoundedCornerShape(22.dp))
-            .background(Brush.linearGradient(listOf(VURGU, Color(0xFFF0705F)))).clickable { M.yeni() }.size(60.dp), contentAlignment = Alignment.Center) { LineIcon(Line.HDR_COMPOSE, Color.White, 25.dp) }
+            .background(Brush.linearGradient(listOf(VURGU, Color(0xFFF0705F)))).clickable { M.yeni() }.size(60.dp), contentAlignment = Alignment.Center) { Simge(Im.KALEM, Color.White, 25.dp) }
     }
     }
     if (look) LookDialog { look = false }
@@ -233,44 +238,44 @@ private fun Liste() {
 /** Soldan açılan menü: bütün kutular, Gmail kategorileri ve ayarlar. */
 @Composable
 private fun YanMenu(kapat: () -> Unit, etiket: () -> Unit, gorunum: () -> Unit) = ModalDrawerSheet(Modifier.width(300.dp), drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp), drawerContainerColor = Look.card) {
-    @Composable fun satir(i: Line, ad: String, on: Boolean = false, sayi: Int = 0, f: () -> Unit) =
+    @Composable fun satir(i: Im, ad: String, on: Boolean = false, sayi: Int = 0, f: () -> Unit) =
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(16.dp)).background(if (on) VURGU.copy(alpha = 0.14f) else Color.Transparent).clickable { kapat(); f() }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            LineIcon(i, if (on) VURGU else Look.ink, 21.dp)
+            Simge(i, if (on) VURGU else Look.ink, 21.dp)
             Text(ad, Modifier.weight(1f).padding(start = 14.dp), color = if (on) VURGU else Look.ink, fontSize = 16.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
             if (sayi > 0) Text(if (sayi > 999) "999+" else "$sayi", color = if (on) VURGU else Look.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
     @Composable fun cizgi() = Box(Modifier.padding(horizontal = 24.dp, vertical = 7.dp).fillMaxWidth().height(1.dp).background(Look.line))
     Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 14.dp)) {
-        Text("BMail", Modifier.padding(horizontal = 26.dp), color = Look.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("Mektup", Modifier.padding(horizontal = 26.dp), color = Look.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text(M.secili?.let { M.hesap(it)?.adres } ?: if (M.hesaplar.size > 1) "Bütün hesaplar" else M.hesaplar.firstOrNull()?.adres.orEmpty(), Modifier.padding(start = 26.dp, end = 16.dp, bottom = 10.dp), color = Look.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Kutu.entries.forEach { k ->
-            satir(when (k) { Kutu.GELEN -> Line.MAIL; Kutu.YILDIZLI -> Line.STAR; Kutu.GONDERILEN -> Line.SEND; Kutu.TASLAK -> Line.FILE; Kutu.ARSIV -> Line.ARCHIVE; Kutu.SPAM -> Line.WARNING; Kutu.COP -> Line.TRASH },
+            satir(when (k) { Kutu.GELEN -> Im.GELEN; Kutu.YILDIZLI -> Im.YILDIZ; Kutu.GONDERILEN -> Im.GONDER; Kutu.TASLAK -> Im.TASLAK; Kutu.ARSIV -> Im.ARSIV; Kutu.SPAM -> Im.SPAM; Kutu.COP -> Im.COP },
                 k.ad, M.kutu == k && M.etiket == null && M.kategori == null, M.sayilar[k] ?: 0) { M.sec(M.secili, k) }
         }
         if (M.gmailVar()) { cizgi(); Kategori.entries.forEach { k ->
             satir(kategoriIkon(k), k.ad, M.kategori == k, M.gruplar.firstOrNull { it.kategori == k }?.yeni ?: 0) { M.sec(M.secili, Kutu.GELEN, k) } } }
         cizgi()
-        satir(Line.FOLDER, "Etiketler ve klasörler", M.etiket != null, f = etiket)
-        satir(Line.BROOM, "Temizlik ve abonelikler") { M.sayfa = Sayfa.TEMIZLIK }
-        satir(Line.GEAR, "Hesaplar ve imza") { M.sayfa = Sayfa.AYAR }
-        satir(Line.M_CONTRAST, "Görünüm", f = gorunum)
+        satir(Im.KLASOR, "Etiketler ve klasörler", M.etiket != null, f = etiket)
+        satir(Im.SUPURGE, "Temizlik ve abonelikler") { M.sayfa = Sayfa.TEMIZLIK }
+        satir(Im.AYAR, "Hesaplar ve imza") { M.sayfa = Sayfa.AYAR }
+        satir(Im.GORUNUM, "Görünüm", f = gorunum)
     }
 }
 
-private fun kategoriIkon(k: Kategori) = when (k) { Kategori.BIRINCIL -> Line.PERSON; Kategori.TANITIM -> Line.SPARKLE; Kategori.SOSYAL -> Line.HEART; Kategori.GUNCEL -> Line.INFO; Kategori.FORUM -> Line.CHAT }
+private fun kategoriIkon(k: Kategori) = when (k) { Kategori.BIRINCIL -> Im.KISI; Kategori.TANITIM -> Im.TANITIM; Kategori.SOSYAL -> Im.SOSYAL; Kategori.GUNCEL -> Im.BILGI; Kategori.FORUM -> Im.FORUM }
 
 /** Tanıtım ya da sosyal e-postaların hepsi tek satırda. */
 @Composable
 private fun GrupSatiri(g: Grup) {
     val r = if (g.kategori == Kategori.TANITIM) Color(0xFF2E9E66) else Color(0xFF3F7DE8)
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satirCam().clickable { M.sec(M.secili, Kutu.GELEN, g.kategori) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(r.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { LineIcon(kategoriIkon(g.kategori), r, 22.dp) }
+        Box(Modifier.size(44.dp).clip(CircleShape).background(r.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Simge(kategoriIkon(g.kategori), r, 22.dp) }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(g.kategori.ad, color = Look.ink, fontSize = 16.sp, fontWeight = if (g.yeni > 0) FontWeight.Bold else FontWeight.Medium)
             Text(g.kimden.joinToString(", "), Modifier.padding(top = 3.dp), color = Look.muted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (g.yeni > 0) Text("${g.yeni} yeni", Modifier.clip(RoundedCornerShape(11.dp)).background(r).padding(horizontal = 9.dp, vertical = 4.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        else LineIcon(Line.NEXT, Look.muted, 18.dp)
+        else Simge(Im.ILERI, Look.muted, 18.dp)
     }
 }
 
@@ -286,7 +291,7 @@ private fun EtiketSec(baslik: String, uygun: (String) -> Boolean, kapat: () -> U
             else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                 l.forEach { e ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { kapat(); sec(e) }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LineIcon(Line.FOLDER, VURGU, 20.dp)
+                        Simge(Im.KLASOR, VURGU, 20.dp)
                         Column(Modifier.padding(start = 12.dp)) { Text(e.third, fontSize = 16.sp); if (M.hesaplar.size > 1) Text(M.hesap(e.first)?.adres.orEmpty(), color = Look.muted, fontSize = 12.sp) }
                     }
                 }
@@ -304,11 +309,11 @@ private fun KaliciSor(i: Ileti, bitti: () -> Unit) = AlertDialog(onDismissReques
 private fun Satir(i: Ileti) {
     val giden = M.kutu == Kutu.GONDERILEN
     val ad = if (giden) i.kime.ifEmpty { "(alıcı yok)" } else i.kimden
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satirCam()
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satirCam(i.anahtar in M.secilenler)
         .combinedClickable(onClick = { if (M.secilenler.isNotEmpty()) M.secimDegistir(i) else M.ac(i) }, onLongClick = { M.secimAc(i) }).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         val secili = i.anahtar in M.secilenler
         Box(Modifier.size(44.dp).clip(CircleShape).background(if (secili) VURGU else renk(if (giden) ad else i.kimdenAdres)), contentAlignment = Alignment.Center) {
-            Text(if (secili) "✓" else ad.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            if (secili) Simge(Im.TIK, Color.White, 23.dp) else Text(ad.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -318,8 +323,8 @@ private fun Satir(i: Ileti) {
             }
             Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(i.konu, Modifier.weight(1f), color = if (i.okundu) Look.muted else Look.ink, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (i.ek) LineIcon(Line.FILE, Look.muted, 16.dp, Modifier.padding(start = 6.dp))
-                Box(Modifier.clip(CircleShape).clickable { M.bayrak(i, yildiz = !i.yildiz) }.padding(6.dp)) { LineIcon(if (i.yildiz) Line.STAR_ON else Line.STAR, if (i.yildiz) Color(0xFFF5B301) else Look.muted, 19.dp) }
+                if (i.ek) Simge(Im.EK, Look.muted, 16.dp, Modifier.padding(start = 6.dp))
+                Box(Modifier.clip(CircleShape).clickable { M.bayrak(i, yildiz = !i.yildiz) }.padding(6.dp)) { Simge(Im.YILDIZ, if (i.yildiz) Color(0xFFF5B301) else Look.muted, 19.dp, dolu = i.yildiz) }
             }
             if (M.secili == null && M.hesaplar.size > 1) M.hesap(i.hesap)?.let { Text(it.adres, color = renk(it.adres), fontSize = 11.sp, maxLines = 1) }
         }
@@ -345,20 +350,20 @@ private fun Oku() {
     BackHandler { M.kapat() }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Dugme(Line.BACK) { M.kapat() }
+            Dugme(Im.GERI) { M.kapat() }
             Spacer(Modifier.weight(1f))
-            Dugme(if (i.yildiz) Line.STAR_ON else Line.STAR, if (i.yildiz) Color(0xFFF5B301) else VURGU) { M.bayrak(i, yildiz = !i.yildiz) }
-            Dugme(Line.M_ARCHIVE) { M.tasi(i, Kutu.ARSIV, "Arşivlendi") }
-            Dugme(Line.M_TRASH, KIRMIZI) { if (copte) sil = true else M.tasi(i, Kutu.COP, "Çöp kutusuna taşındı") }
+            Dugme(Im.YILDIZ, if (i.yildiz) Color(0xFFF5B301) else Look.ink, dolu = i.yildiz) { M.bayrak(i, yildiz = !i.yildiz) }
+            Dugme(Im.ARSIV, Look.ink) { M.tasi(i, Kutu.ARSIV, "Arşivlendi") }
+            Dugme(Im.COP, KIRMIZI) { if (copte) sil = true else M.tasi(i, Kutu.COP, "Çöp kutusuna taşındı") }
             Box {
-                Dugme(Line.HDR_MORE) { menu = true }
+                Dugme(Im.NOKTA3) { menu = true }
                 DropdownMenu(menu, { menu = false }) {
-                    DropdownMenuItem({ Text("Okunmadı yap") }, { menu = false; M.bayrak(i, okundu = false); M.kapat() }, leadingIcon = { LineIcon(Line.MAIL, VURGU, 20.dp) })
-                    if (M.kutu != Kutu.GELEN) DropdownMenuItem({ Text("Gelen kutusuna taşı") }, { menu = false; M.tasi(i, Kutu.GELEN, "Gelen kutusuna taşındı") }, leadingIcon = { LineIcon(Line.UNDO, VURGU, 20.dp) })
-                    DropdownMenuItem({ Text("Ertele") }, { menu = false; erteleAc.value = true }, leadingIcon = { LineIcon(Line.M_CONTRAST, VURGU, 20.dp) })
-                    DropdownMenuItem({ Text("Bu gönderenin hepsini sil") }, { menu = false; temizle = true }, leadingIcon = { LineIcon(Line.BROOM, KIRMIZI, 20.dp) })
-                    DropdownMenuItem({ Text(if (M.hesap(i.hesap)?.gmail == true) "Etiket ekle" else "Klasöre taşı") }, { menu = false; etiketSec = true }, leadingIcon = { LineIcon(Line.FOLDER, VURGU, 20.dp) })
-                    if (M.kutu != Kutu.SPAM) DropdownMenuItem({ Text("Spam olarak bildir") }, { menu = false; M.tasi(i, Kutu.SPAM, "Spam'e taşındı") }, leadingIcon = { LineIcon(Line.M_REPORT, KIRMIZI, 20.dp) })
+                    DropdownMenuItem({ Text("Okunmadı yap") }, { menu = false; M.bayrak(i, okundu = false); M.kapat() }, leadingIcon = { Simge(Im.ZARF, VURGU, 20.dp) })
+                    if (M.kutu != Kutu.GELEN) DropdownMenuItem({ Text("Gelen kutusuna taşı") }, { menu = false; M.tasi(i, Kutu.GELEN, "Gelen kutusuna taşındı") }, leadingIcon = { Simge(Im.GENEAL, VURGU, 20.dp) })
+                    DropdownMenuItem({ Text("Ertele") }, { menu = false; erteleAc.value = true }, leadingIcon = { Simge(Im.SAAT, VURGU, 20.dp) })
+                    DropdownMenuItem({ Text("Bu gönderenin hepsini sil") }, { menu = false; temizle = true }, leadingIcon = { Simge(Im.SUPURGE, KIRMIZI, 20.dp) })
+                    DropdownMenuItem({ Text(if (M.hesap(i.hesap)?.gmail == true) "Etiket ekle" else "Klasöre taşı") }, { menu = false; etiketSec = true }, leadingIcon = { Simge(Im.KLASOR, VURGU, 20.dp) })
+                    if (M.kutu != Kutu.SPAM) DropdownMenuItem({ Text("Spam olarak bildir") }, { menu = false; M.tasi(i, Kutu.SPAM, "Spam'e taşındı") }, leadingIcon = { Simge(Im.SPAM, KIRMIZI, 20.dp) })
                 }
             }
         }
@@ -386,7 +391,7 @@ private fun Oku() {
         if (g != null && g.ekler.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             g.ekler.forEach { e ->
                 Row(Modifier.glass(RoundedCornerShape(16.dp), elevation = 2.dp).clickable { M.ekAc(i, e) }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LineIcon(Line.DOWNLOAD, VURGU, 18.dp)
+                    Simge(Im.INDIR, VURGU, 18.dp)
                     Column(Modifier.padding(start = 8.dp).widthIn(max = 190.dp)) {
                         Text(e.ad, color = Look.ink, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(boyut(e.boyut), color = Look.muted, fontSize = 11.sp)
@@ -408,9 +413,9 @@ private fun Oku() {
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val cok = g != null && (g.kime + g.bilgi).size > 1
-            Eylem("Yanıtla", Modifier.weight(1f), g != null) { M.yanitla(i, g!!, false) }
-            if (cok) Eylem("Tümüne", Modifier.weight(1f), true) { M.yanitla(i, g!!, true) }
-            Eylem("İlet", Modifier.weight(1f), g != null && !M.ekMesgul) { M.ilet(i, g!!) }
+            Eylem(Im.YANIT, "Yanıtla", Modifier.weight(1f), g != null) { M.yanitla(i, g!!, false) }
+            if (cok) Eylem(Im.SOSYAL, "Tümüne", Modifier.weight(1f), true) { M.yanitla(i, g!!, true) }
+            Eylem(Im.ILET, "İlet", Modifier.weight(1f), g != null && !M.ekMesgul) { M.ilet(i, g!!) }
         }
     }
     if (sil) KaliciSor(i) { sil = false }
@@ -420,8 +425,8 @@ private fun Oku() {
 }
 
 @Composable
-private fun Eylem(ad: String, m: Modifier, acik: Boolean, f: () -> Unit) =
-    Text(ad, m.glass(RoundedCornerShape(22.dp), elevation = 4.dp).clickable(enabled = acik, onClick = f).padding(vertical = 13.dp), color = if (acik) VURGU else Look.muted, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+private fun Eylem(i: Im, ad: String, m: Modifier, acik: Boolean, f: () -> Unit) =
+    Row(m.glass(RoundedCornerShape(22.dp), elevation = 4.dp).clickable(enabled = acik, onClick = f).padding(vertical = 13.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { Simge(i, if (acik) VURGU else Look.muted, 19.dp); Text(ad, Modifier.padding(start = 8.dp), color = if (acik) VURGU else Look.muted, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
 
 /** İletinin kendisi. JavaScript, dosya erişimi ve (izin verilmedikçe) ağ kapalıdır; bağlantılar tarayıcıda açılır. */
 @SuppressLint("ClickableViewAccessibility")
@@ -497,10 +502,10 @@ private fun Yaz() {
     BackHandler { kapat() }
     Column(Modifier.fillMaxSize()) {
         Baslik("Yeni e-posta", { kapat() }) {
-            Dugme(Line.FILE, acik = !M.gonderiliyor && !M.ekMesgul) { sec.launch(arrayOf("*/*")) }
+            Dugme(Im.TASLAK, acik = !M.gonderiliyor && !M.ekMesgul) { sec.launch(arrayOf("*/*")) }
             val hazir = t.kime.contains('@') && !M.ekMesgul && !M.gonderiliyor
             Box {
-                Dugme(Line.CLOCK, acik = hazir) { zamanMenu = true }
+                Dugme(Im.SAAT, acik = hazir) { zamanMenu = true }
                 DropdownMenu(zamanMenu, { zamanMenu = false }) {
                     val simdi = java.time.ZonedDateTime.now()
                     val aksam = simdi.withHour(20).withMinute(0).withSecond(0)
@@ -539,9 +544,9 @@ private fun Yaz() {
             }
             t.ekler.forEach { f ->
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp).glass(RoundedCornerShape(16.dp), elevation = 2.dp).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    LineIcon(Line.FILE, VURGU, 18.dp)
+                    Simge(Im.TASLAK, VURGU, 18.dp)
                     Text("${f.name} · ${boyut(f.length())}", Modifier.weight(1f).padding(start = 8.dp), color = Look.ink, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Dugme(Line.CLOSE, Look.muted) { M.taslak = t.copy(ekler = t.ekler - f) }
+                    Dugme(Im.KAPAT, Look.muted) { M.taslak = t.copy(ekler = t.ekler - f) }
                 }
             }
             if (t.ekler.sumOf { it.length() } > 18_000_000) Text("Ekler büyük. Çoğu servis 25 MB'tan büyük e-postayı kabul etmez.", Modifier.padding(8.dp), color = KIRMIZI, fontSize = 13.sp)
@@ -713,7 +718,7 @@ private fun Ayarlar() {
                     Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(h.adres, Modifier.weight(1f), color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Dugme(Line.M_TRASH, KIRMIZI) { sil = h }
+                            Dugme(Im.COP, KIRMIZI) { sil = h }
                         }
                         if (h.adres.endsWith("@gmail.com") || h.adres.endsWith("@googlemail.com")) {
                             val kopCtx = LocalContext.current

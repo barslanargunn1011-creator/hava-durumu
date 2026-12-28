@@ -340,7 +340,7 @@ object Posta {
     }
 
     private fun bulunanlar(f: IMAPFolder, u: List<Long>) = f.getMessagesByUID(u.toLongArray()).filterNotNull()
-    fun topluOkundu(h: Hesap, klasor: String, u: List<Long>) = calis(h) { s -> ac(s, klasor, true) { f -> f.setFlags(bulunanlar(f, u).toTypedArray(), Flags(Flags.Flag.SEEN), true) } }
+    fun topluBayrak(h: Hesap, klasor: String, u: List<Long>, b: Flags.Flag, acik: Boolean) = calis(h) { s -> ac(s, klasor, true) { f -> f.setFlags(bulunanlar(f, u).toTypedArray(), Flags(b), acik) } }
     fun topluKaliciSil(h: Hesap, klasor: String, u: List<Long>) = calis(h) { s -> ac(s, klasor, true) { f ->
         bulunanlar(f, u).chunked(200).reversed().forEach { l -> val a = l.toTypedArray(); f.setFlags(a, Flags(Flags.Flag.DELETED), true); f.expunge(a) } } }
     fun topluTasi(h: Hesap, klasor: String, u: List<Long>, hedef: Kutu) = calis(h) { s ->

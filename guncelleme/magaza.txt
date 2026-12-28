@@ -1,3 +1,4 @@
+Maçlar artık Tabela, BMail artık Mektup.
 Yeni uygulama: Video Düzenleyici.
 Yeni uygulama: Market Fiyatları.
 Telefon değiştirince eksik uygulamaların hepsi tek düğmeyle kuruluyor (Yedekle › Yeni telefona taşı).

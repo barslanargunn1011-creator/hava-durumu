@@ -80,6 +80,10 @@ class MainActivity : ComponentActivity() {
         i?.getIntArrayExtra("m")?.let { Yol.git(Sayfa.MacS(it[0], it[1], it[2], i.getStringExtra("t")?.let { s -> Tff.bos(it[0], s) })) } }
 }
 
+@Composable
+private fun TabelaSeridi() { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
+    Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)), Color(0xFF12161B), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) }
+
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 
 @Composable
@@ -99,7 +103,7 @@ fun Kok() {
         }
     } else Box(Modifier.fillMaxSize()) {
         tut.SaveableStateProvider("k${Yol.sekme}") {
-            Box(Modifier.fillMaxSize().statusBarsPadding()) { when (Yol.sekme) { 0 -> MaclarEkrani(); 1 -> LiglerEkrani(); 2 -> FavorilerEkrani(); else -> AyarlarEkrani() } }
+            Column(Modifier.fillMaxSize().statusBarsPadding()) { TabelaSeridi(); Box(Modifier.weight(1f)) { when (Yol.sekme) { 0 -> MaclarEkrani(); 1 -> LiglerEkrani(); 2 -> FavorilerEkrani(); else -> AyarlarEkrani() } } }
         }
         val r = R_
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(if (r.koyu) Color(0xF5222A30) else Color(0xF7FFFFFF)).padding(6.dp)) {
@@ -128,7 +132,20 @@ private fun AyarlarEkrani() {
                 }
         }
         Yazi("Maç sürerken bildirim çubuğunda canlı skor da görünür.", Modifier.padding(6.dp, 10.dp), r.soluk, 13.sp, satir = 3)
-        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
+        Yazi("Ek istatistik: Football API anahtarı", Modifier.padding(start = 6.dp, top = 14.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
+        var anahtar by remember { mutableStateOf(Depo.ekAnahtar) }
+        Column(Modifier.kart(r).padding(16.dp, 12.dp)) {
+            androidx.compose.foundation.text.BasicTextField(anahtar, { anahtar = it }, Modifier.fillMaxWidth().padding(vertical = 6.dp), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(r.yazi, 15.sp), cursorBrush = androidx.compose.ui.graphics.SolidColor(r.vurgu),
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled = false, keyboardType = androidx.compose.ui.text.input.KeyboardType.Password),
+                decorationBox = { ic -> Box { if (anahtar.isEmpty()) Yazi("Anahtarı buraya yapıştır", renk = r.soluk); ic() } })
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Yazi(if (Depo.ekAnahtar.isEmpty()) "Anahtar yok" else if (Depo.ekKredi >= 0) "Kalan kredi: ${Depo.ekKredi}" else "Kayıtlı", Modifier.weight(1f), r.soluk, 13.sp)
+                if (Depo.ekAnahtar.isNotEmpty()) Yazi("Sil", Modifier.clip(RoundedCornerShape(12.dp)).clickable { anahtar = ""; Depo.ekAnahtarYaz("") }.padding(14.dp, 8.dp), r.kirmizi, 14.sp, FontWeight.Bold)
+                if (anahtar.trim() != Depo.ekAnahtar) Yazi("Kaydet", Modifier.clip(RoundedCornerShape(12.dp)).background(r.vurgu).clickable { Depo.ekAnahtarYaz(anahtar) }.padding(14.dp, 8.dp), r.vurguUstu, 14.sp, FontWeight.Bold)
+            }
+        }
+        Yazi("Yalnızca beIN'de istatistiği olmayan bir maçın İstatistik sekmesini açınca kullanılır; maç başına en fazla 2 kredi gider. Anahtar telefonunda durur, yalnızca live-football-api.com'a gönderilir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
+        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Oyuncu bilgileri: Wikidata, tff.org ve Transfermarkt'tan derlenen açık veri (Haziran 2026). Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 8)
         Spacer(Modifier.height(130.dp))
     }
 }
