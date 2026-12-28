@@ -169,7 +169,7 @@ fun KapatDugme(bas: () -> Unit) = Box(Modifier.size(44.dp).clip(RoundedCornerSha
 @Composable
 fun HaberEkrani(h: Haber, geri: () -> Unit) {
     val r = R_; val kap = rememberCoroutineScope(); var yukleniyor by remember { mutableStateOf(true) }; var web by remember { mutableStateOf<WebView?>(null) }; var asil by remember { mutableStateOf(false) }; var is_ by remember { mutableStateOf<Job?>(null) }; val c = androidx.compose.ui.platform.LocalContext.current
-    UstCubuk(h.kaynak, geri, { SiteSimgesi(h.kaynak, 58.dp) { SeritSimge(Ik.HABER) } }, ara = false) { Dugme(Ik.KURE) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h.url))) } } }
+    UstCubuk(h.kaynak, geri, { SiteSimgesi(h.kaynak, 50.dp) { SeritSimge(Ik.HABER) } }, ara = false) { Dugme(Ik.KURE) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(h.url))) } } }
     androidx.activity.compose.BackHandler { val w = web; if (w != null && w.canGoBack()) w.goBack() else geri() }
     val hafiza = remember { HashMap<String, String>() }
     // Site yazıyı sonradan yeniden çizebilir ya da geç getirebilir; bu yüzden birkaç kez bakılır, çevrilen cümle hafızadan gelir

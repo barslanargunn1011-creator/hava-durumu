@@ -135,7 +135,7 @@ private val EGRI by lazy { fun y(vararg p: String) = Path().apply { p.forEach { 
 
 /** Sayfanın kendi simgesi, şeridin sağında büyük. */
 @Composable
-fun SeritSimge(i: Ik) = Ikon(i, if (i == Ik.YILDIZ_DOLU) Color(0xFFFFB800) else R_.vurgu, 54.dp, Modifier.rotate(-10f))
+fun SeritSimge(i: Ik) = Ikon(i, if (i == Ik.YILDIZ_DOLU) Color(0xFFFFB800) else R_.vurgu, 48.dp, Modifier.rotate(-10f))
 
 @Composable
 fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) = Canvas(m.size(boy)) {
@@ -228,4 +228,4 @@ fun <T> Goster(y: Pair<Yuk<T>, () -> Unit>, icerik: @Composable (T) -> Unit) = w
 
 /** Şeritteki lig logosu; logosu olmayan ligde kupa. */
 @Composable
-fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else if (R_.koyu) Box(Modifier.size(58.dp).clip(CircleShape).background(Color(0xFFF1F4F7)), contentAlignment = Alignment.Center) { Resim(url, 40.dp) } else Resim(url, 60.dp)
+fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else if (R_.koyu) Box(Modifier.size(50.dp).clip(CircleShape).background(Color(0xFFF1F4F7)), contentAlignment = Alignment.Center) { Resim(url, 36.dp) } else Resim(url, 52.dp)
