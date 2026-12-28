@@ -11,9 +11,9 @@ def bul(x,f):
     if isinstance(x,list):
         for v in x: yield from bul(v,f)
 for g in ("2026-12-24","2026-12-27","2026-12-20"):
-    j=json.loads(al(f"/api/livescore?d={g}&s=0")[1]); ms=list(bul(j,lambda x:"homeTeam" in x and "awayTeam" in x))
+    j=json.loads(al(f"/api/livescore?d={g}&s=0")[1]); ms=list(bul(j,lambda x:"homeTeam" in x and "awayTeam" in x)); print(g,len(ms),[x['homeTeam'].get('name') for x in ms][:14])
     for m in ms[:12]:
-        s,t=al(f"/api/livescore/detail?i={m['id']}&ai={m['awayTeam']['id']}&hi={m['homeTeam']['id']}")
+        s,t=al(f"/api/livescore/detail?i={(m.get('matchId') or m.get('id'))}&ai={m['awayTeam']['id']}&hi={m['homeTeam']['id']}")
         try: d=json.loads(t)
         except: print(g,"yok",s); continue
         lu=next(iter(bul(d,lambda x:"lineUps" in x)),{}).get("lineUps") or {}
