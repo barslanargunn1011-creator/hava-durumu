@@ -1,1 +1,2 @@
+Önizlemede klip değişirken görüntünün bir an yanlış ölçüde kalması düzeltildi.
 Yeni uygulama: Fotoğraf ve videoları birleştir, kes, hızlandır; müzik, yazı, filtre ve geçiş ekle. Filigran yok, 1080p kaydeder.
