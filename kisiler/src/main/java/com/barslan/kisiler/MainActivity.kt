@@ -483,7 +483,7 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp)).background(CARD), content = content)
     @Composable fun Link(text: String, color: Color = ACCENT, onClick: () -> Unit) {
         val icon = when {
-            text.startsWith("Mesaj") -> Line.CHAT; text.startsWith("Kişiyi paylaş") -> Line.SHARE
+            text.startsWith("Arama ekranı") -> Line.PHOTO; text.startsWith("Mesaj") -> Line.CHAT; text.startsWith("Kişiyi paylaş") -> Line.SHARE
             text.startsWith("Favorilerden") -> Line.STAR_ON; text.startsWith("Favorilere") -> Line.STAR
             text == "Gruplar" -> Line.PERSON_ADD; text.contains("engel") -> Line.BLOCK; text.contains("sil") -> Line.TRASH; else -> null
         }
@@ -556,6 +556,14 @@ private fun Card(p: Person, onBack: () -> Unit, onEdit: (Details) -> Unit, onCha
         Spacer(Modifier.height(10.dp))
         Box12 {
             if (first != null) { Link("Mesaj gönder") { go(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$first"))) }; HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE) }
+            if (first != null) {
+                // Seçimi varsayılan arama uygulaması olan Telefon tutar
+                Link("Arama ekranı") {
+                    val ok = runCatching { context.startActivity(Intent("com.barslan.telefon.ARAMA_EKRANI").setPackage("com.barslan.telefon").putExtra("number", first)) }.isSuccess
+                    if (!ok) android.widget.Toast.makeText(context, "Önce Telefon'u Burak Store'dan güncelle", android.widget.Toast.LENGTH_LONG).show()
+                }
+                HorizontalDivider(Modifier.padding(start = 16.dp), color = LINE)
+            }
             Link("Kişiyi paylaş") {
                 runCatching {
                     val lookup = ContactsContract.Contacts.getLookupUri(context.contentResolver, ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, p.id))
