@@ -1,20 +1,20 @@
-import urllib.request,re,os,json,gzip,csv,io,collections
+import urllib.request,re,os,gzip,csv,io,unicodedata,html
 UA={"User-Agent":"BurakMaclar/1.0 (kisisel Android uygulamasi)"}
 os.makedirs("c",exist_ok=True)
 def al(u,ham=False):
-    try: r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60); d=r.read(); print("AL",r.status,len(d),r.headers.get("last-modified"),u[:120]); return d if ham else d.decode("utf8","replace")
-    except Exception as e: print("AL",getattr(e,"code",e),u[:120]); return b"" if ham else ""
-for h in ("www.transfermarkt.com.tr","www.transfermarkt.com"): 
-    t=al(f"https://{h}/robots.txt"); m=re.search(r"(?is)user-agent:\s*\*(.*?)(?=user-agent:|$)",t); print(re.sub(r"\s+"," ",m[1])[:900] if m else t[:300])
-for u in ("https://api.github.com/repos/dcaribou/transfermarkt-datasets",):
-    j=json.loads(al(u) or "{}"); print({k:j.get(k) for k in("pushed_at","description","archived","stargazers_count")},(j.get("license") or {}).get("spdx_id"))
-t=al("https://raw.githubusercontent.com/dcaribou/transfermarkt-datasets/master/README.md"); print(t[:3500]); L=sorted(set(re.findall(r"https?://[^\s)\"'>]+",t))); print([x for x in L if re.search("r2.dev|players|csv|s3|kaggle|data.world",x)])
-for u in [x for x in L if "r2.dev" in x][:1]+["https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz"]:
-    if not u.endswith("players.csv.gz"): continue
-    d=al(u,True)
-    if d:
-        r=list(csv.DictReader(io.StringIO(gzip.decompress(d).decode()))); print(len(r),list(r[0].keys())); 
-        a=[x for x in r if x.get("last_season") in("2026",)]; print("2026 sezonu",len(a),collections.Counter(x["current_club_domestic_competition_id"] for x in a).most_common(40))
-        for ad in ("Vlahovi","Ndidi","Agbadou","Halil Derv","Franculino","Kaan Çinkaya"):
-            for x in r:
-                if ad in x["name"]: print({k:x[k] for k in("player_id","name","last_season","date_of_birth","city_of_birth","foot","height_in_cm","contract_expiration_date","market_value_in_eur","current_club_name") if k in x})
+    try: d=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read(); return d if ham else d.decode("windows-1254","replace")
+    except Exception as e: print("HATA",e,u); return b"" if ham else ""
+def sade(s): return " ".join(re.findall(r"[a-z0-9]+",re.sub(r"[\u0300-\u036f]","",unicodedata.normalize("NFD",s.replace("İ","i").replace("I","i").lower().replace("ı","i").replace("ø","o").replace("đ","d").replace("ł","l").replace("ß","ss").replace("æ","ae")))))
+r=list(csv.DictReader(io.StringIO(gzip.decompress(al("https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz",True)).decode())))
+o=[]
+for x in r:
+    if (x["last_season"] or "0")<"2024" or not x["date_of_birth"]: continue
+    y=re.sub(r"\s+"," ",x["city_of_birth"].replace("\xa0"," ")).strip()
+    f={"left":"L","right":"R","both":"B"}.get(x["foot"],""); v=x["market_value_in_eur"]; v=str(int(float(v))//1000) if v else ""
+    if not(f or v or x["height_in_cm"]): continue
+    o.append("\t".join([x["date_of_birth"][:10].replace("-",""),sade(x["name"]),f,x["height_in_cm"].split(".")[0],y,x["contract_expiration_date"][:10].replace("-",""),v,sade(x["current_club_name"])]))
+o.sort(); d="\n".join(o); open("c/oyuncular.tsv","w").write(d); print("SATIR",len(o),len(d.encode()),len(gzip.compress(d.encode()))); print(o[5000])
+for k in ("3604","1000"):
+    t=al(f"https://www.tff.org/default.aspx?pageID=28&kulupID={k}"); print(k,len(t),re.findall(r"<title>([^<]*)",t),len(set(re.findall(r"kisiI[dD]=(\d+)",t)))); print(re.findall(r'kisiI[dD]=(\d+)"[^>]*>([^<]*)',t)[:8]); print(sorted(set(re.findall(r'href="([^"]*(?:kadro|oyuncu|Kadro)[^"]*)"',t)))[:10])
+    d=html.unescape(re.sub(r"\s*<[^>]+>\s*","|",re.sub(r"(?s)<(script|style).*?</\1>","",t[t.find("KulupBilgi"):]))); print(re.sub(r"[\s|]*\|[\s|]*"," | ",d)[:900])
+g=al("https://www.tff.org/default.aspx?pageID=198"); print("SL kulup",sorted(set(re.findall(r'kulupI[dD]=(\d+)">(?:\d+\.)?([^<]*)',g)))[:40])
