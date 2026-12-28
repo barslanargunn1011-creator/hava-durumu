@@ -47,6 +47,7 @@
         <package android:name="com.barslan.okey" />
         <package android:name="com.barslan.harfiyen" />
         <package android:name="com.barslan.market" />
+        <package android:name="com.barslan.kurgu" />
     </queries>
     <application android:label="Yedekle" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true">

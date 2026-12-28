@@ -1,3 +1,4 @@
+Yeni uygulama: Video Düzenleyici.
 Yeni uygulama: Market Fiyatları.
 Telefon değiştirince eksik uygulamaların hepsi tek düğmeyle kuruluyor (Yedekle › Yeni telefona taşı).
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.

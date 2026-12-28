@@ -35,6 +35,8 @@ Aynı depoda reklamsız **Galeri** (`galeri/`) ve **Dosyalar** (`dosya/`) uygula
 
 **Market Fiyatları** (`market/`): Zincir marketlerin fiyat karşılaştırması, takip ve sepet. Veri marketfiyati.org.tr'nin (TÜBİTAK BİLGEM) belgelenmemiş herkese açık servisinden gelir, habersiz değişebilir (`Depo.kt`, `Servis`). Şube listesi boş gönderilirse servis konumu yok sayar.
 
+**Video Düzenleyici** (`kurgu/`): Fotoğraf ve video birleştirme; kesme, hız, müzik, yazı, çıkartma, filtre, geçiş. Önizleme ExoPlayer ve Compose ile (`Oynat.kt`, `EditorEkrani.kt`), kayıt Media3 Transformer ile (`Kayit.kt`). Yer, renk ve geçiş hesapları `Model.kt` içinde ortaktır; ikisi aynı görünsün diye oradan değiştir.
+
 **Harfiyen** (`harfiyen/`): Reklamsız Türkçe kelime oyunu: günün kelimesi, harf çemberi, serbest oyun ve aynı Wi-Fi'da yarış (`Yaris.kt`, sunucu yok). Gizli kelimeler elle seçilir (`uret/kelimeler.txt`); `uret/uret.py` kelime dosyalarını ve çember bölümlerini üretir. Yeni kelime eklenince günün kelimesinin sırası değişir.
 
 **Şarj Ekranı** (`sarj/`): Şarja takınca açılan tam ekran halka, yüzde ve kalan süre; yatayda büyük saat. Şarjı dinlemek için sessiz bir servis açık kalır (`SarjServis.kt`).
