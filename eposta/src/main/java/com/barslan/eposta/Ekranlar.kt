@@ -141,10 +141,23 @@ private fun Liste() {
                 Dugme(Line.BACK) { M.sec(M.secili, Kutu.GELEN) }
                 Text(M.baslik, Modifier.weight(1f), color = Look.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (M.secilenler.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glass(RoundedCornerShape(20.dp), strong = true).padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${M.secilenler.size} seçili", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                TextButton({ M.secimTemizle() }) { Text("Vazgeç", color = VURGU, fontWeight = FontWeight.Bold) }
-                Dugme(Line.TRASH, KIRMIZI) { if (M.kutu == Kutu.COP) topluSor = true else M.topluSil() }
+            val erCtx = LocalContext.current
+            val akilli = !M.aramada && M.kutu == Kutu.GELEN && M.kategori == null && M.etiket == null
+            // Toplu satır, içindeki en yeni e-postanın sırasında durur
+            val sirali: List<Any> = remember(M.liste, M.gruplar, akilli) { (M.liste.filterNot { Erteleme.gizli(erCtx, it.anahtar) } + if (akilli) M.gruplar else emptyList()).sortedByDescending { if (it is Grup) it.son else (it as Ileti).tarih } }
+            if (M.secilenler.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp), strong = true).padding(horizontal = 6.dp, vertical = 2.dp)) {
+                val hepsi = sirali.filterIsInstance<Ileti>().map { it.anahtar }.toSet(); val tamam = hepsi.isNotEmpty() && M.secilenler.containsAll(hepsi)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Dugme(Line.CLOSE, Look.ink) { M.secimTemizle() }
+                    Text("${M.secilenler.size} seçili", Modifier.weight(1f), color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    TextButton({ if (tamam) M.secimTemizle() else M.hepsiniSec(hepsi) }) { LineIcon(Line.LIST_CHECK, VURGU, 19.dp); Text(if (tamam) "Seçimi kaldır" else "Tümünü seç", Modifier.padding(start = 6.dp), color = VURGU, fontWeight = FontWeight.Bold) }
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    @Composable fun is_(i: Line, ad: String, renk: Color = Look.ink, f: () -> Unit) = Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable(onClick = f).padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { LineIcon(i, renk, 18.dp); Text(ad, Modifier.padding(start = 6.dp), color = renk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                    is_(Line.M_DONE_ALL, "Okundu") { M.topluOkundu() }
+                    if (M.kutu == Kutu.GELEN || M.kutu == Kutu.YILDIZLI) is_(Line.ARCHIVE, "Arşivle") { M.topluTasi(Kutu.ARSIV) } else if (M.kutu == Kutu.COP || M.kutu == Kutu.SPAM || M.kutu == Kutu.ARSIV) is_(Line.UNDO, "Gelene taşı") { M.topluTasi(Kutu.GELEN) }
+                    is_(Line.TRASH, "Sil", KIRMIZI) { if (M.kutu == Kutu.COP) topluSor = true else M.topluTasi(Kutu.COP) }
+                }
             }
             if (M.giden.isNotEmpty()) {
                 val hatali = M.giden.count { it.hata != null }
@@ -164,14 +177,9 @@ private fun Liste() {
                     LineIcon(Line.TRASH, KIRMIZI, 17.dp); Text("Tümünü sil", Modifier.padding(start = 6.dp), color = KIRMIZI, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
-            val erCtx = LocalContext.current
             LazyColumn(Modifier.weight(1f), state = durum, contentPadding = PaddingValues(top = 4.dp, bottom = 100.dp)) {
                 if (M.liste.isEmpty() && !M.yukleniyor && (M.kutu != Kutu.GELEN || M.kategori != null || M.etiket != null || M.aramada || M.gruplar.isEmpty())) item { Text(if (M.aramada) "Sonuç bulunamadı." else "Burada e-posta yok.", Modifier.padding(20.dp), color = Look.muted) }
-                val akilli = !M.aramada && M.kutu == Kutu.GELEN && M.kategori == null && M.etiket == null
-                val gorunen = M.liste.filterNot { Erteleme.gizli(erCtx, it.anahtar) }; val gruplar = if (akilli) M.gruplar else emptyList()
-                // Toplu satır, içindeki en yeni e-postanın sırasında durur
-                val sirali: List<Any> = (gorunen + gruplar).sortedByDescending { if (it is Grup) it.son else (it as Ileti).tarih }
-                items(sirali, key = { if (it is Grup) "grup-${it.kategori}" else (it as Ileti).anahtar }) { x ->
+                items(sirali, key = { if (it is Grup) "grup-${it.kategori}" else (it as Ileti).anahtar }, contentType = { it is Grup }) { x ->
                     if (x is Grup) { GrupSatiri(x); return@items }
                     val i = x as Ileti
                     SwipeRow(listMoving = { durum.isScrollInProgress }, threshold = 0.45f,
@@ -255,7 +263,7 @@ private fun kategoriIkon(k: Kategori) = when (k) { Kategori.BIRINCIL -> Line.PER
 @Composable
 private fun GrupSatiri(g: Grup) {
     val r = if (g.kategori == Kategori.TANITIM) Color(0xFF2E9E66) else Color(0xFF3F7DE8)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glass(RoundedCornerShape(22.dp), elevation = 2.dp).clickable { M.sec(M.secili, Kutu.GELEN, g.kategori) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satirCam().clickable { M.sec(M.secili, Kutu.GELEN, g.kategori) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(r.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { LineIcon(kategoriIkon(g.kategori), r, 22.dp) }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(g.kategori.ad, color = Look.ink, fontSize = 16.sp, fontWeight = if (g.yeni > 0) FontWeight.Bold else FontWeight.Medium)
@@ -296,7 +304,7 @@ private fun KaliciSor(i: Ileti, bitti: () -> Unit) = AlertDialog(onDismissReques
 private fun Satir(i: Ileti) {
     val giden = M.kutu == Kutu.GONDERILEN
     val ad = if (giden) i.kime.ifEmpty { "(alıcı yok)" } else i.kimden
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glass(RoundedCornerShape(22.dp), elevation = 2.dp)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satirCam()
         .combinedClickable(onClick = { if (M.secilenler.isNotEmpty()) M.secimDegistir(i) else M.ac(i) }, onLongClick = { M.secimAc(i) }).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         val secili = i.anahtar in M.secilenler
         Box(Modifier.size(44.dp).clip(CircleShape).background(if (secili) VURGU else renk(if (giden) ad else i.kimdenAdres)), contentAlignment = Alignment.Center) {
@@ -605,7 +613,7 @@ private fun Temizlik() {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 6.dp, bottom = 24.dp)) {
                 if (l.isEmpty()) item { Text("Burada temizlenecek bir şey yok.", Modifier.padding(20.dp), color = Look.muted) }
                 items(l, key = { it.hesap + it.adres.lowercase() }) { g ->
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glass(RoundedCornerShape(22.dp), elevation = 2.dp).padding(14.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).satirCam().padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(g.ad, color = Look.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

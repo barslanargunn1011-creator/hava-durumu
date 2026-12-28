@@ -69,6 +69,9 @@ object M {
     var sayfa by mutableStateOf(Sayfa.LISTE)
     var adet by mutableIntStateOf(50)
     private var listeIsi: Job? = null
+    /** Kutular arasında gezerken son hâli hemen görünsün; uygulama kapanınca silinir. */
+    private val bellek = HashMap<List<Any?>, List<Ileti>>()
+    private val govdeler = object : LinkedHashMap<String, Govde>(16, 0.75f, true) { override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Govde>?) = size > 12 }
     private var okumaIsi: Job? = null
 
     fun baslat(ctx: Context) {
@@ -94,18 +97,20 @@ object M {
         val hs = if (et != null) hesaplar.filter { it.id == et.first } else gorunen().filter { kat == null || it.gmail }
         val k = kutu; val n = adet; val soz = arama.trim().takeIf { aramada && it.length >= 2 }
         if (hs.isEmpty()) return
+        val yer = listOf(secili, k, kat, et)
+        if (soz == null && liste.isEmpty()) bellek[yer]?.let { liste = it }
         listeIsi = is_.launch {
             yukleniyor = true; hata = null
             if (soz == null && kat == null && et == null && liste.isEmpty()) liste = withContext(Dispatchers.IO) { hs.flatMap { Onbellek.oku(c, it.id, k) } }.sortedByDescending { it.tarih }
             // Bir hesap hata verirse ötekiler yine görünür
-            val toplu = java.util.concurrent.ConcurrentHashMap<String, List<Grup>>()
             val sonuc = hs.map { h ->
-                async(Dispatchers.IO) { h to runCatching { when { soz != null -> Posta.ara(h, k, soz); et != null -> Posta.klasorListesi(h, et.second, n); kat != null -> Posta.kategori(h, kat, n); k == Kutu.GELEN && h.gmail -> runCatching { Posta.akilli(h, n) }.getOrNull()?.let { (l, g) -> toplu[h.id] = g; l.also { Onbellek.yaz(c, h.id, k, it) } } ?: Posta.liste(h, k, n)
+                async(Dispatchers.IO) { h to runCatching { when { soz != null -> Posta.ara(h, k, soz); et != null -> Posta.klasorListesi(h, et.second, n); kat != null -> Posta.kategori(h, kat, n); k == Kutu.GELEN && h.gmail -> runCatching { Posta.birincil(h, n) }.getOrNull()?.also { Onbellek.yaz(c, h.id, k, it) } ?: Posta.liste(h, k, n)
                     else -> Posta.liste(h, k, n).also { Onbellek.yaz(c, h.id, k, it) } } } }
             }.awaitAll()
             val eski = liste
             liste = sonuc.flatMap { (h, r) -> r.getOrElse { if (soz == null) eski.filter { it.hesap == h.id } else emptyList() } }.sortedByDescending { it.tarih }
-            if (k == Kutu.GELEN && soz == null && kat == null && et == null) gruplar = toplu.values.flatten().groupBy { it.kategori }.map { (g, l) -> Grup(g, l.sumOf { it.yeni }, l.maxOf { it.son }, l.flatMap { it.kimden }.distinct()) }.sortedByDescending { it.son }
+            if (soz == null) bellek[yer] = liste
+            if (k == Kutu.GELEN && soz == null && kat == null && et == null) launch { val g = hs.filter { it.gmail }.map { h -> async(Dispatchers.IO) { runCatching { Posta.gruplar(h) }.getOrNull() } }.awaitAll(); if (g.all { it != null }) gruplar = g.filterNotNull().flatten().groupBy { it.kategori }.map { (g, l) -> Grup(g, l.sumOf { it.yeni }, l.maxOf { it.son }, l.flatMap { it.kimden }.distinct()) }.sortedByDescending { it.son } }
             hata = sonuc.firstNotNullOfOrNull { (h, r) -> r.exceptionOrNull()?.let { (if (hs.size > 1) "${h.adres}: " else "") + Posta.hata(it) } }
             yukleniyor = false
         }
@@ -148,10 +153,11 @@ object M {
         acik = i; govde = null; govdeHata = null
         Kontrol.kaldir(c, i)
         okumaIsi?.cancel()
+        govdeler[i.anahtar]?.let { govde = it; if (!i.okundu) bayrak(i, okundu = true); return }
         okumaIsi = is_.launch {
             val h = hesap(i.hesap) ?: return@launch
             val r = withContext(Dispatchers.IO) { runCatching { Posta.oku(h, i) } }
-            r.onSuccess { govde = it; degistir(i) { x -> x.copy(okundu = true) } }.onFailure { govdeHata = Posta.hata(it) }
+            r.onSuccess { govde = it; govdeler[i.anahtar] = it; degistir(i) { x -> x.copy(okundu = true) } }.onFailure { govdeHata = Posta.hata(it) }
         }
     }
 
@@ -186,11 +192,23 @@ object M {
     fun secimTemizle() { secilenler = emptySet() }
 
     /** Seçilenleri siler: çöp kutusundakiler kalıcı silinir, diğerleri çöpe taşınır. */
-    fun topluSil() {
-        val secili = liste.filter { it.anahtar in secilenler }
-        val cop = kutu == Kutu.COP
-        secimTemizle()
-        secili.forEach { i -> if (cop) kaliciSil(i) else tasi(i, Kutu.COP, "Çöp kutusuna taşındı") }
+    fun topluSil() = toplu("kalıcı olarak silindi", { h, k, u -> Posta.topluKaliciSil(h, k, u) })
+    fun hepsiniSec(l: Set<String>) { secilenler = l }
+    fun topluTasi(hedef: Kutu) = toplu(when (hedef) { Kutu.COP -> "çöp kutusuna taşındı"; Kutu.ARSIV -> "arşivlendi"; else -> "gelen kutusuna taşındı" }, { h, k, u -> Posta.topluTasi(h, k, u, hedef) })
+    fun topluOkundu() {
+        val s = liste.filter { it.anahtar in secilenler && !it.okundu }; secimTemizle(); if (s.isEmpty()) return
+        val a = s.map { it.anahtar }.toSet(); liste = liste.map { if (it.anahtar in a) it.copy(okundu = true) else it }
+        is_.launch { withContext(Dispatchers.IO) { runCatching { s.groupBy { it.hesap to it.klasor }.forEach { (y, l) -> hesap(y.first)?.let { Posta.topluOkundu(it, y.second, l.map { x -> x.uid }) } } } }.onSuccess { s.forEach { Kontrol.kaldir(c, it) } }.onFailure { mesaj(Posta.hata(it)); yenile() } }
+    }
+    /** Seçilenler listeden hemen kalkar, sunucuda tek seferde işlenir; olmazsa geri gelir. */
+    private fun toplu(bilgi: String, yap: (Hesap, String, List<Long>) -> Unit) {
+        val s = liste.filter { it.anahtar in secilenler }; secimTemizle(); if (s.isEmpty()) return
+        val a = s.map { it.anahtar }.toSet(); liste = liste.filter { it.anahtar !in a }
+        is_.launch {
+            withContext(Dispatchers.IO) { runCatching { s.groupBy { it.hesap to it.klasor }.forEach { (y, l) -> hesap(y.first)?.let { yap(it, y.second, l.map { x -> x.uid }) } } } }
+                .onSuccess { s.forEach { Kontrol.kaldir(c, it) }; mesaj("${s.size} e-posta $bilgi"); if (!aramada) yenile() }
+                .onFailure { mesaj(Posta.hata(it)); yenile() }
+        }
     }
 
     private fun cikar(i: Ileti, bilgi: String, yap: (Hesap) -> Unit) {

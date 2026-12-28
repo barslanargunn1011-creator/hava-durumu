@@ -229,13 +229,15 @@ object Posta {
         } as List<Long>
     }
 
-    /** Gmail gelen kutusu: tanıtım ve sosyal dışındakiler, ayrıca bu ikisinin özeti. */
-    fun akilli(h: Hesap, adet: Int): Pair<List<Ileti>, List<Grup>> = calis(h) { s -> ac(s, "INBOX", false) { f ->
-        val gruplar = listOf(Kategori.TANITIM, Kategori.SOSYAL).mapNotNull { k ->
+    /** Gmail gelen kutusu: tanıtım ve sosyal dışındakiler. */
+    fun birincil(h: Hesap, adet: Int): List<Ileti> = calis(h) { s -> ac(s, "INBOX", false) { f -> gmailAra(h, f, "-category:promotions -category:social", adet) } }
+
+    /** Tanıtım ve sosyal e-postaların özeti; liste göründükten sonra istenir. */
+    fun gruplar(h: Hesap): List<Grup> = calis(h) { s -> ac(s, "INBOX", false) { f ->
+        listOf(Kategori.TANITIM, Kategori.SOSYAL).mapNotNull { k ->
             val son = gmailAra(h, f, "category:${k.soz}", 5)
             if (son.isEmpty()) null else Grup(k, gmailUid(f, "category:${k.soz} is:unread").size, son.first().tarih, son.map { it.kimden }.distinct())
         }
-        gmailAra(h, f, "-category:promotions -category:social", adet) to gruplar
     } }
 
     /** Yan menüdeki sayılar: gelen kutusunda okunmamış, taslaklarda duran. */
@@ -335,6 +337,18 @@ object Posta {
             if (s.hasCapability("MOVE")) f.moveMessages(arrayOf(m), d)
             else { f.copyMessages(arrayOf(m), d); m.setFlag(Flags.Flag.DELETED, true); f.expunge(arrayOf(m)) }
         }
+    }
+
+    private fun bulunanlar(f: IMAPFolder, u: List<Long>) = f.getMessagesByUID(u.toLongArray()).filterNotNull()
+    fun topluOkundu(h: Hesap, klasor: String, u: List<Long>) = calis(h) { s -> ac(s, klasor, true) { f -> f.setFlags(bulunanlar(f, u).toTypedArray(), Flags(Flags.Flag.SEEN), true) } }
+    fun topluKaliciSil(h: Hesap, klasor: String, u: List<Long>) = calis(h) { s -> ac(s, klasor, true) { f ->
+        bulunanlar(f, u).chunked(200).reversed().forEach { l -> val a = l.toTypedArray(); f.setFlags(a, Flags(Flags.Flag.DELETED), true); f.expunge(a) } } }
+    fun topluTasi(h: Hesap, klasor: String, u: List<Long>, hedef: Kutu) = calis(h) { s ->
+        var ad = bul(s, h, hedef)
+        if (ad == null) { val yeni = s.getFolder(hedef.adlar.first()); if (!yeni.exists() && !yeni.create(Folder.HOLDS_MESSAGES)) throw MessagingException("${hedef.ad} klasörü açılamadı"); ad = yeni.fullName; klasorler["${h.id}|$hedef"] = ad!! }
+        if (ad != klasor) ac(s, klasor, true) { f -> val d = s.getFolder(ad)
+            bulunanlar(f, u).chunked(200).reversed().forEach { l -> val a = l.toTypedArray()
+                if (s.hasCapability("MOVE")) f.moveMessages(a, d) else { f.copyMessages(a, d); f.setFlags(a, Flags(Flags.Flag.DELETED), true); f.expunge(a) } } }
     }
 
     fun kaliciSil(h: Hesap, i: Ileti) = calis(h) { s ->
