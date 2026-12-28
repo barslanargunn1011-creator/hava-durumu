@@ -1,0 +1,15 @@
+00	A Spor	(180, 'https://iaspr.tmgrup.com.tr/site/v3/i/apple-touch-icon-114x114.png')	331413
+01	NTV Spor	(180, 'https://images.ntvspor.net/favicon/apple-icon-180x180.png')	295434
+02	Anadolu Ajansı	(16, 'https://www.aa.com.tr/favicon-dark.ico')	844924
+03	TRT Haber	(180, 'https://trthaberstatic.cdn.wp.trt.com.tr/static/images/trt-haber-kare-logo-180x180.png')	256773
+04	Habertürk	(180, 'https://www.haberturk.com/images/common/manifest/180x180.png')	358342
+05	Fotomaç	(180, 'https://iftm.tmgrup.com.tr/site/v2/i/apple-touch-icon.png')	287392
+06	BBC Sport	(180, 'https://static.files.bbci.co.uk/core/website/assets/static/icons/touch/sport/touch-icon-180.f21cfb03df.png')	665650
+07	Sky Sports	(180, 'https://www.skysports.com/apple-touch-icon.png?bypass-service-worker')	643735
+08	The Guardian	None	9
+09	Marca	(100, 'https://www.marca.com/apple-touch-icon.png')	925640
+10	Mundo Deportivo	(152, 'https://www.mundodeportivo.com/rsc/images/ico/apple-touch-icon-152x152.png')	531604
+11	Tuttosport	(180, 'https://www.tuttosport.com/apple-icon-12o0cb.png?fd456a4ab544aab1')	423481
+12	Corriere dello Sport	(180, 'https://www.corrieredellosport.it/apple-icon-12o0cb.png?088edb6ffcf9fcb0')	540412
+13	RMC Sport	(180, 'https://rmcsport.bfmtv.com/apple-icon-180x180.png')	946278
+14	Kicker	None	0
