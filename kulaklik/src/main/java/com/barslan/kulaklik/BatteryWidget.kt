@@ -147,6 +147,16 @@ open class BatteryWidget : AppWidgetProvider() {
             cv.drawText(if (n < t.length) t.take((n - 1).coerceAtLeast(1)) + "…" else t, x, y, p)
         }
 
+        /** Adı kısaltmadan yazar: sığmazsa önce harfleri küçültür, çok uzunsa biraz da daraltır. */
+        private fun fullName(cv: Canvas, p: Paint, t: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, align: Paint.Align, max: Float) {
+            p.typeface = face; p.textSize = size
+            val fit = max / p.measureText(t).coerceAtLeast(1f)
+            val s = if (fit >= 1f) size else (size * fit).coerceAtLeast(size * 0.68f)
+            p.textSize = s; p.textScaleX = (max / p.measureText(t).coerceAtLeast(1f)).coerceAtMost(1f)
+            text(cv, p, t, x, y - (size - s) * 0.35f, s, color, face, align)
+            p.textScaleX = 1f
+        }
+
         /** Bağlı değilken son bilinen değerler soluk görünsün diye içerik ayrı katmana çizilir. */
         private inline fun faded(cv: Canvas, st: Last.State, w: Float, h: Float, body: () -> Unit) {
             val n = cv.saveLayerAlpha(0f, 0f, w, h, if (st.connected) 255 else 115)
@@ -155,7 +165,7 @@ open class BatteryWidget : AppWidgetProvider() {
 
         private fun onlySingle(st: Last.State) = st.left < 0 && st.right < 0 && st.case < 0 && st.single >= 0
 
-        /** 2×1: koyu kartta kulaklık ve kutu resimli üç pil halkası; tek pilli kulaklıkta halka ve ad. */
+        /** 2×1: koyu kartta üstte kulaklığın adı, altında kulaklık ve kutu resimli üç pil halkası; tek pilli kulaklıkta halka ve ad. */
         private fun drawRings(c: Context, wDp: Int, hRaw: Int): Bitmap {
             val d = c.resources.displayMetrics.density
             val hDp = hRaw.coerceAtLeast(50)
@@ -166,9 +176,9 @@ open class BatteryWidget : AppWidgetProvider() {
             val p = Paint(Paint.ANTI_ALIAS_FLAG)
             p.color = INK; cv.drawRoundRect(RectF(0f, 0f, w, h), 24f, 24f, p)
             val k = min(w / 138f, h / 57f).coerceIn(0.7f, 1.4f)
-            val rad = 14f * k
-            fun ring(x: Float, y: Float, level: Int, charging: Boolean) {
-                p.style = Paint.Style.STROKE; p.strokeWidth = 3.4f * k; p.strokeCap = Paint.Cap.ROUND
+            val name = st.name.ifBlank { "Kulaklık" }
+            fun ring(x: Float, y: Float, level: Int, charging: Boolean, rad: Float, line: Float) {
+                p.style = Paint.Style.STROKE; p.strokeWidth = line; p.strokeCap = Paint.Cap.ROUND
                 p.color = 0xFF48484A.toInt(); cv.drawCircle(x, y, rad, p)
                 if (level > 0) {
                     p.color = levelColor(level, charging)
@@ -178,16 +188,20 @@ open class BatteryWidget : AppWidgetProvider() {
             }
             faded(cv, st, w, h) {
                 if (onlySingle(st)) {
-                    val x = 14f * k + rad; val tx = x + rad + 11f * k
-                    ring(x, h / 2, st.single, false)
+                    val rad = 14f * k; val x = 14f * k + rad; val tx = x + rad + 11f * k
+                    ring(x, h / 2, st.single, false, rad, 3.4f * k)
                     bud(cv, p, x, h / 2, 15f * k, WHITE, false)
                     text(cv, p, "%${st.single}", tx, h / 2 + 1f * k, 18f * k, WHITE, BOLD, Paint.Align.LEFT)
-                    text(cv, p, st.name.ifBlank { "Kulaklık" }, tx, h / 2 + 15f * k, 10.5f * k, 0xFFA0A0A8.toInt(), MEDIUM, Paint.Align.LEFT, w - tx - 10f)
-                } else listOf(st.left to st.chL, st.right to st.chR, st.case to st.chCase).forEachIndexed { i, (level, charging) ->
-                    val x = w / 2 + (i - 1) * w * 0.29f; val y = h / 2 - 6f * k
-                    ring(x, y, level, charging)
-                    if (i == 2) case(cv, p, x, y, 15f * k, WHITE, INK) else bud(cv, p, x, y, 15f * k, WHITE, i == 1)
-                    text(cv, p, percent(level, charging), x, y + 28f * k, 10.5f * k, WHITE, BOLD, Paint.Align.CENTER)
+                    fullName(cv, p, name, tx, h / 2 + 15f * k, 10.5f * k, 0xFFA0A0A8.toInt(), MEDIUM, Paint.Align.LEFT, w - tx - 10f)
+                } else {
+                    val top = (h - 57f * k) / 2
+                    fullName(cv, p, name, w / 2, top + 13.2f * k, 10.5f * k, WHITE, BOLD, Paint.Align.CENTER, w - 24f)
+                    listOf(st.left to st.chL, st.right to st.chR, st.case to st.chCase).forEachIndexed { i, (level, charging) ->
+                        val x = w / 2 + (i - 1) * w * 0.29f; val y = top + 28.7f * k
+                        ring(x, y, level, charging, 9.6f * k, 2.7f * k)
+                        if (i == 2) case(cv, p, x, y, 10.5f * k, WHITE, INK) else bud(cv, p, x, y, 10.5f * k, WHITE, i == 1)
+                        text(cv, p, percent(level, charging), x, top + 51.5f * k, 9.5f * k, WHITE, BOLD, Paint.Align.CENTER)
+                    }
                 }
             }
             return b
