@@ -47,11 +47,14 @@ class Kucuk(private val act: MainActivity, private val m: Motor) {
 
     fun gir(): Boolean = uygun() && runCatching { act.enterPictureInPictureMode(ayar()) }.getOrDefault(false)
 
+    /** Pencerede sayfanın yalnızca videosu kalsın. Pencereye geçerken WebView tam ekrandan kendiliğinden çıkabiliyor, o zaman da çağrılır. */
+    fun daralt() { if (!m.kucuk) return; val s = m.sekme; val o = s.video ?: return; s.web?.evaluateJavascript("window.__bkucukIzin=1", null); komut(o, "ac") }
+
     fun degisti(acik: Boolean, kapatildi: Boolean) {
         m.kucuk = acik; val s = m.sekme; val o = s.video
         if (acik) {
             // Tam ekrandaki video zaten pencereyi dolduruyor
-            if (m.tam == null && o != null) { s.web?.evaluateJavascript("window.__bkucukIzin=1", null); komut(o, "ac") }
+            if (m.tam == null) daralt()
         } else {
             s.web?.evaluateJavascript("window.__bkucukIzin=0", null)
             if (o != null) { if (kapatildi) komut(o, "dur"); komut(o, "kapa") }

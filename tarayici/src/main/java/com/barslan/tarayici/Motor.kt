@@ -317,7 +317,7 @@ class Motor(val act: MainActivity) {
         }
         override fun onCloseWindow(v: WebView) { if (s.anne != 0L) kapat(s) }
         override fun onShowCustomView(v: View, c: CustomViewCallback) { if (tam != null) { c.onCustomViewHidden(); return }; (v.parent as? android.view.ViewGroup)?.removeView(v); tam = v; tamKapat = c; act.tamEkran(true) }
-        override fun onHideCustomView() { tam = null; tamKapat = null; act.tamEkran(false) }
+        override fun onHideCustomView() { tam = null; tamKapat = null; act.tamEkran(false); if (kucuk) ana.postDelayed({ act.kucuk.daralt() }, 150) }
         override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean = act.dosyaSec(cb, p)
         override fun onPermissionRequest(r: PermissionRequest) {
             val ses = PermissionRequest.RESOURCE_AUDIO_CAPTURE in r.resources; val kam = PermissionRequest.RESOURCE_VIDEO_CAPTURE in r.resources
