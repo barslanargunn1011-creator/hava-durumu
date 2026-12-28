@@ -236,12 +236,12 @@ private fun whenText(millis: Long): String {
     }
 }
 
-/** Aynı gün, aynı numara ve aynı yöndeki (giden / gelen / cevapsız) aramaların ortak anahtarı; gizli numarada boş. */
+/** Aynı gün, aynı numara ve aynı yöndeki (giden / gelen / cevapsız) aramaların ortak anahtarı; listede tek satır olurlar. Gizli numaralar birleşmez. */
 private fun repeatKey(e: CallEntry): String {
     val n = e.number.filter(Char::isDigit).takeLast(10)
-    if (n.isEmpty()) return ""
+    if (n.isEmpty()) return "id${e.id}"
     val type = if (e.type == CallLog.Calls.REJECTED_TYPE) CallLog.Calls.MISSED_TYPE else e.type
-    return "$n|$type|${Instant.ofEpochMilli(e.date).atZone(ZoneId.systemDefault()).toLocalDate()}"
+    return "$n|$type|${isSpam(e)}|${Instant.ofEpochMilli(e.date).atZone(ZoneId.systemDefault()).toLocalDate()}"
 }
 
 @Composable
@@ -260,7 +260,7 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
     var showBlocked by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     // Arama: ada ya da numaraya göre (numarada yalnızca rakamlar karşılaştırılır)
-    val list = all.filter {
+    val found = all.filter {
         when (filter) {
             1 -> it.type == CallLog.Calls.MISSED_TYPE || it.type == CallLog.Calls.REJECTED_TYPE
             2 -> isSpam(it)
@@ -270,7 +270,10 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
         query.isBlank() || it.name.contains(query, true) ||
             (query.any(Char::isDigit) && it.number.filter(Char::isDigit).contains(query.filter(Char::isDigit)))
     }
-    val repeats = remember(all) { all.groupingBy(::repeatKey).eachCount() }
+    // Aynı günkü tekrarlar tek satır: en yenisi görünür, sayısı adın yanında yazar
+    val groups = found.groupBy(::repeatKey)
+    val list = groups.values.map { it.first() }
+    fun groupOf(e: CallEntry) = groups[repeatKey(e)] ?: listOf(e)
     if (showBlocked) { BlockedList { showBlocked = false; onChanged() }; return }
     Column {
         BasicTextField(
@@ -317,7 +320,7 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                 .clickable { picked = if (picked.size == allIds.size) emptySet() else allIds }.padding(vertical = 8.dp), color = GREEN, fontSize = 15.sp)
             Row(Modifier.clip(RoundedCornerShape(18.dp)).background(if (picked.isEmpty()) Look.field else RED)
                 .clickable(enabled = picked.isNotEmpty()) {
-                    val ids = picked.toList(); picked = emptySet(); selecting = false
+                    val ids = list.filter { it.id in picked }.flatMap { c -> groupOf(c).map { it.id } }; picked = emptySet(); selecting = false
                     scope.launch {
                         val n = withContext(Dispatchers.IO) { deleteCalls(context, ids) }
                         if (n == 0) android.widget.Toast.makeText(context, "Silinemedi. Telefon varsayılan uygulama olmalı.", android.widget.Toast.LENGTH_LONG).show()
@@ -382,7 +385,7 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                     Avatar(e.name.ifBlank { companyName(e.number) ?: e.number }, 48, number = e.number)
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         // Aynı gün birden çok arama: adın yanında "(2)"; uzun ad kısalır, sayı hep görünür
-                        val times = repeatKey(e).let { if (it.isEmpty()) 1 else repeats[it] ?: 1 }
+                        val times = groupOf(e).size
                         Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f, fill = false)) {
                         if (e.name.isBlank() && companyName(e.number) == null && splitNumber(e.number) != null)
@@ -405,7 +408,9 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                 }
                 if (expanded == e.id) {
                     val saved = e.name.isNotBlank()
-                    val note = remember(e.id, noteTick) { callNote(context, e.id) }
+                    // Not, birleşen eski bir aramaya yazılmış olabilir
+                    val noted = remember(groupOf(e), noteTick) { groupOf(e).firstOrNull { callNote(context, it.id).isNotBlank() } ?: e }
+                    val note = remember(noted.id, noteTick) { callNote(context, noted.id) }
                     if (note.isNotBlank()) Text("Not: $note", Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp), color = INK, fontSize = 14.sp)
                     Options(buildList {
                         add(Opt(Glyph.PHONE, "Ara") { call(context, e.number) })
@@ -414,7 +419,7 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                             runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:${e.number}"))) }
                         })
                         add(Opt(Glyph.HISTORY, "Geçmiş") { history = e.number })
-                        add(Opt(Glyph.NOTE, if (note.isBlank()) "Not ekle" else "Notu düzenle") { noteFor = e })
+                        add(Opt(Glyph.NOTE, if (note.isBlank()) "Not ekle" else "Notu düzenle") { noteFor = noted })
                         if (!saved) add(Opt(Glyph.ADD, "Kişilere ekle") {
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_INSERT_OR_EDIT).setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
@@ -459,7 +464,7 @@ private fun Recents(all: List<CallEntry>, onLook: () -> Unit, onChanged: () -> U
                         color = RED, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
             },
-            confirmButton = { TextButton(onClick = { remove(listOf(e.id)) }) { Text("Sil", color = RED) } },
+            confirmButton = { TextButton(onClick = { remove(groupOf(e).map { it.id }) }) { Text(if (groupOf(e).size > 1) "Sil (${groupOf(e).size})" else "Sil", color = RED) } },
             dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Vazgeç") } }
         )
     }
