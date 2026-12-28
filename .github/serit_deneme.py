@@ -42,7 +42,7 @@ def arac(): alan(0); yaz('Superb'); kapat(); alan(2); yaz('145000'); kapat(); ba
 def sifre():
     alan(0); yaz('deneme-kasa-12345'); kapat(); alan(1); yaz('deneme-kasa-12345'); kapat(); bas('Devam'); time.sleep(8)
     if 'kayıt' not in agac() and 'güvende' not in agac(): kapat()
-L=[('dosya','com.barslan.dosyalar','Dosya Yöneticisi',None),('sifre','com.barslan.sifre','Kasa',sifre),('saglik','com.barslan.saglik','Sağlık',None),('magaza','com.barslan.magaza','Burak Store',None),('market','com.barslan.market','Etiket',None),('ankara','com.barslan.ankara','Durak',None),('arac','com.barslan.arac','Garaj',arac),('ev','com.barslan.ev','Yuva',ev),('piyasa','com.barslan.piyasa','Piyasa',None),('notlar','com.barslan.notlar','Notlar',None),('mesai','com.barslan.mesai','Mesailerim',None),('abonelik','com.barslan.abonelik','Ödemeler',None)]
+L=[('dosya','com.barslan.dosyalar','Dosya Yöneticisi',None),('sifre','com.barslan.sifre','Kasa',sifre),('saglik','com.barslan.saglik','Sağlık',None),('market','com.barslan.market','Etiket',None),('ankara','com.barslan.ankara','Durak',None),('arac','com.barslan.arac','Garaj',arac),('ev','com.barslan.ev','Yuva',ev),('piyasa','com.barslan.piyasa','Piyasa',None)]
 sh('wm density 440')
 sh('settings put global window_animation_scale 0'); sh('settings put global hide_error_dialogs 1'); sh('service call alarm 3 s16 Europe/Istanbul'); sh('setprop persist.sys.timezone Europe/Istanbul'); sh('cmd uimode night no'); sh('logcat -c'); time.sleep(15)
 for m,pk,ad,ilk in L:

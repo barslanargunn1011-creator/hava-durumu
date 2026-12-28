@@ -106,7 +106,9 @@ private fun Screen(dark: Boolean, version: Int) {
     LazyColumn(Modifier.fillMaxSize().background(bg), contentPadding = PaddingValues(bottom = 40.dp)) {
         item {
             IsimSeridi("Sağlık", today.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", TR)), 0xFFD9143F, 0xFFFF4D72, Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
-                Text("Ayarlar", Modifier.clip(RoundedCornerShape(50)).background(Color(0x38FFFFFF)).clickable { showSettings = true }.padding(horizontal = 12.dp, vertical = 9.dp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                SeritDugme({ showSettings = true }) { Canvas(Modifier.size(20.dp)) { val u = size.width / 24f; val k = Stroke(2 * u, cap = StrokeCap.Round)
+                    fun yol(x1: Float, x2: Float, y: Float) = drawLine(Color.White, Offset(x1 * u, y * u), Offset(x2 * u, y * u), 2 * u, StrokeCap.Round)
+                    yol(4f, 12f, 7f); yol(18f, 20f, 7f); yol(4f, 6f, 17f); yol(12f, 20f, 17f); drawCircle(Color.White, 2.6f * u, Offset(15 * u, 7 * u), style = k); drawCircle(Color.White, 2.6f * u, Offset(9 * u, 17 * u), style = k) } }
             }
         }
         if (!hasSensor || !granted) item {

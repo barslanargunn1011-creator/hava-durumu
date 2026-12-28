@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -35,26 +36,24 @@ private fun ikonCiz(c: Context): ImageBitmap = ikon ?: Bitmap.createBitmap(432, 
 
 /** Ana ekranın üstündeki isim şeridi: uygulamanın adı, kısa özet, varsa düğmeler ve sağ köşeden taşan ikon. */
 @Composable
-fun IsimSeridi(ad: String, alt: String, sol: Long, sag: Long, m: Modifier = Modifier, dugme: (@Composable RowScope.() -> Unit)? = null) {
+fun IsimSeridi(ad: String, alt: String, sol: Long, sag: Long, m: Modifier = Modifier, dugme: @Composable RowScope.() -> Unit = {}) {
     val c = LocalContext.current
     Box(m.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(listOf(Color(sol), Color(sag))))) {
-        // Sırayla: yazı, ikon, en sonda düğmeler. Düğme yoksa ikon köşeden taşar
-        Row(Modifier.fillMaxSize().padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.align(Alignment.TopEnd).wrapContentSize(Alignment.TopEnd, unbounded = true).offset(6.dp, (-22).dp).rotate(-12f).size(116.dp).clip(RoundedCornerShape(31.dp)), contentAlignment = Alignment.Center) {
+            Image(remember { ikonCiz(c) }, null, Modifier.requiredSize(174.dp))
+        }
+        Row(Modifier.fillMaxSize().padding(start = 18.dp, end = 124.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(ad, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(alt, color = Color(0xE6FFFFFF), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Box(Modifier.width(if (dugme == null) 106.dp else 112.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
-                Box(Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true).offset(if (dugme == null) 1.dp else 0.dp, (-22).dp).rotate(-12f).size(116.dp).clip(RoundedCornerShape(31.dp)), contentAlignment = Alignment.Center) {
-                    Image(remember { ikonCiz(c) }, null, Modifier.requiredSize(174.dp))
-                }
-            }
-            if (dugme != null) Row(Modifier.padding(start = 6.dp, end = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { dugme() }
         }
+        // Düğmeler sağda, ikonun üstünde saydam durur
+        Row(Modifier.align(Alignment.CenterEnd).padding(end = 13.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { dugme() }
     }
 }
 
 /** Şeridin üstündeki yuvarlak düğme. */
 @Composable
 fun SeritDugme(tik: () -> Unit, simge: @Composable () -> Unit) =
-    Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x38FFFFFF)).clickable(onClick = tik), contentAlignment = Alignment.Center) { simge() }
+    Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0x5C0C1016)).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = tik), contentAlignment = Alignment.Center) { simge() }
