@@ -45,13 +45,27 @@ try:
             if bul(g,x): break
             sh('input swipe 300 385 700 385 300'); time.sleep(1.2); x=agac()
         bas(g); time.sleep(8)
-    ac(); time.sleep(8)
-    def ist(ad,*t): bas('Ligler'); bas('LaLiga') or (kaydir(700),bas('LaLiga')); time.sleep(6); bas('Fikstür'); time.sleep(5); p=bul('MS'); p or (sh('input tap 90 475'),time.sleep(4)); p=p or bul('MS'); p and sh(f'input tap 500 {p[1]}'); time.sleep(6); bas('İstatistik'); time.sleep(8); bak(ad,*t); ek(ad.replace(' ','_')); geri(); geri()
-    gunsec('24'); time.sleep(5); bas('Beşiktaş'); time.sleep(7); bas('Karşılaştır'); time.sleep(9); bak('karne','Son 5 maç','Attığı gol'); ek('kiyas'); bas('Son 5 maç'); ek('kiyas_ac'); kaydir(1200); time.sleep(12); bak('aralarinda','Aralarındaki'); ek('ara'); bas('Tüm maçları gör',tam=False); kaydir(1200); ek('ara_hepsi')
-    [sh('input swipe 540 600 540 2000 300') for _ in range(5)]; time.sleep(1); bas('Kadro'); time.sleep(2); kaydir(1000); ek('kadro'); bas('Vlahovic'); time.sleep(25); bak('kunye','Doğum yeri','Belgrad','Pozisyon','Sol','35.000.000','Sözleşme bitişi','2029'); ek('kunye'); geri(); kaydir(1200); ek('yedek'); geri()
-    ist('anahtarsiz','Kaynak bu maç için')
-    bas('Ayarlar'); ek('ayar'); bas('Anahtarı buraya yapıştır'); sh('input text yanlis'); time.sleep(1); ek('yazarken'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); ist('yanlis anahtar','Anahtar kabul edilmedi')
-    bas('Ayarlar'); bas('Sil'); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); sh('true'); ist('ek istatistik','İsabetli Şut','kalan kredi 498'); ist('saklanan','kalan kredi 498'); bas('Ayarlar'); bak('kredi','Kalan kredi: 498'); ek('kredi'); bas('Maçlar'); gunsec('27'); bas('Bağlum',tam=False); time.sleep(7); bas('Kadro'); time.sleep(3); bas('Karabulut'); time.sleep(9); bak('tff oyuncu','Kariyeri','Doğum yeri'); ek('tff_oyuncu'); geri(); bas('Karşılaştır'); time.sleep(12); ek('tff_kiyas')
+    def bas2(t,n=4,**k):
+        for _ in range(n):
+            if bul(t,**k): break
+            kaydir(700)
+        return bas(t,**k)
+    def don(k):
+        for _ in range(6):
+            if bul('Favoriler'): break
+            geri()
+        onde(); bas(k); time.sleep(2)
+    ac(); time.sleep(8); gunsec('24'); time.sleep(5); bas('Beşiktaş'); time.sleep(7); bas('Karşılaştır'); time.sleep(12); kaydir(800); bak('sezon','Bu sezon','2,5 üst'); ek('kiyas')
+    [sh('input swipe 540 700 540 2000 300') for _ in range(4)]; time.sleep(1); bas('Kadro'); time.sleep(3); bas2('Ndidi'); time.sleep(30); bak('kunye','Doğum yeri','Lagos','Pozisyon','Sağ','8.000.000','Sözleşme bitişi'); ek('kunye'); geri(); kaydir(1500); ek('yedek')
+    don('Favoriler'); time.sleep(6); bas('Beşiktaş'); time.sleep(6); bas('İstatistik'); time.sleep(6); bak('takim ista','Galibiyet','Maç başı') if 0 else bak('takim ista','Galibiyet','2,5 üst'); ek('takim'); kaydir(1300); ek('takim2')
+    don('Ligler'); bas2('Trendyol Süper Lig'); time.sleep(6); bas('İstatistik'); time.sleep(25); bak('lig ista','Maç başı gol','Golsüz'); ek('lig'); kaydir(1400); ek('lig2'); kaydir(1400); ek('lig3')
+    don('Ligler'); bas2('Profesyonelliğe Geçiş Ligi'); time.sleep(8); bas('İstatistik'); time.sleep(30); bak('pgl ista','Maç başı gol','Golsüz'); ek('pgl')
+    don('Favoriler'); time.sleep(6); bas2('Bağlum',tam=False); time.sleep(20); bas('İstatistik'); time.sleep(5); bak('baglum ista','Galibiyet','2,5 üst'); ek('baglum'); don('Maçlar'); gunsec('27'); time.sleep(6); bas('Bağlum',tam=False); time.sleep(7); bas('Kadro'); time.sleep(3); bas2('Karabulut'); time.sleep(12); bak('tff oyuncu','Kariyeri','Doğum yeri'); ek('tff_oyuncu'); geri(); [sh('input swipe 540 700 540 2000 300') for _ in range(3)]; bas('Karşılaştır'); time.sleep(12); ek('tff_kiyas')
+    don('Ayarlar'); kaydir(500); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); ek('ayar'); bas('Kaydet'); don('Ligler'); bas2('LaLiga'); time.sleep(6); bas('Fikstür'); time.sleep(6); p=bul('MS')
+    for _ in range(2):
+        if p: break
+        sh('input tap 90 475'); time.sleep(5); p=bul('MS')
+    if p: sh(f'input tap 500 {p[1]}'); time.sleep(7); bas('İstatistik'); time.sleep(9); bak('ek istatistik','İsabetli Şut','kalan kredi 498'); ek('ek')
 except Exception: traceback.print_exc()
 print('CIKIS '+sh(f'dumpsys activity exit-info {PK}')[:2500].replace(chr(10),chr(10)+'CIKIS ')); print('ANR '+sh('logcat -d | grep -E "ANR in|Reason:|CPU usage|macskor.*(died|kill)" | head -20').replace(chr(10),chr(10)+'ANR ')); t=sh('ls /data/anr; cat /data/anr/* 2>/dev/null | grep -A25 "\"main\"" | head -60'); print('ANR '+t.replace(chr(10),chr(10)+'ANR '))
 print('ALARM '+open('/tmp/sahte.log').read().replace(chr(10),chr(10)+'ALARM '))

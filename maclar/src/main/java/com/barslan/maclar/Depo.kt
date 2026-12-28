@@ -120,6 +120,10 @@ object Depo {
     suspend fun ozetYolu(id: Int): String = io { runCatching { al("/api/livescore/matchevents?i=$id", 30 * DK).y("highlightPageLink") }.getOrDefault("") }
     suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
     suspend fun hafta(b: LigBilgi, h: Hafta): List<Mac> = io { haftaAl(b, h, DK) }
+    /** Ligin bu aşamada bugüne kadar oynanan bütün haftaları; geçmiş haftalar telefonda kalır. */
+    suspend fun ligMaclari(b: LigBilgi): List<Mac> = io { val i = b.haftalar.indexOfFirst { it.simdi }.let { if (it < 0) b.haftalar.lastIndex else it }; if (i < 0) return@io emptyList()
+        val asama = b.haftalar[i].asama; val havuz = java.util.concurrent.Executors.newFixedThreadPool(4) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }
+        try { b.haftalar.take(i + 1).withIndex().filter { it.value.asama == asama }.map { (n, h) -> havuz.submit(java.util.concurrent.Callable { runCatching { haftaAl(b, h, if (n < i - 2) 20L * 86_400_000 else 10 * DK) }.getOrDefault(emptyList()) }) }.flatMap { it.get() } } finally { havuz.shutdown() } }
     suspend fun krallik(slug: String): List<Krallik> = io { Coz.krallik(al("/lig/$slug/istatistikler", 30 * DK, true).liste("data")) }
     fun sezon(t: Long): Int { val c = Calendar.getInstance().apply { timeInMillis = t }; return c.get(Calendar.YEAR) - if (c.get(Calendar.MONTH) < Calendar.JULY) 1 else 0 }
     /** Biten sezonun maçları değişmez; bir kez indirilip telefonda tutulur. */

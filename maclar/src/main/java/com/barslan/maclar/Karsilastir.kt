@@ -19,11 +19,14 @@ import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
 /** İki takımın maç öncesi karnesi. Maçlar yeniden eskiye sıralıdır. */
-class Karne(val ev: List<Mac>, val dep: List<Mac>, val evinde: List<Mac>, val deplasmanda: List<Mac>)
+class Karne(val ev: List<Mac>, val dep: List<Mac>, val evinde: List<Mac>, val deplasmanda: List<Mac>, val sezonEv: List<Mac>, val sezonDep: List<Mac>)
 
 object Kiyas {
     /** Kaynaktaki en eski sezon. */
     private const val ILK_SEZON = 2011
+    fun oynanan(l: List<Mac>) = yeni(l)
+    /** Takımın bu sezonki resmî, biten maçları; yeniden eskiye. */
+    fun buSezon(l: List<Mac>): List<Mac> { val s = Depo.sezon(System.currentTimeMillis()); return yeni(l).filter { !hazirlik(it) && Depo.sezon(it.ts) == s } }
     private fun hazirlik(m: Mac) = m.lig?.ad.orEmpty().lowercase(TR).let { "dostluk" in it || "hazırlık" in it }
     private fun <T> topla(l: List<() -> List<T>>): List<T> { val h = Executors.newFixedThreadPool(4) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }; try { return l.map { f -> h.submit(Callable { runCatching(f).getOrDefault(emptyList()) }) }.flatMap { it.get() } } finally { h.shutdown() } }
     private fun yeni(l: List<Mac>) = l.filter { it.bitti && it.skorlu }.distinctBy { it.id }.distinctBy { Triple(it.ts / 86_400_000L, it.ev.id, it.dep.id) }.sortedByDescending { it.ts }
@@ -33,7 +36,7 @@ object Kiyas {
         val s = Depo.sezon(m.ts)
         fun al(t: Takim): List<Mac> = yeni(if (t.id < 0) Tff.takimMaclari(t.id, m.lig?.slug.orEmpty(), 1_800_000) else topla(listOf({ Depo.takimSezon(t.id, s) }, { Depo.takimSezon(t.id, s - 1) }))).filter { it.id != m.id && it.ts < m.ts && !hazirlik(it) }
         val a = al(m.ev); val b = al(m.dep)
-        return Karne(a.take(5), b.take(5), a.filter { it.ev.id == m.ev.id }.take(5), b.filter { it.dep.id == m.dep.id }.take(5))
+        return Karne(a.take(5), b.take(5), a.filter { it.ev.id == m.ev.id }.take(5), b.filter { it.dep.id == m.dep.id }.take(5), a.filter { Depo.sezon(it.ts) == s }, b.filter { Depo.sezon(it.ts) == s })
     }
 
     /** İki takımın kaynaktaki bütün maçları (bu maç dışında). */
@@ -52,7 +55,7 @@ private val MAVI = Color(0xFF3F7DE8)
 @Composable
 fun Karsilastir(d: Detay, m: Mac) { val r = R_
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Goster(yukle("karne", m.id) { Depo.io { Kiyas.karne(m) } }) { k -> KarneKarti(k, m) }
+        Goster(yukle("karne", m.id) { Depo.io { Kiyas.karne(m) } }) { k -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { KarneKarti(k, m); SezonKiyas(remember(k) { SezonHesap(k.sezonEv, m.ev.id) }, remember(k) { SezonHesap(k.sezonDep, m.dep.id) }) } }
         val y = yukle("ara", m.id) { Depo.io { Kiyas.aralarinda(m, d.gecmis) } }
         when (val s = y.first) { Yuk.Hata -> Bos("Aralarındaki maçlar alınamadı.", dugme = "Tekrar dene", bas = y.second); is Yuk.Tamam -> AraKarti(s.v, m)
             Yuk.Bekliyor -> Column(Modifier.kart(r).padding(16.dp, 12.dp)) { Yazi("Aralarındaki maçlar", boy = 15.sp, kalin = FontWeight.Bold); Yazi("Geçmiş sezonlar getiriliyor…", Modifier.padding(top = 4.dp), r.soluk, 13.sp); Bekle() } }

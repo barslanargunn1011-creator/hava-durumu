@@ -53,6 +53,10 @@ object Tff {
     private fun durum(skor: Boolean, ts: Long) = if (!skor) "preMatch" else if (System.currentTimeMillis() < ts + 112 * 60_000L) "live" else "matchEnded"
     private fun parca(slug: String): Pair<TffLig, Int>? { val p = slug.split(":"); return TFF_LIGLER.firstOrNull { p.size == 3 && it.sayfa == p[1].toIntOrNull() }?.let { it to p[2].toInt() } }
     fun bos(id: Int, slug: String): Mac? = parca(slug)?.let { (l, _) -> val t = Takim(0, "", "", "", ""); Mac(id, t, t, "preMatch", 0, null, null, null, null, l.lig.copy(slug = slug), 0, 0, 0, true) }
+    /** Grubun oynanmış haftalarındaki bütün maçlar. */
+    fun grupMaclari(l: TffLig, grup: Int): List<Mac> { val s = sayfa(l, grup, 0, 300_000); val havuz = java.util.concurrent.Executors.newFixedThreadPool(3) { r -> Thread(r).apply { priority = Thread.MIN_PRIORITY } }
+        try { return s.maclar + (1 until s.hafta).map { h -> havuz.submit(java.util.concurrent.Callable { runCatching { sayfa(l, s.grup, h, if (h < s.hafta - 1) 20L * 86_400_000 else 3_600_000L).maclar }.getOrDefault(emptyList()) }) }.flatMap { it.get() } } finally { havuz.shutdown() }
+    }
     /** Bu haftayla bir öncesi ve sonrası; bütün sezon inene kadar günün listesi bununla dolar. */
     fun yakinMaclar(id: Int, slug: String, omur: Long): List<Mac> {
         val (l, g) = parca(slug) ?: return emptyList(); val s = sayfa(l, g, 0, omur)
