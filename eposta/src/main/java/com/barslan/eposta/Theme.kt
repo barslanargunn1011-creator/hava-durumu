@@ -96,7 +96,7 @@ fun androidx.compose.ui.Modifier.glass(
 
 /** Listedeki satırlar için sade cam: gölgesiz ve tek katman, kaydırırken telefonu yormaz. */
 fun Modifier.satirCam(secili: Boolean = false): Modifier { val sekil = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
-    return clip(sekil).background(if (secili) (if (Look.dark) Color(0xFF3A2028) else Color(0xFFFDEEF0)) else if (Look.dark) Color(0xD6232329) else Color(0xE6FFFFFF)).border(1.dp, if (secili) VURGU.copy(alpha = 0.4f) else if (Look.dark) Color(0x24FFFFFF) else Color(0x12000000), sekil) }
+    return clip(sekil).background(if (secili) (if (Look.dark) Color(0xFF1A2A47) else Color(0xFFE8F0FE)) else if (Look.dark) Color(0xD6232329) else Color(0xE6FFFFFF)).border(1.dp, if (secili) VURGU.copy(alpha = 0.4f) else if (Look.dark) Color(0x24FFFFFF) else Color(0x12000000), sekil) }
 
 /** Arka plan: temaya göre yumuşak renk bulutları. Küçük bir resme bir kez çizilir, her karede yalnızca o resim gösterilir. */
 @Composable

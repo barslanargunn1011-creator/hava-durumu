@@ -78,7 +78,7 @@ class Kontrol(c: Context, p: WorkerParameters) : Worker(c, p) {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             fun dugme(is_: String) = PendingIntent.getBroadcast(c, no, Intent(c, Eylemler::class.java).setAction(is_).putExtra("hesap", i.hesap).putExtra("klasor", i.klasor).putExtra("uid", i.uid),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            nm.notify(no, NotificationCompat.Builder(c, KANAL).setSmallIcon(R.drawable.ic_bildirim).setColor(0xFFD93A54.toInt())
+            nm.notify(no, NotificationCompat.Builder(c, KANAL).setSmallIcon(R.drawable.ic_bildirim).setColor(0xFF2458B8.toInt())
                 .setContentTitle(i.kimden).setContentText(i.konu).setSubText(h.adres).setWhen(i.tarih).setShowWhen(true)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(ac).setAutoCancel(true)
                 .addAction(R.drawable.ic_okundu, "Okundu", dugme("okundu")).addAction(R.drawable.ic_arsiv, "Arşivle", dugme("arsiv")).addAction(R.drawable.ic_sil, "Sil", dugme("sil")).build())

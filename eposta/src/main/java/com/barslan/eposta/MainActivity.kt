@@ -18,7 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.core.content.IntentCompat
 import kotlin.concurrent.thread
 
-val VURGU = Color(0xFFD93A54)
+/** Şeridin mavisi; koyu temada okunsun diye bir ton açık. */
+val VURGU get() = if (Look.dark) Color(0xFF5B93F5) else Color(0xFF2F68D0)
 
 class MainActivity : FragmentActivity() {
     private val izin = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
