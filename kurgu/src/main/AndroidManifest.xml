@@ -24,5 +24,6 @@
             <intent-filter><action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" /></intent-filter>
             <meta-data android:name="photopicker_activity:0:required" android:value="" />
         </service>
+        <activity android:name=".Dene" android:exported="true" />
     </application>
 </manifest>
