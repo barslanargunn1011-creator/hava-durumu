@@ -55,12 +55,7 @@ try:
             if bul('Favoriler'): break
             geri()
         onde(); bas(k); time.sleep(2)
-    ac(); time.sleep(8); gunsec('24'); time.sleep(5); bas('Beşiktaş'); time.sleep(7); bas('Karşılaştır'); time.sleep(12); kaydir(800); bak('sezon','Bu sezon','2,5 üst'); ek('kiyas')
-    [sh('input swipe 540 700 540 2000 300') for _ in range(4)]; time.sleep(1); bas('Kadro'); time.sleep(3); bas2('Ndidi'); time.sleep(30); bak('kunye','Doğum yeri','Lagos','Pozisyon','Sağ','8.000.000','Sözleşme bitişi'); ek('kunye'); geri(); kaydir(1500); ek('yedek')
-    don('Favoriler'); time.sleep(6); bas('Beşiktaş'); time.sleep(6); bas('İstatistik'); time.sleep(6); bak('takim ista','Galibiyet','Maç başı') if 0 else bak('takim ista','Galibiyet','2,5 üst'); ek('takim'); kaydir(1300); ek('takim2')
-    don('Ligler'); bas2('Trendyol Süper Lig'); time.sleep(6); bas('İstatistik'); time.sleep(25); bak('lig ista','Maç başı gol','Golsüz'); ek('lig'); kaydir(1400); ek('lig2'); kaydir(1400); ek('lig3')
-    don('Ligler'); bas2('Profesyonelliğe Geçiş Ligi'); time.sleep(8); bas('İstatistik'); time.sleep(30); bak('pgl ista','Maç başı gol','Golsüz'); ek('pgl')
-    don('Favoriler'); time.sleep(6); bas2('Bağlum',tam=False); time.sleep(20); bas('İstatistik'); time.sleep(5); bak('baglum ista','Galibiyet','2,5 üst'); ek('baglum'); don('Maçlar'); gunsec('27'); time.sleep(6); bas('Bağlum',tam=False); time.sleep(7); bas('Kadro'); time.sleep(3); bas2('Karabulut'); time.sleep(12); bak('tff oyuncu','Kariyeri','Doğum yeri'); ek('tff_oyuncu'); geri(); [sh('input swipe 540 700 540 2000 300') for _ in range(3)]; bas('Karşılaştır'); time.sleep(12); ek('tff_kiyas')
+    ac(); time.sleep(8); gunsec('27'); time.sleep(25); bas('Bağlum',tam=False); time.sleep(8); bas('Karşılaştır'); time.sleep(12); ek('tff_kiyas'); bas('Kadro'); time.sleep(3); bas2('Karabulut'); time.sleep(14); bak('tff oyuncu','Kariyeri','Doğum yeri'); ek('tff_oyuncu'); kaydir(900); ek('tff_oyuncu2')
     don('Ayarlar'); kaydir(500); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); ek('ayar'); bas('Kaydet'); don('Ligler'); bas2('LaLiga'); time.sleep(6); bas('Fikstür'); time.sleep(6); p=bul('MS')
     for _ in range(2):
         if p: break

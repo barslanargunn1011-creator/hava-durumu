@@ -17,7 +17,7 @@ class H(http.server.BaseHTTPRequestHandler):
                         for v in x: gez(v)
                 gez(j); ms=[]
                 for i,m in enumerate(l):
-                    t=next((str(v) for k,v in m.items() if isinstance(v,str) and 'T' in v and v[:2]=='20'),''); ms.append({"id":f"lfa{i}","kickoff":t[11:16],"home":{"name":m['homeTeam'].get('name','')+" CF"},"away":{"name":m['awayTeam'].get('name','')}})
+                    t=m.get('matchDate',''); ms.append({"id":f"lfa{i}","kickoff":t[11:16],"home":{"name":m['homeTeam'].get('name','')+" CF"},"away":{"name":m['awayTeam'].get('name','')}})
                 print("ORNEK",ms[:2],flush=True); d={"date":q['date'],"matches":ms}
             elif u.path.endswith('/player_search'): d={'query':q['q'],'players':[{'id':'lfa-x','name':q['q'],'team':{'name':'Beşiktaş'}}]}
             elif u.path.endswith('/player'): d={'player_id':'lfa-x','birthdate':'','height':'190 cm','weight':'88 kg','foot':'Left','market_value':'32.000.000€'}
