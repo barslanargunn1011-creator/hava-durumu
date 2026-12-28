@@ -18,8 +18,7 @@ import androidx.compose.ui.unit.dp
 
 /** Alt menü sekmelerinin ikonları: Özet, Abonelik, Fatura, Kartlar, Ödemeler, Harcama, Ayarlar. */
 val NAV_ICONS: List<ImageVector> = listOf(
-    Icons.Rounded.Dashboard, Icons.Rounded.Subscriptions, Icons.Rounded.Receipt,
-    Icons.Rounded.CreditCard, Icons.Rounded.Payments, Icons.Rounded.ShoppingCart, Icons.Rounded.Settings
+    Icons.Rounded.CalendarMonth, Icons.Rounded.Receipt, Icons.Rounded.CreditCard, Icons.Rounded.ShoppingCart, Icons.Rounded.Settings
 )
 
 /** Abonelik ya da faturanın ikonu: önce fatura türü, yoksa kategori. */

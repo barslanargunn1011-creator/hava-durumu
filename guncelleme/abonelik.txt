@@ -1,3 +1,4 @@
+Yeni tasarım: ödeme günleri takvimde, faturalar ve abonelikler tek sayfada, kartlar gerçek kart gibi.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte.
 Ana ekranın üstünde isim şeridi. Sıradaki ya da geciken ödeme şeritte yazıyor.

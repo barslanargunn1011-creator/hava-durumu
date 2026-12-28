@@ -123,17 +123,8 @@ fun CardsScreen(cards: List<PayCardInfo>, subs: List<Sub>, st: Settings, onOpen:
     val next = credit.mapNotNull { k -> bill(k)?.let { s -> s.nextDue(today)?.takeIf { !s.isPaid(it) } } }.minOrNull()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 170.dp)) {
-        Header("Kartlar", "${shown.size} kayıtlı kart")
-        Hero(Modifier.padding(horizontal = 16.dp)) {
-            Text("Ödenecek kart borcu", color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
-            Text(money(total), color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(14.dp))
-            Row {
-                HeroStat("Toplam limit", if (limit > 0) money(limit) else "–", Modifier.weight(1f))
-                HeroStat("Kredi kartı", "${credit.size}", Modifier.weight(0.7f))
-                HeroStat("En yakın ödeme", next?.format(trShort) ?: "–", Modifier.weight(1f))
-            }
-        }
+        SeritBaslik("Kartlar", if (shown.isEmpty()) "" else "${shown.size} kart" + if (total > 0) ", ${money(total)} borç" else "")
+        if (credit.isNotEmpty()) Kart(Modifier.padding(top = 4.dp)) { Row { listOf("Toplam borç" to money(total), "Limit" to (if (limit > 0) money(limit) else "–"), "En yakın" to (next?.format(trShort) ?: "–")).forEach { (a, v) -> Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { Text(a, color = Muted, fontSize = 12.sp); Text(v, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1) } } } }
         if (st.members.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, top = 14.dp)) {
             (listOf("Hepsi") + st.members).forEach { Chip(it, owner == it) { owner = it } }
         }
@@ -146,32 +137,8 @@ fun CardsScreen(cards: List<PayCardInfo>, subs: List<Sub>, st: Settings, onOpen:
             val list = if (kind == CardKind.KREDI) credit else shown.filter { it.kind == kind }.sortedBy { it.title }
             if (list.isNotEmpty()) {
                 GroupTitle(when (kind) { CardKind.KREDI -> "Kredi kartları"; CardKind.BANKA -> "Banka kartları"; CardKind.DIJITAL -> "Dijital kartlar" }, list.size)
-                Glass(Modifier.padding(horizontal = 16.dp), pad = 6) {
-                    list.forEachIndexed { i, k ->
-                        if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 64.dp).height(1.dp).background(Color(0x1416192B)))
-                        CardRow(k, bill(k), today) { onOpen(k) }
-                    }
-                }
+                list.forEachIndexed { i, k -> val b = bill(k); BuyukKart(k, b, debt(k), b?.let { dueStatus(it, today) }, if (i % 2 == 0) Color(0xFF1F2333) else Accent) { onOpen(k) } }
             }
-        }
-    }
-}
-
-@Composable
-private fun CardRow(k: PayCardInfo, s: Sub?, today: LocalDate, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        BrandLogo(k.issuer, 44.dp) { IconTile(Icons.Rounded.CreditCard, issuerOf(k.issuer)?.color ?: Accent, 44) }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row {
-                Text(k.title, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (s != null && s.amount > 0) Text(money(s.amount), color = Ink, fontWeight = FontWeight.Bold, maxLines = 1)
-            }
-            Text(listOf(if (k.last4.isEmpty()) "" else "•• ${k.last4}", k.network, k.owner).filter { it.isNotEmpty() }.joinToString(" · "), color = Muted, fontSize = 12.sp, maxLines = 1)
-            val left = k.monthsLeft()
-            val due = s?.let { dueStatus(it, today) }
-            if (due != null) { Spacer(Modifier.height(4.dp)); StatusPill(due.first, due.second) }
-            if (left != null && left <= 2) { Spacer(Modifier.height(4.dp)); StatusPill(if (left < 0) "Kartın süresi doldu" else "Kartın süresi doluyor · ${k.expText}", Danger) }
         }
     }
 }

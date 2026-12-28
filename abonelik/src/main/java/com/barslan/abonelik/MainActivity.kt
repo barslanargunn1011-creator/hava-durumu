@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -49,7 +50,7 @@ import java.util.Locale
 
 val Ink = Color(0xFF16192B)
 val Muted = Color(0xFF66708A)
-val Accent = Color(0xFF5B6CFF)
+val Accent = Color(0xFF5B57DD)
 val Danger = Color(0xFFE5484D)
 val Ok = Color(0xFF1F9D61)
 val PALETTE = listOf(
@@ -80,7 +81,7 @@ fun App(openId: Long, consumed: () -> Unit) {
     val c = LocalContext.current
     var subs by remember { mutableStateOf(Store.subs(c)) }
     var st by remember { mutableStateOf(Store.settings(c)) }
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(0) }; var turSec by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Sub?>(null) }
     var detailId by remember { mutableStateOf<Long?>(null) }
     var exps by remember { mutableStateOf(Store.expenses(c)) }
@@ -115,7 +116,7 @@ fun App(openId: Long, consumed: () -> Unit) {
     )
 
     Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFE6ECFF), Color(0xFFF3EEFF), Color(0xFFF7F8FC))))
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF4F5F8), Color(0xFFF4F5F8))))
     ) {
         val detail = detailId?.let { id -> subs.firstOrNull { it.id == id } }
         val card = cardId?.let { id -> cards.firstOrNull { it.id == id } }
@@ -157,20 +158,19 @@ fun App(openId: Long, consumed: () -> Unit) {
             else -> {
                 when (tab) {
                     0 -> Summary(subs, st, ops, monthSpend(exps, st, YearMonth.now()))
-                    1 -> SubList(subs.filter { !it.bill }, st, ops, "Abonelikler", onAdd = { editing = newSub(bill = false, st) })
-                    2 -> BillScreen(subs.filter { it.bill }, st, ops) { editing = newSub(bill = true, st) }
-                    3 -> CardsScreen(cards, subs, st, onOpen = { cardId = it.id }) { cardEdit = newCard(st) }
-                    4 -> Payments(subs, st, ops)
-                    5 -> ExpensesScreen(exps, subs, st) { expEdit = it }
+                    1 -> OdemelerEkrani(subs, st, ops) { turSec = true }
+                    2 -> CardsScreen(cards, subs, st, onOpen = { cardId = it.id }) { cardEdit = newCard(st) }
+                    3 -> ExpensesScreen(exps, subs, st) { expEdit = it }
                     else -> SettingsScreen(st, ::saveSt) { subs = Store.subs(c); st = Store.settings(c); exps = Store.expenses(c); cards = CardStore.all(c) }
                 }
-                if (tab in 0..3 || tab == 5) {
+                if (tab in 0..3) {
                     Box(
                         Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 20.dp, bottom = 92.dp)
-                            .size(58.dp).shadow(10.dp, CircleShape).clip(CircleShape).background(Accent)
-                            .clickable { if (tab == 5) expEdit = newExpense(st) else if (tab == 3) cardEdit = newCard(st) else editing = newSub(bill = tab == 2, st) },
+                            .size(60.dp).shadow(10.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Color(0xFF15151C))
+                            .clickable { if (tab == 3) expEdit = newExpense(st) else if (tab == 2) cardEdit = newCard(st) else turSec = true },
                         contentAlignment = Alignment.Center
-                    ) { Text("+", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Light) }
+                    ) { Icon(Icons.Rounded.Add, "Ekle", Modifier.size(30.dp), tint = Color.White); DropdownMenu(turSec, { turSec = false }, shape = RoundedCornerShape(20.dp), containerColor = Color.White) {
+                        listOf("Fatura ekle" to true, "Abonelik ekle" to false).forEach { (t, f) -> DropdownMenuItem(text = { Text(t, fontSize = 16.sp, color = Ink) }, leadingIcon = { Icon(if (f) Icons.Rounded.Receipt else Icons.Rounded.Subscriptions, null, tint = Accent) }, onClick = { turSec = false; editing = newSub(bill = f, st) }) } } }
                 }
                 PillNav(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
             }
@@ -204,7 +204,7 @@ fun newCard(st: Settings) = PayCardInfo(id = System.currentTimeMillis(), owner =
 fun Glass(modifier: Modifier = Modifier, pad: Int = 16, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.74f))
+            .background(Color.White)
             .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(24.dp))
             .padding(pad.dp),
         content = content
@@ -215,7 +215,7 @@ fun Glass(modifier: Modifier = Modifier, pad: Int = 16, content: @Composable Col
 fun Hero(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier.fillMaxWidth().shadow(14.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp))
-            .background(Brush.linearGradient(listOf(Accent, Color(0xFF8B5CF6), Color(0xFFEC4899))))
+            .background(Brush.linearGradient(listOf(Color(0xFF1F2333), Color(0xFF343A55))))
             .padding(20.dp),
         content = content
     )
@@ -258,34 +258,18 @@ fun Header(title: String, sub: String? = null, onBack: (() -> Unit)? = null, tra
     if (onBack == null) SeritBaslik("Ödemeler", listOf(title.takeIf { it != "Ödemeler" || sub == "Ay ay ödeme takibi" }, sub).filterNotNull().joinToString(" · "), null, trailing) else SeritBaslik(title, sub.orEmpty(), onBack, trailing)
 
 @Composable
-fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) {
-    val items = listOf("Özet", "Abonelik", "Fatura", "Kartlar", "Ödemeler", "Harcama", "Ayarlar")
-    val cam = rememberSiviCam()
-    Row(
-        modifier.navigationBarsPadding().padding(horizontal = 8.dp).padding(bottom = 14.dp).shadow(16.dp, RoundedCornerShape(50))
-            .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(6.dp).siviCam(cam, tab, Accent, false),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items.forEachIndexed { i, t ->
-            val sel = i == tab
-            Row(
-                Modifier.camYer(cam, i).clip(RoundedCornerShape(50))
-                    .clickable { onTab(i) }.padding(horizontal = if (sel) 11.dp else 8.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(NAV_ICONS[i], t, Modifier.size(20.dp), tint = if (sel) Accent else Muted)
-                if (sel) Text(t, Modifier.padding(start = 6.dp), color = Accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        }
-    }
-}
+fun PillNav(tab: Int, modifier: Modifier, onTab: (Int) -> Unit) { val cam = rememberSiviCam()
+    Row(modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().shadow(14.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp)).background(Color.White.copy(alpha = 0.95f)).padding(6.dp).siviCam(cam, tab, Accent, false)) {
+        listOf("Özet", "Ödemeler", "Kartlar", "Harcama", "Ayarlar").forEachIndexed { i, t -> val sel = i == tab
+            Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(26.dp)).clickable { onTab(i) }.padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(NAV_ICONS[i], null, Modifier.size(23.dp), tint = if (sel) Accent else Muted); Text(t, Modifier.padding(top = 2.dp), color = if (sel) Accent else Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) } } } }
 
 @Composable
 fun Dot(s: Sub, size: Int = 40) = BrandLogo(s.name, size.dp) { Letter(s, size) }
 
 @Composable
 private fun Letter(s: Sub, size: Int) {
-    IconTile(subIcon(s), PALETTE[s.color % PALETTE.size], size)
+    IconTile(subIcon(s), Color(0xFF6B7280), size)
 }
 
 @Composable
@@ -319,190 +303,6 @@ fun daysText(d: LocalDate, today: LocalDate = LocalDate.now()): String {
         n == 1L -> "Yarın"
         n < 0 -> "${-n} gün gecikti"
         else -> "$n gün sonra"
-    }
-}
-
-// ---------- Özet ----------
-
-@Composable
-fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
-    val today = LocalDate.now()
-    val active = subs.filter { it.active }
-    val monthly = active.sumOf { st.toTry(it.monthly, it.currency) }
-    val monthSubs = active.filter { !it.bill }.sumOf { st.toTry(it.monthly, it.currency) }
-    val ym = YearMonth.now()
-    val thisMonth = active.flatMap { s -> s.dues(ym.atDay(1), ym.atEndOfMonth()).map { s to it } }
-    val paidThisMonth = thisMonth.filter { it.first.isPaid(it.second) }.sumOf { (s, d) -> st.toTry(s.paid[d.toEpochDay()] ?: s.amount, s.currency) }
-    val dueThisMonth = thisMonth.sumOf { (s, d) -> st.toTry(s.paid[d.toEpochDay()] ?: s.amount, s.currency) }
-    val late = active.flatMap { s -> s.overdue(today).map { s to it } }.sortedBy { it.second }
-    val upcoming = active.flatMap { s -> s.dues(today, today.plusDays(30)).filter { !s.isPaid(it) }.map { s to it } }.sortedBy { it.second }
-    val trials = active.filter { it.trialEnd != 0L && it.trialEnd >= today.toEpochDay() }.sortedBy { it.trialEnd }
-    val saved = subs.filter { !it.active && !it.bill }.sumOf { st.toTry(it.monthly, it.currency) }
-
-    LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
-        item {
-            val ozet = when { late.isNotEmpty() -> "${late.size} gecikmiş ödeme"; upcoming.isNotEmpty() -> upcoming.first().let { (s, d) -> "Sıradaki: ${s.name}, ${daysText(d)}" }; else -> today.format(trFmt) }
-            SeritBaslik("Ödemeler", ozet)
-        }
-        item {
-            Hero(Modifier.padding(horizontal = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Payments, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Aylık toplam gider", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
-                }
-                Text(money(monthly), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold)
-                Text("Yıllık ${money(monthly * 12)} · Abonelikler ${money(monthSubs)} · Faturalar ${money(monthly - monthSubs)}", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
-                Spacer(Modifier.height(16.dp))
-                Text("${ym.month.getDisplayName(java.time.format.TextStyle.FULL, Locale("tr")).replaceFirstChar { it.uppercase() }}: ${money(paidThisMonth)} ödendi / ${money(dueThisMonth)}", color = Color.White, fontSize = 13.sp)
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { if (dueThisMonth > 0) (paidThisMonth / dueThisMonth).toFloat().coerceIn(0f, 1f) else 0f },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)), color = Color.White, trackColor = Color.White.copy(alpha = 0.3f)
-                )
-                if (spent > 0) {
-                    Spacer(Modifier.height(10.dp))
-                    Text("Bu ayki harcamalar: ${money(spent)} · toplam çıkış ${money(dueThisMonth + spent)}", color = Color.White, fontSize = 13.sp)
-                }
-                if (st.budget > 0) {
-                    Spacer(Modifier.height(12.dp))
-                    val r = (monthly / st.budget).toFloat()
-                    Text(
-                        if (r > 1f) "Bütçe aşıldı: ${money(monthly - st.budget)} fazla" else "Bütçe: ${money(st.budget)} · kalan ${money(st.budget - monthly)}",
-                        color = if (r > 1f) Color(0xFFFFD6D6) else Color.White, fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { r.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
-                        color = if (r > 1f) Color(0xFFFFD6D6) else Color(0xFFFFE08A), trackColor = Color.White.copy(alpha = 0.3f)
-                    )
-                }
-            }
-        }
-        if (late.isNotEmpty()) {
-            item { Section("Geciken ödemeler (${late.size})", Danger) }
-            item {
-                Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
-                    late.forEach { (s, d) ->
-                        SubRow(s, st, ops, sub = "${d.format(trShort)} · ${daysText(d, today)} · ${money(s.amount, s.currency)}") {
-                            SmallBtn("Ödendi", Ok) { ops.paid(s, d, null) }
-                        }
-                    }
-                }
-            }
-        }
-        item { Section("Önümüzdeki 30 gün") }
-        item {
-            Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
-                if (upcoming.isEmpty()) Text("Yaklaşan ödeme yok. + ile abonelik ya da fatura ekle.", color = Muted, modifier = Modifier.padding(8.dp))
-                upcoming.take(15).forEach { (s, d) ->
-                    SubRow(s, st, ops, sub = "${d.format(trShort)} · ${daysText(d, today)} · ${s.owner}")
-                }
-                if (upcoming.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    Text("Toplam: ${money(upcoming.sumOf { st.toTry(it.first.amount, it.first.currency) })}", color = Muted, fontSize = 12.sp)
-                }
-            }
-        }
-        if (trials.isNotEmpty()) {
-            item { Section("Ücretsiz denemeler") }
-            item {
-                Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
-                    trials.forEach { s ->
-                        val d = LocalDate.ofEpochDay(s.trialEnd)
-                        SubRow(s, st, ops, sub = "Deneme ${d.format(trShort)} bitiyor · ${daysText(d, today)}")
-                    }
-                }
-            }
-        }
-        if (active.isNotEmpty()) {
-            item { Section("Kategoriye göre (aylık)") }
-            item { Breakdown(active.groupBy { it.category }.mapValues { e -> e.value.sumOf { st.toTry(it.monthly, it.currency) } }, monthly) }
-            if (st.members.size > 1) {
-                item { Section("Kişiye göre (aylık)") }
-                item { Breakdown(active.groupBy { it.owner }.mapValues { e -> e.value.sumOf { st.toTry(it.monthly, it.currency) } }, monthly) }
-            }
-        }
-        if (saved > 0) {
-            item {
-                Glass(Modifier.padding(16.dp)) {
-                    Text("İptal ettiklerinle ayda ${money(saved)}, yılda ${money(saved * 12)} tasarruf ediyorsun.", color = Ok, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun Section(t: String, color: Color = Ink) {
-    Text(t, color = color, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 8.dp))
-}
-
-@Composable
-fun Breakdown(map: Map<String, Double>, total: Double) {
-    Glass(Modifier.padding(horizontal = 16.dp)) {
-        map.entries.sortedByDescending { it.value }.forEachIndexed { i, (k, v) ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Text(k, color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Text(money(v), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Color(0x1416192B))) {
-                Box(Modifier.fillMaxWidth(if (total > 0) (v / total).toFloat().coerceIn(0.02f, 1f) else 0f).fillMaxHeight()
-                    .clip(RoundedCornerShape(50)).background(PALETTE[i % PALETTE.size]))
-            }
-            Spacer(Modifier.height(6.dp))
-        }
-    }
-}
-
-// ---------- Liste ----------
-
-@Composable
-fun SubList(list: List<Sub>, st: Settings, ops: Ops, title: String, onAdd: () -> Unit = {}) {
-    var owner by remember { mutableStateOf("Hepsi") }
-    var sort by remember { mutableStateOf("Tarih") }
-    val today = LocalDate.now()
-    val shown = list.filter { owner == "Hepsi" || it.owner == owner }
-    val active = shown.filter { it.active }.let { l ->
-        when (sort) {
-            "Tutar" -> l.sortedByDescending { st.toTry(it.monthly, it.currency) }
-            "Ad" -> l.sortedBy { it.name.lowercase(Locale("tr")) }
-            else -> l.sortedBy { it.nextDue(today)?.toEpochDay() ?: Long.MAX_VALUE }
-        }
-    }
-    val passive = shown.filter { !it.active }
-    LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
-        item {
-            Header(title, "${active.size} aktif · aylık ${money(active.sumOf { st.toTry(it.monthly, it.currency) })}")
-        }
-        item {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                if (st.members.size > 1) Chips(listOf("Hepsi") + st.members, owner) { owner = it }
-                Chips(listOf("Tarih", "Tutar", "Ad"), sort) { sort = it }
-            }
-        }
-        item {
-            if (active.isEmpty()) EmptyState(NAV_ICONS[1], Accent, "Henüz abonelik yok", "Netflix, Spotify, iCloud… tek dokunuşla ekle.", "Abonelik ekle", onAdd)
-            if (active.isNotEmpty()) Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
-                active.forEach { s ->
-                    val n = s.nextDue(today)
-                    val late = s.overdue(today).isNotEmpty()
-                    SubRow(s, st, ops, sub = when {
-                        late -> "Gecikmiş ödeme var · ${s.owner}"
-                        n == null -> "Bitti · ${s.owner}"
-                        else -> "${n.format(trShort)} · ${daysText(n, today)} · ${s.cycleText}"
-                    })
-                }
-            }
-        }
-        if (passive.isNotEmpty()) {
-            item { Section("İptal edilenler") }
-            item {
-                Glass(Modifier.padding(horizontal = 16.dp), pad = 12) {
-                    passive.forEach { s -> SubRow(s, st, ops, sub = "İptal edildi · ${s.owner}") }
-                }
-            }
-        }
     }
 }
 
