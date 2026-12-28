@@ -5,8 +5,11 @@ def adb(*a):
     except subprocess.TimeoutExpired: return ""
 def sh(c): return adb("shell",c)
 def cek(a): open(f"ekran/{a}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
-def agac():
-    sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); return sh("cat /sdcard/u.xml")
+def agac(n=0):
+    sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x=sh("cat /sdcard/u.xml")
+    if "responding" in x and n<6:
+        q=re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x); a,b,c,d=map(int,q.groups()); sh(f"input tap {(a+c)//2} {(b+d)//2}"); time.sleep(3); return agac(n+1)
+    return x
 def bul(t,x):
     m=re.search(r'text="'+re.escape(t)+r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x)
     if m: a,b,c,d=map(int,m.groups()); return (a+c)//2,(b+d)//2
@@ -25,7 +28,7 @@ for _ in range(10):
     if "NE YAPMALI" in x: break
     sh("input swipe 500 1700 500 1100 500")
 cek("hava-1"); sh("input swipe 500 1700 500 900 600"); time.sleep(2); cek("hava-2"); y=agac(); print("TAMAM" if "NE YAPMALI" in x+y else "EKSIK","öneri kartı"); print("LISTE",yaz(y))
-sh(f"am start -W -n {H}/.MainActivity"); time.sleep(4); cek("hesap-0"); bas("Kredi, taksit, KDV"); cek("hesap-1"); print("LISTE",yaz(agac())); bas("Ödeme planını göster"); sh("input swipe 500 1800 500 700 500"); time.sleep(2); cek("hesap-2"); sh("input swipe 500 700 500 2200 300"); time.sleep(1)
+sh(f"am start -W -n {H}/.MainActivity"); time.sleep(4); agac(); cek("hesap-0"); bas("Kredi, taksit, KDV"); cek("hesap-1"); print("LISTE",yaz(agac())); bas("Ödeme planını göster"); sh("input swipe 500 1800 500 700 500"); time.sleep(2); cek("hesap-2"); sh("input swipe 500 700 500 2200 300"); time.sleep(1)
 bas("Peşin mi taksit mi"); cek("hesap-3"); print("LISTE",yaz(agac())); bas("KDV"); cek("hesap-4"); p=bul("1000",agac()) or bul("1.000",agac()); print("alan",p)
 if p: sh(f"input tap {p[0]+300} {p[1]}"); time.sleep(2); sh("input text 500"); time.sleep(2); cek("hesap-5"); print("LISTE",yaz(agac()))
 l=adb("logcat","-b","crash","-d"); print("ÇÖKME" if A in l or H in l else "çökme yok"); print(l[:3000])
