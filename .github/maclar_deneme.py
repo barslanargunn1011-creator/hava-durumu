@@ -55,16 +55,10 @@ try:
             if bul('Favoriler'): break
             geri()
         onde(); bas(k); time.sleep(2)
-    ac(); time.sleep(8); ek('ana'); x=agac(); m=re.search(r'text="Tabela"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x); y=int(m[4]) if m else 260
-    def ara(t):
-        sh(f"input tap 660 {y}"); time.sleep(3); bak('ara ekranı','Futbolcular'); sh(f"input text '{t}'"); time.sleep(4)
-    ara('besik'); bak('takım','Beşiktaş'); ek('besik'); bas('Beşiktaş'); time.sleep(9); ek('takim'); geri(); time.sleep(1); ek('donus'); geri(); time.sleep(2)
-    ara('osimhen'); bak('oyuncu','Osimhen'); ek('osimhen'); bas('Osimhen',tam=False,son=True); time.sleep(12); ek('oyuncu'); geri(); geri(); time.sleep(2)
-    ara('baglum'); bak('pgl','Bağlum'); ek('baglum'); bas('Bağlum',tam=False); time.sleep(9); ek('pgl'); geri(); geri(); time.sleep(2)
-    ara('karabulut'); bak('pgl oyuncu','Karabulut'); ek('karabulut'); geri(); geri(); time.sleep(2)
-    ara('premier'); bak('lig','Premier League'); bas('Premier League'); time.sleep(9); ek('lig'); geri(); geri(); time.sleep(2)
-    ara('lakers'); time.sleep(20); bak('basket','Lakers'); ek('lakers'); geri(); geri(); time.sleep(2)
-    sh(f"input tap 660 {y}"); time.sleep(3); bak('son aramalar','Son aramalar'); ek('son'); sh('cmd uimode night yes'); time.sleep(4); onde(); ek('koyu')
+    sh('wm density 440'); ac(); time.sleep(12); ek('ana'); bas('Ligler'); time.sleep(4); ek('ligler'); bas('Transferler'); time.sleep(3); ek('transfer'); geri(); bas2('LaLiga'); time.sleep(8); ek('lig')
+    sh('input tap 890 217'); time.sleep(4); bak('sayfadan arama','Futbolcular'); ek('ara'); geri(); geri(); don('Favoriler'); time.sleep(4); bas('Beşiktaş'); time.sleep(8); ek('takim'); geri(); bas('Ligler'); 
+    for _ in range(6): kaydir(1000)
+    ek('diger'); bak('ek ligler','Rusya'); bas('Rusya Premier Ligi'); time.sleep(9); ek('rusya')
 except Exception: traceback.print_exc()
 print('CIKIS '+sh(f'dumpsys activity exit-info {PK}')[:2500].replace(chr(10),chr(10)+'CIKIS ')); print('ANR '+sh('logcat -d | grep -E "ANR in|Reason:|CPU usage|macskor.*(died|kill)" | head -20').replace(chr(10),chr(10)+'ANR ')); t=sh('ls /data/anr; cat /data/anr/* 2>/dev/null | grep -A25 "\"main\"" | head -60'); print('ANR '+t.replace(chr(10),chr(10)+'ANR '))
 print('ALARM '+open('/tmp/sahte.log').read().replace(chr(10),chr(10)+'ALARM '))

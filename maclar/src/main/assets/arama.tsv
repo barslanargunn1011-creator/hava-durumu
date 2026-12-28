@@ -1,4 +1,6 @@
 V	2026-12-28
+L	7	Rusya Premier Ligi	Rusya	https://media02.tr.beinsports.com/img/org/1/O7.png	rusya-premier-ligi
+L	16	Brezilya Série A	Brezilya	https://media02.tr.beinsports.com/img/org/1/35.png	brezilya-serie-a
 T	440	Corendon Alanyaspor	ALA	https://media03.tr.beinsports.com/img/teams/1/13_2.png	corendon-alanyaspor	Trendyol Süper Lig
 T	1551	Amed Sportif Faaliyetler	AMD	https://media03.tr.beinsports.com/img/teams/1/F1551.png	amedspor	Trendyol Süper Lig
 T	439	Beşiktaş	BJK	https://media03.tr.beinsports.com/img/teams/1/F439.png	besiktas	Trendyol Süper Lig
@@ -431,6 +433,27 @@ T	2516	Tunus	TUN	https://media03.tr.beinsports.com/img/teams/1/F4344.png	tunus	2
 T	2566	Uruguay	URU	https://media03.tr.beinsports.com/img/teams/1/F2566.png	uruguay	2026 Dünya Kupası
 T	2193	ABD	ABD	https://media03.tr.beinsports.com/img/teams/1/F2193.png	abd	2026 Dünya Kupası
 T	208	Özbekistan	ÖZB	https://media03.tr.beinsports.com/img/teams/1/F208.png	ozbekistan	2026 Dünya Kupası
+T	101	Akhmat Grozny	KNY	https://media03.tr.beinsports.com/img/teams/1/4245.png	akhmat-grozny	Rusya Premier Ligi
+T	107	CSKA Moscow	CSKA	https://media03.tr.beinsports.com/img/teams/1/4202.png	cska-moskova	Rusya Premier Ligi
+T	113	Dinamo Moscow		https://media03.tr.beinsports.com/img/teams/1/4206.png	dinamo-moskova	Rusya Premier Ligi
+T	102	Krasnodar	KNR	https://media03.tr.beinsports.com/img/teams/1/4208.png	fc-krasnodar	Rusya Premier Ligi
+T	111	Krylia Sovetov		https://media03.tr.beinsports.com/img/teams/1/4214.png	krylya-sovietov	Rusya Premier Ligi
+T	108	Lokomotiv Moskova	LM	https://media03.tr.beinsports.com/img/teams/1/4217.png	lokomotiv-moskova	Rusya Premier Ligi
+T	104	Rostov		https://media03.tr.beinsports.com/img/teams/1/4225.png	rostov	Rusya Premier Ligi
+T	106	Rubin Kazan		https://media03.tr.beinsports.com/img/teams/1/4227.png	rubin-kazan	Rusya Premier Ligi
+T	105	Spartak Moscova	SPA	https://media03.tr.beinsports.com/img/teams/1/4242.png	spartak-moscow	Rusya Premier Ligi
+T	100	Zenit St Petersburg	ZEN	https://media03.tr.beinsports.com/img/teams/1/4254.png	zenit	Rusya Premier Ligi
+T	1833	Athletico Paranaense		https://media03.tr.beinsports.com/img/teams/1/2154.png	atletico-paranaense	Brezilya Série A
+T	8996	Atlético Mineiro		https://media02.tr.beinsports.com/img/templates/team-image.png	atletico-mineiro	Brezilya Série A
+T	380	Bahia		https://media03.tr.beinsports.com/img/teams/1/2156.png	bahia	Brezilya Série A
+T	3377	Corinthians		https://media02.tr.beinsports.com/img/templates/team-image.png	fluminense	Brezilya Série A
+T	1007	Coritiba		https://media03.tr.beinsports.com/img/teams/1/2170.png	coritiba	Brezilya Série A
+T	1832	Flamengo		https://media03.tr.beinsports.com/img/teams/1/2176.png	flamengo	Brezilya Série A
+T	1819	Grêmio		https://media03.tr.beinsports.com/img/teams/1/2181.png	gremio	Brezilya Série A
+T	385	Santos		https://media03.tr.beinsports.com/img/teams/1/2207.png	santos	Brezilya Série A
+T	382	São Paulo		https://media03.tr.beinsports.com/img/teams/1/2209.png	sao-paulo	Brezilya Série A
+T	394	Vasco da Gama		https://media03.tr.beinsports.com/img/teams/1/2210.png	vasco-da-gama	Brezilya Série A
+T	397	Vitória		https://media03.tr.beinsports.com/img/teams/1/2212.png	vitoria-bahia	Brezilya Série A
 F	37	SEZA ÇİMENTO ELAZIĞSPOR			tff:976:3541	
 F	8722	MUŞ SPOR KULÜBÜ			tff:976:3541	
 F	746	GÜZİDE GEBZE SPOR KULÜBÜ			tff:976:3541	
@@ -678,7 +701,7 @@ O	fidan-aliti	Fidan Aliti	Corendon Alanyaspor	D
 O	fatih-aksoy	Fatih Aksoy	Corendon Alanyaspor	D
 O	sahin-dik	Şahin Dik	Corendon Alanyaspor	D
 O	florent-hadergjonaj	Florent Hadergjonaj	Corendon Alanyaspor	D
-O	enes-keskin	Enes Keskin	Orfa Yapı Pendikspor	O
+O	enes-keskin	Enes Keskin	Corendon Alanyaspor	O
 O	ianis-hagi	Ianis Hagi	Corendon Alanyaspor	O
 O	emre-demir	Emre Demir	Corendon Alanyaspor	O
 O	paolo-fernandes	Paolo Fernandes	Corendon Alanyaspor	O
@@ -768,7 +791,7 @@ O	goktan-gurpuz	Göktan Gürpüz	Arca Çorum FK	O
 O	atakan-akkaynak	Atakan Akkaynak	Arca Çorum FK	O
 O	ahmed-ildiz	Ahmed İldiz	Arca Çorum FK	O
 O	cengiz-under	Cengiz Ünder	Arca Çorum FK	F
-O	mame-thiam	Mame Thiam	Orfa Yapı Pendikspor	F
+O	mame-thiam	Mame Thiam	Arca Çorum FK	F
 O	youssoufa-moukoko	Youssoufa Moukoko	Arca Çorum FK	F
 O	emircan-gurluk	Emircan Gürlük	Arca Çorum FK	F
 O	jesus-ramirez	Jesus Ramirez 	Arca Çorum FK	F
@@ -1027,7 +1050,7 @@ O	melih-kabasakal	Melih Kabasakal	Trabzonspor	O
 O	aral-simsir	Aral Şimşir	Midtjylland	O
 O	franculino-dju	Franculino Dju	Trabzonspor	F
 O	mohamed-salah-hamed-mahrous-ghaly	Mohamed Salah	Trabzonspor	F
-O	umut-nayir	Umut Nayir	Orfa Yapı Pendikspor	F
+O	umut-nayir	Umut Nayir	Trabzonspor	F
 O	paul-onuachu	Paul Onuachu	Trabzonspor	F
 O	cihan-canak	Cihan Çanak	Trabzonspor	F
 O	metehan-mimaroglu	Metehan Mimaroğlu	Trabzonspor	F
@@ -1157,7 +1180,7 @@ O	bahri-can-tosun	Bahri Tosun	Bodrum FK	K
 O	arlind-ajeti	Arlind Ajeti	Bodrum FK	D
 O	suleyman-ozdamar	Süleyman Özdamar	Bodrum FK	D
 O	uzeyir-ergun	Üzeyir Ergün	Bodrum FK	D
-O	christophe-herelle	Christophe Herelle	Manisa FK	D
+O	christophe-herelle	Christophe Herelle	Bodrum FK	D
 O	ondrej-celustka	Ondrej Celustka	Bodrum FK	D
 O	ali-aytemur-2	Ali Aytemur	Bodrum FK	D
 O	erkan-degismez	Erkan Değişmez	Bodrum FK	O
@@ -1198,7 +1221,7 @@ O	ali-eren-iyican	Ali Iyican	Çorlu Spor 1947	D
 O	recep-yemisci-2	Recep Yemisçi	Çorlu Spor 1947	D
 O	baris-zeren	Baris Zeren	Çorlu Spor 1947	O
 O	mahsun-capkan	Mahsun Çapkan	Çorlu Spor 1947	O
-O	ali-han-tuncer	Ali Han Tunçer	Orfa Yapı Pendikspor	F
+O	ali-han-tuncer	Ali Han Tunçer	Çorlu Spor 1947	F
 O	emirhan-kayar	Emirhan Kayar	Düzcespor	O
 O	caner-dogan	Caner Doğan	Düzcespor	F
 O	ilkay-isler	Ilkay Isler	Açıkalın Erciyes 38	
@@ -1211,7 +1234,7 @@ O	fatih-sanliturk	Fatih Şanlıtürk	Açıkalın Erciyes 38	O
 O	seyit-ali-kahya	Seyit Ali Kahya	Açıkalın Erciyes 38	O
 O	ali-kilic-2	Ali Kiliç	Açıkalın Erciyes 38	F
 O	onur-ulas	Onur Ulas	Turka Esenler Erokspor	
-O	erdem-canpolat	Erdem Canpolat	Orfa Yapı Pendikspor	K
+O	erdem-canpolat	Erdem Canpolat	Turka Esenler Erokspor	K
 O	ertugrul-cetin	Ertuğrul Çetin	Turka Esenler Erokspor	K
 O	luccas-claro	Luccas Claro	Turka Esenler Erokspor	D
 O	bahadir-ozturk	Bahadır Öztürk	Turka Esenler Erokspor	D
@@ -1266,12 +1289,12 @@ O	jakub-szumski	Jakub Szumski	Alagöz Holding Iğdır FK	K
 O	emrecan-terzi	Emrecan Terzi	Serik Spor Futbol A.Ş.	D
 O	alim-ozturk	Alim Öztürk	Alagöz Holding Iğdır FK	D
 O	soner-gonul	Soner Gönül	Alagöz Holding Iğdır FK	D
-O	serkan-asan	Serkan Asan	Orfa Yapı Pendikspor	D
+O	serkan-asan	Serkan Asan	Alagöz Holding Iğdır FK	D
 O	leandro-bacuna	Leandro Bacuna	Alagöz Holding Iğdır FK	O
 O	giovanni-crociata	Giovanni Crociata	Alagöz Holding Iğdır FK	O
 O	dogan-erdogan	Doğan Erdoğan	Alagöz Holding Iğdır FK	O
 O	dino-hotic	Dino Hotic	Alagöz Holding Iğdır FK	O
-O	gokcan-kaya	Gökcan Kaya	Orfa Yapı Pendikspor	O
+O	gokcan-kaya	Gökcan Kaya	Alagöz Holding Iğdır FK	O
 O	serdar-gurler	Serdar Gürler	Alagöz Holding Iğdır FK	F
 O	felix-afena-gyan	Felix Afena-Gyan	Alagöz Holding Iğdır FK	F
 O	douglas-willian-da-silva-souza	Douglas Willian da Silva Souza	Alagöz Holding Iğdır FK	F
@@ -1297,9 +1320,9 @@ O	berkan-firat	Berkan Firat	Kahramanmaraş İstiklal
 O	talha-yunkus	Talha Yünkus	Kahramanmaraş İstiklal	
 O	alpay-celebi	Alpay Çelebi	Kahramanmaraş İstiklal	D
 O	berk-taskin	Berk Taskin	Kahramanmaraş İstiklal	D
-O	alpaslan-ozturk	Alpaslan Öztürk	Orfa Yapı Pendikspor	O
+O	alpaslan-ozturk	Alpaslan Öztürk	Kahramanmaraş İstiklal	O
 O	mert-altintas	Mert Altıntaş	Kahramanmaraş İstiklal	F
-O	gorkem-bitin	Görkem Bitin	Orfa Yapı Pendikspor	F
+O	gorkem-bitin	Görkem Bitin	Kahramanmaraş İstiklal	F
 O	furkan-yasin-cevik	Furkan Yasin Çevik	Karabük İdman Yurdu	
 O	ali-gocmen	Ali Gocmen	Kars 36 Spor	O
 O	mert-akyuz	Hayrullah Akyüz	Kırklarelispor	
@@ -1333,7 +1356,7 @@ O	erce-kardesler-2	Erce Kardeşler	Mardin 1969 Spor	K
 O	adem-kabak	Adem Kabak	Mardin 1969 Spor	D
 O	nafican-yardimci	Nafican Yardimci	Mardin 1969 Spor	D
 O	kerim-alici-2	Kerim Alıcı	Mardin 1969 Spor	D
-O	emre-tasdemir	Emre Taşdemir	Orfa Yapı Pendikspor	D
+O	emre-tasdemir	Emre Taşdemir	Mardin 1969 Spor	D
 O	berkay-dogan	Berkay Doğan	Mardin 1969 Spor	D
 O	djordje-denic	Djordje Denic	Mardin 1969 Spor	O
 O	bunyamin-balat	Bünyamin Balat	Mardin 1969 Spor	O
@@ -1379,7 +1402,7 @@ O	berat-kalkan	Berat Kalkan	Orduspor 1967	O
 O	eren-turkkal	Eren Turkkal	Pazarspor	
 O	denizalp-ozdemir	Denizalp Özdemir	Pazarspor	
 O	berat-kartal	Berat Kartal	Pazarspor	
-O	efe-sayhan	Efe Sayhan	Orfa Yapı Pendikspor	O
+O	efe-sayhan	Efe Sayhan	Pazarspor	O
 O	seckin-firinci	Seçkin Firinci	Pazarspor	F
 O	murat-aksit	Murat Akşit	Orfa Yapı Pendikspor	K
 O	burak-ogur-2	Burak Öğür	Orfa Yapı Pendikspor	K
@@ -1432,7 +1455,7 @@ O	alihan-kubalas	Alihan Kubalas	Serik Spor Futbol A.Ş.	D
 O	caner-cavlan	Caner Cavlan	Serik Spor Futbol A.Ş.	D
 O	erhan-celenk	Erhan Çelenk	Serik Spor Futbol A.Ş.	O
 O	michal-nalepa	Michal Nalepa	Serik Spor Futbol A.Ş.	O
-O	kerem-sen	Kerem Şen	Eminevim Ümraniyespor  	O
+O	kerem-sen	Kerem Şen	Serik Spor Futbol A.Ş.	O
 O	emre-nefiz	Emre Nefiz	Serik Spor Futbol A.Ş.	O
 O	kasim-kosker	Kasim Kösker	Serik Spor Futbol A.Ş.	O
 O	jetmir-topalli	Jetmir Topalli	Serik Spor Futbol A.Ş.	F
@@ -1735,18 +1758,18 @@ O	tobias-schutzenauer	Tobias Schützenauer	LASK Linz	K
 O	george-bello	George Bello	LASK Linz	D
 O	xavier-mbuyamba	Xavier Mbuyamba	LASK Linz	D
 O	melayro-bogarde-2	Melayro Bogarde	LASK Linz	D
-O	andres-andrade-2	Andrés Andrade	LASK Linz	D
+O	andres-andrade-2	Andrés Andrade	Panama	D
 O	kasper-jorgensen	Kasper Jørgensen	LASK Linz	D
 O	yvan-dibango	Yvan Dibango	LASK Linz	D
 O	art-smakaj	Art Smakaj	LASK Linz	O
 O	robert-ljubicic	Robert Ljubicic	LASK Linz	O
-O	alessandro-schopf	Alessandro Schöpf	LASK Linz	O
+O	alessandro-schopf	Alessandro Schöpf	Avusturya	O
 O	daniel-elfadli	Daniel Elfadli	Hamburg	O
 O	sascha-horvath	Sascha Horvath	LASK Linz	O
 O	mate-ivkovic	Mate Ivkovic	LASK Linz	O
 O	samuel-adeniran	Samuel Adeniran	LASK Linz	F
 O	moses-usor	Moses Usor	LASK Linz	F
-O	sasa-kalajdzic	Sasa Kalajdzic	LASK Linz	F
+O	sasa-kalajdzic	Sasa Kalajdzic	Avusturya	F
 O	christoph-lang	Christoph Lang	LASK Linz	F
 O	florian-flecker	Florian Flecker	LASK Linz	F
 O	berke-ozer	Berke Özer	Lille	K
@@ -1880,18 +1903,18 @@ O	desire-doue	Désiré Doué	Paris Saint-Germain	F
 O	mika-godts	Mika Godts	Paris Saint-Germain	F
 O	nick-olij	Nick Olij	PSV Eindhoven	K
 O	matej-kovar	Matej Kovár	PSV Eindhoven	K
-O	lutsharel-geertruida	Lutsharel Geertruida	PSV Eindhoven	D
-O	armando-obispo	Armando Obispo	PSV Eindhoven	D
+O	lutsharel-geertruida	Lutsharel Geertruida	Hollanda	D
+O	armando-obispo	Armando Obispo	Curaçao	D
 O	ryan-flamingo	Ryan Flamingo	PSV Eindhoven	D
-O	sergino-dest	Sergiño Dest	PSV Eindhoven	D
+O	sergino-dest	Sergiño Dest	ABD	D
 O	mauro-junior	Mauro Jaqueson Júnior Ferreira dos Santos	PSV Eindhoven	D
 O	kiliann-sildillia	Kiliann Sildillia	PSV Eindhoven	D
-O	paul-wanner	Paul Wanner	PSV Eindhoven	O
+O	paul-wanner	Paul Wanner	Avusturya	O
 O	filip-kostic	Filip Kostic	PSV Eindhoven	O
-O	guus-til	Guus Til	PSV Eindhoven	O
+O	guus-til	Guus Til	Hollanda	O
 O	sven-mijnans	Sven Mijnans	PSV Eindhoven	O
 O	ivan-perisic	Ivan Perisic	PSV Eindhoven	F
-O	ricardo-pepi	Ricardo Pepi	PSV Eindhoven	F
+O	ricardo-pepi	Ricardo Pepi	ABD	F
 O	esmir-bajraktarevic	Esmir Bajraktarevic	PSV Eindhoven	F
 O	dennis-man	Dennis Man	PSV Eindhoven	F
 O	sam-lammers	Sam Lammers	PSV Eindhoven	F
@@ -2026,25 +2049,25 @@ O	roman-cerepkai	Roman Cerepkai	Slovan Bratislava	F
 O	suleiman-camara	Suleiman Camara	Slovan Bratislava	F
 O	adam-griger	Adam Griger	Slovan Bratislava	F
 O	andraz-sporar	Andraz Sporar	Slovan Bratislava	F
-O	rui-tiago-dantas-da-silva	Rui Tiago Dantas da Silva	Sporting CP	K
+O	rui-tiago-dantas-da-silva	Rui Tiago Dantas da Silva	Portekiz	K
 O	kaique-pereira-azarias	Kaique Pereira Azarias	Sporting CP	K
 O	diego-callai	Diego Callai Silva	Sporting CP	K
-O	zeno-debast	Zeno Debast	Sporting CP	D
+O	zeno-debast	Zeno Debast	Belçika	D
 O	nuno-miguel-gomes-dos-santos	Nuno Miguel Gomes dos Santos	Sporting CP	D
 O	georgios-vagiannidis	Georgios Vagiannidis	Sporting CP	D
 O	ivan-fresneda	Iván Fresneda	Sporting CP	D
-O	goncalo-bernardo-inacio	Gonçalo Bernardo Inácio	Sporting CP	D
+O	goncalo-bernardo-inacio	Gonçalo Bernardo Inácio	Portekiz	D
 O	eduardo-filipe-quaresma-vieira-coimbra-simoes	Quaresma	Sporting CP	D
 O	silas-andersen	Silas Andersen	Sporting CP	O
 O	sergi-altimira	Sergi Altimira	Sporting CP	O
 O	geny-catamo	Geny Cipriano Catamo	Sporting CP	O
-O	rodrigo-zalazar	Rodrigo Zalazar	Sporting CP	O
-O	maximiliano-araujo	Maxi Araújo	Sporting CP	O
+O	rodrigo-zalazar	Rodrigo Zalazar	Uruguay	O
+O	maximiliano-araujo	Maxi Araújo	Uruguay	O
 O	mateo-tanlongo	Mateo Tanlongo	Sporting CP	O
 O	fotis-ioannidis	Fotis Ioannidis	Sporting CP	F
-O	nestory-irankunda	Nestory Irankunda	Sporting CP	F
+O	nestory-irankunda	Nestory Irankunda	Avustralya	F
 O	mauro-couto	Mauro Meireles Couto	Sporting CP	F
-O	luis-suarez	Luis Suárez	Sporting CP	F
+O	luis-suarez	Luis Suárez	Kolombiya	F
 O	fabian-bredlow	Fabian Bredlow	Stuttgart	K
 O	marius-funk	Marius Funk	Stuttgart	K
 O	ameen-al-dakhil	Ameen Al-Dakhil	Stuttgart	D
@@ -2116,7 +2139,7 @@ O	leo-petrot	Leo Petrot	Anderlecht	D
 O	killian-sardella	Killian Sardella	Anderlecht	D
 O	amane-romeo	Romeo Amané	Anderlecht	O
 O	lukas-ambros	Lukas Ambros	Anderlecht	O
-O	thelo-aasgaard	Thelo Aasgaard	Anderlecht	O
+O	thelo-aasgaard	Thelo Aasgaard	Norveç	O
 O	enric-llansana	Enric Llansana	Anderlecht	O
 O	mario-stroeykens	Mario Stroeykens	Anderlecht	O
 O	ilias-koutsoupias	Ilias Koutsoupias	Anderlecht	O
@@ -2367,28 +2390,28 @@ O	kamil-grabara	Kamil Grabara	Juventus	K
 O	carlo-pinsoglio	Carlo Pinsoglio	Juventus	K
 O	guglielmo-vicario	Guglielmo Vicario	Juventus	K
 O	norberto-murara-neto	Neto	Juventus	K
-O	zeki-celik	Zeki Çelik	Juventus	D
-O	gleison-bremer-silva-nascimento	Gleison Bremer	Juventus	D
+O	zeki-celik	Zeki Çelik	Türkiye	D
+O	gleison-bremer-silva-nascimento	Gleison Bremer	Brezilya	D
 O	federico-gatti	Federico Gatti	Juventus	D
 O	lloyd-kelly	Lloyd Kelly	Juventus	D
 O	pierre-kalulu	Pierre Kalulu	Juventus	D
 O	andrea-cambiaso	Andrea Cambiaso	Juventus	D
 O	daniele-rugani	Daniele Rugani	Juventus	D
-O	jhon-lucumi	Jhon Lucumí	Juventus	D
+O	jhon-lucumi	Jhon Lucumí	Kolombiya	D
 O	juan-cabal	Juan Cabal	Juventus	D
 O	manuel-locatelli	Manuel Locatelli	Juventus	O
-O	teun-koopmeiners	Teun Koopmeiners	Juventus	O
+O	teun-koopmeiners	Teun Koopmeiners	Hollanda	O
 O	douglas-luiz-soares-de-paulo	Douglas Luiz	Juventus	O
 O	khephren-thuram	Khephren Thuram	Juventus	O
-O	weston-mckennie	Weston McKennie	Juventus	O
+O	weston-mckennie	Weston McKennie	ABD	O
 O	pape-sarr	Pape Matar Sarr	Juventus	O
-O	francisco-fernandes-da-conceicao	Francisco Fernandes da Conceição	Juventus	F
+O	francisco-fernandes-da-conceicao	Francisco Fernandes da Conceição	Portekiz	F
 O	randal-kolo-muani	Randal Kolo Muani	Juventus	F
 O	edon-zhegrova	Edon Zhegrova	Juventus	F
 O	jeremie-boga	Jeremie Boga	Juventus	F
 O	arkadiusz-milik	Arkadiusz Milik	Juventus	F
-O	nick-woltemade	Nick Woltemade	Juventus	F
-O	nicolas-gonzalez	Nico González	Juventus	F
+O	nick-woltemade	Nick Woltemade	Almanya	F
+O	nicolas-gonzalez	Nico González	Arjantin	F
 O	justin-oboavwoduo	Justin Oboavwoduo	Juventus	F
 O	mateusz-lis	Mateusz Lis	Lech Poznan	K
 O	karl-johan-johnsson	Karl-Johan Johnsson	Lech Poznan	K
@@ -2458,8 +2481,8 @@ O	timothy-weah	Timothy Weah	Marsilya	F
 O	faris-moumbagna	Faris Moumbagna	Marsilya	F
 O	pietro-terracciano	Pietro Terracciano	Milan	K
 O	mike-maignan	Mike Maignan	Milan	K
-O	pervis-estupinan	Pervis Estupinan	Milan	D
-O	koni-de-winter	Koni De Winter	Milan	D
+O	pervis-estupinan	Pervis Estupinan	Ekvador	D
+O	koni-de-winter	Koni De Winter	Belçika	D
 O	fikayo-tomori	Fikayo Tomori	Milan	D
 O	strahinja-pavlovic	Strahinja Pavlovic	Milan	D
 O	davide-bartesaghi	Davide Bartesaghi	Milan	D
@@ -2467,17 +2490,17 @@ O	mario-gila	Mario Gila	Milan	D
 O	filippo-terracciano	Filippo Terracciano	Milan	D
 O	matteo-gabbia	Matteo Gabbia	Milan	D
 O	ruben-loftus-cheek	Ruben Loftus-Cheek	Milan	O
-O	christian-pulisic	Christian Pulisic	Milan	O
+O	christian-pulisic	Christian Pulisic	ABD	O
 O	adrien-rabiot	Adrien Rabiot	Milan	O
 O	luka-modric	Luka Modric	Milan	O
-O	ardon-jashari	Ardon Jashari	Milan	O
+O	ardon-jashari	Ardon Jashari	İsviçre	O
 O	silvano-vos	Silvano Vos	Milan	O
 O	yunus-musah	Yunus Musah	Milan	O
-O	goncalo-matias-ramos	Gonçalo Ramos	Milan	F
+O	goncalo-matias-ramos	Gonçalo Ramos	Portekiz	F
 O	omari-hutchinson	Omari Hutchinson	Milan	F
 O	samuel-chukwueze	Samuel Chukwueze	Milan	F
-O	diego-moreira	Diego Moreira	Milan	F
-O	alexis-saelemaekers	Alexis Saelemaekers	Milan	F
+O	diego-moreira	Diego Moreira	Belçika	F
+O	alexis-saelemaekers	Alexis Saelemaekers	Belçika	F
 O	gonzalo-cretazz	Gonzalo Crettaz	NEC Nijmegen	K
 O	nikolas-polster	Nikolas Polster	NEC Nijmegen	K
 O	philippe-sandler	Philippe Sandler	NEC Nijmegen	D
@@ -2556,9 +2579,9 @@ O	arsen-zakharyan	Arsen Zakharyan	Real Sociedad	O
 O	luka-sucic	Luka Sucic	Real Sociedad	O
 O	ander-barrenetxea	Ander Barrenetxea	Real Sociedad	F
 O	orri-oskarsson	Orri Óskarsson	Real Sociedad	F
-O	mikel-oyarzabal	Mikel Oyarzabal	Real Sociedad	F
-O	goncalo-manuel-ganchinho-guedes	Gonçalo Guedes	Real Sociedad	F
-O	takefusa-kubo	Takefusa Kubo	Real Sociedad	F
+O	mikel-oyarzabal	Mikel Oyarzabal	İspanya	F
+O	goncalo-manuel-ganchinho-guedes	Gonçalo Guedes	Portekiz	F
+O	takefusa-kubo	Takefusa Kubo	Japonya	F
 O	sergio-gomez	Sergio Gomez	Real Sociedad	F
 O	nicolas-lemaitre	Nicolas Lemaître	Rennes	K
 O	brice-samba	Brice Samba	Rennes	K
@@ -2573,7 +2596,7 @@ O	mahdi-camara	Mahdi Camara	Rennes	O
 O	przemyslaw-frankowski	Przemyslaw Frankowski	Rennes	O
 O	esteban-lepaul	Estéban Lepaul	Angers	F
 O	ludovic-blas	Ludovic Blas	Rennes	F
-O	mousa-mohammad-mousa-sulaiman-al-tamari	Mousa Mohammad Mousa Suleiman Al Tamari	Rennes	F
+O	mousa-mohammad-mousa-sulaiman-al-tamari	Mousa Mohammad Mousa Suleiman Al Tamari	Ürdün	F
 O	eliezer-mayenda	Eliezer Mayenda	Rennes	F
 O	boulaye-dia	Boulaye Dia	Rennes	F
 O	arnaud-nordin	Arnaud Nordin	Rennes	F
@@ -2581,7 +2604,7 @@ O	issa-soumare	Issa Soumaré	Rennes	F
 O	matteo-bignetti	Matteo Bignetti	Sturm Graz	K
 O	kjell-scherpen	Kjell Scherpen	Ipswich Town	K
 O	daniil-khudyakov	Daniil Khudyakov	Sturm Graz	K
-O	dimitri-lavalee	Dimitri Lavalée	Standard Liège	D
+O	dimitri-lavalee	Dimitri Lavalée	Sturm Graz	D
 O	emanuel-aiwu	Emanuel Aiwu	Sturm Graz	D
 O	gregory-wuthrich	Gregory Wüthrich	Sturm Graz	D
 O	alexandar-borkovic	Alexandar Borkovic	Sturm Graz	D
@@ -2592,11 +2615,11 @@ O	amadou-dante	Amadou Dante	Sturm Graz	D
 O	jon-gorenc-stankovic	Jon Gorenc Stankovic	Sturm Graz	O
 O	otar-kiteishvili	Otar Kiteishvili	Sturm Graz	O
 O	tomi-horvat	Tomi Horvat	Bristol City	O
-O	lovro-zvonarek	Lovro Zvonarek	Estrela	O
+O	lovro-zvonarek	Lovro Zvonarek	Sturm Graz	O
 O	stefan-hierlander	Stefan Hierländer	Sturm Graz	O
 O	tochi-phil-chukwuani	Tochi Chukwuani	Sturm Graz	O
 O	bryan-silva-teixeira-jr	Bryan Alberto Silva Teixeira Jr.	Sturm Graz	F
-O	fally-mayulu	Fally Mayulu	Arouca	F
+O	fally-mayulu	Fally Mayulu	Sturm Graz	F
 O	william-boving	William Bøving	Sturm Graz	F
 O	szymon-wlodarczyk	Szymon Wlodarczyk	Sturm Graz	F
 O	seedy-jatta	Seedy Jatta	Sturm Graz	F
@@ -2787,14 +2810,14 @@ O	jurguens-montenegro	Jurguens Montenegro	Egnatia	F
 O	mio-backhaus	Mio Backhaus	Freiburg	K
 O	florian-muller	Florian Müller	Freiburg	K
 O	jannik-huth	Jannik Huth	Freiburg	K
-O	philipp-lienhart	Philipp Lienhart	Freiburg	D
+O	philipp-lienhart	Philipp Lienhart	Avusturya	D
 O	anthony-jung	Anthony Jung	Freiburg	D
 O	lukas-kubler	Lukas Kübler	Freiburg	D
 O	matthias-ginter	Matthias Ginter	Freiburg	D
 O	christian-gunter	Christian Günter	Freiburg	D
 O	patrick-osterhage	Patrick Osterhage	Freiburg	O
 O	maximilian-eggestein	Maximilian Eggestein	Freiburg	O
-O	yuito-suzuki	Yuito Suzuki	Freiburg	O
+O	yuito-suzuki	Yuito Suzuki	Japonya	O
 O	yannick-engelhardt	Yannik Engelhardt	Freiburg	O
 O	jan-niklas-beste	Niklas Beste	Freiburg	O
 O	rihito-yamamoto	Rihito Yamamoto	Freiburg	O
@@ -2929,7 +2952,7 @@ O	jonas-lossl	Jonas Lössl	Midtjylland	K
 O	mikkel-andersen	Mikkel Andersen	Midtjylland	K
 O	oliver-ottesen	Oliver Ottesen	Midtjylland	K
 O	valdemar-birkso	Valdemar Birksø	Midtjylland	K
-O	rasmus-nicolaisen	Rasmus Nicolaisen	Toulouse	D
+O	rasmus-nicolaisen	Rasmus Nicolaisen	Midtjylland	D
 O	joel-andersson	Joel Andersson	Midtjylland	D
 O	daniel-hoegh	Daniel Høegh	Midtjylland	D
 O	kristian-riis	Kristian Riis	Midtjylland	D
@@ -2945,7 +2968,7 @@ O	paulo-victor-da-silva	Paulo Victor da Silva	Midtjylland	D
 O	jens-cajuste	Jens Cajuste	Málaga	O
 O	evander-da-silva-ferreira	Evander da Silva Ferreira	Midtjylland	O
 O	awer-mabil	Awer Bul Mabil	Midtjylland	O
-O	frank-onyeka	Frank Onyeka	Coventry City	O
+O	frank-onyeka	Frank Onyeka	Midtjylland	O
 O	oliver-sorensen	Oliver Sørensen	Midtjylland	O
 O	nicolas-madsen	Nicolas Madsen	Midtjylland	O
 O	anders-dreyer	Anders Dreyer	Midtjylland	O
@@ -3037,16 +3060,16 @@ O	leo-kokubo	Leo Kokubo	Sint-Truidense	K
 O	matt-lendfers	Matt Lendfers	Sint-Truidense	K
 O	taiga-hata	Taiga Hata	Sint-Truidense	D
 O	kota-takai	Kota Takai	Sint-Truidense	D
-O	shogo-taniguchi	Shogo Taniguchi	Sint-Truidense	D
+O	shogo-taniguchi	Shogo Taniguchi	Japonya	D
 O	wolke-janssens	Wolke Janssens	Sint-Truidense	D
-O	visar-musliu	Visar Musliu	Sint-Truidense	D
+O	visar-musliu	Visar Musliu	Kuzey Makedonya	D
 O	abdoulaye-sissako	Abdoulaye Sissako	Sint-Truidense	O
 O	nelson-ishiwatari	Nelson Ishiwatari	Sint-Truidense	O
 O	ryotaro-araki	Ryotaro Araki	Sint-Truidense	O
 O	arbnor-muja	Arbnor Muja	Sint-Truidense	F
 O	samed-bazdar	Samed Bazdar	Sint-Truidense	F
 O	ilias-sebaoui	Ilias Sebaoui	Sint-Truidense	F
-O	nathanael-mbuku	Nathanaël Mbuku	Sint-Truidense	F
+O	nathanael-mbuku	Nathanaël Mbuku	Demokratik Kongo	F
 O	frederic-soelle-soelle	Frederic Soèllé Soèllé	Sint-Truidense	F
 O	tiago-magalhaes-de-sa	Tiago Magalhães de Sá	Braga	K
 O	bernardo-fontes	Bernardo Caltabiano Parise Fontes	Braga	K
@@ -3175,7 +3198,7 @@ O	bobby-thomas	Bobby Thomas	Coventry City	D
 O	kaine-hayden-2	Kaine Kesler-Hayden	Coventry City	D
 O	jake-bidwell	Jake Bidwell	Coventry City	D
 O	joel-latibeaudiere	Joël Latibeaudiere	Coventry City	D
-O	aurele-amenda	Aurèle Amenda	Coventry City	D
+O	aurele-amenda	Aurèle Amenda	İsviçre	D
 O	luke-woolfenden	Luke Woolfenden	Coventry City	D
 O	milan-van-ewijk	Milan van Ewijk	Coventry City	D
 O	jack-rudoni	Jack Rudoni	Coventry City	O
@@ -3186,10 +3209,10 @@ O	josh-eccles	Josh Eccles	Coventry City	O
 O	victor-torp	Victor Torp	Coventry City	O
 O	gustavo-hamer	Gustavo Hamer	Coventry City	O
 O	ellis-simms	Ellis Simms	Coventry City	F
-O	haji-wright	Haji Wright	Coventry City	F
+O	haji-wright	Haji Wright	ABD	F
 O	taiwo-awoniyi	Taiwo Awoniyi	Coventry City	F
 O	loum-tchaouna	Loum Tchaouna	Coventry City	F
-O	brandon-thomas-asante	Brandon Thomas-Asante	Coventry City	F
+O	brandon-thomas-asante	Brandon Thomas-Asante	Gana	F
 O	yann-gboho	Yann Gboho	Coventry City	F
 O	jordan-pickford	Jordan Pickford	Everton	K
 O	mark-travers	Mark Travers	Everton	K
@@ -3293,18 +3316,18 @@ O	joe-rodon	Joe Rodon	Leeds United	D
 O	jaka-bijol	Jaka Bijol	Leeds United	D
 O	james-justin	James Justin	Leeds United	D
 O	melvin-bard	Melvin Bard	Leeds United	D
-O	nico-elvedi	Nico Elvedi	Leeds United	D
+O	nico-elvedi	Nico Elvedi	İsviçre	D
 O	ethan-ampadu	Ethan Ampadu	Leeds United	O
 O	sean-longstaff	Sean Longstaff	Leeds United	O
-O	brenden-aaronson	Brenden Aaronson	Leeds United	O
+O	brenden-aaronson	Brenden Aaronson	ABD	O
 O	anton-stach	Anton Stach	Leeds United	O
-O	ao-tanaka	Ao Tanaka	Leeds United	O
+O	ao-tanaka	Ao Tanaka	Japonya	O
 O	ilia-gruev	Ilia Gruev	Leeds United	O
 O	daniel-james	Dan James	Leeds United	F
 O	dominic-calvert-lewin	Dominic Calvert-Lewin	Leeds United	F
 O	harry-wilson	Harry Wilson	Leeds United	F
 O	lukas-nmecha	Lukas Nmecha	Leeds United	F
-O	noah-okafor	Noah Okafor	Leeds United	F
+O	noah-okafor	Noah Okafor	İsviçre	F
 O	jean-negoce	Jean-Mattéo Bahoya	Angers	F
 O	john	John Victor Maciel Furtado	Nottingham Forest	K
 O	matz-sels	Matz Sels	Nottingham Forest	K
@@ -3441,7 +3464,7 @@ O	tyrhys-dolan	Tyrhys Dolan	Espanyol
 O	marko-dmitrovic	Marko Dmitrovic	Espanyol	K
 O	andoni-gorosabel	Andoni Gorosabel	Espanyol	D
 O	quilindschy-hartman	Quilindschy Hartman	Espanyol	D
-O	vanja-drkusic	Vanja Drkusic	Espanyol	D
+O	vanja-drkusic	Vanja Drkusic	Zenit St Petersburg	D
 O	leandro-cabrera	Leandro Cabrera	Espanyol	D
 O	unai-nunez	Unai Núñez	Espanyol	D
 O	urko-gonzalez-de-zarate	Urko González de Zárate Quirós	Espanyol	O
@@ -3451,7 +3474,7 @@ O	pablo-cunat	Pablo Campos	Levante
 O	roger-brugue	Roger Brugué	Levante	
 O	oriol-rey	Oriol Rey	Levante	
 O	alejandro-primo	Álex Primo	Levante	
-O	mathew-ryan	Mathew Ryan	Levante	K
+O	mathew-ryan	Mathew Ryan	Avustralya	K
 O	aissa-mandi	Aissa Mandi	Levante	D
 O	adrian-de-la-fuente	Adrián de la Fuente	Levante	D
 O	jeremy-toljan	Jeremy Toljan	Levante	D
@@ -3550,7 +3573,7 @@ O	jose-angel-carmona	José Ángel Carmona	Sevilla	D
 O	marcos-do-nascimento-teixeira	Marcão	Sevilla	D
 O	lucien-agoume	Lucien Agoume	Sevilla	O
 O	giorgi-kochorashvili	Giorgi Kochorashvili	Sevilla	O
-O	ruben-vargas	Ruben Vargas	Sevilla	O
+O	ruben-vargas	Ruben Vargas	İsviçre	O
 O	jon-guridi	Jon Guridi	Sevilla	O
 O	youssouf-fofana	Youssouf Fofana	Sevilla	O
 O	alfonso-gonzalez-martinez	Alfon González	Sevilla	F
@@ -3583,8 +3606,8 @@ O	hugo-duro	Hugo Duro	Valencia	F
 O	daniel-raba-antolin	Dani Raba	Valencia	F
 O	lukasz-skorupski	Lukasz Skorupski	Bologna	K
 O	emil-holm	Emil Holm	Bologna	D
-O	arthur-theate	Arthur Theate	Bologna	D
-O	torbjorn-heggem	Torbjørn Heggem	Bologna	D
+O	arthur-theate	Arthur Theate	Belçika	D
+O	torbjorn-heggem	Torbjørn Heggem	Norveç	D
 O	nicolo-casale	Nicolò Casale	Bologna	D
 O	nadir-zortea	Nadir Zortea	Bologna	D
 O	abdel-alhassane	Rahim Alhassane	Bologna	D
@@ -3595,7 +3618,7 @@ O	martin-vitik	Martin Vitík	Bologna	D
 O	tommaso-pobega	Tommaso Pobega	Bologna	O
 O	nikola-moro	Nikola Moro	Bologna	O
 O	oussama-el-azzouzi	Oussama El Azzouzi	Bologna	O
-O	lewis-ferguson	Lewis Ferguson	Bologna	O
+O	lewis-ferguson	Lewis Ferguson	İskoçya	O
 O	riccardo-orsolini	Riccardo Orsolini	Bologna	F
 O	artem-dovbyk	Artem Dovbyk	Bologna	F
 O	federico-bernardeschi	Federico Bernardeschi	Bologna	F
@@ -3663,15 +3686,15 @@ O	justin-bijlow	Justin Bijlow	Genoa	K
 O	daniele-sommariva	Daniele Sommariva	Genoa	K
 O	mario-mitaj	Mario Mitaj	Genoa	D
 O	kingsley-ehizibue	Kingsley Ehizibue	Genoa	D
-O	leo-ostigard	Leo Østigård	Genoa	D
+O	leo-ostigard	Leo Østigård	Norveç	D
 O	cody-drameh	Cody Drameh	Genoa	D
 O	stefano-sabelli	Stefano Sabelli	Genoa	D
-O	johan-vasquez	Johan Vasquez	Genoa	D
+O	johan-vasquez	Johan Vasquez	Meksika	D
 O	tommaso-baldanzi	Tommaso Baldanzi	Genoa	O
 O	hamed-traore	Hamed Traore	Genoa	O
 O	morten-frendrup	Morten Frendrup	Genoa	O
 O	mikael-ellertsson	Mikael Ellertsson	Genoa	O
-O	djibril-sow	Djibril Sow	Genoa	O
+O	djibril-sow	Djibril Sow	İsviçre	O
 O	vitor-manuel-carvalho-oliveira	Vítor Manuel Carvalho Oliveira	Genoa	F
 O	junior-walter-messias	Walter Messias Junior	Genoa	F
 O	milutin-osmajic	Milutin Osmajic	Preston North End	F
@@ -3817,17 +3840,17 @@ O	robin-hack	Robin Hack	Mönchengladbach
 O	lion-schweers	Lion Schweers	Mönchengladbach	
 O	jan-olschowsky	Jan Olschowsky	Mönchengladbach	K
 O	daniel-batz	Daniel Batz	Mönchengladbach	K
-O	ko-itakura	Ko Itakura	Mönchengladbach	D
+O	ko-itakura	Ko Itakura	Japonya	D
 O	kevin-diks	Kevin Diks	Mönchengladbach	D
 O	daiki-hashioka	Daiki Hashioka	Mönchengladbach	D
 O	david-herold	David Herold	Mönchengladbach	D
 O	yukhym-konoplya	Yukhym Konoplia	Mönchengladbach	D
-O	joe-scally	Joe Scally	Mönchengladbach	D
+O	joe-scally	Joe Scally	ABD	D
 O	franck-honorat	Franck Honorat	Mönchengladbach	O
 O	florian-neuhaus	Florian Neuhaus	Mönchengladbach	O
-O	jens-castrop	Jens Castrop	Mönchengladbach	O
+O	jens-castrop	Jens Castrop	Güney Kore	O
 O	tim-kleindienst	Tim Kleindienst	Mönchengladbach	F
-O	shuto-machino	Shuto Machino	Mönchengladbach	F
+O	shuto-machino	Shuto Machino	Japonya	F
 O	nicolas-kuhn	Nicolas Kühn	Mönchengladbach	F
 O	noah-atubolu	Noah Atubolu	Eintracht Frankfurt	K
 O	jens-grahl	Jens Grahl	Eintracht Frankfurt	K
@@ -3882,11 +3905,11 @@ O	ron-robert-zieler	Ron-Robert Zieler	Köln
 O	sebastian-sebulonsen	Sebastian Sebulonsen	Köln	
 O	rav-van-den-berg	Rav van den Berg	Köln	
 O	marvin-schwabe	Marvin Schwabe	Köln	K
-O	gideon-mensah	Gideon Mensah	Köln	D
+O	gideon-mensah	Gideon Mensah	Gana	D
 O	luka-lochoshvili	Luka Lochoshvili	Köln	D
 O	borna-sosa	Borna Sosa	Köln	D
 O	tom-krau	Tom Kraus	Köln	O
-O	ellyes-skhiri	Ellyes Skhiri	Köln	O
+O	ellyes-skhiri	Ellyes Skhiri	Tunus	O
 O	isak-bergmann-johannesson	Ísak Jóhannesson	Köln	O
 O	alessio-castro-montes	Alessio Castro-Montes	Köln	O
 O	jan-thielmann	Jan Thielmann	Köln	O
@@ -3896,15 +3919,15 @@ O	thijs-dallinga	Thijs Dallinga	Köln	F
 O	marius-bulter	Marius Bülter	Köln	F
 O	alexander-schwolow	Alexander Schwolow	Mainz	K
 O	robin-zentner	Robin Zentner	Mainz	K
-O	phillipp-mwene	Phillipp Mwene	Mainz	D
-O	stefan-posch	Stefan Posch	Mainz	D
+O	phillipp-mwene	Phillipp Mwene	Avusturya	D
+O	stefan-posch	Stefan Posch	Avusturya	D
 O	stefan-bell	Stefan Bell	Mainz	D
 O	anthony-caci	Anthony Caci	Mainz	D
 O	danny-da-costa	Danny da Costa	Mainz	D
-O	silvan-widmer	Silvan Widmer	Mainz	D
+O	silvan-widmer	Silvan Widmer	İsviçre	D
 O	eric-martel	Eric Martel	Mainz	O
-O	jae-sung-lee	Jae-Sung Lee	Mainz	O
-O	nadiem-amiri	Nadiem Amiri	Mainz	O
+O	jae-sung-lee	Jae-Sung Lee	Güney Kore	O
+O	nadiem-amiri	Nadiem Amiri	Almanya	O
 O	paul-nebel	Paul Nebel	Mainz	O
 O	sota-kawasaki	Sota Kawasaki	Mainz	O
 O	dominik-kohr	Dominik Kohr	Mainz	O
@@ -3959,10 +3982,10 @@ O	josip-juranovic	Josip Juranovic	Union Berlin	D
 O	christopher-trimmel	Christopher Trimmel	Union Berlin	D
 O	aljoscha-kemlein	Aljoscha Kemlein	Union Berlin	O
 O	oliver-burke	Oliver Burke	Union Berlin	O
-O	rani-khedira	Rani Khedira	Union Berlin	O
+O	rani-khedira	Rani Khedira	Tunus	O
 O	andras-schafer	Andras Schafer	Union Berlin	O
 O	janik-haberer	Janik Haberer	Union Berlin	O
-O	michel-aebischer	Michel Aebischer	Union Berlin	O
+O	michel-aebischer	Michel Aebischer	İsviçre	O
 O	tim-skarke	Tim Skarke	Union Berlin	O
 O	woo-yeong-jeong	Woo-yeong Jeong	Union Berlin	O
 O	kastriot-imeri	Kastriot Imeri	Union Berlin	O
@@ -4002,7 +4025,7 @@ O	zinedine-ferhat	Zinedine Ferhat	Angers	O
 O	adrien-hunou	Adrien Hunou	Clermont	O
 O	joseph-lopy	Joseph Lopy	Angers	O
 O	ibrahima-niane	Ibrahima Niane	Angers	F
-O	noah-fatar	Noah Fatar	Boulogne	F
+O	noah-fatar	Noah Fatar	Angers	F
 O	farid-el-melali	Farid El Melali	Angers	F
 O	guede-nadje	Noah Nadje	Angers	F
 O	nicolas-kocik	Nicolas Kocik	Le Mans	K
@@ -4077,7 +4100,7 @@ O	filip-jorgensen-2	Filip Jörgensen	Strasbourg	K
 O	ismael-doukoure	Ismael Doukoure	Strasbourg	D
 O	mateo-del-blanco	Mateo del Blanco	Strasbourg	D
 O	maximillian-oyedele	Maxi Oyedele	Strasbourg	O
-O	giovanni-reyna	Giovanni Reyna	Strasbourg	O
+O	giovanni-reyna	Giovanni Reyna	ABD	O
 O	sebastian-nanasi	Sebastian Nanasi	Strasbourg	O
 O	dario-cassia-luis-essugo	Dário Cassia Luís Essugo	Strasbourg	O
 O	pape-diop-2	Pape Diop	Strasbourg	O
@@ -4087,7 +4110,7 @@ O	joaquin-panichelli	Joaquín Panichelli	Strasbourg	F
 O	sekou-mara	Sékou Mara	Strasbourg	F
 O	martial-godo	Martial Godo	Strasbourg	F
 O	guillaume-restes	Guillaume Restes	Toulouse	K
-O	mark-mckenzie	Mark McKenzie	Toulouse	D
+O	mark-mckenzie	Mark McKenzie	ABD	D
 O	aron-donnum	Aron Dønnum	Toulouse	O
 O	abu-francis	Abu Francis	Toulouse	O
 O	cristian-casseres-jr	Cristian Cásseres	Toulouse	O
@@ -4096,7 +4119,7 @@ O	santiago-hidalgo	Santiago Hidalgo	Toulouse	F
 O	jacen-russell-rowe	Jacen Russell-Rowe	Toulouse	F
 O	casper-tengstedt	Casper Tengstedt	Toulouse	F
 O	zacharie-boucher	Zacharie Boucher	Troyes	K
-O	patrick-beach	Patrick Beach	Troyes	K
+O	patrick-beach	Patrick Beach	Avustralya	K
 O	hillel-konate	Hillel Konaté	Troyes	K
 O	lucas-maronnier	Lucas Maronnier	Troyes	D
 O	michel-diaz	Junior Diaz	Troyes	D
@@ -4447,7 +4470,7 @@ O	matisse-didden	Matisse Didden	FC Utrecht	D
 O	nikolas-panagiotou	Nikolas Panagiotou	FC Utrecht	D
 O	jakov-medic	Jakov Medic	FC Utrecht	D
 O	niklas-vesterlund	Niklas Vesterlund	FC Utrecht	D
-O	mike-eerdhuijzen	Mike Eerdhuijzen	Mechelen	D
+O	mike-eerdhuijzen	Mike Eerdhuijzen	FC Utrecht	D
 O	victor-jensen	Victor Jensen	FC Utrecht	O
 O	joris-van-overeem	Joris van Overeem	FC Utrecht	O
 O	zidane-aamar-iqbal	Zidane Aamar Iqbal	FC Utrecht	O
@@ -4783,7 +4806,7 @@ O	thierno-ballo	Thierno Ballo	St Etienne	F
 O	benjamin-old	Ben Old	St Etienne	F
 O	augustine-boakye	Augustine Boakye	St Etienne	F
 O	zuriko-davitashvili	Zuriko Davitashvili	St Etienne	F
-O	alexandre-pierre	Alexandre Pierre	Sochaux	K
+O	alexandre-pierre	Alexandre Pierre	Haiti	K
 O	mehdi-jeannin	Mehdi Jeannin	Sochaux	K
 O	arthur-vitelli	Arthur Vitelli	Sochaux	D
 O	mathieu-peybernes	Mathieu Peybernes	Sochaux	D
@@ -4797,7 +4820,7 @@ O	yohan-demoncy	Yohan Demoncy	Sochaux	O
 O	samy-baghdadi	Samy Baghdadi	Sochaux	F
 O	kapitbafan-djoco	Kapit Djoco	Sochaux	F
 O	boubacar-fofana-2	Boubacar Fofana	Sochaux	F
-O	louicius-don-deedson	Louicius Deedson	Sochaux	F
+O	louicius-don-deedson	Louicius Deedson	Haiti	F
 O	landry-nomel	Landry Nomel	Sochaux	F
 O	mathis-claricia	Mathis Clairicia	Sochaux	F
 O	yannick-thoelen	Yannick Thoelen	Antwerp	K
@@ -4909,7 +4932,7 @@ O	patrick-pflucke	Patrick Pflücke	Sporting Charleroi	F
 O	antoine-bernier	Antoine Bernier	Sporting Charleroi	F
 O	aurelien-scheidler	Aurélien Scheidler	Sporting Charleroi	F
 O	antoine-colassin	Antoine Colassin	Sporting Charleroi	F
-O	matthieu-epolo	Matthieu Epolo	Standard Liège	K
+O	matthieu-epolo	Matthieu Epolo	Demokratik Kongo	K
 O	lucas-pirard	Lucas Pirard	Standard Liège	K
 O	belmin-dizdarevic	Belmin Dizdarevic	Standard Liège	K
 O	gustav-mortensen	Gustav Mortensen	Standard Liège	D
@@ -4966,13 +4989,13 @@ O	armando-broja	Armando Broja	Arnavutluk	F
 O	patrick-pentz	Patrick Pentz	Avusturya	K
 O	marko-arnautovic	Marko Arnautovic	Avusturya	F
 O	michael-gregoritsch	Michael Gregoritsch	Avusturya	F
-O	brandon-mechele	Brandon Mechele	Belçika	D
-O	hans-vanaken	Hans Vanaken	Belçika	O
+O	brandon-mechele	Brandon Mechele	Club Brugge	D
+O	hans-vanaken	Hans Vanaken	Club Brugge	O
 O	nicolas-raskin	Nicolas Raskin	Belçika	O
 O	nikola-vasilj	Nikola Vasilj	Bosna Hersek	K
 O	martin-zlomislic	Martin Zlomislic	Bosna Hersek	K
 O	stjepan-radeljic	Stjepan Radeljic	Bosna Hersek	D
-O	amar-dedic	Amar Dedic	Bosna Hersek	D
+O	amar-dedic	Amar Dedic	Newcastle Utd.	D
 O	amir-hadziahmetovic	Amir Hadziahmetovic	Bosna Hersek	O
 O	armin-gigovic	Armin Gigovic	Bosna Hersek	O
 O	ivan-basic	Ivan Basic	Bosna Hersek	O
@@ -4985,7 +5008,7 @@ O	toni-fruk	Toni Fruk	Hırvatistan	O
 O	kristijan-jakic	Kristijan Jakic	Hırvatistan	O
 O	petar-musa	Petar Musa	Hırvatistan	F
 O	marco-pasalic	Marco Pasalic	Hırvatistan	F
-O	lukas-hornicek	Lukás Hornícek	Çekya	K
+O	lukas-hornicek	Lukás Hornícek	Newcastle Utd.	K
 O	jindrich-stanek	Jindrich Stanek	Çekya	K
 O	jaroslav-zeleny	Jaroslav Zeleny	Çekya	D
 O	ladislav-krejci-ii	Ladislav Krejcí	Çekya	D
@@ -4993,7 +5016,7 @@ O	vladimir-darida	Vladimir Darida	Çekya	O
 O	david-doudera	David Doudera	Çekya	O
 O	tomas-soucek	Tomas Soucek	Çekya	O
 O	jan-kuchta	Jan Kuchta	Çekya	F
-O	dan-burn	Dan Burn	İngiltere	D
+O	dan-burn	Dan Burn	Newcastle Utd.	D
 O	ollie-watkins	Ollie Watkins	İngiltere	F
 O	ivan-toney	Ivan Toney	İngiltere	F
 O	robert-ivanov	Robert Ivanov	Finlandiya	
@@ -5022,7 +5045,7 @@ O	teemu-pukki	Teemu Pukki	Finlandiya	F
 O	marcus-forss	Marcus Forss	Finlandiya	F
 O	robin-risser	Robin Risser	Fransa	K
 O	theo-hernandez	Theo Hernandez	Fransa	D
-O	manu-kone	Manu Kone	Fransa	O
+O	manu-kone	Manu Kone	Roma	O
 O	otar-kakabadze	Otar Kakabadze	Gürcistan	
 O	solomon-kvirkvelia	Solomon Kverkvelia	Gürcistan	
 O	nika-kvekveskiri	Nika Kvekveskiri	Gürcistan	
@@ -5036,13 +5059,13 @@ O	sandro-altunashvili	Sandro Altunashvili	Gürcistan	O
 O	levan-shengelia	Levan Shengelia	Gürcistan	O
 O	giorgi-kvilitaia	Giorgi Kvilitaia	Gürcistan	F
 O	budu-zivzivadze	Budu Zivzivadze	Gürcistan	F
-O	malick-thiaw	Malick Thiaw	Almanya	D
+O	malick-thiaw	Malick Thiaw	Newcastle Utd.	D
 O	igors-stepanovs	Igors Stepanovs	Letonya	D
 O	tijjani-reijnders	Tijjani Reijnders	Hollanda	O
-O	marten-de-roon	Marten de Roon	Hollanda	O
+O	marten-de-roon	Marten de Roon	Roma	O
 O	crysencio-summerville	Crysencio Summerville	Hollanda	F
 O	memphis-depay	Memphis Depay	Hollanda	F
-O	donyell-malen	Donyell Malen	Hollanda	F
+O	donyell-malen	Donyell Malen	Roma	F
 O	aleksandar-trajkovski	Aleksandar Trajkovski	Kuzey Makedonya	
 O	ferhan-hasani	Ferhan Hasani	Kuzey Makedonya	
 O	krste-velkoski	Krste Velkoski	Kuzey Makedonya	
@@ -5108,7 +5131,7 @@ O	mattias-svanberg	Mattias Svanberg	İsveç	O
 O	benjamin-nygren	Benjamin Nygren	İsveç	F
 O	gustaf-nilsson	Gustaf Nilsson	İsveç	F
 O	alexander-bernhardsson	Alexander Bernhardsson	İsveç	F
-O	anthony-elanga	Anthony Elanga	İsveç	F
+O	anthony-elanga	Anthony Elanga	Newcastle Utd.	F
 O	christian-fassnacht	Christian Fassnacht	İsviçre	O
 O	remo-freuler	Remo Freuler	İsviçre	O
 O	fabian-rieder	Fabian Rieder	İsviçre	O
@@ -5153,7 +5176,7 @@ O	zineddine-belaid	Zineddine Belaïd	Cezayir	D
 O	houssem-aouar	Houssem Aouar	Cezayir	O
 O	ahmed-benbouali	Nadhir Benbouali	Cezayir	F
 O	riyad-mahrez	Riyad Mahrez	Cezayir	F
-O	nahuel-molina	Nahuel Molina	Arjantin	D
+O	nahuel-molina	Nahuel Molina	Roma	D
 O	gonzalo-montiel	Gonzalo Montiel	Arjantin	D
 O	nicolas-otamendi	Nicolas Otamendi	Arjantin	D
 O	leandro-paredes	Leandro Paredes	Arjantin	O
@@ -5179,7 +5202,7 @@ O	mathew-leckie	Mathew Leckie	Avustralya	F
 O	mohamed-toure	Mohamed Touré	Avustralya	F
 O	nishan-velupillay	Nishan Velupillay	Avustralya	F
 O	weverton-pereira-da-silva	Weverton	Brezilya	K
-O	douglas-dos-santos-justino-de-melo	Douglas dos Santos Justino de Melo	Brezilya	D
+O	douglas-dos-santos-justino-de-melo	Douglas dos Santos Justino de Melo	Zenit St Petersburg	D
 O	roger-ibanez-da-silva	Roger Ibanez da Silva	Brezilya	D
 O	leonardo-pereira	Leonardo Pereira	Brezilya	D
 O	alex-sandro-lobo-silva	Alex Sandro	Brezilya	D
@@ -5189,7 +5212,7 @@ O	carlos-henrique-casimiro	Casemiro	Brezilya	O
 O	danilo-dos-santos-de-oliveira	Danilo dos Santos de Oliveira	Brezilya	O
 O	neymar-da-silva-santos-junior	Neymar	Brezilya	F
 O	gabriel-teodoro-martinelli-silva	Gabriel Martinelli	Brezilya	F
-O	luiz-henrique	Luiz Henrique André Rosa da Silva	Brezilya	F
+O	luiz-henrique	Luiz Henrique André Rosa da Silva	Zenit St Petersburg	F
 O	cj-dos-santos	Carlos Joaquim Antunes dos Santos	Yeşil Burun Adaları	K
 O	marcio-salomao-brazao-da-rosa	Márcio Salomão Brazão da Rosa	Yeşil Burun Adaları	K
 O	josimar-jose-evora-dias	Vozinha	Yeşil Burun Adaları	K
@@ -5197,7 +5220,7 @@ O	edilson-alberto-monteiro-sanches-borges	Edilson Alberto Monteiro Sanches Borge
 O	roberto-carlos-lopes	Roberto Carlos Lopes	Yeşil Burun Adaları	D
 O	kelvin-pires	Kelvin Spencer Pires	Yeşil Burun Adaları	D
 O	steven-moreira	Steven Moreira	Yeşil Burun Adaları	D
-O	kevin-pina	Kevin Lenini Gonçalves Pereira de Pina	Yeşil Burun Adaları	O
+O	kevin-pina	Kevin Lenini Gonçalves Pereira de Pina	Krasnodar	O
 O	deroy-dencarnacao-duarte	Deroy D'Encarnaçao Duarte	Yeşil Burun Adaları	O
 O	laros-duarte	Laros Michael d'Encarnação  Duarte	Yeşil Burun Adaları	O
 O	jair-semedo-monteiro	Jair Semedo Monteiro	Yeşil Burun Adaları	O
@@ -5236,7 +5259,7 @@ O	jhon-arias	Jhon Arias	Kolombiya	O
 O	jorge-carrascal	Jorge Carrascal	Kolombiya	O
 O	richard-rios	Richard Ríos	Kolombiya	O
 O	juan-portilla	Juan Portilla	Kolombiya	O
-O	jhon-cordoba	Jhon Córdoba	Kolombiya	F
+O	jhon-cordoba	Jhon Córdoba	Krasnodar	F
 O	carlos-gomez-2	Andrés Gómez	Kolombiya	F
 O	timothy-fayulu	Timothy Fayulu	Demokratik Kongo	K
 O	lionel-mpasi	Lionel Mpasi	Demokratik Kongo	K
@@ -5250,10 +5273,10 @@ O	gael-kakuta	Gaël Kakuta	Demokratik Kongo	O
 O	aaron-tshibola	Aaron Tshibola	Demokratik Kongo	O
 O	edo-kayembe	Edo Kayembe	Demokratik Kongo	O
 O	samuel-moutoussamy	Samuel Moutoussamy	Demokratik Kongo	O
-O	yoane-wissa	Yoane Wissa	Demokratik Kongo	F
+O	yoane-wissa	Yoane Wissa	Newcastle Utd.	F
 O	cedric-bakambu	Cedric Bakambu	Demokratik Kongo	F
 O	simon-banza	Simon Banza	Demokratik Kongo	F
-O	evan-ndicka	Evan Ndicka	Fildişi Sahili	D
+O	evan-ndicka	Evan Ndicka	Roma	D
 O	ghislain-konan	Ghislain Konan	Fildişi Sahili	D
 O	jean-michael-seri	Jean Michaël Seri	Fildişi Sahili	O
 O	oumar-diakite	Oumar Diakité	Fildişi Sahili	F
@@ -5279,7 +5302,7 @@ O	hernan-galindez	Hernán Galíndez	Ekvador	K
 O	gonzalo-valle	Gonzalo Valle	Ekvador	K
 O	moises-ramirez	Moisés Ramírez	Ekvador	K
 O	felix-torres	Félix Torres	Ekvador	D
-O	joel-ordonez	Joel Ordóñez	Ekvador	D
+O	joel-ordonez	Joel Ordóñez	Club Brugge	D
 O	jackson-porozo	Jackson Porozo	Ekvador	D
 O	angelo-preciado	Angelo Preciado	Ekvador	D
 O	jordy-alcivar	Jordy Alcívar	Ekvador	O
@@ -5287,7 +5310,7 @@ O	alan-franco-2	Alan Franco	Ekvador	O
 O	pedro-vite	Pedro Vite	Ekvador	O
 O	anthony-valencia	Anthony Valencia	Ekvador	F
 O	jordy-caicedo	Jordy Caicedo	Ekvador	F
-O	john-yeboah	John Yeboah	Ekvador	F
+O	john-yeboah	John Yeboah	Venezia	F
 O	enner-valencia	Enner Valencia	Ekvador	F
 O	gonzalo-plata	Gonzalo Plata	Ekvador	F
 O	alan-minda	Alan Minda	Ekvador	F
@@ -5319,7 +5342,7 @@ O	ricardo-ade	Ricardo Adé	Haiti	D
 O	martin-experience	Martin Expérience	Haiti	D
 O	danley-jean-jacques	Danley Jean Jacques	Haiti	O
 O	jean-ricner-bellegarde	Jean-Ricner Bellegarde	Haiti	O
-O	josue-casimir	Josué Casimir	Haiti	F
+O	josue-casimir	Josué Casimir	Dinamo Moscow	F
 O	duckens-nazon	Duckens Nazon	Haiti	F
 O	ruben-providence	Ruben Providence	Haiti	F
 O	derrick-etienne	Derrick Etienne	Haiti	F
@@ -5395,13 +5418,13 @@ O	guillermo-ochoa	Guillermo Ochoa	Meksika	K
 O	jorge-sanchez	Jorge Sánchez	Meksika	D
 O	israel-reyes	Israel Reyes	Meksika	D
 O	jesus-gallardo	Jesús Gallardo	Meksika	D
-O	cesar-montes	César Montes	Meksika	D
+O	cesar-montes	César Montes	Lokomotiv Moskova	D
 O	edson-alvarez	Edson Alvarez	Meksika	O
 O	erik-lira	Érik Lira	Meksika	O
 O	luis-romo	Luis Romo	Meksika	O
 O	cesar-huerta	César Huerta	Meksika	O
 O	brian-gutierrez	Brian Gutiérrez	Meksika	O
-O	luis-chavez	Luis Chávez	Meksika	O
+O	luis-chavez	Luis Chávez	Dinamo Moscow	O
 O	orbelin-pineda	Orbelín Pineda	Meksika	O
 O	alexis-vega	Alexis Vega	Meksika	F
 O	raul-jimenez	Raul Jimenez	Meksika	F
@@ -5413,7 +5436,7 @@ O	ahmed-tagnaouti	Ahmed Tagnaouti	Fas	K
 O	yassine-bounou	Yassine Bounou	Fas	K
 O	marwane-saadane	Marwane Saadane	Fas	D
 O	anass-salah-eddine	Anass Salah-Eddine	Fas	D
-O	redouane-halhal	Redouane Halhal	Fas	D
+O	redouane-halhal	Redouane Halhal	Venezia	D
 O	azzedine-ounahi	Azzedine Ounahi	Fas	O
 O	ayoub-el-kaabi	Ayoub El Kaabi	Fas	F
 O	amine-sbai	Amine Sbaï	Fas	F
@@ -5457,7 +5480,7 @@ O	alberto-quintero	Alberto Quintero	Panama	F
 O	gaston-olveira	Gastón Olveira	Paraguay	K
 O	roberto-fernandez	Roberto Fernández	Paraguay	K
 O	fabian-balbuena	Fabián Balbuena	Paraguay	D
-O	juan-caceres-2	Juan José Cáceres	Paraguay	D
+O	juan-caceres-2	Juan José Cáceres	Dinamo Moscow	D
 O	junior-alonso	Júnior Alonso	Paraguay	D
 O	jose-canale	José Canale	Paraguay	D
 O	gustavo-gomez	Gustavo Gómez	Paraguay	D
@@ -5510,7 +5533,7 @@ O	ayman-yahya-salem-ahmed	Aiman bin Yahya bin Yahya Salem Ahmed	Suudi Arabistan	
 O	mohammed-kanno	Mohamed bin Ibrahim bin Abdullah Kanno	Suudi Arabistan	O
 O	salem-al-dawsari	Salem bin Mohammed bin Shafi Al Dawsari	Suudi Arabistan	O
 O	firas-al-brikan	Feras bin Tariq bin Nasser Al Brikan	Suudi Arabistan	F
-O	abdullah-abdulrahman-al-hamdan	Abdullah bin Abdulrahman bin Abdullah Al Hamddan	Suudi Arabistan	F
+O	abdullah-abdulrahman-al-hamdan	Abdullah Al Hamddan	Suudi Arabistan	F
 O	saleh-khalid-mohammed-al-shehri	Saleh bin Khalid bin Mohammed Al Shehri	Suudi Arabistan	F
 O	khalid-essa-muhammad-al-ghannam	Khalid bin Essa bin Mohammed Al Ghannam	Suudi Arabistan	F
 O	sultan-mandash	Sultan bin Ahmed bin Mohammed Mandash	Suudi Arabistan	F
@@ -5590,6 +5613,318 @@ O	abdulla-abdullaev	Abdulla Abdullaev	Özbekistan	O
 O	azizjon-ganiev	Aziz G'aniev	Özbekistan	O
 O	azizbek-amonov	Azizbek Amonov	Özbekistan	F
 O	igor-sergeev	Igor Sergeev	Özbekistan	F
+O	ahmethan-kose	Ahmethan Köse	Kastamonuspor 1966	
+O	necati-bilgic	Necati Bilgiç	Kastamonuspor 1966	O
+O	yann-sommer	Yann Sommer	Club Brugge	K
+O	nordin-jackers	Nordin Jackers	Club Brugge	K
+O	hugo-siquet	Hugo Siquet	Club Brugge	D
+O	jorne-spileers	Jorne Spileers	Club Brugge	D
+O	kyriani-sabbe	Kyriani Sabbe	Club Brugge	D
+O	freddie-potts	Freddie Potts	Club Brugge	O
+O	hugo-vetlesen	Hugo Vetlesen	Club Brugge	O
+O	lynnt-audoor	Lynnt Audoor	Club Brugge	O
+O	felix-lemarechal	Felix Lemarechal	Club Brugge	O
+O	nicolo-tresoldi	Nicolò Tresoldi	Club Brugge	F
+O	carlos-roberto-forbs-borges	Carlos Roberto Forbs Borges	Club Brugge	F
+O	milan-robberechts	Milan Robberechts	Club Brugge	F
+O	pierluigi-gollini	Pierluigi Gollini	Roma	K
+O	mile-svilar	Mile Svilar	Roma	K
+O	devyne-rensch	Devyne Rensch	Roma	D
+O	konstantinos-koulierakis	Konstantinos Koulierakis	Roma	D
+O	mario-hermoso	Mario Hermoso	Roma	D
+O	gianluca-mancini	Gianluca Mancini	Roma	D
+O	leonardo-balerdi	Leonardo Balerdi	Roma	D
+O	wesley-6	Wesley Vinícius França Lima	Roma	D
+O	daniele-ghilardi	Daniele Ghilardi	Roma	D
+O	bryan-cristante	Bryan Cristante	Roma	O
+O	lorenzo-pellegrini	Lorenzo Pellegrini	Roma	O
+O	santiago-castro	Santiago Castro	Roma	F
+O	matias-soule	Matías Soulé	Roma	F
+O	paulo-dybala	Paulo Dybala	Roma	F
+O	nick-pope	Nick Pope	Newcastle Utd.	K
+O	mark-gillespie	Mark Gillespie	Newcastle Utd.	K
+O	tino-livramento	Tino Livramento	Newcastle Utd.	D
+O	lewis-hall	Lewis Hall	Newcastle Utd.	D
+O	sven-botman	Sven Botman	Newcastle Utd.	D
+O	fabian-schar	Fabian Schar	Newcastle Utd.	D
+O	nico-gonzalez	Nicolas Gonzalez Iglesias	Newcastle Utd.	O
+O	joelinton-cassio-apolinario-de-lira	Joelinton	Newcastle Utd.	O
+O	harvey-barnes	Harvey Barnes	Newcastle Utd.	O
+O	jacob-murphy	Jacob Murphy	Newcastle Utd.	O
+O	joe-willock	Joe Willock	Newcastle Utd.	O
+O	jacob-ramsey	Jacob Ramsey	Newcastle Utd.	O
+O	lewis-miley	Lewis Miley	Newcastle Utd.	O
+O	william-osula	William Osula	Newcastle Utd.	F
+O	noel-tornqvist	Noel Törnqvist	Monza	K
+O	demba-thiam	Demba Thiam	Monza	K
+O	saba-goglichidze	Saba Goglichidze	Monza	D
+O	valentin-antov	Valentin Antov	Monza	D
+O	ricardo-mangas	Ricardo Luís Chaby Mangas	Monza	D
+O	samuele-birindelli	Samuele Birindelli	Monza	D
+O	andrea-carboni	Andrea Carboni	Monza	D
+O	leonardo-colombo	Leonardo Colombo	Monza	O
+O	idrissa-toure	Idrissa Touré	Monza	O
+O	andrea-colpani	Andrea Colpani	Monza	O
+O	matteo-pessina	Matteo Pessina	Monza	O
+O	michael-folorunsho	Michael Folorunsho	Monza	O
+O	patrick-cutrone	Patrick Cutrone	Monza	F
+O	omari-forson	Omari Forson	Monza	F
+O	cyril-ngonge	Cyril Ngonge	Monza	F
+O	keita-balde	Keita Balde	Monza	F
+O	exequiel-zeballos	Exequiel Zeballos	Monza	F
+O	patrick-ciurria	Patrick Ciurria	Monza	F
+O	dany-mota-carvalho	Dany Mota Carvalho	Monza	F
+O	filip-stankovic	Filip Stankovic	Venezia	K
+O	matteo-grandi	Matteo Grandi	Venezia	K
+O	lorenzo-montipo	Lorenzo Montipo	Venezia	K
+O	joel-schingtienne	Joël Schingtienne	Venezia	D
+O	bartol-franjic	Bartol Franjic	Venezia	D
+O	ridgeciano-haps	Ridgeciano Haps	Venezia	D
+O	thierry-rendall-correia	Thierry Rendall Correia	Venezia	D
+O	juan-guilherme-nunes-jesus	Juan Guilherme Nunes Jesus	Venezia	D
+O	armel-bella-kotchap	Armel Bella-Kotchap	Venezia	D
+O	antoine-hainaut	Antoine Hainaut	Venezia	D
+O	richie-sagrado	Richie Sagrado	Venezia	D
+O	marin-sverko	Marin Sverko	Venezia	D
+O	pasquale-mazzocchi	Pasquale Mazzocchi	Venezia	D
+O	gianluca-busio	Gianluca Busio	Venezia	O
+O	simon-sohm	Simon Sohm	Venezia	O
+O	thorir-helgason	Thorir Helgason	Venezia	O
+O	toma-basic	Toma Basic	Venezia	O
+O	alfred-duncan	Alfred Duncan	Venezia	O
+O	simone-panada	Simone Panada	Venezia	O
+O	enrique-perez-munoz	Enrique Pérez Muñoz	Venezia	O
+O	albion-rrahmani	Albion Rrahmani	Venezia	F
+O	andrea-adorante	Andrea Adorante	Venezia	F
+O	lion-lauberbach	Lion Lauberbach	Venezia	F
+O	akor-adams	Akor Adams	Venezia	F
+O	hannes-halldorsson	Hannes Halldórsson	İzlanda	K
+O	anton-ari-einarsson	Anton Einarsson	İzlanda	K
+O	ingvar-jonsson	Ingvar Jónsson	İzlanda	K
+O	runar-runarsson	Runar Runarson	İzlanda	K
+O	ogmundur-kristinsson	Ögmundur Kristinsson	İzlanda	K
+O	birkir-mar-saevarsson	Birkir Sævarsson	İzlanda	D
+O	adam-arnarson	Adam Arnarson	İzlanda	D
+O	victor-palsson	Victor Pálsson	İzlanda	D
+O	gudmundur-thorarinsson	Gudmundur Thórarinsson	İzlanda	D
+O	holmar-eyjolfsson	Hólmar Eyjólfsson	İzlanda	D
+O	jon-fjoluson	Jón Fjóluson	İzlanda	D
+O	hjortur-hermannsson	Hjörtur Hermannsson	İzlanda	D
+O	vidar-ari-jonsson	Vidar Ari Jónsson	İzlanda	D
+O	sverrir-ingason	Sverrir Ingason	İzlanda	D
+O	eggert-jonsson	Eggert Jónsson	İzlanda	D
+O	ari-freyr-skulason	Ari Skúlason	İzlanda	D
+O	bodvar-bodvarsson	Bödvar Bödvarsson	İzlanda	D
+O	kari-arnason	Kári Árnason	İzlanda	D
+O	ragnar-sigurdsson	Ragnar Sigurdsson	İzlanda	D
+O	hordur-magnusson	Hördur Magnússon	İzlanda	D
+O	johann-gudmundsson	Jóhann Gudmundsson	İzlanda	O
+O	birkir-bjarnason	Birkir Bjarnason	İzlanda	O
+O	gylfi-sigurdsson	Gylfi Sigurdsson	İzlanda	O
+O	olafur-ingi-skulason	Ólafur Ingi Skúlason	İzlanda	O
+O	runar-mar-sigurjonsson	Rúnar Sigurjónsson	İzlanda	O
+O	rurik-gislason	Rúrik Gíslason	İzlanda	O
+O	aron-thrandarson	Aron Thrándarson	İzlanda	O
+O	aron-gunnarsson	Aron Gunnarsson	İzlanda	O
+O	arnor-traustason	Arnór Ingvi Traustason	İzlanda	O
+O	theodor-elmar-bjarnason	Elmar Bjarnason	İzlanda	O
+O	samuel-kari-fridjonsson	Samúel Fridjónsson	İzlanda	O
+O	emil-hallfredsson	Emil Hallfredsson	İzlanda	O
+O	arnor-smarason	Arnór Smárason	İzlanda	O
+O	kolbeinn-sigthorsson	Kolbeinn Sigthorsson	İzlanda	F
+O	bjorn-sigurdarson	Björn Sigurdarson	İzlanda	F
+O	hilmar-arni-halldorsson	Hilmar Halldórsson	İzlanda	F
+O	kristjan-finnbogason	Kristján Finnbogason	İzlanda	F
+O	kjartan-henry-finnbogason	Kjartan Finnbogason	İzlanda	F
+O	vidar-kjartansson	Vidar Kjartansson	İzlanda	F
+O	aron-sigurdarson	Aron Sigurdarson	İzlanda	F
+O	holmbert-fridjonsson	Hólmbert Fridjónsson	İzlanda	F
+O	andri-runar-bjarnason	Andri Bjarnason	İzlanda	F
+O	ottar-magnus-karlsson	Óttar Karlsson	İzlanda	F
+O	alfred-finnbogason	Alfred Finnbogason	İzlanda	F
+O	jon-bodvarsson	Jón Dadi Bödvarsson	İzlanda	F
+O	elias-mar-omarsson	Elías Már Ómarsson	İzlanda	F
+O	tomoki-hayakawa	Tomoki Hayakawa	Japonya	K
+O	keisuke-osako	Keisuke Osako	Japonya	K
+O	yuto-nagatomo	Yuto Nagatomo	Japonya	D
+O	ayumu-seko	Ayumu Seko	Japonya	D
+O	junnosuke-suzuki	Junnosuke Suzuki	Japonya	D
+O	koki-ogawa	Koki Ogawa	Japonya	F
+O	turpal-ali-ibishev	Turpal-Ali Ibishev	Akhmat Grozny	
+O	lechi-sadulaev	Lechi Sadulaev	Akhmat Grozny	
+O	kirill-shchetinin	Kirill Shchetinin	Akhmat Grozny	
+O	ismael-silva-lima	Ismael Silva Lima	Akhmat Grozny	
+O	mohamed-konate	Mohamed Konaté	Akhmat Grozny	
+O	egas-cacintura	Egas Cacintura	Akhmat Grozny	
+O	maksim-samorodov	Maksim Samorodov	Akhmat Grozny	
+O	georgi-shelia	Georgi Shelia	Akhmat Grozny	
+O	miroslav-bogosavac	Miroslav Bogosavac	Akhmat Grozny	D
+O	arsen-adamov	Arsen Adamov	Akhmat Grozny	D
+O	kalidou-sidibe	Kalidou Sidibé	Akhmat Grozny	O
+O	julio-rodrigues-romao	Júlio Romão	Akhmat Grozny	O
+O	georgi-melkadze	Georgi Melkadze	Akhmat Grozny	F
+O	ivan-oblyakov	Ivan Oblyakov	CSKA Moscow	
+O	ivan-oleynikov	Ivan Oleynikov	Krylia Sovetov	
+O	moises	Moisés	CSKA Moscow	
+O	luciano-gondou	Luciano Gondou	CSKA Moscow	
+O	vladislav-torop	Vladislav Torop	CSKA Moscow	
+O	matvey-lukin	Matvey Lukin	CSKA Moscow	
+O	matheus-reis-de-lima	Matheus Reis de Lima	CSKA Moscow	D
+O	danil-krugovoy	Danil Krugovoy	CSKA Moscow	D
+O	joao-victor	João Victor da Silva Marcelino	CSKA Moscow	D
+O	milan-gajic	Milan Gajic	CSKA Moscow	D
+O	dmitri-barinov	Dmitri Barinov	CSKA Moscow	O
+O	roberto-fernandez-3	Roberto Fernández	Dinamo Moscow	
+O	dmitri-skopintsev	Dmitri Skopintsev	Dinamo Moscow	
+O	rubens-2	Rubens Antônio Dias	Dinamo Moscow	
+O	bitelo	João Paulo de Souza Mares	Dinamo Moscow	
+O	danil-glebov	Danil Glebov	Dinamo Moscow	
+O	maximiliano-gutierrez	Maximiliano Gutiérrez	Dinamo Moscow	
+O	igor-leshchuk	Igor Leshchuk	Dinamo Moscow	
+O	aleksandr-kutitskiy	Aleksandr Kutitskiy	Dinamo Moscow	
+O	maksim-osipenko	Maksim Osipenko	Dinamo Moscow	
+O	konstantin-tyukavin	Konstantin Tyukavin	Dinamo Moscow	
+O	daniil-fomin	Daniil Fomin	Dinamo Moscow	
+O	yaroslav-gladyshev	Yaroslav Gladyshev	Dinamo Moscow	
+O	andrey-lunev	Andrey Lunev	Dinamo Moscow	K
+O	nicolas-marichal	Nicolás Marichal	Dinamo Moscow	D
+O	david-loiola	David Ricardo Loiola da Silva	Dinamo Moscow	D
+O	arthur-gomes	Arthur Gomes Lourenço	Dinamo Moscow	O
+O	anton-miranchuk	Anton Miranchuk	Dinamo Moscow	O
+O	ivan-sergeev	Ivan Sergeev	Dinamo Moscow	F
+O	vitaliy-stezhko	Vitali Stezhko	Krasnodar	
+O	dmitri-vorobjev	Dmitri Vorobyev	Krasnodar	
+O	batxi	João Pedro Fortes Bachiessa	Krasnodar	
+O	christian-3	Christian Roberto Alves Cardoso	Krasnodar	
+O	diego-costa	Diego Henrique Costa Barbosa	Krasnodar	
+O	juan-manuel-boselli	Juan Boselli	Krasnodar	
+O	ilya-vakhanla	Ilya Vakhania	Krasnodar	
+O	nikita-krivtsov	Nikita Krivtsov	Krasnodar	
+O	aleksandr-koksharov	Aleksandr Koksharov	Krasnodar	
+O	stanislav-agkatsev	Stanislav Agkatsev	Krasnodar	K
+O	vitor-tormena-de-farias	Vítor Tormena de Farias	Krasnodar	D
+O	jubal-rocha-mendes-junior	Jubal	Krasnodar	D
+O	lucas-olaza	Lucas Olaza	Krasnodar	D
+O	sergey-petrov	Sergey Petrov	Krasnodar	D
+O	douglas-augusto-soares-gomes	Douglas Augusto	Krasnodar	O
+O	magomed-ozdoev	Magomed Ozdoev	Krasnodar	O
+O	daniil-utkin	Daniil Utkin	Krasnodar	O
+O	aleksandr-chernikov	Aleksandr Chernikov	Krasnodar	O
+O	kirill-pechenin	Kirill Pechenin	Krylia Sovetov	
+O	yuri-gorshkov	Yuri Gorshkov	Zenit St Petersburg	
+O	maksim-vityugov	Maksim Vityugov	Krylia Sovetov	
+O	martin-kramaric	Martin Kramaric	Krylia Sovetov	
+O	kirill-stolbov	Kirill Stolbov	Krylia Sovetov	
+O	sergey-pesjakov	Sergey Pesyakov	Krylia Sovetov	
+O	evgeni-frolov	Evgeni Frolov	Krylia Sovetov	
+O	sergey-bozhin	Sergey Bozhin	Krylia Sovetov	
+O	daniel-fernandez	Dani Fernández	Krylia Sovetov	
+O	ilzat-akhmetov	Ilzat Akhmetov	Krylia Sovetov	
+O	thomas-galdames	Thomas Galdames	Krylia Sovetov	D
+O	dominik-oroz	Dominik Oroz	Krylia Sovetov	D
+O	nikolay-rasskazov	Nikolay Rasskazov	Krylia Sovetov	D
+O	fernando-peixoto-costanza	Fernando Peixoto Costanza	Krylia Sovetov	D
+O	nikita-chernov	Nikita Chernov	Krylia Sovetov	D
+O	sergey-babkin	Sergey Babkin	Lokomotiv Moskova	O
+O	mihajlo-banjac	Mihajlo Banjac	Krylia Sovetov	O
+O	amar-rahmanovic	Amar Rahmanovic	Krylia Sovetov	O
+O	jimmy-marin	Jimmy Marín	Krylia Sovetov	O
+O	denis-makarov	Denis Makarov	Krylia Sovetov	O
+O	geoffrey-charles	Chinedu Geoffrey	Krylia Sovetov	F
+O	vladislav-shitov	Vladislav Shitov	Krylia Sovetov	F
+O	anton-mitryushkin	Anton Mitryushkin	Lokomotiv Moskova	
+O	lucas-fasson	Lucas Fasson dos Santos	Lokomotiv Moskova	
+O	aleksandr-kovalenko	Aleksandr Kovalenko	Lokomotiv Moskova	
+O	sergey-pinyaev	Sergey Pinyaev	Lokomotiv Moskova	
+O	vadim-rakov	Vadim Rakov	Lokomotiv Moskova	
+O	aleksandr-rudenko-2	Aleksandr Rudenko	Lokomotiv Moskova	
+O	ilya-lantratov	Ilya Lantratov	Lokomotiv Moskova	
+O	nikolay-komlichenko	Nikolay Komlichenko	Lokomotiv Moskova	
+O	lucas-vera	Lucas Vera	Lokomotiv Moskova	
+O	egor-pogostnov	Egor Pogostnov	Lokomotiv Moskova	
+O	evgeni-morozov	Evgeni Morozov	Lokomotiv Moskova	
+O	mikhail-shchetinin	Mikhail Shchetinin	Lokomotiv Moskova	
+O	gerzino-nyamsi	Gerzino Nyamsi	Lokomotiv Moskova	D
+O	georgi-dzhikiya	Georgi Dzhikiya	Lokomotiv Moskova	D
+O	maksim-nenakhov	Maksim Nenakhov	Lokomotiv Moskova	D
+O	aleksandr-siljanov	Aleksandr Silyanov	Lokomotiv Moskova	D
+O	zelimkhan-bakaev	Zelimkhan Bakaev	Lokomotiv Moskova	O
+O	nikolay-titkov	Nikolay Titkov	Lokomotiv Moskova	O
+O	andrey-mostovoy	Andrey Mostovoy	Zenit St Petersburg	O
+O	artem-karpukas	Artem Karpukas	Zenit St Petersburg	O
+O	rustam-yatimov	Rustam Yatimov	Rostov	
+O	viktor-melekhin	Viktor Melekhin	Rostov	
+O	yaroslav-mikhaylov	Yaroslav Mikhaylov	Rostov	
+O	olakunle-olusegun	Olakunle Olusegun	Rostov	
+O	ronaldo-6	Ronaldo Cesar Soares dos Santos	Rostov	
+O	aleksey-mironov	Aleksey Mironov	Rostov	
+O	ivan-komarov	Ivan Komarov	Rostov	
+O	egor-golenkov	Egor Golenkov	Rostov	
+O	konstantin-kuchaev	Konstantin Kuchaev	Rostov	
+O	daniel-shantaliy	Daniil Shantaliy	Rostov	
+O	andrey-langovich	Andrey Langovich	Rostov	
+O	timur-suleymanov	Timur Suleymanov	Rostov	
+O	oumar-sako	Oumar Sako	Rostov	D
+O	danila-prokhin	Danila Prokhin	Rostov	D
+O	ygor-nogueira	Ygor Nogueira de Paula	Rostov	D
+O	dmitri-chistyakov	Dmitri Chistyakov	Rostov	D
+O	maksim-mukhin	Maksim Mukhin	Rostov	O
+O	daniil-khlusevich	Daniil Khlusevich	Spartak Moscova	O
+O	egor-teslenko	Egor Teslenko	Rubin Kazan	
+O	denil-maldonado	Denil Maldonado	Rubin Kazan	
+O	konstantin-nizhegorodov	Konstantin Nizhegorodov	Rubin Kazan	
+O	anderson-arroyo	Anderson Arroyo	Rubin Kazan	
+O	artur-nigmatullin	Artur Nigmatullin	Rubin Kazan	
+O	aleksey-gritsaenko	Aleksey Gritsaenko	Rubin Kazan	
+O	dmitri-kabutov	Dmitri Kabutov	Rubin Kazan	
+O	ilya-samoshnikov	Ilya Samoshnikov	Rubin Kazan	
+O	igor-vujacic	Igor Vujacic	Rubin Kazan	D
+O	bogdan-jocic	Bogdan Jocic	Rubin Kazan	O
+O	nazmi-gripshi	Nazmi Gripshi	Rubin Kazan	O
+O	ignacio-saavedra	Ignacio Saavedra	Rubin Kazan	O
+O	veldin-hodza	Veldin Hodza	Rubin Kazan	O
+O	aleksandar-jukic	Aleksandar Jukic	Rubin Kazan	O
+O	dardan-shabanhaxhaj	Dardan Shabanhaxhaj	Rubin Kazan	O
+O	eddie-salcedo	Eddie Salcedo	Rubin Kazan	F
+O	jacques-siwe	Jacques Siwe	Rubin Kazan	F
+O	daniil-kuznetsov	Daniil Kuznetsov	Rubin Kazan	F
+O	ilya-pomazun	Ilya Pomazun	Spartak Moscova	
+O	ezequiel-barco	Esequiel Barco	Spartak Moscova	
+O	pablo-solari	Pablo Solari	Spartak Moscova	
+O	aleksandr-dovbnya	Aleksandr Dovbnya	Spartak Moscova	
+O	anton-zinkovskiy	Anton Zinkovskiy	Spartak Moscova	
+O	aleksandr-maksimenko	Aleksandr Maksimenko	Spartak Moscova	K
+O	christopher-wooh	Christopher Wooh	Spartak Moscova	D
+O	alexander-djiku	Alexander Djiku	Spartak Moscova	D
+O	srdjan-babic	Srdjan Babic	Spartak Moscova	D
+O	ruslan-litvinov	Ruslan Litvinov	Spartak Moscova	D
+O	nail-umyarov	Nail Umyarov	Spartak Moscova	O
+O	danil-prutsev	Danil Prutsev	Spartak Moscova	O
+O	christopher-martins	Christopher Martins	Spartak Moscova	O
+O	roman-zobnin	Roman Zobnin	Spartak Moscova	O
+O	gedson-carvalho-fernandes	Gedson Fernandes	Spartak Moscova	O
+O	daniil-denisov	Daniil Denisov	Spartak Moscova	O
+O	manfred-ugalde	Manfred Ugalde	Spartak Moscova	F
+O	jose-marcos-costa-martins	José Marcos Costa Martins	Spartak Moscova	F
+O	levi-samuel-garcia	Levi García	Spartak Moscova	F
+O	evgeny-latyshonok	Evgeni Latyshonok	Zenit St Petersburg	
+O	maksim-glushenkov	Maksim Glushenkov	Zenit St Petersburg	
+O	jhonatan	Jhonatan dos Santos Rosa	Zenit St Petersburg	
+O	denis-adamov	Denis Adamov	Zenit St Petersburg	
+O	kevin-andrade	Kevin Andrade	Zenit St Petersburg	
+O	gustavo-mantuan	Gustavo Mantuan	Zenit St Petersburg	
+O	roman-vega	Román Vega	Zenit St Petersburg	
+O	igor-diveev	Igor Diveev	Zenit St Petersburg	
+O	sergey-volkov-2	Sergey Volkov	Zenit St Petersburg	
+O	daniil-odoevskiy	Daniil Odoevskiy	Zenit St Petersburg	K
+O	vyacheslav-karavaev	Vyacheslav Karavaev	Zenit St Petersburg	D
+O	nuraly-alip	Nuraly Alip	Zenit St Petersburg	D
+O	nino	Marcílio Florencio Mota Filho	Zenit St Petersburg	D
+O	wilmar-barrios	Wílmar Barrios	Zenit St Petersburg	O
+O	marcus-wendel-valle-da-silva	Marcus Wendel Valle da Silva	Zenit St Petersburg	O
+O	aleksandr-erokhin	Aleksandr Erokhin	Zenit St Petersburg	O
+O	aleksandr-sobolev	Aleksandr Sobolev	Zenit St Petersburg	F
+O	felipe-augusto	Felipe Augusto	Zenit St Petersburg	F
 P	1873141	MURAT UĞUR ESER	ADANA DEMİRSPOR A.Ş.
 P	1832656	YUSUF BUĞRA DEMİRKIRAN	ADANA DEMİRSPOR A.Ş.
 P	1915354	ALİ FİDAN	ADANA DEMİRSPOR A.Ş.
@@ -6590,7 +6925,7 @@ P	1187084	SAVAŞ YORULMAZ	BEYKOZ ANADOLU SPOR A.Ş.
 P	1539861	ONUR ARI	BEYKOZ ANADOLU SPOR A.Ş.
 P	1642862	BURAK TEMİR	BEYKOZ ANADOLU SPOR A.Ş.
 P	968698	ERHAN KARA	BEYKOZ ANADOLU SPOR A.Ş.
-P	913673	MERT DANIŞMAZ	BEYKOZ ANADOLU SPOR A.Ş.
+P	913673	MERT DANIŞMAZ	MARMARİS BELEDİYESİ FUTBOL SPOR KULÜBÜ
 P	2089946	İSMAİL SAFA MESTANLAR	BEYKOZ ANADOLU SPOR A.Ş.
 P	1971050	DURSUN ALİ EMİRHAN TOPAL	BEYKOZ ANADOLU SPOR A.Ş.
 P	1616117	BERAT ALTINDİŞ	BEYKOZ ANADOLU SPOR A.Ş.
@@ -6683,7 +7018,7 @@ P	1469819	MUHARREM ÖNER	GALATA SPOR KULÜBÜ
 P	1916426	DEHA BAYRAMOĞLU	GALATA SPOR KULÜBÜ
 P	1548770	ÖKKEŞ KARAOĞLU	GALATA SPOR KULÜBÜ
 P	1509679	CİHANGİR ÇAĞLIYAN	GALATA SPOR KULÜBÜ
-P	1780385	ETHEM EREN VARDAR	GALATA SPOR KULÜBÜ
+P	1780385	ETHEM EREN VARDAR	BORNOVA 1877 SPORTİF YATIRIMLAR A.Ş.
 P	1700062	DURSUN MİRAÇ VURAL	PAZARSPOR
 P	1863818	SERHAT HAZIR	PAZARSPOR
 P	906180	ERHAN ŞENGÜL	PAZARSPOR
@@ -6738,7 +7073,7 @@ P	1607295	MUSTAFA GÜRKAN VARLIK	TOKAT BELEDİYE SPOR KULÜBÜ
 P	1917217	ABDULLAH ÖZÇELİK	TOKAT BELEDİYE SPOR KULÜBÜ
 P	2111617	EFE OKTAR	TOKAT BELEDİYE SPOR KULÜBÜ
 P	1566292	YİĞİT KOTAN	TOKAT BELEDİYE SPOR KULÜBÜ
-P	1685146	ABDULLAH DEMİR	TOKAT BELEDİYE SPOR KULÜBÜ
+P	1685146	ABDULLAH DEMİR	TURHAL 60 FUTBOL SPOR KULÜBÜ
 P	1922514	YUSUF KARA	TOKAT BELEDİYE SPOR KULÜBÜ
 P	2069349	İLBEY İNANÇ ÇEKİÇ	TOKAT BELEDİYE SPOR KULÜBÜ
 P	2824174	OSMAN ÇALIŞ	TOKAT BELEDİYE SPOR KULÜBÜ
@@ -6767,25 +7102,25 @@ P	2173499	YASİN ATİŞ	SİLİVRİSPOR
 P	1659657	SALİH EMİN SEBETCİ	SİLİVRİSPOR
 P	1952694	ABDUSSAMET YILMAZ	SİLİVRİSPOR
 P	1498503	BORAN GÜNGÖR	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1094322	KADİR MERT ÖRENTEPE	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1597098	ENDER ALKAN	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
+P	1094322	KADİR MERT ÖRENTEPE	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1597098	ENDER ALKAN	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
 P	1539175	YİĞİT CANGURU	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1911097	EMİRHAN VEREP	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1609590	ONUR AKDOĞAN	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1760011	ABDURRAHMAN EMEK	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1838785	İSA NALBANT	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
+P	1911097	EMİRHAN VEREP	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1609590	ONUR AKDOĞAN	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1760011	ABDURRAHMAN EMEK	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1838785	İSA NALBANT	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
 P	1811098	OZAN TANAYDIN	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	2354791	ADA OSMAN ESELLER	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
+P	2354791	ADA OSMAN ESELLER	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
 P	1588605	MERT ALTINÖZ	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1566845	SERKAN POLAT	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1854690	TAHA ÇAVDAROĞLU	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	2048468	EGE KETAHTE	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1460898	SELİM KAYACI	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1886975	AHMET EFE ŞİMŞEK	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1531011	ÖMER SALİHOĞLU	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	2045526	ÜMİT KURT	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1887548	ENES ALP	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	2006092	ENES DİLEKLİ	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
+P	1566845	SERKAN POLAT	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1854690	TAHA ÇAVDAROĞLU	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	2048468	EGE KETAHTE	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1460898	SELİM KAYACI	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1886975	AHMET EFE ŞİMŞEK	EDİRNESPOR
+P	1531011	ÖMER SALİHOĞLU	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	2045526	ÜMİT KURT	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1887548	ENES ALP	EDİRNESPOR
+P	2006092	ENES DİLEKLİ	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
 P	1895277	YİĞİT CAN KORKMAZ	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
 P	1681181	YUSUF AKLAN	AMASYASPOR FK
 P	1615671	MURAT ŞEVİK	AMASYASPOR FK
@@ -6795,7 +7130,7 @@ P	1031478	MÜCAHİT ÇAKIR	AMASYASPOR FK
 P	1526701	MUHAMMET DOĞUKAN KALKIŞIM	AMASYASPOR FK
 P	1020039	SAVAŞ ÇAKIR	AMASYASPOR FK
 P	1997649	MUHAMMET TAHA AĞDAĞ	AMASYASPOR FK
-P	744099	SEFA TURAN	AMASYASPOR FK
+P	744099	SEFA TURAN	SULTANBEYLİ BELEDİYE SPOR
 P	718575	SERDAR EYLİK	AMASYASPOR FK
 P	1364254	HASAN ÇELİK	AMASYASPOR FK
 P	1923324	ORHAN CAN BOSTAN	AMASYASPOR FK
@@ -6919,8 +7254,8 @@ P	1155199	OSMAN IŞIKLI	FATSA BELEDİYESPOR
 P	1498833	SAFA KINALI	AMASYASPOR FK
 P	1833589	YAĞIZ EFE GÜLOĞLU	GÖLCÜKSPOR
 P	1986336	EFE BARAN KARA	SİLİVRİSPOR
-P	1053632	HAMZA KÜÇÜKKÖYLÜ	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1401034	HALİLCAN DOĞAN	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
+P	1053632	HAMZA KÜÇÜKKÖYLÜ	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1401034	HALİLCAN DOĞAN	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
 P	2762357	ERK BARIŞ ESELLER	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
 P	1930827	UMUT CAN ASLAN	YALOVA FK 77 SPOR KULÜBÜ
 P	1819566	MEHMET EMİR DANIŞ	YALOVA FK 77 SPOR KULÜBÜ
@@ -6959,10 +7294,10 @@ P	1742760	AHMET CAN ÖZER	TOKAT BELEDİYE SPOR KULÜBÜ
 P	1037823	MUHAMMED SAMED KARAKOÇ	TOKAT BELEDİYE SPOR KULÜBÜ
 P	2095479	TAHA YASİN EV	ORDUSPOR 1967 A.Ş.
 P	2161733	EGEHAN ŞENSOY	ORDUSPOR 1967 A.Ş.
-P	1445594	RECEP GÜL	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1561550	KEREM KILIÇ	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	1156635	FURKAN YILGIN	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
-P	2015541	BUĞRA USTA	BEYKOZ İSHAKLI SPOR FAALİYETLERİ A.Ş.
+P	1445594	RECEP GÜL	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1561550	KEREM KILIÇ	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	1156635	FURKAN YILGIN	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
+P	2015541	BUĞRA USTA	BÜYÜKÇEKMECE GÜCÜ FK SPOR A.Ş.
 P	1929028	MEHMET BAVVER ÖZBAHÇECİ	AMASYASPOR FK
 P	1604224	GÜLHAN ÜREYEN	KARTAL BULVAR KARTALİMEN SPOR A.Ş.
 P	1515021	KAĞAN TOPÇU	ZONGULDAK SPOR FUTBOL KULÜBÜ A.Ş.
@@ -6979,7 +7314,7 @@ P	1980128	KIVANÇ KORAL	KÜÇÜKÇEKMECE SİNOP SPOR A.Ş.
 P	2087009	EMİR CAN AKSU	KÜÇÜKÇEKMECE SİNOP SPOR A.Ş.
 P	1999269	VOLKAN GENÇ	PAZARSPOR
 P	2826304	FURKAN KILIK	KARABÜK İDMANYURDU SPOR
-P	2082637	UMUT KEREM YEŞİL	FATSA BELEDİYESPOR
+P	2082637	UMUT KEREM YEŞİL	AYBASTISPOR
 P	1899457	AHMET MERT KOŞAR	KARTAL BULVAR KARTALİMEN SPOR A.Ş.
 P	1898943	MUHAMMED İLHAM MALLAYEV	SİLİVRİSPOR
 P	1531165	KAAN ATAKAN	KÜÇÜKÇEKMECE SİNOP SPOR A.Ş.
@@ -7075,7 +7410,7 @@ P	1920483	FURKAN YAZICI	KEPEZ SPOR FUTBOL A.Ş.
 P	1542586	BARIŞCAN IŞIK ALTUNBAŞ	KEPEZ SPOR FUTBOL A.Ş.
 P	1961437	ÖZKAN KURAY	KEPEZ SPOR FUTBOL A.Ş.
 P	1653417	EMRE AK	KEPEZ SPOR FUTBOL A.Ş.
-P	2224302	BURAK EFE YILMAZ	KEPEZ SPOR FUTBOL A.Ş.
+P	2224302	BURAK EFE YILMAZ	MANAVGAT BELEDİYESPOR
 P	1607963	EGE BARAN SAHİLLİOĞLU	ESKİŞEHİR ANADOLU SPOR FAALİYETLERİ A.Ş.
 P	1762735	ENES YİĞİT	ESKİŞEHİR ANADOLU SPOR FAALİYETLERİ A.Ş.
 P	1154492	RIDVAN COŞKUN	ESKİŞEHİR ANADOLU SPOR FAALİYETLERİ A.Ş.
@@ -7121,7 +7456,7 @@ P	2071816	SELİM EMRE ÖN	SÖKE 1970 SPOR KULÜBÜ
 P	1705977	YİĞİTHAN TURHAN	SÖKE 1970 SPOR KULÜBÜ
 P	1470904	DENİZ SOLMAZ	SÖKE 1970 SPOR KULÜBÜ
 P	1993369	ÇINAR ÇAĞDA SESLİ	SÖKE 1970 SPOR KULÜBÜ
-P	1674667	GÖRKEM ÖZALPER	SÖKE 1970 SPOR KULÜBÜ
+P	1674667	GÖRKEM ÖZALPER	BORNOVA 1877 SPORTİF YATIRIMLAR A.Ş.
 P	1740636	CENGİZHAN ŞEN	SÖKE 1970 SPOR KULÜBÜ
 P	1738594	BERHAN DENİZ	SÖKE 1970 SPOR KULÜBÜ
 P	2357380	EREN ÇAKIR	SÖKE 1970 SPOR KULÜBÜ
@@ -7176,7 +7511,7 @@ P	1823036	YUNUS EMRE BİLGİN	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	2107908	MAHMUT ER	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	2012484	TUSAN UBUZ	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	1445875	TOLGA YAKUT	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
-P	1695104	MUSTAFA ÇOLAK	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
+P	1695104	MUSTAFA ÇOLAK	İSTANBUL TUZLA 1530 BİRLİKGÜCÜ SPOR KULÜBÜ
 P	2258939	ÖMER ARDA BİLİCİ	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	1799795	HAKAN KAPUKIRAN	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	314881	İBRAHİM KARACA	GAZİEMİR G.O.G. SPOR YAT. A.Ş.
@@ -7212,7 +7547,7 @@ P	1826248	YAĞIZ HAYDAR DOĞAN	AYVALIKGÜCÜ BELEDİYESPOR
 P	2088709	ÇINAR FIRAT	AYVALIKGÜCÜ BELEDİYESPOR
 P	1550604	ATAKAN AKBULUT	AYVALIKGÜCÜ BELEDİYESPOR
 P	2058413	ALİ ALİ	AYVALIKGÜCÜ BELEDİYESPOR
-P	1992952	MUSTAFA MİROĞLU	AYVALIKGÜCÜ BELEDİYESPOR
+P	1992952	MUSTAFA MİROĞLU	ÇAYELİ SPOR KULÜBÜ
 P	191550	CUMA ALİ ÜZÜM	AYVALIKGÜCÜ BELEDİYESPOR
 P	1905045	HALİL CENGİZ	AYVALIKGÜCÜ BELEDİYESPOR
 P	1530672	YAVUZ SELİM TAŞER	AYVALIKGÜCÜ BELEDİYESPOR
@@ -7406,7 +7741,7 @@ P	1576850	MUSTAFA CAN KARAGÖZ	BİGASPOR
 P	1968347	MERT BA	BİGASPOR
 P	1605674	KAAN ŞENTÜRK	BİGASPOR
 P	975042	ERKUL KÜÇÜK	BİGASPOR
-P	1823790	KEREM COŞKUN	BİGASPOR
+P	1823790	KEREM COŞKUN	ONİKİŞUBAT SPOR KULÜBÜ
 P	1981481	YAĞIZ YOLCU	BİGASPOR
 P	1689857	MEHMET ANIL YÖRÜK	BİGASPOR
 P	1683768	EREN AKKAYA	BİGASPOR
@@ -7433,7 +7768,7 @@ P	1774608	MURAT KOMİLİ	UŞAK SPOR A.Ş.
 P	1975100	DENİZHAN AKÇAY	UŞAK SPOR A.Ş.
 P	1999336	YİĞİT ZORLUER	SÖKE 1970 SPOR KULÜBÜ
 P	2144729	AYTUĞ YILDIRIM	SÖKE 1970 SPOR KULÜBÜ
-P	1536249	İLHAN TOPATAR	SÖKE 1970 SPOR KULÜBÜ
+P	1536249	İLHAN TOPATAR	MANAVGAT BELEDİYESPOR
 P	1510570	EMİRHAN ÖZKAN	GAZİEMİR G.O.G. SPOR YAT. A.Ş.
 P	1696873	ALAATTİN MUMCİ	ALANYA 1221 FUTBOL SPOR KULÜBÜ
 P	1681480	ORHAN OLPAK	ALANYA 1221 FUTBOL SPOR KULÜBÜ
@@ -7449,7 +7784,7 @@ P	1829557	AHMET ŞAHİN	ETİMESGUT SPOR KULÜBÜ
 P	2005861	ARDA FURKAN CİRİT	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	1569264	YUNUS EMRE DUYAN	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	1648905	TAHA TUNÇ	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
-P	1053128	OKAN DENİZ	BURSA YILDIRIM SPOR KULÜBÜ
+P	1053128	OKAN DENİZ	ÇANKIRI FUTBOL SPOR KULÜBÜ
 P	1548564	SEMİH GÖRER	BURSA YILDIRIM SPOR KULÜBÜ
 P	1648300	ERKAN ARDA ÇAĞDAŞ	BURSA YILDIRIM SPOR KULÜBÜ
 P	1716807	GÖRKEM MEHMET TUGAN	AYVALIKGÜCÜ BELEDİYESPOR
@@ -7501,7 +7836,7 @@ P	1919826	ARDA KESKİN	BURSA YILDIRIM SPOR KULÜBÜ
 P	1709402	ERTUĞRUL BAĞ	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	2109433	İMRAN KAÇMAZ	DENİZLİ İDMANYURDU 1959 SPOR KULÜBÜ
 P	2037219	KENAN SELÇUK ERDOĞAN	KEPEZ SPOR FUTBOL A.Ş.
-P	1535200	MUHAMMED ALTUNBAY	KARŞIYAKA
+P	1535200	MUHAMMED ALTUNBAY	KÜÇÜKÇEKMECE SPOR
 P	2036940	EFE UYMUR	GAZİEMİR G.O.G. SPOR YAT. A.Ş.
 P	2189609	HALİT HAMZA KÖK	ESKİŞEHİR ANADOLU SPOR FAALİYETLERİ A.Ş.
 P	1118755	ALİ BERKE TİMURCİOĞLU	AYVALIKGÜCÜ BELEDİYESPOR
@@ -7542,7 +7877,7 @@ P	2370636	SELÇUKHAN YİĞİT	GEMLİK SÜMERBEY FUTBOL SPOR A.Ş.
 P	2359869	KIVANÇ PALA	BUCASPOR 1928
 P	1971248	DEVA ERTÜRK	ESKİŞEHİR ANADOLU SPOR FAALİYETLERİ A.Ş.
 P	1510923	MUSTAFA ACAR	ESKİŞEHİR ANADOLU SPOR FAALİYETLERİ A.Ş.
-P	1864671	ÖMER SAĞLAM	1922 AKŞEHİR SPOR KULÜBÜ
+P	1864671	ÖMER SAĞLAM	KULUSAN YEM KULU BELEDİYE SPOR KULÜBÜ
 P	2610246	AHMET ENES ERDEM	ALTAY
 P	2074517	DAVUT YUSUF ÖZÇELİK	UŞAK SPOR A.Ş.
 P	1843506	EMRE SARIKAYA	ESKİŞEHİRSPOR KULÜBÜ
@@ -7720,7 +8055,7 @@ P	1520000	OĞUZHAN YEŞİLYURT	KARAMAN FUTBOL KULÜBÜ
 P	2008974	YASİN CENGİZ	KARAMAN FUTBOL KULÜBÜ
 P	2003587	MUSTAFA EMİR MEŞE	KARAMAN FUTBOL KULÜBÜ
 P	2061355	HASAN AKPINAR	KARAMAN FUTBOL KULÜBÜ
-P	1889562	MUHAMMET KAVALCI	KARAMAN FUTBOL KULÜBÜ
+P	1889562	MUHAMMET KAVALCI	KİLİS 1984 A.Ş.
 P	1953811	CİHAN ARDA SOYLU	KARAMAN FUTBOL KULÜBÜ
 P	2883281	YASİN KÜÇÜK	KARAMAN FUTBOL KULÜBÜ
 P	2132862	MELİH EREN ULUER	KARAMAN FUTBOL KULÜBÜ
@@ -8025,7 +8360,7 @@ P	1770450	FATİH DİNÇ	DİYARBEKİR SPOR A.Ş.
 P	2422711	MERT EMİN ŞAHİN	YOZGAT BELEDİYESİ BOZOK SPOR
 P	2039610	KERİM ERDOĞAN	YOZGAT BELEDİYESİ BOZOK SPOR
 P	2030307	BİLAL ZİRAK	ADANASPOR A.Ş.
-P	1901879	BERKE VURAL	ETİ GÜBRE MAZIDAĞI FOSFAT SPOR
+P	1901879	BERKE VURAL	POLATLI 1926 SPOR KULÜBÜ
 P	1843839	TUNAHAN ŞAMDANLI	KIRIKKALE FK SPOR KULÜBÜ
 P	2115284	YUSUF KORKMAZ	YENİ MERSİN İDMANYURDU FUTBOL A.Ş.
 P	2208739	YASİN YAŞAR	YENİ MERSİN İDMANYURDU FUTBOL A.Ş.
@@ -11014,3 +11349,378 @@ P	1783114	HÜSEYİN ARIKAN	ÇAL BELEDİYESPOR
 P	1762057	BARAN DUMAN	ÇAL BELEDİYESPOR
 P	1710666	KÜRŞAT YETKİN	ÇAL BELEDİYESPOR
 P	1422672	TOLGAHAN ŞENGÜN	ÇAL BELEDİYESPOR
+P	1791658	AHMET CAN OLCARS	ALADAĞ GÜCÜ SPOR
+P	2251125	HASAN VURAL	GAZİANTEP ŞEHİT KAMİL BLD.SPOR KULÜBÜ
+P	2150913	FATİH EMRE DARICI	GAZİANTEP ŞEHİT KAMİL BLD.SPOR KULÜBÜ
+P	1275989	HASAN ÇAKIR	GAZİANTEP ŞEHİT KAMİL BLD.SPOR KULÜBÜ
+P	1413147	ENES SALİH ÇAVDAR	ERDEMLİ BELEDİYESPOR
+P	2124186	ABDULLAH ENES ERSİN	ERDEMLİ BELEDİYESPOR
+P	1832645	DOĞUKAN ÖZKAN	ERDEMLİ BELEDİYESPOR
+P	1944835	GÖKDENİZ KUZU	İSKENDERUN 1967 SPOR KULÜBÜ
+P	1834041	İBRAHİM ERAY SOLMAZ	İSKENDERUN 1967 SPOR KULÜBÜ
+P	2728583	ALİ KIZILIRMAK	NİZİPSPOR
+P	2365414	MÜSLÜM CEYRAN	NİZİPSPOR
+P	2037124	CELAL ALPAY	CEYHAN 1967 FUTBOL KULÜBÜ
+P	2335117	HAMDİN EREN GÜREL	CEYHAN 1967 FUTBOL KULÜBÜ
+P	1540102	EMRE NEFİZ	ŞEHİTKAMİL KARŞIYAKA FUTBOL SPOR KULÜBÜ
+P	1281521	ERSİN BAŞKIR	KİLİS BİRLİKGÜCÜ GENÇLİK SPOR
+P	956588	REFİK EĞRİDAĞ	KİLİS BİRLİKGÜCÜ GENÇLİK SPOR
+P	1305994	SADETTİN CEVİZ	SARIÇAM KÜRKÇÜLER SPOR
+P	1128971	CANPOLAT ÇELİK	SARIÇAM KÜRKÇÜLER SPOR
+P	2283846	YAŞAR EFE TÜRKMEN	SARIÇAM KÜRKÇÜLER SPOR
+P	1916861	AHMET DEMİRTAŞ	MERSİN KARACAİLYAS SPOR KULÜBÜ
+P	1935732	İBRAHİM SARIGÜL	AKDENİZ BELEDİYESPOR
+P	1539623	OĞUZHAN YILDIRIM	TURHAL 60 FUTBOL SPOR KULÜBÜ
+P	962458	CİHAN BAL	MERZİFONSPOR
+P	1355270	ÖMER YILDIRIM	MERZİFONSPOR
+P	767398	ÖNDER KARAKAŞ	MERZİFONSPOR
+P	1305591	SERDAR KESKİN	MERZİFONSPOR
+P	756358	SEFA AKSOY	MERZİFONSPOR
+P	2021097	TALHA DEMİRCİ	MERZİFONSPOR
+P	765744	BURAK SERES	MERZİFONSPOR
+P	1830424	ÖMER KAAN ŞERİFOĞLU	MERZİFONSPOR
+P	1370338	BURAK TOLUN	MERZİFONSPOR
+P	1938472	KÜRŞAT EFE DİLMEÇ	MERZİFONSPOR
+P	1814133	BEDİRHAN KAHRAMAN	MERZİFONSPOR
+P	2225126	OZAN UYSAL	MERZİFONSPOR
+P	1583805	EREN OLMUŞ	MERZİFONSPOR
+P	1687220	İLKER UÇAR	MERZİFONSPOR
+P	1576804	FIRAT BİLİCİ	MERZİFONSPOR
+P	1949256	SERHAT DAYAN	MERZİFONSPOR
+P	1893202	BERTUĞ DOĞRAMACI	MERZİFONSPOR
+P	1938888	MEHMET AYDOĞAN	MERZİFONSPOR
+P	1574129	TUNAHAN ÖZTÜRK	MERZİFONSPOR
+P	1938491	SAMET ÖNCÜL	MERZİFONSPOR
+P	1923231	EGEMEN AKGÜL	MERZİFONSPOR
+P	1004840	KAPTAN KAAN AKGÜN	ÇARŞAMBASPOR
+P	2232008	YİĞİT ARSLAN ÇİÇEK	ÇARŞAMBASPOR
+P	1401018	YİĞİT KAFKASYALI	LADİK BELEDİYESPOR
+P	1816953	MUHAMMET EMİR ULUSOY	LADİK BELEDİYESPOR
+P	1976593	KAAN GÜLÇİÇEK	LADİK BELEDİYESPOR
+P	1940698	MEHMET AŞKIN EKİZ	LADİK BELEDİYESPOR
+P	1912216	ÖMER ALİ DANIŞMAZ	LADİK BELEDİYESPOR
+P	1909433	AŞUR ALTUNEL	LADİK BELEDİYESPOR
+P	1702336	EMİRHAN TAK	LADİK BELEDİYESPOR
+P	862652	ONUR DEMİR	LADİK BELEDİYESPOR
+P	970140	CANER ÇOLAK	LADİK BELEDİYESPOR
+P	1759738	ALPEREN DÖNMEZ	LADİK BELEDİYESPOR
+P	2011302	KAYRA BERKİN KUTLUCA	LADİK BELEDİYESPOR
+P	2007553	YUNUS EMRE ÇİÇEK	LADİK BELEDİYESPOR
+P	1821559	KEMAL OKUL	LADİK BELEDİYESPOR
+P	2005298	ÖZCAN YÜKSEL	LADİK BELEDİYESPOR
+P	1813161	İLHAMİ NAS	LADİK BELEDİYESPOR
+P	1722439	TAHA MERT BALGÜNEŞ	LADİK BELEDİYESPOR
+P	1019999	ERTAN MİRAÇ AYYILDIZ	LADİK BELEDİYESPOR
+P	1911470	YUNUS EMRE ERTÜRK	LADİK BELEDİYESPOR
+P	1926637	FATİH TAYLAN	LADİK BELEDİYESPOR
+P	2012798	ERKAN SÜĞÜMLÜ	LADİK BELEDİYESPOR
+P	2223978	HÜSEYİN EKEN	LADİK BELEDİYESPOR
+P	1605471	İLYAS SUNAY	TEKKEKÖY SPOR
+P	2563646	BEDİRHAN VURAL	TEKKEKÖY SPOR
+P	986315	EMİR ÖZBAY	MERZİFONSPOR
+P	1442944	MUHAMMED BERAT ÇİNPOLAT	MERZİFONSPOR
+P	1155019	ARİF BİRŞEN	KEŞAP SPOR KULÜBÜ
+P	1104933	KAAN KARS	ULUBEY BELEDİYESPOR
+P	1108060	MURAT TORUN	ULUBEY BELEDİYESPOR
+P	1920075	ALİ EFE ARSLAN	ULUBEY BELEDİYESPOR
+P	1916000	MUHAMMET EMİR GÜL	ULUBEY BELEDİYESPOR
+P	1394914	SELAHATTİN SEYHUN	ULUBEY BELEDİYESPOR
+P	1898794	BARAN KIRMACİ	ULUBEY BELEDİYESPOR
+P	1212613	OLUŞ ŞENSÖZ	ULUBEY BELEDİYESPOR
+P	2017243	RAMİS ŞAHİN	ULUBEY BELEDİYESPOR
+P	862698	HÜSAMETTİN TUT	ULUBEY BELEDİYESPOR
+P	1341565	ASIM CAN ÇAYKIRAN	ULUBEY BELEDİYESPOR
+P	330597	ALİ AYDIN	ULUBEY BELEDİYESPOR
+P	959771	MERT YILDIRIM	ULUBEY BELEDİYESPOR
+P	1429244	YASİN ÇAKAN	ULUBEY BELEDİYESPOR
+P	1422064	ABDULKADİR YILDIRIM	ULUBEY BELEDİYESPOR
+P	2317326	ERAY ERDEMİR	ULUBEY BELEDİYESPOR
+P	1519850	SÜLEYMAN OKÇU	ULUBEY BELEDİYESPOR
+P	1687621	GÖRKEM ERDOĞAN	ULUBEY BELEDİYESPOR
+P	1717638	EMİR BERK YILMAZ	ULUBEY BELEDİYESPOR
+P	863138	HÜSEYİN YÜKÜNÇ	ULUBEY BELEDİYESPOR
+P	1891528	MUSTAFA BATUHAN AKINCI	ULUBEY BELEDİYESPOR
+P	2057476	ERAY UZUN	ULUBEY BELEDİYESPOR
+P	1613523	MEHMET CAVİT KARAHAN	LADİK BELEDİYESPOR
+P	2098279	MUHAMMED ANIL SOLAK	LADİK BELEDİYESPOR
+P	2057446	AHMET ENES ŞENGÜL	1926 BULANCAKSPOR
+P	917900	OĞUZHAN KANDEMİR	1926 BULANCAKSPOR
+P	2046971	ARDA AKYOL	AYBASTISPOR
+P	1409586	EMRE KORKMAZ	AFŞİN SPOR KULÜBÜ
+P	1789929	MİKAİL KENÇ	AFŞİN SPOR KULÜBÜ
+P	2244470	EMİR NAMOĞLU	SİVAS GÜCÜ BELEDİYE SPOR KULÜBÜ
+P	936099	FURKAN YİĞİT	B.GAZİ BELEDİYE SPOR
+P	1615234	TANER TÜRK	B.GAZİ BELEDİYE SPOR
+P	1707543	YUSUF AYDİN	KOVANCILAR SPOR
+P	1758943	YUSUF ASLANARGUN	HEKİMHAN FUTBOL SPOR KULÜBÜ
+P	1158726	BURKAY AHMET YAZICI	HEKİMHAN FUTBOL SPOR KULÜBÜ
+P	2654500	TALHA HAKAN ÖZBEY	HEKİMHAN FUTBOL SPOR KULÜBÜ
+P	2178681	ROJHAT KIRMIZITOPRAK	DERSİM SPOR
+P	2068023	ALİ BARAN DEMİRBAŞ	DERSİM SPOR
+P	1357019	BATUHAN ARSLAN	KOCASİNAN ŞİMŞEK SPOR
+P	1854455	MUSTAFA DEMİR	NEVŞEHİR KAPADOKYA GÜCÜ SPORTİF FAALİYET SPOR KULÜ
+P	1717126	YİĞİT KADIOĞLU	KAHTA 02 SPOR
+P	2160839	MUHAMMET EMİN DEMİR	KAHRAMANMARAŞ SPOR A.Ş.
+P	1535610	MUHAMMED ALİ ŞİMŞEK	KAHRAMANMARAŞ SPOR A.Ş.
+P	1922881	FURKAN YILDIZ	KAHRAMANMARAŞ SPOR A.Ş.
+P	2029625	EREN KARABAYIR	SİVAS GÜCÜ BELEDİYE SPOR KULÜBÜ
+P	1208515	AHMET PIRLANT	ACIBADEM
+P	1744933	YUSUF ŞÜKRÜ SANCAKTAR	İSTANBUL TUZLA 1530 BİRLİKGÜCÜ SPOR KULÜBÜ
+P	1000648	FEYZULLAH ŞAHİN GÜNEŞ	İSTANBUL TUZLA 1530 BİRLİKGÜCÜ SPOR KULÜBÜ
+P	1993955	İSMAİL EFE ATAY	İSTANBUL TUZLA 1530 BİRLİKGÜCÜ SPOR KULÜBÜ
+P	1966120	FERDİ ARI	ATTEC CEVİZLİ ANADOLU SPOR
+P	1990353	SADIK UMUT BOZDEMİR	ATTEC CEVİZLİ ANADOLU SPOR
+P	1945091	ÖMER FARUK AKYÜZ	ATTEC CEVİZLİ ANADOLU SPOR
+P	731452	ALİ KUCIK	ATTEC CEVİZLİ ANADOLU SPOR
+P	1520169	RUHAN ARDA AKSOY	ATTEC CEVİZLİ ANADOLU SPOR
+P	1953914	OĞUZ KURTULUŞ	SULTANGAZİ SPOR
+P	1238757	EMİRHAN EMİR	FERİKÖY
+P	838301	ABDULAZİZ DEMİRCAN	SULTANBEYLİ BELEDİYE SPOR
+P	1530217	ULUHAN ALAN	İSTANBUL TUZLA 1530 BİRLİKGÜCÜ SPOR KULÜBÜ
+P	2031006	YİĞİT BORA BAYRAKTAR	İSTANBUL TUZLA 1530 BİRLİKGÜCÜ SPOR KULÜBÜ
+P	1339430	FURKAN BİRDAL	İFA
+P	1054035	KEMAL CAN AYDEMİR	İFA
+P	2443790	BERKAY ÜST	ACIBADEM
+P	740202	İLYAS AKAN	BEYOĞLU ÇUKUR SPOR
+P	967838	MÜSLÜM ŞAHİN	BEYOĞLU ÇUKUR SPOR
+P	2066515	CENKER KEREM ÇELEBİ	BEYOĞLU ÇUKUR SPOR
+P	1610051	SEYDİ DEĞİRMENCİ	BEYOĞLU ÇUKUR SPOR
+P	1746026	BİRAL AVCI	LOTUS YAPI İSTANBUL BEYLİKDÜZÜSPOR
+P	1387423	BERKER TONGA	FUZUL VEFA SPOR KULÜBÜ
+P	1993667	EREN UMUT ŞEHİTOĞLU	FUZUL VEFA SPOR KULÜBÜ
+P	1688397	MERT SAMED KAKŞI	FUZUL VEFA SPOR KULÜBÜ
+P	1695744	BURAK ÇELİK	FUZUL VEFA SPOR KULÜBÜ
+P	1950841	YAĞIZ ARİF ÇİĞDEM	FUZUL VEFA SPOR KULÜBÜ
+P	1021611	SELİM ŞAHİNBAŞ	FUZUL VEFA SPOR KULÜBÜ
+P	704658	SÜLEYMAN KASAP	FUZUL VEFA SPOR KULÜBÜ
+P	1703045	RAŞİT SİZGEK	MALTEPESPOR
+P	1891667	FERDİ ÇOLAK	MALTEPESPOR
+P	1970804	MEHMET TAHA BİÇKİ	TEKİRDAĞSPOR
+P	1892452	ALİ HAMZA AYDOĞDU	LEVENT FUTBOL SPOR KULÜBÜ
+P	1659024	HARUN EREN KARAGÖZ	UZUNKÖPRÜSPOR
+P	2234528	FURKAN BULUT	UZUNKÖPRÜSPOR
+P	2618676	UBEYDULLAH SEFER GAVUZOĞLU	UZUNKÖPRÜSPOR
+P	2873266	MEHMET KEREM TOPÇUOĞLU	UZUNKÖPRÜSPOR
+P	1350961	ERAY BABA	MARMARA EREĞLİSİ BELEDİYE SPOR
+P	1817307	HARUN DENİZ	KEŞAN SPOR
+P	1351234	VOLKAN ÇAĞLAR	KEŞAN SPOR
+P	716108	SEMİH KAHRAMAN	VİZE SPOR
+P	1901675	YİĞİT ŞAMLI	LEVENT FUTBOL SPOR KULÜBÜ
+P	1695733	YUNUS EMRE KANTAR	LEVENT FUTBOL SPOR KULÜBÜ
+P	2106152	ALİ SERDAR KARAHAN	GÖKTÜRK SARAY SPOR
+P	1396143	ÇAYAN POSHOROĞLU	ERGENE VELİMEŞE SPOR
+P	2366613	MUHAMMED ALİ KEMEÇ	TEKİRDAĞSPOR
+P	2380210	OĞUZHAN YILMAZ	TEKİRDAĞSPOR
+P	1461746	YUSUF FURKAN COŞKUN	SAPANCA SPOR KULÜBÜ
+P	1674460	BURAK ÜNAL	ÇAYIROVA SPOR
+P	1067064	KÖKSAL ŞANLI	ÇAYIROVA SPOR
+P	1904045	MUHAMMET OSMAN AYDEMİR	OSMANELİ SPOR KULÜBÜ
+P	2197563	KAAN KULAKLI	OSMANELİ SPOR KULÜBÜ
+P	2142327	ARDA URUL	OSMANELİ SPOR KULÜBÜ
+P	2041686	MERTCAN ÇELİK	GÖLYAKA
+P	1993847	ARDA TÜRKEN	GÖLYAKA
+P	1908669	EFTAL ÇİMEN	GÖLYAKA
+P	1667369	NURİ ÖZDEMİR	GÖLYAKA
+P	2054971	BİLAL YILMAZ	KARAMÜRSELSPOR
+P	2118792	YASİR ALTUNTAŞ	KARAMÜRSELSPOR
+P	1581841	TALİPCAN METİNTAŞ	KOZLU BELEDİYESPOR
+P	1317983	CANER GÖKÇEK	KOZLU BELEDİYESPOR
+P	1518074	BATUHAN ZENGİN	KOZLU BELEDİYESPOR
+P	2161317	İBRAHİM GÜZELTEPE	KOZLU BELEDİYESPOR
+P	2353005	MİKAİL SARSIK	KOZLU BELEDİYESPOR
+P	1852659	RESUL KARAKOYUN	AVS ÇAYCUMA SPOR KULÜBÜ
+P	1750765	TARIK DURDU	AVS ÇAYCUMA SPOR KULÜBÜ
+P	1870430	FURKAN KORKMAZ	HENDEK SPOR
+P	2138709	BERAT MERT	HENDEK SPOR
+P	1872996	SERCAN KÜLTE	HENDEK SPOR
+P	2314854	RESUL KARAASLAN	AS AKYAZISPOR
+P	905726	SEMİH ŞAŞMAZ	ALİKAHYA BELEDİYE SPOR
+P	2085520	EMİR YALÇIN	DARICA 1934 GENÇLERBİRLİĞİ SPOR KULÜBÜ
+P	1795045	SERKAN AYDIN	SAFRANBOLU SPOR
+P	1733246	KORAY CİĞERCİ	GENÇLİK MİMAR SİNAN SPOR
+P	2161629	DENİZ DORUK DEMİRCİ	GENÇLİK MİMAR SİNAN SPOR
+P	916082	MUHAMMET HAŞİM ÇOBAN	CİDE BELEDİYE SPOR
+P	916127	YAVUZ ERDİ KÖKSAL	CİDE BELEDİYE SPOR
+P	656255	ÖMER ÇİÇEK	POLATLI 1926 SPOR KULÜBÜ
+P	1725502	FURKAN AYAN	POLATLI 1926 SPOR KULÜBÜ
+P	1536471	CEMAL YENER EREN	ESKİŞEHİR DEMİRSPOR
+P	428734	HAKAN DEMİR	ESKİŞEHİR DEMİRSPOR
+P	1984903	BERAT KAYA	ESKİŞEHİR DEMİRSPOR
+P	1817622	EMİRHAN HARMANCI	ESKİŞEHİR DEMİRSPOR
+P	2011670	EKREM YİĞİT ÇEVİK	ESKİŞEHİR DEMİRSPOR
+P	1374655	SEMİH ALTIN	ESKİŞEHİR DEMİRSPOR
+P	1541756	DOĞUKAN ÜNAL	ESKİŞEHİR DEMİRSPOR
+P	2966016	SERCAN BUDAK BUDAK	ESKİŞEHİR DEMİRSPOR
+P	917485	ÖZKAN CAN	ESKİŞEHİR DEMİRSPOR
+P	2019549	ARDA BARAN ÇUBUK	ESKİŞEHİR DEMİRSPOR
+P	1674367	BATUHAN CARIK	ESKİŞEHİR DEMİRSPOR
+P	1571374	OSMAN TAHA İLYAZ	ESKİŞEHİR DEMİRSPOR
+P	1293988	HASAN ULAŞ UYĞUR	ESKİŞEHİR DEMİRSPOR
+P	2070576	AHMET EMİN AKPINAR	ESKİŞEHİR DEMİRSPOR
+P	1787015	ENES KAAN KUKAROĞLU	ESKİŞEHİR DEMİRSPOR
+P	1431633	SEYİT ALPER BİRCAN	ESKİŞEHİR DEMİRSPOR
+P	2190953	OĞULCAN ÖZKILIÇ	ESKİŞEHİR DEMİRSPOR
+P	1832746	ERAY ERTORUN	ESKİŞEHİR DEMİRSPOR
+P	1633370	OĞUZHAN ULUALAN	ESKİŞEHİR DEMİRSPOR
+P	2105117	MİREN ÖRENÇ	ESKİŞEHİR DEMİRSPOR
+P	1712213	SABRİ AKGÜL	ESKİŞEHİR DEMİRSPOR
+P	1430700	MUSTAFA ÇAY	ÇANKIRI FUTBOL SPOR KULÜBÜ
+P	1311760	ÇAĞATAY POLATDEMİR	ÇANKIRI FUTBOL SPOR KULÜBÜ
+P	1523499	MAHMUT UÇAŞ	COFFEE DE MADRID BAŞARI 2025 SPOR KULÜBÜ
+P	1651434	HÜSEYİN FISTIKCI	COFFEE DE MADRID BAŞARI 2025 SPOR KULÜBÜ
+P	1995187	ALPEREN YOLDAŞ	ARIT KAYADİBİ SPOR KULÜBÜ
+P	1024085	MUHAMMET YUSUF OCAK	KEÇİÖREN BELEDİYESİ BAĞLUM SPOR
+P	1047634	SİNAN AKAYDİN	KEÇİÖREN BELEDİYESİ BAĞLUM SPOR
+P	1366507	MEHMET TOLUN	HACILAR BLD.SPOR
+P	2509385	EFE YILMAZ	HACILAR BLD.SPOR
+P	657693	AYKUT ÖZTÜRK	ALADAĞSPOR KULÜBÜ
+P	2026684	CAN YILDIRIM	KAHRAMAN KAZAN BELEDİYESPOR
+P	2185739	ABDULLAH ŞİMŞEK	ANKARA T.K.İ.
+P	2490037	ALİ BATIN ÖZMEN	ANKARA T.K.İ.
+P	1445488	FURKAN AĞIRBAŞ	AYRAL GRUP MURAT 2020 GENÇ SPOR KULÜBÜ
+P	2060678	NUMAN SAVAÇ	AYRAL GRUP MURAT 2020 GENÇ SPOR KULÜBÜ
+P	2404223	BARAN EYÜP ÇALBAY	AYRAL GRUP MURAT 2020 GENÇ SPOR KULÜBÜ
+P	2128788	YUSUF KANDEMİR	AYRAL GRUP MURAT 2020 GENÇ SPOR KULÜBÜ
+P	2452546	ENES KEKLİK	SİİRT FUTBOL SPOR KULÜBÜ
+P	2473511	MUHAMMET EMİRHAN TAŞKIN	SİİRT FUTBOL SPOR KULÜBÜ
+P	1811337	ROJHAT AZTAĞAÇ	SUR BELEDİYESPOR
+P	1556159	YAKUP ZENGİN	SUR BELEDİYESPOR
+P	1773233	FURKAN ŞENDERE	NUSAYBİN BELEDİYESPOR
+P	2151380	SERDAR ELMAS	NUSAYBİN BELEDİYESPOR
+P	1906721	MUSTAFA ŞENCAN	HASKÖY GENÇLERBİRLİĞİ SPOR KULÜBÜ
+P	2067266	ADEM ÖNER	BATMAN SASON SPOR KULÜBÜ
+P	2047254	BARAN PÖGE	BATMAN SASON SPOR KULÜBÜ
+P	2163478	TURGAY SEZGİN	BATMAN SASON SPOR KULÜBÜ
+P	2035834	AZAT SAÇAN	BATMAN SASON SPOR KULÜBÜ
+P	1635102	SEFA TUNÇ	VİRANŞEHİR BELEDİYE SPOR
+P	1069115	KADRİ ÇAKI	CİZRE BELEDİYESPOR
+P	1211381	SERHAT ÖZYILMAZ	CİZRE BELEDİYESPOR
+P	1153659	İSMAİL DİNÇER	CİZRE BELEDİYESPOR
+P	1371277	HEBAT ALAN	CİZRE BELEDİYESPOR
+P	1396146	FURKAN TEMİR	CİZRE BELEDİYESPOR
+P	1473194	BARAN YILMAZ	CİZRE BELEDİYESPOR
+P	1497926	YUNUS ENSARİ	CİZRE BELEDİYESPOR
+P	1541415	CENGİZHAN AVCI	CİZRE BELEDİYESPOR
+P	1958390	EMİR MERVAN DOĞRUER	CİZRE BELEDİYESPOR
+P	2047247	ENES YILDIRIM	CİZRE BELEDİYESPOR
+P	2501191	ALİ ZENGİN	CİZRE BELEDİYESPOR
+P	900670	YUSUF BAYRAM	CİZRE BELEDİYESPOR
+P	986442	SERCAN YILMAZ	CİZRE BELEDİYESPOR
+P	1447117	GÖKHAN AŞİKAR	CİZRE BELEDİYESPOR
+P	1485891	BORA BARLAS	CİZRE BELEDİYESPOR
+P	1535337	MEHMET ŞİRİN GÜMÜŞ	CİZRE BELEDİYESPOR
+P	1558945	NİHAT KAYNAR	CİZRE BELEDİYESPOR
+P	1579424	ÖMER EREL	CİZRE BELEDİYESPOR
+P	1607870	FARUK KAYA	CİZRE BELEDİYESPOR
+P	1898145	MUSTAFA CAN AY	CİZRE BELEDİYESPOR
+P	2342021	EMİR OZAN DOĞAN	CİZRE BELEDİYESPOR
+P	2024901	İBRAHİM SEZER	ŞANLIURFA BÜYÜKŞEHİR BELEDİYESPOR
+P	2761778	DİLAVER BALUM	ŞANLIURFA BÜYÜKŞEHİR BELEDİYESPOR
+P	2476843	EMRE KİŞİ	AYRAL GRUP MURAT 2020 GENÇ SPOR KULÜBÜ
+P	1469228	FERHAT AKÇAL	ŞANLIURFA BÜYÜKŞEHİR BELEDİYESPOR
+P	1391504	MEHMET ALİ TEKTAŞ	HAKKARİ ZAP SPOR KULÜBÜ
+P	1513401	DİYAR ÇELİK	HASKÖY GENÇLERBİRLİĞİ SPOR KULÜBÜ
+P	1444989	ALPEREN ALP	KARS 36 SPOR
+P	2018718	ÖMER FARUK ÇORAPSIZ	ARTVİN HOPASPOR
+P	223180	GÖKHAN ERDÖL	ARSİN GURUR SPOR KULÜBÜ
+P	861486	HAMİT BAYRAKTAR	ARSİN GURUR SPOR KULÜBÜ
+P	1018939	ENGİN BERK NEBİOĞLU	ARSİN GURUR SPOR KULÜBÜ
+P	1680856	MEHMET ŞAHİN SARI	ARSİN GURUR SPOR KULÜBÜ
+P	967603	MUHAMMET MAHMUT EMİR	ARSİN GURUR SPOR KULÜBÜ
+P	863368	BİLAL ÇEBİ	ARSİN GURUR SPOR KULÜBÜ
+P	941127	TAHA GÜR	ARSİN GURUR SPOR KULÜBÜ
+P	1412143	MERT KURT	ARSİN GURUR SPOR KULÜBÜ
+P	1603095	EMİRHAN BAŞ	ARSİN GURUR SPOR KULÜBÜ
+P	1993353	NAZİF YERLİKAYA	ARSİN GURUR SPOR KULÜBÜ
+P	847335	ÖMER CAN	ARSİN GURUR SPOR KULÜBÜ
+P	912517	RAMAZAN ÖVÜÇ	SÜRMENESPOR
+P	2203754	SEMİH DİLAVER	SÜRMENESPOR
+P	1640018	SECCAT ALİ ALAK	ERZURUM BÜYÜKŞEHİR BELEDİYESİ SPOR KULÜBÜ
+P	1920134	MEHMET ARDA AKDENİZ	BORÇKA SPOR
+P	1714045	YUNUS KOTAN	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2050931	FERHAT SARİ	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1527723	HÜSEYİN DİREK	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1345253	NACİ YILDIRIMOĞLU	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2205864	EMİRHAN UÇAN	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1481045	KEREM CAN TAŞKARA	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2095111	YUSUF ÖZTÜRK	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	835773	MUSTAFA AŞAN	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	974606	MURAT MAZLUM	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2446675	BERAT YERLİKAYA	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1700197	BEDİRHAN KURT	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1434808	TAHSİN CAN KAYIKÇI	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	892993	İSA FUAT DAYI	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1988198	İSMAİL ŞEN	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2769396	ÖMERCAN DEMİR	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1163219	DEMHAT KAYMAZ	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2465769	BATUHAN ÖZBEY	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1577430	ENSAR SARI	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	2029476	OĞUZHAN ŞENER	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	117744	DOĞANCAN MEMİCİL	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1808960	ALPEREN KÖROĞLU	DOĞUBAYAZIT FUTBOL SPOR KULÜBÜ
+P	1281324	KORAY BAYKARA	ARTVİN HOPASPOR
+P	1156912	YUNUS EMRE ÇAKIR	BEŞİKDÜZÜ 1834 SPOR KULÜBÜ
+P	1660964	ARİF NABİ SEZGİN	BEŞİKDÜZÜ 1834 SPOR KULÜBÜ
+P	1765230	EMİR ÖZBAYRAKLI	BORÇKA SPOR
+P	2112887	MUHAMMET BAŞPARMAK	DOĞA GRUP FINDIKLI 1974 SPOR KULÜBÜ
+P	1499505	MUHARREM ARİF USTABAŞ	DOĞA GRUP FINDIKLI 1974 SPOR KULÜBÜ
+P	1362726	MUHAMMET MUSTAFA GUNDAK	ÇAYELİ SPOR KULÜBÜ
+P	1959484	ÖZDEN BERKE KARADAĞ	ÇAYELİ SPOR KULÜBÜ
+P	1103335	FURKAN ZENGİN	ÖDEMİŞ SPOR
+P	1714573	EMRE ŞİMŞEK	ÖDEMİŞ SPOR
+P	1671252	ENİS ÇELİK	MANİSA 1965 NURLUPINAR GENÇLERGÜCÜ SPOR
+P	1534985	EMİRHAN RECEP	MANİSA 1965 NURLUPINAR GENÇLERGÜCÜ SPOR
+P	762836	HALİL İBRAHİM CENİK	FOGO KARABURUN YARIMADA SPOR KULÜBÜ
+P	1771125	MUSTAFA ALİ ARAS	İZMİR ÇORUHLU FUTBOL KULÜBÜ A.Ş.
+P	2088715	EGE KAAN YAKICI	İZMİR ÇORUHLU FUTBOL KULÜBÜ A.Ş.
+P	2065567	EMİRHAN KUŞ	İZMİR ÇORUHLU FUTBOL KULÜBÜ A.Ş.
+P	2061903	TOYGUN ÇELTİK	İZMİR ÇORUHLU FUTBOL KULÜBÜ A.Ş.
+P	2036944	YUNUS EMRE KARAKAYA	İZMİR ÇORUHLU FUTBOL KULÜBÜ A.Ş.
+P	906732	ARİF CILAK	İNCİRLİOVA BELEDİYE SPOR KULÜBÜ
+P	1970165	ARDA KARAKUZU	İNCİRLİOVA BELEDİYE SPOR KULÜBÜ
+P	2309994	FEVZİ HADİ ÖNSAL	İNCİRLİOVA BELEDİYE SPOR KULÜBÜ
+P	1346417	GÜROL HELVACI	OTOFORA YEŞİLOVA FUTBOL KÜLTÜRÜ SPOR KULÜBÜ
+P	1316792	MİRAN AVCI	OTOFORA YEŞİLOVA FUTBOL KÜLTÜRÜ SPOR KULÜBÜ
+P	868754	ALİCAN ÖZALTUN	OTOFORA YEŞİLOVA FUTBOL KÜLTÜRÜ SPOR KULÜBÜ
+P	1895279	HALİL ÇINAR NERGİZ	AKHİSAR 45 FUTBOL SPOR KULÜBÜ
+P	2010653	BERAT ŞEHİRLİ	İZTON TORBALI SPOR
+P	2241023	YILDIRAN KAPLAN	İZTON TORBALI SPOR
+P	1859077	ALİHAN AL	BORNOVA 1877 SPORTİF YATIRIMLAR A.Ş.
+P	1989952	ÖMER HIZIROĞLU	ÇİNE MADRANSPOR
+P	1814567	RONAHİ BERDAN POLAT	ÇİNE MADRANSPOR
+P	327177	AHMET İLHAN ÖZEK	AYDIN BÜYÜKŞEHİR BELEDİYE SPOR
+P	2202275	MUHAMMED TALHA KATIRCI	KESTEL ÇİLEK SPOR KULÜBÜ
+P	2077866	ALİ SADİ UYSAL	KESTEL ÇİLEK SPOR KULÜBÜ
+P	2071723	KAAN AYLANÇ	EZİNESPOR
+P	1113549	AYBERK KUTLUĞ TUNCER	TKİ TAVŞANLI LİNYİTSPOR
+P	1129017	UMUT UYSAL	TKİ TAVŞANLI LİNYİTSPOR
+P	1708362	UĞUR GÜL	BURHANİYE BELEDİYESPOR
+P	2174217	MEHMETHAN AYTAN	BURHANİYE BELEDİYESPOR
+P	1826253	YUSUF TALGA	YÜRÜYEN KÖŞK YALOVA SPOR KULÜBÜ
+P	842850	MUSTAFA SERKAN DEMİREL	YÜRÜYEN KÖŞK YALOVA SPOR KULÜBÜ
+P	842846	ORHAN PAMUKÇU	YÜRÜYEN KÖŞK YALOVA SPOR KULÜBÜ
+P	2176262	EGEMEN İRDEN	BALIKESİR YILDIZ SPOR
+P	1053139	İLKER EKİM	ZAFERSPOR
+P	919845	OSMAN ERSÖZ	ZAFERSPOR
+P	2115107	AYBERK KILIÇ	TEŞVİKİYE BELEDİYE SPOR
+P	1949443	YUSUF YAZAR	YENİŞEHİR BELEDİYESPOR
+P	2413570	ERHAN EGE EROL	YENİŞEHİR BELEDİYESPOR
+P	1808993	YUSUF ÖZDEMİREL	İZNİKSPOR
+P	1204216	OĞUZHAN PALAZ	ÇANAKKALE SPOR KULÜBÜ
+P	1955667	HABİB BİÇER	BURHANİYE BELEDİYESPOR
+P	1703305	EROL MERT GÜLER	EZİNESPOR
+P	2155326	METE KAYA	EZİNESPOR
+P	2089438	TAHA KUTLU	YÜRÜYEN KÖŞK YALOVA SPOR KULÜBÜ
+P	809137	RESUL ÖZGEN	GAZİPAŞA BELD.
+P	2030807	FURKAN ALP HARIM	GAZİPAŞA BELD.
+P	1991594	İBRAHİM ATİK	GAZİPAŞA BELD.
+P	1470552	ARİF DENİZ GÜVEN	GAZİPAŞA BELD.
+P	896503	BURAK GEZER	GAZİPAŞA BELD.
+P	1438759	MEHMET ŞİRİN SOYDAN	KORKUTELİ BELEDİYE SPOR
+P	904494	SERCAN USLU	1955 SEYDİŞEHİR ALÜMİNYUM SPOR KULÜBÜ
+P	1513028	HAMİT KARGIN	1955 SEYDİŞEHİR ALÜMİNYUM SPOR KULÜBÜ
+P	1861983	KORAY TUNÇ	1955 SEYDİŞEHİR ALÜMİNYUM SPOR KULÜBÜ
+P	656579	OĞUZCAN GENÇ	Y.ÇİVRİL BELEDİYE SPOR
+P	2219620	ALİ ÇEVİK	Y.ÇİVRİL BELEDİYE SPOR
+P	1872906	ENES YİĞİT KARGIN	ÇAL BELEDİYESPOR
+P	1766364	SÜLEYMAN BAHÇELİ	1923 AFYONKARAHİSAR SPOR KULÜBÜ
