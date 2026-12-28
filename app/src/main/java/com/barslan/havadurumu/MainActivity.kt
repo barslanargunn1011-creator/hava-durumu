@@ -286,6 +286,7 @@ private fun Forecast(favs: FavUi, place: Place, w: Weather?, error: Boolean, not
             LazyColumn(Modifier.weight(1f), verticalArrangement = gap, contentPadding = pad) {
                 top(favs, place, w, error, notice, onPick, onReload, onRadar)
                 alertSection(alerts)
+                adviceSection(w)
                 highlightSection(w)
                 hourlySection(w, tab, onTab)
             }
@@ -301,6 +302,7 @@ private fun Forecast(favs: FavUi, place: Place, w: Weather?, error: Boolean, not
                 if (!error) item { CircularProgressIndicator(color = Color.White) }
             } else {
                 alertSection(alerts)
+                adviceSection(w)
                 highlightSection(w)
                 hourlySection(w, tab, onTab)
                 dailySection(w, tab)
@@ -360,6 +362,13 @@ private fun LazyListScope.alertSection(alerts: List<Alert>) {
                 Spacer(Modifier.height(8.dp))
             }
         }
+    }
+}
+
+private fun LazyListScope.adviceSection(w: Weather) {
+    item {
+        val list = remember(w) { oneriler(w) }
+        if (list.isNotEmpty()) Card(if (oneriYarin(w)) "YARIN NE YAPMALI" else "BUGÜN NE YAPMALI") { list.forEach { OneriSatiri(it) } }
     }
 }
 
