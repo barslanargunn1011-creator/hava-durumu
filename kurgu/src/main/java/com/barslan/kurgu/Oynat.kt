@@ -60,12 +60,14 @@ class Oynat(c: Context) {
         if (k.tur == Tur.FOTO) { v.playWhenReady = false; aktif = i; beklenen = -1; gorunen = i; if (p.klipler.getOrNull(i + 1)?.tur == Tur.VIDEO) ara(videoSirasi(i + 1), 0, true) }
         else {
             val vi = videoSirasi(i); val yer = ((t - p.baslangic(i)) * k.hiz).toLong().coerceIn(0, maxOf(0, k.son - k.bas - 1)); v.playbackParameters = PlaybackParameters(k.hiz); v.volume = k.ses
-            val yeni = v.currentMediaItemIndex != vi; if (yeni || kotlin.math.abs(v.currentPosition - yer) > 25) ara(vi, yer, tam)
+            val yeni = v.currentMediaItemIndex != vi; if (yeni || tam && kaba || kotlin.math.abs(v.currentPosition - yer) > 25) ara(vi, yer, tam)
             if (gorunen != i) { if (yeni || p.klipler.getOrNull(gorunen)?.tur == Tur.FOTO && v.playbackState != Player.STATE_READY) { beklenen = i; beklemeSonu = System.currentTimeMillis() + 1200 } else { gorunen = i; beklenen = -1 } } else beklenen = -1
             aktif = i; v.playWhenReady = cal
         }
     }
-    private fun ara(i: Int, ms: Long, tam: Boolean) { v.setSeekParameters(if (tam) SeekParameters.EXACT else SeekParameters.CLOSEST_SYNC); v.seekTo(i, ms) }
+    /** Son arama en yakın anahtar kareyeydi; bırakınca aynı an için bile tam kare aranmalı. */
+    private var kaba = false
+    private fun ara(i: Int, ms: Long, tam: Boolean) { kaba = !tam; v.setSeekParameters(if (tam) SeekParameters.EXACT else SeekParameters.CLOSEST_SYNC); v.seekTo(i, ms) }
     private fun muzikBaslat() { val m = p.muzik ?: return; val d = (m.sure - m.bas).coerceAtLeast(500); mz.seekTo(t % d); mz.volume = m.ses; mz.playWhenReady = true }
 
     fun oyna() { if (p.klipler.isEmpty()) return; if (t >= p.toplam - 30) t = 0; kesir = 0.0; oynuyor = true; yerles(true, true); muzikBaslat() }
