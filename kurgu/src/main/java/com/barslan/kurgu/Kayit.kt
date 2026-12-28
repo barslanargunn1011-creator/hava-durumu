@@ -33,6 +33,7 @@ import androidx.media3.common.audio.ChannelMixingAudioProcessor
 import androidx.media3.common.audio.ChannelMixingMatrix
 import androidx.media3.common.audio.DefaultGainProvider
 import androidx.media3.common.audio.GainProcessor
+import androidx.media3.common.audio.SpeedChangingAudioProcessor
 import androidx.media3.common.audio.SpeedProvider
 import androidx.media3.common.C
 import androidx.media3.common.util.GlProgram
@@ -137,7 +138,8 @@ fun kompozisyon(c: Context, p: Proje, kisa: Int): Composition {
         val ses = ArrayList<AudioProcessor>(); val goruntu = ArrayList<Effect>(); val sesli = k.tur == Tur.VIDEO && k.sesli && k.ses > 0.005f
         val m = MediaItem.Builder().setUri(k.uri)
         if (k.tur == Tur.FOTO) m.setImageDurationMs(k.sure) else m.setClippingConfiguration(MediaItem.ClippingConfiguration.Builder().setStartPositionMs(k.bas).setEndPositionMs(k.son).build())
-        if (k.tur == Tur.VIDEO && k.hiz != 1f) { if (sesli) Effects.createExperimentalSpeedChangingEffect(SabitHiz(k.hiz)).let { ses.add(it.first); goruntu.add(it.second) } else goruntu.add(SpeedChangeEffect(k.hiz)) }
+        // Hazır "ses ve görüntü birlikte" efekti klibin videodaki başlangıcını da bölüyor; ilk klip dışında kayıyordu
+        if (k.tur == Tur.VIDEO && k.hiz != 1f) { goruntu.add(SpeedChangeEffect(k.hiz)); if (sesli) ses.add(SpeedChangingAudioProcessor(SabitHiz(k.hiz))) }
         if (sesli && k.ses != 1f) ses.add(kazanc(k.ses))
         if (k.tur == Tur.VIDEO) goruntu.add(FrameDropEffect.createDefaultFrameDropEffect(30f))
         goruntu.add(KareEfekti(k, p.zemin, w, h, p.baslangic(i) * 1000))

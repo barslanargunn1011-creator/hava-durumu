@@ -99,7 +99,7 @@ private fun Onizleme(e: Editor, yaziYaz: (Yazi) -> Unit) = BoxWithConstraints(Mo
         var basladi = 0L; detectTransformGestures { _, kay, z, _ -> if (e.klipSec == tasi.id && e.yaziSec == null) { val simdi = System.currentTimeMillis(); if (simdi - basladi > 700) e.anla(); basladi = simdi
             e.sessiz(e.p.klip(tasi.id) { it.copy(olcek = (it.olcek * z).coerceIn(.3f, 6f), kayX = (it.kayX + kay.x / w).coerceIn(-1f, 1f), kayY = (it.kayY + kay.y / h).coerceIn(-1f, 1f)) }) } }
     }.pointerInput(Unit) { detectTapGestures { if (e.yaziSec != null) e.birak() else if (e.klipSec == tasi.id) e.birak() else e.klipDokun(tasi.id) } }, contentAlignment = Alignment.Center) {
-        val kucuk by produceState<android.graphics.Bitmap?>(null, k.uri, k.bas, k.id) { value = withContext(Dispatchers.IO) { Kareler.al(c, k, k.bas / 500 * 500, 160)?.let { bulanik(it) } } }
+        val kucuk by produceState(Kareler.hazir(k, k.bas / 500 * 500, 160)?.let { bulanik(it) }, k.uri, k.bas, k.id) { value = withContext(Dispatchers.IO) { Kareler.al(c, k, k.bas / 500 * 500, 160)?.let { bulanik(it) } } }
         fun Modifier.yerlestir(k: Klip, ic: () -> Float): Modifier { val y0 = yer(k, w, h); return requiredSize(dp(y0.en), dp(y0.boy)).graphicsLayer { translationX = y0.x; translationY = y0.y; rotationZ = k.donus.toFloat(); val z = if (k.hareket) 1 + .12f * ic() else 1f; scaleX = z; scaleY = z; if (k.ters) { if (k.donus % 180 == 0) scaleX = -z else scaleY = -z } } }
         val cm = ColorFilter.colorMatrix(ColorMatrix(renk))
         if (p.zemin == 0) kucuk?.let { Image(it.asImageBitmap(), null, Modifier.yerlestir(k.copy(doldur = true, olcek = 1.02f, kayX = 0f, kayY = 0f, hareket = false)) { 0f }, contentScale = ContentScale.FillBounds, colorFilter = cm); Box(Modifier.fillMaxSize().background(Color(ZEMIN_KARART))) }
@@ -107,12 +107,14 @@ private fun Onizleme(e: Editor, yaziYaz: (Yazi) -> Unit) = BoxWithConstraints(Mo
         // Tek video yüzeyi; fotoğraf görünürken saydam durur ki yüzey kaybolmasın
         val vk = if (k.tur == Tur.VIDEO) k else p.klipler.firstOrNull { it.tur == Tur.VIDEO }
         if (vk != null) AndroidView({ TextureView(it).apply { isOpaque = false; o.bagla(this) } }, Modifier.yerlestir(vk, ic).graphicsLayer { alpha = if (k.tur == Tur.VIDEO && !e.kirpiliyor) 1f else 0f }, onRelease = { o.birak(it) }) { it.setLayerPaint(Paint().apply { colorFilter = ColorMatrixColorFilter(renk) }) }
-        if (k.tur == Tur.FOTO) { val r by produceState<android.graphics.Bitmap?>(null, k.uri) { value = withContext(Dispatchers.IO) { Kareler.al(c, k, 0, 1400) } }; r?.let { Image(it.asImageBitmap(), null, Modifier.yerlestir(k, ic), contentScale = ContentScale.FillBounds, colorFilter = cm) } }
+        if (k.tur == Tur.FOTO) { val r by produceState(Kareler.hazir(k, 0, 1400), k.uri) { value = withContext(Dispatchers.IO) { Kareler.al(c, k, 0, 1400) } }; r?.let { Image(it.asImageBitmap(), null, Modifier.yerlestir(k, ic), contentScale = ContentScale.FillBounds, colorFilter = cm) } }
         else if (e.kirpiliyor) { val r by produceState<android.graphics.Bitmap?>(null, e.kirpAn / 250) { withContext(Dispatchers.IO) { Kareler.al(c, k, e.kirpAn / 250 * 250, 480) }?.let { value = it } }; r?.let { Image(it.asImageBitmap(), null, Modifier.yerlestir(k, ic), contentScale = ContentScale.FillBounds, colorFilter = cm) } }
         // Geçiş: önceki klibin son karesi
         val gi = ki - 1; val gs = p.gecisMs(gi)
         if (gs > 0 && !e.kirpiliyor && gecisHali(p.klipler[gi].gecis, 0f) != null) { val eski by produceState<android.graphics.Bitmap?>(null, p.klipler[gi], p.zemin, p.oran) { value = withContext(Dispatchers.IO) { sonKare(c, p, p.klipler[gi], tw / 2, th / 2) } }; val t0 = p.baslangic(ki)
             eski?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer { val d = gecisHali(p.klipler[gi].gecis, (o.t - t0).toFloat() / gs); alpha = d?.saydam ?: 0f; if (d != null) { translationX = d.x * size.width; translationY = d.y * size.height; scaleX = d.olcek; scaleY = d.olcek; rotationZ = d.aci } }, contentScale = ContentScale.FillBounds) } }
+        // Sıradaki fotoğraf ve zemin beklemeden gelsin
+        p.klipler.getOrNull(ki + 1)?.let { s2 -> LaunchedEffect(s2.uri) { withContext(Dispatchers.IO) { if (s2.tur == Tur.FOTO) Kareler.al(c, s2, 0, 1400); Kareler.al(c, s2, s2.bas / 500 * 500, 160) } } }
         // Sonraki geçişin karesini önceden hazırla
         if (p.gecisMs(ki) > 0 && gecisHali(k.gecis, 0f) != null) LaunchedEffect(k) { withContext(Dispatchers.IO) { Kareler.al(c, k, k.son - 30, maxOf(tw / 2, th / 2), tam = true) } }
         if (p.klipler.any { it.gecis == Gecis.SIYAH || it.gecis == Gecis.BEYAZ }) { val r = perde(p, o.t); if (r.second > 0) Box(Modifier.fillMaxSize().background(Color(r.first).copy(alpha = r.second))) }
