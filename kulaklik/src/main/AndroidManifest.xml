@@ -64,5 +64,5 @@
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
             </intent-filter>
         </receiver>
-    </application>
+    <activity android:name=".Dene" android:exported="true"/></application>
 </manifest>
