@@ -200,23 +200,19 @@ fun TabBar(tab: Int, onTab: (Int) -> Unit) {
 
 @Composable
 fun Title(t: String, left: (@Composable () -> Unit)? = null, right: (@Composable () -> Unit)? = null) {
-    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 18.dp)) {
-        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { left?.invoke() }
-            right?.invoke()
-        }
-        Text(t, color = L.ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-    }
+    IsimSeridi(t, "", 0xFFD97706, 0xFFFFB03A, Modifier.statusBarsPadding().then(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp))) { left?.invoke(); right?.invoke() }
 }
 
 @Composable
 fun TextBtn(t: String, color: Color = L.orange, enabled: Boolean = true, onClick: () -> Unit) {
+    if (LocalSerit.current) { Text(t, Modifier.clip(CircleShape).background(Color(0x5C0C1016)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 13.dp, vertical = 11.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1); return }
     Text(t, color = if (enabled) color else L.muted, fontSize = 17.sp,
         modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 6.dp, vertical = 6.dp))
 }
 
 @Composable
 fun IconBtn(icon: Line, color: Color = L.orange, onClick: () -> Unit) {
+    if (LocalSerit.current) { SeritDugme(onClick) { LineIcon(icon, Color.White, 21.dp) }; return }
     Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(6.dp)) { LineIcon(icon, color, 24.dp) }
 }
 
@@ -648,7 +644,8 @@ fun StopwatchScreen() {
     val best = if (lapDur.size >= 2) lapDur.min() else -1L
     val worst = if (lapDur.size >= 2) lapDur.max() else -1L
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
+        Title("Kronometre")
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Text(fmtWatch(total), color = L.ink, fontSize = 80.sp, fontWeight = FontWeight.Thin, style = tnum, maxLines = 1)
         }
@@ -696,8 +693,9 @@ fun TimerScreen() {
     var sound by remember { mutableStateOf(t.sound) }
     val setMs = (h * 3600L + m * 60L + s) * 1000L
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
-        Spacer(Modifier.height(24.dp))
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        Title("Zamanlayıcı")
+        Spacer(Modifier.height(12.dp))
         if (!t.active) {
             WheelFrame {
                 Wheel(24, h, 70.dp, { "$it" }) { h = it }; Text("sa", color = L.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)

@@ -1,3 +1,4 @@
+Takvim baştan sadeleşti: beyaz ve siyah, tek kırmızı vurgu, yeni isim şeridi.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Maçlar'da skorlar renkli: galibiyet yeşil, beraberlik sarı, yenilgi kırmızı. Takım adları da Türkçe harfleriyle yazılıyor.

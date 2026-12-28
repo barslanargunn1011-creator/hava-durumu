@@ -114,8 +114,8 @@ fun Dugme(yazi: String, ikon: ImageVector? = null, dolu: Boolean = false, renk: 
     }
 
 @Composable
-fun YuvarlakDugme(ikon: ImageVector, ad: String, boy: Int = 48, renk: Color = Renk.yazi, zemin: Color = Renk.cam, ilk: Boolean = false, m: Modifier = Modifier, tik: () -> Unit) =
-    Kutu(m.size(boy.dp), RoundedCornerShape(50), zemin, ilk = ilk, buyume = 1.1f, tik = tik) { Icon(ikon, ad, Modifier.align(Alignment.Center).size((boy * 0.52f).dp), tint = renk) }
+fun YuvarlakDugme(ikon: ImageVector, ad: String, boy: Int = 48, renk: Color = Renk.yazi, zemin: Color = Renk.cam, ilk: Boolean = false, m: Modifier = Modifier, tik: () -> Unit) { val serit = LocalSerit.current // şeritte ikonun üstünde koyu saydam durur
+    Kutu(m.size(if (serit) 42.dp else boy.dp), RoundedCornerShape(50), if (serit) Color(0x5C0C1016) else zemin, ilk = ilk, buyume = 1.1f, tik = tik) { Icon(ikon, ad, Modifier.align(Alignment.Center).size(if (serit) 22.dp else (boy * 0.52f).dp), tint = if (serit && renk == Renk.yazi) Color.White else renk) } }
 
 @Composable
 fun Cip(yazi: String, secili: Boolean, odakAd: String? = null, ilk: Boolean = false, uzun: (() -> Unit)? = null, tik: () -> Unit) =
@@ -125,10 +125,10 @@ fun Cip(yazi: String, secili: Boolean, odakAd: String? = null, ilk: Boolean = fa
 fun Baslik(t: String, sag: (@Composable () -> Unit)? = null) = Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Yazi1(t, 20.sp, kalin = FontWeight.Bold, m = Modifier.weight(1f), satir = 1); sag?.invoke() }
 
 @Composable
-fun SayfaBasi(t: String, alt: String? = null, geri: (() -> Unit)? = null, sag: @Composable RowScope.() -> Unit = {}) = Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+fun SayfaBasi(t: String, alt: String? = null, geri: (() -> Unit)? = null, sag: (@Composable RowScope.() -> Unit)? = null) = if (!TV && (sag == null || geri == null)) IsimSeridi(t, alt ?: "", 0xFF4348D8, 0xFF38A8E8, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), geri) { sag?.invoke(this) } else Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
     if (geri != null) { YuvarlakDugme(Icons.Outlined.ArrowBackIosNew, "Geri", 44, tik = geri); Spacer(Modifier.width(12.dp)) }
     Column(Modifier.weight(1f)) { Yazi1(t, if (geri == null) 30.sp else 23.sp, kalin = FontWeight.Bold, satir = 1); if (alt != null) Yazi1(alt, 14.sp, Renk.soluk, satir = 1) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = sag)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { sag?.invoke(this) }
 }
 
 @Composable

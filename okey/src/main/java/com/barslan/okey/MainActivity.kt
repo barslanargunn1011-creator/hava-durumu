@@ -84,12 +84,8 @@ class Secim {
 @Composable
 private fun Sayfa(t: Tema, baslik: String, geri: (() -> Unit)?, sag: @Composable () -> Unit = {}, ic: @Composable ColumnScope.() -> Unit) {
     if (geri != null) BackHandler { geri() }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (geri != null) Text("‹", Modifier.clip(RoundedCornerShape(50)).clickable { geri() }.padding(horizontal = 14.dp), color = t.yazi, fontSize = 32.sp, lineHeight = 40.sp)
-            Text(baslik, Modifier.weight(1f), color = t.yazi, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            sag()
-        }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        IsimSeridi(baslik, "", 0xFF0B3D2C, 0xFF2A9068, Modifier.padding(top = 8.dp, bottom = 12.dp), geri) { sag() }
         ic(); Spacer(Modifier.height(24.dp))
     }
 }
@@ -133,7 +129,7 @@ private fun OyunSecimi(s: Secim, t: Tema) {
 private fun Ana(t: Tema) {
     val s = remember { Secim() }
     val c = LocalContext.current
-    Sayfa(t, "Okey", null, { Text("Ayarlar", Modifier.clip(RoundedCornerShape(50)).background(t.dugme).clickable { Kontrol.ekran = Ekran.AYAR }.padding(16.dp, 9.dp), color = t.yazi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }) {
+    Sayfa(t, "Okey", null, { SeritDugme({ Kontrol.ekran = Ekran.AYAR }) { AyarSimgesi() } }) {
         Kontrol.yarim?.let { y ->
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(22.dp)).background(t.vurgu).clickable { Kontrol.devam() }.padding(18.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Yarım kalan oyun: $y", Modifier.weight(1f), color = t.vurguYazi, fontSize = 15.sp); Text("Devam et", color = t.vurguYazi, fontSize = 15.sp, fontWeight = FontWeight.Bold)

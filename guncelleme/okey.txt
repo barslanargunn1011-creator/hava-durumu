@@ -1,3 +1,4 @@
+Yeni isim şeridi ve ayarlar düğmesi.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Yeni: Oyunu kazanınca konfeti patlaması, zafer sesi ve titreşim. Eli bitirince de küçük bir kutlama var.
 Yeni: 101'de elini açtıktan sonra işlek taşların kendiliğinden yerine gidiyor. Istakandaki perlere ve okeye dokunmaz, Ayarlar'dan kapatabilirsin.

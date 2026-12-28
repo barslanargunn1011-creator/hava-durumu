@@ -253,9 +253,11 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
     val currentList = (album?.let { listFor(it, media) } ?: live).filter { KINDS[kind].second(it) }
 
     @Composable
-    fun Header(title: String, back: (() -> Unit)?, subtitle: String? = null) {
+    fun Header(title: String, back: (() -> Unit)?, subtitle: String? = null, yan: androidx.compose.ui.unit.Dp = 16.dp) {
         Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!selecting && !searching) IsimSeridi(title, subtitle ?: "", 0xFF7443E0, 0xFFE0569A, Modifier.padding(start = yan, end = yan, top = 8.dp, bottom = 8.dp), back) {
+                SeritDugme({ searching = true }) { SearchIcon(Color.White) }; SeritDugme({ viewMenu = true }) { LineIcon(Line.DOTS, Color.White, 22.dp) }
+            } else Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 when {
                     selecting -> IconSlot({ selected = emptySet() }) { CloseIcon(Color.White) }
                     back != null -> IconSlot(back) { BackIcon(Color.White) }
@@ -331,13 +333,13 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                     Grid(filtered, selected, { Header(albumTitle(key, media), { back() }, "${shown.size} öge") },
                         ::toggle, ::toggleDay, if (key == "trash") "Çöp kutusu boş." else "Burada bir şey yok.") { open = shown.indexOf(it) }
                 }
-                else -> HorizontalPager(state = tabPager, modifier = Modifier.fillMaxSize(), userScrollEnabled = !selecting) { page ->
+                else -> HorizontalPager(state = tabPager, modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.Top, userScrollEnabled = !selecting) { page ->
                     if (page == 0) Grid(filtered, selected, { Column { Header("Fotoğraflar", null); if (!selecting && !searching && kind == 0) AnilarKarti(live) { anilar = true } } }, ::toggle, ::toggleDay, "Henüz fotoğraf yok.", onPullDown = {
                         // Ana ekranda yukarıdan aşağı çekilince gizli albüm parmak izi ile açılır
                         if (selected.isEmpty()) { if (Vault.unlocked) album = "vault" else Vault.request?.invoke() }
                     }) {
                         open = live.indexOf(it)
-                    } else Albums(media, { Header("Albümler", null) }) {
+                    } else Albums(media, { Header("Albümler", null, yan = 0.dp) }) {
                         if (it == "map" && android.os.Build.VERSION.SDK_INT >= 29 &&
                             context.checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                             askLocation.launch(android.Manifest.permission.ACCESS_MEDIA_LOCATION)

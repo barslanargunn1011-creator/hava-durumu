@@ -1,3 +1,4 @@
+Sayfaların üstünde yeni isim şeridi, düğmeler şeridin içinde.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Arka planda oynatma sürerken olabilecek bir kapanma giderildi.
 Profillere resim geldi: 16 hazır karakter, galeriden fotoğraf ya da listendeki afişler, renkli kenarlar. TV Kumandası ile birlikte çalışır.

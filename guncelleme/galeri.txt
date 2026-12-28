@@ -1,3 +1,4 @@
+Yeni isim şeridi; arama ve daha fazla düğmeleri başlıkla aynı hizada.
 Sayfanın adı arama ve daha fazla düğmeleriyle aynı hizada.
 Sıvı cam: sekmeler arasında kayan saydam cam.
 Sil düğmesi artık fotoğrafın altında, doğrudan ekranda. Silinen yine çöp kutusuna gider.

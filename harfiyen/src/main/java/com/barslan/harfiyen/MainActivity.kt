@@ -67,12 +67,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Sayfa(t: Tema, baslik: String, geri: (() -> Unit)?, sag: @Composable () -> Unit = {}, ic: @Composable ColumnScope.() -> Unit) {
     if (geri != null) BackHandler { geri() }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (geri != null) Text("‹", Modifier.clip(RoundedCornerShape(50)).clickable { geri() }.padding(horizontal = 14.dp), color = t.yazi, fontSize = 32.sp, lineHeight = 40.sp)
-            Text(baslik, Modifier.weight(1f), color = t.yazi, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            sag()
-        }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        IsimSeridi(baslik, "", 0xFF1F5C57, 0xFF3F9A8F, Modifier.padding(top = 8.dp, bottom = 12.dp), geri) { sag() }
         ic(); Spacer(Modifier.height(24.dp))
     }
 }
@@ -112,7 +108,7 @@ private fun Kart(ad: String, acik: String, t: Tema, ana: Boolean = false, alt: @
 @Composable
 private fun Ana(t: Tema) {
     val c = LocalContext.current
-    Sayfa(t, "Harfiyen", null, { Text("Ayarlar", Modifier.clip(RoundedCornerShape(50)).background(t.kart).border(1.dp, t.cizgi, RoundedCornerShape(50)).clickable { Kontrol.git(Ekran.AYAR) }.padding(16.dp, 9.dp), color = t.yazi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }) {
+    Sayfa(t, "Harfiyen", null, { SeritDugme({ Kontrol.git(Ekran.AYAR) }) { AyarSimgesi() } }) {
         val g = Kontrol.gunun
         Kart("Günün kelimesi", when { g.bulundu -> "Bugünkünü ${g.tahminler.size}. denemede buldun"; g.bitti -> "Bugünkü kelime: ${g.gizli.buyuk()}"; g.tahminler.isNotEmpty() -> "Yarım kaldı, ${HAK - g.tahminler.size} hakkın var"; else -> "5 harf, 6 hak. Her gün yeni kelime." }, t, true, {
             val s = Kontrol.seri
