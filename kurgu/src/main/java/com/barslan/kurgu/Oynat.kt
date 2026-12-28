@@ -31,9 +31,12 @@ class Oynat(c: Context) {
 
     init {
         v.addListener(object : Player.Listener {
-            override fun onRenderedFirstFrame() { if (beklenen >= 0) { gorunen = beklenen; beklenen = -1 } }
             override fun onPlayWhenReadyChanged(on: Boolean, neden: Int) { if (!on && neden == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) klipSonu = true else if (!on && oynuyor && neden != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) dur() }
-            override fun onPlaybackStateChanged(d: Int) { if (d == Player.STATE_ENDED) klipSonu = true }
+            override fun onPlaybackStateChanged(d: Int) {
+                if (d == Player.STATE_ENDED) klipSonu = true
+                // Hazır olması, aranan karenin çizildiği anlamına gelir; ilk kare olayı önceki aramadan da gelebiliyor
+                if (d == Player.STATE_READY && beklenen >= 0) { gorunen = beklenen; beklenen = -1 }
+            }
             override fun onPlayerError(e: PlaybackException) { android.util.Log.w("Kurgu", "önizleme", e); hata = true; dur() }
         })
     }
@@ -58,7 +61,7 @@ class Oynat(c: Context) {
         else {
             val vi = videoSirasi(i); val yer = ((t - p.baslangic(i)) * k.hiz).toLong().coerceIn(0, maxOf(0, k.son - k.bas - 1)); v.playbackParameters = PlaybackParameters(k.hiz); v.volume = k.ses
             val yeni = v.currentMediaItemIndex != vi; if (yeni || kotlin.math.abs(v.currentPosition - yer) > 25) ara(vi, yer, tam)
-            if (gorunen != i) { if (yeni || p.klipler.getOrNull(gorunen)?.tur == Tur.FOTO && v.playbackState != Player.STATE_READY) { beklenen = i; beklemeSonu = System.currentTimeMillis() + 500 } else gorunen = i }
+            if (gorunen != i) { if (yeni || p.klipler.getOrNull(gorunen)?.tur == Tur.FOTO && v.playbackState != Player.STATE_READY) { beklenen = i; beklemeSonu = System.currentTimeMillis() + 1200 } else { gorunen = i; beklenen = -1 } } else beklenen = -1
             aktif = i; v.playWhenReady = cal
         }
     }
