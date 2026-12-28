@@ -51,10 +51,10 @@ fun AnaSayfa(r: Rota, izin: Boolean, ac: (Sayfa) -> Unit, sec: (Int) -> Unit, ye
     val sigdir = remember(merkez) { listOfNotNull(merkez) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 130.dp)) {
         Box {
-            Harita(Modifier.fillMaxWidth().height(330.dp).clip(RoundedCornerShape(bottomStart = 38.dp, bottomEnd = 38.dp)), isaretler, sigdir = sigdir, yakinlik = 15.2, ben = ben, etkilesim = false, altBosluk = 60.dp)
+            Harita(Modifier.fillMaxWidth().height(410.dp).clip(RoundedCornerShape(bottomStart = 38.dp, bottomEnd = 38.dp)), isaretler, sigdir = sigdir, yakinlik = 15.2, ben = ben, etkilesim = false, altBosluk = 60.dp)
             // Kaydırma sayfada kalsın; dokununca tam harita açılır
             Box(Modifier.matchParentSize().padding(bottom = 60.dp).clickable { ac(Sayfa.HaritaS(null)) })
-            Row(Modifier.statusBarsPadding().padding(16.dp)) { Spacer(Modifier.weight(1f)); RoundIcon(Line.GEAR) { ac(Sayfa.AyarS) } }
+            IsimSeridi("Durak", l?.let { x -> if (x.isEmpty()) "Ankara toplu taşıma" else "Yakınında ${x.size} durak" } ?: "Ankara toplu taşıma", 0xFFC01F3E, 0xFFE8485F, Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) { SeritDugme({ ac(Sayfa.AyarS) }) { LineIcon(Line.GEAR, Color.White, 20.dp) } }
         }
         Column(Modifier.offset(y = (-56).dp).padding(horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth().glass(p, RoundedCornerShape(30.dp)).background(p.bg.copy(alpha = .75f)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {

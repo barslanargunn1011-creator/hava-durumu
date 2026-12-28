@@ -13,7 +13,7 @@ import java.io.File
 import java.io.FileNotFoundException
 
 /**
- * Dosya Yöneticisi'ni sistemin dosya seçicisine bağlar: diğer uygulamalarda "Dosya seç" dediğinde
+ * Dolap'ı sistemin dosya seçicisine bağlar: diğer uygulamalarda "Dosya seç" dediğinde
  * bu uygulama da kaynak olarak listelenir. Yalnızca okuma; depolama izni yoksa kök gösterilmez.
  */
 class DocsProvider : DocumentsProvider() {
@@ -29,7 +29,7 @@ class DocsProvider : DocumentsProvider() {
             c.addValues(columns, mapOf(
                 Root.COLUMN_ROOT_ID to ROOT_ID,
                 Root.COLUMN_DOCUMENT_ID to root.path,
-                Root.COLUMN_TITLE to "Dosya Yöneticisi",
+                Root.COLUMN_TITLE to "Dolap",
                 Root.COLUMN_SUMMARY to "Dahili depolama",
                 Root.COLUMN_FLAGS to (Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_IS_CHILD),
                 Root.COLUMN_MIME_TYPES to "*/*",

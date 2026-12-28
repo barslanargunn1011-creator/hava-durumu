@@ -47,7 +47,7 @@ fun turRenk(t: String) = RENK[TURLER.indexOf(t).let { if (it < 0) RENK.lastIndex
 @Composable
 fun Ilk(bitti: (String, String) -> Unit) {
     var ad by rememberSaveable { mutableStateOf("") }; var kod by rememberSaveable { mutableStateOf("") }; var var_ by rememberSaveable { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
-    Page("Ev Masrafları", "Evin harcamaları tek yerde") {
+    Page("Yuva", "Evin harcamaları tek yerde") {
         Glass {
             Field("Adın", ad, number = false) { ad = it }; Hint("Masrafı kimin ödediğini göstermek için.")
             SwitchRow("Aile kodum var", var_) { var_ = it }
@@ -65,7 +65,7 @@ private fun duz(k: String) = Kilit.sade(k).chunked(4).joinToString("-")
 fun Ozet(ui: Ui) {
     val ym = YearMonth.now(); val l = ui.d.ay(ym); val t = l.sumOf { it.tutar }; val b = ui.d.o.butce
     val c = LocalContext.current; val yeni by produceState<String?>(null) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { yeniSurum(c) } }
-    Page("Evimiz", ymText(ym) + if (ui.durum.isNotEmpty()) " · ${ui.durum}" else "", trailing = { Round(Icons.Outlined.People, "Eşleştir") { ui.ac("esle") } }) {
+    Page("Yuva", serit = { IsimSeridi("Yuva", ymText(ym) + if (ui.durum.isNotEmpty()) " · ${ui.durum}" else "", 0xFF1857AE, 0xFF3D86E8) { SeritDugme({ ui.ac("esle") }) { Icon(Icons.Outlined.People, "Eşleştir", Modifier.size(21.dp), Color.White) } } }) {
         if (yeni != null) { Glass { Line(Icons.Outlined.SystemUpdate, Accent, "Yeni sürüm var ($yeni)", "İndir, açılan dosyaya dokunup kur. Kayıtların silinmez."); SmallBtn("Güncelle") { guncelle(c) } }; Spacer(Modifier.height(12.dp)) }
         Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(HeroBrush).clickable { ui.ac("butce") }.padding(20.dp)) {
             val ak = Color.White
@@ -249,7 +249,7 @@ fun Esle(ui: Ui, geri: () -> Unit) {
         } else {
             Glass {
                 Hint("Aile kodunuz"); Text(kod, color = Ink, fontSize = 27.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 6.dp))
-                BigBtn("Aileye gönder", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Share) { mesaj("Ev Masrafları uygulamasını kur:\n$LINK\n\nAçınca adını yaz, “Aile kodum var”ı aç ve bu kodu yapıştır:\n$kod") }
+                BigBtn("Aileye gönder", modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Share) { mesaj("Yuva uygulamasını kur:\n$LINK\n\nAçınca adını yaz, “Aile kodum var”ı aç ve bu kodu yapıştır:\n$kod") }
                 Hint("Mesajda indirme linki de var. Kodu başkasıyla paylaşma.", Modifier.padding(top = 8.dp))
             }
             Spacer(Modifier.height(12.dp))

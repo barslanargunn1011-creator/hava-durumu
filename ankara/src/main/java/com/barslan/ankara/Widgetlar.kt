@@ -71,7 +71,7 @@ object WDepo {
 
 /** Widget içeriğini hazırlar. */
 object WCek {
-    private const val AC = "Ankara Ulaşım'ı aç"
+    private const val AC = "Durak'ı aç"
     private fun an(dk: Int) = System.currentTimeMillis() / 60_000 * 60_000 + (dk - Saat.simdi()) * 60_000L
 
     suspend fun veri(c: Context, t: WTur, secim: String?): WVeri? = when (t) {

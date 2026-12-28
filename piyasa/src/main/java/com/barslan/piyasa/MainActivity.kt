@@ -75,26 +75,8 @@ private fun Screen() {
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        // Başlık
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(46.dp).shadow(10.dp, RoundedCornerShape(15.dp)).clip(RoundedCornerShape(15.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFFFE08A), Color(0xFFE0A526)))), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.MonetizationOn, null, tint = Color(0xFF14110A), modifier = Modifier.size(26.dp))
-            }
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text("Altın ve Döviz", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(if (failed) Color(0xFFFF6B6B) else Color(0xFF34D07F)))
-                    Text(
-                        (if (at > 0) "Canlı · " + SimpleDateFormat("HH:mm:ss", Locale("tr", "TR")).format(Date(at)) else "Yükleniyor…") +
-                            if (failed) " · bağlantı hatası" else "",
-                        Modifier.padding(start = 6.dp), color = if (failed) Color(0xFFFF6B6B) else MUTED, fontSize = 12.sp
-                    )
-                }
-            }
-            Box(Modifier.size(44.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(CARD).clickable { tick++ }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Refresh, "Yenile", tint = Color.White, modifier = Modifier.size(22.dp))
-            }
+        IsimSeridi("Piyasa", if (failed) "Bağlantı hatası" + (if (at > 0) " · " + SimpleDateFormat("HH:mm", Locale("tr", "TR")).format(Date(at)) else "") else if (at > 0) "Canlı · " + SimpleDateFormat("HH:mm:ss", Locale("tr", "TR")).format(Date(at)) else "Yükleniyor…", 0xFF9A7208, 0xFFD0A02A) {
+            SeritDugme({ tick++ }) { Icon(Icons.Rounded.Refresh, "Yenile", tint = Color.White, modifier = Modifier.size(22.dp)) }
         }
         // Öne çıkan kalem (Altın: Gram Altın, Döviz: Dolar)
         if (tab != 2) {

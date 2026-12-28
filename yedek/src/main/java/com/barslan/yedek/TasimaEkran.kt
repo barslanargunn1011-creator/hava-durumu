@@ -125,7 +125,7 @@ fun TasimaEkrani(dark: Boolean, geri: () -> Unit) {
                     Hairline(muted)
                     ActionRow("↓", Blue, "Bu yeni telefonum", "Eski telefondaki karekodu okutacağım", true, ink, muted) { mod = 2 }
                 }
-                Not("İki telefon aynı Wi-Fi'da olmalı. Wi-Fi yoksa birinde internet paylaşımını aç, ötekini ona bağla. Veriler telefondan telefona şifreli geçer, internete çıkmaz.\n\nFotoğraf, SMS, arama kaydı ve rehber taşınmaz. Fotoğrafları Dosya Yöneticisi › Telefona gönder ile atabilirsin.", muted)
+                Not("İki telefon aynı Wi-Fi'da olmalı. Wi-Fi yoksa birinde internet paylaşımını aç, ötekini ona bağla. Veriler telefondan telefona şifreli geçer, internete çıkmaz.\n\nFotoğraf, SMS, arama kaydı ve rehber taşınmaz. Fotoğrafları Dolap › Telefona gönder ile atabilirsin.", muted)
             }
             1 -> Eski(card, ink, muted)
             else -> Yeni(card, ink, muted)
@@ -152,11 +152,11 @@ private fun Eski(card: Color, ink: Color, muted: Color) {
     val x = s ?: return
     when (durum) {
         "bitti" -> { Section(card) { Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) { Text("✓", color = Green, fontSize = 56.sp, fontWeight = FontWeight.Bold); Text("Veriler yeni telefona geçti", color = ink, fontSize = 20.sp, fontWeight = FontWeight.Bold) } }
-            Not("Yeni telefonda uygulamaları açıp her şeyin yerinde olduğunu görmeden bu telefonu sıfırlama. Şifreler orada ana şifreni soracak.", muted) }
+            Not("Yeni telefonda uygulamaları açıp her şeyin yerinde olduğunu görmeden bu telefonu sıfırlama. Kasa orada ana şifreni soracak.", muted) }
         "baglandi", "gidiyor" -> Section(card) { Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { Text(if (giden.isEmpty()) "Bağlandı" else "${ad(giden)} gönderiliyor", color = ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold); LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Ekranı kapatma, bu sayfada kal.", color = muted, fontSize = 13.sp) } }
         else -> {
             if (durum == "koptu") Not("Bağlantı koptu. Yeni telefonda karekodu yeniden okut.", Color(0xFFFF453A))
-            if (kurulu(c, "com.barslan.sifre")) Not("Önce şunu kontrol et: Şifreler yeni telefonda ana şifreni sorar. Hatırlamıyorsan bu telefonu sıfırlama.", Color(0xFFFF9F0A))
+            if (kurulu(c, "com.barslan.sifre")) Not("Önce şunu kontrol et: Kasa yeni telefonda ana şifreni sorar. Hatırlamıyorsan bu telefonu sıfırlama.", Color(0xFFFF9F0A))
             Head("1. Yeni telefona Yedekle'yi kur", muted)
             Section(card) { ActionRow("⬇", Blue, if (magaza) "Karekodu gizle" else "Burak Store karekodunu göster", "Yeni telefonun kamerasıyla okut, Store'dan Yedekle'yi yükle", true, ink, muted) { magaza = !magaza }
                 if (magaza) Box(Modifier.fillMaxWidth().padding(bottom = 20.dp), contentAlignment = Alignment.Center) { KareKutu(STORE, 210) } }
@@ -194,7 +194,7 @@ private fun Yeni(card: Color, ink: Color, muted: Color) {
                 Button({ runCatching { c.startActivity(if (store) Intent().setClassName("com.barslan.magaza", "com.barslan.magaza.MainActivity").putExtra("kur", ek.toTypedArray()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) else Intent(Intent.ACTION_VIEW, Uri.parse(STORE))) } }, Modifier.fillMaxWidth()) { Text(if (store) "Hepsini Burak Store'dan kur" else "Önce Burak Store'u indir") }
             } } }
         val not = listOfNotNull(
-            "Şifreler ilk açılışta ana şifreni sorar.".takeIf { "com.barslan.sifre" in al }, "Mektup'ta hesap şifresini bir kez yeniden gir.".takeIf { "com.barslan.eposta" in al }, "Ödemeler'deki kart numaralarını yeniden yaz; güvenlik için eski telefondan çıkmazlar.".takeIf { "com.barslan.abonelik" in al },
+            "Kasa ilk açılışta ana şifreni sorar.".takeIf { "com.barslan.sifre" in al }, "Mektup'ta hesap şifresini bir kez yeniden gir.".takeIf { "com.barslan.eposta" in al }, "Ödemeler'deki kart numaralarını yeniden yaz; güvenlik için eski telefondan çıkmazlar.".takeIf { "com.barslan.abonelik" in al },
             "Uygulamalar izinleri yeniden sorar, ana ekran araçlarını da yeniden eklemen gerekir.")
         Not(not.joinToString("\n"), muted)
         if (ek.isEmpty() && bek.isEmpty()) TextButton({ Alici.sil(c) }, Modifier.padding(horizontal = 24.dp)) { Text("Listeyi temizle") }

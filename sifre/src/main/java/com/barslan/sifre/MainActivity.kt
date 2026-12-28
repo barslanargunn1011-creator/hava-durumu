@@ -61,7 +61,6 @@ import javax.crypto.Cipher
 abstract class SecureActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         window.decorView.filterTouchesWhenObscured = true
         enableEdgeToEdge(); Kasa.init(this)
@@ -119,7 +118,7 @@ fun EntryRow(e: Entry, onClick: () -> Unit) {
 fun Unlock(a: SecureActivity, auto: Boolean = true) {
     val p = LocalPal.current; val scope = rememberCoroutineScope()
     var pass by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }; var err by remember { mutableStateOf<String?>(null) }
-    fun bio() { val c = Kasa.bioCipher(); if (c == null) err = "Parmak izi yenilenmeli: ana şifreyle aç, Ayarlar'dan tekrar aç" else a.biometric("Şifreler kilidini aç", c, { Kasa.bioUnlock(it) }, { err = it }) }
+    fun bio() { val c = Kasa.bioCipher(); if (c == null) err = "Parmak izi yenilenmeli: ana şifreyle aç, Ayarlar'dan tekrar aç" else a.biometric("Kasa kilidini aç", c, { Kasa.bioUnlock(it) }, { err = it }) }
     fun go() {
         if (pass.isEmpty() || busy) return; busy = true; err = null
         scope.launch { val ok = withContext(Dispatchers.Default) { runCatching { Kasa.unlock(pass.toCharArray()) } }; busy = false; if (ok.isFailure) err = "Kasa okunamadı" else if (ok.getOrDefault(false)) pass = "" else { err = "Ana şifre yanlış" } }
@@ -127,7 +126,7 @@ fun Unlock(a: SecureActivity, auto: Boolean = true) {
     // Uygulama öne gelmeden açılan parmak izi penceresi kaybolmasın diye kısa bir bekleme
     LaunchedEffect(Unit) { if (Kasa.bio && auto) { kotlinx.coroutines.delay(400); bio() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
-        LineIcon(Line.LOCK, p.accent, 56.dp); Title("Şifreler")
+        LineIcon(Line.LOCK, p.accent, 56.dp); Title("Kasa")
         if (Kasa.bio) Btn("Parmak iziyle aç", Modifier.fillMaxWidth(), Line.SHIELD) { bio() }
         err?.let { Text(it, color = p.red, fontSize = 14.sp) }
         Field("Ana şifre", pass, secret = true, ime = ImeAction.Done, onDone = ::go) { pass = it }
@@ -176,8 +175,8 @@ private fun Home(a: SecureActivity) {
     Box(Modifier.fillMaxSize()) {
         when (tab) {
             0 -> Column(Modifier.padding(horizontal = 16.dp)) {
-                Row(Modifier.padding(top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Title("Şifreler", Modifier.weight(1f)); RoundIcon(Line.LOCK) { Kasa.lock() }; Spacer(Modifier.width(10.dp)); RoundIcon(Line.PLUS) { edit = Entry("", "", "", "") }
+                IsimSeridi("Kasa", if (l.isEmpty()) "Şifrelerin güvende" else "${l.size} kayıt", 0xFF1F3B73, 0xFF4468B4, Modifier.padding(top = 10.dp, bottom = 12.dp)) {
+                    SeritDugme({ Kasa.lock() }) { LineIcon(Line.LOCK, Color.White, 20.dp) }; SeritDugme({ edit = Entry("", "", "", "") }) { LineIcon(Line.PLUS, Color.White, 20.dp) }
                 }
                 if (l.isNotEmpty()) Search(q) { q = it }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 120.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -222,7 +221,7 @@ private fun ImportCard() {
 private fun DeleteAsk() {
     val c = LocalContext.current; val u = Aktarim.dosya ?: return
     AlertDialog(onDismissRequest = {}, title = { Text(Aktarim.sonuc) }, text = { Text("Şimdi dışa aktarılan dosyayı sil. İçinde bütün şifrelerin açık olarak yazıyor, başka uygulamalar da okuyabilir.") },
-        confirmButton = { TextButton({ val ok = runCatching { DocumentsContract.deleteDocument(c.contentResolver, u) }.getOrDefault(false); toast(c, if (ok) "Dosya silindi. Çöp kutusunda kaldıysa oradan da sil." else "Silinemedi. Dosya Yöneticisi'nden elle sil."); Aktarim.dosya = null }) { Text("Dosyayı sil") } },
+        confirmButton = { TextButton({ val ok = runCatching { DocumentsContract.deleteDocument(c.contentResolver, u) }.getOrDefault(false); toast(c, if (ok) "Dosya silindi. Çöp kutusunda kaldıysa oradan da sil." else "Silinemedi. Dolap'tan elle sil."); Aktarim.dosya = null }) { Text("Dosyayı sil") } },
         dismissButton = { TextButton({ Aktarim.dosya = null }) { Text("Ben silerim") } })
 }
 
@@ -230,7 +229,7 @@ private val clip = Handler(Looper.getMainLooper())
 /** Panoya hassas olarak kopyalar, 45 saniye sonra siler. */
 private fun copy(c: Context, t: String, secret: Boolean) {
     val cm = c.applicationContext.getSystemService(ClipboardManager::class.java)
-    cm.setPrimaryClip(ClipData.newPlainText("Şifreler", t).apply { if (secret) description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) } })
+    cm.setPrimaryClip(ClipData.newPlainText("Kasa", t).apply { if (secret) description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) } })
     if (secret) { clip.removeCallbacksAndMessages(null); clip.postDelayed({ runCatching { cm.clearPrimaryClip() } }, 45_000) }
     Toast.makeText(c, if (secret) "Kopyalandı, 45 saniye sonra silinir" else "Kopyalandı", Toast.LENGTH_SHORT).show()
 }
@@ -309,7 +308,7 @@ private fun Ayarlar(a: SecureActivity) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Title("Ayarlar", Modifier.padding(top = 18.dp))
         Label("Kendiliğinden doldurma")
-        Satir(if (on) "Açık" else "1. Bu uygulamayı seç", if (on) "Tarayıcılarda ve uygulamalarda şifrelerin çıkar" else "Google yerine Şifreler'i seç", Line.CHECK) { runCatching { Kasa.hold(); setAf.launch(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:${c.packageName}"))) }.onFailure { toast(c, "Ayarlar'da \"Otomatik doldurma\" diye ara") } }
+        Satir(if (on) "Açık" else "1. Bu uygulamayı seç", if (on) "Tarayıcılarda ve uygulamalarda şifrelerin çıkar" else "Google yerine Kasa'yı seç", Line.CHECK) { runCatching { Kasa.hold(); setAf.launch(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:${c.packageName}"))) }.onFailure { toast(c, "Ayarlar'da \"Otomatik doldurma\" diye ara") } }
         Satir("2. Chrome'da aç", "\"Başka bir hizmetle otomatik doldur\"u seç, Chrome'u yeniden başlat", Line.GLOBE) {
             runCatching { c.startActivity(Intent(Intent.ACTION_APPLICATION_PREFERENCES).addCategory(Intent.CATEGORY_DEFAULT).addCategory(Intent.CATEGORY_APP_BROWSER).addCategory(Intent.CATEGORY_PREFERENCE).setPackage("com.android.chrome").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { toast(c, "Chrome › Ayarlar › Otomatik doldurma hizmetleri") }
         }

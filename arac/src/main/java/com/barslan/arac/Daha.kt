@@ -65,7 +65,7 @@ fun CarForm(data: Data, old: Car?, save: (Data) -> Unit, back: (() -> Unit)?) {
     var fuel by rememberSaveable { mutableIntStateOf(old?.let { FUEL_SETS.indexOf(it.fuels) }?.coerceAtLeast(0) ?: 0) }
     var km by rememberSaveable { mutableStateOf(num((old?.km ?: 0).toDouble())) }; var guess by rememberSaveable { mutableStateOf(num(old?.petrolGuess ?: 0.0)) }
     var err by remember { mutableStateOf<String?>(null) }
-    Page(if (old != null) "Aracı düzenle" else if (data.cars.isEmpty()) "Araç Takip" else "Araç ekle", if (data.cars.isEmpty()) "Önce aracını ekle" else null, back) {
+    Page(if (old != null) "Aracı düzenle" else if (data.cars.isEmpty()) "Garaj" else "Araç ekle", if (data.cars.isEmpty()) "Önce aracını ekle" else null, back) {
         Glass {
             Field("Aracın adı (ör. Egea)", name, number = false) { name = it }; Field("Plaka (istersen)", plate, number = false) { plate = it.uppercase(TR) }
             Label("Yakıtı"); Chips(listOf("Benzin", "Benzin + LPG", "Mazot"), fuel) { fuel = it }

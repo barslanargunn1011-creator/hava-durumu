@@ -136,8 +136,7 @@ private fun Ara() {
     if (yer) YerSec { yer = false }
     LazyColumn(Modifier.fillMaxSize().imePadding(), liste, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Row(Modifier.padding(top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Title("Market Fiyatları", Modifier.weight(1f))
-                Row(Modifier.glass(p, RoundedCornerShape(18.dp)).clickable { yer = true }.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.LOCATION, p.accent, 16.dp); Text(Depo.konum?.ad ?: "Konum", Modifier.padding(start = 6.dp).widthIn(max = 110.dp), color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+            IsimSeridi("Etiket", Depo.konum?.ad?.let { "$it çevresi" } ?: "Konumunu seç", 0xFF0B7D65, 0xFF17A587, Modifier.padding(top = 10.dp, bottom = 12.dp)) { SeritDugme({ yer = true }) { LineIcon(Line.LOCATION, Color.White, 20.dp) } }
             OutlinedTextField(Ekran.q, { Ekran.q = it }, Modifier.fillMaxWidth(), placeholder = { Text("Ürün ara: bez, süt, çay") }, singleLine = true, shape = RoundedCornerShape(24.dp), leadingIcon = { LineIcon(Line.SEARCH, p.muted, 20.dp) },
                 trailingIcon = if (Ekran.q.isNotEmpty()) ({ Box(Modifier.size(44.dp).clip(CircleShape).clickable { Ekran.temizle() }, contentAlignment = Alignment.Center) { LineIcon(Line.CLOSE, p.muted, 18.dp) } }) else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { odak.clearFocus(); Ekran.ara(Ekran.q) }))
