@@ -11,22 +11,19 @@ def al(u,n=None,b=False):
 T="https://www.tbf.org.tr"
 import sys; sys.path.insert(0,".github")
 from nuxt import coz,sh
-def nuxt(n,h):
-    m=re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>',h,re.S)
-    if not m: print("NUXT YOK",n); return {}
-    open("/tmp/"+n+".json","w").write(m[1]); d=coz("/tmp/"+n+".json")["data"]; print("NUXT",n,list(d)); return d
-d=nuxt("ana",al(T+"/")); mid=None
-for k,v in d.items():
-    if "atch" in k: print("--",k); sh(v); a=json.dumps(v,default=str); m=re.findall(r'"(?:matchId|macId|mac_ID|musabaka_ID|id)": (\d+)',a); print(m[:10]); mid=mid or (m and m[0])
-if mid:
-    for u in ("/mac-detay/"+mid,"/ligler/bsl-2026-2027/mac-detay/"+mid):
-        d=nuxt("mac",al(T+u))
-        for k,v in d.items():
-            if "match" in k: print("--",k); sh(v)
 B="https://www.championsleague.basketball"
 def rsc(h): return "".join(json.loads('"'+x+'"') for x in re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)',h))
-t=rsc(al(B+"/en/games/136223-VILN-SAB"))
-for k in ('"Starter"','"HalfTimeScore"','"FGIM"','"periods"','"referees"','istransformedheadshot','"statistics":','"winLoss"'):
-    i=t.find(k); print("@@",k,i,t.count(k),t[max(0,i-1300):i+1500].replace("\n"," "))
-t=rsc(al(B+"/en/standings"))
-for k in ('"gamesWon"',): i=t.find(k); print("@@",k,i,t.count(k),t[max(0,i-900):i+900])
+from collections import Counter
+h=al(B+"/en/games/136223-VILN-SAB"); t=rsc(h)
+print("GORSEL",Counter(re.sub(r'\d+','N',x) for x in re.findall(r'https://assets\.fiba\.basketball/image/upload/[^"\\\s?]{5,140}',h+t)).most_common(25))
+print("OGELER",sorted(set(re.findall(r'(?:headshot|logo|flag)[a-z_]*--[a-z]+_\d+[^"\\\s?]{0,40}',h+t)))[:20])
+for k in ('"personId":189095','"gameDetails":','"gameInformation"','"teamAPlayers"','"roster":'):
+    for m in list(re.finditer(re.escape(k),t))[:2]: print("@@",k,m.start(),t[max(0,m.start()-250):m.start()+450].replace("\n"," "))
+print(re.findall(r'"([A-Za-z]{3,30})":\[\{"personId"',t))
+E="https://api-live.euroleague.net/"
+for n,u in (("lead","v3/competitions/E/statistics/players/leaders?category=Score&SeasonCode=E2026&SeasonMode=Single&StatisticMode=PerGame&limit=10"),("lead2","v2/competitions/E/seasons/E2026/leaders"),("ust","v3/competitions/U/seasons/U2026/rounds/10/basicstandings"),("uround","v2/competitions/U/seasons/U2026/rounds"),("eround","v2/competitions/E/seasons/E2026/rounds"),("plst","v3/competitions/E/statistics/players/traditional?SeasonMode=Single&SeasonCode=E2026&StatisticMode=PerGame&limit=5"),("clubs","v2/competitions/E/seasons/E2026/clubs"),("ppl","v2/competitions/E/seasons/E2026/clubs/IST/people")):
+    d=al(E+u,"el_"+n+".json"); print("  ",n,d[:900])
+for p in ("ribaund","asist","top-calma","blok","verimlilik","mvp","uclu","ucluk"):
+    h=al("https://www.tbf.org.tr/ligler/bsl-2026-2027/liderler/"+p); m=re.search(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>',h,re.S)
+    if m: open("/tmp/a.json","w").write(m[1]); print("  ",p,[k for k in coz("/tmp/a.json")["data"] if "leaders" in k])
+print("LINK",sorted(set(re.findall(r'liderler/([a-z0-9-]+)',h))))
