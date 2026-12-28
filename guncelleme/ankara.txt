@@ -1,3 +1,4 @@
+Yeni adı Durak. Ana ekranın üstünde isim şeridi. Ayarlar düğmesi şeridin içinde.
 Yeni rota ekranı: üstte harita, altta seçenekler. Yürüyen adam, otobüs ve tren yolculuk sırasıyla hareket eder; dokununca adımlar açılır.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Ana ekran widget'ları (durak, hat, raylı sefer, hızlı rota, hat durumu, yakındaki duraklar), yenilenen ekranlar, otobüslerin yol üstünde göründüğü hat sayfası ve EGO duyuruları.
