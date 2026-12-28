@@ -100,7 +100,7 @@ fun BMacEkrani(m0: BMac, geri: () -> Unit) { val r = R_; val yasam = LocalLifecy
         val m = d?.mac ?: m0; delay(if (m.canli) 20_000 else if (yakin(listOf(m))) 40_000 else 600_000) } } }
     val m = d?.mac ?: m0
     UstCubuk(m.lig.ad, geri) { Dugme(Ik.LIG) { Yol.git(Sayfa.BLigS(m.lig)) } }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 40.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp)) {
         item { BAfis(m, simdi) }
         item { Sekmeler(listOf("Oyuncular", "İstatistik", "Puan", "Bilgi"), sekme, Modifier.padding(vertical = 12.dp)) { sekme = it } }
         val x = d; if (x == null) { item { if (hata) Bos("Maç ayrıntısı alınamadı.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }

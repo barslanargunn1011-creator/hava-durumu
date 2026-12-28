@@ -86,9 +86,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TabelaSeridi(sayfa: SayfaBasligi? = null) { val r = R_; val g = Gun.veri?.takeIf { it.first == gunBasi(System.currentTimeMillis()) }?.second?.flatMap { it.maclar }; val canli = g?.count { it.canli } ?: 0
-    val renk = if (r.koyu) listOf(Color(0xFF0E5A34), Color(0xFF17824B), Color(0xFF24B566)) else listOf(Color(0xFFC40E28), Color(0xFFE30B2C), Color(0xFFFF5A50)); val m = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)
-    if (sayfa != null) Serit(sayfa.ad, "", renk, Color(0xFF12161B), m, sayfa.geri) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (sayfa.ara) SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; sayfa.sag(this) } }
-    else Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", renk, Color(0xFF12161B), m) { SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) } } }
+    val renk = if (r.koyu) listOf(Color(0xFF161D25), Color(0xFF232C36), Color(0xFF323D49)) else listOf(Color(0xFF0E1217), Color(0xFF1B222B), Color(0xFF2A333E)); val m = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)
+    if (sayfa != null) Serit(sayfa.ad, "", renk, m, sayfa.geri) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (sayfa.ara) SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) }; sayfa.sag(this) } }
+    else Serit("Tabela", if (canli > 0) "$canli canlı maç" else if (!g.isNullOrEmpty()) "Bugün ${g.size} maç var" else "Canlı skor ve istatistik", renk, m) { SeritDugme(Ik.ARA) { Yol.git(Sayfa.AraS) } } }
 
 private val SEKME = listOf(Ik.TOP to "Maçlar", Ik.LIG to "Ligler", Ik.YILDIZ to "Favoriler", Ik.AYAR to "Ayarlar")
 

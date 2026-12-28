@@ -20,10 +20,10 @@ import androidx.compose.ui.unit.sp
 
 /** Ana ekranların üstündeki isim şeridi: uygulamanın adı, kısa özet ve sağ köşeden taşan ikonu. */
 @Composable
-fun Serit(ad: String, alt: String, renkler: List<Color>, ikonZemin: Color, m: Modifier = Modifier, geri: (() -> Unit)? = null, dugme: @Composable () -> Unit = {}) =
+fun Serit(ad: String, alt: String, renkler: List<Color>, m: Modifier = Modifier, geri: (() -> Unit)? = null, dugme: @Composable () -> Unit = {}) =
     Box(m.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(24.dp)).background(Brush.horizontalGradient(renkler))) {
-        Box(Modifier.align(Alignment.TopEnd).wrapContentSize(Alignment.TopEnd, unbounded = true).offset(6.dp, (-22).dp).rotate(-12f).size(116.dp).clip(RoundedCornerShape(31.dp)).background(ikonZemin), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(174.dp))
+        Box(Modifier.align(Alignment.TopEnd).wrapContentSize(Alignment.TopEnd, unbounded = true).offset(12.dp, (-27).dp).rotate(-12f).size(128.dp), contentAlignment = Alignment.Center) {
+            Image(painterResource(R.drawable.serit_logo), null, Modifier.requiredSize(192.dp))
         }
         if (geri != null) Row(Modifier.align(Alignment.CenterStart).padding(start = 13.dp, end = 122.dp), verticalAlignment = Alignment.CenterVertically) {
             SeritDugme(Ik.GERI, bas = geri); Spacer(Modifier.width(11.dp))
