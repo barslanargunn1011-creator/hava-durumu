@@ -8,7 +8,7 @@
     <uses-permission android:name="com.barslan.YEDEK" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries><package android:name="com.barslan.abonelik" /></queries>
-    <application android:label="Araç Takip" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
+    <application android:label="Garaj" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

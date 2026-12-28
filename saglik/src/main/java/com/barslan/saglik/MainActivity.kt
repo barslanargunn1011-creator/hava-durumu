@@ -105,12 +105,8 @@ private fun Screen(dark: Boolean, version: Int) {
 
     LazyColumn(Modifier.fillMaxSize().background(bg), contentPadding = PaddingValues(bottom = 40.dp)) {
         item {
-            Row(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Text(today.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", TR)).uppercase(TR), color = muted, fontSize = 13.sp)
-                    Text("Sağlık", color = ink, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                }
-                Text("Ayarlar", color = Pink, fontSize = 17.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { showSettings = true }.padding(6.dp))
+            IsimSeridi("Sağlık", today.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM EEEE", TR)), 0xFFD9143F, 0xFFFF4D72, Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
+                Text("Ayarlar", Modifier.clip(RoundedCornerShape(50)).background(Color(0x38FFFFFF)).clickable { showSettings = true }.padding(horizontal = 12.dp, vertical = 9.dp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         if (!hasSensor || !granted) item {

@@ -46,9 +46,10 @@ fun Glass(modifier: Modifier = Modifier, pad: Int = 16, content: @Composable Col
         .border(1.dp, Color.White, RoundedCornerShape(24.dp)).padding(pad.dp), content = content)
 
 @Composable
-fun Page(title: String, sub: String? = null, onBack: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+fun Page(title: String, sub: String? = null, onBack: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {}, serit: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (serit != null) Box(Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) { serit() }
+        else Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 Round(Icons.Outlined.ArrowBackIosNew, "Geri", onBack); Spacer(Modifier.width(12.dp))
             }

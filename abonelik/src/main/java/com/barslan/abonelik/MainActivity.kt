@@ -348,7 +348,10 @@ fun Summary(subs: List<Sub>, st: Settings, ops: Ops, spent: Double = 0.0) {
     val saved = subs.filter { !it.active && !it.bill }.sumOf { st.toTry(it.monthly, it.currency) }
 
     LazyColumn(contentPadding = PaddingValues(bottom = 170.dp)) {
-        item { Header("Ödemeler", today.format(trFmt)) }
+        item {
+            val ozet = when { late.isNotEmpty() -> "${late.size} gecikmiş ödeme"; upcoming.isNotEmpty() -> upcoming.first().let { (s, d) -> "Sıradaki: ${s.name}, ${daysText(d)}" }; else -> today.format(trFmt) }
+            IsimSeridi("Ödemeler", ozet, 0xFF4B49D1, 0xFF7E78F2, Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
+        }
         item {
             Hero(Modifier.padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

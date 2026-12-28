@@ -1,3 +1,4 @@
+Yeni adı Yuva. Ana ekranın üstünde isim şeridi.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Yeni: Bebek sayfası (bez, mama, sağlık tek dokunuşla). Simge ev ve kalp oldu, ikiden fazla telefon da eşleşebilir.
 Simgenin halkası yenilendi. Yeni sürüm çıkınca Özet ekranında Güncelle düğmesi görünür.

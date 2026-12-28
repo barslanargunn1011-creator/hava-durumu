@@ -1,3 +1,4 @@
+Ana ekranın üstünde isim şeridi.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 2×1 su widget'ı yenilendi: içtikçe dolan bardak, düz zemin, Adımlar'la takım.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

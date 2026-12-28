@@ -1,5 +1,6 @@
 package com.barslan.arac
 
+import androidx.compose.material3.Icon
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -27,8 +28,7 @@ import java.time.YearMonth
 fun HomeScreen(ui: Ui) {
     val car = ui.car; val today = LocalDate.now(); val ym = YearMonth.now()
     val main = car.fuels.sortedByDescending { it == Fuel.LPG }.firstOrNull { Hesap.average(car, it) != null }
-    Page(car.name, listOf(car.plate, kmText(car.curKm), car.fuels.joinToString(" + ") { it.ad }).filter { it.isNotBlank() }.joinToString(" · "),
-        trailing = { Round(Icons.Outlined.SwapHoriz, "Araç değiştir") { ui.open("araclar") } }) {
+    Page("Garaj", serit = { IsimSeridi("Garaj", listOf(car.name, kmText(car.curKm), car.plate).filter { it.isNotBlank() }.joinToString(" · "), 0xFF0B5F42, 0xFF169A6C) { SeritDugme({ ui.open("araclar") }) { Icon(Icons.Outlined.SwapHoriz, "Araç değiştir", Modifier.size(21.dp), Color.White) } } }) {
         Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(HeroBrush).padding(20.dp)) {
             val avg = main?.let { Hesap.average(car, it) }
             Text("Ortalama tüketim" + (main?.takeIf { car.dual }?.let { ", ${it.ad}" } ?: ""), color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp)

@@ -11,7 +11,7 @@
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <package android:name="com.android.chrome" />
     </queries>
-    <application android:label="Şifreler" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false">
+    <application android:label="Kasa" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/AppTheme" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -26,11 +26,11 @@
             </intent-filter>
         </activity>
         <activity android:name=".FillActivity" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:windowSoftInputMode="adjustResize" />
-        <service android:name=".FillService" android:exported="true" android:label="Şifreler" android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+        <service android:name=".FillService" android:exported="true" android:label="Kasa" android:permission="android.permission.BIND_AUTOFILL_SERVICE">
             <intent-filter><action android:name="android.service.autofill.AutofillService" /></intent-filter>
             <meta-data android:name="android.autofill" android:resource="@xml/autofill" />
         </service>
-        <service android:name=".OtoDoldur" android:exported="true" android:label="Şifreler: otomatik doldurma" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <service android:name=".OtoDoldur" android:exported="true" android:label="Kasa: otomatik doldurma" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/otodoldur" />
         </service>

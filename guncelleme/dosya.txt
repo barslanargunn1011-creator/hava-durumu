@@ -1,3 +1,4 @@
+Yeni adı Dolap. Ana ekranın üstünde isim şeridi. Boş alan şeritte yazıyor.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 BuGök'ün yeni adı Prizma Home; yazılar buna göre değişti.
 Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.

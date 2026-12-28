@@ -61,12 +61,12 @@ val APPS = listOf(
     "com.barslan.havadurumu" to "Hava Durumu", "com.barslan.notlar" to "Notlar", "com.barslan.takvim" to "Takvim",
     "com.barslan.abonelik" to "Ödemeler", "com.barslan.saat" to "Saat", "com.barslan.saglik" to "Sağlık",
     "com.barslan.telefon" to "Telefon", "com.barslan.kisiler" to "Kişiler", "com.barslan.mesajlar" to "Mesajlar",
-    "com.barslan.galeri" to "Galeri", "com.barslan.dosyalar" to "Dosya Yöneticisi", "com.barslan.video" to "Video Oynatıcı",
+    "com.barslan.galeri" to "Galeri", "com.barslan.dosyalar" to "Dolap", "com.barslan.video" to "Video Oynatıcı",
     "com.barslan.kulaklik" to "Kulaklık", "com.barslan.spamengel" to "Spam Engel",
-    "com.barslan.piyasa" to "Altın ve Döviz", "com.barslan.hesap" to "Hesap Makinesi", "com.barslan.sistem" to "Sistem Bilgisi",
+    "com.barslan.piyasa" to "Piyasa", "com.barslan.hesap" to "Hesap Makinesi", "com.barslan.sistem" to "Sistem Bilgisi",
     "com.barslan.anaekran" to "Prizma Home (TV)",
-    "com.barslan.kumanda" to "TV Kumandası", "com.barslan.duvar" to "Duvar Kâğıdı", "com.barslan.sifre" to "Şifreler",
-    "com.barslan.ankara" to "Ankara Ulaşım", "com.barslan.mesai" to "Mesailerim", "com.barslan.arac" to "Araç Takip", "com.barslan.tarayici" to "Tarayıcı", "com.barslan.ev" to "Ev Masrafları", "com.barslan.klavye" to "Klavye", "com.barslan.eposta" to "Mektup", "com.barslan.iptv" to "Prizma TV", "com.barslan.okey" to "Okey", "com.barslan.harfiyen" to "Harfiyen", "com.barslan.market" to "Market Fiyatları", "com.barslan.kurgu" to "Video Düzenleyici", "com.barslan.macskor" to "Tabela",)
+    "com.barslan.kumanda" to "TV Kumandası", "com.barslan.duvar" to "Duvar Kâğıdı", "com.barslan.sifre" to "Kasa",
+    "com.barslan.ankara" to "Durak", "com.barslan.mesai" to "Mesailerim", "com.barslan.arac" to "Garaj", "com.barslan.tarayici" to "Tarayıcı", "com.barslan.ev" to "Yuva", "com.barslan.klavye" to "Klavye", "com.barslan.eposta" to "Mektup", "com.barslan.iptv" to "Prizma TV", "com.barslan.okey" to "Okey", "com.barslan.harfiyen" to "Harfiyen", "com.barslan.market" to "Etiket", "com.barslan.kurgu" to "Video Düzenleyici", "com.barslan.macskor" to "Tabela",)
 
 object Backup {
     fun installed(c: Context) = APPS.filter { (p, _) ->

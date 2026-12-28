@@ -111,7 +111,7 @@ object Builder {
     }.build()
 
     @Suppress("DEPRECATION")
-    fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Şifreler kilitli", "Doldurmak için aç")).apply { info(f)?.let { setSaveInfo(it) } }.build()
+    fun locked(c: Context, f: Form): FillResponse = FillResponse.Builder().setAuthentication(f.ids, ask(c, "ac"), view(c, "Kasa kilitli", "Doldurmak için aç")).apply { info(f)?.let { setSaveInfo(it) } }.build()
 
     /** Doldurulacak kod; değişmesine 3 saniyeden az kaldıysa sıradaki. */
     private fun kod(o: Otp) = System.currentTimeMillis().let { o.code(if (o.left(it) < 3000) it + 3000 else it) }
@@ -134,7 +134,7 @@ object Builder {
             val spec = specs.getOrNull(i)
             addDataset(data(c, f, e, if (spec != null && Build.VERSION.SDK_INT >= 30) chip(c, spec, e.user.ifEmpty { e.title }) else null))
         }
-        addDataset(Dataset.Builder(view(c, "Şifrelerde ara", f.label)).apply { f.ids.forEach { setValue(it, null) }; setAuthentication(ask(c, "sec")) }.build())
+        addDataset(Dataset.Builder(view(c, "Kasa'da ara", f.label)).apply { f.ids.forEach { setValue(it, null) }; setAuthentication(ask(c, "sec")) }.build())
         info(f)?.let { setSaveInfo(it) }
     }.build()
 
@@ -151,7 +151,7 @@ class FillService : AutofillService() {
         Kasa.init(this)
         val f = runCatching { Form.of(r.fillContexts.last().structure) }.getOrNull()
         if (f == null || f.pkg == packageName || !Kasa.exists()) return cb.onSuccess(null)
-        // Kasa kilitliyse "Şifreler kilitli" önerisi çıkar; parmak izi yalnızca sen dokununca sorulur
+        // Kasa kilitliyse "Kasa kilitli" önerisi çıkar; parmak izi yalnızca sen dokununca sorulur
         cb.onSuccess(runCatching { if (Kasa.check()) Builder.response(this, f, Kasa.entries, inlineSpecs(r)) else Builder.locked(this, f) }.getOrNull())
     }
 
@@ -168,7 +168,7 @@ class FillService : AutofillService() {
         val n = Entry(Kasa.newId(), f.label.removePrefix("www."), user, f.passText, if (f.site.isNotEmpty()) (if (f.https) "https://" else "http://") + f.site else "", apps = if (f.browser) emptyList() else listOfNotNull(Kasa.appId(f.pkg)), time = System.currentTimeMillis())
         // Android onayı sordu. Giriş ekranı çoğu zaman hemen kapandığı için kendi ekranımıza güvenmeden burada kaydedilir.
         runCatching { if (Kasa.check()) Kasa.keep(n) else Kasa.wait(n) }
-            .onSuccess { Toast.makeText(this, if (Kasa.open) "Şifreler'e kaydedildi" else "Şifreler'i ilk açışında eklenecek", Toast.LENGTH_LONG).show(); cb.onSuccess() }
+            .onSuccess { Toast.makeText(this, if (Kasa.open) "Kasa'ya kaydedildi" else "Kasa'yı ilk açışında eklenecek", Toast.LENGTH_LONG).show(); cb.onSuccess() }
             .onFailure { cb.onFailure("Şifre kaydedilemedi") }
     }
 }

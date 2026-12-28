@@ -6,14 +6,14 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
 
-/** Araç Takip'in MTV'yi buraya eklemesi için. İzin yalnızca aynı imzalı uygulamalarda olur. */
+/** Garaj'in MTV'yi buraya eklemesi için. İzin yalnızca aynı imzalı uygulamalarda olur. */
 class EkleProvider : ContentProvider() {
     override fun onCreate() = true
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         val c = context ?: return null
         // call() manifestteki izne bakmaz, burada denetlenir
         c.enforceCallingPermission("com.barslan.YEDEK", null)
-        // Ev Masrafları: ödendi işaretli faturalar (TL karşılığıyla)
+        // Yuva: ödendi işaretli faturalar (TL karşılığıyla)
         if (method == "odenen") {
             val st = Store.settings(c)
             val a = org.json.JSONArray(); Store.subs(c).filter { it.bill }.forEach { s -> s.paid.forEach { (gun, t) -> a.put(org.json.JSONObject().put("id", s.id).put("ad", s.name).put("gun", gun).put("tutar", st.toTry(if (t > 0) t else s.amount, s.currency))) } }

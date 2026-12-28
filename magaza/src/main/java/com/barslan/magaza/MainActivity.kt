@@ -150,7 +150,7 @@ private fun catIcon(k: String) = when (k) {
 
 private val TR = Locale("tr")
 
-/** Türkçe harf yazmadan da bulunsun: "muz" -> MüzikTube, "sifre" -> Şifreler. */
+/** Türkçe harf yazmadan da bulunsun: "muz" -> MüzikTube, "sifre" -> Kasa. */
 private fun plain(s: String) = java.text.Normalizer.normalize(s.trim().lowercase(TR).replace('ı', 'i'), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 private fun matches(a: App, q: String) = plain(q).let { k -> listOf(a.name, a.about, a.category).any { plain(it).contains(k) } }
 
@@ -199,6 +199,7 @@ private fun Root(startTab: MutableIntState, kur: MutableState<List<App>>) {
                 Aurora(p)
                 when (tab) {
                     HOME -> LazyColumn(state = lists[section], contentPadding = pad, modifier = Modifier.fillMaxSize()) {
+                        item { IsimSeridi("Burak Store", if (updates.isNotEmpty()) "${updates.size} güncelleme var" else "${CATALOG.size} uygulama, reklamsız", 0xFF4B49D1, 0xFF7E78F2, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)) }
                         notices(p)
                         when (section) {
                             0 -> forYou(p, updates, { tab = MINE }, open) { stack.add(it) }
@@ -776,7 +777,7 @@ private fun draw(layers: List<Drawable>, adaptive: Boolean): ImageBitmap {
 /** Bildirimlerde kullanılan simge. */
 fun iconBitmap(c: Context, pkg: String): android.graphics.Bitmap? = runCatching { (installedIcon(c, pkg) ?: builtInIcon(c, pkg))?.asAndroidBitmap() }.getOrNull()
 
-/** Kurulu uygulamanın ana ekranda görünen simgesi: seçilen simge (Ankara Ulaşım) ve günün simgesi (Takvim) dahil. */
+/** Kurulu uygulamanın ana ekranda görünen simgesi: seçilen simge (Durak) ve günün simgesi (Takvim) dahil. */
 private fun installedIcon(c: Context, pkg: String): ImageBitmap? = runCatching {
     val pm = c.packageManager
     val info = pm.getPackageInfo(pkg, 0)

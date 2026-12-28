@@ -276,6 +276,8 @@ private fun Home(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
+            if (selected.isEmpty()) { val yap = todos.count { !it.done }
+                IsimSeridi("Notlar", "${notes.count { !it.trashed }} not" + if (yap > 0) ", $yap yapılacak" else "", 0xFFC47F00, 0xFFEFAF1F, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) }
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (selected.isNotEmpty()) {
                     Text("${selected.size} not seçildi", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = INK, modifier = Modifier.weight(1f).padding(start = 8.dp))
