@@ -21,6 +21,7 @@ const val KIMLIK = "BurakMaclar/1.0 (kisisel Android uygulamasi)"
 object Depo {
     private lateinit var sp: SharedPreferences
     private lateinit var klasor: File
+    private lateinit var uyg: Context
 
     var favoriler by mutableStateOf<List<Takim>>(emptyList()); private set
     var ligler by mutableStateOf<Set<Int>>(emptySet()); private set
@@ -32,7 +33,7 @@ object Depo {
 
     fun kur(c: Context) {
         if (::sp.isInitialized) return
-        sp = c.applicationContext.getSharedPreferences("maclar", 0); klasor = File(c.cacheDir, "veri").apply { mkdirs() }
+        uyg = c.applicationContext; sp = uyg.getSharedPreferences("maclar", 0); klasor = File(c.cacheDir, "veri").apply { mkdirs() }
         favoriler = runCatching { JSONArray(sp.getString("fav", null) ?: ILK).nesneler().map { Coz.takim(it) } }.getOrDefault(emptyList())
         if (!sp.getBoolean("baglum", false)) { if (!favori(-1000)) favoriler = favoriler + Coz.takim(JSONObject(BAGLUM)); yaz(); sp.edit().putBoolean("baglum", true).putString("tl1000", "https://fys.tff.org/TFFUploadFolder/KulupLogolari/012763_120x120.jpg").apply() }
         ligler = (sp.getStringSet("lig", null) ?: setOf("18")).mapNotNull { it.toIntOrNull() }.toSet()
@@ -132,8 +133,8 @@ object Depo {
     suspend fun kadro(slug: String): Pair<Takim, List<KadroOyuncu>> = io { val p = al("/takim/$slug/kadro", 3 * 60 * DK, true); Coz.takim(p.o("selectedTeam")) to Coz.kadro(p) }
     suspend fun takimIsta(slug: String): List<Krallik> = io { Coz.krallik(al("/takim/$slug/istatistikler", 60 * DK, true).liste("data1")) }
     /** Kaynak, sayfası olmayan oyuncuda 404 ya da 500 verir; bu durumda null. */
-    suspend fun oyuncu(slug: String): OyuncuBilgi? = io { try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
-    fun ekOku(ad: String): String? = File(klasor, "ek_" + ad.hashCode().toUInt().toString(36) + "_" + ad.length).takeIf { it.exists() }?.readText()
+    suspend fun oyuncu(slug: String): OyuncuBilgi? = io { if (slug.startsWith("tff:")) Tff.oyuncu(slug.removePrefix("tff:")) else try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
+    fun varlik(ad: String) = uyg.assets.open(ad)
 }
 
 /** Ligler sekmesindeki ligler, önem sırasıyla. Günün maçlarında da bu sıra kullanılır. */

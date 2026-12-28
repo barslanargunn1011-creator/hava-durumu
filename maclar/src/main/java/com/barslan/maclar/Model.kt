@@ -44,7 +44,8 @@ data class LigBilgi(val lig: Int, val sezon: Int, val sezonAd: String, val genel
 data class Krallik(val ad: String, val birim: String, val satir: List<KralSatir>)
 data class KralSatir(val ad: String, val sayi: String, val resim: String, val slug: String, val alt: String = "")
 data class KadroOyuncu(val kisi: Kisi, val no: Int, val foto: String, val mevki: String, val yas: Int, val ulke: String, val bayrak: String, val mac: Int, val gol: Int, val asist: Int, val sari: Int, val kirmizi: Int)
-data class OyuncuBilgi(val ad: String, val foto: String, val no: Int, val yas: Int, val ulke: String, val bayrak: String, val mevki: String, val takim: Takim?, val sezonlar: List<SezonIsta>, val dogum: String = "")
+data class OyuncuBilgi(val ad: String, val foto: String, val no: Int, val yas: Int, val ulke: String, val bayrak: String, val mevki: String, val takim: Takim?, val sezonlar: List<SezonIsta>, val dogum: String = "",
+    val yer: String = "", val sozlesme: String = "", val kariyer: List<Triple<String, String, String>> = emptyList())
 data class SezonIsta(val ad: String, val lig: String, val takim: String, val logo: String, val ozet: List<Pair<String, String>>, val gruplar: List<Pair<String, List<Pair<String, String>>>>)
 
 // ---- JSON yardımcıları: alan yoksa ya da null ise boş döner

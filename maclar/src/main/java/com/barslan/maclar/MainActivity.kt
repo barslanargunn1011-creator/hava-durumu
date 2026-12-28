@@ -141,7 +141,7 @@ private fun AyarlarEkrani() {
             }
         }
         Yazi("Yalnızca beIN'de istatistiği olmayan bir maçın İstatistik sekmesini açınca kullanılır; maç başına en fazla 2 kredi gider. Anahtar telefonunda durur, yalnızca live-football-api.com'a gönderilir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
-        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
+        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Oyuncu bilgileri: Wikidata, tff.org ve Transfermarkt'tan derlenen açık veri (Haziran 2026). Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 8)
         Spacer(Modifier.height(130.dp))
     }
 }

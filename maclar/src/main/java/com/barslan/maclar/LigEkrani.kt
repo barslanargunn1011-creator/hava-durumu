@@ -217,7 +217,7 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
                 if (o.takim != null) Box(Modifier.clip(CircleShape).clickable { Yol.takim(o.takim) }) { Logo(o.takim, 44.dp) }
             }
             OyuncuKunyesi(o, s.slug)
-            if (o.sezonlar.isEmpty()) Bos("Bu oyuncu için istatistik yok.") else {
+            if (o.sezonlar.isEmpty()) { if (o.kariyer.isEmpty()) Bos("Bu oyuncu için istatistik yok.") } else {
                 val yillar = o.sezonlar.map { sezonYili(it.ad) }.distinct(); val yil = sezonYili(o.sezonlar[n.coerceIn(o.sezonlar.indices)].ad)
                 val buYil = o.sezonlar.withIndex().filter { sezonYili(it.value.ad) == yil }
                 fun ligAdi(x: SezonIsta) = x.lig.replace("Trendyol ", "").replace("Ziraat ", "") + if (buYil.count { it.value.lig == x.lig } > 1) " (${x.takim})" else ""
