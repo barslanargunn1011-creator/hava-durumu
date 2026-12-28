@@ -68,8 +68,11 @@ for ad in ("yok","cerceve","kendi"):
         say(hareket(b),ad+" oynuyor")
         dok(((b[0]+b[2])//2,(b[1]+b[3])//2),1); cek(ad+"-2")
         if ad=="yok":
-            x=agac(); p=bul("Duraklat",x); print("dugme",p)
-            if p: dok(p,2); time.sleep(5); say(not hareket(b),"duraklat"); 
+            p=((b[0]+b[2])//2,b[3]-62); dok(p,1); cek("yok-dur"); time.sleep(6); say(not hareket(b),"duraklat düğmesi")
+            dok(((b[0]+b[2])//2,(b[1]+b[3])//2),1); dok(p,1); time.sleep(6); say(hareket(b),"oynat düğmesi")
+        if ad=="kendi":
+            time.sleep(5); dok(((b[0]+b[2])//2,(b[1]+b[3])//2),1); dok((b[2]-62,b[1]+62),3); say(not pip(),"çarpı kapattı")
+            sh(f"am start -n {P}/.MainActivity"); time.sleep(3); say(not hareket((0,300,1080,1200)),"kapatınca video durdu")
     sh(f"am start -n {P}/.MainActivity"); time.sleep(4); say(not pip(),ad+" geri büyüdü"); cek(ad+"-3")
     if ad=="kendi": sh("input keyevent 4"); time.sleep(3); cek("kendi-4")
 l=subprocess.run(["adb","logcat","-b","crash","-d"],capture_output=True,text=True).stdout; print("ÇÖKME" if P in l else "çökme yok",l[:2500])
