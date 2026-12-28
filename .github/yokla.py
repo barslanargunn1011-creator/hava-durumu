@@ -1,28 +1,22 @@
-import urllib.request,json,os,re
+import urllib.request,urllib.parse,json,os,re,html
 UA={"User-Agent":"BurakMaclar/1.0 (kisisel Android uygulamasi)"}
 os.makedirs("c",exist_ok=True)
 def al(u):
-    try: r=urllib.request.urlopen(urllib.request.Request("https://beinsports.com.tr"+u,headers=UA),timeout=25); return r.status,r.read().decode()
+    try: r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=25); return r.status,r.read().decode()
     except Exception as e: return getattr(e,"code",str(e)[:50]),""
-def bul(x,f):
-    if isinstance(x,dict):
-        if f(x): yield x
-        for v in x.values(): yield from bul(v,f)
-    if isinstance(x,list):
-        for v in x: yield from bul(v,f)
-for g in ("2026-12-24","2026-12-27","2026-12-20"):
-    j=json.loads(al(f"/api/livescore?d={g}&s=0")[1]); ms=list(bul(j,lambda x:"homeTeam" in x and "awayTeam" in x)); print(g,len(ms),[x['homeTeam'].get('name') for x in ms][:14])
-    for m in ms[:12]:
-        s,t=al(f"/api/livescore/detail?i={(m.get('matchId') or m.get('id'))}&ai={m['awayTeam']['id']}&hi={m['homeTeam']['id']}")
-        try: d=json.loads(t)
-        except: print(g,"yok",s); continue
-        lu=next(iter(bul(d,lambda x:"lineUps" in x)),{}).get("lineUps") or {}
-        p=list(bul(lu,lambda x:"rewriteId" in x or "playerName" in x)); bos=[x for x in p if not x.get("rewriteId")]
-        print(g,m['homeTeam']['name'],m['awayTeam']['name'],"oyuncu",len(p),"slugsuz",len(bos),[ (x.get('name') or x.get('playerName'),x.get('rewriteId')) for x in p[:2]],flush=True)
-        if g=="2026-12-24" and p:
-            for x in p[:3]+p[-3:]:
-                s,h=al("/oyuncu/"+(x.get("rewriteId") or "yok")); i=h.find('__NEXT_DATA__'); q={}
-                try: q=json.loads(h[h.index('>',i)+1:h.index('</script>',i)])["props"]["pageProps"]
-                except Exception as e: pass
-                k=(q.get("player") or {}); print("   ",x.get("rewriteId"),s,"sezon",len(k.get("seasonalInformation") or []),(k.get("player") or {}).get("name"))
-    if ms: print("ORNEK",json.dumps(lu,ensure_ascii=False)[:700])
+def kirp(x,d=0):
+    if isinstance(x,dict): return {k:kirp(v,d+1) for k,v in x.items()} if d<4 else "{..}"
+    if isinstance(x,list): return [kirp(v,d+1) for v in x[:1]]
+    return x
+for p in ("dusan-vlahovic","halil-dervisoglu"):
+    s,h=al("https://beinsports.com.tr/oyuncu/"+p); i=h.find('__NEXT_DATA__'); q=json.loads(h[h.index('>',i)+1:h.index('</script>',i)])["props"]["pageProps"]
+    k=q["player"]; print(p,list(q.keys()),list(k.keys())); print(json.dumps({a:b for a,b in kirp(k).items() if a!="seasonalInformation"},ensure_ascii=False)[:2500])
+def wd(ad):
+    s,t=al("https://www.wikidata.org/w/api.php?"+urllib.parse.urlencode(dict(action="wbsearchentities",search=ad,language="tr",uselang="tr",type="item",limit=3,format="json"))); l=json.loads(t)["search"] if t else []; print("WD",ad,s,[(x["id"],x.get("description")) for x in l])
+    if l:
+        s,t=al(f"https://www.wikidata.org/w/api.php?action=wbgetentities&ids={l[0]['id']}&props=claims&format=json"); c=json.loads(t)["entities"][l[0]["id"]]["claims"]
+        for a,b in (("P569","dogum"),("P19","yer"),("P2048","boy"),("P2067","kilo"),("P741","ayak"),("P552","el"),("P2446","transfermarkt"),("P413","mevki")):
+            if a in c: print("  ",b,json.dumps(c[a][0]["mainsnak"].get("datavalue",{}).get("value"))[:160])
+for a in ("Dušan Vlahović","Halil Dervişoğlu","Emmanuel Agbadou","Wilfred Ndidi","Rıdvan Yılmaz","Kaan Çinkaya","Umut Nayir","Franculino Djú"): wd(a)
+s,t=al("https://www.live-football-api.com/docs"); t=re.sub(r"(?s)<(script|style|svg).*?</\1>","",t); t=re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]+>"," ",t)))
+for m in list(re.finditer(r"GET /player Returns|GET /player [A-Z]",t))[:3]: print("##",t[m.start():m.start()+1900])
