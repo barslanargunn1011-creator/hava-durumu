@@ -151,7 +151,7 @@ open class BatteryWidget : AppWidgetProvider() {
         private fun fullName(cv: Canvas, p: Paint, t: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, align: Paint.Align, max: Float) {
             p.typeface = face; p.textSize = size
             val fit = max / p.measureText(t).coerceAtLeast(1f)
-            val s = if (fit >= 1f) size else (size * fit).coerceAtLeast(size * 0.68f)
+            val s = if (fit >= 1f) size else (size * fit).coerceAtLeast(size * 0.8f)
             p.textSize = s; p.textScaleX = (max / p.measureText(t).coerceAtLeast(1f)).coerceAtMost(1f)
             text(cv, p, t, x, y - (size - s) * 0.35f, s, color, face, align)
             p.textScaleX = 1f
@@ -195,12 +195,12 @@ open class BatteryWidget : AppWidgetProvider() {
                     fullName(cv, p, name, tx, h / 2 + 15f * k, 10.5f * k, 0xFFA0A0A8.toInt(), MEDIUM, Paint.Align.LEFT, w - tx - 10f)
                 } else {
                     val top = (h - 57f * k) / 2
-                    fullName(cv, p, name, w / 2, top + 13.2f * k, 10.5f * k, WHITE, BOLD, Paint.Align.CENTER, w - 24f)
+                    fullName(cv, p, name, w / 2, top + 12.2f * k, 8.8f * k, WHITE, MEDIUM, Paint.Align.CENTER, w - 32f)
                     listOf(st.left to st.chL, st.right to st.chR, st.case to st.chCase).forEachIndexed { i, (level, charging) ->
-                        val x = w / 2 + (i - 1) * w * 0.29f; val y = top + 28.7f * k
+                        val x = w / 2 + (i - 1) * w * 0.29f; val y = top + 29.4f * k
                         ring(x, y, level, charging, 9.6f * k, 2.7f * k)
                         if (i == 2) case(cv, p, x, y, 10.5f * k, WHITE, INK) else bud(cv, p, x, y, 10.5f * k, WHITE, i == 1)
-                        text(cv, p, percent(level, charging), x, top + 51.5f * k, 9.5f * k, WHITE, BOLD, Paint.Align.CENTER)
+                        text(cv, p, percent(level, charging), x, top + 51.8f * k, 9.5f * k, WHITE, BOLD, Paint.Align.CENTER)
                     }
                 }
             }
