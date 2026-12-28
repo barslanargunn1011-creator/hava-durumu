@@ -58,6 +58,7 @@ object Calls {
     val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, newState: Int) {
             if (call == current) state = newState
+            service?.surenBildirim()
         }
     }
 
@@ -140,6 +141,7 @@ class CallService : InCallService() {
         Calls.state = call.state
         val open = Intent(this, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (call.state == Call.STATE_RINGING) showIncoming(call, open) else startActivity(open)
+        surenBildirim()
     }
 
     override fun onCallRemoved(call: Call) {
@@ -147,7 +149,8 @@ class CallService : InCallService() {
         call.unregisterCallback(Calls.callback)
         Calls.list.remove(call)
         Calls.state = Calls.current?.state ?: Call.STATE_DISCONNECTED
-        if (Calls.list.isEmpty()) getSystemService(NotificationManager::class.java).cancel(1)
+        if (Calls.list.none { it.state == Call.STATE_RINGING }) getSystemService(NotificationManager::class.java).cancel(1)
+        surenBildirim()
         // Arama kaydı biraz geç yazılır; widget'ı kısa bir süre sonra yenile
         android.os.Handler(mainLooper).postDelayed({ Thread { runCatching { refreshPhoneWidgets(applicationContext) } }.start() }, 2500)
     }
@@ -155,6 +158,28 @@ class CallService : InCallService() {
     override fun onCallAudioStateChanged(audioState: CallAudioState) {
         Calls.muted = audioState.isMuted
         Calls.speaker = audioState.route == CallAudioState.ROUTE_SPEAKER
+        surenBildirim()
+    }
+
+    /** Süren görüşme: kişi, süre ve Kapat, Hoparlör, Sessiz düğmeleri. Dokununca arama ekranına döner; görüşme bitince kalkar. */
+    fun surenBildirim() {
+        val nm = getSystemService(NotificationManager::class.java)
+        val call = Calls.list.lastOrNull { it.state !in setOf(Call.STATE_RINGING, Call.STATE_DISCONNECTING, Call.STATE_DISCONNECTED) } ?: run { nm.cancel(SUREN); return }
+        nm.createNotificationChannel(NotificationChannel("suren", "Süren görüşme", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false); setShowBadge(false) })
+        val number = Calls.number(call); val suruyor = call.state == Call.STATE_ACTIVE; val basla = call.details?.connectTimeMillis?.takeIf { it > 0 }
+        fun dugme(ad: String, is_: String) = Notification.Action.Builder(null, ad, PendingIntent.getBroadcast(this, 0, Intent(this, GorusmeDugmesi::class.java).setAction(is_), PendingIntent.FLAG_IMMUTABLE)).build()
+        val open = Intent(this, InCallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val n = Notification.Builder(this, "suren")
+            .setSmallIcon(R.drawable.ic_call)
+            .setContentTitle(nameFor(this, number) ?: companyName(number) ?: number.takeIf { it.isNotBlank() }?.let { prettyNumber(it) } ?: "Gizli numara")
+            .setContentText(when { call.state == Call.STATE_HOLDING -> "Beklemede"; suruyor -> "Görüşme sürüyor"; else -> "Aranıyor…" })
+            .setCategory(Notification.CATEGORY_CALL).setColor(0xFF1F9D57.toInt())
+            .setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setShowWhen(suruyor && basla != null).setUsesChronometer(suruyor && basla != null).setWhen(basla ?: System.currentTimeMillis())
+            .setContentIntent(PendingIntent.getActivity(this, 3, open, PendingIntent.FLAG_IMMUTABLE))
+            .addAction(dugme("Kapat", "kapat")).addAction(dugme(if (Calls.speaker) "Hoparlörü kapat" else "Hoparlör", "hoparlor")).addAction(dugme(if (Calls.muted) "Sesi aç" else "Sessiz", "sessiz"))
+            .build()
+        runCatching { nm.notify(SUREN, n) }
     }
 
     /** Gelen arama: ekran kilitliyse tam ekran bildirim, değilse doğrudan arama ekranı. */
@@ -175,6 +200,20 @@ class CallService : InCallService() {
         manager.notify(1, n)
         val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
         if (!locked) runCatching { startActivity(open) }
+    }
+}
+
+private const val SUREN = 3
+
+/** Süren görüşme bildirimindeki düğmeler. */
+class GorusmeDugmesi : android.content.BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        val s = Calls.service ?: return
+        when (i.action) {
+            "kapat" -> Calls.list.lastOrNull { it.state != Call.STATE_RINGING }?.disconnect()
+            "hoparlor" -> s.setAudioRoute(if (Calls.speaker) CallAudioState.ROUTE_WIRED_OR_EARPIECE else CallAudioState.ROUTE_SPEAKER)
+            "sessiz" -> s.setMuted(!Calls.muted)
+        }
     }
 }
 
