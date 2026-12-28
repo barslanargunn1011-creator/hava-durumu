@@ -217,7 +217,7 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(r.afis).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Foto(o.foto, 96.dp, o.no, Color.White); Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) { Yazi(o.ad, renk = Color.White, boy = 20.sp, kalin = FontWeight.ExtraBold, satir = 2); Yazi(listOf(if (o.no > 0) "#${o.no}" else "", o.mevki, if (o.yas > 0) "${o.yas} yaş" else "").filter { it.isNotEmpty() }.joinToString("  ·  "), Modifier.padding(top = 4.dp), Color(0xCCFFFFFF), 14.sp)
-                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 18.dp); Spacer(Modifier.width(6.dp)) }; Yazi(o.ulke, renk = Color(0xCCFFFFFF), boy = 13.sp) } }
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 18.dp); Spacer(Modifier.width(6.dp)) }; Yazi(listOf(o.ulke, if (o.takim?.logo.isNullOrEmpty()) o.takim?.ad.orEmpty() else "").filter { it.isNotEmpty() }.joinToString("  ·  "), renk = Color(0xCCFFFFFF), boy = 13.sp, satir = 2) } }
                 if (o.takim != null) Box(Modifier.clip(CircleShape).clickable { Yol.takim(o.takim) }) { Logo(o.takim, 44.dp) }
             }
             OyuncuKunyesi(o, s.slug)

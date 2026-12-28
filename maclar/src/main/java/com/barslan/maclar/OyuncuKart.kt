@@ -55,12 +55,11 @@ fun OyuncuKunyesi(o: OyuncuBilgi, slug: String) { val r = R_; val tff = slug.sta
         Kutucuk("Doğum tarihi", if (o.dogum.length >= 10) tarihYazi(o.dogum) + if (o.yas > 0) " (${o.yas})" else "" else if (o.yas > 0) "${o.yas} yaş" else "", Ik.TAKVIM),
         Kutucuk("Boy, kilo", listOf(if (boy > 0) "$boy cm" else "", if (kilo > 0) "$kilo kg" else "").filter { it.isNotEmpty() }.joinToString(", "), Ik.BOY, bitti = wBitti && xBitti),
         Kutucuk("Pozisyon", o.mevki, Ik.SAHA), Kutucuk("Ayak", d?.ayak.orEmpty(), Ik.KRAMPON, bitti = xBitti),
-        Kutucuk("Kulüp", o.takim?.ad.orEmpty(), Ik.KALKAN, o.takim?.logo.orEmpty()), Kutucuk("Sözleşme bitişi", tarihYazi(soz), Ik.TAKVIM, bitti = sBitti && xBitti),
-        Kutucuk("Piyasa değeri (Haz 2026)", d?.deger?.takeIf { it > 0 }?.let { "%,d €".format(TR, it * 1000L) }.orEmpty(), Ik.EURO, bitti = xBitti))
+        Kutucuk("Sözleşme bitişi", tarihYazi(soz), Ik.TAKVIM, bitti = sBitti && xBitti), Kutucuk("Piyasa değeri (Haz 2026)", d?.deger?.takeIf { it > 0 }?.let { "%,d €".format(TR, it * 1000L) }.orEmpty(), Ik.EURO, bitti = xBitti))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         l.chunked(2).forEach { s -> Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             s.forEach { k -> val var_ = k.deger.isNotEmpty()
-                Column(Modifier.weight(1f).fillMaxHeight().kart(r, 18.dp).then(if (k.ad == "Kulüp" && o.takim?.slug?.isNotEmpty() == true) Modifier.clickable { Yol.takim(o.takim!!) } else Modifier).padding(14.dp, 11.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().kart(r, 18.dp).padding(14.dp, 11.dp)) {
                 Yazi(k.ad, renk = r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold)
                 Row(Modifier.padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) { if (k.resim.isNotEmpty()) Resim(k.resim, 24.dp) else Ikon(k.ikon, if (var_) r.vurgu else r.soluk, 24.dp)
                     Yazi(if (var_) k.deger else if (k.bitti) "Bilinmiyor" else "…", Modifier.padding(start = 10.dp), if (var_) r.yazi else r.soluk, 14.sp, if (var_) FontWeight.SemiBold else FontWeight.Normal, satir = 2) }
