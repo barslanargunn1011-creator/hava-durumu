@@ -1,0 +1,44 @@
+Trendyol Süper Lig 18
+Ziraat Türkiye Kupası 97
+Trendyol 1. Lig 20
+UEFA Şampiyonlar Ligi 36
+UEFA Avrupa Ligi 36
+UEFA Konferans Ligi 36
+Premier League 20
+LaLiga 20
+Serie A 20
+Bundesliga 18
+Ligue 1 18
+Portekiz Ligi 18
+Eredivisie 18
+Championship 24
+2. Bundesliga 18
+LaLiga 2 0
+Serie B 0
+Ligue 2 18
+Belçika 1. Ligi 18
+UEFA Uluslar Ligi 55
+2026 Dünya Kupası 93
+takim 432
+oyuncu 4920 bos kadro 107
+976 grup {'3541': '\r\n                    Beyaz\r\n                ', '3542': '\r\n                    Kırmızı\r\n                '}
+976 3541 takim 18 mac 578 oyuncu 947
+976 3542 takim 17 mac 578 oyuncu 947
+971 grup {'3543': '\r\n                    01\r\n                ', '3544': '\r\n                    02\r\n                ', '3545': '\r\n                    03\r\n                '}
+971 3543 takim 18 mac 918 oyuncu 2486
+971 3544 takim 18 mac 918 oyuncu 2486
+971 3545 takim 18 mac 918 oyuncu 2486
+1596 grup {'3938': '\r\n                    1. GRUP\r\n                ', '3939': '\r\n                    2. GRUP\r\n                ', '3940': '\r\n                    3. GRUP\r\n                ', '3941': '\r\n                    4. GRUP\r\n                ', '3942': '\r\n                    5. GRUP\r\n                ', '3943': '\r\n                    6. GRUP\r\n                ', '3944': '\r\n                    7. GRUP\r\n                ', '3945': '\r\n                    8. GRUP\r\n                ', '3946': '\r\n                    9. GRUP\r\n                ', '3947': '\r\n                    10. GRUP\r\n                ', '3948': '\r\n                    11. GRUP\r\n                ', '3949': '\r\n                    12. GRUP\r\n                '}
+1596 3938 takim 12 mac 12 oyuncu 2735
+1596 3939 takim 11 mac 10 oyuncu 2902
+1596 3940 takim 14 mac 14 oyuncu 3190
+1596 3941 takim 12 mac 12 oyuncu 3452
+1596 3942 takim 11 mac 10 oyuncu 3680
+1596 3943 takim 12 mac 12 oyuncu 3937
+1596 3944 takim 14 mac 14 oyuncu 4213
+1596 3945 takim 13 mac 12 oyuncu 4462
+1596 3946 takim 11 mac 10 oyuncu 4642
+1596 3947 takim 14 mac 14 oyuncu 4951
+1596 3948 takim 13 mac 12 oyuncu 5217
+1596 3949 takim 13 mac 8 oyuncu 5424
+alt lig takim 239 oyuncu 5424 boyut 573500
