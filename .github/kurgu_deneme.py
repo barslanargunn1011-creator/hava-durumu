@@ -35,13 +35,9 @@ if m: bas(m[1],9)
 x=agac(); cek("p3"); print("TAMAM" if "Klip ekle" in x else "EKSIK","seçiciden düzenleyici")
 def ust(): return int(re.search(r'text="(\d:\d\d) / (\d:\d\d)"[^>]*bounds="\[\d+,(\d+)\]',agac())[3])+190
 def sure(): return re.search(r'text="(\d:\d\d / \d:\d\d)"',agac())[1]
-y=ust(); print("süre",sure()); bas("Yazı",2); sh("input text Deneme"); time.sleep(1); bas("Tamam",3); x=agac(); cek("p4-yazi"); print("TAMAM" if 'content-desc="Deneme"' in x and "Dolu" in x else "EKSIK","yazı eklendi"); bas("Dolu"); bas("Tamam"); cek("p5")
-m=re.search(r'content-desc="Deneme"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',agac())
-if m: a,b,c2,d=map(int,m.groups()); sh(f"input swipe {(a+c2)//2} {(b+d)//2} {(a+c2)//2+60} {(b+d)//2-500} 700"); time.sleep(1); n=re.search(r'content-desc="Deneme"[^>]*bounds="\[(\d+),(\d+)\]',agac()); print("TAMAM" if n and int(n[2])<b-300 else "EKSIK","yazı sürüklendi",m.groups(),n and n.groups())
-sh("input tap 540 300"); time.sleep(1); y=ust(); sh(f"input tap 640 {y}"); time.sleep(1.5); cek("p6-secili"); s1=sure()
-import subprocess as sp
-from PIL import Image
-im=Image.open("ekran/p6-secili.png").convert("RGB"); xs=[q for q in range(560,1079) if im.getpixel((q,y-60))[0]>240 and 60<im.getpixel((q,y-60))[1]<95 and 95<im.getpixel((q,y-60))[2]<125]; print("kenar",xs[:1],xs[-1:])
-if xs: sh(f"input swipe {xs[-1]-15} {y} {xs[-1]-165} {y} 900"); time.sleep(3); cek("p7-kirpik"); print("TAMAM" if sure()!=s1 else "EKSIK","kırpma",s1,sure())
-sh("input tap 540 300"); time.sleep(1); bas("Kaydet",2); cek("p8"); sh("input keyevent 4"); time.sleep(1); sh("input keyevent 4"); time.sleep(3); cek("p9")
+y=ust(); s1=sure(); print("süre",s1); sh(f"input tap 640 {y}"); time.sleep(1.5); cek("q1")
+sh(f"input swipe 528 {y} 728 {y} 1200"); time.sleep(3); cek("q2"); s2=sure(); print("TAMAM" if s1!=s2 else "EKSIK","baştan kırpma",s1,s2)
+sh(f"input swipe 900 {y+260} 900 {y+260} 100"); sh("input keyevent 4"); time.sleep(1)
+for _ in range(2): sh(f"input swipe 1000 {y} 500 {y} 500"); time.sleep(2)
+bas("Böl"); time.sleep(1); print("süre",sure()); sh(f"input tap 480 {y}"); time.sleep(1.5); cek("q3"); sh(f"input swipe 554 {y} 404 {y} 1200"); time.sleep(3); cek("q4"); s3=sure(); print("TAMAM" if s3.split("/")[1]!=s2.split("/")[1] else "EKSIK","sondan kırpma",s2,s3); bas("Geri al",3); print("geri alınca",sure()); bas("Sil",3); print("silince",sure())
 l=adb("logcat","-b","crash","-d"); print("ÇÖKME" if P in l else "çökme yok"); print(l[:4000]); print("\n".join(z for z in adb("logcat","-d").splitlines() if " Kurgu" in z)[-2000:])
