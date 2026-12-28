@@ -47,6 +47,7 @@ try:
         bas(g); time.sleep(8)
     ac(); time.sleep(8)
     def ist(ad,*t): bas('Ligler'); bas('LaLiga') or (kaydir(700),bas('LaLiga')); time.sleep(6); bas('Fikstür'); time.sleep(5); p=bul('MS'); p or (sh('input tap 90 475'),time.sleep(4)); p=p or bul('MS'); p and sh(f'input tap 500 {p[1]}'); time.sleep(6); bas('İstatistik'); time.sleep(8); bak(ad,*t); ek(ad.replace(' ','_')); geri(); geri()
+    gunsec('27'); bas('Chelsea'); time.sleep(7); bas('Kadro'); time.sleep(2); [kaydir(1300) for _ in range(3)]; ek('yedek'); geri()
     ist('anahtarsiz','Kaynak bu maç için')
     bas('Ayarlar'); ek('ayar'); bas('Anahtarı buraya yapıştır'); sh('input text yanlis'); time.sleep(1); ek('yazarken'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); ist('yanlis anahtar','Anahtar kabul edilmedi')
     bas('Ayarlar'); bas('Sil'); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); ist('ek istatistik','İsabetli Şut','kalan kredi 498'); ist('saklanan','kalan kredi 498'); bas('Ayarlar'); bak('kredi','Kalan kredi: 498'); ek('kredi')

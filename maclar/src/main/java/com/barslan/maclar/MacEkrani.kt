@@ -220,9 +220,9 @@ private fun SahaSirasi(l: List<Oyuncu>, d: Detay) = Row(Modifier.fillMaxWidth().
 private fun Listeler(d: Detay, ilk: Boolean) { val r = R_
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { for ((t, z) in listOf(d.mac.ev to d.ev, d.mac.dep to d.dep)) Column(Modifier.weight(1f).kart(r).padding(12.dp, 8.dp)) {
         Yazi(t.ad + if (ilk) " ilk 11" else " yedekler", Modifier.padding(vertical = 6.dp), r.soluk, 12.sp, FontWeight.Bold)
-        z.oyuncular.filter { it.ilk == ilk }.sortedBy { o -> if (ilk) 0 else izler(d, o.kisi.id).girdi.let { if (it == 0) 999 else it } }.forEach { o -> val i = izler(d, o.kisi.id)
+        z.oyuncular.filter { it.ilk == ilk }.sortedBy { o -> if (ilk) 0 else if (o.no > 0) o.no else 999 }.forEach { o -> val i = izler(d, o.kisi.id)
             Row(Modifier.fillMaxWidth().clickable(o.kisi.slug.isNotEmpty()) { Yol.oyuncu(o.kisi) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Foto(o.foto, 32.dp, o.no); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Yazi(soyad(o.kisi.ad), boy = 13.sp, kalin = FontWeight.Medium); Yazi(if (i.girdi > 0) "↑ ${i.girdi}'" else if (i.cikti > 0) "↓ ${i.cikti}'" else "${o.no}", renk = if (i.girdi > 0) r.yesil else if (i.cikti > 0) r.kirmizi else r.soluk, boy = 11.sp) }
+                Foto(o.foto, 32.dp, o.no); Spacer(Modifier.width(8.dp)); Column(Modifier.weight(1f)) { Yazi(soyad(o.kisi.ad), boy = 13.sp, kalin = FontWeight.Medium); Row { if (o.no > 0) Yazi("${o.no}", Modifier.padding(end = 6.dp), r.soluk, 11.sp, FontWeight.Bold); if (i.girdi > 0) Yazi("↑ ${i.girdi}'", Modifier.padding(end = 6.dp), r.yesil, 11.sp); if (i.cikti > 0) Yazi("↓ ${i.cikti}'", renk = r.kirmizi, boy = 11.sp) } }
                 if (i.gol > 0) Isaret(Tur.GOL); if (i.kirmizi) Isaret(Tur.KIRMIZI) else if (i.sari) Isaret(Tur.SARI)
             } }
         if (z.hoca.isNotEmpty() && !ilk) { Cizgi(); Yazi("Teknik direktör", Modifier.padding(top = 8.dp), r.soluk, 11.sp); Yazi(z.hoca, Modifier.padding(bottom = 6.dp), boy = 13.sp, kalin = FontWeight.SemiBold, satir = 2) }
