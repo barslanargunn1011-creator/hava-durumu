@@ -1,0 +1,1 @@
+Yeni uygulama: canlı skor, kadrolar, oyuncu fotoğrafları, istatistik, puan durumu, gol krallığı ve favori takımına gol bildirimi. Koyu ve açık görünüm.

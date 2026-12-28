@@ -1,0 +1,178 @@
+package com.barslan.maclar
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+
+/** İki görünüm: koyuda "Gece sahası" (yeşil), açıkta "Aydınlık" (kırmızı). */
+class Renk(val koyu: Boolean) {
+    val zemin = if (koyu) Color(0xFF0B0F12) else Color(0xFFF3F5F9)
+    val kart = if (koyu) Color(0xFF181E22) else Color.White
+    val kart2 = if (koyu) Color(0xFF232B30) else Color(0xFFEDF0F5)
+    val yazi = if (koyu) Color.White else Color(0xFF11151D)
+    val soluk = if (koyu) Color(0xFF9AA7B1) else Color(0xFF626B78)
+    val vurgu = if (koyu) Color(0xFF38E07B) else Color(0xFFE30B2C)
+    val vurguUstu = if (koyu) Color(0xFF06210F) else Color.White
+    val cizgi = if (koyu) Color(0x14FFFFFF) else Color(0xFFE9ECF2)
+    val yesil = if (koyu) Color(0xFF38E07B) else Color(0xFF128A4B)
+    val kirmizi = if (koyu) Color(0xFFFF5B63) else Color(0xFFD3122A)
+    val afis = if (koyu) Brush.linearGradient(listOf(Color(0xFF17432E), Color(0xFF10202B))) else Brush.linearGradient(listOf(Color(0xFF15181F), Color(0xFF343A48)))
+}
+val LocalRenk = staticCompositionLocalOf { Renk(true) }
+val R_ @Composable get() = LocalRenk.current
+
+@Composable
+fun Tema(koyu: Boolean, icerik: @Composable () -> Unit) {
+    val r = remember(koyu) { Renk(koyu) }
+    CompositionLocalProvider(LocalRenk provides r) {
+        MaterialTheme(colorScheme = if (koyu) darkColorScheme(primary = r.vurgu) else lightColorScheme(primary = r.vurgu)) {
+            Box(Modifier.fillMaxSize().background(r.zemin)) {
+                if (koyu) Canvas(Modifier.fillMaxSize()) { val o = Offset(size.width / 2, 0f); drawCircle(Brush.radialGradient(listOf(Color(0xFF1D3A2D), Color(0x001D3A2D)), o, size.width * 1.1f), size.width * 1.1f, o) }
+                icerik()
+            }
+        }
+    }
+}
+
+@Composable
+fun Yazi(t: String, m: Modifier = Modifier, renk: Color = R_.yazi, boy: TextUnit = 15.sp, kalin: FontWeight = FontWeight.Normal, hiza: TextAlign? = null, satir: Int = 1) =
+    Text(t, m, color = renk, fontSize = boy, fontWeight = kalin, textAlign = hiza, maxLines = satir, overflow = TextOverflow.Ellipsis, lineHeight = boy * 1.3f)
+
+fun Modifier.kart(r: Renk, k: Dp = 22.dp) = clip(RoundedCornerShape(k)).background(r.kart)
+
+@Composable
+fun Cizgi() = Box(Modifier.fillMaxWidth().height(1.dp).background(R_.cizgi))
+
+/** Takım logosu; resim gelmezse takımın kısa adı. */
+@Composable
+fun Logo(t: Takim, boy: Dp, m: Modifier = Modifier) = Resim(t.logo, boy, m, t.kisa.ifEmpty { t.ad.take(3) }.uppercase(TR), hale = R_.koyu)
+
+@Composable
+fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false) {
+    var yok by remember(url) { mutableStateOf(url.isEmpty()) }
+    Box(m.size(boy), contentAlignment = Alignment.Center) {
+        if (yok) { if (yedek.isNotEmpty()) Box(Modifier.fillMaxSize().clip(CircleShape).background(R_.kart2), contentAlignment = Alignment.Center) { Yazi(yedek.take(3), renk = R_.soluk, boy = (boy.value * .3f).sp, kalin = FontWeight.Bold) } }
+        else {
+            // Siyah logolar koyu zeminde kaybolmasın: arkasında aynı resmin açık renkli, biraz büyük hâli
+            if (hale) AsyncImage(url, null, Modifier.fillMaxSize().scale(1.08f), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(Color(0xB3FFFFFF)))
+            AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, onError = { yok = true })
+        }
+    }
+}
+
+@Composable
+fun Foto(url: String, boy: Dp, no: Int = 0, halka: Color? = null) {
+    var yok by remember(url) { mutableStateOf(url.isEmpty()) }
+    Box(Modifier.size(boy).clip(CircleShape).background(halka ?: R_.kart2).padding(if (halka != null) 1.5.dp else 0.dp).clip(CircleShape).background(Color(0xFFDDE3EA)), contentAlignment = Alignment.Center) {
+        if (yok) Yazi(if (no > 0) "$no" else "", renk = Color(0xFF39424E), boy = (boy.value * .38f).sp, kalin = FontWeight.Bold)
+        else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { yok = true })
+    }
+}
+
+@Composable
+fun Sekmeler(l: List<String>, secili: Int, m: Modifier = Modifier, sec: (Int) -> Unit) {
+    val r = R_
+    Row(m.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        l.forEachIndexed { i, t ->
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(if (i == secili) r.vurgu else r.kart).clickable { sec(i) }.padding(vertical = 11.dp, horizontal = 2.dp), contentAlignment = Alignment.Center) {
+                Yazi(t, renk = if (i == secili) r.vurguUstu else r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+enum class Ik { TOP, LIG, YILDIZ, YILDIZ_DOLU, AYAR, GERI, ILERI, ASAGI, YUKARI, CANLI, ARTI, VIDEO }
+
+@Composable
+fun Ikon(i: Ik, renk: Color = R_.yazi, boy: Dp = 22.dp, m: Modifier = Modifier) = Canvas(m.size(boy)) {
+    val s = size.width / 24f; val k = Stroke(1.9f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    fun yol(vararg p: Float, kapa: Boolean = false, dolu: Boolean = false) { val y = Path(); for (n in p.indices step 2) if (n == 0) y.moveTo(p[0] * s, p[1] * s) else y.lineTo(p[n] * s, p[n + 1] * s); if (kapa) y.close(); if (dolu) drawPath(y, renk); drawPath(y, renk, style = k) }
+    fun cember(x: Float, y: Float, r: Float) = drawCircle(renk, r * s, Offset(x * s, y * s), style = k)
+    val yildiz = FloatArray(20) { n -> val a = Math.PI * (n / 2) / 5 - Math.PI / 2; val r = if (n / 2 % 2 == 0) 9.2 else 4.1; (if (n % 2 == 0) 12 + r * Math.cos(a) else 12.6 + r * Math.sin(a)).toFloat() }
+    when (i) {
+        Ik.TOP -> { cember(12f, 12f, 9f); yol(12f, 8.2f, 15.6f, 10.8f, 14.2f, 15f, 9.8f, 15f, 8.4f, 10.8f, kapa = true, dolu = true); yol(12f, 8f, 12f, 3.4f); yol(15.6f, 10.8f, 20.2f, 9.2f); yol(14.2f, 15f, 17f, 18.9f); yol(9.8f, 15f, 7f, 18.9f); yol(8.4f, 10.8f, 3.8f, 9.2f) }
+        Ik.LIG -> { yol(4f, 20f, 4f, 13f, 9f, 13f, 9f, 20f); yol(9f, 20f, 9f, 6f, 15f, 6f, 15f, 20f); yol(15f, 20f, 15f, 10f, 20f, 10f, 20f, 20f); yol(3f, 20f, 21f, 20f) }
+        Ik.YILDIZ -> yol(*yildiz, kapa = true); Ik.YILDIZ_DOLU -> yol(*yildiz, kapa = true, dolu = true)
+        Ik.AYAR -> { yol(4f, 7f, 12f, 7f); yol(18f, 7f, 20f, 7f); cember(15f, 7f, 2.6f); yol(4f, 17f, 6f, 17f); yol(12f, 17f, 20f, 17f); cember(9f, 17f, 2.6f) }
+        Ik.GERI -> yol(15f, 5f, 8f, 12f, 15f, 19f); Ik.ILERI -> yol(9f, 5f, 16f, 12f, 9f, 19f)
+        Ik.ASAGI -> yol(6f, 9.5f, 12f, 15.5f, 18f, 9.5f); Ik.YUKARI -> yol(6f, 14.5f, 12f, 8.5f, 18f, 14.5f)
+        Ik.CANLI -> { drawCircle(renk, 3f * s, Offset(12f * s, 12f * s)); for (r in listOf(6.5f, 10f)) for (a in listOf(-40f, 140f)) drawArc(renk, a, 80f, false, Offset((12 - r) * s, (12 - r) * s), androidx.compose.ui.geometry.Size(2 * r * s, 2 * r * s), style = k) }
+        Ik.ARTI -> { yol(12f, 5f, 12f, 19f); yol(5f, 12f, 19f, 12f) }
+        Ik.VIDEO -> { cember(12f, 12f, 9f); yol(10f, 8.4f, 16f, 12f, 10f, 15.6f, kapa = true, dolu = true) }
+    }
+}
+
+@Composable
+fun Dugme(i: Ik, renk: Color = R_.yazi, bas: () -> Unit) = Box(Modifier.size(44.dp).clip(CircleShape).background(R_.kart).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk) }
+
+@Composable
+fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, sag: @Composable RowScope.() -> Unit = {}) =
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Dugme(Ik.GERI, bas = geri); Spacer(Modifier.width(12.dp)); if (resim != null) { resim(); Spacer(Modifier.width(10.dp)) }
+        Yazi(baslik, Modifier.weight(1f), boy = 20.sp, kalin = FontWeight.Bold); sag()
+    }
+
+/** Yanıp sönen canlı noktası. */
+@Composable
+fun Nokta(renk: Color, boy: Dp = 7.dp) {
+    // Sürekli değil, aralıklarla: ekran boş yere saniyede altmış kez çizilmez
+    var acik by remember { mutableStateOf(true) }; LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1_200); acik = !acik } }
+    val a by animateFloatAsState(if (acik) 1f else .3f, tween(280), label = "canli")
+    Box(Modifier.size(boy).alpha(a).clip(CircleShape).background(renk))
+}
+
+@Composable
+fun Bos(t: String, m: Modifier = Modifier, dugme: String? = null, bas: () -> Unit = {}) = Column(m.fillMaxWidth().padding(vertical = 44.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Yazi(t, renk = R_.soluk, hiza = TextAlign.Center, satir = 5)
+    if (dugme != null) Box(Modifier.padding(top = 16.dp).clip(RoundedCornerShape(16.dp)).background(R_.vurgu).clickable(onClick = bas).padding(horizontal = 22.dp, vertical = 11.dp)) { Yazi(dugme, renk = R_.vurguUstu, kalin = FontWeight.SemiBold) }
+}
+
+@Composable
+fun Bekle() = Box(Modifier.fillMaxWidth().padding(vertical = 60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(34.dp), color = R_.vurgu, strokeWidth = 3.dp) }
+
+/** Bir kez yüklenen veri: null iken bekler, hata olursa tekrar dener. */
+sealed interface Yuk<out T> { data object Bekliyor : Yuk<Nothing>; data class Tamam<T>(val v: T) : Yuk<T>; data object Hata : Yuk<Nothing> }
+@Composable
+fun <T> yukle(vararg k: Any?, al: suspend () -> T): Pair<Yuk<T>, () -> Unit> {
+    var tur by remember(*k) { mutableIntStateOf(0) }
+    var s by remember(*k) { mutableStateOf<Yuk<T>>(Yuk.Bekliyor) }
+    LaunchedEffect(*k, tur) { s = try { Yuk.Tamam(al()) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { Yuk.Hata } }
+    return s to { s = Yuk.Bekliyor; tur++ }
+}
+@Composable
+fun <T> Goster(y: Pair<Yuk<T>, () -> Unit>, icerik: @Composable (T) -> Unit) = when (val s = y.first) {
+    Yuk.Bekliyor -> Bekle(); Yuk.Hata -> Bos("Veri alınamadı. İnternetini kontrol et.", dugme = "Tekrar dene", bas = y.second); is Yuk.Tamam -> icerik(s.v)
+}

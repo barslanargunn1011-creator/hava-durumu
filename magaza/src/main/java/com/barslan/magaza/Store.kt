@@ -51,6 +51,7 @@ val CATALOG = listOf(
     App("com.barslan.piyasa", "altin-doviz.apk", "Altın ve Döviz", "Canlı kurlar, grafik ve fiyat alarmı", 0xFFD4A017, "Finans"),
     App("com.barslan.market", "market-fiyatlari.apk", "Market Fiyatları", "Aynı ürün hangi markette ucuz: karşılaştırma, fiyat takibi ve sepet", 0xFF0E8F74, "Finans"),
     App("com.barslan.kurgu", "video-duzenleyici.apk", "Video Düzenleyici", "Fotoğraf ve videoları birleştir, müzik ve yazı ekle; filigran yok", 0xFFFF4D6D, "Medya"),
+    App("com.barslan.macskor", "maclar.apk", "Maçlar", "Canlı skor, kadro, istatistik, puan durumu ve gol bildirimi", 0xFF1FAE63, "Spor"),
     App("com.barslan.abonelik", "abonelikler.apk", "Ödemeler", "Abonelik ve fatura takibi, hatırlatma", 0xFF5E5CE6, "Finans"),
     App("com.barslan.saglik", "saglik.apk", "Sağlık", "Adım sayar ve su takibi, widget'lar", 0xFFFF2D55, "Sağlık"),
     App("com.barslan.kulaklik", "kulaklik.apk", "Kulaklık", "Bağlanınca kulaklık ve pil penceresi", 0xFF0A84FF, "Araçlar"),
