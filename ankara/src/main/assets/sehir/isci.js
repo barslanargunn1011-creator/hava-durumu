@@ -165,7 +165,7 @@ const CEPHE = [0xEFE6D6, 0xE9D9BE, 0xDDC3A5, 0xE8CFC2, 0xD9D6CF, 0xC9CCD0, 0xE6D
 const KIREMIT = [0xB5674A, 0xA95A40, 0xBE7355, 0x9D5642, 0xB36F58];
 
 function karo(key, buf, M) {
-  const al = mvt(buf), oc = new Uint8Array(IZ * IZ), hc = M / IZ, bak = (x, y) => { const i = Math.floor(x / hc), j = Math.floor(-y / hc); return i < 0 || j < 0 || i >= IZ || j >= IZ ? 255 : oc[j * IZ + i]; };
+  const oku = mvt(buf), al = (ad, m) => { try { return oku(ad, m); } catch (e) { return []; } }, oc = new Uint8Array(IZ * IZ), hc = M / IZ, bak = (x, y) => { const i = Math.floor(x / hc), j = Math.floor(-y / hc); return i < 0 || j < 0 || i >= IZ || j >= IZ ? 255 : oc[j * IZ + i]; };
   const boya = (hl, d) => { let y0 = 1e9, y1 = -1e9; for (let i = 1; i < hl[0].length; i += 2) { const y = -hl[0][i] / hc; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     for (let j = Math.max(0, Math.floor(y0)); j <= Math.min(IZ - 1, y1); j++) { const Y = -(j + .5) * hc, k = []; for (const h of hl) for (let i = 0, q = h.length - 2; i < h.length; q = i, i += 2) if ((h[i + 1] > Y) !== (h[q + 1] > Y)) k.push(h[i] + (Y - h[i + 1]) * (h[q] - h[i]) / (h[q + 1] - h[i + 1])); k.sort((a, b) => a - b);
       for (let i = 0; i + 1 < k.length; i += 2) for (let x = Math.max(0, Math.round(k[i] / hc)); x < Math.min(IZ, Math.round(k[i + 1] / hc)); x++) oc[j * IZ + x] |= d; } };

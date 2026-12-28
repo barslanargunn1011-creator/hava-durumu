@@ -3,7 +3,9 @@
 (() => {
 const AYAR = Object.assign({ karo: 'https://tiles.openfreemap.org/planet', koyu: false, z: 14 }, window.AYAR || {});
 const kopru = (ad, ...a) => { try { window.Kopru && window.Kopru[ad] && window.Kopru[ad](...a); } catch (e) { /* uygulama kapanıyor */ } };
+let basladi = false;
 const tuval = document.getElementById('t'), ust = document.getElementById('u'), gl = tuval.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+addEventListener('error', e => { if (!basladi) kopru('hata', String(e.message).slice(0, 160)); });
 if (!gl) { kopru('hata', 'webgl2'); return; }
 tuval.addEventListener('webglcontextlost', e => { e.preventDefault(); kopru('hata', 'ekran belleği'); });
 const BOL = 8, FOV = 38 * Math.PI / 180, UFUK = 1050, DU = Math.PI / 180;
@@ -114,19 +116,20 @@ const gunes = bir([-.52, -.42, .74]);
 const RENK = AYAR.koyu ? { sis: [.075, .088, .125], gun: [.12, .15, .23], gok: [.20, .225, .30], gece: 1 } : { sis: [.925, .935, .945], gun: [.74, .69, .60], gok: [.56, .57, .59], gece: 0 };
 
 // ---- Karolar ----
-const isci = new Worker(URL.createObjectURL(new Blob([document.getElementById('isci').textContent], { type: 'text/javascript' }))), karolar = new Map(); let sablon = null, golgeKirli = true, hazirDendi = false, hataSay = 0;
+const isci = new Worker(URL.createObjectURL(new Blob([document.getElementById('isci').textContent], { type: 'text/javascript' }))), karolar = new Map(); isci.onerror = e => kopru('hata', 'işçi: ' + String(e.message).slice(0, 120)); let sablon = null, golgeKirli = true, hazirDendi = false, hataSay = 0;
 const adresAl = async () => { if (sablon) return; if (AYAR.karo.includes('{z}')) { sablon = AYAR.karo; return; } for (let i = 0; ; i++) { try { const j = await (await fetch(AYAR.karo)).json(); sablon = j.tiles[0]; karoIste(); return; } catch (e) { if (i === 3) { kopru('hata', 'harita verisi'); return; } await new Promise(r => setTimeout(r, 900 * (i + 1))); } } };
 function karoIste() { if (!sablon || !bas) return; const M = bas.M, ger = Math.min(UFUK, 420 + kam.uz * 1.2), f = [Math.sin(kam.yon), Math.cos(kam.yon)], cx = kam.x + f[0] * ger * .45, cy = kam.y + f[1] * ger * .45, gor = new Set();
   const uzk = (x0, y0, b) => Math.hypot(Math.max(x0 - cx, 0, cx - x0 - b), Math.max(y0 - b - cy, 0, cy - y0)); // kare: sol üst köşe
   for (let i = Math.floor((cx - ger) / M); i <= Math.floor((cx + ger) / M); i++) for (let j = Math.floor((-cy - ger) / M); j <= Math.floor((-cy + ger) / M); j++) { const x0 = i * M, y0 = -j * M; if (uzk(x0, y0, M) > ger) continue; const key = (bas.tx + i) + '/' + (bas.ty + j); gor.add(key); if (!karolar.has(key)) { karolar.set(key, { key, x: x0, y: y0, p: new Array(BOL * BOL), z: 0 }); isci.postMessage({ is: 'karo', key, M, url: sablon.replace('{z}', AYAR.z).replace('{x}', bas.tx + i).replace('{y}', bas.ty + j) }); } }
-  for (const k of karolar.values()) { if (gor.has(k.key)) k.z = performance.now(); if (!k.hazir) continue; const b = M / BOL; for (let i = 0; i < BOL * BOL; i++) { const d = uzk(k.x + (i % BOL) * b, k.y - (i / BOL | 0) * b, b); if (d < ger && !k.p[i]) { k.p[i] = { bek: 1 }; isci.postMessage({ is: 'parca', key: k.key, i }); } else if (d > ger + 420 && k.p[i] && !k.p[i].bek) { parcaSil(k.p[i]); k.p[i] = null; } } }
+  const iste = []; for (const k of karolar.values()) { if (gor.has(k.key)) k.z = performance.now(); if (!k.hazir) continue; const b = M / BOL; for (let i = 0; i < BOL * BOL; i++) { const d = uzk(k.x + (i % BOL) * b, k.y - (i / BOL | 0) * b, b); if (d < ger && !k.p[i]) { k.p[i] = { bek: 1 }; iste.push([uzk(k.x + (i % BOL) * b, k.y - (i / BOL | 0) * b, b), k.key, i]); } else if (d > ger + 420 && k.p[i] && !k.p[i].bek) { parcaSil(k.p[i]); k.p[i] = null; } } }
+  iste.sort((a, b) => a[0] - b[0]).forEach(q => isci.postMessage({ is: 'parca', key: q[1], i: q[2] })); // yakındaki binalar önce
   if (karolar.size > 7) { const l = [...karolar.values()].filter(k => k.hazir && !gor.has(k.key)).sort((a, b) => a.z - b.z); while (karolar.size > 7 && l.length) { const k = l.shift(); k.p.forEach(p => p && !p.bek && parcaSil(p)); for (const n of ['yer', 'yaya', 'ray', 'yol', 'yazi']) k[n] && k[n].sil(); if (k.atlas) gl.deleteTexture(k.atlas); karolar.delete(k.key); isci.postMessage({ is: 'sil', key: k.key }); } } }
 const parcaSil = p => { for (const d of [p.a, p.d, ...(p.t || []), p.l]) d && d.sil(); };
 function yazilar(k, l) { if (!l.length) return; const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.font = '600 34px sans-serif'; g.fillStyle = '#fff'; g.textBaseline = 'middle'; let x = 4, y = 0; const v = [], q = [], yer = new Map();
   for (const a of l) { let e = yer.get(a.t); const w = e ? e[2] : Math.min(1000, g.measureText(a.t).width); if (!e) { if (x + w + 8 > 1024) { x = 4; y += 42; } if (y + 42 > 1024) continue; g.fillText(a.t, x, y + 22, 1000); e = [x, y, w]; yer.set(a.t, e); x += w + 12; } const h = a.b / 2, b = h * w / 42, n = v.length / 8; if (2 * b > a.en) continue; for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) v.push(a.x, a.y, a.a, 0, s * b, t * h, (e[0] + (s + 1) / 2 * w) / 1024, (e[1] + (1 - t) / 2 * 42) / 1024); q.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   k.atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, k.atlas); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); k.yazi = dizi(new Float32Array(v), new Uint32Array(q), q.length, 'yazi'); }
 isci.onmessage = e => { const m = e.data, k = karolar.get(m.key); if (!k) return; const F = (d, t) => dizi(d[0], d[1], d[1].byteLength / 4, t);
-  if (m.is === 'hata') { karolar.delete(m.key); if (++hataSay > 3 && !hazirDendi) kopru('hata', 'harita verisi'); else setTimeout(karoIste, 2500 * hataSay); return; }
+  if (m.is === 'hata') { karolar.delete(m.key); if (++hataSay > 3 && !hazirDendi) { console.log(m.ne); kopru('hata', 'harita verisi'); } else setTimeout(karoIste, 2500 * hataSay); return; }
   if (m.is === 'karo') { hataSay = 0; k.yer = F(m.yer, 'yer'); k.yaya = F(m.yaya, 'yol'); k.ray = F(m.ray, 'yol'); k.yol = F(m.yol, 'yol'); k.ek = new Float32Array(m.ek); yazilar(k, m.adlar); k.hazir = true; oturt(); karoIste(); }
   else { const t = [[], [], []], q = new Float32Array(m.t); for (let i = 0; i < q.length; i += 4) { const s = Math.floor(q[i + 3] / 7); t[s].push(q[i], q[i + 1], q[i + 2], q[i + 3] - 7 * s); } if (k.p[m.i] === undefined || k.p[m.i] === null) return;
     k.p[m.i] = { a: dizi(m.a.b, m.a.i, m.a.n, 'cisim'), d: dizi(m.d.b, m.d.i, m.d.n, 'cisim'), t: t.map((x, i) => x.length ? dizi(...AGAC[i], 'cisim', new Float32Array(x)) : null), l: m.l.byteLength ? dizi(...DIREK, 'cisim', new Float32Array(m.l)) : null }; golgeKirli = true; }
@@ -157,7 +160,7 @@ function oturt() { for (const d of duraklar) { if (d.metro) continue; const r = 
 function durakVer(l) { duraklar.forEach(d => d.e && d.e.remove()); duraklar = l.map(o => { const [x, y] = dunya(o.lat, o.lng), d = { o, hx: x, hy: y, x, y, a: 0, metro: o.tur === 'ray' || o.tur === 'hedef' }; if (o.ad || o.tur === 'ray' || o.tur === 'hedef') { d.e = kutuYap('dur' + (o.buyuk ? ' sec' : '') + ' ' + (o.tur || ''), () => kopru('durak', o.i)); d.e.innerHTML = `<i style="background:${kac(o.renk)}">${o.tur === 'ray' ? 'M' : o.tur === 'hedef' ? '⚑' : 'D'}</i>` + (o.ad ? `<span>${kac(o.ad)}</span>` : ''); } return d; }); }
 
 // ---- Çizim ----
-function boyut() { const r = tuval.getBoundingClientRect(); W = r.width || 1; H = r.height || 1; const d = Math.min(window.devicePixelRatio || 1, 2) * olcek; tuval.width = Math.round(W * d); tuval.height = Math.round(H * d); kirli = true; }
+function boyut() { const r = tuval.getBoundingClientRect(); W = r.width || innerWidth || 1; H = r.height || innerHeight || 1; const d = Math.min(window.devicePixelRatio || 1, 2) * olcek; tuval.width = Math.round(W * d); tuval.height = Math.round(H * d); kirli = true; }
 function kamera() { const e = kam.egim * DU, f = [Math.sin(kam.yon), Math.cos(kam.yon)]; goz = [-f[0] * Math.sin(e) * kam.uz, -f[1] * Math.sin(e) * kam.uz, Math.cos(e) * kam.uz]; const k = 1 / Math.tan(FOV / 2), n = Math.max(1.5, kam.uz * .06), u = kam.uz + 2600, kay = alt / H; // alt panelin payı kadar yukarı
   const pr = new Float32Array([k * H / W, 0, 0, 0, 0, k, 0, 0, 0, -kay, -(u + n) / (u - n), -1, 0, 0, -2 * u * n / (u - n), 0]); vp = carp(pr, bak(goz, goz.map(q => -q), [f[0], f[1], .001])); }
 const ekran = (x, y, z) => { const a = x - kam.x, b = y - kam.y, w = vp[3] * a + vp[7] * b + vp[11] * z + vp[15]; return w < .1 ? null : [(1 + (vp[0] * a + vp[4] * b + vp[8] * z + vp[12]) / w) * W / 2, (1 - (vp[1] * a + vp[5] * b + vp[9] * z + vp[13]) / w) * H / 2, w]; };
@@ -232,5 +235,5 @@ window.Sehir = {
   dur() { duraklat = true; }, devam() { if (duraklat) { duraklat = false; sonKare = performance.now(); kirli = true; requestAnimationFrame(dongu); } },
   _t: { kam, karolar, buslar, duraklar: () => duraklar, cizim, tazele() { kirli = true; }, bekleyen: () => { let n = 0; for (const k of karolar.values()) { if (!k.hazir) n++; for (const p of k.p) if (p && p.bek) n++; } return n; } }
 };
-boyut(); requestAnimationFrame(dongu); kopru('acildi');
+boyut(); basladi = true; requestAnimationFrame(dongu); kopru('acildi');
 })();

@@ -4,11 +4,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -83,6 +85,8 @@ fun SehirHarita(modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizg
         var acik by remember { mutableStateOf(false) }; var hazir by remember { mutableStateOf(false) }
         val web = remember {
             WebView(c).apply {
+                // Şart: varsayılan (içeriğe göre) yükseklikte WebView sayfayı 0 yükseklikte dizer, şehir görünmez
+                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 setBackgroundColor(if (p.dark) 0xFF131620.toInt() else 0xFFECEDEF.toInt())
                 isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false; overScrollMode = WebView.OVER_SCROLL_NEVER; isHapticFeedbackEnabled = false
                 setOnLongClickListener { true }
@@ -95,7 +99,7 @@ fun SehirHarita(modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizg
                     when (ad) {
                         "acildi" -> acik = true
                         "hazir" -> hazir = true
-                        "hata" -> { if (a[0] != "harita verisi") Sehir.bozuk = true; duzS(false) }
+                        "hata" -> { Toast.makeText(c, "3B şehir açılamadı: ${a[0]}", Toast.LENGTH_LONG).show(); if (a[0] != "harita verisi") Sehir.bozuk = true; duzS(false) }
                         "durdu" -> durduS?.invoke(Nokta(a[0] as Double, a[1] as Double), a[2] as Double)
                         "durak" -> isaretS.getOrNull(a[0] as Int)?.tikla?.invoke()
                     }
@@ -135,7 +139,7 @@ fun SehirHarita(modifier: Modifier, isaretler: List<Isaret>, cizgiler: List<Cizg
         }
         LaunchedEffect(acik, sigdir.isEmpty(), ben == null, ben) { if (acik) ver(JSONObject().put("ben", ben?.let { JSONArray().put(it.lat).put(it.lng) } ?: JSONObject.NULL)) }
         // İnternet çok yavaşsa boş ekranda bekletme
-        LaunchedEffect(Unit) { delay(25_000); if (!hazir) duzS(false) }
+        LaunchedEffect(Unit) { delay(40_000); if (!hazir) { Toast.makeText(c, "3B şehir açılamadı: ${if (acik) "harita verisi gelmedi" else "motor başlamadı"}", Toast.LENGTH_LONG).show(); duzS(false) } }
 
         Box(modifier.clipToBounds()) {
             AndroidView({ web }, Modifier.matchParentSize())
