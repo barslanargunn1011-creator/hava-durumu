@@ -19,7 +19,7 @@ object Tff {
     fun takimAd(s: String) = baslik(s.replace(Regex(" (FUTBOL SPOR KULÜBÜ|FUTBOL SK|FUTBOL KULÜBÜ|SPOR KULÜBÜ|FUTBOL A\\.Ş\\.|KULÜBÜ|A\\.Ş\\.|FUTBOL)\\s*$")) { if ("SPOR" in it.value) " SPOR" else "" }.replace(Regex("\\.SPOR\\b"), " SPOR").replace("  ", " ").trim()).replace("Bld.", "Bld. ").replace("  ", " ")
     private fun kisa(s: String) = takimAd(s).split(" ").filter { it.isNotEmpty() && it.lowercase(TR) !in setOf("spor", "fk", "bld.", "beld.", "belediye") }.let { p -> if (p.size >= 2) p.take(3).joinToString("") { it.take(1) } else p.firstOrNull()?.take(3) ?: s.take(3) }.uppercase(TR)
     /** Logolar yalnızca maç sayfasında var; bir kez görülen logo saklanır. */
-    private fun takim(id: Int, ad: String, slug: String = "") = Takim(-id, takimAd(ad), kisa(ad), Depo.tffLogo(id), slug)
+    fun takim(id: Int, ad: String, slug: String = "") = Takim(-id, takimAd(ad), kisa(ad), Depo.tffLogo(id), slug)
     private fun tarih(g: String, s: String) = runCatching { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.US).apply { timeZone = TimeZone.getTimeZone("GMT+3") }.parse("$g ${s.ifEmpty { "00:00" }}")!!.time }.getOrDefault(0L)
 
     private val TARIH = Regex("lblTarih\">([\\d.]+)</span>(?:&nbsp;|\\s)*(?:<span[^>]*lbSaat\">([\\d:]*)</span>)?"); private val T1 = Regex("lblTakim1\" href=\"[^\"]*kulupI[dD]=(\\d+)\">([^<]*)"); private val T2 = Regex("lblTakim2\" href=\"[^\"]*kulupI[dD]=(\\d+)\">([^<]*)"); private val SKOR = Regex("lblSkor\"[^>]*macId=(\\d+)[^>]*>(?:\\s*<b>)?([^<]*)")
