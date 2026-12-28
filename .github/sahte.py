@@ -19,6 +19,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 for i,m in enumerate(l):
                     t=next((str(v) for k,v in m.items() if isinstance(v,str) and 'T' in v and v[:2]=='20'),''); ms.append({"id":f"lfa{i}","kickoff":t[11:16],"home":{"name":m['homeTeam'].get('name','')+" CF"},"away":{"name":m['awayTeam'].get('name','')}})
                 print("ORNEK",ms[:2],flush=True); d={"date":q['date'],"matches":ms}
+            elif u.path.endswith('/player_search'): d={'query':q['q'],'players':[{'id':'lfa-x','name':q['q'],'team':{'name':'Beşiktaş'}}]}
+            elif u.path.endswith('/player'): d={'player_id':'lfa-x','birthdate':'','height':'190 cm','weight':'88 kg','foot':'Left','market_value':'32.000.000€'}
             else: d={"match_id":q['match_id'],"stats":[{"type":"possession","label":"Possession","home":"49","away":"51"},{"type":"shots","label":"Total Shots","home":"18","away":"4"},{"type":"shots_on_target","label":"Shots on Target","home":"7","away":"1"},{"type":"corners","label":"Corners","home":"8","away":"3"}],"tv_channels":["beIN SPORTS 1"]}
             o={"success":True,"credits_remaining":K[0],"data":d}
         b=json.dumps(o).encode(); s.send_response(kod); s.end_headers(); s.wfile.write(b)

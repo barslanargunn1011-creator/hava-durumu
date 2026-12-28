@@ -51,6 +51,20 @@ object EkVeri {
         d.liste("stats").map { Ista(AD[it.y("type")] ?: it.y("label"), it.y("home").removeSuffix("%"), it.y("away").removeSuffix("%")) }.filter { it.ev.isNotEmpty() && it.dep.isNotEmpty() },
         d.optJSONArray("tv_channels")?.let { l -> (0 until l.length()).map { l.optString(it) }.filter { it.isNotEmpty() } }.orEmpty())
 
+    class Oyuncu(val boy: Int, val kilo: Int, val ayak: String, val deger: String)
+    private fun oyuncuCoz(j: JSONObject) = Oyuncu(sayi(j.y("height")), sayi(j.y("weight")), when (j.y("foot").lowercase(Locale.US)) { "left" -> "Sol"; "right" -> "Sağ"; "both" -> "İki ayak"; "" -> ""; else -> j.y("foot") }, j.y("market_value"))
+    private fun sayi(s: String) = Regex("\\d+").find(s)?.value?.toIntOrNull() ?: 0
+    /** Daha önce kredi harcanıp alınmışsa yeniden sorulmaz. */
+    fun saklanan(slug: String): Oyuncu? = runCatching { Depo.ekOku("ek/oyuncu/$slug")?.let { oyuncuCoz(JSONObject(it)) } }.getOrNull()
+    fun oyuncu(slug: String, o: OyuncuBilgi): Oyuncu = oyuncuCoz(JSONObject(Depo.metinAra("ek/oyuncu/$slug", 45L * 86_400_000) {
+        val d = JSONObject(cek("player_search?q=" + URLEncoder.encode(o.ad, "UTF-8") + "&lang=tr"))
+        val l = d.keys().asSequence().toList().flatMap { d.liste(it) }.filter { it.y("id").isNotEmpty() || it.y("player_id").isNotEmpty() }
+        // Aynı adlılar arasından doğum tarihi ya da kulübü tutan; hiçbiri yazmıyorsa ilk sonuç, aşağıda doğum tarihiyle denetlenir
+        val a = l.firstOrNull { it.y("birthdate").take(10) == o.dogum && o.dogum.isNotEmpty() } ?: l.firstOrNull { o.takim != null && benzer(o.takim.ad, it.o("team").y("name") + " " + it.y("team") + " " + it.o("current_team").y("name") + " " + it.y("team_name")) > 0 } ?: l.firstOrNull() ?: throw Hata("Bu oyuncu Football API'de bulunamadı.")
+        val p = cek("player?player_id=" + URLEncoder.encode(a.y("id").ifEmpty { a.y("player_id") }, "UTF-8") + "&lang=tr"); val dt = JSONObject(p).y("birthdate").take(10)
+        if (dt.isNotEmpty() && o.dogum.isNotEmpty() && dt != o.dogum) throw Hata("Football API'de aynı adlı başka biri çıktı."); p
+    }))
+
     fun al(m: Mac): Sonuc {
         val yarim = 30 * 60_000L; val uzun = 5L * 86_400_000
         // Maç numaraları değişmez: biten günün listesi uzun süre yeniden istenmez

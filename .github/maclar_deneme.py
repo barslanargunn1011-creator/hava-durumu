@@ -38,7 +38,7 @@ def ac(): sh(f'am start -W -n {PK}/com.barslan.maclar.MainActivity'); time.sleep
 try:
     apk=[os.path.join(d,f) for d,_,fs in os.walk('maclar/build/outputs/apk') for f in fs if f.endswith('.apk')][0]
     print(sp.run(['adb','install','-r',apk],capture_output=True,text=True).stdout)
-    sh(f'pm grant {PK} android.permission.POST_NOTIFICATIONS'); sh('settings put global window_animation_scale 0'); sh('settings put global hide_error_dialogs 1'); sh('cmd uimode night yes'); sh('service call alarm 3 s16 Europe/Istanbul'); sh('setprop persist.sys.timezone Europe/Istanbul'); sh('logcat -c'); time.sleep(20)
+    sh(f'pm grant {PK} android.permission.POST_NOTIFICATIONS'); sh('settings put global window_animation_scale 0'); sh('settings put global hide_error_dialogs 1'); sh('cmd uimode night no'); sh('service call alarm 3 s16 Europe/Istanbul'); sh('setprop persist.sys.timezone Europe/Istanbul'); sh('logcat -c'); time.sleep(20)
     def gunsec(g):
         x=agac()
         for _ in range(8):
@@ -47,10 +47,11 @@ try:
         bas(g); time.sleep(8)
     ac(); time.sleep(8)
     def ist(ad,*t): bas('Ligler'); bas('LaLiga') or (kaydir(700),bas('LaLiga')); time.sleep(6); bas('Fikstür'); time.sleep(5); p=bul('MS'); p or (sh('input tap 90 475'),time.sleep(4)); p=p or bul('MS'); p and sh(f'input tap 500 {p[1]}'); time.sleep(6); bas('İstatistik'); time.sleep(8); bak(ad,*t); ek(ad.replace(' ','_')); geri(); geri()
-    gunsec('27'); bas('Chelsea'); time.sleep(7); bas('Kadro'); time.sleep(2); [kaydir(1300) for _ in range(3)]; ek('yedek'); geri()
+    gunsec('24'); time.sleep(5); bas('Beşiktaş'); time.sleep(7); bas('Karşılaştır'); time.sleep(9); bak('karne','Son 5 maç','Attığı gol'); ek('kiyas'); bas('Son 5 maç'); ek('kiyas_ac'); kaydir(1200); time.sleep(12); bak('aralarinda','Aralarındaki'); ek('ara'); bas('Tüm maçları gör',tam=False); kaydir(1200); ek('ara_hepsi')
+    [sh('input swipe 540 600 540 2000 300') for _ in range(5)]; time.sleep(1); bas('Kadro'); time.sleep(2); kaydir(1000); ek('kadro'); bas('Vlahovic'); time.sleep(8); bak('kunye','Doğum yeri','Belgrad','Pozisyon'); ek('kunye'); geri(); kaydir(1200); ek('yedek'); geri()
     ist('anahtarsiz','Kaynak bu maç için')
     bas('Ayarlar'); ek('ayar'); bas('Anahtarı buraya yapıştır'); sh('input text yanlis'); time.sleep(1); ek('yazarken'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); ist('yanlis anahtar','Anahtar kabul edilmedi')
-    bas('Ayarlar'); bas('Sil'); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); ist('ek istatistik','İsabetli Şut','kalan kredi 498'); ist('saklanan','kalan kredi 498'); bas('Ayarlar'); bak('kredi','Kalan kredi: 498'); ek('kredi')
+    bas('Ayarlar'); bas('Sil'); bas('Anahtarı buraya yapıştır'); sh('input text deneme123'); sh('input keyevent 111'); time.sleep(1); bas('Kaydet'); sh('true'); ist('ek istatistik','İsabetli Şut','kalan kredi 498'); ist('saklanan','kalan kredi 498'); bas('Ayarlar'); bak('kredi','Kalan kredi: 498'); ek('kredi'); bas('Favoriler'); time.sleep(6); bas('Beşiktaş'); time.sleep(6); bas('Kadro'); time.sleep(6); sh('input tap 400 1300'); time.sleep(9); bas('Piyasa değeri ve ayak bilgisini getir'); time.sleep(5); bak('piyasa','32.000.000€','Sol'); ek('piyasa')
 except Exception: traceback.print_exc()
 print('CIKIS '+sh(f'dumpsys activity exit-info {PK}')[:2500].replace(chr(10),chr(10)+'CIKIS ')); print('ANR '+sh('logcat -d | grep -E "ANR in|Reason:|CPU usage|macskor.*(died|kill)" | head -20').replace(chr(10),chr(10)+'ANR ')); t=sh('ls /data/anr; cat /data/anr/* 2>/dev/null | grep -A25 "\"main\"" | head -60'); print('ANR '+t.replace(chr(10),chr(10)+'ANR '))
 print('ALARM '+open('/tmp/sahte.log').read().replace(chr(10),chr(10)+'ALARM '))

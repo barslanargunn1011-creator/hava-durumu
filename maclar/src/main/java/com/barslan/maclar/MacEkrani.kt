@@ -61,7 +61,7 @@ fun MacEkrani(s: Sayfa.MacS, geri: () -> Unit) {
         item { UstCubuk(m?.lig?.ad ?: "Maç", geri) { if (m?.lig?.slug?.isNotEmpty() == true) Dugme(Ik.LIG) { Yol.lig(m.lig!!) } } }
         if (m == null) { item { if (hata) Bos("Maç alınamadı.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }
         item { Afis(m, d, simdi) }
-        val sek = listOf("Olaylar", "Kadro", "İstatistik", "Puan", "Bilgi")
+        val sek = listOf("Olaylar", "Kadro", "İstatistik", "Puan", "Karşılaştır")
         item { Sekmeler(sek, sekme, Modifier.padding(vertical = 12.dp)) { sekme = it } }
         val x = d; if (x == null) { item { if (hata) Bos("Ayrıntı alınamadı.", dugme = "Tekrar dene") { tur++ } else Bekle() }; return@LazyColumn }
         when (sekme) {
@@ -72,7 +72,7 @@ fun MacEkrani(s: Sayfa.MacS, geri: () -> Unit) {
             1 -> if (x.ev.oyuncular.isEmpty() && x.dep.oyuncular.isEmpty()) item { Bos(if (m.baslamadi) "Kadrolar maça yaklaşık bir saat kala açıklanır." else "Bu maç için kadro yok.") } else { if ((x.ev.oyuncular + x.dep.oyuncular).any { it.yer > 0 }) item { Saha(x) } else item { Listeler(x, true) }; item { Listeler(x, false) } }
             2 -> if (x.ista.isEmpty()) item { if (m.baslamadi) Bos("İstatistikler maç başlayınca gelir.") else EkIstatistik(m) } else item { IstaKarti(x.ista) }
             3 -> if (m.lig == null || m.lig.slug.isEmpty()) item { Bos("Bu lig için puan durumu yok.") } else if (m.lig.id < 0) item { val p = m.lig.slug.split(":"); Goster(yukle(m.lig.slug) { Depo.io { Tff.sayfa(TFF_LIGLER.first { it.sayfa == p[1].toInt() }, p[2].toInt(), 0, 300_000) } }) { PuanTablosu(it.puan, setOf(m.ev.id, m.dep.id), false) } } else item { Goster(yukle(m.lig.slug) { Depo.lig(m.lig.slug) }) { b -> if (b == null || b.genel.isEmpty()) Bos("Bu kupada puan tablosu yok.") else PuanTablosu(b.genel, setOf(m.ev.id, m.dep.id), false) } }
-            4 -> item { Bilgi(x) }
+            4 -> item { Karsilastir(x, m) }
         }
     }
 }
@@ -251,12 +251,4 @@ private fun EkIstatistik(m: Mac) { val r = R_
     when { hata.isNotEmpty() -> Bos(hata, dugme = "Tekrar dene") { tur++ }; x == null -> Bekle(); x.ista.isEmpty() -> Bos("Football API'de de bu maçın istatistiği yok.")
         else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { IstaKarti(x.ista)
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) { Yazi("Football API" + if (Depo.ekKredi >= 0) ", kalan kredi ${Depo.ekKredi}" else "", Modifier.weight(1f), r.soluk, 12.sp); if (m.canli) Yazi("Yenile", Modifier.clip(RoundedCornerShape(10.dp)).clickable { tur++ }.padding(8.dp, 4.dp), r.vurgu, 13.sp, FontWeight.Bold) } } }
-}
-
-@Composable
-private fun Bilgi(d: Detay) { val r = R_; val simdi = System.currentTimeMillis()
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.kart(r).padding(16.dp, 6.dp)) { (listOf("Tarih" to bic(d.mac.ts, if (d.mac.saatsiz) "d MMMM yyyy EEEE" else "d MMMM yyyy EEEE, HH:mm"), "Stadyum" to d.stat) + d.hakemler).filter { it.second.isNotEmpty() }.forEachIndexed { i, (a, b) -> if (i > 0) Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 11.dp)) { Yazi(a, Modifier.width(108.dp), r.soluk, 14.sp); Yazi(b, Modifier.weight(1f), boy = 14.sp, kalin = FontWeight.SemiBold, satir = 2) } } }
-        if (d.gecmis.isNotEmpty()) Column(Modifier.kart(r).padding(14.dp, 6.dp)) { Yazi("Aralarındaki maçlar", Modifier.padding(vertical = 8.dp), r.soluk, 13.sp, FontWeight.Bold); d.gecmis.take(10).forEach { MacSatiri(it, simdi, tarih = true) } }
-    }
 }

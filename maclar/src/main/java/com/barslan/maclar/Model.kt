@@ -44,7 +44,7 @@ data class LigBilgi(val lig: Int, val sezon: Int, val sezonAd: String, val genel
 data class Krallik(val ad: String, val birim: String, val satir: List<KralSatir>)
 data class KralSatir(val ad: String, val sayi: String, val resim: String, val slug: String, val alt: String = "")
 data class KadroOyuncu(val kisi: Kisi, val no: Int, val foto: String, val mevki: String, val yas: Int, val ulke: String, val bayrak: String, val mac: Int, val gol: Int, val asist: Int, val sari: Int, val kirmizi: Int)
-data class OyuncuBilgi(val ad: String, val foto: String, val no: Int, val yas: Int, val ulke: String, val bayrak: String, val mevki: String, val takim: Takim?, val sezonlar: List<SezonIsta>)
+data class OyuncuBilgi(val ad: String, val foto: String, val no: Int, val yas: Int, val ulke: String, val bayrak: String, val mevki: String, val takim: Takim?, val sezonlar: List<SezonIsta>, val dogum: String = "")
 data class SezonIsta(val ad: String, val lig: String, val takim: String, val logo: String, val ozet: List<Pair<String, String>>, val gruplar: List<Pair<String, List<Pair<String, String>>>>)
 
 // ---- JSON yardımcıları: alan yoksa ya da null ise boş döner
@@ -162,6 +162,7 @@ object Coz {
                 SezonIsta(si.y("name").removePrefix("Season "), si.o("organization").y("name"), takimAd(s.o("teamItem").y("name")), s.o("teamItem").y("logo"), ikili(s.o("profile").liste("profile")),
                     listOf("attack" to "Hücum", "teamPlay" to "Takım oyunu", "defense" to "Savunma", "discipline" to "Disiplin").map { (a, b) -> b to ikili(st.liste(a)) }.filter { it.second.isNotEmpty() })
             }.sortedWith(compareByDescending<SezonIsta> { it.ad }.thenByDescending { it.ozet.firstOrNull { o -> o.first == "Oynanan Maç" }?.second?.toIntOrNull() ?: 0 }),
+            o.y("birthDate").take(10),
         )
     }
 }

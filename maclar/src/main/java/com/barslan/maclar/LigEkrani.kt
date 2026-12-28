@@ -216,6 +216,7 @@ fun OyuncuEkrani(s: Sayfa.OyuncuS, geri: () -> Unit) { val r = R_; var n by reme
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) { if (o.bayrak.isNotEmpty()) { Resim(o.bayrak, 18.dp); Spacer(Modifier.width(6.dp)) }; Yazi(o.ulke, renk = Color(0xCCFFFFFF), boy = 13.sp) } }
                 if (o.takim != null) Box(Modifier.clip(CircleShape).clickable { Yol.takim(o.takim) }) { Logo(o.takim, 44.dp) }
             }
+            OyuncuKunyesi(o, s.slug)
             if (o.sezonlar.isEmpty()) Bos("Bu oyuncu için istatistik yok.") else {
                 val yillar = o.sezonlar.map { sezonYili(it.ad) }.distinct(); val yil = sezonYili(o.sezonlar[n.coerceIn(o.sezonlar.indices)].ad)
                 val buYil = o.sezonlar.withIndex().filter { sezonYili(it.value.ad) == yil }

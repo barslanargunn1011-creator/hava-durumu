@@ -104,7 +104,7 @@ object Depo {
     fun haftaAl(b: LigBilgi, h: Hafta, omur: Long): List<Mac> = al("/api/fixture?a=l&o=${b.lig}&s=${b.sezon}&r=${h.no}&st=${h.asama}", omur).liste("Data").map { Coz.mac(it) }.sortedBy { it.ts }
     fun tffLogo(id: Int): String = sp.getString("tl$id", "").orEmpty()
     fun tffLogoYaz(id: Int, u: String) { if (tffLogo(id) != u) sp.edit().putString("tl$id", u).apply() }
-    fun temizle() { val s = System.currentTimeMillis() - 6L * 86_400_000; klasor.listFiles()?.forEach { if (it.lastModified() < s) it.delete() } }
+    fun temizle() { val s = System.currentTimeMillis() - 45L * 86_400_000; klasor.listFiles()?.forEach { if (it.lastModified() < s) it.delete() } }
 
     suspend fun <T> io(f: () -> T): T = withContext(Dispatchers.IO) { f() }
     private const val DK = 60_000L
@@ -120,6 +120,9 @@ object Depo {
     suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
     suspend fun hafta(b: LigBilgi, h: Hafta): List<Mac> = io { haftaAl(b, h, DK) }
     suspend fun krallik(slug: String): List<Krallik> = io { Coz.krallik(al("/lig/$slug/istatistikler", 30 * DK, true).liste("data")) }
+    fun sezon(t: Long): Int { val c = Calendar.getInstance().apply { timeInMillis = t }; return c.get(Calendar.YEAR) - if (c.get(Calendar.MONTH) < Calendar.JULY) 1 else 0 }
+    /** Biten sezonun maçları değişmez; bir kez indirilip telefonda tutulur. */
+    fun takimSezon(id: Int, yil: Int): List<Mac> = al("/api/fixture/team?s=$yil&t=$id", if (yil < sezon(System.currentTimeMillis())) 40L * 86_400_000 else 10 * DK).liste("Data").filter { it.o("league").n("sportId") in 0..1 }.map { Coz.mac(it) }
     fun takimMaclariAl(id: Int, omur: Long): List<Mac> {
         if (id < 0) return favoriler.firstOrNull { it.id == id }?.let { Tff.takimMaclari(id, it.slug, omur) }.orEmpty()
         val c = Calendar.getInstance(); val yil = c.get(Calendar.YEAR) - if (c.get(Calendar.MONTH) < Calendar.JULY) 1 else 0
@@ -128,7 +131,9 @@ object Depo {
     suspend fun takimMaclari(id: Int) = io { takimMaclariAl(id, 2 * DK) }
     suspend fun kadro(slug: String): Pair<Takim, List<KadroOyuncu>> = io { val p = al("/takim/$slug/kadro", 3 * 60 * DK, true); Coz.takim(p.o("selectedTeam")) to Coz.kadro(p) }
     suspend fun takimIsta(slug: String): List<Krallik> = io { Coz.krallik(al("/takim/$slug/istatistikler", 60 * DK, true).liste("data1")) }
-    suspend fun oyuncu(slug: String): OyuncuBilgi? = io { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) }
+    /** Kaynak, sayfası olmayan oyuncuda 404 ya da 500 verir; bu durumda null. */
+    suspend fun oyuncu(slug: String): OyuncuBilgi? = io { try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
+    fun ekOku(ad: String): String? = File(klasor, "ek_" + ad.hashCode().toUInt().toString(36) + "_" + ad.length).takeIf { it.exists() }?.readText()
 }
 
 /** Ligler sekmesindeki ligler, önem sırasıyla. Günün maçlarında da bu sıra kullanılır. */
