@@ -183,11 +183,12 @@ fun App(tab: Int, setTab: (Int) -> Unit, incoming: Alarm?, consumed: () -> Unit,
 @Composable
 fun TabBar(tab: Int, onTab: (Int) -> Unit) {
     val items = listOf(Line.GLOBE to "Dünya Saati", Line.ALARM to "Alarmlar", Line.STOPWATCH to "Kronometre", Line.TIMER to "Zamanlayıcı")
+    val cam = rememberSiviCam()
     Column(Modifier.fillMaxWidth().background(L.card.copy(alpha = 0.96f))) {
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(L.line))
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = 6.dp, bottom = 4.dp)) {
+        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 4.dp).siviCam(cam, tab, L.orange, L.card.red < .5f)) {
             items.forEachIndexed { i, (icon, t) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { onTab(i) }.padding(vertical = 4.dp),
+                Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(24.dp)).clickable { onTab(i) }.padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     LineIcon(icon, if (i == tab) L.orange else L.muted, 24.dp)
                     Text(t, fontSize = 11.sp, color = if (i == tab) L.orange else L.muted, fontWeight = if (i == tab) FontWeight.SemiBold else FontWeight.Normal)

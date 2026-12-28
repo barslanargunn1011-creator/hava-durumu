@@ -1,3 +1,4 @@
+Sıvı cam: sekmeler arasında kayan saydam cam.
 Görüşme sürerken bildirim çıkıyor: kişi, süre, Kapat, Hoparlör ve Sessiz. Uygulamadan çıkınca bildirime dokunup görüşmeye dönebilirsin.
 Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
 Son aramalar sayfasına "Arama ekranı" düğmesi geldi: herkese ya da tek kişiye fotoğraf ve tema seç.

@@ -485,12 +485,12 @@ private fun highlights(w: Weather): List<String> {
 
 @Composable
 private fun TabChips(selected: Int, onSelect: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val cam = rememberSiviCam()
+    Row(Modifier.siviCam(cam, selected, Color.White, true, false), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         TAB_NAMES.forEachIndexed { i, name ->
             Text(
                 name,
-                Modifier.clip(RoundedCornerShape(14.dp))
-                    .background(if (i == selected) Color.White.copy(alpha = 0.28f) else Color.Transparent)
+                Modifier.camYer(cam, i).clip(RoundedCornerShape(14.dp))
                     .clickable { onSelect(i) }
                     .padding(horizontal = 10.dp, vertical = 5.dp),
                 color = Color.White,

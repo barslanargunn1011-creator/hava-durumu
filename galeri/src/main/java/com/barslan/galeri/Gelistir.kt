@@ -267,9 +267,10 @@ fun GelistirEkrani(kaynak: Bitmap, onarla: Boolean, uygula: (Bitmap) -> Unit, ka
                     Not("Kalan büyük lekeleri Nesne sil ile boyayarak silebilirsin.")
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(KART).padding(4.dp)) {
-                Sekme.entries.forEach { s -> Text(s.ad, Modifier.weight(if (s == Sekme.PERSPEKTIF) 1.35f else 1f).clip(RoundedCornerShape(20.dp)).background(if (sekme == s) PEMBE else Color.Transparent).clickable { sekme = s }.padding(vertical = 10.dp),
-                    color = if (sekme == s) Color.White else YAZI, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1) }
+            val cam = rememberSiviCam()
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(24.dp)).background(KART).padding(4.dp).siviCam(cam, sekme.ordinal, PEMBE, true)) {
+                Sekme.entries.forEach { s -> Text(s.ad, Modifier.weight(if (s == Sekme.PERSPEKTIF) 1.35f else 1f).camYer(cam, s.ordinal).clip(RoundedCornerShape(20.dp)).clickable { sekme = s }.padding(vertical = 10.dp),
+                    color = if (sekme == s) PEMBE else YAZI, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1) }
             }
         }
     }

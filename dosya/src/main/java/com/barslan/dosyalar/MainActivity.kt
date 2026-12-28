@@ -447,12 +447,12 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 )
             }
         } else if (!searching) {
-            if (atHome) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(4.dp)) {
+            val evCam = rememberSiviCam()
+            if (atHome) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glass(RoundedCornerShape(22.dp), elevation = 4.dp).padding(4.dp).siviCam(evCam, pager.currentPage, Color.White, true, false)) {
                 HOME_PAGES.forEachIndexed { i, name ->
                     val on = pager.currentPage == i
                     Text(
-                        name, Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                            .background(if (on) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+                        name, Modifier.weight(1f).camYer(evCam, i).clip(RoundedCornerShape(18.dp))
                             .clickable { scope.launch { pager.animateScrollToPage(i) } }.padding(vertical = 9.dp),
                         color = if (on) Color.White else MUTED, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, maxLines = 1
@@ -723,6 +723,7 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
         }
 
     }
+        val altCam = rememberSiviCam()
         // Alt menü: seçim varken işlem çubuğu, yoksa havada süzülen cam sekme kapsülü
         if (selecting && tab == 2) {
             // Silinenler: Galeri'deki gibi iki büyük işlem — Geri yükle / Kalıcı sil
@@ -770,17 +771,17 @@ private fun Explorer(resumes: Int, request: String?, onPick: ((List<File>) -> Un
                 TextButton(onClick = { deletingMany = true }) { LineIcon(Line.TRASH, BAR_RED, 18.dp); Text("  Sil", color = BAR_RED, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
             }
         } else Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 14.dp).fillMaxWidth()
-            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
-            NavItem("Son açılanlar", tab == 0, Modifier.weight(1f), {
+            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp).siviCam(altCam, if (tab == 0) 0 else if (tab == 1 && kind == null) 1 else 2, Color.White, true, false)) {
+            NavItem("Son açılanlar", tab == 0, Modifier.weight(1f).camYer(altCam, 0), {
                 ClockIcon(it, 24.dp, Color(0xFF26262C))
             }) { tab = 0; kind = null; searching = false; query = "" }
-            NavItem("Depolama", tab == 1 && kind == null, Modifier.weight(1f), {
+            NavItem("Depolama", tab == 1 && kind == null, Modifier.weight(1f).camYer(altCam, 1), {
                 PhoneIcon(it, 24.dp, Color(0xFF26262C))
             }) {
                 if (atHome) scope.launch { pager.animateScrollToPage(0) } else if (tab == 1 && kind == null) go(root)
                 tab = 1; kind = null; searching = false; query = ""
             }
-            NavItem("Kategoriler", tab == 3 || tab == 2 || kind != null, Modifier.weight(1f), {
+            NavItem("Kategoriler", tab == 3 || tab == 2 || kind != null, Modifier.weight(1f).camYer(altCam, 2), {
                 LineIcon(Line.GRID, it, 24.dp)
             }) { tab = 3; kind = null; searching = false; query = "" }
         }
@@ -889,9 +890,8 @@ private fun NavItem(
     icon: @Composable (Color) -> Unit, onClick: () -> Unit
 ) {
     val color = if (selected) Color.White else MUTED
-    val bg by androidx.compose.animation.animateColorAsState(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent, label = "nav")
     Column(
-        modifier.clip(RoundedCornerShape(28.dp)).background(bg).clickable(onClick = onClick).padding(vertical = 6.dp),
+        modifier.clip(RoundedCornerShape(28.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         icon(color)

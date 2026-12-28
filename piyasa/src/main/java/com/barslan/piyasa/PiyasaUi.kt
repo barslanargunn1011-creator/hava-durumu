@@ -71,18 +71,18 @@ val TAB_ICONS: List<ImageVector> = listOf(Icons.Rounded.MonetizationOn, Icons.Ro
 /** Üç sekmeli hap çubuğu; seçili sekme altın gradyanlı. */
 @Composable
 fun TabBar(tab: Int, onTab: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(0xFF16202A)).padding(5.dp)) {
+    val cam = rememberSiviCam()
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(0xFF16202A)).padding(5.dp).siviCam(cam, tab, Color(0xFFFFD36B), true)) {
         TAB_NAMES.forEachIndexed { i, t ->
             val on = tab == i
             Row(
-                Modifier.weight(1f).clip(RoundedCornerShape(50))
-                    .then(if (on) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFFFD36B), Color(0xFFE0A526)))) else Modifier)
+                Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(50))
                     .clickable { onTab(i) }.padding(vertical = 10.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(TAB_ICONS[i], t, tint = if (on) Color(0xFF14110A) else Color(0xFF8D9AA8), modifier = Modifier.size(18.dp))
-                Text(t, Modifier.padding(start = 6.dp), color = if (on) Color(0xFF14110A) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Icon(TAB_ICONS[i], t, tint = if (on) Color(0xFFFFD36B) else Color(0xFF8D9AA8), modifier = Modifier.size(18.dp))
+                Text(t, Modifier.padding(start = 6.dp), color = if (on) Color(0xFFFFD36B) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

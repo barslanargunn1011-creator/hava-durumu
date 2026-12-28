@@ -387,9 +387,10 @@ private fun Gallery(resumes: Int, incoming: Uri?, type: String?, videoMode: Bool
                 }
             }
         } else if (key == null) {
-            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(250.dp).glass(RoundedCornerShape(32.dp)).padding(6.dp)) {
-                NavItem("Fotoğraflar", tab == 0, Modifier.weight(1f), { PictureIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(0) } }
-                NavItem("Albümler", tab == 1, Modifier.weight(1f), { StackIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(1) } }
+            val altCam = rememberSiviCam()
+            Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp).width(250.dp).glass(RoundedCornerShape(32.dp)).padding(6.dp).siviCam(altCam, tab, Color.White, true, false)) {
+                NavItem("Fotoğraflar", tab == 0, Modifier.weight(1f).camYer(altCam, 0), { PictureIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(0) } }
+                NavItem("Albümler", tab == 1, Modifier.weight(1f).camYer(altCam, 1), { StackIcon(it) }) { tabScope.launch { tabPager.animateScrollToPage(1) } }
             }
         }
     }
@@ -820,7 +821,7 @@ private fun Albums(media: List<Media>, header: @Composable () -> Unit, onOpen: (
 private fun NavItem(title: String, selected: Boolean, modifier: Modifier, icon: @Composable (Color) -> Unit, onClick: () -> Unit) {
     val color = if (selected) Color.White else MUTED
     Column(
-        modifier.clip(RoundedCornerShape(26.dp)).background(if (selected) Color.White.copy(alpha = 0.16f) else Color.Transparent)
+        modifier.clip(RoundedCornerShape(26.dp))
             .clickable(onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

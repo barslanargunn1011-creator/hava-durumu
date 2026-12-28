@@ -145,10 +145,11 @@ private fun Phone(dialNumber: String?) {
         }
     }
         // Havada süzülen cam kapsül sekme çubuğu
+        val cam = rememberSiviCam()
         Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 18.dp, vertical = 12.dp).fillMaxWidth()
-            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp)) {
+            .glass(RoundedCornerShape(34.dp), elevation = 14.dp).padding(5.dp).siviCam(cam, tab, GREEN, CARD.red < .5f)) {
             listOf(Line.STAR to "Favoriler", Line.CLOCK to "Son aramalar", Line.KEYPAD to "Tuş takımı").forEachIndexed { i, (icon, title) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(28.dp)).background(if (tab == i) GREEN.copy(alpha = 0.18f) else Color.Transparent)
+                Column(Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(28.dp))
                     .clickable { tab = i }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     LineIcon(if (icon == Line.STAR && tab == i) Line.STAR_ON else icon, if (tab == i) GREEN else MUTED, 24.dp)
                     Text(title, fontSize = 11.sp, color = if (tab == i) GREEN else MUTED, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
@@ -279,10 +280,11 @@ private fun Recents(all: List<CallEntry>, onCard: (Contact) -> Unit, onChanged: 
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(12.dp)).background(Look.field).padding(12.dp),
             decorationBox = { inner -> Row(verticalAlignment = Alignment.CenterVertically) { LineIcon(Line.SEARCH, MUTED, 18.dp); Box(Modifier.padding(start = 8.dp)) { if (query.isEmpty()) Text("Ara", color = MUTED); inner() } } }
         )
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).clip(RoundedCornerShape(10.dp)).background(Look.field).padding(2.dp)) {
+        val cam = rememberSiviCam()
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).clip(RoundedCornerShape(18.dp)).background(Look.field).padding(3.dp).siviCam(cam, filter, INK, CARD.red < .5f, false)) {
             listOf("Tümü", "Cevapsız", "Spam").forEachIndexed { i, t ->
                 Text(
-                    t, Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (filter == i) CARD else Color.Transparent)
+                    t, Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(15.dp))
                         .clickable { filter = i }.padding(vertical = 7.dp),
                     color = if (i == 2 && filter == i) RED else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1

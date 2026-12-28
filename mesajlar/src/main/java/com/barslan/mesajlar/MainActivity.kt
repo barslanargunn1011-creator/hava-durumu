@@ -360,12 +360,12 @@ private fun ThreadList(
         )
         if (screen == Screen.MAIN && !selecting) {
             // İki sekme: tüm sohbetler ve yalnızca okunmayanlar (yanında okunmamış mesaj sayısı)
-            val unreadTotal = threads.sumOf { it.unreadCount }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp)) {
+            val unreadTotal = threads.sumOf { it.unreadCount }; val cam = rememberSiviCam()
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).glass(RoundedCornerShape(24.dp), elevation = 4.dp).padding(4.dp).siviCam(cam, listTab.intValue, ACCENT, INK.red > .5f)) {
                 listOf("Tümü", "Okunmayanlar" + if (unreadTotal > 0) "  $unreadTotal" else "").forEachIndexed { i, t ->
-                    Text(t, Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(if (listTab.intValue == i) ACCENT else Color.Transparent)
+                    Text(t, Modifier.weight(1f).camYer(cam, i).clip(RoundedCornerShape(20.dp))
                         .clickable { listTab.intValue = i }.padding(horizontal = 12.dp, vertical = 8.dp),
-                        color = if (listTab.intValue == i) Color.White else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (listTab.intValue == i) ACCENT else INK, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
