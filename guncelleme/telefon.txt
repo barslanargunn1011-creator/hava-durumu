@@ -1,3 +1,4 @@
+Cevapsız arama artık tek bildirimde görünür ve sayısı arama kaydıyla aynıdır.
 Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
 Arama ekranı ve tuş takımı yenilendi: dolgun ikonlar, ortada büyük kişi, ince büyük rakamlar.
 Sıvı cam: sekmeler arasında kayan saydam cam.
