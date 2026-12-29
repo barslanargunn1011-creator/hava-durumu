@@ -1,0 +1,566 @@
+V	2026
+Y	1	Australian Grand Prix	Australia	Melbourne	Albert Park Grand Prix Circuit	2026-03-08 04:00	FirstPractice=2026-03-06 01:30	SecondPractice=2026-03-06 05:00	ThirdPractice=2026-03-07 01:30	Qualifying=2026-03-07 05:00
+Y	2	Chinese Grand Prix	China	Shanghai	Shanghai International Circuit	2026-03-15 07:00	FirstPractice=2026-03-13 03:30	SprintQualifying=2026-03-13 07:30	Sprint=2026-03-14 03:00	Qualifying=2026-03-14 07:00
+Y	3	Japanese Grand Prix	Japan	Suzuka	Suzuka Circuit	2026-03-29 05:00	FirstPractice=2026-03-27 02:30	SecondPractice=2026-03-27 06:00	ThirdPractice=2026-03-28 02:30	Qualifying=2026-03-28 06:00
+Y	4	Miami Grand Prix	USA	Miami	Miami International Autodrome	2026-05-03 20:00	FirstPractice=2026-05-01 16:00	SprintQualifying=2026-05-01 20:30	Sprint=2026-05-02 16:00	Qualifying=2026-05-02 20:00
+Y	5	Canadian Grand Prix	Canada	Montreal	Circuit Gilles Villeneuve	2026-05-24 20:00	FirstPractice=2026-05-22 16:30	SprintQualifying=2026-05-22 20:30	Sprint=2026-05-23 16:00	Qualifying=2026-05-23 20:00
+Y	6	Monaco Grand Prix	Monaco	Monte Carlo	Circuit de Monaco	2026-06-07 13:00	FirstPractice=2026-06-05 11:30	SecondPractice=2026-06-05 15:00	ThirdPractice=2026-06-06 10:30	Qualifying=2026-06-06 14:00
+Y	7	Barcelona Grand Prix	Spain	Barcelona	Circuit de Barcelona-Catalunya	2026-06-14 13:00	FirstPractice=2026-06-12 11:30	SecondPractice=2026-06-12 15:00	ThirdPractice=2026-06-13 10:30	Qualifying=2026-06-13 14:00
+Y	8	Austrian Grand Prix	Austria	Spielberg	Red Bull Ring	2026-06-28 13:00	FirstPractice=2026-06-26 11:30	SecondPractice=2026-06-26 15:00	ThirdPractice=2026-06-27 10:30	Qualifying=2026-06-27 14:00
+Y	9	British Grand Prix	UK	Silverstone	Silverstone Circuit	2026-07-05 14:00	FirstPractice=2026-07-03 11:30	SprintQualifying=2026-07-03 15:30	Sprint=2026-07-04 11:00	Qualifying=2026-07-04 15:00
+Y	10	Belgian Grand Prix	Belgium	Spa	Circuit de Spa-Francorchamps	2026-07-19 13:00	FirstPractice=2026-07-17 11:30	SecondPractice=2026-07-17 15:00	ThirdPractice=2026-07-18 10:30	Qualifying=2026-07-18 14:00
+Y	11	Hungarian Grand Prix	Hungary	Budapest	Hungaroring	2026-07-26 13:00	FirstPractice=2026-07-24 11:30	SecondPractice=2026-07-24 15:00	ThirdPractice=2026-07-25 10:30	Qualifying=2026-07-25 14:00
+Y	12	Dutch Grand Prix	Netherlands	Zandvoort	Circuit Park Zandvoort	2026-08-23 13:00	FirstPractice=2026-08-21 10:30	SprintQualifying=2026-08-21 14:30	Sprint=2026-08-22 10:00	Qualifying=2026-08-22 14:00
+Y	13	Italian Grand Prix	Italy	Monza	Autodromo Nazionale di Monza	2026-09-06 13:00	FirstPractice=2026-09-04 10:30	SecondPractice=2026-09-04 14:00	ThirdPractice=2026-09-05 10:30	Qualifying=2026-09-05 14:00
+Y	14	Spanish Grand Prix	Spain	Madrid	Madring	2026-09-13 13:00	FirstPractice=2026-09-11 11:30	SecondPractice=2026-09-11 15:00	ThirdPractice=2026-09-12 10:30	Qualifying=2026-09-12 14:00
+Y	15	Azerbaijan Grand Prix	Azerbaijan	Baku	Baku City Circuit	2026-09-26 11:00	FirstPractice=2026-09-24 08:30	SecondPractice=2026-09-24 12:00	ThirdPractice=2026-09-25 08:30	Qualifying=2026-09-25 12:00
+Y	16	Bahrain Grand Prix in Malaysia	Malaysia	Kuala Lumpur	Sepang International Circuit	2026-10-04 07:00	FirstPractice=2026-10-02 04:30	SecondPractice=2026-10-02 08:00	ThirdPractice=2026-10-03 04:30	Qualifying=2026-10-03 08:00
+Y	17	Singapore Grand Prix	Singapore	Marina Bay	Marina Bay Street Circuit	2026-10-11 12:00	FirstPractice=2026-10-09 08:30	SprintQualifying=2026-10-09 12:30	Sprint=2026-10-10 09:00	Qualifying=2026-10-10 13:00
+Y	18	United States Grand Prix	USA	Austin	Circuit of the Americas	2026-10-25 20:00	FirstPractice=2026-10-23 17:30	SecondPractice=2026-10-23 21:00	ThirdPractice=2026-10-24 17:30	Qualifying=2026-10-24 21:00
+Y	19	Mexico City Grand Prix	Mexico	Mexico City	Autódromo Hermanos Rodríguez	2026-11-01 20:00	FirstPractice=2026-10-30 18:30	SecondPractice=2026-10-30 22:00	ThirdPractice=2026-10-31 17:30	Qualifying=2026-10-31 21:00
+Y	20	Brazilian Grand Prix	Brazil	São Paulo	Autódromo José Carlos Pace	2026-11-08 17:00	FirstPractice=2026-11-06 15:30	SecondPractice=2026-11-06 19:00	ThirdPractice=2026-11-07 14:30	Qualifying=2026-11-07 18:00
+Y	21	Las Vegas Grand Prix	USA	Las Vegas	Las Vegas Strip Street Circuit	2026-11-22 04:00	FirstPractice=2026-11-20 00:30	SecondPractice=2026-11-20 04:00	ThirdPractice=2026-11-21 00:30	Qualifying=2026-11-21 04:00
+Y	22	Qatar Grand Prix	Qatar	Lusail	Lusail International Circuit	2026-11-29 16:00	FirstPractice=2026-11-27 13:30	SecondPractice=2026-11-27 17:00	ThirdPractice=2026-11-28 14:30	Qualifying=2026-11-28 18:00
+Y	23	Abu Dhabi Grand Prix	UAE	Abu Dhabi	Yas Marina Circuit	2026-12-06 13:00	FirstPractice=2026-12-04 09:30	SecondPractice=2026-12-04 13:00	ThirdPractice=2026-12-05 10:30	Qualifying=2026-12-05 14:00
+D	1	Andrea Kimi Antonelli	ANT	12	Italian	Mercedes	mercedes	442	10	antonelli
+D	2	Max Verstappen	VER	3	Dutch	Red Bull	red_bull	341	5	max_verstappen
+D	3	George Russell	RUS	63	British	Mercedes	mercedes	294	3	russell
+D	4	Lando Norris	NOR	1	British	McLaren	mclaren	284	3	norris
+D	5	Lewis Hamilton	HAM	44	British	Ferrari	ferrari	283	1	hamilton
+D	6	Charles Leclerc	LEC	16	Monegasque	Ferrari	ferrari	262	1	leclerc
+D	7	Oscar Piastri	PIA	81	Australian	McLaren	mclaren	200	0	piastri
+D	8	Isack Hadjar	HAD	6	French	Red Bull	red_bull	130	0	hadjar
+D	9	Liam Lawson	LAW	30	New Zealander	Red Bull	red_bull	91	0	lawson
+D	10	Pierre Gasly	GAS	10	French	Alpine F1 Team	alpine	54	0	gasly
+D	11	Arvid Lindblad	LIN	41	British	RB F1 Team	rb	38	0	arvid_lindblad
+D	12	Franco Colapinto	COL	43	Argentine	Alpine F1 Team	alpine	35	0	colapinto
+D	13	Oliver Bearman	BEA	87	British	Haas F1 Team	haas	24	0	bearman
+D	14	Gabriel Bortoleto	BOR	5	Brazilian	Audi	audi	15	0	bortoleto
+D	15	Nico Hülkenberg	HUL	27	German	Audi	audi	14	0	hulkenberg
+D	16	Carlos Sainz	SAI	55	Spanish	Williams	williams	11	0	sainz
+D	17	Esteban Ocon	OCO	31	French	Haas F1 Team	haas	7	0	ocon
+D	18	Fernando Alonso	ALO	14	Spanish	Aston Martin	aston_martin	7	0	alonso
+D	19	Alexander Albon	ALB	23	Thai	Williams	williams	5	0	albon
+D	20	Yuki Tsunoda	TSU	22	Japanese	RB F1 Team	rb	1	0	tsunoda
+D	21	Ryo Hirakawa	HIR	50	Japanese	Haas F1 Team	haas	1	0	ryo_hirakawa
+D	22	Lance Stroll	STR	18	Canadian	Aston Martin	aston_martin	0	0	stroll
+D	23	Valtteri Bottas	BOT	77	Finnish	Cadillac F1 Team	cadillac	0	0	bottas
+D	24	Sergio Pérez	PER	11	Mexican	Cadillac F1 Team	cadillac	0	0	perez
+D	25	Rafael Camara	CAM	51	Brazilian	Haas F1 Team	haas	0	0	rafael_camara
+C	1	Mercedes	mercedes	736	13
+C	2	Ferrari	ferrari	545	2
+C	3	Red Bull	red_bull	485	5
+C	4	McLaren	mclaren	484	3
+C	5	RB F1 Team	rb	116	0
+C	6	Alpine F1 Team	alpine	89	0
+C	7	Haas F1 Team	haas	32	0
+C	8	Audi	audi	29	0
+C	9	Williams	williams	16	0
+C	10	Aston Martin	aston_martin	7	0
+C	11	Cadillac F1 Team	cadillac	0	0
+R	1	1	George Russell	Mercedes	mercedes	1:23:06.801	25	1	
+R	1	2	Andrea Kimi Antonelli	Mercedes	mercedes	+2.974	18	2	
+R	1	3	Charles Leclerc	Ferrari	ferrari	+15.519	15	4	
+R	1	4	Lewis Hamilton	Ferrari	ferrari	+16.144	12	7	
+R	1	5	Lando Norris	McLaren	mclaren	+51.741	10	6	
+R	1	6	Max Verstappen	Red Bull	red_bull	+54.617	8	20	1
+R	1	7	Oliver Bearman	Haas F1 Team	haas	+4.593	6	12	
+R	1	8	Arvid Lindblad	RB F1 Team	rb	+11.816	4	9	
+R	1	9	Gabriel Bortoleto	Audi	audi	+12.775	2	10	
+R	1	10	Pierre Gasly	Alpine F1 Team	alpine	+29.027	1	14	
+R	1	11	Esteban Ocon	Haas F1 Team	haas	+29.850	0	13	
+R	1	12	Alexander Albon	Williams	williams	+56.075	0	15	
+R	1	13	Liam Lawson	RB F1 Team	rb	+57.173	0	8	
+R	1	14	Franco Colapinto	Alpine F1 Team	alpine	+8.487	0	16	
+R	1	15	Carlos Sainz	Williams	williams	+36.886	0	21	
+R	1	16	Sergio Pérez	Cadillac F1 Team	cadillac	+7.850	0	18	
+R	1	17	Lance Stroll	Aston Martin	aston_martin	Lapped	0	22	
+R	1	18	Fernando Alonso	Aston Martin	aston_martin	Retired	0	17	
+R	1	19	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	19	
+R	1	20	Isack Hadjar	Red Bull	red_bull	Retired	0	3	
+R	1	21	Oscar Piastri	McLaren	mclaren	Did not start	0	5	
+R	1	22	Nico Hülkenberg	Audi	audi	Did not start	0	11	
+R	2	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:33:15.607	25	1	1
+R	2	2	George Russell	Mercedes	mercedes	+5.515	18	2	
+R	2	3	Lewis Hamilton	Ferrari	ferrari	+25.267	15	3	
+R	2	4	Charles Leclerc	Ferrari	ferrari	+28.894	12	4	
+R	2	5	Oliver Bearman	Haas F1 Team	haas	+57.268	10	10	
+R	2	6	Pierre Gasly	Alpine F1 Team	alpine	+59.647	8	7	
+R	2	7	Liam Lawson	RB F1 Team	rb	+1:20.588	6	14	
+R	2	8	Isack Hadjar	Red Bull	red_bull	+1:27.247	4	9	
+R	2	9	Carlos Sainz	Williams	williams	+11.673	2	17	
+R	2	10	Franco Colapinto	Alpine F1 Team	alpine	+12.403	1	12	
+R	2	11	Nico Hülkenberg	Audi	audi	+21.109	0	11	
+R	2	12	Arvid Lindblad	RB F1 Team	rb	+22.828	0	15	
+R	2	13	Valtteri Bottas	Cadillac F1 Team	cadillac	+56.158	0	19	
+R	2	14	Esteban Ocon	Haas F1 Team	haas	+1:06.256	0	13	
+R	2	15	Sergio Pérez	Cadillac F1 Team	cadillac	+1:14.641	0	21	
+R	2	16	Max Verstappen	Red Bull	red_bull	Retired	0	8	
+R	2	17	Fernando Alonso	Aston Martin	aston_martin	Retired	0	18	
+R	2	18	Lance Stroll	Aston Martin	aston_martin	Retired	0	20	
+R	2	19	Oscar Piastri	McLaren	mclaren	Did not start	0	5	
+R	2	20	Lando Norris	McLaren	mclaren	Did not start	0	6	
+R	2	21	Gabriel Bortoleto	Audi	audi	Did not start	0	16	
+R	2	22	Alexander Albon	Williams	williams	Did not start	0	22	
+R	3	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:28:03.403	25	1	1
+R	3	2	Oscar Piastri	McLaren	mclaren	+13.722	18	3	
+R	3	3	Charles Leclerc	Ferrari	ferrari	+15.270	15	4	
+R	3	4	George Russell	Mercedes	mercedes	+15.754	12	2	
+R	3	5	Lando Norris	McLaren	mclaren	+23.479	10	5	
+R	3	6	Lewis Hamilton	Ferrari	ferrari	+25.037	8	6	
+R	3	7	Pierre Gasly	Alpine F1 Team	alpine	+32.340	6	7	
+R	3	8	Max Verstappen	Red Bull	red_bull	+32.677	4	11	
+R	3	9	Liam Lawson	RB F1 Team	rb	+50.180	2	14	
+R	3	10	Esteban Ocon	Haas F1 Team	haas	+51.216	1	12	
+R	3	11	Nico Hülkenberg	Audi	audi	+52.280	0	13	
+R	3	12	Isack Hadjar	Red Bull	red_bull	+56.154	0	8	
+R	3	13	Gabriel Bortoleto	Audi	audi	+59.078	0	9	
+R	3	14	Arvid Lindblad	RB F1 Team	rb	+59.848	0	10	
+R	3	15	Carlos Sainz	Williams	williams	+1:05.008	0	16	
+R	3	16	Franco Colapinto	Alpine F1 Team	alpine	+1:05.773	0	15	
+R	3	17	Sergio Pérez	Cadillac F1 Team	cadillac	+1:32.453	0	19	
+R	3	18	Fernando Alonso	Aston Martin	aston_martin	+26.548	0	21	
+R	3	19	Valtteri Bottas	Cadillac F1 Team	cadillac	+42.621	0	20	
+R	3	20	Alexander Albon	Williams	williams	+5.067	0	17	
+R	3	21	Lance Stroll	Aston Martin	aston_martin	Retired	0	22	
+R	3	22	Oliver Bearman	Haas F1 Team	haas	Retired	0	18	
+R	4	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:33:19.273	25	1	
+R	4	2	Lando Norris	McLaren	mclaren	+3.264	18	4	1
+R	4	3	Oscar Piastri	McLaren	mclaren	+27.092	15	7	
+R	4	4	George Russell	Mercedes	mercedes	+43.051	12	5	
+R	4	5	Max Verstappen	Red Bull	red_bull	+48.949	10	2	
+R	4	6	Lewis Hamilton	Ferrari	ferrari	+53.753	8	6	
+R	4	7	Franco Colapinto	Alpine F1 Team	alpine	+1:01.871	6	8	
+R	4	8	Charles Leclerc	Ferrari	ferrari	+1:04.245	4	3	
+R	4	9	Carlos Sainz	Williams	williams	+1:22.072	2	13	
+R	4	10	Alexander Albon	Williams	williams	+1:30.972	1	15	
+R	4	11	Oliver Bearman	Haas F1 Team	haas	+6.400	0	12	
+R	4	12	Gabriel Bortoleto	Audi	audi	+9.353	0	21	
+R	4	13	Esteban Ocon	Haas F1 Team	haas	+13.873	0	14	
+R	4	14	Arvid Lindblad	RB F1 Team	rb	+44.781	0	16	
+R	4	15	Fernando Alonso	Aston Martin	aston_martin	+1:14.964	0	17	
+R	4	16	Sergio Pérez	Cadillac F1 Team	cadillac	+1:17.513	0	20	
+R	4	17	Lance Stroll	Aston Martin	aston_martin	+1:22.631	0	18	
+R	4	18	Valtteri Bottas	Cadillac F1 Team	cadillac	+1:08.255	0	19	
+R	4	19	Nico Hülkenberg	Audi	audi	Retired	0	10	
+R	4	20	Liam Lawson	RB F1 Team	rb	Retired	0	11	
+R	4	21	Pierre Gasly	Alpine F1 Team	alpine	Retired	0	9	
+R	4	22	Isack Hadjar	Red Bull	red_bull	Retired	0	22	
+R	5	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:28:15.758	25	2	1
+R	5	2	Lewis Hamilton	Ferrari	ferrari	+10.768	18	5	
+R	5	3	Max Verstappen	Red Bull	red_bull	+11.276	15	6	
+R	5	4	Charles Leclerc	Ferrari	ferrari	+44.151	12	8	
+R	5	5	Isack Hadjar	Red Bull	red_bull	+5.033	10	7	
+R	5	6	Franco Colapinto	Alpine F1 Team	alpine	+19.510	8	10	
+R	5	7	Liam Lawson	RB F1 Team	rb	+34.235	6	12	
+R	5	8	Pierre Gasly	Alpine F1 Team	alpine	+34.572	4	14	
+R	5	9	Carlos Sainz	Williams	williams	+58.014	2	15	
+R	5	10	Oliver Bearman	Haas F1 Team	haas	+59.049	1	16	
+R	5	11	Oscar Piastri	McLaren	mclaren	+12.699	0	4	
+R	5	12	Nico Hülkenberg	Audi	audi	+14.182	0	11	
+R	5	13	Gabriel Bortoleto	Audi	audi	+21.156	0	13	
+R	5	14	Esteban Ocon	Haas F1 Team	haas	+1:08.635	0	17	
+R	5	15	Lance Stroll	Aston Martin	aston_martin	+18.397	0	22	
+R	5	16	Valtteri Bottas	Cadillac F1 Team	cadillac	+53.390	0	21	
+R	5	17	Sergio Pérez	Cadillac F1 Team	cadillac	Retired	0	20	
+R	5	18	Lando Norris	McLaren	mclaren	Retired	0	3	
+R	5	19	George Russell	Mercedes	mercedes	Retired	0	1	
+R	5	20	Fernando Alonso	Aston Martin	aston_martin	Retired	0	19	
+R	5	21	Alexander Albon	Williams	williams	Retired	0	18	
+R	5	22	Arvid Lindblad	RB F1 Team	rb	Did not start	0	9	
+R	6	1	Andrea Kimi Antonelli	Mercedes	mercedes	2:23:31.243	25	1	1
+R	6	2	Lewis Hamilton	Ferrari	ferrari	+6.271	18	3	
+R	6	3	Isack Hadjar	Red Bull	red_bull	+23.394	15	5	
+R	6	4	Oscar Piastri	McLaren	mclaren	+24.261	12	7	
+R	6	5	Liam Lawson	RB F1 Team	rb	+26.553	10	10	
+R	6	6	Arvid Lindblad	RB F1 Team	rb	+29.010	8	15	
+R	6	7	Pierre Gasly	Alpine F1 Team	alpine	+30.369	6	9	
+R	6	8	Alexander Albon	Williams	williams	+33.413	4	11	
+R	6	9	Esteban Ocon	Haas F1 Team	haas	+37.140	2	17	
+R	6	10	Fernando Alonso	Aston Martin	aston_martin	+41.899	1	21	
+R	6	11	Gabriel Bortoleto	Audi	audi	+42.748	0	23	
+R	6	12	George Russell	Mercedes	mercedes	+43.353	0	6	
+R	6	13	Nico Hülkenberg	Audi	audi	+44.102	0	13	
+R	6	14	Franco Colapinto	Alpine F1 Team	alpine	+48.964	0	14	
+R	6	15	Sergio Pérez	Cadillac F1 Team	cadillac	+49.153	0	18	
+R	6	16	Carlos Sainz	Williams	williams	Retired	0	12	
+R	6	17	Charles Leclerc	Ferrari	ferrari	Retired	0	4	
+R	6	18	Lance Stroll	Aston Martin	aston_martin	Retired	0	22	
+R	6	19	Lando Norris	McLaren	mclaren	Retired	0	8	
+R	6	20	Oliver Bearman	Haas F1 Team	haas	Retired	0	19	
+R	6	21	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	20	
+R	6	22	Max Verstappen	Red Bull	red_bull	Retired	0	2	
+R	7	1	Lewis Hamilton	Ferrari	ferrari	1:32:28.105	25	2	1
+R	7	2	George Russell	Mercedes	mercedes	+19.561	18	1	
+R	7	3	Lando Norris	McLaren	mclaren	+23.719	15	4	
+R	7	4	Max Verstappen	Red Bull	red_bull	+40.497	12	5	
+R	7	5	Oscar Piastri	McLaren	mclaren	+58.661	10	7	
+R	7	6	Isack Hadjar	Red Bull	red_bull	+24.627	8	6	
+R	7	7	Pierre Gasly	Alpine F1 Team	alpine	+55.789	6	14	
+R	7	8	Liam Lawson	RB F1 Team	rb	+1:12.224	4	8	
+R	7	9	Arvid Lindblad	RB F1 Team	rb	+1:18.074	2	11	
+R	7	10	Franco Colapinto	Alpine F1 Team	alpine	+1:19.867	1	13	
+R	7	11	Gabriel Bortoleto	Audi	audi	+26.687	0	12	
+R	7	12	Carlos Sainz	Williams	williams	+27.866	0	16	
+R	7	13	Esteban Ocon	Haas F1 Team	haas	+59.149	0	17	
+R	7	14	Sergio Pérez	Cadillac F1 Team	cadillac	+7.769	0	19	
+R	7	15	Charles Leclerc	Ferrari	ferrari	Retired	0	10	
+R	7	16	Andrea Kimi Antonelli	Mercedes	mercedes	Retired	0	3	
+R	7	17	Oliver Bearman	Haas F1 Team	haas	Retired	0	15	
+R	7	18	Alexander Albon	Williams	williams	Lapped	0	18	
+R	7	19	Fernando Alonso	Aston Martin	aston_martin	Retired	0	22	
+R	7	20	Nico Hülkenberg	Audi	audi	Retired	0	9	
+R	7	21	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	20	
+R	7	22	Lance Stroll	Aston Martin	aston_martin	Retired	0	21	
+R	8	1	George Russell	Mercedes	mercedes	1:26:37.979	25	1	
+R	8	2	Max Verstappen	Red Bull	red_bull	+1.611	18	5	
+R	8	3	Andrea Kimi Antonelli	Mercedes	mercedes	+1.986	15	4	1
+R	8	4	Oscar Piastri	McLaren	mclaren	+21.809	12	7	
+R	8	5	Lewis Hamilton	Ferrari	ferrari	+26.393	10	3	
+R	8	6	Isack Hadjar	Red Bull	red_bull	+29.399	8	8	
+R	8	7	Lando Norris	McLaren	mclaren	+31.505	6	6	
+R	8	8	Charles Leclerc	Ferrari	ferrari	+45.659	4	2	
+R	8	9	Liam Lawson	RB F1 Team	rb	+15.334	2	9	
+R	8	10	Arvid Lindblad	RB F1 Team	rb	+19.030	1	10	
+R	8	11	Gabriel Bortoleto	Audi	audi	+30.315	0	12	
+R	8	12	Nico Hülkenberg	Audi	audi	+38.484	0	14	
+R	8	13	Pierre Gasly	Alpine F1 Team	alpine	+39.251	0	11	
+R	8	14	Oliver Bearman	Haas F1 Team	haas	+1:02.677	0	13	
+R	8	15	Franco Colapinto	Alpine F1 Team	alpine	+1:05.647	0	16	
+R	8	16	Esteban Ocon	Haas F1 Team	haas	+25.932	0	15	
+R	8	17	Alexander Albon	Williams	williams	+28.082	0	18	
+R	8	18	Fernando Alonso	Aston Martin	aston_martin	+4.833	0	21	
+R	8	19	Lance Stroll	Aston Martin	aston_martin	Retired	0	22	
+R	8	20	Carlos Sainz	Williams	williams	Retired	0	17	
+R	8	21	Sergio Pérez	Cadillac F1 Team	cadillac	Retired	0	19	
+R	8	22	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	20	
+R	9	1	Charles Leclerc	Ferrari	ferrari	1:27:11.335	25	2	
+R	9	2	George Russell	Mercedes	mercedes	+0.427	18	4	
+R	9	3	Lewis Hamilton	Ferrari	ferrari	+0.772	15	3	
+R	9	4	Lando Norris	McLaren	mclaren	+1.149	12	6	
+R	9	5	Isack Hadjar	Red Bull	red_bull	+1.598	10	5	
+R	9	6	Liam Lawson	RB F1 Team	rb	+2.023	8	10	
+R	9	7	Arvid Lindblad	RB F1 Team	rb	+2.214	6	9	
+R	9	8	Gabriel Bortoleto	Audi	audi	+2.413	4	11	
+R	9	9	Franco Colapinto	Alpine F1 Team	alpine	+3.229	2	19	
+R	9	10	Pierre Gasly	Alpine F1 Team	alpine	+3.445	1	15	
+R	9	11	Oscar Piastri	McLaren	mclaren	+4.014	0	8	
+R	9	12	Oliver Bearman	Haas F1 Team	haas	+5.245	0	13	
+R	9	13	Esteban Ocon	Haas F1 Team	haas	+5.512	0	17	
+R	9	14	Sergio Pérez	Cadillac F1 Team	cadillac	+7.403	0	20	
+R	9	15	Andrea Kimi Antonelli	Mercedes	mercedes	+8.005	0	1	1
+R	9	16	Valtteri Bottas	Cadillac F1 Team	cadillac	+8.162	0	18	
+R	9	17	Carlos Sainz	Williams	williams	+4.391	0	14	
+R	9	18	Fernando Alonso	Aston Martin	aston_martin	+4.980	0	23	
+R	9	19	Lance Stroll	Aston Martin	aston_martin	+6.750	0	22	
+R	9	20	Max Verstappen	Red Bull	red_bull	Retired	0	7	
+R	9	21	Alexander Albon	Williams	williams	Retired	0	16	
+R	9	22	Nico Hülkenberg	Audi	audi	Retired	0	12	
+R	10	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:24:42.479	25	1	
+R	10	2	Charles Leclerc	Ferrari	ferrari	+1.952	18	4	
+R	10	3	Max Verstappen	Red Bull	red_bull	+11.586	15	2	
+R	10	4	Lewis Hamilton	Ferrari	ferrari	+17.245	12	5	
+R	10	5	Oscar Piastri	McLaren	mclaren	+18.988	10	6	
+R	10	6	Isack Hadjar	Red Bull	red_bull	+23.307	8	21	
+R	10	7	Lando Norris	McLaren	mclaren	+24.014	6	13	1
+R	10	8	Gabriel Bortoleto	Audi	audi	+49.140	4	8	
+R	10	9	Arvid Lindblad	RB F1 Team	rb	+50.406	2	7	
+R	10	10	Franco Colapinto	Alpine F1 Team	alpine	+1:16.037	1	11	
+R	10	11	Pierre Gasly	Alpine F1 Team	alpine	+1:16.991	0	10	
+R	10	12	Liam Lawson	RB F1 Team	rb	+1:17.523	0	9	
+R	10	13	Nico Hülkenberg	Audi	audi	+1:18.348	0	12	
+R	10	14	Oliver Bearman	Haas F1 Team	haas	+1:34.465	0	14	
+R	10	15	Alexander Albon	Williams	williams	+1:44.684	0	15	
+R	10	16	Carlos Sainz	Williams	williams	+1:45.856	0	19	
+R	10	17	Esteban Ocon	Haas F1 Team	haas	+1:50.925	0	16	
+R	10	18	Valtteri Bottas	Cadillac F1 Team	cadillac	+1:00.979	0	17	
+R	10	19	Fernando Alonso	Aston Martin	aston_martin	+20.848	0	22	
+R	10	20	Lance Stroll	Aston Martin	aston_martin	Retired	0	20	
+R	10	21	Sergio Pérez	Cadillac F1 Team	cadillac	Retired	0	18	
+R	10	22	George Russell	Mercedes	mercedes	Retired	0	3	
+R	11	1	Lando Norris	McLaren	mclaren	1:39:56.180	25	1	
+R	11	2	Max Verstappen	Red Bull	red_bull	+15.080	18	4	
+R	11	3	Andrea Kimi Antonelli	Mercedes	mercedes	+18.728	15	7	
+R	11	4	Charles Leclerc	Ferrari	ferrari	+23.840	12	2	1
+R	11	5	Lewis Hamilton	Ferrari	ferrari	+24.540	10	5	
+R	11	6	Isack Hadjar	Red Bull	red_bull	+55.488	8	8	
+R	11	7	George Russell	Mercedes	mercedes	+57.503	6	6	
+R	11	8	Liam Lawson	RB F1 Team	rb	+28.033	4	11	
+R	11	9	Nico Hülkenberg	Audi	audi	+30.382	2	10	
+R	11	10	Arvid Lindblad	RB F1 Team	rb	+51.050	1	9	
+R	11	11	Gabriel Bortoleto	Audi	audi	+52.028	0	14	
+R	11	12	Pierre Gasly	Alpine F1 Team	alpine	+53.429	0	12	
+R	11	13	Lance Stroll	Aston Martin	aston_martin	+1:03.828	0	20	
+R	11	14	Fernando Alonso	Aston Martin	aston_martin	+1:06.052	0	16	
+R	11	15	Franco Colapinto	Alpine F1 Team	alpine	+3.876	0	13	
+R	11	16	Esteban Ocon	Haas F1 Team	haas	+12.859	0	15	
+R	11	17	Alexander Albon	Williams	williams	+52.729	0	19	
+R	11	18	Carlos Sainz	Williams	williams	+52.973	0	18	
+R	11	19	Oliver Bearman	Haas F1 Team	haas	+57.198	0	17	
+R	11	20	Oscar Piastri	McLaren	mclaren	Retired	0	3	
+R	11	21	Sergio Pérez	Cadillac F1 Team	cadillac	Retired	0	22	
+R	11	22	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	21	
+R	12	1	Lando Norris	McLaren	mclaren	2:04:44.859	25	1	
+R	12	2	Andrea Kimi Antonelli	Mercedes	mercedes	+11.536	18	3	
+R	12	3	George Russell	Mercedes	mercedes	+15.906	15	2	
+R	12	4	Lewis Hamilton	Ferrari	ferrari	+16.755	12	5	
+R	12	5	Charles Leclerc	Ferrari	ferrari	+17.258	10	6	1
+R	12	6	Oscar Piastri	McLaren	mclaren	+32.332	8	4	
+R	12	7	Liam Lawson	Red Bull	red_bull	+1:19.915	6	8	
+R	12	8	Nico Hülkenberg	Audi	audi	+36.049	4	13	
+R	12	9	Fernando Alonso	Aston Martin	aston_martin	+48.393	2	18	
+R	12	10	Pierre Gasly	Alpine F1 Team	alpine	+49.640	1	11	
+R	12	11	Yuki Tsunoda	RB F1 Team	rb	+54.322	0	12	
+R	12	12	Arvid Lindblad	RB F1 Team	rb	+1:05.680	0	10	
+R	12	13	Gabriel Bortoleto	Audi	audi	+1:06.235	0	9	
+R	12	14	Franco Colapinto	Alpine F1 Team	alpine	+20.534	0	14	
+R	12	15	Sergio Pérez	Cadillac F1 Team	cadillac	+58.582	0	22	
+R	12	16	Carlos Sainz	Williams	williams	+1:10.271	0	17	
+R	12	17	Alexander Albon	Williams	williams	Retired	0	16	
+R	12	18	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	21	
+R	12	19	Esteban Ocon	Haas F1 Team	haas	Retired	0	15	
+R	12	20	Lance Stroll	Aston Martin	aston_martin	Retired	0	19	
+R	12	21	Oliver Bearman	Haas F1 Team	haas	Retired	0	20	
+R	12	22	Max Verstappen	Red Bull	red_bull	Retired	0	7	
+R	13	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:51:15.281	25	19	1
+R	13	2	George Russell	Mercedes	mercedes	+3.857	18	2	
+R	13	3	Max Verstappen	Red Bull	red_bull	+14.718	15	5	
+R	13	4	Lando Norris	McLaren	mclaren	+19.056	12	8	
+R	13	5	Oscar Piastri	McLaren	mclaren	+19.253	10	6	
+R	13	6	Lewis Hamilton	Ferrari	ferrari	+24.655	8	4	
+R	13	7	Pierre Gasly	Alpine F1 Team	alpine	+27.351	6	1	
+R	13	8	Arvid Lindblad	RB F1 Team	rb	+45.136	4	9	
+R	13	9	Franco Colapinto	Alpine F1 Team	alpine	+47.353	2	7	
+R	13	10	Yuki Tsunoda	RB F1 Team	rb	+58.187	1	15	
+R	13	11	Gabriel Bortoleto	Audi	audi	+1:05.187	0	10	
+R	13	12	Nico Hülkenberg	Audi	audi	+1:06.187	0	12	
+R	13	13	Carlos Sainz	Williams	williams	+1:14.117	0	13	
+R	13	14	Liam Lawson	Red Bull	red_bull	+1:15.609	0	22	
+R	13	15	Oliver Bearman	Haas F1 Team	haas	+1:18.958	0	11	
+R	13	16	Esteban Ocon	Haas F1 Team	haas	+6.591	0	14	
+R	13	17	Alexander Albon	Williams	williams	+20.268	0	20	
+R	13	18	Sergio Pérez	Cadillac F1 Team	cadillac	+1:13.372	0	17	
+R	13	19	Valtteri Bottas	Cadillac F1 Team	cadillac	+12.880	0	16	
+R	13	20	Lance Stroll	Aston Martin	aston_martin	Retired	0	18	
+R	13	21	Fernando Alonso	Aston Martin	aston_martin	Retired	0	21	
+R	13	22	Charles Leclerc	Ferrari	ferrari	Retired	0	3	
+R	14	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:34:23.754	25	2	
+R	14	2	Max Verstappen	Red Bull	red_bull	+4.351	18	3	
+R	14	3	Lando Norris	McLaren	mclaren	+5.089	15	1	
+R	14	4	Charles Leclerc	Ferrari	ferrari	+29.116	12	5	
+R	14	5	George Russell	Mercedes	mercedes	+29.829	10	6	1
+R	14	6	Liam Lawson	Red Bull	red_bull	+1:26.746	8	8	
+R	14	7	Franco Colapinto	Alpine F1 Team	alpine	+1:34.281	6	9	
+R	14	8	Oscar Piastri	McLaren	mclaren	+1:35.839	4	7	
+R	14	9	Arvid Lindblad	RB F1 Team	rb	+10.408	2	10	
+R	14	10	Nico Hülkenberg	Audi	audi	+11.298	1	11	
+R	14	11	Esteban Ocon	Haas F1 Team	haas	+15.143	0	13	
+R	14	12	Pierre Gasly	Alpine F1 Team	alpine	+26.152	0	14	
+R	14	13	Gabriel Bortoleto	Audi	audi	+28.389	0	12	
+R	14	14	Yuki Tsunoda	RB F1 Team	rb	+1:00.163	0	15	
+R	14	15	Alexander Albon	Williams	williams	+1:26.212	0	16	
+R	14	16	Oliver Bearman	Haas F1 Team	haas	+1:29.963	0	22	
+R	14	17	Fernando Alonso	Aston Martin	aston_martin	+33.776	0	17	
+R	14	18	Valtteri Bottas	Cadillac F1 Team	cadillac	+49.246	0	19	
+R	14	19	Carlos Sainz	Williams	williams	Retired	0	20	
+R	14	20	Sergio Pérez	Cadillac F1 Team	cadillac	Retired	0	18	
+R	14	21	Lance Stroll	Aston Martin	aston_martin	Retired	0	21	
+R	14	22	Lewis Hamilton	Ferrari	ferrari	Retired	0	4	
+R	15	1	George Russell	Mercedes	mercedes	1:38:02.143	25	1	1
+R	15	2	Max Verstappen	Red Bull	red_bull	+0.196	18	8	
+R	15	3	Isack Hadjar	Red Bull	red_bull	+10.704	15	4	
+R	15	4	Charles Leclerc	Ferrari	ferrari	+14.136	12	2	
+R	15	5	Andrea Kimi Antonelli	Mercedes	mercedes	+14.512	10	16	
+R	15	6	Lewis Hamilton	Ferrari	ferrari	+22.382	8	6	
+R	15	7	Arvid Lindblad	RB F1 Team	rb	+31.159	6	15	
+R	15	8	Esteban Ocon	Haas F1 Team	haas	+31.189	4	13	
+R	15	9	Oliver Bearman	Haas F1 Team	haas	+31.929	2	10	
+R	15	10	Carlos Sainz	Williams	williams	+32.416	1	14	
+R	15	11	Nico Hülkenberg	Audi	audi	+33.231	0	18	
+R	15	12	Liam Lawson	RB F1 Team	rb	+34.013	0	11	
+R	15	13	Oscar Piastri	McLaren	mclaren	+36.401	0	3	
+R	15	14	Sergio Pérez	Cadillac F1 Team	cadillac	+41.400	0	20	
+R	15	15	Gabriel Bortoleto	Audi	audi	+44.230	0	17	
+R	15	16	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	19	
+R	15	17	Franco Colapinto	Alpine F1 Team	alpine	Retired	0	9	
+R	15	18	Pierre Gasly	Alpine F1 Team	alpine	Retired	0	7	
+R	15	19	Lando Norris	McLaren	mclaren	Retired	0	5	
+R	15	20	Alexander Albon	Williams	williams	Retired	0	12	
+R	15	21	Fernando Alonso	Aston Martin	aston_martin	Retired	0	21	
+R	15	22	Lance Stroll	Aston Martin	aston_martin	Retired	0	22	
+R	16	1	Max Verstappen	Red Bull	red_bull	1:47:14.808	25	1	1
+R	16	2	Andrea Kimi Antonelli	Mercedes	mercedes	+2.307	18	3	
+R	16	3	Lewis Hamilton	Ferrari	ferrari	+4.919	15	2	
+R	16	4	Charles Leclerc	Ferrari	ferrari	+7.258	12	4	
+R	16	5	Isack Hadjar	Red Bull	red_bull	+8.571	10	8	
+R	16	6	Oscar Piastri	McLaren	mclaren	+9.454	8	6	
+R	16	7	Liam Lawson	RB F1 Team	rb	+12.753	6	11	
+R	16	8	Fernando Alonso	Aston Martin	aston_martin	+13.372	4	12	
+R	16	9	Lando Norris	McLaren	mclaren	+13.993	2	5	
+R	16	10	Arvid Lindblad	RB F1 Team	rb	+15.928	1	22	
+R	16	11	Nico Hülkenberg	Audi	audi	+17.404	0	15	
+R	16	12	Lance Stroll	Aston Martin	aston_martin	+18.052	0	14	
+R	16	13	Franco Colapinto	Alpine F1 Team	alpine	+18.997	0	21	
+R	16	14	Oliver Bearman	Haas F1 Team	haas	+22.305	0	16	
+R	16	15	Esteban Ocon	Haas F1 Team	haas	+22.532	0	17	
+R	16	16	Pierre Gasly	Alpine F1 Team	alpine	+23.315	0	9	
+R	16	17	Carlos Sainz	Williams	williams	+25.431	0	13	
+R	16	18	Gabriel Bortoleto	Audi	audi	+28.233	0	10	
+R	16	19	Sergio Pérez	Cadillac F1 Team	cadillac	+29.310	0	20	
+R	16	20	George Russell	Mercedes	mercedes	Retired	0	7	
+R	16	21	Alexander Albon	Williams	williams	Retired	0	18	
+R	16	22	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	19	
+R	17	1	Max Verstappen	Red Bull	red_bull	1:42:00.785	25	1	
+R	17	2	Charles Leclerc	Ferrari	ferrari	+7.335	18	2	1
+R	17	3	Andrea Kimi Antonelli	Mercedes	mercedes	+24.573	15	4	
+R	17	4	Lando Norris	McLaren	mclaren	+40.506	12	5	
+R	17	5	Oscar Piastri	McLaren	mclaren	+49.644	10	6	
+R	17	6	Lewis Hamilton	Ferrari	ferrari	+53.188	8	3	
+R	17	7	Liam Lawson	RB F1 Team	rb	+1:21.666	6	8	
+R	17	8	Nico Hülkenberg	Audi	audi	+1:23.386	4	10	
+R	17	9	George Russell	Mercedes	mercedes	+1:24.677	2	19	
+R	17	10	Isack Hadjar	Red Bull	red_bull	+1:30.862	1	22	
+R	17	11	Pierre Gasly	Alpine F1 Team	alpine	+2.171	0	7	
+R	17	12	Oliver Bearman	Haas F1 Team	haas	+5.006	0	11	
+R	17	13	Esteban Ocon	Haas F1 Team	haas	+25.647	0	12	
+R	17	14	Carlos Sainz	Williams	williams	+58.139	0	13	
+R	17	15	Arvid Lindblad	RB F1 Team	rb	+1:00.950	0	9	
+R	17	16	Fernando Alonso	Aston Martin	aston_martin	+1:14.454	0	20	
+R	17	17	Sergio Pérez	Cadillac F1 Team	cadillac	+20.520	0	17	
+R	17	18	Alexander Albon	Williams	williams	Retired	0	16	
+R	17	19	Valtteri Bottas	Cadillac F1 Team	cadillac	+17.347	0	18	
+R	17	20	Lance Stroll	Aston Martin	aston_martin	Retired	0	21	
+R	17	21	Franco Colapinto	Alpine F1 Team	alpine	Retired	0	15	
+R	17	22	Gabriel Bortoleto	Audi	audi	Retired	0	14	
+R	18	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:35:16.650	25	1	
+R	18	2	Charles Leclerc	Ferrari	ferrari	+13.078	18	4	1
+R	18	3	Max Verstappen	Red Bull	red_bull	+17.485	15	2	
+R	18	4	Lewis Hamilton	Ferrari	ferrari	+18.515	12	5	
+R	18	5	Lando Norris	McLaren	mclaren	+30.521	10	8	
+R	18	6	Isack Hadjar	Red Bull	red_bull	+34.373	8	3	
+R	18	7	Oscar Piastri	McLaren	mclaren	+52.674	6	7	
+R	18	8	George Russell	Mercedes	mercedes	+54.303	4	6	
+R	18	9	Liam Lawson	RB F1 Team	rb	+1:19.183	2	9	
+R	18	10	Pierre Gasly	Alpine F1 Team	alpine	+1:27.516	1	10	
+R	18	11	Nico Hülkenberg	Audi	audi	+1:34.945	0	11	
+R	18	12	Arvid Lindblad	RB F1 Team	rb	+6.344	0	14	
+R	18	13	Gabriel Bortoleto	Audi	audi	+14.197	0	21	
+R	18	14	Esteban Ocon	Haas F1 Team	haas	+21.042	0	15	
+R	18	15	Lance Stroll	Aston Martin	aston_martin	+49.418	0	22	
+R	18	16	Fernando Alonso	Aston Martin	aston_martin	+1:00.668	0	12	
+R	18	17	Alexander Albon	Williams	williams	+1:02.176	0	17	
+R	18	18	Carlos Sainz	Williams	williams	+1:02.835	0	16	
+R	18	19	Sergio Pérez	Cadillac F1 Team	cadillac	+1:22.809	0	18	
+R	18	20	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	19	
+R	18	21	Franco Colapinto	Alpine F1 Team	alpine	Retired	0	20	
+R	18	22	Oliver Bearman	Haas F1 Team	haas	Retired	0	13	
+R	19	1	Max Verstappen	Red Bull	red_bull	2:20:28.772	25	5	
+R	19	2	Lewis Hamilton	Ferrari	ferrari	+0.799	18	1	1
+R	19	3	Andrea Kimi Antonelli	Mercedes	mercedes	+4.006	15	4	
+R	19	4	Charles Leclerc	Ferrari	ferrari	+10.707	12	3	
+R	19	5	Lando Norris	McLaren	mclaren	+11.778	10	6	
+R	19	6	George Russell	Mercedes	mercedes	+12.263	8	2	
+R	19	7	Liam Lawson	RB F1 Team	rb	+20.899	6	22	
+R	19	8	Gabriel Bortoleto	Audi	audi	+22.041	4	13	
+R	19	9	Isack Hadjar	Red Bull	red_bull	+22.503	2	7	
+R	19	10	Ryo Hirakawa	Haas F1 Team	haas	+25.373	1	18	
+R	19	11	Alexander Albon	Williams	williams	+27.562	0	16	
+R	19	12	Carlos Sainz	Williams	williams	+28.638	0	15	
+R	19	13	Oscar Piastri	McLaren	mclaren	+29.475	0	12	
+R	19	14	Nico Hülkenberg	Audi	audi	+29.977	0	10	
+R	19	15	Franco Colapinto	Alpine F1 Team	alpine	+30.204	0	11	
+R	19	16	Sergio Pérez	Cadillac F1 Team	cadillac	+30.695	0	20	
+R	19	17	Pierre Gasly	Alpine F1 Team	alpine	+51.483	0	9	
+R	19	18	Arvid Lindblad	RB F1 Team	rb	Retired	0	8	
+R	19	19	Oliver Bearman	Haas F1 Team	haas	Retired	0	14	
+R	19	20	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	21	
+R	19	21	Lance Stroll	Aston Martin	aston_martin	Retired	0	19	
+R	19	22	Fernando Alonso	Aston Martin	aston_martin	Retired	0	17	
+R	20	1	Lando Norris	McLaren	mclaren	1:35:23.504	25	1	
+R	20	2	Max Verstappen	Red Bull	red_bull	+14.602	18	21	
+R	20	3	Isack Hadjar	Red Bull	red_bull	+24.485	15	5	
+R	20	4	George Russell	Mercedes	mercedes	+33.991	12	7	
+R	20	5	Andrea Kimi Antonelli	Mercedes	mercedes	+41.017	10	2	1
+R	20	6	Oscar Piastri	McLaren	mclaren	+56.475	8	10	
+R	20	7	Liam Lawson	RB F1 Team	rb	+1:15.402	6	3	
+R	20	8	Charles Leclerc	Ferrari	ferrari	+1:18.586	4	14	
+R	20	9	Lewis Hamilton	Ferrari	ferrari	+4.427	2	20	
+R	20	10	Nico Hülkenberg	Audi	audi	+17.105	1	4	
+R	20	11	Arvid Lindblad	RB F1 Team	rb	+19.130	0	18	
+R	20	12	Fernando Alonso	Aston Martin	aston_martin	+36.856	0	8	
+R	20	13	Franco Colapinto	Alpine F1 Team	alpine	+50.488	0	13	
+R	20	14	Pierre Gasly	Alpine F1 Team	alpine	+58.677	0	15	
+R	20	15	Alexander Albon	Williams	williams	+1:04.101	0	9	
+R	20	16	Gabriel Bortoleto	Audi	audi	+1:16.420	0	19	
+R	20	17	Oliver Bearman	Haas F1 Team	haas	+1:31.711	0	6	
+R	20	18	Sergio Pérez	Cadillac F1 Team	cadillac	+27.120	0	22	
+R	20	19	Carlos Sainz	Williams	williams	+32.463	0	12	
+R	20	20	Rafael Camara	Haas F1 Team	haas	+51.715	0	11	
+R	20	21	Lance Stroll	Aston Martin	aston_martin	Retired	0	16	
+R	20	22	Valtteri Bottas	Cadillac F1 Team	cadillac	Did not start	0	17	
+R	21	1	Max Verstappen	Red Bull	red_bull	1:27:39.624	25	1	
+R	21	2	Lando Norris	McLaren	mclaren	+0.639	18	3	
+R	21	3	Oscar Piastri	McLaren	mclaren	+1.529	15	17	
+R	21	4	Andrea Kimi Antonelli	Mercedes	mercedes	+2.574	12	6	
+R	21	5	Pierre Gasly	Alpine F1 Team	alpine	+2.927	10	8	
+R	21	6	Franco Colapinto	Alpine F1 Team	alpine	+7.955	8	9	
+R	21	7	Lewis Hamilton	Ferrari	ferrari	+12.795	6	11	
+R	21	8	Carlos Sainz	Williams	williams	+12.938	4	20	
+R	21	9	George Russell	Mercedes	mercedes	+13.192	2	2	
+R	21	10	Charles Leclerc	Ferrari	ferrari	+17.554	1	10	
+R	21	11	Nico Hülkenberg	Audi	audi	+22.720	0	12	
+R	21	12	Gabriel Bortoleto	Audi	audi	+28.602	0	13	
+R	21	13	Oliver Bearman	Haas F1 Team	haas	+28.843	0	22	
+R	21	14	Liam Lawson	RB F1 Team	rb	+36.588	0	23	1
+R	21	15	Isack Hadjar	Red Bull	red_bull	+46.488	0	4	
+R	21	16	Rafael Camara	Haas F1 Team	haas	+47.814	0	15	
+R	21	17	Lance Stroll	Aston Martin	aston_martin	+1:08.353	0	21	
+R	21	18	Valtteri Bottas	Cadillac F1 Team	cadillac	+1:11.673	0	19	
+R	21	19	Fernando Alonso	Aston Martin	aston_martin	Retired	0	18	
+R	21	20	Arvid Lindblad	RB F1 Team	rb	Retired	0	5	
+R	21	21	Sergio Pérez	Cadillac F1 Team	cadillac	Retired	0	16	
+R	21	22	Alexander Albon	Williams	williams	Did not start	0	14	
+R	22	1	Andrea Kimi Antonelli	Mercedes	mercedes	1:23:58.209	25	2	1
+R	22	2	George Russell	Mercedes	mercedes	+31.476	18	1	
+R	22	3	Oscar Piastri	McLaren	mclaren	+33.017	15	4	
+R	22	4	Max Verstappen	Red Bull	red_bull	+34.254	12	6	
+R	22	5	Lando Norris	McLaren	mclaren	+39.131	10	3	
+R	22	6	Lewis Hamilton	Ferrari	ferrari	+57.518	8	9	
+R	22	7	Charles Leclerc	Ferrari	ferrari	+58.001	6	7	
+R	22	8	Isack Hadjar	Red Bull	red_bull	+59.323	4	5	
+R	22	9	Liam Lawson	RB F1 Team	rb	+22.479	2	10	
+R	22	10	Gabriel Bortoleto	Audi	audi	+27.015	1	13	
+R	22	11	Oliver Bearman	Haas F1 Team	haas	+29.410	0	11	
+R	22	12	Nico Hülkenberg	Audi	audi	+36.611	0	15	
+R	22	13	Franco Colapinto	Alpine F1 Team	alpine	+45.128	0	14	
+R	22	14	Pierre Gasly	Alpine F1 Team	alpine	+46.003	0	12	
+R	22	15	Carlos Sainz	Williams	williams	+1:18.293	0	16	
+R	22	16	Rafael Camara	Haas F1 Team	haas	+1:35.662	0	18	
+R	22	17	Alexander Albon	Williams	williams	+16.844	0	17	
+R	22	18	Sergio Pérez	Cadillac F1 Team	cadillac	+1:09.861	0	22	
+R	22	19	Valtteri Bottas	Cadillac F1 Team	cadillac	+16.321	0	21	
+R	22	20	Fernando Alonso	Aston Martin	aston_martin	Retired	0	19	
+R	22	21	Lance Stroll	Aston Martin	aston_martin	Retired	0	20	
+R	22	22	Arvid Lindblad	RB F1 Team	rb	Retired	0	8	
+R	23	1	Max Verstappen	Red Bull	red_bull	1:27:36.635	25	4	1
+R	23	2	Oscar Piastri	McLaren	mclaren	+1.672	18	5	
+R	23	3	Andrea Kimi Antonelli	Mercedes	mercedes	+2.315	15	2	
+R	23	4	George Russell	Mercedes	mercedes	+9.533	12	3	
+R	23	5	Lando Norris	McLaren	mclaren	+13.790	10	7	
+R	23	6	Lewis Hamilton	Ferrari	ferrari	+15.802	8	6	
+R	23	7	Charles Leclerc	Ferrari	ferrari	+17.050	6	8	
+R	23	8	Isack Hadjar	Red Bull	red_bull	+23.772	4	1	
+R	23	9	Pierre Gasly	Alpine F1 Team	alpine	+1:14.443	2	11	
+R	23	10	Oliver Bearman	Haas F1 Team	haas	+1:23.174	1	14	
+R	23	11	Franco Colapinto	Alpine F1 Team	alpine	+1:25.366	0	13	
+R	23	12	Nico Hülkenberg	Audi	audi	+1:26.310	0	12	
+R	23	13	Liam Lawson	RB F1 Team	rb	+1:26.852	0	10	
+R	23	14	Carlos Sainz	Williams	williams	+25.512	0	15	
+R	23	15	Rafael Camara	Haas F1 Team	haas	+27.573	0	18	
+R	23	16	Fernando Alonso	Aston Martin	aston_martin	+28.556	0	19	
+R	23	17	Alexander Albon	Williams	williams	+29.295	0	17	
+R	23	18	Lance Stroll	Aston Martin	aston_martin	+47.508	0	20	
+R	23	19	Sergio Pérez	Cadillac F1 Team	cadillac	+11.733	0	22	
+R	23	20	Gabriel Bortoleto	Audi	audi	Retired	0	16	
+R	23	21	Valtteri Bottas	Cadillac F1 Team	cadillac	Retired	0	21	
+R	23	22	Arvid Lindblad	RB F1 Team	rb	Retired	0	9	

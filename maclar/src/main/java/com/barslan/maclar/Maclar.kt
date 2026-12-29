@@ -78,22 +78,24 @@ fun MaclarEkrani() {
     }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(1500); Haberler.iste() }
     LaunchedEffect(Gun.secili, tur, Yol.spor, Depo.favoriler) {
-        if (Yol.spor == 1 || Depo.favoriler.none { it.id < 0 }) return@LaunchedEffect
+        if (Yol.spor != 0 || Depo.favoriler.none { it.id < 0 }) return@LaunchedEffect
         yasam.repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { Gun.altAl(Gun.secili); delay(120_000) } }
     }
     val veri = Gun.veri?.takeIf { it.first == Gun.secili }?.second?.let { v -> v + Gun.alt?.takeIf { it.first == Gun.secili }?.second.orEmpty().filter { a -> a.maclar.any { m -> Depo.favori(m.ev.id) || Depo.favori(m.dep.id) } } }
     val canliSay = if (Yol.spor == 1) (if (BGun.gun == Gun.secili) BGun.veri.values.sumOf { l -> l.count { it.canli } } else 0) else veri.orEmpty().sumOf { l -> l.maclar.count { it.canli } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) { listOf("Futbol", "Basketbol").forEachIndexed { i, t -> Yazi(t, Modifier.clickable { Yol.spor = i }, if (Yol.spor == i) r.yazi else r.soluk.copy(alpha = .55f), 24.sp, FontWeight.ExtraBold) } }
-            if (Gun.secili != bugun) Cip("Bugün", false) { Gun.secili = bugun } else
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) { SPORLAR.forEachIndexed { i, t -> Yazi(t, Modifier.clickable { Yol.spor = i }, if (Yol.spor == i) r.yazi else r.soluk.copy(alpha = .55f), 20.sp, FontWeight.ExtraBold) } }
+            if (Yol.spor >= 3 || (Yol.spor == 2 && Gun.secili == bugun)) Unit else if (Gun.secili != bugun) Cip("Bugün", false) { Gun.secili = bugun } else
             Row(Modifier.clip(RoundedCornerShape(16.dp)).background(if (Gun.yalnizCanli) r.vurgu else r.kart).clickable { Gun.yalnizCanli = !Gun.yalnizCanli }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 val y = if (Gun.yalnizCanli) r.vurguUstu else if (canliSay > 0) r.vurgu else r.soluk
                 if (canliSay > 0) { Nokta(y); Spacer(Modifier.width(7.dp)) }
                 Yazi(if (canliSay > 0) "Canlı $canliSay" else "Canlı", renk = y, boy = 13.sp, kalin = FontWeight.Bold)
             }
         }
+        if (Yol.spor >= 3) { key(Yol.spor) { DigerSpor(Yol.spor) }; return@Column }
         GunSeridi(bugun)
+        if (Yol.spor == 2) { VoleyGunu(simdi); return@Column }
         if (Yol.spor == 1) { BasketGunu(simdi) { tur++ }; return@Column }
         // Takımın maçı sonradan gelirse listenin üstünde gizli kalmasın
         val kay = rememberLazyListState(); val favVar = veri.orEmpty().any { l -> l.maclar.any { Depo.favori(it.ev.id) || Depo.favori(it.dep.id) } }

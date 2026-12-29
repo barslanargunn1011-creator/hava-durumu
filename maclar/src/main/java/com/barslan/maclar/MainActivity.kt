@@ -53,10 +53,11 @@ sealed interface Sayfa {
     data class TffTakimS(val t: Takim) : Sayfa
     data class BMacS(val m: BMac) : Sayfa
     data class BLigS(val l: BLig) : Sayfa
+    data class VLigS(val l: VLig) : Sayfa
     data class BTakimS(val t: BTakim) : Sayfa
 }
 object Yol {
-    var spor by mutableIntStateOf(0) // 0 futbol, 1 basketbol
+    var spor by mutableIntStateOf(0) // SPORLAR sırası
     var sekme by mutableIntStateOf(0); val yigin = mutableStateListOf<Sayfa>()
     fun git(s: Sayfa) { if (yigin.lastOrNull() != s) yigin.add(s) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
@@ -107,7 +108,7 @@ fun Kok() {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
                     is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); is Sayfa.HaberS -> HaberEkrani(ust.h, geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
-                    is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
+                    is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.VLigS -> VLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
                 }
             } }
         }

@@ -35,7 +35,7 @@ object Hesap {
         for (s in Depo.hesapDosya("$UZAK$id.tsv").lineSequence()) { val p = s.split('\t')
             when (p[0]) {
                 "L" -> ad = p[2]
-                "T" -> t[p[1].toInt()] = Takim(p[1].toInt(), Coz.takimAd(p[2]), p[3], p[4], p[5])
+                "T" -> t[p[1].toInt()] = Takim(p[1].toInt(), Coz.takimAd(p[2]), p[3], Logolar.sec(p[1].toInt(), p[4]), p[5])
                 "M" -> { val e = t[p[5].toInt()] ?: continue; val d = t[p[6].toInt()] ?: continue
                     m += Mac(p[2].toInt(), e, d, p[4], zaman(p[3]), p[7].toIntOrNull(), p[8].toIntOrNull(), null, null, lig, 0, 0, 0, false, 0) }
             } }

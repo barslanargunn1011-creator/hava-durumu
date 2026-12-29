@@ -134,6 +134,8 @@ object Depo {
     suspend fun ozetYolu(id: Int): String = io { runCatching { al("/api/livescore/matchevents?i=$id", 30 * DK).y("highlightPageLink") }.getOrDefault("") }
     suspend fun lig(slug: String, omur: Long = 5 * DK): LigBilgi? = io { val n = Hesap.eksik(slug); if (n != null) Hesap.lig("${Hesap.ON}$n") else if (slug.startsWith(Hesap.ON)) Hesap.lig(slug) else Coz.ligBilgi(al("/lig/$slug/puan-durumu", omur, true)) }
     fun gunAl(t: Long): List<LigMac> = Coz.gun(al("/api/livescore?d=${bic(t, "yyyy-MM-dd")}&s=0", 2 * DK))
+    fun sporDosya(ad: String, omur: Long): String { repeat(3) { n -> try { return metin("https://raw.githubusercontent.com/barslanargunn1011-creator/hava-durumu/tabela-veri/spor/$ad", omur) { if (!it.startsWith("V\t")) error("Eksik liste"); it } } catch (e: Exception) { if (n < 2) Thread.sleep(700) } }
+        return varlik("spor/$ad").bufferedReader().use { it.readText() } }
     /** Bağlantı takılırsa birkaç kez denenir; yine olmazsa uygulamayla gelen liste açılır. */
     fun hesapDosya(u: String): String { repeat(3) { n -> try { return metin(u, 3 * 60 * DK) { if (!it.startsWith("L\t")) error("Eksik liste"); it } } catch (e: Exception) { if (n < 2) Thread.sleep(700) } }
         return varlik("lig/" + u.substringAfterLast('/')).bufferedReader().use { it.readText() } }
@@ -157,6 +159,7 @@ object Depo {
     /** Kaynak, sayfası olmayan oyuncuda 404 ya da 500 verir; bu durumda null. */
     suspend fun oyuncu(slug: String): OyuncuBilgi? = io { if (slug.startsWith("tff:")) Tff.oyuncu(slug.removePrefix("tff:")) else try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
     fun varlik(ad: String) = uyg.assets.open(ad)
+    fun logoListesi(): List<String> = uyg.assets.list("logo").orEmpty().toList()
     // Arama ve transfer listesi: günde en çok bir kez yenisine bakılır
     fun uzakMetin(u: String) = cek(u)
     fun dizinOku(ad: String): String? = File(uyg.filesDir, ad).takeIf { it.exists() }?.readText()

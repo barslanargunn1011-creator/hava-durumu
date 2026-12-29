@@ -98,7 +98,7 @@ fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale
             // Koyu temada yalnız siyaha çalan logolar açık renkli yuvarlak zemine oturur; ötekiler olduğu gibi durur
             val siyah = hale && KoyuLogo[url] == true
             val c = androidx.compose.ui.platform.LocalContext.current
-            AsyncImage(remember(url, hale) { if (hale) coil.request.ImageRequest.Builder(c).data(url).allowHardware(false).build() else url }, null,
+            AsyncImage(remember(url, hale) { coil.request.ImageRequest.Builder(c).data(url).allowHardware(!hale).transformations(BeyazSil).build() }, null,
                 if (siyah) Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFFF1F4F7)).padding(boy * .13f) else Modifier.fillMaxSize(), contentScale = ContentScale.Fit,
                 onSuccess = { if (hale) KoyuLogo.bak(url, it.result.drawable) }, onError = { yok = true })
         }
@@ -110,7 +110,9 @@ fun Foto(url: String, boy: Dp, no: Int = 0, halka: Color? = null) {
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(Modifier.size(boy).clip(CircleShape).background(halka ?: R_.kart2).padding(if (halka != null) 1.5.dp else 0.dp).clip(CircleShape).background(Color(0xFFDDE3EA)), contentAlignment = Alignment.Center) {
         if (yok && no <= 0) Ikon(Ik.KISI, Color(0xFF8A96A5), boy * .62f) else if (yok) Yazi("$no", renk = Color(0xFF39424E), boy = (boy.value * .38f).sp, kalin = FontWeight.Bold)
-        else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { yok = true })
+        else { val c = androidx.compose.ui.platform.LocalContext.current
+            // Kaynağın kendi fotoğrafları zaten yüz; kulüp sitelerinden gelenler kırpılır
+            AsyncImage(remember(url) { if ("beinsports" in url || "wikimedia" in url) url else coil.request.ImageRequest.Builder(c).data(url).size(coil.size.Size(520, 520)).scale(coil.size.Scale.FILL).transformations(YuzKirp).build() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, onError = { yok = true }) }
     }
 }
 

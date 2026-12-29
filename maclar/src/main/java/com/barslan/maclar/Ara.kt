@@ -58,7 +58,7 @@ object Dizin {
         for (s in m.lineSequence()) { val p = s.split('\t')
             when (p[0]) {
                 "L" -> e += Lig(p[1].toInt(), p[2], p[5], p[4], p[3])
-                "T" -> { val x = Takim(p[1].toInt(), Coz.takimAd(p[2]), p[3], p[4], p[5]); Kayit(x.ad, p[6], takim = x).let { t += it; adla[p[2]] = it } }
+                "T" -> { val x = Takim(p[1].toInt(), Coz.takimAd(p[2]), p[3], Logolar.sec(p[1].toInt(), p[4]), p[5]); Kayit(x.ad, p[6], takim = x).let { t += it; adla[p[2]] = it } }
                 "F" -> { val x = Tff.takim(p[1].toInt(), p[2], p[5]); Kayit(x.ad, TFF_LIGLER.firstOrNull { "${it.sayfa}" == p[5].split(":")[1] }?.ad.orEmpty(), takim = x).let { t += it; adla[p[2]] = it } }
                 "O" -> o += Kayit(p[2], Coz.takimAd(p[3]), slug = p[1])
                 "P" -> o += Kayit(Tff.baslik(p[2]), Tff.takimAd(p[3]), slug = "tff:" + p[1])
@@ -98,13 +98,16 @@ object Dizin {
 
 /** Oyuncu fotoğrafları; satır görününce bir kez aranır, telefonda saklanan sayfadan gelir. */
 object Fotolar { private val m = mutableStateMapOf<String, String>(); private val kapi = kotlinx.coroutines.sync.Semaphore(3)
-    operator fun get(s: String) = commons(s)?.let(::adres) ?: m[s]
+    operator fun get(s: String) = kulup[s]?.first ?: commons(s)?.let(::adres) ?: m[s]
     /** Kaynakta fotoğrafı olmayan oyuncuların Wikimedia Commons'taki dosyaları (assets/foto.tsv). */
     private val ek by lazy { runCatching { Depo.varlik("foto.tsv").bufferedReader().useLines { l -> l.map { it.split('\t') }.filter { it.size == 2 }.associate { it[0] to it[1] } } }.getOrDefault(emptyMap()) }
     fun commons(s: String): String? = ek[s]
+    /** Kulüplerin kendi sitesindeki kadro fotoğrafları (assets/yuz.tsv: oyuncu, adres, kulüp). */
+    private val kulup by lazy { runCatching { Depo.varlik("yuz.tsv").bufferedReader().useLines { l -> l.map { it.split('\t') }.filter { it.size >= 3 }.associate { it[0] to (it[1] to it[2]) } } }.getOrDefault(emptyMap()) }
+    fun kulupten(s: String): Pair<String, String>? = kulup[s]
     private fun adres(d: String) = "https://commons.wikimedia.org/wiki/Special:FilePath/" + android.net.Uri.encode(d) + "?width=240"
-    fun sec(slug: String, url: String) = commons(slug)?.let(::adres) ?: url
-    suspend fun al(s: String) { if (s in m || commons(s) != null || s.startsWith("tff:")) return; kotlinx.coroutines.delay(200); kapi.acquire(); try { m[s] = Depo.oyuncu(s)?.foto.orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { kapi.release() } } }
+    fun sec(slug: String, url: String) = kulup[slug]?.first ?: commons(slug)?.let(::adres) ?: url
+    suspend fun al(s: String) { if (s in m || commons(s) != null || s in kulup || s.startsWith("tff:")) return; kotlinx.coroutines.delay(200); kapi.acquire(); try { m[s] = Depo.oyuncu(s)?.foto.orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { kapi.release() } } }
 @Composable
 fun OyuncuFoto(slug: String, boy: androidx.compose.ui.unit.Dp) { LaunchedEffect(slug) { Fotolar.al(slug) }; Foto(Fotolar[slug].orEmpty(), boy) }
 

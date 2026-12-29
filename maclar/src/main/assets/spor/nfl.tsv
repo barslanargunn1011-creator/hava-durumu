@@ -1,0 +1,305 @@
+V	2026
+T	ARI	Arizona Cardinals	Cardinals	NFC	NFC West	https://upload.wikimedia.org/wikipedia/en/thumb/7/72/Arizona_Cardinals_logo.svg/179px-Arizona_Cardinals_logo.svg.png
+T	ATL	Atlanta Falcons	Falcons	NFC	NFC South	https://upload.wikimedia.org/wikipedia/en/thumb/c/c5/Atlanta_Falcons_logo.svg/192px-Atlanta_Falcons_logo.svg.png
+T	BAL	Baltimore Ravens	Ravens	AFC	AFC North	https://upload.wikimedia.org/wikipedia/en/thumb/1/16/Baltimore_Ravens_logo.svg/193px-Baltimore_Ravens_logo.svg.png
+T	BUF	Buffalo Bills	Bills	AFC	AFC East	https://upload.wikimedia.org/wikipedia/en/thumb/7/77/Buffalo_Bills_logo.svg/189px-Buffalo_Bills_logo.svg.png
+T	CAR	Carolina Panthers	Panthers	NFC	NFC South	https://upload.wikimedia.org/wikipedia/en/thumb/1/1c/Carolina_Panthers_logo.svg/100px-Carolina_Panthers_logo.svg.png
+T	CHI	Chicago Bears	Bears	NFC	NFC North	https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Chicago_Bears_logo.svg/100px-Chicago_Bears_logo.svg.png
+T	CIN	Cincinnati Bengals	Bengals	AFC	AFC North	https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Cincinnati_Bengals_logo.svg/100px-Cincinnati_Bengals_logo.svg.png
+T	CLE	Cleveland Browns	Browns	AFC	AFC North	https://upload.wikimedia.org/wikipedia/en/thumb/d/d9/Cleveland_Browns_logo.svg/100px-Cleveland_Browns_logo.svg.png
+T	DAL	Dallas Cowboys	Cowboys	NFC	NFC East	https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Dallas_Cowboys.svg/100px-Dallas_Cowboys.svg.png
+T	DEN	Denver Broncos	Broncos	AFC	AFC West	https://upload.wikimedia.org/wikipedia/en/thumb/4/44/Denver_Broncos_logo.svg/100px-Denver_Broncos_logo.svg.png
+T	DET	Detroit Lions	Lions	NFC	NFC North	https://upload.wikimedia.org/wikipedia/en/thumb/7/71/Detroit_Lions_logo.svg/100px-Detroit_Lions_logo.svg.png
+T	GB	Green Bay Packers	Packers	NFC	NFC North	https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Green_Bay_Packers_logo.svg/100px-Green_Bay_Packers_logo.svg.png
+T	HOU	Houston Texans	Texans	AFC	AFC South	https://upload.wikimedia.org/wikipedia/en/thumb/2/28/Houston_Texans_logo.svg/100px-Houston_Texans_logo.svg.png
+T	IND	Indianapolis Colts	Colts	AFC	AFC South	https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Indianapolis_Colts_logo.svg/100px-Indianapolis_Colts_logo.svg.png
+T	JAX	Jacksonville Jaguars	Jaguars	AFC	AFC South	https://upload.wikimedia.org/wikipedia/en/thumb/7/74/Jacksonville_Jaguars_logo.svg/100px-Jacksonville_Jaguars_logo.svg.png
+T	KC	Kansas City Chiefs	Chiefs	AFC	AFC West	https://upload.wikimedia.org/wikipedia/en/thumb/e/e1/Kansas_City_Chiefs_logo.svg/100px-Kansas_City_Chiefs_logo.svg.png
+T	LA	Los Angeles Rams	Rams	NFC	NFC West	https://upload.wikimedia.org/wikipedia/en/thumb/8/8a/Los_Angeles_Rams_logo.svg/100px-Los_Angeles_Rams_logo.svg.png
+T	LAC	Los Angeles Chargers	Chargers	AFC	AFC West	https://upload.wikimedia.org/wikipedia/en/thumb/7/72/NFL_Chargers_logo.svg/100px-NFL_Chargers_logo.svg.png
+T	LV	Las Vegas Raiders	Raiders	AFC	AFC West	https://upload.wikimedia.org/wikipedia/en/thumb/4/48/Las_Vegas_Raiders_logo.svg/100px-Las_Vegas_Raiders_logo.svg.png
+T	MIA	Miami Dolphins	Dolphins	AFC	AFC East	https://upload.wikimedia.org/wikipedia/en/thumb/3/37/Miami_Dolphins_logo.svg/100px-Miami_Dolphins_logo.svg.png
+T	MIN	Minnesota Vikings	Vikings	NFC	NFC North	https://upload.wikimedia.org/wikipedia/en/thumb/4/48/Minnesota_Vikings_logo.svg/98px-Minnesota_Vikings_logo.svg.png
+T	NE	New England Patriots	Patriots	AFC	AFC East	https://upload.wikimedia.org/wikipedia/en/thumb/b/b9/New_England_Patriots_logo.svg/100px-New_England_Patriots_logo.svg.png
+T	NO	New Orleans Saints	Saints	NFC	NFC South	https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/New_Orleans_Saints_logo.svg/98px-New_Orleans_Saints_logo.svg.png
+T	NYG	New York Giants	Giants	NFC	NFC East	https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/New_York_Giants_logo.svg/100px-New_York_Giants_logo.svg.png
+T	NYJ	New York Jets	Jets	AFC	AFC East	https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/New_York_Jets_logo.svg/100px-New_York_Jets_logo.svg.png
+T	PHI	Philadelphia Eagles	Eagles	NFC	NFC East	https://upload.wikimedia.org/wikipedia/en/thumb/8/8e/Philadelphia_Eagles_logo.svg/100px-Philadelphia_Eagles_logo.svg.png
+T	PIT	Pittsburgh Steelers	Steelers	AFC	AFC North	https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Pittsburgh_Steelers_logo.svg/100px-Pittsburgh_Steelers_logo.svg.png
+T	SEA	Seattle Seahawks	Seahawks	NFC	NFC West	https://upload.wikimedia.org/wikipedia/en/thumb/8/8e/Seattle_Seahawks_logo.svg/100px-Seattle_Seahawks_logo.svg.png
+T	SF	San Francisco 49ers	49ers	NFC	NFC West	https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/San_Francisco_49ers_logo.svg/100px-San_Francisco_49ers_logo.svg.png
+T	TB	Tampa Bay Buccaneers	Buccaneers	NFC	NFC South	https://upload.wikimedia.org/wikipedia/en/thumb/a/a2/Tampa_Bay_Buccaneers_logo.svg/100px-Tampa_Bay_Buccaneers_logo.svg.png
+T	TEN	Tennessee Titans	Titans	AFC	AFC South	https://upload.wikimedia.org/wikipedia/en/thumb/5/53/Tennessee_Titans_Logo_2026.svg/250px-Tennessee_Titans_Logo_2026.svg.png
+T	WAS	Washington Commanders	Commanders	NFC	NFC East	https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Washington_commanders.svg/100px-Washington_commanders.svg.png
+M	1	REG	1788999600	NE	10	SEA	13	0	Lumen Field
+M	1	REG	1789086900	SF	27	LA	7	0	Melbourne Cricket Ground
+M	1	REG	1789318800	CHI	59	CAR	37	0	Bank of America Stadium
+M	1	REG	1789318800	TB	27	CIN	33	0	Paycor Stadium
+M	1	REG	1789318800	NO	30	DET	31	1	Ford Field
+M	1	REG	1789318800	BUF	36	HOU	31	0	Reliant Stadium
+M	1	REG	1789318800	BAL	41	IND	23	0	Lucas Oil Stadium
+M	1	REG	1789318800	CLE	10	JAX	34	0	EverBank Stadium
+M	1	REG	1789318800	ATL	13	PIT	20	0	Acrisure Stadium
+M	1	REG	1789318800	NYJ	23	TEN	10	0	Nissan Stadium
+M	1	REG	1789331100	ARI	26	LAC	14	0	SoFi Stadium
+M	1	REG	1789331100	MIA	13	LV	27	0	Allegiant Stadium
+M	1	REG	1789331100	GB	22	MIN	39	0	U.S. Bank Stadium
+M	1	REG	1789331100	WAS	22	PHI	24	0	Lincoln Financial Field
+M	1	REG	1789345200	DAL	20	NYG	28	0	MetLife Stadium
+M	1	REG	1789431300	DEN	10	KC	31	0	GEHA Field at Arrowhead Stadium
+M	2	REG	1789690500	DET	31	BUF	41	0	Highmark Stadium
+M	2	REG	1789923600	CAR	34	ATL	3	0	Mercedes-Benz Stadium
+M	2	REG	1789923600	NO	24	BAL	17	0	M&T Bank Stadium
+M	2	REG	1789923600	MIN	9	CHI	3	0	Soldier Field
+M	2	REG	1789923600	CIN	20	HOU	6	0	Reliant Stadium
+M	2	REG	1789923600	PIT	3	NE	20	0	Gillette Stadium
+M	2	REG	1789923600	GB	20	NYJ	17	1	MetLife Stadium
+M	2	REG	1789923600	CLE	23	TB	19	0	Raymond James Stadium
+M	2	REG	1789923600	PHI	24	TEN	20	0	Nissan Stadium
+M	2	REG	1789934700	JAX	13	DEN	20	0	Empower Field at Mile High
+M	2	REG	1789934700	LV	26	LAC	14	0	SoFi Stadium
+M	2	REG	1789935900	SEA	31	ARI	7	0	State Farm Stadium
+M	2	REG	1789935900	WAS	20	DAL	37	0	AT&T Stadium
+M	2	REG	1789935900	MIA	13	SF	35	0	Levi's Stadium
+M	2	REG	1789950000	IND	30	KC	33	1	GEHA Field at Arrowhead Stadium
+M	2	REG	1790036100	NYG	6	LA	28	0	SoFi Stadium
+M	3	REG	1790295300	ATL	35	GB	14	0	Lambeau Field
+M	3	REG	1790528400	LAC	16	BUF	24	0	Highmark Stadium
+M	3	REG	1790528400	CAR	18	CLE	21	0	Huntington Bank Field
+M	3	REG	1790528400	NYJ	24	DET	31	0	Ford Field
+M	3	REG	1790528400	HOU	17	IND	19	0	Lucas Oil Stadium
+M	3	REG	1790528400	NE	6	JAX	35	0	EverBank Stadium
+M	3	REG	1790528400	KC	24	MIA	10	0	Hard Rock Stadium
+M	3	REG	1790528400	TEN	7	NYG	12	0	MetLife Stadium
+M	3	REG	1790528400	CIN	27	PIT	30	0	Acrisure Stadium
+M	3	REG	1790528400	SEA	31	WAS	33	0	Northwest Stadium
+M	3	REG	1790539500	ARI	30	SF	36	0	Levi's Stadium
+M	3	REG	1790539500	MIN	23	TB	16	0	Raymond James Stadium
+M	3	REG	1790540700	BAL	34	DAL	31	0	Maracana Stadium
+M	3	REG	1790540700	LV	35	NO	27	0	Caesars Superdome
+M	3	REG	1790554800	LA	26	DEN	30	0	Empower Field at Mile High
+M	3	REG	1790640900	PHI	7	CHI	27	0	Soldier Field
+M	4	REG	1790900100	PIT	24	CLE	27	0	Huntington Bank Field
+M	4	REG	1791120600	IND	30	WAS	13	0	Tottenham Hotspur Stadium
+M	4	REG	1791133200	TEN	18	BAL	24	0	M&T Bank Stadium
+M	4	REG	1791133200	NE	29	BUF	26	0	Highmark Stadium
+M	4	REG	1791133200	NYJ	12	CHI	23	0	Soldier Field
+M	4	REG	1791133200	JAX	22	CIN	17	0	Paycor Stadium
+M	4	REG	1791133200	DAL	34	HOU	30	0	Reliant Stadium
+M	4	REG	1791133200	ARI	24	NYG	36	0	MetLife Stadium
+M	4	REG	1791133200	LA	24	PHI	20	0	Lincoln Financial Field
+M	4	REG	1791133200	GB	17	TB	14	0	Raymond James Stadium
+M	4	REG	1791144300	MIA	10	MIN	15	0	U.S. Bank Stadium
+M	4	REG	1791145500	KC	30	LV	27	0	Allegiant Stadium
+M	4	REG	1791145500	LAC	23	SEA	30	0	Lumen Field
+M	4	REG	1791145500	DEN	14	SF	24	0	Levi's Stadium
+M	4	REG	1791159600	DET	26	CAR	32	0	Bank of America Stadium
+M	4	REG	1791245700	ATL	45	NO	24	0	Caesars Superdome
+M	5	REG	1791504900	TB	24	DAL	16	0	AT&T Stadium
+M	5	REG	1791725400	PHI	17	JAX	19	0	Tottenham Hotspur Stadium
+M	5	REG	1791738000	CHI	7	GB	31	0	Lambeau Field
+M	5	REG	1791738000	CIN	31	MIA	24	0	Hard Rock Stadium
+M	5	REG	1791738000	LV	17	NE	45	0	Gillette Stadium
+M	5	REG	1791738000	MIN	23	NO	13	0	Caesars Superdome
+M	5	REG	1791738000	CLE	12	NYJ	17	0	MetLife Stadium
+M	5	REG	1791738000	IND	22	PIT	34	0	Acrisure Stadium
+M	5	REG	1791738000	HOU	26	TEN	3	0	Nissan Stadium
+M	5	REG	1791738000	NYG	27	WAS	27	1	Northwest Stadium
+M	5	REG	1791749100	DEN	23	LAC	17	0	SoFi Stadium
+M	5	REG	1791750300	DET	45	ARI	21	0	State Farm Stadium
+M	5	REG	1791750300	SF	32	SEA	29	0	Lumen Field
+M	5	REG	1791764400	BAL	30	ATL	23	1	Mercedes-Benz Stadium
+M	5	REG	1791850500	BUF	37	LA	34	1	SoFi Stadium
+M	6	REG	1792109700	SEA	14	DEN	17	1	Empower Field at Mile High
+M	6	REG	1792330200	HOU	34	JAX	31	0	Wembley Stadium
+M	6	REG	1792342800	CHI	31	ATL	23	0	Mercedes-Benz Stadium
+M	6	REG	1792342800	BAL	10	CLE	13	0	Huntington Bank Field
+M	6	REG	1792342800	TEN	26	IND	20	0	Lucas Oil Stadium
+M	6	REG	1792342800	NYJ	19	NE	26	0	Gillette Stadium
+M	6	REG	1792342800	NO	34	NYG	27	0	MetLife Stadium
+M	6	REG	1792342800	CAR	25	PHI	14	0	Lincoln Financial Field
+M	6	REG	1792342800	PIT	26	TB	19	1	Raymond James Stadium
+M	6	REG	1792353900	ARI	18	LA	16	0	SoFi Stadium
+M	6	REG	1792355100	LAC	6	KC	22	0	GEHA Field at Arrowhead Stadium
+M	6	REG	1792355100	BUF	33	LV	30	0	Allegiant Stadium
+M	6	REG	1792369200	DAL	13	GB	23	0	Lambeau Field
+M	6	REG	1792455300	WAS	17	SF	23	0	Levi's Stadium
+M	7	REG	1792714500	NE	24	CHI	30	0	Soldier Field
+M	7	REG	1792935000	PIT	16	NO	10	0	Stade de France
+M	7	REG	1792947600	SF	20	ATL	29	0	Mercedes-Benz Stadium
+M	7	REG	1792947600	CIN	35	BAL	13	0	M&T Bank Stadium
+M	7	REG	1792947600	TB	43	CAR	13	0	Bank of America Stadium
+M	7	REG	1792947600	NYG	27	HOU	21	1	Reliant Stadium
+M	7	REG	1792947600	IND	10	MIN	16	0	U.S. Bank Stadium
+M	7	REG	1792947600	MIA	28	NYJ	25	0	MetLife Stadium
+M	7	REG	1792947600	CLE	27	TEN	24	0	Nissan Stadium
+M	7	REG	1792958700	DEN	30	ARI	16	0	State Farm Stadium
+M	7	REG	1792959900	GB	17	DET	20	0	Ford Field
+M	7	REG	1792959900	LA	35	LV	21	0	Allegiant Stadium
+M	7	REG	1792974000	KC	3	SEA	20	0	Lumen Field
+M	7	REG	1793060100	DAL	38	PHI	21	0	Lincoln Financial Field
+M	8	REG	1793319300	CAR	19	GB	27	0	Lambeau Field
+M	8	REG	1793556000	BAL	10	BUF	36	0	Highmark Stadium
+M	8	REG	1793556000	TEN	36	CIN	43	1	Paycor Stadium
+M	8	REG	1793556000	ARI	33	DAL	30	1	AT&T Stadium
+M	8	REG	1793556000	MIN	15	DET	19	0	Ford Field
+M	8	REG	1793556000	IND	7	JAX	42	0	EverBank Stadium
+M	8	REG	1793556000	LV	38	NYJ	33	0	MetLife Stadium
+M	8	REG	1793556000	CLE	6	PIT	27	0	Acrisure Stadium
+M	8	REG	1793556000	ATL	0	TB	16	0	Raymond James Stadium
+M	8	REG	1793567100	LAC	9	LA	24	0	SoFi Stadium
+M	8	REG	1793568300	KC	24	DEN	28	0	Empower Field at Mile High
+M	8	REG	1793568300	NE	24	MIA	19	0	Hard Rock Stadium
+M	8	REG	1793582400	PHI	10	WAS	27	0	Northwest Stadium
+M	8	REG	1793668500	CHI	34	SEA	17	0	Lumen Field
+M	9	REG	1793927700	JAX	33	BAL	10	0	M&T Bank Stadium
+M	9	REG	1794148200	CIN	34	ATL	17	0	Bernabeu
+M	9	REG	1794160800	DEN	26	CAR	21	0	Bank of America Stadium
+M	9	REG	1794160800	DAL	27	IND	23	0	Lucas Oil Stadium
+M	9	REG	1794160800	NYJ	12	KC	35	0	GEHA Field at Arrowhead Stadium
+M	9	REG	1794160800	DET	19	MIA	9	0	Hard Rock Stadium
+M	9	REG	1794160800	CLE	22	NO	23	1	Caesars Superdome
+M	9	REG	1794160800	NYG	19	PHI	11	0	Lincoln Financial Field
+M	9	REG	1794160800	LA	20	WAS	13	0	Northwest Stadium
+M	9	REG	1794171900	HOU	44	LAC	22	0	SoFi Stadium
+M	9	REG	1794173100	GB	45	NE	27	0	Gillette Stadium
+M	9	REG	1794173100	ARI	3	SEA	17	0	Lumen Field
+M	9	REG	1794173100	LV	17	SF	38	0	Levi's Stadium
+M	9	REG	1794187200	TB	24	CHI	27	0	Soldier Field
+M	9	REG	1794273300	BUF	23	MIN	6	0	U.S. Bank Stadium
+M	10	REG	1794532500	WAS	24	NYG	21	0	MetLife Stadium
+M	10	REG	1794753000	NE	10	DET	35	0	FC Bayern Munich Stadium
+M	10	REG	1794765600	KC	35	ATL	13	0	Mercedes-Benz Stadium
+M	10	REG	1794765600	HOU	24	CLE	27	0	Huntington Bank Field
+M	10	REG	1794765600	MIN	30	GB	10	0	Lambeau Field
+M	10	REG	1794765600	MIA	22	IND	24	0	Lucas Oil Stadium
+M	10	REG	1794765600	CAR	20	NO	17	0	Caesars Superdome
+M	10	REG	1794765600	BUF	31	NYJ	12	0	MetLife Stadium
+M	10	REG	1794765600	JAX	40	TEN	23	0	Nissan Stadium
+M	10	REG	1794776700	LA	34	ARI	6	0	State Farm Stadium
+M	10	REG	1794776700	SEA	21	LV	13	0	Allegiant Stadium
+M	10	REG	1794777900	SF	46	DAL	40	0	AT&T Stadium
+M	10	REG	1794792000	PIT	18	CIN	38	0	Paycor Stadium
+M	10	REG	1794878100	LAC	23	BAL	20	0	M&T Bank Stadium
+M	11	REG	1795137300	IND	3	HOU	26	0	Reliant Stadium
+M	11	REG	1795370400	MIA	9	BUF	26	0	Highmark Stadium
+M	11	REG	1795370400	BAL	33	CAR	35	0	Bank of America Stadium
+M	11	REG	1795370400	NO	13	CHI	21	0	Soldier Field
+M	11	REG	1795370400	TEN	30	DAL	51	0	AT&T Stadium
+M	11	REG	1795370400	TB	21	DET	31	0	Ford Field
+M	11	REG	1795370400	ARI	7	KC	34	0	GEHA Field at Arrowhead Stadium
+M	11	REG	1795370400	PIT	16	PHI	19	0	Lincoln Financial Field
+M	11	REG	1795381500	NYJ	27	LAC	24	0	SoFi Stadium
+M	11	REG	1795382700	LV	24	DEN	38	0	Empower Field at Mile High
+M	11	REG	1795382700	JAX	18	NYG	23	0	MetLife Stadium
+M	11	REG	1795396800	MIN	10	SF	35	0	Estadio Banorte
+M	11	REG	1795482900	CIN	20	WAS	22	0	Northwest Stadium
+M	12	REG	1795654800	GB	13	LA	26	0	SoFi Stadium
+M	12	REG	1795716000	CHI	39	DET	35	0	Ford Field
+M	12	REG	1795728600	PHI	39	DAL	38	0	AT&T Stadium
+M	12	REG	1795742400	KC	10	BUF	13	0	Highmark Stadium
+M	12	REG	1795809600	DEN	5	PIT	27	0	Acrisure Stadium
+M	12	REG	1795975200	NO	9	CIN	19	0	Paycor Stadium
+M	12	REG	1795975200	BAL	23	HOU	26	1	Reliant Stadium
+M	12	REG	1795975200	NYG	34	IND	30	0	Lucas Oil Stadium
+M	12	REG	1795975200	TEN	20	JAX	37	0	EverBank Stadium
+M	12	REG	1795975200	NYJ	23	MIA	12	0	Hard Rock Stadium
+M	12	REG	1795975200	ATL	14	MIN	28	0	U.S. Bank Stadium
+M	12	REG	1795986300	NE	35	LAC	10	0	SoFi Stadium
+M	12	REG	1795987500	WAS	27	ARI	17	0	State Farm Stadium
+M	12	REG	1795987500	SEA	17	SF	20	0	Levi's Stadium
+M	12	REG	1796001600	LV	16	CLE	13	0	Huntington Bank Field
+M	12	REG	1796087700	CAR	38	TB	20	0	Raymond James Stadium
+M	13	REG	1796346900	KC	17	LA	10	0	SoFi Stadium
+M	13	REG	1796580000	DET	20	ATL	12	0	Mercedes-Benz Stadium
+M	13	REG	1796580000	JAX	9	CHI	27	0	Soldier Field
+M	13	REG	1796580000	CIN	10	CLE	27	0	Huntington Bank Field
+M	13	REG	1796580000	GB	33	NO	20	0	Caesars Superdome
+M	13	REG	1796580000	SF	33	NYG	23	0	MetLife Stadium
+M	13	REG	1796580000	LAC	12	TB	20	0	Raymond James Stadium
+M	13	REG	1796580000	WAS	20	TEN	27	0	Nissan Stadium
+M	13	REG	1796591100	PHI	38	ARI	39	0	State Farm Stadium
+M	13	REG	1796591100	MIA	10	DEN	41	0	Empower Field at Mile High
+M	13	REG	1796592300	CAR	17	MIN	30	0	U.S. Bank Stadium
+M	13	REG	1796592300	BUF	24	NE	26	0	Gillette Stadium
+M	13	REG	1796606400	HOU	10	PIT	13	0	Acrisure Stadium
+M	13	REG	1796692500	DAL	10	SEA	36	0	Lumen Field
+M	14	REG	1796951700	MIN	10	NE	9	0	Gillette Stadium
+M	14	REG	1797184800	TB	33	BAL	32	0	M&T Bank Stadium
+M	14	REG	1797184800	NO	35	CAR	52	0	Bank of America Stadium
+M	14	REG	1797184800	KC	20	CIN	30	0	Paycor Stadium
+M	14	REG	1797184800	ATL	13	CLE	27	0	Huntington Bank Field
+M	14	REG	1797184800	TEN	24	DET	31	0	Ford Field
+M	14	REG	1797184800	CHI	29	MIA	23	0	Hard Rock Stadium
+M	14	REG	1797184800	DEN	24	NYJ	22	0	MetLife Stadium
+M	14	REG	1797184800	IND	27	PHI	0	0	Lincoln Financial Field
+M	14	REG	1797184800	HOU	19	WAS	22	1	Northwest Stadium
+M	14	REG	1797195900	LAC	41	LV	18	0	Allegiant Stadium
+M	14	REG	1797197100	NYG	10	SEA	38	0	Lumen Field
+M	14	REG	1797197100	LA	12	SF	27	0	Levi's Stadium
+M	14	REG	1797211200	BUF	40	GB	37	0	Lambeau Field
+M	14	REG	1797297300	PIT	9	JAX	27	0	EverBank Stadium
+M	15	REG	1797556500	SF	31	LAC	21	0	SoFi Stadium
+M	15	REG	1797717600	SEA	25	PHI	17	0	Lincoln Financial Field
+M	15	REG	1797729600	CHI	28	BUF	34	0	Highmark Stadium
+M	15	REG	1797789600	CIN	20	CAR	45	0	Bank of America Stadium
+M	15	REG	1797789600	MIA	7	GB	28	0	Lambeau Field
+M	15	REG	1797789600	JAX	16	HOU	10	0	Reliant Stadium
+M	15	REG	1797789600	CLE	13	NYG	21	0	MetLife Stadium
+M	15	REG	1797789600	BAL	13	PIT	13	1	Acrisure Stadium
+M	15	REG	1797789600	NO	32	TB	20	0	Raymond James Stadium
+M	15	REG	1797789600	IND	14	TEN	20	0	Nissan Stadium
+M	15	REG	1797789600	ATL	22	WAS	21	0	Northwest Stadium
+M	15	REG	1797800700	NYJ	35	ARI	14	0	State Farm Stadium
+M	15	REG	1797801900	DAL	23	LA	30	0	SoFi Stadium
+M	15	REG	1797801900	DEN	31	LV	30	0	Allegiant Stadium
+M	15	REG	1797816000	DET	27	MIN	24	0	U.S. Bank Stadium
+M	15	REG	1797902100	NE	23	KC	20	0	GEHA Field at Arrowhead Stadium
+M	16	REG	1798161300	HOU	17	PHI	13	0	Lincoln Financial Field
+M	16	REG	1798221600	GB	19	CHI	21	0	Soldier Field
+M	16	REG	1798234200	BUF	24	DEN	20	0	Empower Field at Mile High
+M	16	REG	1798247700	LA	13	SEA	20	0	Lumen Field
+M	16	REG	1798320600	CIN	41	IND	23	0	Lucas Oil Stadium
+M	16	REG	1798333200	WAS	17	MIN	10	0	U.S. Bank Stadium
+M	16	REG	1798394400	TB	26	ATL	9	0	Mercedes-Benz Stadium
+M	16	REG	1798394400	CLE	20	BAL	23	1	M&T Bank Stadium
+M	16	REG	1798394400	LAC	22	MIA	20	0	Hard Rock Stadium
+M	16	REG	1798394400	ARI	16	NO	41	0	Caesars Superdome
+M	16	REG	1798394400	NE	0	NYJ	34	0	MetLife Stadium
+M	16	REG	1798394400	CAR	16	PIT	6	0	Acrisure Stadium
+M	16	REG	1798405500	TEN	10	LV	16	0	Allegiant Stadium
+M	16	REG	1798406700	SF	9	KC	20	0	GEHA Field at Arrowhead Stadium
+M	16	REG	1798420800	JAX	30	DAL	24	0	AT&T Stadium
+M	16	REG	1798506900	NYG		DET			Ford Field
+M	17	REG	1798766100	BAL		CIN			Paycor Stadium
+M	17	REG	1798925400	WAS		JAX			EverBank Stadium
+M	17	REG	1798938000	KC		LAC			SoFi Stadium
+M	17	REG	1798999200	NO		ATL			Mercedes-Benz Stadium
+M	17	REG	1798999200	SEA		CAR			Bank of America Stadium
+M	17	REG	1798999200	IND		CLE			Huntington Bank Field
+M	17	REG	1798999200	NYG		DAL			AT&T Stadium
+M	17	REG	1798999200	BUF		MIA			Hard Rock Stadium
+M	17	REG	1798999200	MIN		NYJ			MetLife Stadium
+M	17	REG	1798999200	LA		TB			Raymond James Stadium
+M	17	REG	1798999200	PIT		TEN			Nissan Stadium
+M	17	REG	1799010300	LV		ARI			State Farm Stadium
+M	17	REG	1799011500	DET		CHI			Soldier Field
+M	17	REG	1799011500	PHI		SF			Levi's Stadium
+M	17	REG	1799025600	DEN		NE			Gillette Stadium
+M	17	REG	1799111700	HOU		GB			Lambeau Field
+M	18	REG	1799604000	SF		ARI			State Farm Stadium
+M	18	REG	1799604000	PIT		BAL			M&T Bank Stadium
+M	18	REG	1799604000	NYJ		BUF			Highmark Stadium
+M	18	REG	1799604000	ATL		CAR			Bank of America Stadium
+M	18	REG	1799604000	CLE		CIN			Paycor Stadium
+M	18	REG	1799604000	LAC		DEN			Empower Field at Mile High
+M	18	REG	1799604000	DET		GB			Lambeau Field
+M	18	REG	1799604000	TEN		HOU			Reliant Stadium
+M	18	REG	1799604000	JAX		IND			Lucas Oil Stadium
+M	18	REG	1799604000	LV		KC			GEHA Field at Arrowhead Stadium
+M	18	REG	1799604000	SEA		LA			SoFi Stadium
+M	18	REG	1799604000	CHI		MIN			U.S. Bank Stadium
+M	18	REG	1799604000	MIA		NE			Gillette Stadium
+M	18	REG	1799604000	TB		NO			Caesars Superdome
+M	18	REG	1799604000	PHI		NYG			MetLife Stadium
+M	18	REG	1799604000	DAL		WAS			Northwest Stadium
