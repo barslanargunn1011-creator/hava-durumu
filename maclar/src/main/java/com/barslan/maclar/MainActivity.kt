@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
             val koyu = when (Depo.tema) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
             LaunchedEffect(koyu) { val s = if (koyu) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0); enableEdgeToEdge(s, s) }
             LaunchedEffect(Unit) { Dizin.baslat() }
-            Tema(koyu) { Kok() }
+            Tema(koyu) { var acilis by remember { mutableStateOf(true) }; if (acilis) AcilisEkrani { acilis = false } else Kok() }
         }
     }
     override fun onStart() { super.onStart(); Planci.simdi(this) }
