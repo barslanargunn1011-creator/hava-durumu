@@ -51,7 +51,6 @@ val CATALOG = listOf(
     App("com.barslan.piyasa", "altin-doviz.apk", "Piyasa", "Canlı kurlar, grafik ve fiyat alarmı", 0xFFD4A017, "Finans"),
     App("com.barslan.market", "market-fiyatlari.apk", "Etiket", "Aynı ürün hangi markette ucuz: karşılaştırma, fiyat takibi ve sepet", 0xFF0E8F74, "Finans"),
     App("com.barslan.kurgu", "video-duzenleyici.apk", "Video Düzenleyici", "Fotoğraf ve videoları birleştir, müzik ve yazı ekle; filigran yok", 0xFFFF4D6D, "Medya"),
-    App("com.barslan.macskor", "maclar.apk", "Tabela", "Canlı skor, kadro, istatistik, puan durumu ve gol bildirimi", 0xFF1FAE63, "Spor"),
     App("com.barslan.abonelik", "abonelikler.apk", "Ödemeler", "Abonelik ve fatura takibi, hatırlatma", 0xFF5E5CE6, "Finans"),
     App("com.barslan.saglik", "saglik.apk", "Sağlık", "Adım sayar ve su takibi, widget'lar", 0xFFFF2D55, "Sağlık"),
     App("com.barslan.kulaklik", "kulaklik.apk", "Kulaklık", "Bağlanınca kulaklık ve pil penceresi", 0xFF0A84FF, "Araçlar"),
@@ -65,9 +64,7 @@ val CATALOG = listOf(
     App("com.barslan.mesai", "mesai.apk", "Mesailerim", "Mesai, izin, vardiya ve gider takibi; maaş, tazminat ve rapor parası hesapları", 0xFF0B8A7B, "Finans"),
     App("com.barslan.arac", "arac-takip.apk", "Garaj", "Yakıt tüketimi, bakım, muayene, sigorta, masraf ve park yeri", 0xFF0F7A55, "Araçlar"),
     App("com.barslan.ev", "ev-masraflari.apk", "Yuva", "Evin bütçesi ve harcamaları; eşinle ortak, fişten okuma", 0xFF1F66C9, "Finans"),
-    App("com.barslan.tarayici", "tarayici.apk", "Tarayıcı", "Reklamsız internet tarayıcısı: çerezleri kendiliğinden reddeder, izleyicileri engeller", 0xFF1F6FEB, "Araçlar"),
     App("com.barslan.sarj", "sarj-ekrani.apk", "Şarj Ekranı", "Şarja takınca ışıldayan halka, yüzde ve dolma süresi; yatayda büyük saat", 0xFF0B7F5C, "Araçlar"),
-    App("com.barslan.klavye", "klavye.apk", "Klavye", "Gboard tarzı Türkçe klavye: kaydırarak yazma, öneriler, kısayollar, pano, temalar", 0xFF2B5BE0, "Araçlar"),
     App("com.barslan.belge", "belge.apk", "Belge Görüntüleyici", "PDF, Word, Excel, PowerPoint ve metin dosyalarını açar", 0xFF5AC8FA, "Araçlar"),
     App("com.barslan.magaza", "burak-store.apk", "Prizma Store", "Uygulamaları yükle ve güncelle", 0xFF6761E0, "Araçlar"),
 )

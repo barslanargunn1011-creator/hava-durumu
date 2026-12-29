@@ -1,7 +1,0 @@
-<resources>
-    <color name="gece">#14171D</color>
-    <string name="k_yeni">Yeni sekme</string>
-    <string name="k_gizli">Gizli sekme</string>
-    <string name="k_ses">Sesle ara</string>
-    <string name="k_haber">Haberler</string>
-</resources>
