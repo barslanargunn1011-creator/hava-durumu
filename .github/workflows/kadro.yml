@@ -1,0 +1,24 @@
+name: Tabela kadro verisi
+# beIN'de kadrosu olmayan takımlar; haftada iki kez
+on:
+  schedule:
+    - cron: '37 3 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tabela-kadro
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: tabela-veri, path: veri }
+      - run: python3 -u .github/kadro.py
+        env: { VERI: veri }
+      - run: |
+          cd veri; git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Kadro $(date +%F)" || exit 0
+          git -c user.name=ci -c user.email=ci@localhost pull -q --rebase origin tabela-veri && git push -q origin HEAD:tabela-veri
