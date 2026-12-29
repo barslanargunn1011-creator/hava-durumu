@@ -84,8 +84,11 @@ fun MaclarEkrani() {
     val veri = Gun.veri?.takeIf { it.first == Gun.secili }?.second?.let { v -> v + Gun.alt?.takeIf { it.first == Gun.secili }?.second.orEmpty().filter { a -> a.maclar.any { m -> Depo.favori(m.ev.id) || Depo.favori(m.dep.id) } } }
     val canliSay = if (Yol.spor == 1) (if (BGun.gun == Gun.secili) BGun.veri.values.sumOf { l -> l.count { it.canli } } else 0) else veri.orEmpty().sumOf { l -> l.maclar.count { it.canli } }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) { SPORLAR.forEachIndexed { i, t -> Row(Modifier.clickable { Yol.spor = i }, verticalAlignment = Alignment.CenterVertically) { SporIkon(i, if (Yol.spor == i) 30.dp else 25.dp); Spacer(Modifier.width(7.dp)); Yazi(t, renk = if (Yol.spor == i) r.yazi else r.soluk.copy(alpha = .55f), boy = 20.sp, kalin = FontWeight.ExtraBold) } } }
+        SporKutulari(Modifier.padding(top = 10.dp, bottom = 10.dp)) { Yol.spor = it }
+        if (Yol.spor >= 3) { key(Yol.spor) { DigerSpor(Yol.spor) }; return@Column }
+        GunSeridi(bugun)
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Yazi(bic(Gun.secili, "d MMMM EEEE") + if (Yol.spor == 0 && !veri.isNullOrEmpty()) "  ·  ${veri.sumOf { it.maclar.size }} maç" else "", Modifier.weight(1f).padding(start = 6.dp), r.soluk, 13.sp, FontWeight.SemiBold)
             if (Yol.spor >= 3 || (Yol.spor == 2 && Gun.secili == bugun)) Unit else if (Gun.secili != bugun) Cip("Bugün", false) { Gun.secili = bugun } else
             Row(Modifier.clip(RoundedCornerShape(16.dp)).background(if (Gun.yalnizCanli) r.vurgu else r.kart).clickable { Gun.yalnizCanli = !Gun.yalnizCanli }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 val y = if (Gun.yalnizCanli) r.vurguUstu else if (canliSay > 0) r.vurgu else r.soluk
@@ -93,8 +96,6 @@ fun MaclarEkrani() {
                 Yazi(if (canliSay > 0) "Canlı $canliSay" else "Canlı", renk = y, boy = 13.sp, kalin = FontWeight.Bold)
             }
         }
-        if (Yol.spor >= 3) { key(Yol.spor) { DigerSpor(Yol.spor) }; return@Column }
-        GunSeridi(bugun)
         if (Yol.spor == 2) { VoleyGunu(simdi); return@Column }
         if (Yol.spor == 1) { BasketGunu(simdi) { tur++ }; return@Column }
         // Takımın maçı sonradan gelirse listenin üstünde gizli kalmasın

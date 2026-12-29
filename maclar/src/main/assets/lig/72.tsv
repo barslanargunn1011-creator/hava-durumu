@@ -1,0 +1,129 @@
+L	72	2026/2027	2026-12-29
+T	608	Newcastle Jets	NWJ	https://media03.tr.beinsports.com/img/teams/1/F608.png	
+T	930	Al Gharafa		https://media02.tr.beinsports.com/img/templates/team-image.png	al-gharrafa
+T	933	Tractor		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	936	Esteghlal FC		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	937	Al Wasl		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	942	Kashiwa Reysol		https://media02.tr.beinsports.com/img/templates/team-image.png	kashiwa
+T	956	Buriram United		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	1235	Gamba Osaka		https://media02.tr.beinsports.com/img/templates/team-image.png	gamba-osaka
+T	1691	Johor Darul Ta'zim		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	1749	Beijing Guoan		https://media02.tr.beinsports.com/img/templates/team-image.png	beijing-guoan
+T	1771	Al Ain		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	2116	Pakhtakor Tashkent		https://media02.tr.beinsports.com/img/templates/team-image.png	pakhtakor
+T	2179	Shanghai Port		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	2180	Jeonbuk Motors		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	2378	Kashima Antlers		https://media02.tr.beinsports.com/img/templates/team-image.png	kashima-antlers
+T	2414	Al-Nassr	ALN	https://media03.tr.beinsports.com/img/teams/1/F2414.png	al-anssr
+T	2415	Al Ittihad		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	2520	Al Hilal		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	2591	Al Sadd		https://media02.tr.beinsports.com/img/templates/team-image.png	al-sadd
+T	2592	Al Ahli		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	2755	Vissel Kobe		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	10780	Shabab Al Ahli		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	11586	Port		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	11640	Pohang Steelers		https://media02.tr.beinsports.com/img/templates/team-image.png	jiangsu-sainty
+T	11641	Ratchaburi		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	11659	Air Force		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	11883	Kyoto Sanga		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	11978	Al Shamal		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	13013	Al Qadsiah		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	13014	Neftchi		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	13015	Daejeon Hana Citizen		https://media02.tr.beinsports.com/img/templates/team-image.png	
+T	13016	Công An Hà Nội		https://media02.tr.beinsports.com/img/templates/team-image.png	
+M	72	1518855	2026-09-14T13:45	matchEnded	13014	11659	1	0
+M	72	1518853	2026-09-14T16:00	matchEnded	11978	2415	1	1
+M	72	1518856	2026-09-14T16:00	matchEnded	10780	933	1	0
+M	72	1518851	2026-09-14T18:15	matchEnded	2592	2116	1	1
+M	72	1518852	2026-09-14T18:15	matchEnded	13013	937	2	1
+M	72	1518854	2026-09-14T18:15	matchEnded	936	2591	3	0
+M	72	1518860	2026-09-15T10:00	matchEnded	13015	11883	1	0
+M	72	1518861	2026-09-15T10:00	matchEnded	1235	13016	4	1
+M	72	1518863	2026-09-15T10:00	matchEnded	2378	608	7	1
+M	72	1518864	2026-09-15T10:00	matchEnded	11641	2179	4	6
+M	72	1518859	2026-09-15T12:15	matchEnded	1749	11640	3	1
+M	72	1518862	2026-09-15T12:15	matchEnded	1691	956	1	1
+M	72	1518857	2026-09-15T16:00	matchEnded	1771	2414	4	0
+M	72	1518858	2026-09-15T18:15	matchEnded	2520	930	2	1
+M	72	1518865	2026-09-16T10:00	matchEnded	2180	942	2	1
+M	72	1518866	2026-09-16T12:15	matchEnded	11586	2755	1	2
+M	72	1518871	2026-10-12T13:45	matchEnded	2116	13013	1	1
+M	72	1518870	2026-10-12T16:00	matchEnded	937	2592	1	3
+M	72	1518872	2026-10-12T16:00	matchEnded	933	11978	0	0
+M	72	1518867	2026-10-12T18:15	matchEnded	930	936	1	2
+M	72	1518869	2026-10-12T18:15	matchEnded	11659	1771	1	4
+M	72	1518868	2026-10-12T19:15	matchEnded	2414	13014	3	1
+M	72	1518878	2026-10-13T07:45	matchEnded	608	1235	1	3
+M	72	1518877	2026-10-13T10:00	matchEnded	11883	11641	1	0
+M	72	1518879	2026-10-13T10:00	matchEnded	11640	1691	0	2
+M	72	1518880	2026-10-13T10:00	matchEnded	2179	13015	1	1
+M	72	1518875	2026-10-13T12:15	matchEnded	956	1749	0	1
+M	72	1518876	2026-10-13T12:15	matchEnded	13016	2378	0	1
+M	72	1518874	2026-10-13T16:00	matchEnded	2591	2520	0	2
+M	72	1518873	2026-10-13T18:15	matchEnded	2415	10780	1	2
+M	72	1518881	2026-10-14T10:00	matchEnded	942	11586	5	1
+M	72	1518882	2026-10-14T10:00	matchEnded	2755	2180	2	0
+M	72	1518888	2026-10-26T13:45	matchEnded	13014	2415	1	2
+M	72	1518883	2026-10-26T16:00	matchEnded	2592	930	2	1
+M	72	1518884	2026-10-26T16:00	matchEnded	1771	933	2	1
+M	72	1518886	2026-10-26T18:15	matchEnded	13013	2591	1	1
+M	72	1518887	2026-10-26T18:15	matchEnded	11659	2116	1	0
+M	72	1518891	2026-10-27T10:00	matchEnded	13015	2755	0	1
+M	72	1518892	2026-10-27T10:00	matchEnded	1691	11586	3	0
+M	72	1518893	2026-10-27T10:00	matchEnded	11883	608	5	2
+M	72	1518896	2026-10-27T10:00	matchEnded	2179	13016	2	3
+M	72	1518890	2026-10-27T12:15	matchEnded	1749	2180	2	2
+M	72	1518894	2026-10-27T12:15	matchEnded	11641	942	0	0
+M	72	1518895	2026-10-27T16:00	matchEnded	10780	936	2	0
+M	72	1518889	2026-10-27T18:15	matchEnded	11978	2520	3	1
+M	72	1518897	2026-10-28T10:00	matchEnded	1235	956	1	1
+M	72	1518898	2026-10-28T10:00	matchEnded	2378	11640	3	0
+M	72	1518903	2026-11-02T13:45	matchEnded	2116	2414	2	6
+M	72	1518901	2026-11-02T16:00	matchEnded	2591	2592	0	0
+M	72	1518902	2026-11-02T16:00	matchEnded	937	11659	4	3
+M	72	1518904	2026-11-02T16:00	matchEnded	933	13014	2	2
+M	72	1518899	2026-11-02T18:15	matchEnded	930	13013	0	5
+M	72	1518900	2026-11-02T18:15	matchEnded	2415	1771	1	4
+M	72	1518910	2026-11-03T07:45	matchEnded	608	2179	2	4
+M	72	1518908	2026-11-03T10:00	matchEnded	2180	1691	2	0
+M	72	1518909	2026-11-03T10:00	matchEnded	942	13015	2	0
+M	72	1518912	2026-11-03T10:00	matchEnded	2755	11641	3	2
+M	72	1518906	2026-11-03T12:15	matchEnded	13016	11883	0	0
+M	72	1518911	2026-11-03T12:15	matchEnded	11586	1749	7	4
+M	72	1518907	2026-11-03T16:00	matchEnded	936	11978	1	0
+M	72	1518905	2026-11-03T18:15	matchEnded	2520	10780	2	0
+M	72	1518914	2026-11-04T10:00	matchEnded	11640	1235	3	3
+M	72	1518913	2026-11-04T12:15	matchEnded	956	2378	0	0
+M	72	1518919	2026-11-23T13:45	matchEnded	13014	2520	2	2
+M	72	1518915	2026-11-23T16:00	matchEnded	1771	936	1	1
+M	72	1518918	2026-11-23T16:00	matchEnded	11978	2592	3	2
+M	72	1518920	2026-11-23T16:00	matchEnded	933	937	1	5
+M	72	1518916	2026-11-23T18:15	matchEnded	2415	2116	2	0
+M	72	1518917	2026-11-23T18:15	matchEnded	11659	930	2	1
+M	72	1518925	2026-11-24T07:45	matchEnded	608	942	1	2
+M	72	1518923	2026-11-24T10:00	matchEnded	13015	1749	3	2
+M	72	1518924	2026-11-24T10:00	matchEnded	11883	11640	1	0
+M	72	1518922	2026-11-24T12:15	matchEnded	13016	2755	3	1
+M	72	1518926	2026-11-24T12:15	matchEnded	11641	1691	1	1
+M	72	1518928	2026-11-24T12:15	matchEnded	2179	956	3	1
+M	72	1518927	2026-11-24T16:00	matchEnded	10780	13013	1	5
+M	72	1518921	2026-11-24T18:15	matchEnded	2414	2591	2	1
+M	72	1518929	2026-11-25T10:00	matchEnded	1235	11586	2	0
+M	72	1518930	2026-11-25T10:00	matchEnded	2378	2180	3	0
+M	72	1518934	2026-12-01T10:00	matchEnded	942	13016	5	0
+M	72	1518935	2026-12-01T10:00	matchEnded	11640	2179	2	1
+M	72	1518936	2026-12-01T10:00	matchEnded	2755	608	1	0
+M	72	1518931	2026-12-01T12:15	matchEnded	1749	11641	0	1
+M	72	1518932	2026-12-01T12:15	matchEnded	956	11883	1	0
+M	72	1518933	2026-12-01T12:15	matchEnded	1691	13015	3	1
+M	72	1518937	2026-12-02T10:00	matchEnded	2180	1235	1	0
+M	72	1518938	2026-12-02T12:15	matchEnded	11586	2378	1	1
+M	72	1518944	2026-12-07T13:45	matchEnded	2116	933	3	2
+M	72	1518940	2026-12-07T16:00	matchEnded	13013	11978	3	2
+M	72	1518942	2026-12-07T16:00	matchEnded	937	2415	4	2
+M	72	1518939	2026-12-07T18:15	matchEnded	2520	1771	1	0
+M	72	1518941	2026-12-07T18:15	matchEnded	2591	11659	6	1
+M	72	1518943	2026-12-07T18:15	matchEnded	936	13014	1	1
+M	72	1518946	2026-12-08T16:00	matchEnded	930	2414	1	3
+M	72	1518945	2026-12-08T18:15	matchEnded	2592	10780	4	0
+M	72	1518885	2026-12-27T16:00	matchEnded	2414	937	1	2

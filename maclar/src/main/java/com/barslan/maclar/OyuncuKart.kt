@@ -49,24 +49,19 @@ fun OyuncuKunyesi(o: OyuncuBilgi, slug: String) { val r = R_; val tff = slug.sta
     val boy = d?.boy?.takeIf { it > 0 } ?: v?.boy ?: 0; val kilo = v?.kilo ?: 0
     // Dosya haziranda kaldı: o günden beri kulüp değiştirdiyse eski sözleşme gösterilmez
     val soz = sozTff.ifEmpty { d?.takeIf { o.takim != null && EkVeri.benzer(it.kulup, o.takim.ad) > 0 }?.sozlesme.orEmpty() }
-    // Her oyuncuda aynı kutular aynı sırada durur; bulunamayan bilgi "Bilinmiyor" yazar
+    // Uyruk, mevki ve yaş üstteki kartta yazıyor; burada yalnızca kalanlar, tek kartta üç sütun hâlinde durur
+    val yer = o.yer.ifEmpty { v?.yer.orEmpty().ifEmpty { d?.yer.orEmpty() } }.substringBefore(',').trim()
     val l = listOf(
-        Kutucuk("Uyruk", o.ulke, Ik.KURE, o.bayrak), Kutucuk("Doğum yeri", o.yer.ifEmpty { v?.yer.orEmpty().ifEmpty { d?.yer.orEmpty() } }, Ik.KONUM, bitti = wBitti && xBitti),
-        Kutucuk("Doğum tarihi", if (o.dogum.length >= 10) tarihYazi(o.dogum) + if (o.yas > 0) " (${o.yas})" else "" else if (o.yas > 0) "${o.yas} yaş" else "", Ik.TAKVIM),
-        Kutucuk("Boy, kilo", listOf(if (boy > 0) "$boy cm" else "", if (kilo > 0) "$kilo kg" else "").filter { it.isNotEmpty() }.joinToString(", "), Ik.BOY, bitti = wBitti && xBitti),
-        Kutucuk("Pozisyon", o.mevki, Ik.SAHA), Kutucuk("Ayak", d?.ayak.orEmpty(), Ik.KRAMPON, bitti = xBitti),
-        Kutucuk("Sözleşme bitişi", tarihYazi(soz), Ik.TAKVIM, bitti = sBitti && xBitti), Kutucuk("Piyasa değeri (Haz 2026)", d?.deger?.takeIf { it > 0 }?.let { "%,d €".format(TR, it * 1000L) }.orEmpty(), Ik.EURO, bitti = xBitti))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        l.chunked(2).forEach { s -> Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            s.forEach { k -> val var_ = k.deger.isNotEmpty()
-                Column(Modifier.weight(1f).fillMaxHeight().kart(r, 18.dp).padding(14.dp, 11.dp)) {
-                Yazi(k.ad, renk = r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold)
-                Row(Modifier.padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) { if (k.resim.isNotEmpty()) Resim(k.resim, 24.dp) else Ikon(k.ikon, if (var_) r.vurgu else r.soluk, 24.dp)
-                    Yazi(if (var_) k.deger else if (k.bitti) "Bilinmiyor" else "…", Modifier.padding(start = 10.dp), if (var_) r.yazi else r.soluk, 14.sp, if (var_) FontWeight.SemiBold else FontWeight.Normal, satir = 2) }
-            } } } }
+        Kutucuk("Doğum", if (o.dogum.length >= 10) tarihYazi(o.dogum) else if (o.yas > 0) "${o.yas} yaş" else ""), Kutucuk("Doğum yeri", yer, wBitti && xBitti),
+        Kutucuk("Piyasa değeri", d?.deger?.takeIf { it > 0 }?.let { if (it >= 1000) "%.1f mn €".format(TR, it / 1000f).replace(",0 mn", " mn") else "$it bin €" }.orEmpty(), xBitti),
+        Kutucuk("Boy", listOf(if (boy > 0) "$boy cm" else "", if (kilo > 0) "$kilo kg" else "").filter { it.isNotEmpty() }.joinToString(", "), wBitti && xBitti),
+        Kutucuk("Ayak", d?.ayak.orEmpty(), xBitti), Kutucuk("Sözleşme", tarihYazi(soz).substringAfter(' ', ""), sBitti && xBitti))
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().kart(r).padding(16.dp, 8.dp)) { l.chunked(3).forEach { s -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { s.forEach { k -> val dolu = k.deger.isNotEmpty()
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) { Yazi(k.ad, renk = r.soluk, boy = 12.sp); Yazi(if (dolu) k.deger else if (k.bitti) "-" else "…", Modifier.padding(top = 2.dp), if (dolu) r.yazi else r.soluk, 14.sp, FontWeight.Bold, satir = 2) } } } } }
         if (o.kariyer.isNotEmpty()) Column(Modifier.kart(r)) { BolumBasligi("Kariyeri", Ik.TRANSFER, Color(0xFF7A52D6)); Column(Modifier.padding(16.dp, 2.dp)) {
             o.kariyer.forEachIndexed { sira, (t, tur, g) -> if (sira > 0) Cizgi(); Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Yazi(t, boy = 14.sp, kalin = FontWeight.SemiBold); Yazi(tur, renk = r.soluk, boy = 12.sp) }; Yazi(tarihYazi(g), renk = r.soluk, boy = 12.sp) } } } }
     }
 }
-private data class Kutucuk(val ad: String, val deger: String, val ikon: Ik, val resim: String = "", val bitti: Boolean = true)
+private data class Kutucuk(val ad: String, val deger: String, val bitti: Boolean = true)
 private fun tarihYazi(s: String) = runCatching { java.time.LocalDate.parse(s.take(10)).format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", TR)) }.getOrDefault("")

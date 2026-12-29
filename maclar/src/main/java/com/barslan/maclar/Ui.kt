@@ -80,7 +80,7 @@ fun Cizgi() = Box(Modifier.fillMaxWidth().height(1.dp).background(R_.cizgi))
 
 /** Takım logosu; resim gelmezse takımın kısa adı. */
 @Composable
-fun Logo(t: Takim, boy: Dp, m: Modifier = Modifier) = Resim(t.logo, boy, m, t.kisa.ifEmpty { t.ad.take(3) }.uppercase(TR), hale = true)
+fun Logo(t: Takim, boy: Dp, m: Modifier = Modifier, koyu: Boolean = R_.koyu) = Resim(t.logo, boy, m, t.kisa.ifEmpty { t.ad.take(3) }.uppercase(TR), hale = true, koyuZemin = koyu)
 
 /** Logo koyu zeminde nasıl çizilir: 0 olduğu gibi, 1 baştan sona koyu tek renk (beyaza boyanır), 2 çoğu koyu ama renkli (gri zemine oturur), 3 baştan sona beyaz (açık temada koyuya boyanır). Her logo bir kez ölçülür. */
 object KoyuLogo { private val m = mutableStateMapOf<String, Int>(); operator fun get(u: String) = m[u] ?: 0
@@ -186,11 +186,11 @@ val LocalSerit = staticCompositionLocalOf { false }
 fun SeritDugme(i: Ik, renk: Color = Color.White, zemin: Color = Color(0x5C0C1016), bas: () -> Unit) = Box(Modifier.size(42.dp).clip(CircleShape).background(zemin).border(1.dp, Color(0x55FFFFFF), CircleShape).clickable(onClick = bas), contentAlignment = Alignment.Center) { Ikon(i, renk, 20.dp) }
 
 /** İçerideki sayfanın sabit şeritte görünen başlığı ve düğmeleri. */
-class SayfaBasligi(val ad: String, val geri: () -> Unit, val ara: Boolean, val logo: (@Composable () -> Unit)? = null, val sag: (@Composable RowScope.() -> Unit)?)
+class SayfaBasligi(val ad: String, val geri: () -> Unit, val ara: Boolean, val logo: (@Composable () -> Unit)? = null, val sag: (@Composable RowScope.() -> Unit)?, val kapak: Kapak? = null)
 object Baslik { var su by mutableStateOf<SayfaBasligi?>(null) }
 /** Kendisi çizilmez: adı, geri ve sağ düğmeleri üstteki sabit şeride verir. */
 @Composable
-fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, sag: (@Composable RowScope.() -> Unit)? = null) { SideEffect { Baslik.su = SayfaBasligi(baslik, geri, ara, resim, sag) }; Spacer(Modifier.height(8.dp)) }
+fun UstCubuk(baslik: String, geri: () -> Unit, resim: (@Composable () -> Unit)? = null, ara: Boolean = true, kapak: Kapak? = null, sag: (@Composable RowScope.() -> Unit)? = null) { SideEffect { Baslik.su = SayfaBasligi(baslik, geri, ara, resim, sag, kapak) }; Spacer(Modifier.height(8.dp)) }
 
 /** Kart içi bölüm başlığı: renkli zemin, ikon ve ad. */
 @Composable

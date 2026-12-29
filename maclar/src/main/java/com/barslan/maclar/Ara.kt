@@ -92,6 +92,8 @@ object Dizin {
     private val ulkeler by lazy { runCatching { Depo.varlik("takim_ulke.tsv").bufferedReader().useLines { l -> l.map { it.split('\t') }.associate { it[0].toInt() to it[1] } } }.getOrDefault(emptyMap()) }
     private val UST = mapOf("Trendyol Süper Lig" to "Türkiye", "Trendyol 1. Lig" to "Türkiye", "Premier League" to "İngiltere", "Championship" to "İngiltere", "LaLiga" to "İspanya", "Serie A" to "İtalya", "Bundesliga" to "Almanya", "2. Bundesliga" to "Almanya", "Ligue 1" to "Fransa", "Ligue 2" to "Fransa", "Portekiz Ligi" to "Portekiz", "Eredivisie" to "Hollanda", "Belçika 1. Ligi" to "Belçika", "Rusya Premier Ligi" to "Rusya", "Brezilya Série A" to "Brezilya")
     /** Takımlar sekmesinin arama yapılmadan görünen tam listesi. */
+    /** Takımın sayfasında adının altına yazılan lig, bilinmiyorsa ülke. */
+    fun altAd(id: Int): String = veri?.takim?.firstOrNull { it.takim?.id == id }?.alt.orEmpty().let { a -> if (a.isEmpty() || listOf("UEFA", "Kupa", "Cup", "Pokal", "Trophy", "Libertadores", "AFC").any { it in a }) ulkeler[id] ?: a else a }
     fun tumTakimlar(): List<Kayit> = sirala(veri?.takim.orEmpty().mapNotNull { k -> val id = k.takim?.id ?: return@mapNotNull null; (if (id == 1650) "Türkiye" else ulkeler[id] ?: UST[k.alt])?.let { Kayit(k.ad, it, takim = k.takim) } })
     /** Yıldızlanan ligin adresinden sayfası. */
     fun lig(k: String): Kayit? = (sabitLig + ekLig.map { Kayit(it.ad, it.ulke, lig = it) }).firstOrNull { it.anahtar == k }

@@ -42,19 +42,29 @@ object Logolar { private val var_ by lazy { runCatching { Depo.logoListesi().map
     private val tff_ by lazy { runCatching { Depo.logoListesi().filter { it.startsWith("t") }.map { it.substringBefore('.').drop(1) }.toSet() }.getOrDefault(emptySet()) }
     /** Alt lig takımları federasyondaki kulüp numarasıyla (assets/logo/t<numara>.png). */
     fun tff(id: Int) = if ("$id" in tff_) "file:///android_asset/logo/t$id.png" else ""
-    fun sec(id: Int, url: String) = if (id in var_) "file:///android_asset/logo/$id.png" else url }
+    fun sec(id: Int, url: String) = if (id in var_) "file:///android_asset/logo/$id.png" else if ("team-image" in url) "" else url }
 
 /** Kulüp fotoğrafları kimi yerde boydan, kimi yerde üstü boş gelir. Zemini saydam olanlarda kişinin başı bulunup kare olarak kırpılır; ötekilere dokunulmaz. */
 object YuzKirp : Transformation {
-    override val cacheKey = "yuz-kirp-1"
+    override val cacheKey = "yuz-kirp-2"
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val w = input.width; val h = input.height; if (!input.hasAlpha() || w < 24 || h < 24) return input
         val b = if (input.config == Bitmap.Config.ARGB_8888) input else input.copy(Bitmap.Config.ARGB_8888, false) ?: return input
         val p = IntArray(w * h); b.getPixels(p, 0, w, 0, 0, w, h); fun dolu(x: Int, y: Int) = Color.alpha(p[y * w + x]) > 110
         val ust = (0 until h).firstOrNull { y -> (0 until w).count { dolu(it, y) } >= maxOf(3, w / 50) } ?: return input
-        if (dolu(0, ust) && dolu(w - 1, ust)) return input // zemini dolu
+        if (ust <= h / 100 && dolu(0, ust) && dolu(w - 1, ust)) return input // zemini dolu
         var sol = w; var sag = 0; for (y in ust until h step 2) for (x in 0 until w) if (dolu(x, y)) { if (x < sol) sol = x; if (x > sag) sag = x }
         val en = sag - sol; if (en < 16) return input
+        // Çevresi saydam ama kendisi dikdörtgen, zeminli fotoğraf: zemin renginden ayrılan ilk satır baş sayılır, çerçevenin dışına taşılmaz
+        val yu = minOf(h - 1, ust + 2); val ilk = (0 until w).firstOrNull { dolu(it, yu) } ?: 0; val son = (w - 1 downTo 0).firstOrNull { dolu(it, yu) } ?: 0
+        if (son - ilk > en * .8f) {
+            val alt = (h - 1 downTo ust).firstOrNull { dolu((ilk + son) / 2, it) } ?: (h - 1); val gen = son - ilk - 1; val boy = alt - yu; if (boy < 16) return input
+            val zem = p[minOf(alt, yu + boy / 40) * w + ilk + gen / 30]; fun ayri(x: Int, y: Int): Boolean { val c = p[y * w + x]; return kotlin.math.abs(Color.red(c) - Color.red(zem)) + kotlin.math.abs(Color.green(c) - Color.green(zem)) + kotlin.math.abs(Color.blue(c) - Color.blue(zem)) > 75 }
+            val orta = ilk + gen / 5..son - gen / 5; val bas = (yu..alt).firstOrNull { y -> orta.count { ayri(it, y) } >= maxOf(3, gen / 12) } ?: yu
+            var tt = 0L; var nn = 0; for (y in bas until minOf(alt, bas + gen / 4)) for (x in orta) if (ayri(x, y)) { tt += x; nn++ }
+            val kk = minOf((gen * .86f).toInt(), boy); val xx = ((if (nn > 0) (tt / nn).toInt() else (ilk + son) / 2) - kk / 2).coerceIn(ilk + 1, ilk + 1 + gen - kk); val yy = (bas - kk / 10).coerceIn(yu, yu + boy - kk)
+            return Bitmap.createBitmap(b, xx, yy, kk, kk)
+        }
         var t = 0L; var n = 0; for (y in ust until minOf(h, ust + en / 4)) for (x in 0 until w) if (dolu(x, y)) { t += x; n++ }
         if (n == 0) return input
         val k = (en * .66f).toInt().coerceIn(12, minOf(w, h)); val x = ((t / n).toInt() - k / 2).coerceIn(0, w - k); val y = (ust - k / 14).coerceIn(0, h - k)
@@ -80,4 +90,4 @@ class KoyudaAc(private val lig: Boolean) : Transformation {
 }
 
 /** Liglerin bu sezonki resmî adları, isim sponsorlarıyla (2026-27). */
-val LIG_AD = mapOf(18 to "Trendyol Süper Lig", 130 to "Trendyol 1. Lig", 976 to "Nesine 2. Lig", 971 to "Nesine 3. Lig", 19 to "Ziraat Türkiye Kupası", 39 to "UEFA Şampiyonlar Ligi", 46 to "UEFA Avrupa Ligi", 410 to "UEFA Konferans Ligi", 4 to "UEFA Uluslar Ligi", 418 to "2026 Dünya Kupası", 17 to "Premier League", 60 to "LaLiga EA Sports", 20 to "Serie A Enilive", 11 to "Bundesliga", 88 to "Ligue 1 McDonald's", 56 to "Liga Portugal Betclic", 1 to "VriendenLoterij Eredivisie", 31 to "Sky Bet Championship", 55 to "Isuzu UTE A-League", 10 to "2. Bundesliga", 8 to "LaLiga Hypermotion", 40 to "Serie BKT", 12 to "Ligue 2 BKT", 15 to "Jupiler Pro League", 24 to "Sky Bet League One", 101 to "Sky Bet League Two", 103 to "Liga Portugal Meu Super", 79 to "William Hill Premiership", 65 to "Stoiximan Super League", 85 to "Admiral Bundesliga", 100 to "Brack Super League", 95 to "Ukrayna Premier Ligi", 54 to "Romanya Superliga", 96 to "SuperSport HNL", 84 to "Allsvenskan", 87 to "Eliteserien", 83 to "SSE Airtricity Premier Division", 14 to "MLS", 9 to "Liga MX", 408 to "Torneo Mercado Libre", 89 to "Uruguay Copa Coca-Cola", 91 to "Liga de Primera Mercado Libre", 92 to "Meiji Yasuda J1 League", 74 to "Çin Süper Ligi", 7 to "Rusya Premier Ligi", 16 to "Brasileirão")
+val LIG_AD = mapOf(18 to "Trendyol Süper Lig", 130 to "Trendyol 1. Lig", 976 to "Nesine 2. Lig", 971 to "Nesine 3. Lig", 19 to "Ziraat Türkiye Kupası", 39 to "UEFA Şampiyonlar Ligi", 46 to "UEFA Avrupa Ligi", 410 to "UEFA Konferans Ligi", 4 to "UEFA Uluslar Ligi", 418 to "2026 Dünya Kupası", 17 to "Premier League", 60 to "LaLiga EA Sports", 20 to "Serie A Enilive", 11 to "Bundesliga", 88 to "Ligue 1 McDonald's", 56 to "Liga Portugal Betclic", 1 to "VriendenLoterij Eredivisie", 31 to "Sky Bet Championship", 34 to "Emirates FA Cup", 23 to "Carabao Cup", 62 to "Jersey Mike's Trophy", 93 to "DFB-Pokal", 6 to "İspanya Kral Kupası", 57 to "Allianz Cup", 53 to "UNIQA ÖFB Cup", 63 to "Betano Pokalen", 3 to "Copa Libertadores", 72 to "AFC Şampiyonlar Ligi Elite", 117 to "Afrika Uluslar Kupası", 102 to "William Hill Championship", 82 to "Superettan", 76 to "Brasileirão Série B Superbet", 55 to "Isuzu UTE A-League", 10 to "2. Bundesliga", 8 to "LaLiga Hypermotion", 40 to "Serie BKT", 12 to "Ligue 2 BKT", 15 to "Jupiler Pro League", 24 to "Sky Bet League One", 101 to "Sky Bet League Two", 103 to "Liga Portugal Meu Super", 79 to "William Hill Premiership", 65 to "Stoiximan Super League", 85 to "Admiral Bundesliga", 100 to "Brack Super League", 95 to "Ukrayna Premier Ligi", 54 to "Romanya Superliga", 96 to "SuperSport HNL", 84 to "Allsvenskan", 87 to "Eliteserien", 83 to "SSE Airtricity Premier Division", 14 to "MLS", 9 to "Liga MX", 408 to "Torneo Mercado Libre", 89 to "Uruguay Copa Coca-Cola", 91 to "Liga de Primera Mercado Libre", 92 to "Meiji Yasuda J1 League", 74 to "Çin Süper Ligi", 7 to "Rusya Premier Ligi", 16 to "Brasileirão")

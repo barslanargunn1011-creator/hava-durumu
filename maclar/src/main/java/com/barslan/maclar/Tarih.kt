@@ -108,7 +108,7 @@ private fun LazyListScope.kisiler(l: List<Tarih.Kisi>, v: Tarih.Veri, anma: Bool
 
 private val ASAMA = listOf("Final", "Üçüncülük maçı", "Yarı final", "Çeyrek final", "Son 16", "Son 32", "Final grubu", "İkinci grup", "Grup")
 @Composable
-fun KupaEkrani(yil: Int, geri: () -> Unit) { val r = R_; UstCubuk("$yil Dünya Kupası", geri, { SeritSimge(Ik.KUPA) }); var sek by rememberSaveable { mutableIntStateOf(0) }; var acik by rememberSaveable { mutableIntStateOf(-1) }; var takim by rememberSaveable { mutableStateOf("") }
+fun KupaEkrani(yil: Int, geri: () -> Unit) { val r = R_; UstCubuk("$yil Dünya Kupası", geri, { SeritSimge(Ik.KUPA) }, kapak = Kapak("", "", renk = Color(0xFF6B4E12) to Color(0xFFFFD66B), simge = Ik.KUPA)); var sek by rememberSaveable { mutableIntStateOf(0) }; var acik by rememberSaveable { mutableIntStateOf(-1) }; var takim by rememberSaveable { mutableStateOf("") }
     Goster(yukle("wc") { Tarih.kupa() }) { v -> val k = v.kupalar.first { it.yil == yil }; val mac = v.mac[yil].orEmpty(); val gol = v.gol[yil].orEmpty(); val kadro = v.kadro[yil].orEmpty(); val l = listOf("Maçlar", "Goller") + if (kadro.isEmpty()) emptyList() else listOf("Kadrolar")
         LazyColumn(Modifier.fillMaxSize(), contentPadding = BOSLUK, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item("bas") { Column(Modifier.kart(r).fillMaxWidth().padding(12.dp, 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {

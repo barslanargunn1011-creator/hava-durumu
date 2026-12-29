@@ -1,6 +1,7 @@
 package com.barslan.maclar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,7 +24,14 @@ import java.util.TimeZone
 /** Sporun üç boyutlu simgesi (Microsoft Fluent Emoji, MIT; futbol ve voleybol topunun rengi değiştirildi). */
 @Composable
 fun SporIkon(i: Int, boy: androidx.compose.ui.unit.Dp) = coil.compose.AsyncImage("file:///android_asset/ikon/$i.png", null, Modifier.size(if (i == 3 || i == 4) boy * 1.32f else boy))
-val SPORLAR = listOf("Futbol", "Basketbol", "Voleybol", "Formula 1", "MotoGP", "Tenis", "UFC", "Amerikan futbolu", "At yarışı")
+/** Her spor ayrı kutuda: üstte simgesi, altında adı. Seçilen kutu görünür yere kayar. */
+@Composable
+fun SporKutulari(m: Modifier = Modifier, bas: Int = 16, sec: (Int) -> Unit) { val r = R_; val d = androidx.compose.foundation.lazy.rememberLazyListState((Yol.spor - 1).coerceAtLeast(0)); LaunchedEffect(Yol.spor) { val g = d.layoutInfo.visibleItemsInfo.firstOrNull { it.index == Yol.spor }; if (g == null || g.offset < 0 || g.offset + g.size > d.layoutInfo.viewportEndOffset) d.animateScrollToItem((Yol.spor - 1).coerceAtLeast(0)) }
+    androidx.compose.foundation.lazy.LazyRow(m, d, PaddingValues(horizontal = bas.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(SPORLAR.size) { i -> val s = Yol.spor == i; val k = RoundedCornerShape(20.dp)
+        Column(Modifier.width(82.dp).height(82.dp).clip(k).background(if (s) r.vurgu.copy(alpha = if (r.koyu) .22f else .10f) else r.kart).border(1.5.dp, if (s) r.vurgu else Color.Transparent, k).clickable { sec(i) }.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Box(Modifier.height(36.dp), contentAlignment = Alignment.Center) { SporIkon(i, 34.dp) }; val iki = ' ' in SPORLAR[i] && SPORLAR[i].length > 9
+            androidx.compose.material3.Text(SPORLAR[i], Modifier.padding(top = 4.dp), if (s) (if (r.koyu) Color.White else r.vurgu) else r.yazi, if (iki) 10.5.sp else 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 12.sp) } } } }
+val SPORLAR = listOf("Futbol", "Basketbol", "Voleybol", "Formula 1", "MotoGP", "Tenis", "UFC", "Amerikan Futbolu", "At Yarışı")
 
 // ---- Voleybol
 data class VLig(val kod: String, val kadin: Boolean, val ad: String, val tablo: Boolean = false) { val id get() = kod + if (kadin) "K" else "E" }
@@ -88,7 +96,7 @@ fun VLigListesi() { val r = R_
 
 @Composable
 fun VLigEkrani(l: VLig, geri: () -> Unit) { val r = R_; var sek by rememberSaveable { mutableIntStateOf(0) }; val simdi = simdiki()
-    UstCubuk(l.ad, geri, { SeritSimge(if (l.tablo) Ik.LIG else Ik.KUPA) })
+    UstCubuk(l.ad, geri, { SeritSimge(if (l.tablo) Ik.LIG else Ik.KUPA) }, kapak = Kapak("", "Voleybol", renk = Color(0xFF1B4E9B) to Color(0xFFF2C230), simge = if (l.tablo) Ik.LIG else Ik.KUPA))
     Goster(yukle(l) { Voley.al() }) { v -> val mac = v.maclar.filter { it.lig == l }; val tab = v.sira[l.id].orEmpty(); val fik = !l.tablo || sek == 1
         // Maçlar hafta ya da güne göre; liste sıradaki maçtan açılır
         val gr = mac.groupBy { if (it.hafta > 0 && l.kod != "ACH1") "${it.hafta}. hafta" else listOf(bic(it.ts, "d MMMM EEEE"), it.tur).filter { x -> x.isNotEmpty() }.joinToString("  ·  ") }.toList().sortedBy { (_, x) -> x.first().hafta.takeIf { it > 0 && l.kod != "ACH1" }?.toLong() ?: x.first().ts }

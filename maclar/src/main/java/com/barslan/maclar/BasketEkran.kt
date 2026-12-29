@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -61,7 +62,10 @@ private fun kisaPeriyot(m: BMac) = if (m.saat == "Devre") "Devre" else listOf(if
 
 @Composable
 fun BasketGunu(simdi: Long, yenile: () -> Unit) { val r = R_
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Ligler sırayla yüklenir; üste sonradan gelen lig, kullanıcı kaydırmadıysa listenin dışında kalmasın
+    val kay = androidx.compose.foundation.lazy.rememberLazyListState(); val suruk by kay.interactionSource.collectIsDraggedAsState(); var elle by remember(Gun.secili) { mutableStateOf(false) }
+    LaunchedEffect(suruk) { if (suruk) elle = true }; LaunchedEffect(Gun.secili, BGun.gun, BGun.veri.values.count { it.isNotEmpty() }) { if (!elle) { withFrameNanos { }; kay.scrollToItem(0) } }
+    LazyColumn(Modifier.fillMaxSize(), kay, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val ayni = BGun.gun == Gun.secili; val hepsi = if (ayni) BLig.entries.associateWith { l -> BGun.veri[l].orEmpty().filter { !Gun.yalnizCanli || it.canli } } else emptyMap()
         val fav = hepsi.values.flatten().filter { bFavori(it.ev) || bFavori(it.dep) }.sortedBy { it.ts }
         if (fav.isNotEmpty()) item("fav") { AfisSirasi(fav.sortedBy { if (it.canli) 0 else if (it.bitti) 2 else 1 }) { m, mod -> BuyukAfis(listOf(m.lig.ad, m.hafta).filter { it.isNotEmpty() }.joinToString("  ·  "), m.ev.t, m.dep.t, if (m.skorlu) "${m.sEv}-${m.sDep}" else if (m.saatsiz) "Saat ?" else saat(m.ts), if (m.canli) kisaPeriyot(m) else if (m.bitti) "Maç bitti" else if (m.durum == 3) "Ertelendi" else gunYazi(m.ts, simdi), m.canli, mod, { Yol.git(Sayfa.BMacS(m)) }) } }
@@ -170,7 +174,7 @@ fun BPuan(lig: BLig, p: List<Pair<String, List<BSira>>>, one: Set<String> = empt
 @Composable
 fun BLigEkrani(l: BLig, geri: () -> Unit) { val r = R_; var sekme by rememberSaveable { mutableIntStateOf(0) }; val sek = listOf("Puan", "Fikstür") + if (l == BLig.EL || l == BLig.EC || l == BLig.BSL) listOf("Liderler") else emptyList()
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(l.ad, geri, { SeritLogo(l.logo) }); Sekmeler(sek, sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
+        UstCubuk(l.ad, geri, { SeritLogo(l.logo) }, kapak = Kapak(l.logo, "Basketbol", simge = Ik.KUPA)); Sekmeler(sek, sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) { item { when (sek[sekme]) {
             "Puan" -> Goster(yukle("p", l) { Depo.io { Basket.puan(l) } }) { p -> if (p.all { it.second.isEmpty() }) Bos("Puan durumu yok.") else BPuan(l, p) }
             "Liderler" -> Goster(yukle("l", l) { Depo.io { Basket.lider(l) } }) { Kralliklar(it, "Maç başına ortalama") }
@@ -197,7 +201,7 @@ private fun BslFikstur() = Goster(yukle("b") { Depo.io { Basket.bslHaftalar() } 
 @Composable
 fun BTakimEkrani(t: BTakim, geri: () -> Unit) { val r = R_; val c: Context = LocalContext.current; val simdi = simdiki(); var sekme by rememberSaveable { mutableIntStateOf(0) }; val f = bFavori(t); val el = t.lig == BLig.EL || t.lig == BLig.EC
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(t.ad, geri, { BLogo(t, 52.dp) }) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.bFavDegis(c, t) } }
+        UstCubuk(t.ad, geri, { BLogo(t, 52.dp) }, kapak = Kapak(t.logo, t.lig.ad, t.kisa)) { Dugme(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk) { Depo.bFavDegis(c, t) } }
         if (el) Sekmeler(listOf("Maçlar", "Kadro"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         if (t.lig == BLig.NBA) Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { Yazi("Son ve sıradaki maçları", Modifier.padding(start = 6.dp), r.soluk, 13.sp, FontWeight.SemiBold)
             Goster(yukle("nt", t.kod) { Depo.io { val b = System.currentTimeMillis(); (-6..5).flatMap { g -> runCatching { Basket.gun(BLig.NBA, gunBasi(gunEkle(b, g)), 30 * 60_000L) }.getOrDefault(emptyList()) }.filter { it.ev.kod == t.kod || it.dep.kod == t.kod } } }) { l -> LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) { item { if (l.isEmpty()) Bos("Yakında maçı yok.") else Column(Modifier.kart(r).padding(14.dp, 4.dp)) { l.forEach { BMacSatiri(it, simdi, tarih = true) } } } } } }

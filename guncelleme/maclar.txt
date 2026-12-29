@@ -1,3 +1,4 @@
+Takım, lig, kupa ve oyuncu sayfaları kendi renklerinde yeni kapakla açılır, kaydırınca ince şeride döner. Chelsea dahil 300 arma eklendi ya da yenilendi. FA Cup, Kral Kupası, DFB-Pokal, Libertadores gibi 11 kupa ve üç yeni lig geldi. Oyuncu bilgileri sadeleşti, sporlar ayrı kutularda.
 MLS, Arjantin, Meksika, Japonya ve diğer liglerden 425 takımın kadrosu geldi. Sporların yanında üç boyutlu simgeler, Anma'da yas kurdelesi. Aramada takımlar önce Türkiye, sonra ülke ülke alfabeyle.
 Yeni bölüm: Tarih (Ligler sekmesinde). 1930'dan bugüne bütün Dünya Kupaları, eski futbolcular ve hayatını kaybedenler için siyah Anma sayfası. Arama ve alt lig takımlarının logoları tamamlandı.
 Ligler sponsorlu adları ve kendi logolarıyla: Trendyol Süper Lig, Nesine 2. Lig, LaLiga EA Sports ve diğerleri. 390'dan fazla takım arması yenilendi, Chelsea dahil. Avrupa Şampiyonası ve elemeler eklendi.

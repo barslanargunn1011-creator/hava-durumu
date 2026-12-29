@@ -27,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -109,7 +110,8 @@ fun Kok() {
         key(ust) {
             // Şerit her sayfada üstte sabit; içerik altında kayar
             val siyah = ust == Sayfa.AnmaS || (ust as? Sayfa.KisiS)?.anma == true
-            Column(Modifier.fillMaxSize().background(if (siyah) Color.Black else Color.Transparent).statusBarsPadding()) { if (ust != Sayfa.AraS && !siyah) TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true, sag = null)); Box(Modifier.weight(1f)) {
+            val hal = kapakHali(); val kp = Baslik.su?.kapak?.takeIf { ust != Sayfa.AraS && !siyah }; hal.acik = kp != null
+            Column(Modifier.fillMaxSize().background(if (siyah) Color.Black else Color.Transparent).statusBarsPadding().nestedScroll(hal)) { if (kp != null) KapakSeridi(Baslik.su!!, kp, hal, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp)) else if (ust != Sayfa.AraS && !siyah) TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true, sag = null)); Box(Modifier.weight(1f)) {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
                     is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); Sayfa.TarihS -> TarihEkrani(geri); Sayfa.AnmaS -> AnmaEkrani(geri); is Sayfa.KupaS -> KupaEkrani(ust.yil, geri); is Sayfa.KisiS -> KisiEkrani(ust.q, ust.anma, geri); is Sayfa.HaberS -> HaberEkrani(ust.h, geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
