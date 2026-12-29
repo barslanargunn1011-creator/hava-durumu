@@ -140,7 +140,44 @@ def tenis():
                 st=[f"{m.get(f'ScoreSet{n}A') or ''}-{m.get(f'ScoreSet{n}B') or ''}" for n in range(1,4)]
                 L.append(["M",i,(m.get("MatchTimeStamp") or "")[:16],m.get("MatchState"),m.get("RoundID"),(m.get("PlayerNameFirstA","")+" "+m.get("PlayerNameLastA","")),m.get("PlayerCountryA"),(m.get("PlayerNameFirstB","")+" "+m.get("PlayerNameLastB","")),m.get("PlayerCountryB")," ".join(q for q in st if q!="-"),m.get("Winner") or ""])
     yaz("tenis.tsv",L,90)
-IS=(voleybol,f1,motogp,nfl,ufc,tenis); h=0
+def yaris():
+    """At yarışı programı ve sonuçları (yenibeygir.com; robots izinli sayfalar). Son yedi gün dosyada kalır."""
+    B="https://yenibeygir.com"; K=lambda t:tem(html.unescape(re.sub(r"<[^>]+>"," ",t))); es=eski("yaris.tsv"); L=[]; yeni=set(); ay=lambda g:g.strftime("%d-%m-%Y")
+    def sayfa(x): time.sleep(1.5); return al(B+x).decode("utf8","ignore")
+    def coz(h,gun,il):
+        for p in re.split(r'<div id="kosu_\d+"',h)[1:]:
+            g=lambda c:K((re.search(rf'class="{c}">(.*?)</div>',p,re.S) or ["",""])[1]); no=re.match(r"\d+",g("yarisNo")); m=re.search(r'class="yarisMesafePist">\s*<span[^>]*>\s*(\d+)\s*([^<]*?)\s*</span>(.*?)</div>',p,re.S); T=re.search(r"<table[^>]*kosanAtlar.*?</table>",p,re.S)
+            if not no or not T: continue
+            bas,gov=T[0].split("</thead>",1); ix={K(x):i for i,x in enumerate(re.findall(r"<th\b[^>]*>(.*?)</th>",bas,re.S))}; tur=re.search(r'class="yarisTur">\s*<span[^>]*>(.*?)</span>',p,re.S); par=re.search(r'class="yarisPara"[^>]*>(.*?)</span>',p,re.S); A=[]
+            for r in re.findall(r"<tr\b[^>]*>(.*?)</tr>",gov,re.S):
+                t=re.findall(r"<td\b[^>]*>(.*?)</td>",r,re.S); ad=re.search(r'class="atisimlink"[^>]*>(.*?)</a>',r,re.S)
+                if not ad or len(t)<10: continue
+                c=lambda b:K(t[ix[b]]) if b in ix and ix[b]<len(t) else ""; kisi=lambda k:(lambda m:(html.unescape(tem((re.search(r'title="([^"]*)"',m[1]) or ["",""])[1])) or K(m[2])) if m else "")(re.search(rf'<a href="/{k}/([^>]*)>(.*?)</a>',r,re.S)); f=re.search(r'(/images/f/[^"]+)"',r); sonuc="Derece" in ix
+                n=re.search(r"\((\d+)\)",K(t[ix["At İsmi"]])) if sonuc else None; der=c("Derece")
+                A.append(["A",gun,il,no[0],n[1] if n else c("No"),K(ad[1]),c("Yaş"),c("Kilo").split(" ")[0],kisi("jokey") or c("Jokey"),kisi("atsahibi"),kisi("antrenor"),B+f[1] if f else "",c("Klv").split(" ")[0],"".join(K(x) if K(x).isdigit() else "" for x in re.findall(r"<a[^>]*>(.*?)</a>",t[ix["Son 10 Yarış"]],re.S))[-6:] if "Son 10 Yarış" in ix else "",c("Sıra") if sonuc and re.match(r"\d",der) else "",der,c("Gny") if sonuc else "",c("Fark"),c("Hnd")])
+            if A: yield no[0],["K",gun,il,no[0],g("yarisSaat"),K(tur[1]) if tur else "",K(par[1]) if par else "",g("yarisGrup"),m[1] if m else "",K(m[2]) if m else "",K(m[3]).strip("()") if m else ""],A
+    for n in(-1,0,1):
+        G=bug+D.timedelta(days=n); gun=str(G); eskiK=[r for r in es if r[0]=="K" and r[1]==gun]
+        if n<0 and eskiK and all(any(r[0]=="A" and r[1:4]==k[1:4] and r[14] for r in es) for k in eskiK): continue
+        try: h=sayfa("/"+ay(G))
+        except Exception as e: print("YARIS yok",gun,str(e)[:50]); continue
+        m=re.search(r'class="BultenTabs">(.*?)</ul>',h,re.S)
+        for i,x in enumerate(re.findall(r"<li\b[^>]*>(.*?)</li>",m[1],re.S) if m else []):
+            ad=re.sub(r"\s+Yarışları$","",K(x)); u0=re.search(r'href="(/[^"]+)"',x)
+            try: q=h if not u0 else sayfa(u0[1])
+            except Exception as e: print("YARIS yok",ad,str(e)[:50]); continue
+            P={a:(b,c) for a,b,c in coz(q,gun,ad)}; slug=u0[1].split("/")[-1] if u0 else (re.search(rf'href="/{ay(G)}/([a-z-]+)/',q) or ["",""])[1]
+            if n<1 and slug:
+                try:
+                    for a,b,c in coz(sayfa(f"/{ay(G)}/{slug}/sonuclar"),gun,ad):
+                        if any(z[14] for z in c):
+                            e={z[5]:z[13] for z in P.get(a,(0,[]))[1]}; [z.__setitem__(13,e.get(z[5],"")) for z in c]; P[a]=(b,c)
+                except Exception as e: print("SONUC yok",ad,str(e)[:50])
+            if P: yeni.add((gun,ad))
+            for b,c in P.values(): L.append(b); L+=c
+    kal={str(bug+D.timedelta(days=i)) for i in range(-7,2)}; L=[r for r in es if r[0] in "KA" and r[1] in kal and (r[1],r[2]) not in yeni]+L
+    yaz("yaris.tsv",[["V",bug]]+L,20)
+IS=(yaris,) if "yaris" in sys.argv else (voleybol,f1,motogp,nfl,ufc,tenis); h=0
 for f in IS:
     try: f()
     except Exception as e: h+=1; print("HATA",f.__name__,repr(e)[:200])

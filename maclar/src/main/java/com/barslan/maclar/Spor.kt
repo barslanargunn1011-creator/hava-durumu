@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 import java.util.Calendar
 import java.util.TimeZone
 
-val SPORLAR = listOf("Futbol", "Basketbol", "Voleybol", "Formula 1", "MotoGP", "Tenis", "UFC", "Amerikan futbolu")
+val SPORLAR = listOf("Futbol", "Basketbol", "Voleybol", "Formula 1", "MotoGP", "Tenis", "UFC", "Amerikan futbolu", "At yarışı")
 
 // ---- Voleybol
 data class VLig(val kod: String, val kadin: Boolean, val ad: String, val tablo: Boolean = false) { val id get() = kod + if (kadin) "K" else "E" }

@@ -187,7 +187,7 @@ fun MacAfisi(m: Mac, simdi: Long, mod: Modifier) {
 
 /** Lig amblemleri koyu renkli; koyu görünümde açık bir zemine konur. */
 @Composable
-fun LigLogo(url: String, boy: androidx.compose.ui.unit.Dp) { if (url.isNotEmpty()) Resim(url, boy, hale = true) }
+fun LigLogo(url: String, boy: androidx.compose.ui.unit.Dp) { if (url.isNotEmpty()) Resim(url, boy, hale = true, lig = true) }
 
 @Composable
 fun Cip(t: String, secili: Boolean, bas: () -> Unit) { val r = R_; Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (secili) r.vurgu else r.kart).clickable(onClick = bas).padding(horizontal = 14.dp, vertical = 9.dp)) { Yazi(t, renk = if (secili) r.vurguUstu else r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold) } }

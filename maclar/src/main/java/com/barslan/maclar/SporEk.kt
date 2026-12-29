@@ -107,4 +107,39 @@ fun TenisEkrani() { val r = R_; var sek by rememberSaveable { mutableIntStateOf(
         } } }
 
 @Composable
-fun DigerSpor(i: Int) = when (i) { 3 -> FormulaEkrani(); 4 -> FormulaEkrani(true); 5 -> TenisEkrani(); 6 -> UfcEkrani(); else -> NflEkrani() }
+fun DigerSpor(i: Int) = when (i) { 3 -> FormulaEkrani(); 4 -> FormulaEkrani(true); 5 -> TenisEkrani(); 6 -> UfcEkrani(); 7 -> NflEkrani(); else -> YarisEkrani() }
+
+// ---- At yarışı
+private class At(val no: String, val ad: String, val yas: String, val kilo: String, val jokey: String, val antrenor: String, val forma: String, val kulvar: String, val son: String, val sira: Int, val derece: String, val fark: String)
+private class Kosu(val gun: String, val il: String, val no: Int, val saat: String, val tur: String, val para: String, val grup: String, val metre: String, val pist: String, val durum: String, val at: List<At>) { val ts = runCatching { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("Europe/Istanbul") }.parse("$gun $saat")!!.time }.getOrDefault(tarihTs(gun)); val bitti = at.any { it.sira == 1 } }
+private suspend fun yaris(): List<Kosu> { val r = satirlar("yaris.tsv"); val a = r.filter { it[0] == "A" && it.size >= 18 }.groupBy { Triple(it[1], it[2], it[3]) }
+    return r.filter { it[0] == "K" && it.size >= 10 }.map { k -> Kosu(k[1], k[2], k[3].toInt(), k[4], k[5], k[6], k[7], k[8], k[9], k.getOrElse(10) { "" }, a[Triple(k[1], k[2], k[3])].orEmpty().map { At(it[4], it[5], it[6], it[7], it[8], it[10], it[11], it[12], it[13], it[14].toIntOrNull() ?: 0, it[15], it[17]) }) } }
+
+@Composable
+fun YarisEkrani() { val r = R_; val simdi = simdiki(30_000); var gun by rememberSaveable { mutableStateOf("") }; var il by rememberSaveable { mutableStateOf("") }; var acik by rememberSaveable { mutableStateOf("") }
+    Goster(yukle("yaris") { yaris() }) { v -> val bugun = bic(simdi, "yyyy-MM-dd"); val gunler = v.map { it.gun }.distinct().sorted(); val g = gun.ifEmpty { gunler.firstOrNull { it >= bugun } ?: gunler.lastOrNull().orEmpty() }
+        val iller = v.filter { it.gun == g }.map { it.il }.distinct(); val s = if (il in iller) il else iller.firstOrNull { x -> v.any { it.gun == g && it.il == x && it.ts > simdi - 30 * 60_000L } } ?: iller.firstOrNull().orEmpty()
+        val l = v.filter { it.gun == g && it.il == s }.sortedBy { it.no }; val siradaki = l.firstOrNull { !it.bitti && it.ts > simdi - 5 * 60_000L }?.no ?: -1
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 130.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item("gun") { LazyRow(state = rememberLazyListState((gunler.indexOf(g) - 1).coerceAtLeast(0)), horizontalArrangement = Arrangement.spacedBy(7.dp)) { itemsIndexed(gunler) { _, x -> Cip(when (gunBasi(tarihTs(x))) { gunBasi(simdi) -> "Bugün"; gunBasi(gunBasi(simdi) - 3_600_000L) -> "Dün"; gunBasi(gunBasi(simdi) + 36 * 3_600_000L) -> "Yarın"; else -> bic(tarihTs(x), "d MMM EEE") }, x == g) { gun = x; acik = "" } } } }
+            if (iller.size in 2..4) item("il") { Sekmeler(iller, iller.indexOf(s)) { il = iller[it]; acik = "" } } else if (iller.size > 4) item("il") { LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) { itemsIndexed(iller) { _, x -> Cip(x, x == s) { il = x; acik = "" } } } }
+            if (l.isEmpty()) item { Bos("Yarış programı bulunamadı.") }
+            l.forEach { k -> val kim = "${k.gun}${k.il}${k.no}"; item(kim) { val ac = acik == kim || acik.isEmpty() && k.no == siradaki
+                Column(Modifier.kart(r)) {
+                    Row(Modifier.fillMaxWidth().clickable { acik = if (ac) "-" else kim }.padding(14.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.width(58.dp)) { Yazi(k.saat, boy = 17.sp, kalin = FontWeight.ExtraBold); Yazi("${k.no}. koşu", renk = r.soluk, boy = 12.sp) }
+                        Column(Modifier.weight(1f)) { Yazi("${k.metre} m ${k.pist.lowercase(TR)}", kalin = FontWeight.Bold); Yazi(listOf(k.tur, k.grup).filter { it.isNotEmpty() }.joinToString("  ·  "), renk = r.soluk, boy = 12.sp, satir = 2) }
+                        Spacer(Modifier.width(8.dp)); Yazi(when { k.bitti -> "Bitti"; k.ts < simdi - 3 * 60_000L -> "Sonuç bekleniyor"; k.no == siradaki && k.ts - simdi < 3_600_000L -> "${((k.ts - simdi) / 60_000L).coerceAtLeast(0)} dk sonra"; else -> "${k.at.size} at" }, renk = if (k.no == siradaki) r.vurgu else r.soluk, boy = 12.sp, kalin = FontWeight.SemiBold)
+                        Spacer(Modifier.width(6.dp)); Ikon(if (ac) Ik.YUKARI else Ik.ASAGI, r.soluk, 16.dp) }
+                    val liste = if (k.bitti) k.at.sortedBy { if (it.sira == 0) 99 else it.sira } else k.at.sortedBy { it.no.toIntOrNull() ?: 99 }
+                    (if (ac) liste else if (k.bitti) liste.take(3) else emptyList()).forEach { a -> Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
+                        Row(Modifier.fillMaxWidth().padding(14.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Yazi(if (!k.bitti) a.no else if (a.sira > 0) "${a.sira}" else "-", Modifier.width(26.dp), if (k.bitti && a.sira == 1) r.vurgu else r.yazi, 16.sp, FontWeight.ExtraBold); Spacer(Modifier.width(6.dp))
+                            Column(Modifier.weight(1f)) { Yazi((if (k.bitti) "${a.ad} (${a.no})" else a.ad), boy = 14.sp, kalin = if (a.sira == 1) FontWeight.ExtraBold else FontWeight.SemiBold); Yazi(adYaz(a.jokey), renk = r.soluk, boy = 12.sp)
+                                if (ac) Yazi(listOf(if (a.kilo.isEmpty()) "" else "${a.kilo} kg", if (a.kulvar.isEmpty()) "" else "kulvar ${a.kulvar}", if (a.antrenor.isEmpty()) "" else "antrenör ${adYaz(a.antrenor)}").filter { it.isNotEmpty() }.joinToString("  ·  "), renk = r.soluk, boy = 11.sp, satir = 2) }
+                            Spacer(Modifier.width(8.dp)); Column(horizontalAlignment = Alignment.End) { if (k.bitti) { Yazi(a.derece.ifEmpty { "Koşmadı" }, renk = if (a.sira == 0) r.soluk else r.yazi, boy = 14.sp, kalin = FontWeight.Bold); if (ac && a.fark.isNotEmpty()) Yazi(a.fark.replace(" B", " boy"), renk = r.soluk, boy = 11.sp) }
+                                else if (a.son.isNotEmpty()) { Yazi(a.son.toList().joinToString(" "), boy = 14.sp, kalin = FontWeight.Bold); Yazi("son yarışlar", renk = r.soluk, boy = 10.sp) } else Yazi("ilk yarışı", renk = r.soluk, boy = 11.sp) } } }
+                    if (ac && (k.para.isNotEmpty() || k.durum.isNotEmpty())) { Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }; Yazi(listOf(if (k.para.isEmpty()) "" else "Birincilik ikramiyesi ${k.para.removePrefix("₺")} TL", if (k.durum.isEmpty()) "" else "pist ${k.durum.lowercase(TR)}").filter { it.isNotEmpty() }.joinToString("  ·  "), Modifier.padding(14.dp, 10.dp), r.soluk, 12.sp, satir = 2) } } } }
+            item("kaynak") { Yazi("Kaynak: yenibeygir.com", Modifier.fillMaxWidth(), r.soluk, 11.sp, hiza = TextAlign.Center) }
+        } } }
+private fun adYaz(s: String) = s.lowercase(TR).split(" ").joinToString(" ") { it.replaceFirstChar { c -> c.titlecase(TR) } }

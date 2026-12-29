@@ -90,17 +90,17 @@ object KoyuLogo { private val m = mutableStateMapOf<String, Int>(); operator fun
             if (dolu == 0) 0 else if (kara > dolu * .9f && dolu < 760) 1 else if (kara > dolu * .55f) 2 else if (ak > dolu * .92f && dolu < 760) 3 else 0 }.getOrDefault(0) } }
 
 @Composable
-fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false, koyuZemin: Boolean = R_.koyu) {
+fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false, koyuZemin: Boolean = R_.koyu, lig: Boolean = false) {
     if (url.startsWith(Hesap.BAYRAK)) { Box(m.size(boy), contentAlignment = Alignment.Center) { Text(url.removePrefix(Hesap.BAYRAK), fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (boy * .72f).toSp() }, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) }; return }
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(m.size(boy), contentAlignment = Alignment.Center) {
         if (yok) { if (yedek.isNotEmpty()) Box(Modifier.fillMaxSize().clip(CircleShape).background(R_.kart2), contentAlignment = Alignment.Center) { Yazi(yedek.take(3), renk = R_.soluk, boy = (boy.value * .3f).sp, kalin = FontWeight.Bold) } }
         else {
-            // Koyu temada beyaz zemin yok: tek renk koyu logolar beyaza boyanır, koyu renkli armalar gri yuvarlağa oturur
+            // Hiçbir logonun arkasında zemin yok: tek renk koyu logolar beyaza boyanır, koyu renkliler KoyudaAc ile seçilir
             val cesit = if (hale) KoyuLogo[url].let { if (koyuZemin) it % 3 else if (it == 3) 3 else 0 } else 0
             val c = androidx.compose.ui.platform.LocalContext.current
-            AsyncImage(remember(url, hale) { coil.request.ImageRequest.Builder(c).data(url).allowHardware(!hale).transformations(BeyazSil).build() }, null,
-                if (cesit == 2) Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFF4A5663)).padding(boy * .12f) else Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = if (cesit == 1) androidx.compose.ui.graphics.ColorFilter.tint(Color.White) else if (cesit == 3) androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF1B2430)) else null,
+            AsyncImage(remember(url, hale, cesit) { coil.request.ImageRequest.Builder(c).data(url).allowHardware(!hale).transformations(if (cesit == 2) listOf(BeyazSil, KoyudaAc(lig)) else listOf(BeyazSil)).build() }, null,
+                Modifier.fillMaxSize(), contentScale = ContentScale.Fit, colorFilter = if (cesit == 1) androidx.compose.ui.graphics.ColorFilter.tint(Color.White) else if (cesit == 3) androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF1B2430)) else null,
                 onSuccess = { if (hale) KoyuLogo.bak(url, it.result.drawable) }, onError = { yok = true })
         }
     }
