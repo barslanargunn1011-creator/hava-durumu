@@ -26,6 +26,15 @@ private val ISO3 by lazy { Locale.getISOCountries().associateBy { runCatching { 
 private fun bayrak(k: String) = (IOC[k] ?: ISO3[k])?.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }?.joinToString("") ?: "🏳️"
 private fun ulke(k: String) = (IOC[k] ?: ISO3[k])?.let { Locale("", it).getDisplayCountry(TR) } ?: k
 
+/** Wikipedia kadrolarındaki ülke kodu (ENG, BRA) ya da İngilizce ülke adı. */
+object Ulkeler { private val ada = mapOf("ENG" to ("İngiltere" to "ENG"), "SCO" to ("İskoçya" to "SCT"), "WAL" to ("Galler" to "WLS"), "NIR" to ("Kuzey İrlanda" to ""), "KOS" to ("Kosova" to "XK"), "KVX" to ("Kosova" to "XK"), "IRL" to ("İrlanda" to "IE"), "COD" to ("Demokratik Kongo" to "CD"), "USA" to ("ABD" to "US"),
+        "ENGLAND" to ("İngiltere" to "ENG"), "SCOTLAND" to ("İskoçya" to "SCT"), "WALES" to ("Galler" to "WLS"), "NORTHERN IRELAND" to ("Kuzey İrlanda" to ""), "KOSOVO" to ("Kosova" to "XK"), "REPUBLIC OF IRELAND" to ("İrlanda" to "IE"), "UNITED STATES" to ("ABD" to "US"), "DR CONGO" to ("Demokratik Kongo" to "CD"), "IVORY COAST" to ("Fildişi Sahili" to "CI"), "CAPE VERDE" to ("Yeşil Burun Adaları" to "CV"), "CZECH REPUBLIC" to ("Çekya" to "CZ"), "BOSNIA AND HERZEGOVINA" to ("Bosna Hersek" to "BA"), "TURKEY" to ("Türkiye" to "TR"), "SOUTH KOREA" to ("Güney Kore" to "KR"), "CHINA" to ("Çin" to "CN"))
+    private val FIFA = mapOf("HAI" to "HT", "HON" to "HN", "GUA" to "GT", "CRC" to "CR", "ANG" to "AO", "CGO" to "CG", "NGA" to "NG", "NIG" to "NE", "GAM" to "GM", "GUI" to "GN", "GNB" to "GW", "EQG" to "GQ", "MAD" to "MG", "MTN" to "MR", "SEY" to "SC", "SUD" to "SD", "TAN" to "TZ", "TOG" to "TG", "ZAM" to "ZM", "ZIM" to "ZW", "BOT" to "BW", "BUR" to "BF", "BFA" to "BF", "CTA" to "CF", "CHA" to "TD", "CPV" to "CV", "LBY" to "LY", "MRI" to "MU", "LES" to "LS", "KUW" to "KW", "OMA" to "OM", "BHR" to "BH", "LIB" to "LB", "PLE" to "PS", "IRN" to "IR", "NEP" to "NP", "SRI" to "LK", "MYA" to "MM", "CAM" to "KH", "FIJ" to "FJ", "SOL" to "SB", "VAN" to "VU", "BAH" to "BS", "BAR" to "BB", "BER" to "BM", "GRN" to "GD", "VIN" to "VC", "SKN" to "KN", "SVN" to "SI", "ESA" to "SV", "NCA" to "NI", "TRI" to "TT", "MKD" to "MK", "MDA" to "MD", "MNE" to "ME", "MSR" to "MS", "ARU" to "AW", "CUW" to "CW", "BRB" to "BB", "ASA" to "AS", "SAM" to "WS", "TGA" to "TO")
+    private val EN by lazy { Locale.getISOCountries().associateBy { Locale("", it).getDisplayCountry(Locale.ENGLISH).uppercase(Locale.ENGLISH) } }
+    private fun kod(k: String): String? = k.trim().uppercase(Locale.ENGLISH).let { ada[it]?.second ?: IOC[it] ?: FIFA[it] ?: ISO3[it] ?: EN[it] }
+    fun ad(k: String): String = ada[k.trim().uppercase(Locale.ENGLISH)]?.first ?: kod(k)?.let { Locale("", it).getDisplayCountry(TR) } ?: k
+    fun bayrak(k: String): String = Tarih.bayrak(kod(k)).let { if (it.isEmpty()) "" else Hesap.BAYRAK + it } }
+
 // ---- Amerikan futbolu
 private class NMac(val hafta: Int, val tur: String, val ts: Long, val ev: Takim, val dep: Takim, val se: Int?, val sd: Int?, val uz: Boolean, val stat: String)
 private class NTakim(val t: Takim, val konf: String, val grup: String)

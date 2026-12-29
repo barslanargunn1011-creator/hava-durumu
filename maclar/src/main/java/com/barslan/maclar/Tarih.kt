@@ -78,6 +78,16 @@ private fun EskiResim(q: String, boy: Dp, siyahBeyaz: Boolean) { LaunchedEffect(
 
 @Composable
 private fun Bayrak(v: Tarih.Veri, ulke: String, boy: Dp, m: Modifier = Modifier) { val b = Tarih.bayrak(v.ulke[ulke]); Box(m.width(boy * 1.3f), contentAlignment = Alignment.Center) { if (b.isNotEmpty()) Text(b, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { boy.toSp() }, maxLines = 1, softWrap = false) } }
+/** Anma sayfalarındaki yas kurdelesi. */
+@Composable
+private fun Kurdele(boy: Dp, m: Modifier = Modifier) = androidx.compose.foundation.Canvas(m.size(boy * .72f, boy)) { val w = size.width; val h = size.height; val k = w * .235f
+    fun serit(ayna: Boolean): androidx.compose.ui.graphics.Path {
+        val x = { v: Float -> (if (ayna) 1f - v else v) * w }; val y = androidx.compose.ui.graphics.Path()
+        y.moveTo(x(.13f), h * .97f); y.cubicTo(x(.38f), h * .66f, x(.86f), h * .46f, x(.84f), h * .24f); y.cubicTo(x(.83f), h * .10f, x(.68f), h * .075f, x(.5f), h * .075f); return y
+    }
+    val st = androidx.compose.ui.graphics.drawscope.Stroke(k, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+    drawPath(serit(true), Color(0xFFB4B4B4), style = st); drawPath(serit(false), Color.Black, style = androidx.compose.ui.graphics.drawscope.Stroke(k * 1.35f)); drawContext.canvas.save(); drawContext.canvas.clipRect(0f, 0f, w, h * .22f); drawPath(serit(true), Color(0xFFB4B4B4), style = st); drawContext.canvas.restore(); drawPath(serit(false), Color(0xFFF2F2F2), style = st) }
+
 private val BOSLUK = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp)
 
 @Composable
@@ -93,7 +103,7 @@ fun TarihEkrani(geri: () -> Unit) { val r = R_; var sek by rememberSaveable { mu
 
 private fun LazyListScope.kisiler(l: List<Tarih.Kisi>, v: Tarih.Veri, anma: Boolean) = itemsIndexed(l, key = { _, x -> x.q }) { i, k -> val r = R_; if (i > 0) if (anma) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x22FFFFFF))) else Cizgi()
     Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.KisiS(k.q, k.olum.isNotEmpty())) }.padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { EskiResim(k.q, 48.dp, anma); Spacer(Modifier.width(13.dp))
-        Column(Modifier.weight(1f)) { Yazi(k.ad, renk = if (anma) Color.White else r.yazi, kalin = FontWeight.SemiBold, satir = 2); Yazi(listOf(Tarih.bayrak(v.ulke[k.ulke]), k.ulke).filter { it.isNotEmpty() }.joinToString(" "), renk = if (anma) Color(0xFF9A9A9A) else r.soluk, boy = 12.sp) }
+        Column(Modifier.weight(1f)) { Row(verticalAlignment = Alignment.CenterVertically) { Yazi(k.ad, Modifier.weight(1f, false), if (anma) Color.White else r.yazi, kalin = FontWeight.SemiBold, satir = 2); if (anma) Kurdele(17.dp, Modifier.padding(start = 7.dp)) }; Yazi(listOf(Tarih.bayrak(v.ulke[k.ulke]), k.ulke).filter { it.isNotEmpty() }.joinToString(" "), renk = if (anma) Color(0xFF9A9A9A) else r.soluk, boy = 12.sp) }
         Yazi(k.yil, Modifier.padding(start = 8.dp), if (anma) Color(0xFF9A9A9A) else r.soluk, 13.sp) } }
 
 private val ASAMA = listOf("Final", "Üçüncülük maçı", "Yarı final", "Çeyrek final", "Son 16", "Son 32", "Final grubu", "İkinci grup", "Grup")
@@ -145,7 +155,7 @@ fun KisiEkrani(q: String, anma: Boolean, geri: () -> Unit) { val r = R_; if (anm
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (anma) item { Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) { SeritDugme(Ik.GERI, Color.White, Color(0x22FFFFFF), geri) } }
             item { Spacer(Modifier.height(if (anma) 6.dp else 14.dp)); Box(Modifier.border(1.dp, if (anma) Color(0xFF444444) else Color.Transparent, CircleShape)) { EskiResim(k.q, 190.dp, anma) }
-                Text(k.ad, Modifier.fillMaxWidth().padding(top = 22.dp), ak, 34.sp, fontFamily = if (anma) FontFamily.Serif else null, fontWeight = if (anma) FontWeight.Normal else FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 40.sp)
+                if (anma) Kurdele(38.dp, Modifier.padding(top = 18.dp)); Text(k.ad, Modifier.fillMaxWidth().padding(top = if (anma) 10.dp else 22.dp), ak, 34.sp, fontFamily = if (anma) FontFamily.Serif else null, fontWeight = if (anma) FontWeight.Normal else FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 40.sp)
                 Yazi(k.tarih(k.dogum) + if (k.yer.isNotEmpty()) ", ${k.yer}" else "", Modifier.padding(top = 10.dp), so, 15.sp, hiza = TextAlign.Center, satir = 2); if (anma) Yazi(k.tarih(k.olum), Modifier.padding(top = 5.dp), so, 15.sp)
                 if (anma) { Box(Modifier.padding(vertical = 20.dp).width(54.dp).height(1.dp).background(Color(0xFF777777))); k.yas?.let { Yazi("$it yaşında aramızdan ayrıldı", renk = so, boy = 14.sp) } }
                 Yazi(listOf(k.mevki.replaceFirstChar { it.titlecase(TR) }, Tarih.bayrak(v.ulke[k.ulke]) + " " + k.ulke).filter { it.isNotBlank() }.joinToString("   "), Modifier.padding(top = 12.dp, bottom = 20.dp), so, 14.sp) }

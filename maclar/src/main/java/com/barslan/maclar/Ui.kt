@@ -91,7 +91,7 @@ object KoyuLogo { private val m = mutableStateMapOf<String, Int>(); operator fun
 
 @Composable
 fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false, koyuZemin: Boolean = R_.koyu, lig: Boolean = false) {
-    if (url.startsWith(Hesap.BAYRAK)) { Box(m.size(boy), contentAlignment = Alignment.Center) { Text(url.removePrefix(Hesap.BAYRAK), fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (boy * .72f).toSp() }, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) }; return }
+    if (url.startsWith(Hesap.BAYRAK)) { Box(m.size(boy), contentAlignment = Alignment.Center) { Text(url.removePrefix(Hesap.BAYRAK), fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (boy * .72f).toSp() }, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible, modifier = Modifier.wrapContentSize(unbounded = true), style = androidx.compose.ui.text.TextStyle(platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false))) }; return }
     if (url.startsWith(Logolar.LIG)) { AsyncImage(Logolar.ligKoyu(url, koyuZemin), null, m.size(boy), contentScale = ContentScale.Fit); return }
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(m.size(boy), contentAlignment = Alignment.Center) {

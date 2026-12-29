@@ -86,7 +86,13 @@ object Dizin {
     private val ONE_TAKIM = listOf(1650 to "Türkiye", 2223 to "Türkiye", 439 to "Türkiye", 429 to "Türkiye", 425 to "Türkiye", 2311 to "Türkiye", 4633 to "Türkiye", 2221 to "İspanya", 1850 to "İspanya", 458 to "İtalya", 1638 to "İngiltere", 2224 to "İngiltere", 2338 to "İngiltere", 263 to "Almanya", 464 to "Fransa")
     private val ONE_OYUNCU = listOf("arda-guler", "hakan-calhanoglu", "ferdi-kadioglu", "victor-osimhen", "mason-greenwood", "leandro-trossard", "mohamed-salah-hamed-mahrous-ghaly", "cristiano-ronaldo-dos-santos-aveiro", "erling-haaland", "kylian-mbappe", "jamal-musiala")
     fun one(): Sonuc { val v = veri; val t = v?.takim.orEmpty().filter { it.takim != null }.associateBy { it.takim!!.id }; val o = v?.oyuncu.orEmpty().associateBy { it.slug }
-        return Sonuc(sabitLig, ONE_TAKIM.mapNotNull { (id, u) -> t[id]?.let { Kayit(it.ad, u, takim = it.takim) } }, ONE_OYUNCU.mapNotNull { o[it] }) }
+        return Sonuc(sabitLig, sirala(ONE_TAKIM.mapNotNull { (id, u) -> t[id]?.let { Kayit(it.ad, u, takim = it.takim) } }), ONE_OYUNCU.mapNotNull { o[it] }) }
+    /** Önce Türkiye, sonra ülkeler alfabeyle; ülkenin içinde takımlar da alfabeyle. Milli takım ülkesinin başında durur. */
+    private fun sirala(l: List<Kayit>): List<Kayit> { val c = java.text.Collator.getInstance(TR); return l.sortedWith(compareBy<Kayit> { it.alt != "Türkiye" }.thenBy(c) { it.alt }.thenBy { it.ad != it.alt }.thenBy(c) { it.ad }) }
+    private val ulkeler by lazy { runCatching { Depo.varlik("takim_ulke.tsv").bufferedReader().useLines { l -> l.map { it.split('\t') }.associate { it[0].toInt() to it[1] } } }.getOrDefault(emptyMap()) }
+    private val UST = mapOf("Trendyol Süper Lig" to "Türkiye", "Trendyol 1. Lig" to "Türkiye", "Premier League" to "İngiltere", "Championship" to "İngiltere", "LaLiga" to "İspanya", "Serie A" to "İtalya", "Bundesliga" to "Almanya", "2. Bundesliga" to "Almanya", "Ligue 1" to "Fransa", "Ligue 2" to "Fransa", "Portekiz Ligi" to "Portekiz", "Eredivisie" to "Hollanda", "Belçika 1. Ligi" to "Belçika", "Rusya Premier Ligi" to "Rusya", "Brezilya Série A" to "Brezilya")
+    /** Takımlar sekmesinin arama yapılmadan görünen tam listesi. */
+    fun tumTakimlar(): List<Kayit> = sirala(veri?.takim.orEmpty().mapNotNull { k -> val id = k.takim?.id ?: return@mapNotNull null; (if (id == 1650) "Türkiye" else ulkeler[id] ?: UST[k.alt])?.let { Kayit(k.ad, it, takim = k.takim) } })
     /** Yıldızlanan ligin adresinden sayfası. */
     fun lig(k: String): Kayit? = (sabitLig + ekLig.map { Kayit(it.ad, it.ulke, lig = it) }).firstOrNull { it.anahtar == k }
 
@@ -116,7 +122,7 @@ fun kayitAc(k: Dizin.Kayit) = when { k.lig != null -> Yol.lig(k.lig); k.tff != n
 @Composable
 fun AraEkrani(geri: () -> Unit) {
     val r = R_; var q by rememberSaveable { mutableStateOf("") }; var spor by rememberSaveable { mutableIntStateOf(0) }; var tur by rememberSaveable { mutableIntStateOf(0) }; val odak = remember { FocusRequester() }; val klavye = LocalFocusManager.current; val c = LocalContext.current
-    val bt = Dizin.basket.values.flatten(); var s by remember { mutableStateOf<Dizin.Sonuc?>(null) }; val one = remember(Dizin.veri) { Dizin.one() }
+    val bt = Dizin.basket.values.flatten(); var s by remember { mutableStateOf<Dizin.Sonuc?>(null) }; val one = remember(Dizin.veri) { Dizin.one() }; val tum = remember(Dizin.veri) { Dizin.tumTakimlar() }
     LaunchedEffect(Unit) { Dizin.basketAl() }
     LaunchedEffect(q, bt.size, Dizin.veri) { s = if (Dizin.sade(q).length < 2) null else Dizin.ara(q, bt) }
     val ses = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { it.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { t -> q = t } }
@@ -132,17 +138,17 @@ fun AraEkrani(geri: () -> Unit) {
                 Box(Modifier.size(46.dp).clip(RoundedCornerShape(23.dp)).clickable { if (q.isEmpty()) dinle() else { q = ""; runCatching { odak.requestFocus() } } }, contentAlignment = Alignment.Center) { Ikon(if (q.isEmpty()) Ik.MIK else Ik.KAPAT, y, if (q.isEmpty()) 22.dp else 17.dp) }
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Tümü", "Futbol", "Basketbol").forEachIndexed { i, t -> Hap(spor == i, { spor = i }) { Yazi(t, renk = it, kalin = FontWeight.Bold) } } }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("Tümü", "Futbol", "Basketbol").forEachIndexed { i, t -> Hap(spor == i, { spor = i }) { if (i > 0) { SporIkon(i - 1, 21.dp); Spacer(Modifier.width(7.dp)) }; Yazi(t, renk = it, kalin = FontWeight.Bold) } } }
         if (q.isEmpty() && Depo.aramalar.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
             Yazi("Son", renk = r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold); Depo.aramalar.forEach { a -> Cip(a, false) { q = a } }; Yazi("Temizle", Modifier.clip(RoundedCornerShape(12.dp)).clickable { Depo.aramaSil() }.padding(8.dp, 7.dp), r.vurgu, 13.sp, FontWeight.SemiBold) }
         val x = s ?: one; fun uy(k: Dizin.Kayit) = spor == 0 || (spor == 2) == k.basket
-        val lig = x.lig.filter(::uy).takeIf { tur == 0 || tur == 2 }.orEmpty(); val hepT = (if (s == null && spor == 2) bt else x.takim).filter(::uy); val hepO = x.oyuncu.filter(::uy); val ac0 = s != null && tur == 0
+        val lig = x.lig.filter(::uy).takeIf { tur == 0 || tur == 2 }.orEmpty(); val hepT = (if (s == null && spor == 2) bt else if (s == null && tur == 1) tum else x.takim).filter(::uy); val hepO = x.oyuncu.filter(::uy); val ac0 = s != null && tur == 0
         val tk = hepT.takeIf { tur == 0 || tur == 1 }.orEmpty().let { if (ac0) it.take(6) else it }; val oy = hepO.takeIf { tur == 0 || tur == 3 }.orEmpty().let { if (ac0) it.take(12) else it }
         LazyColumn(Modifier.weight(1f, false).padding(bottom = 12.dp).navigationBarsPadding().clip(RoundedCornerShape(26.dp)).background(r.kart), contentPadding = PaddingValues(14.dp)) {
             item("tur") { Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Hap(tur == 0, { tur = 0 }) { Yazi("Tümü", renk = it, kalin = FontWeight.Bold) }; listOf(Ik.KALKAN to "Takımlar", Ik.KUPA to "Ligler", Ik.KISI to "Oyuncular").forEachIndexed { i, (ik, ad) -> Hap(tur == i + 1, { tur = i + 1 }) { Ikon(ik, it, 19.dp); if (tur == i + 1) Yazi(ad, Modifier.padding(start = 7.dp), it, kalin = FontWeight.Bold) } } } }
             if (Dizin.veri == null) { item { Bekle() }; return@LazyColumn }
             if (lig.isEmpty() && tk.isEmpty() && oy.isEmpty()) item { Yazi(if (s != null) "\"${q.trim()}\" bulunamadı." else "Burada gösterilecek bir şey yok.", Modifier.padding(6.dp, 22.dp), r.soluk) }
-            bolum("Takımlar", tk, if (ac0 && hepT.size > 6) ({ tur = 1 }) else null, ::ac); bolum("Oyuncular", oy, if (ac0 && hepO.size > 12) ({ tur = 3 }) else null, ::ac); bolum("Ligler", lig, null, ::ac)
+            bolum("Takımlar", tk, if (ac0 && hepT.size > 6 || s == null && tur == 0 && spor != 2) ({ tur = 1 }) else null, ::ac); bolum("Oyuncular", oy, if (ac0 && hepO.size > 12) ({ tur = 3 }) else null, ::ac); bolum("Ligler", lig, null, ::ac)
         }
     }
 }

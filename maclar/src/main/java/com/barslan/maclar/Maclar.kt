@@ -85,7 +85,7 @@ fun MaclarEkrani() {
     val canliSay = if (Yol.spor == 1) (if (BGun.gun == Gun.secili) BGun.veri.values.sumOf { l -> l.count { it.canli } } else 0) else veri.orEmpty().sumOf { l -> l.maclar.count { it.canli } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) { SPORLAR.forEachIndexed { i, t -> Yazi(t, Modifier.clickable { Yol.spor = i }, if (Yol.spor == i) r.yazi else r.soluk.copy(alpha = .55f), 20.sp, FontWeight.ExtraBold) } }
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) { SPORLAR.forEachIndexed { i, t -> Row(Modifier.clickable { Yol.spor = i }, verticalAlignment = Alignment.CenterVertically) { SporIkon(i, if (Yol.spor == i) 30.dp else 25.dp); Spacer(Modifier.width(7.dp)); Yazi(t, renk = if (Yol.spor == i) r.yazi else r.soluk.copy(alpha = .55f), boy = 20.sp, kalin = FontWeight.ExtraBold) } } }
             if (Yol.spor >= 3 || (Yol.spor == 2 && Gun.secili == bugun)) Unit else if (Gun.secili != bugun) Cip("Bugün", false) { Gun.secili = bugun } else
             Row(Modifier.clip(RoundedCornerShape(16.dp)).background(if (Gun.yalnizCanli) r.vurgu else r.kart).clickable { Gun.yalnizCanli = !Gun.yalnizCanli }.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 val y = if (Gun.yalnizCanli) r.vurguUstu else if (canliSay > 0) r.vurgu else r.soluk
@@ -190,7 +190,7 @@ fun MacAfisi(m: Mac, simdi: Long, mod: Modifier) {
 fun LigLogo(url: String, boy: androidx.compose.ui.unit.Dp) { if (url.isNotEmpty()) Resim(url, boy, hale = true, lig = true) }
 
 @Composable
-fun Cip(t: String, secili: Boolean, bas: () -> Unit) { val r = R_; Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (secili) r.vurgu else r.kart).clickable(onClick = bas).padding(horizontal = 14.dp, vertical = 9.dp)) { Yazi(t, renk = if (secili) r.vurguUstu else r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold) } }
+fun Cip(t: String, secili: Boolean, spor: Int = -1, bas: () -> Unit) { val r = R_; Row(Modifier.clip(RoundedCornerShape(16.dp)).background(if (secili) r.vurgu else r.kart).clickable(onClick = bas).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) { if (spor >= 0) { SporIkon(spor, 20.dp); Spacer(Modifier.width(7.dp)) }; Yazi(t, renk = if (secili) r.vurguUstu else r.soluk, boy = 13.sp, kalin = FontWeight.SemiBold) } }
 
 @Composable
 private fun GunSeridi(bugun: Long) {

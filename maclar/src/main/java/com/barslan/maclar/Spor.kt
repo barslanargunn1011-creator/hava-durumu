@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.sp
 import java.util.Calendar
 import java.util.TimeZone
 
+/** Sporun üç boyutlu simgesi (Microsoft Fluent Emoji, MIT; futbol ve voleybol topunun rengi değiştirildi). */
+@Composable
+fun SporIkon(i: Int, boy: androidx.compose.ui.unit.Dp) = coil.compose.AsyncImage("file:///android_asset/ikon/$i.png", null, Modifier.size(if (i == 3 || i == 4) boy * 1.32f else boy))
 val SPORLAR = listOf("Futbol", "Basketbol", "Voleybol", "Formula 1", "MotoGP", "Tenis", "UFC", "Amerikan futbolu", "At yarışı")
 
 // ---- Voleybol

@@ -66,7 +66,7 @@ object Yol {
     fun git(s: Sayfa) { if (yigin.lastOrNull() != s) yigin.add(s) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
     fun mac(m: Mac) { if (m.lig?.basket != true) git(Sayfa.MacS(m.id, m.ev.id, m.dep.id, m)) }
-    fun takim(t: Takim) { if (t.slug.isNotEmpty()) git(if (t.id < 0) Sayfa.TffTakimS(t) else Sayfa.TakimS(t)) }
+    fun takim(t0: Takim) { val t = if (t0.slug.isEmpty() && t0.id > 0) t0.copy(slug = "ek:${t0.id}") else t0; if (t.slug.isNotEmpty()) git(if (t.id < 0) Sayfa.TffTakimS(t) else Sayfa.TakimS(t)) }
     fun oyuncu(k: Kisi) { if (k.slug.isNotEmpty()) git(Sayfa.OyuncuS(k.slug, k.ad)) }
     fun lig(l: Lig, sekme: Int = 0) { if (l.slug.startsWith("tff:")) { val p = l.slug.split(":"); TFF_LIGLER.firstOrNull { it.sayfa == p[1].toInt() }?.let { git(Sayfa.TffS(it, p[2].toInt())) } } else if (l.slug.isNotEmpty()) git(Sayfa.LigS(l, sekme)) }
 }
@@ -161,7 +161,7 @@ private fun AyarlarEkrani() {
             }
         }
         Yazi("Yalnızca beIN'de istatistiği olmayan bir maçın İstatistik sekmesini açınca kullanılır; maç başına en fazla 2 kredi gider. Anahtar telefonunda durur, yalnızca live-football-api.com'a gönderilir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
-        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Oyuncu bilgileri: Wikidata, tff.org ve Transfermarkt'tan derlenen açık veri (Haziran 2026). Dünya Kupası tarihi: The Fjelstul World Cup Database, © Joshua C. Fjelstul, CC BY-SA 4.0 (Türkçeleştirildi) ve martj42/international_results. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 12)
+        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Oyuncu bilgileri: Wikidata, Wikipedia (CC BY-SA), tff.org ve Transfermarkt'tan derlenen açık veri (Haziran 2026). Dünya Kupası tarihi: The Fjelstul World Cup Database, © Joshua C. Fjelstul, CC BY-SA 4.0 (Türkçeleştirildi) ve martj42/international_results. Spor simgeleri: Microsoft Fluent Emoji (MIT). Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 12)
         Spacer(Modifier.height(130.dp))
     }
 }

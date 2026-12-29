@@ -1,3 +1,4 @@
+Q388904	Şenol Güneş	1952-06-01		Türkiye	kaleci	37	Trabzon	Akçaabat Sebatspor;1970;1972;57;0|Trabzonspor;1972;1987;424;0|Akçaabat Sebatspor;1973;1975;20;0|Türkiye ★;1975;1987;31;0
 Q12897	Pelé	1940-10-23	2022-12-29	Brezilya	forvet	184	Três Corações	Bauru Atlético Clube;1953;1956;;|Santos;1956;1974;659;643|Santos;1957;1974;1116;1091|New York Cosmos;1975;1977;65;111|Brezilya ★;1957;1971;92;77
 Q17515	Diego Maradona	1960-10-30	2020-11-25	Arjantin	forvet	176	Lanús	Argentinos Juniors;1969;1976;;|Argentinos Juniors;1976;1981;166;116|Boca Juniors;1981;1982;40;28|FC Barcelona;1982;1984;36;22|SSC Napoli;1984;1991;188;81|Sevilla;1992;1993;26;5|Newell's Old Boys;1993;1994;5;0|Boca Juniors;1995;1997;30;7|Arjantin ★;1977;1994;91;34
 Q1835	Zinedine Zidane	1972-06-23		Fransa	ofansif orta saha	148		AS Cannes;1989;1992;61;6|FC Girondins de Bordeaux;1992;1996;139;28|Juventus;1996;2001;151;24|Real Madrid;2001;2006;155;37|Fransa ★;1994;2006;108;31
@@ -194,7 +195,6 @@ Q1913	Florent Malouda	1980-06-13		Fransa		59	Cayenne	LB Châteauroux;1997;2000;5
 Q177686	Maicon Douglas Sisenando	1981-07-26		Brezilya	bek	59	Novo Hamburgo	Cruzeiro EC;2001;2004;56;1|AS Monaco;2004;2006;58;5|FC Internazionale Milano;2006;2012;177;16|Manchester City;2012;2013;9;0|AS Roma;2013;2016;57;4|Avaí;2017;2017;9;1|Criciúma Esporte Clube;2019;2019;14;0|Villa Nova Atlético Clube;2020;2020;8;0|SP Tre Penne;2021;2021;1;0|Brezilya ★;2003;2014;76;7
 Q13002	Paul Gascoigne	1967-05-27		İngiltere	orta saha	59	Gateshead	Newcastle United;1985;1988;92;21|Tottenham Hotspur;1988;1992;92;19|SS Lazio;1992;1995;43;6|Rangers;1995;1998;74;30|Middlesbrough;1998;2000;41;4|Everton;2000;2002;32;1|Burnley;2002;2002;6;0|Gansu Tianma;2003;2003;4;2|Boston United;2004;2004;4;0|İngiltere ★;1988;1998;57;10
 Q190608	Rui Costa	1972-03-29		Portekiz	orta saha	59	Amadora	SL Benfica;1990;1994;78;13|AD Fafe;1990;1991;38;6|ACF Fiorentina;1994;2001;215;38|A.C. Milan;2001;2006;124;4|SL Benfica;2006;2008;43;5|Portekiz ★;1993;2004;94;26
-Q192974	Hakan Şükür	1971-09-01		Türkiye	forvet	59	Adapazarı	Bartınspor;1987;1990;41;19|Bursaspor;1990;1992;54;11|Galatasaray;1992;1995;90;54|Torino;1995;1995;5;1|Galatasaray;1995;2000;156;108|FC Internazionale Milano;2000;2001;24;5|Parma Calcio 1913;2002;2002;15;3|Blackburn Rovers;2002;2003;9;2|Galatasaray;2003;2008;146;55|Türkiye ★;1993;2008;112;51
 Q200785	Tim Howard	1979-03-06		ABD	kaleci	59	North Brunswick	North Jersey Imperials;1997;1997;16;0|Generation Adidas;1998;1998;1;0|New York Red Bulls;1998;2003;88;0|Manchester United;2003;2007;45;0|Everton;2006;2007;25;0|Everton;2007;2016;329;1|Colorado Rapids;2016;2019;100;0|Memphis 901;2020;2020;6;0|ABD ★;2002;2017;121;0
 Q202237	Landon Donovan	1982-03-04		ABD	forvet	59	Ontario	IMG Soccer Academy;1998;1999;;|Bayer 04 Leverkusen II;1999;2000;28;9|Bayer 04 Leverkusen;2000;2005;7;0|San Jose Earthquakes;2001;2004;87;32|Los Angeles Galaxy;2005;2014;247;112|FC Bayern Münih;2009;2009;6;0|Everton;2010;2010;10;2|Everton;2012;2012;7;0|Los Angeles Galaxy;2016;2016;6;1|Club León;2018;2018;6;0|ABD ★;2000;2014;157;57
 Q180581	Milan Baroš	1981-10-28		Çekya	forvet	59	Valasske Mezirici	FC Baník Ostrava;1998;2001;76;23|Liverpool;2002;2005;68;19|Aston Villa;2005;2007;42;9|Portsmouth;2008;2008;12;0|Galatasaray;2008;2013;93;48|Antalyaspor;2013;2014;13;2|FC Baník Ostrava;2013;2013;12;5|FC Baník Ostrava;2014;2015;11;2|FK Mladá Boleslav;2015;2016;21;6|FC Slovan Liberec;2016;2017;24;5|FC Baník Ostrava;2017;2020;59;16|Q24003226;2020;2020;;|Çekya ★;2001;2012;93;41
@@ -280,48 +280,20 @@ Q299693	Djalma Santos	1929-02-27	2013-07-23	Brezilya	savunma	53	São Paulo	Assoc
 Q295265	Sándor Kocsis	1929-09-21	1979-07-22	Macaristan	forvet	53	Budapeşte	Ferencvárosi TC;1946;1950;84;67|Budapeşte Honvéd;1950;1957;145;153|SC Young Fellows Juventus;1957;1958;11;7|FC Barcelona;1958;1965;75;42|Macaristan ★;1948;1956;68;75
 Q110111	Gunnar Nordahl	1921-10-19	1995-09-15	İsveç	forvet	53	Hörnefors	Degerfors IF;1940;1944;77;56|IFK Norrköping FK;1944;1949;95;93|A.C. Milan;1949;1956;257;210|AS Roma;1956;1958;34;15|Karlstad BK;1959;1961;24;11|İsveç ★;1942;1948;33;43
 Q44470	Uwe Seeler	1936-11-05	2022-07-21	Almanya	forvet	53	Hamburg	Hamburger;1953;1972;476;404|Cork Celtic;1978;1978;1;2|Almanya ★;1954;1970;72;43
-Q1151134	Masato Kudo	1990-05-06	2022-10-21	Japonya	forvet	53	Suginami-ku	Kashiwa Reysol;2009;2015;189;66|Vancouver Whitecaps;2016;2016;16;2|Sanfrecce Hiroshima;2017;2019;30;4|Renofa Yamaguchi;2019;2019;27;4|Brisbane Roar;2020;2021;14;1|Tegevajaro Miyazaki;2022;2022;21;3|Japonya ★;2013;2013;4;2
 Q202569	Emre Belözoğlu	1980-09-07		Türkiye	orta saha	53	İstanbul	Galatasaray;1996;2001;102;14|FC Internazionale Milano;2001;2005;79;3|Newcastle United;2005;2008;58;5|Fenerbahçe;2008;2012;103;12|Atlético Madrid;2012;2013;7;1|Fenerbahçe;2013;2015;56;14|İstanbul Başakşehir FK;2015;2019;128;19|Fenerbahçe;2019;2020;26;3|Türkiye ★;2000;2019;101;9
 Q315309	İlhan Mansız	1975-08-10		Türkiye	forvet	53	Kempten	1. FC Köln II;1994;1995;1;0|SV Türkgücü-Ataspor München;1996;1997;24;11|Kuşadasıspor;1997;1998;37;19|Samsunspor;1998;2001;89;26|Beşiktaş;2001;2004;66;36|Vissel Kobe;2004;2005;3;0|Hertha BSC II;2005;2005;1;0|MKE Ankaragücü;2005;2007;9;4|Türkiye ★;2001;2003;21;7
 Q83329	Nílton Santos	1925-05-16	2013-11-27	Brezilya	savunma	52	Rio de Janeiro	Botafogo FR;1948;1964;723;11|Brezilya ★;1949;1962;75;3
 Q294351	Siniša Mihajlović	1969-02-20	2022-12-16	Sırbistan-Karadağ	savunma	52	Valkovar	HNK Borovo;1987;1988;;|FK Vojvodina;1988;1990;73;19|FK Crvena zvezda;1990;1992;38;9|AS Roma;1992;1994;54;1|UC Sampdoria;1994;1998;110;12|SS Lazio;1998;2004;126;20|FC Internazionale Milano;2004;2006;25;5|Sırbistan-Karadağ ★;1991;2003;63;10|Yugoslavya ★;1991;1991;4;0
 Q312486	Valdir Pereira	1929-10-08	2001-05-12	Brezilya	orta saha	52	Rio de Janeiro	Americano Futebol Clube;1946;1946;;|Clube Atlético Lençoense/Bariri;1946;1948;;|Madureira Esporte Clube;1948;1949;32;8|Fluminense;1949;1956;150;51|Botafogo FR;1957;1959;64;40|Real Madrid;1959;1960;19;6|Botafogo FR;1960;1962;44;19|Sporting Cristal;1963;1963;;4|Botafogo FR;1964;1965;11;1|Tiburones Rojos de Veracruz;1965;1966;29;4|São Paulo;1966;1966;4;0|Brezilya ★;1952;1962;68;20
 Q313277	César Luis Menotti	1938-11-05	2024-05-05	Arjantin	forvet	52	Rosario	CA Rosario Central;1960;1963;86;47|Racing Club de Avellaneda;1964;1964;;|Boca Juniors;1965;1966;18;6|New York Generals;1967;1968;29;5|CA Rosario Central;1967;1967;86;47|Santos;1968;1968;1;0|Clube Atlético Juventus;1969;1969;18;6|Arjantin ★;1963;1963;2;0
-Q2535896	Shoichi Nishimura	1912-04-18	1998-03-22	Japonya	forvet	52	Akashi	Japonya ★;1934;1934;2;1
-Q2535499	Tadao Horie	1913-09-13	2003-03-29	Japonya	savunma	52	Hamamatsu	Japonya ★;1934;1936;3;0
-Q2535843	Teizo Takeuchi	1908-11-06	1946-04-12	Japonya	savunma	52	Tokyo	Japonya ★;1930;1936;4;0
-Q2360077	Yasuyuki Kuwahara	1942-12-22	2017-03-01	Japonya	forvet	52	Hiroşima	Sanfrecce Hiroshima;1965;1972;94;54|Japonya ★;1966;1970;12;5
-Q2321731	Shigeyoshi Suzuki	1902-10-13	1971-12-20	Japonya	forvet	52	Fukuşima	Japonya ★;1927;1927;2;1
-Q2062337	Rihei Sano	1912-09-21	1992-03-26	Japonya	kaleci	52	Shizuoka	Japonya ★;1936;1936;2;0
-Q2023680	Takaji Mori	1943-11-24	2011-07-17	Japonya	orta saha	52	Fukuyama	Urawa Red Diamonds;1967;1977;146;28|Japonya ★;1966;1976;56;2
-Q2464424	Daisuke Oku	1976-02-07	2014-10-17	Japonya	orta saha	52	Amagasaki	Júbilo Iwata;1994;2001;147;36|Yokohama F. Marinos;2002;2006;117;25|Yokohama;2007;2007;16;1|Japonya ★;1998;2004;26;2
-Q614306	Yasuo Suzuki	1913-04-30	2000-08-01	Japonya	savunma	52	Kanagawa ili	Japonya ★;1934;1936;2;0
-Q919924	Taizo Kawamoto	1914-01-17	1985-09-20	Japonya	forvet	52	Seto	Japonya ★;1934;1954;9;4
-Q982127	Akira Matsunaga	1914-09-21	1943-01-20	Japonya	forvet	52	Yaizu	Japonya ★;1936;1936;2;1
 Q435749	Alpay Özalan	1973-05-29		Türkiye	savunma	52	İzmir	Altay;1992;1993;23;1|Beşiktaş;1993;1999;148;9|Fenerbahçe;1999;2000;29;3|Aston Villa;2000;2003;57;1|Incheon United;2003;2004;8;0|Incheon United;2004;2004;10;0|Urawa Red Diamonds;2004;2005;13;0|1. FC Köln;2005;2007;48;1|Türkiye ★;1995;2005;90;4
 Q262203	Fatih Terim	1953-09-04		Türkiye	savunma	52	Adana	Adana Demirspor;1969;1974;125;25|Galatasaray;1974;1985;327;16|Türkiye ★;1975;1985;51;2
 Q352611	Alcides Ghiggia	1926-12-22	2015-07-16	Uruguay		51	Montevideo	Sud América;1945;1948;;|CA Progreso;1946;1947;;|CA Peñarol;1948;1953;169;26|AS Roma;1953;1961;201;19|A.C. Milan;1961;1962;4;0|Danubio;1962;1967;128;12|Uruguay ★;1950;1952;12;4|İtalya ★;1957;1959;5;1
 Q309645	Guillermo Stábile	1905-01-17	1966-12-26	Arjantin	forvet	51	Buenos Aires	CA Huracán;1920;1930;;|Genoa CFC;1930;1934;41;15|SSC Napoli;1934;1935;20;3|Genoa CFC;1935;1936;1;1|FC Red Star Saint-Ouen;1935;1939;;|Palermo;;;;|Arjantin ★;1930;1930;4;8
-Q286250	Masao Uchino	1934-04-21	2013-04-30	Japonya	forvet	51	Kanagawa ili	JEF United Ichihara Chiba;1957;1969;47;19|Japonya ★;1955;1962;18;3
 Q456164	Davide Astori	1987-01-07	2018-03-04	İtalya	savunma	51	San Giovanni Bianco	A.S. Pizzighettone;2006;2007;25;1|U.S. Pergolettese 1932;2006;2007;25;1|A.C. Milan;2006;2008;0;0|US Cremonese;2007;2008;31;0|Cagliari Calcio;2008;2014;174;3|AS Roma;2014;2015;24;1|ACF Fiorentina;;;;|İtalya ★;2011;;;
-Q513591	Shigeo Yaegashi	1933-03-24	2011-05-02	Japonya	orta saha	51	Hanamaki	JEF United Ichihara Chiba;1958;1969;51;14|Japonya ★;1956;1968;45;11
-Q2535806	Tokutaro Ukon	1913-09-23	1944-03-01	Japonya	orta saha	51	Kobe	Japonya ★;1934;1940;5;1
-Q2313992	Teruo Abe	2000-01-01	1999-01-01	Japonya	savunma	51	Japonya	Kwansei Gakuin University Soccer Club;;;;|Japonya ★;1934;1934;2;0
 Q2154479	Rinus Michels	1928-02-09	2005-03-03	Hollanda	forvet	51	Amsterdam	AFC Ajax;1940;1946;;|AFC Ajax;1946;1958;264;122|Hollanda ★;1950;1954;5;0
-Q2360124	Eizo Yuguchi	1945-07-04	2003-02-02	Japonya	orta saha	51	Osaka	Cerezo Osaka;1968;1972;66;3|Japonya ★;1969;1970;5;1
-Q1870823	Yukio Shimomura	1932-01-25	2026-08-13	Japonya	kaleci	51	Hiroşima	Sanfrecce Hiroshima;1950;1961;;|Japonya ★;1955;1955;1;0
-Q1871266	Naoemon Shimizu	http://www	1945-08-06	Japonya	forvet	51	Hiroşima	Rijo Shukyu-Dan;;;;|Japonya ★;1923;1923;2;1
-Q2072697	Masashi Watanabe	1936-01-11	1995-12-07	Japonya	forvet	51	Hiroşima	Nippon Steel Yahata SC;1953;1968;;|Nippon Steel Yahata SC;1962;1971;79;19|Japonya ★;1958;1969;39;12
-Q2427312	Teruki Miyamoto	1940-12-26	2000-02-02	Japonya	orta saha	51	Hiroşima	Nippon Steel Yahata SC;1959;1976;138;68|Japonya ★;1961;1971;58;19
-Q2281403	Takeshi Kamo	1915-02-08	2004-03-26	Japonya	forvet	51	Hamamatsu	Japonya ★;1936;1936;2;0
-Q2522383	Koichi Oita	1914-04-09	1996-09-11	Japonya	orta saha	51	Bunkyō	Japonya ★;1936;1936;2;0
-Q2381480	Masakatsu Miyamoto	1938-07-04	2002-05-07	Japonya	savunma	51	Hitachi	JEF United Ichihara Chiba;1961;1974;103;19|Japonya ★;1958;1971;44;1
-Q1817515	Motoo Tatsuhara	1913-01-14	1984-11-01	Japonya	orta saha	51	Tokyo	Japonya ★;1934;1936;4;0
-Q613994	Ken Naganuma	1930-09-05	2008-06-02	Japonya	forvet	51	Hiroşima	JEF United Ichihara Chiba;1955;1967;19;8|Japonya ★;1954;1961;4;1
 Q493081	Paco Gento	1933-10-21	2022-01-18	İspanya	forvet	51		Rayo Cantabria;1951;1952;;|Racing Santander;1952;1953;10;2|Real Madrid;1953;1971;428;128|Q107857317;;;;|SD Unión Club;;;;|İspanya ★;1955;1969;43;5
-Q496051	Kim Yong-sik	1910-07-25	1985-03-08	Japonya	orta saha	51		Gyeongseong;1933;1937;;|Pyongyang;1940;1942;;|Gyeongseong;1946;1948;;|Japonya ★;1936;1940;3;0|Güney Kore ★;1945;1950;3;0
 Q311739	Leônidas da Silva	1913-11-06	2004-01-24	Brezilya	forvet	50	São Paulo	São Cristóvão de Futebol e Regatas;1929;1929;29;31|Bonsucesso Futebol Clube;1931;1932;51;55|CA Peñarol;1933;1933;25;28|CR Vasco da Gama;1934;1934;29;27|Sport Club Brasil;1935;1935;;|Botafogo FR;1935;1936;33;42|Clube de Regatas do Flamengo;1936;1942;149;153|São Paulo;1943;1950;211;140|Brezilya ★;1932;1946;19;21
-Q603478	Ryuzo Shimizu	1902-09-30	1950-01-01	Japonya	forvet	50	Japonya	Tokyo Shukyu-Dan;;;;|Japonya ★;1923;1923;2;1
 Q314856	Sandro Mazzola	1942-11-08	2026-09-19	İtalya	orta saha	50	Torino	FC Internazionale Milano;1960;1977;417;116|İtalya ★;1963;1974;70;22
 Q157126	Ernst Happel	1925-11-29	1992-11-14	Avusturya	savunma	50	Viyana	SK Rapid Wien;1942;1954;;|RCF Paris;1955;1956;42;9|SK Rapid Wien;1956;1959;63;17|Real Betis;;;;|Avusturya ★;1947;1958;51;5
 Q270367	Luis Suárez Miramontes	1935-05-02	2023-07-09	İspanya	orta saha	50	A Coruña	Deportivo La Coruña;1953;1954;17;3|CD Condal;1954;1955;21;6|FC Barcelona;1955;1961;122;61|FC Internazionale Milano;1961;1970;256;42|UC Sampdoria;1970;1973;63;9|İspanya ★;1957;1972;32;14|Katalonya ★;;;;
@@ -329,119 +301,22 @@ Q342698	Mircea Lucescu	1945-07-29	2026-04-07	Romanya	kanat	50	Bükreş	FC Dinamo
 Q296276	Silvio Piola	1913-09-29	1996-10-04	İtalya	forvet	50	Robbio	US Pro Vercelli Calcio;1929;1934;127;51|SS Lazio;1934;1943;227;143|Torino;1943;1944;23;27|Juventus;1945;1947;57;26|Novara;1947;1954;185;86|İtalya ★;1935;1952;34;30
 Q311445	Vavá	1934-11-12	2002-01-19	Brezilya	forvet	50	Recife	Sport Club do Recife;1949;1950;;|CR Vasco da Gama;1951;1958;;|Atlético Madrid;1958;1961;71;31|SE Palmeiras;1961;1963;142;71|Club América;1964;1967;;|Toros Neza;1967;1968;;|San Diego Toros;1968;1968;28;5|Associação Portuguesa de Desportos;1969;1969;;|Elche;;;;|Brezilya ★;1955;1964;20;15
 Q191471	Pedro Cea	1900-09-01	1970-09-18	Uruguay	forvet	50	Redondela	Centro Atletico Lito;1922;1927;231;111|CA Bella Vista;1928;1928;26;17|Club Nacional de Fútbol;1929;1934;325;138|Uruguay ★;1923;1932;26;13
-Q2535823	Shogo Kamo	1915-12-12	1977-09-14	Japonya	forvet	50	Hamamatsu	Japonya ★;1936;1936;2;0
-Q2535753	Shojiro Sugimura	1905-04-04	1975-01-15	Japonya	orta saha	50	Osaka	Japonya ★;1927;1927;1;0
-Q2522559	Masanori Tokita	1925-06-24	2004-03-05	Japonya	forvet	50	Kobe	Tanabe Mitsubishi Pharma SC;1950;1959;;|Japonya ★;1951;1959;12;2
-Q2535854	Yukio Goto	http://www	1976-01-01	Japonya	savunma	50	Kobe	Japonya ★;1930;1934;4;0
-Q1917370	Shigeru Takahashi	http://www	http://www	Japonya	forvet	50	Japonya	Japonya ★;1927;1927;2;0
-Q1928712	Setsu Sawagata	http://www	http://www	Japonya	orta saha	50	Japonya	Japonya ★;1923;1923;2;0
-Q2076746	Toshio Hirabayashi	http://www	http://www	Japonya	orta saha	50	Japonya	Japonya ★;1923;1923;2;0
-Q2146461	Sakae Takahashi	http://www	1999-01-01	Japonya	savunma	50	Japonya	Japonya ★;1925;1925;1;0
-Q1969242	Masao Nozawa	http://www	1994-11-18	Japonya	forvet	50	Hiroşima	Japonya ★;1930;1930;2;0
-Q2231813	Yasuo Takamori	1934-03-03	2016-02-03	Japonya	savunma	50	Okayama	NKK SC;1956;1968;28;0|Japonya ★;1955;1963;30;0
-Q2522294	Takashi Takabayashi	1931-08-02	2009-12-27	Japonya	forvet	50	Saitama	Tanabe Mitsubishi Pharma SC;1954;;;|Japonya ★;1954;1958;9;2
-Q2294938	Waichirō Omura	1933-01-01	2003-01-01	Japonya	orta saha	50	Shizuoka	Tanabe Mitsubishi Pharma SC;;;;|Japonya ★;1956;1958;5;0
-Q2311168	Tadao Takayama	1904-06-24	1980-07-01	Japonya	forvet	50	Tokyo	Japonya ★;1930;1930;2;1
-Q2360093	Shunichirō Okano	1931-08-28	2017-02-02	Japonya	forvet	50	Tokyo	Japonya ★;1955;1955;2;0
-Q2405877	Kakuichi Mimura	1931-08-16	2022-02-19	Japonya	orta saha	50	Tokyo	Toho Titanium SC;;;;|Japonya ★;1955;1955;4;0
-Q1377200	Shigemaru Takenokoshi	1906-02-15	1980-10-06	Japonya	forvet	50	Usuki	Japonya ★;1925;1930;5;1
-Q982010	Ryuzo Hiraki	1931-10-07	2009-01-02	Japonya	savunma	50	Osaka	Furukawa Electric soccer club;1958;1966;6;0|Japonya ★;1954;1962;30;1
-Q958959	Isao Iwabuchi	1933-11-17	2003-04-16	Japonya	forvet	50	Tochigi	Japonya ★;1955;1958;8;2
-Q654936	Shozo Tsugitani	1940-06-25	1978-06-02	Japonya	orta saha	50	Kobe	Urawa Red Diamonds;1963;1967;40;16|Japonya ★;1961;1965;12;4
 Q210616	Andrés Escobar	1967-03-13	1994-07-02	Kolombiya	savunma	50		Atlético Nacional;1986;1989;78;0|BSC Young Boys;1989;1990;;|Atlético Nacional;1990;1994;144;0|Kolombiya ★;1988;1994;51;1
 Q284359	Nihat Kahveci	1979-11-23		Türkiye		50	İstanbul	Beşiktaş;1997;2002;114;27|Real Sociedad;2002;2006;133;58|Villarreal;2006;2009;62;18|Beşiktaş;2009;2011;34;3|Türkiye ★;2000;2010;69;19
-Q578228	Michiyo Taki	http://www	1999-01-01	Japonya	forvet	49	Japonya	Japonya ★;1927;1927;1;0
 Q296350	Cesare Maldini	1932-02-05	2016-04-03	İtalya	savunma	49	Trieste	U.S. Triestina Calcio 1918;1952;1954;32;0|A.C. Milan;1954;1966;347;3|Torino;1966;1967;33;0|İtalya ★;1960;1963;14;0
 Q332064	Juan Alberto Schiaffino	1925-07-28	2002-11-13	Uruguay	orta saha	49	Montevideo	CA Peñarol;1943;1954;227;88|A.C. Milan;1954;1960;149;47|AS Roma;1960;1962;39;3|Uruguay ★;1946;1954;21;8|İtalya ★;1954;1958;4;0
-Q589213	Sachi Kagawa	http://www	1999-01-01	Japonya	forvet	49	Hiroşima	Rijo Shukyu-Dan;;;;|Japonya ★;1925;1925;2;0
 Q299608	Gaetano Scirea	1953-05-25	1989-09-03	İtalya	libero	49	Cernusco sul Naviglio	Atalanta BC;1972;1974;58;1|Juventus;1974;1988;377;24|İtalya ★;1975;1986;78;2
-Q2535871	Nagayasu Honda	http://www	http://www	Japonya	orta saha	49	Japonya	Japonya ★;1927;1930;4;0
-Q2535768	Shizuo Miyama	http://www	http://www	Japonya	savunma	49	Hiroşima	Rijo Shukyu-Dan;;;;|Japonya ★;1923;1923;2;0
-Q2535860	Shiro Teshima	1907-02-26	1982-11-06	Japonya	forvet	49	Hiroşima	Japonya ★;1930;1930;2;2
-Q2535908	Saizo Saito	1908-09-24	2004-01-01	Japonya	kaleci	49	Osaka	Japonya ★;1930;1930;2;0
-Q1977508	Shumpei Inoue	http://www	http://www	Japonya	forvet	49	Japonya	Japonya ★;1923;1923;1;0
-Q2073877	Masao Takada	http://www	1999-01-01	Japonya	forvet	49	Japonya	Japonya ★;1925;1925;2;0
-Q2213693	Kinjiro Shimizu	http://www	1999-01-01	Japonya	forvet	49	Japonya	Japonya ★;1925;1925;1;0
-Q2222742	Hifuyo Uchida	http://www	1999-01-01	Japonya	forvet	49	Japonya	Japonya ★;1925;1925;2;0
-Q2313873	Shunichi Kumai	http://www	1999-01-01	Japonya	kaleci	49	Japonya	Japonya ★;1934;1934;2;0
-Q2313946	Takeshi Natori	http://www	http://www	Japonya	forvet	49	Japonya	Japonya ★;1934;1934;1;1
-Q2314117	Usaburo Hidaka	http://www	http://www	Japonya	savunma	49	Japonya	Japonya ★;1923;1923;2;0
-Q2314145	Tamotsu Asakura	http://www	1999-01-01	Japonya	orta saha	49	Japonya	Japonya ★;1927;1927;2;0
-Q2384413	Yanosuke Watanabe	http://www	1999-01-01	Japonya	kaleci	49	Japonya	Japonya ★;1925;1925;2;0
-Q2535731	Yasuo Haruyama	1906-04-04	1987-06-17	Japonya	forvet	49	Tokyo	Japonya ★;1927;1930;4;0
-Q2417737	Daishiro Yoshimura	1947-08-16	2003-11-01	Japonya	orta saha	49	São Paulo	Cerezo Osaka;1967;1980;189;30|Cerezo Osaka;1990;1993;;|Japonya ★;1970;1976;46;7
-Q1866764	Masahiro Hamazaki	1940-03-14	2011-10-10	Japonya	kaleci	49	Osaka	Nippon Steel Yahata SC;;1972;100;0|Japonya ★;1966;1966;2;0
-Q2314044	Hideo Sakai	1909-06-10	1996-06-03	Japonya	forvet	49	Osaka ili	Japonya ★;1934;1934;3;0
-Q1905322	Ko Takamoro	1907-11-09	1995-03-26	Japonya	orta saha	49	Saitama ili	Japonya ★;1927;1927;2;0
-Q1877649	Ichiji Otani	1912-08-31	2007-11-23	Japonya	forvet	49	Hyōgo ili	Japonya ★;1934;1934;3;1
-Q2130952	Takeo Wakabayashi	1907-08-29	1937-08-07	Japonya	forvet	49	Hyōgo ili	Japonya ★;1930;1930;2;4
-Q2155577	Tokizo Ichihashi	1909-06-09	http://www	Japonya	forvet	49	Hyōgo ili	Japonya ★;1930;1930;2;1
-Q2313912	Yoshimatsu Oyama	http://www	1999-01-01	Japonya	savunma	49	Japon İmparatorluğu	Japonya ★;1925;1925;2;0
-Q2522305	Hiroaki Sato	1932-02-05	1988-01-01	Japonya	orta saha	49	Amagasaki	Japonya ★;1955;1959;15;0
-Q2266256	Hideo Shinojima	1910-01-21	1975-02-11	Japonya	forvet	49	Nikkō	Japonya ★;1930;1930;2;1
-Q660722	Kikuzo Kisaka	http://www	http://www	Japonya	forvet	49	Japonya	Japonya ★;1923;1923;2;0
-Q765077	Shiro Azumi	http://www	1999-01-01	Japonya	forvet	49	Japonya	Japonya ★;1923;1925;3;0
-Q947777	Yoshio Fujiwara	http://www	http://www	Japonya	forvet	49	Japonya	Japonya ★;1923;1923;1;0
-Q971423	Kiyonosuke Marutani	http://www	http://www	Japonya	orta saha	49	Japonya	Japonya ★;1925;1925;1;0
-Q982142	Misao Tamai	1903-12-16	1978-12-23	Japonya	forvet	49	Hyōgo ili	Japonya ★;1927;1927;2;1
-Q763284	Akira Nozawa	http://www	2000-05-13	Japonya	forvet	49	Hiroşima	Japonya ★;1934;1934;3;3
 Q223158	Josef Masopust	1931-02-09	2015-06-29	Çekoslovakya	orta saha	49		FK Teplice;1950;1952;54;10|FK Dukla Prag;1952;1968;386;79|K.V.V. Crossing Elewijt;1968;1970;43;9|Çekoslovakya ★;1954;1966;63;10
-Q767675	Tsukasa Hosaka	1937-03-03	2018-01-21	Japonya	kaleci	49	Kōfu	JEF United Ichihara Chiba;1959;1968;47;0|Japonya ★;1960;1964;19;0
 Q209992	Volkan Demirel	1981-10-27		Türkiye	kaleci	49	İstanbul	Kartalspor;2000;2002;51;0|Fenerbahçe;2002;2019;396;0|Türkiye ★;2004;2014;62;0
 Q68050	Giampiero Boniperti	1928-07-04	2021-06-18	İtalya		48	Barengo	Juventus;1946;1961;444;178|İtalya ★;1947;1960;38;8
 Q207658	Brian Clough	1935-03-21	2004-09-20	İngiltere	forvet	48	Middlesbrough	Middlesbrough;1955;1961;213;197|Sunderland AFC;1961;1964;61;54|İngiltere ★;1959;1959;2;0
-Q385716	Masao Ono	1923-03-02	2001-02-11	Japonya	orta saha	48	Kanagawa ili	Japonya ★;1954;1954;3;0
-Q2535380	Haruo Arima	http://www	1999-01-01	Japonya	orta saha	48	Japonya	Japonya ★;1927;1927;2;0
-Q2535427	Shigeharu Ueki	1954-09-13	2024-04-11	Japonya	forvet	48	Kawasaki	Shonan Bellmare;1977;1988;144;16|Shonan Bellmare;1995;1995;;|Shonan Bellmare;1996;1998;;|Montedio Yamagata;1999;2000;;|Thespakusatsu Gunma;2004;2004;;|Thespakusatsu Gunma;2006;2008;;|Japonya ★;1979;1979;1;0
-Q2522589	Kazumi Takada	1951-06-28	2009-10-01	Japonya	forvet	48	Shizuoka	Urawa Red Diamonds;1971;1979;128;25|Japonya ★;1970;1975;16;0
-Q2535911	Toshio Iwatani	1925-10-24	1970-03-01	Japonya	forvet	48	Kobe	Japonya ★;1951;1956;8;4
-Q2535701	Teiichi Matsumaru	1909-02-28	1997-01-06	Japonya	orta saha	48	Bunkyō	Japonya ★;1934;1934;3;0
-Q2287684	Hiroshi Kanazawa	http://www	1999-01-01	Japonya	kaleci	48	Japonya	Japonya ★;1934;1934;2;0
-Q2313966	Jiro Miyake	1900-01-01	1984-11-30	Japonya	forvet	48	Japonya	Japonya ★;1925;1925;2;0
-Q2313982	Shiro Misaki	http://www	1999-01-01	Japonya	orta saha	48	Japonya	Japonya ★;1934;1934;3;0
-Q2314003	Junji Nishikawa	1907-06-29	http://www	Japonya	kaleci	48	Japonya	Japonya ★;1927;1927;2;0
-Q2314028	Fukusaburo Harada	http://www	http://www	Japonya	kaleci	48	Japonya	Japonya ★;1923;1923;2;0
-Q2314057	Toshio Miyaji	http://www	1999-01-01	Japonya	orta saha	48	Japonya	Japonya ★;1925;1925;2;0
-Q2180858	Mitsuhisa Taguchi	1955-02-14	2019-11-12	Japonya	kaleci	48	Akita	Urawa Red Diamonds;1973;1984;161;0|Japonya ★;1975;1984;59;0
-Q2313933	Kiyoo Kanda	1900-07-22	1970-05-09	Japonya	orta saha	48	Osaka	Japonya ★;1923;1925;4;0
-Q2314079	Uichirō Hatta	1903-09-10	1989-04-20	Japonya	orta saha	48	Osaka	Japonya ★;1925;1925;2;0
-Q2202206	Masuzo Madono	http://www	1971-01-01	Japonya	orta saha	48	Hyōgo ili	Japonya ★;1925;1925;2;0
-Q2422680	Tadahiko Ueda	1947-08-03	2015-04-15	Japonya	forvet	48	Ukyō-ku	Nippon Steel Yahata SC;1970;1973;60;25|Japonya ★;1970;1971;13;7
-Q2314133	Daigoro Kondo	1907-06-01	1991-02-09	Japonya	savunma	48	Tokyo	Japonya ★;1927;1927;2;0
-Q982024	Yukio Tsuda	1917-08-15	1979-04-17	Japonya	kaleci	48	Kobe	Japonya ★;1940;1951;4;0
-Q982147	Hirokazu Ninomiya	1917-11-22	2000-03-07	Japonya	forvet	48	Hyōgo ili	Japonya ★;1940;1954;6;1
 Q496041	Lee Yoo-Hyung	1911-01-21	2003-01-29	Güney Kore	orta saha	48		Japonya ★;1940;1940;1;0|Güney Kore ★;1948;1948;1;0
-Q2313922	Tameo Ide	1908-11-27	1998-08-17	Japonya	orta saha	48		Japonya ★;1930;1930;1;0
 Q312164	José Nasazzi	1901-05-24	1968-06-17	Uruguay	bek	47	Montevideo	CA Bella Vista;1922;1932;;|Club Nacional de Fútbol;1925;1925;;|Club Nacional de Fútbol;1933;1937;;|Uruguay ★;1923;1937;41;0
 Q167116	Jaime Rodríguez	1959-01-17	2025-09-14	El Salvador	savunma	47	San Salvador	Alianza;1975;1977;;|CD FAS;1978;1979;;|KFC Uerdingen 05;1980;1982;;|Alianza;1980;1981;;|Club León;1982;1984;139;6|Kokkolan Palloveikot;1984;1985;18;4|Club Atlas;1986;1990;10;11|Alianza;1990;1990;;|NKK SC;1991;1992;15;4|Yokohama Flügels;1992;1993;17;4|Alianza;1994;1994;;|El Salvador ★;1980;1991;50;2
-Q513158	Yoshio Okada	1926-08-11	2002-06-22	Japonya	savunma	47	Kobe	Japonya ★;1951;1954;7;0
-Q515852	Yoshio Kikugawa	1944-09-12	2022-12-02	Japonya	savunma	47	Fujieda	Urawa Red Diamonds;1968;1974;94;2|Japonya ★;1969;1971;16;0
 Q311029	Alf Ramsey	1920-01-22	1999-04-28	İngiltere	bek	47	Dagenham	Southampton;1943;1949;90;8|Tottenham Hotspur;1949;1955;226;24|Portsmouth;;;;|İngiltere ★;1948;1953;32;3
 Q60691	Helmut Rahn	1929-08-16	2003-08-14	Almanya	forvet	47	Essen	SC Oelde 09;1946;1950;;|Sportfreunde Katernberg;1950;1951;30;7|Rot-Weiss Essen;1951;1959;201;88|1. FC Köln;1959;1960;29;11|Sportclub Enschede;1960;1963;69;39|FC Twente;1960;1963;69;39|MSV Duisburg;1963;1965;19;7|Almanya ★;1951;1960;40;21
-Q2314019	Saburo Shinosaki	http://www	http://www	Japonya	forvet	47	Japonya	Japonya ★;1940;1940;1;0
-Q2535741	Tomoyasu Asaoka	1962-04-06	2021-10-06	Japonya	orta saha	47	Tokyo	NKK SC;1985;1988;63;6|Tokyo Verdy;1988;1991;40;2|Japonya ★;1987;1989;8;0
-Q2145004	Yoshinori Shigematsu	1930-04-02	2018-01-01	Japonya	forvet	47	Hiroşima	Sanfrecce Hiroshima;1954;;;|Japonya ★;1958;1958;1;0
-Q2442737	Kenzo Ohashi	1934-04-21	2015-12-21	Japonya	orta saha	47	Hiroşima	Sanfrecce Hiroshima;;1967;3;0|Japonya ★;1958;1958;1;0
-Q2522342	Kunitaka Sueoka	1917-02-01	1998-11-10	Japonya	savunma	47	Hiroşima	Japonya ★;1940;1940;1;0
-Q2243595	Tomohiko Ikoma	1932-08-25	2009-04-27	Japonya	kaleci	47	Hyōgo ili	Urawa Red Diamonds;1955;1966;0;0|Japonya ★;1955;1955;5;0
-Q1919797	Gyoji Matsumoto	1934-08-13	2019-09-02	Japonya	kaleci	47	Saitama	Japonya ★;1958;1958;1;0
-Q2418735	Nobuo Matsunaga	1921-12-06	2007-09-25	Japonya	orta saha	47	Shizuoka	Hagoromo Club;;;;|Japonya ★;1954;1955;4;0
-Q2481333	Yoshinobu Ishii	1939-03-13	2018-04-26	Japonya	orta saha	47	Fukuyama	Sanfrecce Hiroshima;1957;1967;28;0|Shonan Bellmare;1968;1975;;|Japonya ★;1962;1962;1;0
 Q2427306	Stephen Laybutt	1977-09-03	2024-01-13	Avustralya	savunma	47	Lithgow	Wollongong Wolves;1995;1997;29;2|Brisbane Strikers;1997;1999;68;6|Parramatta Power;1999;2000;7;1|Shonan Bellmare;1999;1999;10;0|RBC Roosendaal;2000;2001;3;0|Feyenoord;2000;2000;0;0|Lyn 1896 FK;2001;2001;6;0|Brisbane Strikers;2002;2003;22;1|RE Mouscron;2003;2004;30;1|KAA Gent;2004;2007;70;1|Newcastle Jets;2007;2008;10;0|Avustralya ★;2000;2004;15;1
-Q982035	Ken Noritake	1922-07-18	1994-03-06	Japonya	forvet	47	Japonya	Japonya ★;1951;1951;1;0
-Q924196	Seishiro Shimatani	1938-11-06	2001-10-24	Japonya	savunma	47	Kyoto	JEF United Ichihara Chiba;1961;1965;8;2|Kyoto Sanga;1966;1972;;|Japonya ★;1959;1959;1;0
-Q939638	Tadao Onishi	1943-04-18	2006-06-29	Japonya	savunma	47	Kyoto	Urawa Red Diamonds;1967;1974;83;0|Japonya ★;1969;1969;1;0
-Q748862	Megumu Tamura	1927-01-10	1986-10-08	Japonya	savunma	47	Kanagawa ili	Japonya ★;1951;1951;3;0
-Q982111	Shigeo Sugimoto	1926-12-04	2002-04-02	Japonya	orta saha	47	Kobe	Japonya ★;1951;1954;3;0
-Q982119	Taro Kagawa	1922-08-09	1990-03-06	Japonya	forvet	47	Kobe	Tanabe Mitsubishi Pharma SC;1948;;;|Japonya ★;1951;1954;5;0
-Q728418	Osamu Yamaji	1929-08-31	2021-01-26	Japonya	savunma	47	Hyōgo ili	Kashima Antlers;;;;|Japonya ★;1954;1954;1;0
-Q687296	Hiroshi Saeki	1936-05-26	2010-01-01	Japonya	forvet	47	Hiroşima	Nippon Steel Yahata SC;;1966;22;9|Japonya ★;1958;1961;4;0
-Q746630	Arawa Kimura	1931-07-08	2007-02-21	Japonya	forvet	47	Hiroşima	Japonya ★;1954;1955;6;1
-Q982149	Hidemaro Watanabe	1924-09-24	2011-10-12	Japonya	kaleci	47	Hiroşima	Japonya ★;1954;1954;2;0
 Q206237	Matt Busby	1909-05-26	1994-01-20	İskoçya	savunma	47		Manchester City;1928;1936;204;11|Liverpool;1936;1941;115;3|Scottish Football League XI;1941;1941;1;0|Hibernian;1941;1943;0;0|İskoçya ★;1933;1933;1;0
-Q741869	Kozo Arai	1950-10-24	2020-12-27	Japonya	savunma	47	Etajima	JEF United Ichihara Chiba;1969;1978;124;17|Japonya ★;1970;1977;47;4
-Q744354	Takashi Kano	1920-10-31	2000-06-04	Japonya	forvet	47	Tokyo	Japonya ★;1951;1954;7;2
-Q2411066	Koji Tanaka	1955-11-02	2026-05-26	Japonya	orta saha	47		NKK SC;1978;1988;;|Japonya ★;1982;1984;20;3
 Q257606	Gylmar dos Santos Neves	1930-08-22	2013-08-25	Brezilya	kaleci	46	Santos	SC Corinthians Paulista;1951;1961;486;0|Santos;1961;1969;266;0|Brezilya ★;1953;1969;94;0
 Q503281	Wim Jansen	1946-10-28	2022-01-25	Hollanda	orta saha	46	Rotterdam	Feyenoord;1965;1980;415;33|AFC Ajax;1980;1981;17;0|Washington Diplomats;1980;1980;27;0|Washington Diplomats;1981;1981;29;0|AFC Ajax;1981;1982;32;0|Washington Diplomats;1982;1983;27;0|Hollanda ★;1967;1980;65;1
 Q313674	Jack Charlton	1935-05-08	2020-07-10	İngiltere	stoper	46	Ashington	Leeds United AFC;1952;1973;629;70|İngiltere ★;1965;1970;35;6
@@ -555,7 +430,6 @@ Q516790	Horst Eckel	1932-02-08	2021-12-03	Almanya	forvet	37		1. FC Kaiserslauter
 Q552167	Luis Galván	1948-02-24	2025-05-05	Arjantin	savunma	37		Talleres de Córdoba;1970;1982;;|Club Social y Deportivo Loma Negra;1982;1983;14;0|Club Atlético Belgrano;1983;1984;10;0|Club Atlético Central Norte;1984;1985;10;0|Talleres de Córdoba;1986;1987;;|Club Bolívar;1986;1986;17;0|Arjantin ★;1975;1982;34;0
 Q373776	Vujadin Boškov	1931-05-16	2014-04-27	Yugoslavya		37		FK Vojvodina;1946;1960;185;15|UC Sampdoria;1961;1962;13;0|SC Young Fellows Juventus;1962;1964;13;0|Yugoslavya ★;1951;1958;57;0
 Q113245	Murat Yakın	1974-09-15		İsviçre	savunma	37	Basel	Grasshopper Club Zürich;1992;1997;101;17|VfB Stuttgart;1997;1998;23;2|Fenerbahçe;1998;2000;26;3|FC Basel 1893;1999;2000;;|1. FC Kaiserslautern;2000;2001;9;0|FC Basel 1893;2000;2000;23;2|FC Concordia Basel;;;;|İsviçre ★;1994;2004;49;4
-Q388904	Şenol Güneş	1952-06-01		Türkiye	kaleci	37	Trabzon	Akçaabat Sebatspor;1970;1972;57;0|Trabzonspor;1972;1987;424;0|Akçaabat Sebatspor;1973;1975;20;0|Türkiye ★;1975;1987;31;0
 Q313474	Hasan Şaş	1976-08-01		Türkiye	orta saha	37	Karataş	Adana Demirspor;1994;1995;5;0|MKE Ankaragücü;1995;1998;83;9|Galatasaray;1998;2009;234;28|Türkiye ★;1998;2006;40;2
 Q354475	Nereo Rocco	1912-05-20	1979-02-20	İtalya	forvet	36	Trieste	U.S. Triestina Calcio 1918;1930;1937;232;66|SSC Napoli;1937;1940;52;7|Calcio Padova;1940;1942;47;14|Associazione Sportiva Libertas Trieste;1943;1944;14;1|Calcio Padova;1944;1945;;|İtalya ★;1934;1934;1;0
 Q366156	Arthur Friedenreich	1892-07-18	1969-09-06	Brezilya	forvet	36	São Paulo	Esporte Clube Pinheiros;1909;1910;;|CA Ypiranga;1910;1911;;|Esporte Clube Pinheiros;1911;1911;9;4|Associação Atlética Mackenzie College;1912;1912;10;15|CA Ypiranga;1913;1916;;|Club Athletico Paulistano;1916;1916;1;0|CA Ypiranga;1917;1918;;|Club Athletico Paulistano;1918;1929;177;220|São Paulo;1930;1933;;|Atlético Mineiro;1933;1933;;|São Paulo;1934;1935;;|Clube de Regatas do Flamengo;1935;1935;;|Santos;;;;|Brezilya ★;1914;1925;23;10
@@ -815,7 +689,6 @@ Q1676314	Josef Kadraba	1933-09-29	2019-08-05	Çekoslovakya	forvet	28		FC Slovan 
 Q1691828	Joey Jones	1955-03-04	2025-07-22	Galler	bek	28		Wrexham;1973;1975;98;2|Liverpool;1975;1978;72;3|Wrexham;1978;1982;146;6|Chelsea;1982;1985;78;2|Huddersfield Town;1985;1987;68;3|Wrexham;1987;1992;132;11|Galler ★;1975;1986;72;1
 Q334886	Ümit Özat	1976-10-30		Türkiye	bek	28	Ankara	Ankara Keçiörengücü;1994;1995;25;0|Bursaspor;2000;2001;24;1|Fenerbahçe;2001;2007;182;12|1. FC Köln;2007;2009;35;0|Türkiye ★;2000;2005;41;1
 Q13407931	Ahmet Çalık	1994-02-26	2022-01-11	Türkiye	savunma	27	Yenimahalle	Galatasaray;2017;2020;36;1|Konyaspor;2020;2022;47;1|Türkiye ★;2015;2017;4;0
-Q660534	Arif Erdem	1972-01-02		Türkiye	forvet	26	İstanbul	Zeytinburnuspor;1990;1991;2;0|Galatasaray;1991;2000;244;64|Real Sociedad;2000;2000;2;1|Galatasaray;2000;2005;103;41|Türkiye ★;1994;2003;60;11
 Q362534	Tümer Metin	1974-10-14		Türkiye		26	Zonguldak	Kilimli Belediyespor;1993;1994;19;5|Zonguldakspor;1994;1997;61;13|Samsunspor;1997;2001;94;13|Beşiktaş;2001;2006;134;32|Fenerbahçe;2006;2008;36;5|Larissa;2008;2011;79;23|Kerkyra;2011;2012;5;1|AO Kerkira;2011;2012;;|Türkiye ★;2003;2009;26;7
 Q277568	Tolga Zengin	1983-10-10		Türkiye	kaleci	26	Hopa	Trabzonspor;2000;2013;108;0|Beşiktaş;2013;;;|Türkiye ★;2006;;;
 Q729999	Ergün Penbe	1972-05-17		Türkiye	bek	25	Zonguldak	Kilimli Belediyespor;1990;1991;33;0|Galatasaray;1994;2007;305;10|Gaziantepspor;2007;2008;17;0|Türkiye ★;1994;2006;49;0
@@ -883,14 +756,12 @@ Q819597	Ersen Martin	1979-05-23	2024-03-19	Türkiye	forvet	16	Marktredwitz	1. FC
 Q334843	Ümit Karan	1976-10-01		Türkiye	forvet	16	Berlin	Türkiyemspor Berlin;1995;1996;50;22|Galatasaray;2001;2009;170;72|Ankaraspor;2005;2005;12;5|Eskişehirspor;2009;2011;40;12|Türkiye ★;1999;2007;10;3
 Q729830	Aykut Erçetin	1982-09-14		Türkiye	kaleci	16	Göppingen	VfB Stuttgart II;2002;2002;;|Galatasaray;2003;2014;;|Çaykur Rizespor;2013;;;|Çaykur Rizespor;2014;2015;1;0|VfB Stuttgart;;;;|Türkiye ★;2006;;1;0
 Q659367	Serhat Akın	1981-06-05		Türkiye	forvet	16	Bretten	Karlsruher SC;1999;2000;11;2|Fenerbahçe;2000;2005;125;41|RSC Anderlecht;2005;2008;34;10|1. FC Köln;2006;2007;7;1|Kocaelispor;2008;2009;11;0|Konyaspor;2009;2009;11;1|Karlsruher SC;2009;2011;18;0|Turgutluspor;2011;2012;25;15|Şanlıurfaspor;2012;2012;0;0|Altay;2012;2012;5;0|Berliner AK 07;2013;2014;7;2|TSV Grunbach;2013;2013;0;0|Türkiye ★;2002;2005;16;3
-Q793872	Aziz Yıldırım	1952-11-02		Türkiye		16	Ergani	Fenerbahçe;;;;|Düzcespor;;;;|Diyarbakırspor;;;;
 Q343415	İbrahim Üzülmez	1974-03-10		Türkiye	bek	16	Kocaeli Büyükşehir Belediyesi	Gönenspor;1993;1994;26;3|Kardemir Karabükspor;1994;1995;24;1|İskenderun Demir Çelikspor;1995;1996;19;5|Kardemir Karabükspor;1996;1997;4;0|Kardemir Karabükspor;1998;1999;18;0|Gaziantepspor;1999;2000;47;2|Beşiktaş;2000;2011;295;8|Türkiye ★;2003;2011;38;1
 Q1151281	Hami Mandıralı	1968-07-20		Türkiye	forvet	16	Arsin	Trabzonspor;1985;1998;334;180|FC Schalke 04;1998;1999;22;3|Trabzonspor;1999;2002;82;38|MKE Ankaragücü;2002;2002;8;1|Türkiye ★;1987;1999;48;8
 Q523871	Uğur Yıldırım	1982-08-05		Hollanda	orta saha	16	Apeldoorn	Go Ahead Eagles;1999;2004;119;44|SC Heerenveen;2004;2007;83;12|Gaziantepspor;2007;2008;18;5|Sivasspor;2008;2008;12;2|Kasımpaşa;2009;2010;4;0|TOP Oss;2010;2010;0;0|AGOVV Apeldoorn;2010;2011;16;1|CSV Apeldoorn;2012;;;|Hollanda ★;2005;2005;1;0
 Q2479772	Kadri Aytaç	1931-08-06	2003-03-28	Türkiye	orta saha	15	İstanbul	Beyoğluspor;1944;;;|Beyoğluspor;1949;1953;;|Galatasaray;1951;;;|Galatasaray;1953;1958;87;45|Fatih Karagümrük;1958;1960;50;21|Fenerbahçe;1960;1962;53;10|Galatasaray;1962;1967;75;15|Mersin İdmanyurdu;1967;1969;53;3|Türkiye ★;1953;1962;25;0
 Q30195347	Ahmet Eyüp Türkaslan	1994-09-11	2023-02-07	Türkiye	kaleci	15	Yavuzeli	Gaziantepspor;2011;2013;0;0|Ankaraspor;2017;2020;28;0|Ümraniyespor;2020;2021;16;0|Yeni Malatyaspor;2021;2023;2;0
 Q2696775	Rober Eryol	1930-12-21	2000-12-21	Türkiye	savunma	15	Mersin	Galatasaray;1947;1959;78;1|Türkiye ★;1951;1954;11;0
-Q6063893	Kerem Alışık	1960-06-05		Türkiye		15	İstanbul	Üsküdar Anadolu;;;;
 Q767468	Gökhan Ünal	1982-07-23		Türkiye	forvet	15	Ankara	Hacettepe;2001;2001;14;10|Yimpaş Yozgatspor;2002;2003;17;3|Ankaraspor;2002;2002;14;1|Kayserispor;2003;2008;112;60|Trabzonspor;2008;2010;45;17|Fenerbahçe;2010;2011;13;2|Kayserispor;2011;2012;23;7|İstanbul Başakşehir FK;2011;2011;11;2|Kardemir Karabükspor;2012;2013;19;4|Ankaraspor;2013;2014;12;4|Balıkesirspor;2014;2015;23;5|Karşıyaka;2015;;;|Türkiye ★;2006;2009;14;4
 Q942041	Serkan Aykut	1975-02-24		Türkiye	forvet	15	Ankara	Samsunspor;1995;2000;204;112|Galatasaray;2000;2002;47;25|Samsunspor;2002;2009;116;59|Türkiye ★;1997;1997;1;0
 Q942014	Okan Yılmaz	1978-05-16		Türkiye	forvet	15	Bursa	İnegölspor;1996;1998;41;15|Bursaspor;1998;2005;212;115|Malatyaspor;2005;2005;16;4|Sakaryaspor;2006;2006;11;1|Konyaspor;2006;2006;14;4|Orduspor;2007;2007;5;1|Diyarbakırspor;2007;2007;9;0|Panthrakikos;2008;2008;3;0|Orduspor;2008;2008;5;1|Tepecikspor;2009;2010;9;1|Vanspor FK;2009;2009;10;3|Alanyaspor;2010;2010;1;0|Türkiye ★;2003;2004;8;5
