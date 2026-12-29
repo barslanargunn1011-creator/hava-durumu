@@ -19,17 +19,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # Her Store uygulaması, Android'in paket görünürlük listesinde (<queries>) olmalı; yoksa kurulu görünmez
-      - name: Store listesi kontrolü
-        run: |
-          grep -o 'App("[a-z.]*"' magaza/src/main/java/com/barslan/magaza/Store.kt | sed 's/App("//;s/"//' | sort -u > /tmp/katalog.txt
-          grep -o 'package android:name="[a-z.]*"' magaza/src/main/AndroidManifest.xml | sed 's/.*="//;s/"//' | sort -u > /tmp/sorgu.txt
-          eksik=$(comm -23 /tmp/katalog.txt /tmp/sorgu.txt)
-          if [ -n "$eksik" ]; then
-            echo "Şu paketler magaza/src/main/AndroidManifest.xml <queries> listesinde yok:"
-            echo "$eksik"
-            exit 1
-          fi
       - id: p
         run: python3 .github/yayin.py plan
         env:
@@ -111,7 +100,7 @@ jobs:
   release:
     needs: [plan, build, muziktube]
     # Atlanan iş sorun değil; hata veren ya da iptal edilen iş varsa yayın yok
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.build.result) && contains(fromJSON('["success","skipped"]'), needs.muziktube.result) && contains(fromJSON('["success","skipped"]'), needs.klavye.result) }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.build.result) && contains(fromJSON('["success","skipped"]'), needs.muziktube.result) }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

@@ -1,7 +1,0 @@
-Sıvı cam: sekmeler arasında kayan saydam cam.
-Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte.
-Şeritteki düğmeler sağda, logonun üstünde ve saydam.
-Yeni adı Garaj. Ana ekranın üstünde isim şeridi. Araç değiştirme düğmesi şeridin içinde.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-Uygulamanın simgesi yenilendi: ışıklı gösterge.
-İlk sürüm: benzin, LPG ve mazot tüketim hesabı, fişten okuma, bakım, muayene, sigorta ve MTV hatırlatması, masraflar, yol hesabı, park yeri ve belgeler.

@@ -1,3 +1,0 @@
-Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
-Zaman çizgisinde sürükleyince önizleme hep doğru kareyi gösterir; klip değişirken görüntünün kayması düzeltildi.
-Yeni uygulama: Fotoğraf ve videoları birleştir, kes, hızlandır; müzik, yazı, filtre ve geçiş ekle. Filigran yok, 1080p kaydeder.

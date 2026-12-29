@@ -1,7 +1,0 @@
-Sıvı cam: sekmeler arasında kayan saydam cam. Şerit not, çöp kutusu ve gizli notlar sayfalarında da üstte.
-Görünüm ve menü düğmeleri yine sekmelerin yanında.
-Ana ekranın üstünde isim şeridi. Not ve yapılacak sayısı şeritte yazıyor.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
-Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
-Notlar: şablonlar, başlık ve kalın/italik biçimi, ayırıcı çizgi, not bağlantıları, çizim ve şekil düzeltme, görselden metin yakalama.

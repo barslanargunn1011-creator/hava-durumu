@@ -1,8 +1,0 @@
-Sıvı cam: sekmeler arasında kayan saydam cam.
-Şerit bütün sayfalarda üstte sabit; içerik altından kayıyor, geri düğmesi de şeritte. Ayarlarda sıkışan Kilitlenme satırı düzeldi.
-Şeritteki düğmeler sağda, logonun üstünde ve saydam.
-Dosya Yöneticisi adı geri geldi.
-Yeni adı Kasa. Ana ekranın üstünde isim şeridi. Kilitle ve ekle düğmeleri şeridin içinde.
-Yeni: İki adımlı giriş kodları. Kodlar sekmesinden karekod okut, Google Authenticator'dan toplu taşı; site kodu sorunca klavyenin üstünde çıkar.
-Yeni Tarayıcı uygulamasında da şifreleri kendiliğinden doldurur.
-Şifreler: klavyede öneri çipi, uygulamalarda otomatik doldurma, telefon kilidi açıkken kasa ana şifre ya da parmak izi istemeden açılır.

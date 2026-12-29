@@ -1,6 +1,0 @@
-Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
-Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
-Yeni 2×1 ana ekran widget'ı: bugün engellenen mesaj.
-Spam Engel: ana ekran widget'ı (bugün/toplam), günlük özet bildirimi (21:00), sayaç sıfırlama.

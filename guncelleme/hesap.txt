@@ -1,8 +1,0 @@
-Sıvı cam: sekmeler arasında kayan saydam cam.
-Yeni: Kredi, taksit ve KDV. Aylık taksit, toplam faiz, ödeme planı ve peşin mi taksit mi karşılaştırması.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
-Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
-Yeni 2×1 ana ekran widget'ı: son hesap.
-Ana ekrana Hesap widget'ı eklendi: son işlem ve sonuç görünür, dokununca uygulama açılır.
-Döviz çevirici eklendi.

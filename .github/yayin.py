@@ -34,7 +34,7 @@ def gh(*a):
 
 def degisenler():
     """Son yayında olmayan ya da sürümü farklı olan klasörler. Emin olunamazsa hepsi."""
-    hepsi = list(APKS.values())
+    hepsi = [d for d in APKS.values() if os.path.isdir(d)]
     if os.environ.get("HEPSI") == "true":
         return hepsi
     son = gh("api", f"repos/{REPO}/releases/latest")
@@ -53,7 +53,7 @@ def degisenler():
         return hepsi
     ortak = bool(git("diff", "--name-only", taban, "HEAD", "--", *ORTAK))
     return [d for apk, d in APKS.items()
-            if apk not in dosyalar or eski.get(apk, {}).get("version") != 1000 + surum(d) or (ortak and d not in AYRI)]
+            if os.path.isdir(d) and (apk not in dosyalar or eski.get(apk, {}).get("version") != 1000 + surum(d) or (ortak and d not in AYRI))]
 
 
 def plan():
@@ -84,6 +84,16 @@ def notu(d):
     return git("log", "-1", "--format=%s", "--", d)
 
 
+def son_apps_json():
+    """Son yayındaki apps.json (yoksa boş)."""
+    son = gh("api", f"repos/{REPO}/releases/latest")
+    if not son:
+        return {}
+    dosya = next((a for a in json.loads(son)["assets"] if a["name"] == "apps.json" and a["size"] > 0), None)
+    t = gh("api", "-H", "Accept: application/octet-stream", f"repos/{REPO}/releases/assets/{dosya['id']}") if dosya else None
+    return json.loads(t) if t else {}
+
+
 def liste():
     eksik = [a for a in APKS if not os.path.exists(f"dist/{a}")]
     if eksik:
@@ -92,8 +102,14 @@ def liste():
         if ad.endswith(".apk") and ad not in APKS:
             os.remove(f"dist/{ad}")
     ekranlar = sorted(os.listdir("ekranlar")) if os.path.isdir("ekranlar") else []
+    # Klasörü bu depodan taşınmış uygulamalar: son yayındaki kaydı ve APK'sı olduğu gibi kalır
+    eski = son_apps_json() if any(not os.path.isdir(d) for d in APKS.values()) else {}
     out = {}
     for apk, d in APKS.items():
+        if not os.path.isdir(d):
+            if apk in eski:
+                out[apk] = eski[apk]
+            continue
         n = surum(d)
         out[apk] = {"version": 1000 + n, "versionName": f"1.{n}", "change": notu(d),
                     "date": git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y %H:%M", "--", d),

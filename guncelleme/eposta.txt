@@ -1,9 +1,0 @@
-Şerit bütün sayfalarda üstte sabit. Uygulamanın içi de şeridin mavisi oldu.
-Yeni adı Mektup. Üstte isim şeridi, her yerde aynı ince ikonlar ve yenilenen seçim çubuğu.
-Daha akıcı: liste ve kutular daha hızlı açılıyor. Birini seçince Tümünü seç, Okundu, Arşivle ve Sil çıkıyor; toplu silme tek seferde.
-Yeni ana ekran: kutular soldaki menüde, tanıtım ve sosyal e-postalar tek satırda toplanıyor. Çöp kutusunda Tümünü sil düğmesi var; silmezsen 30 günde kendi silinir.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-Yeni: Temizlik ve abonelikler. Aynı gönderenden gelenlerin hepsini birden sil, bültenlerden tek dokunuşla çık.
-Anında bildirim, Gmail'le ortak taslaklar, etiketler ve kategoriler, gönderimi geri alma, zamanlı gönderme; bildirimden okundu, arşivle ve sil.
-İlk sürüm: Gmail ve diğer hesaplar tek listede, ekli gönderme, arama, arşiv, imza ve yeni e-posta bildirimi.
-Uzun basınca e-postaları seçip toplu silme eklendi.

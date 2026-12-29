@@ -1,4 +1,0 @@
-Yeni isim şeridi ve ayarlar düğmesi.
-Sıvı cam: sekmeler arasında kayan saydam cam.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-İlk sürüm: günün kelimesi, harf çemberi, serbest oyun ve aynı Wi-Fi'da yarış.

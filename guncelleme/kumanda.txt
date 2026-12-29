@@ -1,8 +1,0 @@
-Sayfaların üstünde uygulamanın kendi renginde ve ikonuyla yeni isim şeridi.
-Sıvı cam: sekmeler arasında kayan saydam cam.
-Hızlandırma: uygulama artık tam hız kipinde çalışıyor, ekranlar ve kaydırma daha akıcı.
-Prizma TV bölümü: favori kanallarını kumandadan aç, TV'de oynayanı gör ve yönet.
-Widget adları klasör ve uygulama adlarıyla aynı hizaya getirildi.
-Ana ekran widget'larının altında artık adları yazıyor; klasör ve uygulamalarla aynı hizada durur.
-Yeni 2×1 ana ekran widget'ı: güç ve ses tuşları.
-Kumanda: aynı Wi-Fi'daki tüm cihazlar listelenir (SSDP ve port taraması). Android TV'ler eşleştirilir; diğerleri görünür ama kontrol edilemez.
