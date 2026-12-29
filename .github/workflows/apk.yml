@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       gorevler: ${{ steps.p.outputs.gorevler }}
-      muziktube: ${{ steps.p.outputs.muziktube }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,48 +58,10 @@ jobs:
           name: apps
           path: dist/*.apk
 
-  # MüzikTube (MeeTube tabanlı): kendi Gradle projesi, Gradle 9.6.1 + JDK 21
-  muziktube:
-    needs: plan
-    if: needs.plan.outputs.muziktube == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # sürüm adı commit sayısından (apps.json ile aynı)
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.6.1"
-      - uses: actions/cache@v4
-        with:
-          path: signing
-          key: debug-keystore-v1
-      - working-directory: muziktube
-        run: |
-          test -f "$GITHUB_WORKSPACE/signing/debug.keystore"
-          {
-            echo "storeFile=$GITHUB_WORKSPACE/signing/debug.keystore"
-            echo "storePassword=android"
-            echo "keyAlias=androiddebugkey"
-            echo "keyPassword=android"
-          } > keystore.properties
-          n=$(git rev-list --count HEAD -- .)
-          gradle :mobile:assembleStmobileRelease -PstoreVersion="1.$n"
-          mkdir -p ../dist
-          cp mobile/build/outputs/renamed_apks/stmobileRelease/*arm64-v8a*.apk ../dist/muziktube.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: muziktube
-          path: dist/*.apk
-
   release:
-    needs: [plan, build, muziktube]
+    needs: [plan, build]
     # Atlanan iş sorun değil; hata veren ya da iptal edilen iş varsa yayın yok
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.build.result) && contains(fromJSON('["success","skipped"]'), needs.muziktube.result) }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.build.result) }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

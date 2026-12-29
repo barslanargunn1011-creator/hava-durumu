@@ -11,7 +11,7 @@ import json, os, shutil, subprocess, sys
 APKS = json.load(open(".github/uygulamalar.json", encoding="utf-8"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 # Kendi Gradle projesi ve apk.yml'de kendi işi olanlar
-AYRI = ["muziktube"]
+AYRI = []
 # Bunlardan biri değişirse bütün ana uygulamalar yeniden derlenir
 ORTAK = ["build.gradle.kts", "gradle.properties", "yedekbag"]
 
