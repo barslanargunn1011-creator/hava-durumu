@@ -42,7 +42,7 @@ object Dizin {
     class Veri(val ekLig: List<Lig>, val takim: List<Kayit>, val oyuncu: List<Kayit>, val transfer: List<Transfer>, val gun: String)
     /** Uygulama açılınca okunur; haftalık yeni liste inince yenilenir. */
     var veri by mutableStateOf<Veri?>(null); private set
-    val ekLig get() = veri?.ekLig.orEmpty()
+    val ekLig get() = veri?.ekLig.orEmpty().filter { e -> LIGLER.none { it.id == e.id } }.map { it.copy(ad = LIG_AD[it.id] ?: it.ad, logo = Logolar.lig(it.id) ?: it.logo) }
     private val sabitLig: List<Kayit> by lazy { LIGLER.map { Kayit(it.ad, it.ulke, lig = it) } + TFF_LIGLER.map { Kayit(it.ad, "Türkiye", tff = it) } + BLig.entries.map { Kayit(it.ad, "Basketbol", bLig = it) } }
 
     private const val UZAK = "https://raw.githubusercontent.com/barslanargunn1011-creator/hava-durumu/tabela-veri/"

@@ -92,6 +92,7 @@ object KoyuLogo { private val m = mutableStateMapOf<String, Int>(); operator fun
 @Composable
 fun Resim(url: String, boy: Dp, m: Modifier = Modifier, yedek: String = "", hale: Boolean = false, koyuZemin: Boolean = R_.koyu, lig: Boolean = false) {
     if (url.startsWith(Hesap.BAYRAK)) { Box(m.size(boy), contentAlignment = Alignment.Center) { Text(url.removePrefix(Hesap.BAYRAK), fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (boy * .72f).toSp() }, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) }; return }
+    if (url.startsWith(Logolar.LIG)) { AsyncImage(Logolar.ligKoyu(url, koyuZemin), null, m.size(boy), contentScale = ContentScale.Fit); return }
     var yok by remember(url) { mutableStateOf(url.isEmpty()) }
     Box(m.size(boy), contentAlignment = Alignment.Center) {
         if (yok) { if (yedek.isNotEmpty()) Box(Modifier.fillMaxSize().clip(CircleShape).background(R_.kart2), contentAlignment = Alignment.Center) { Yazi(yedek.take(3), renk = R_.soluk, boy = (boy.value * .3f).sp, kalin = FontWeight.Bold) } }
@@ -232,4 +233,4 @@ fun <T> Goster(y: Pair<Yuk<T>, () -> Unit>, icerik: @Composable (T) -> Unit) = w
 
 /** Şeritteki lig logosu; logosu olmayan ligde kupa. */
 @Composable
-fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else Resim(url, 52.dp, hale = true)
+fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else Resim(url, if (url.startsWith(Logolar.LIG)) 62.dp else 52.dp, hale = true)

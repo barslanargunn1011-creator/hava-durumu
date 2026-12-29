@@ -19,6 +19,7 @@ object Hesap {
     val DUNYA = setOf("ABD", "Meksika", "Arjantin", "Uruguay", "Şili", "Japonya", "Çin", "Avustralya")
     /** Kaynaktaki lig logoları eksik ya da yanlış olduğu için ülke bayrağı durur. */
     private fun l(id: Int, ad: String, ulke: String) = Lig(id, ad, "$ON$id", BAYRAK + (KOD[ulke]?.let { k -> if (k.length == 2) k.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("") else "\uD83C\uDFF4" + k.map { String(Character.toChars(0xE0000 + it.code)) }.joinToString("") + String(Character.toChars(0xE007F)) } ?: ""), ulke)
+    fun asil(id: Int) = ES[id] ?: id
     fun logo(id: Int): String? = LIGLER.firstOrNull { it.id == (ES[id] ?: id) }?.logo
     private val NUMARA = LIGLER.map { it.id }.toSet()
     /** Kaynakta sayfası olup tablosu olmayanlar. */

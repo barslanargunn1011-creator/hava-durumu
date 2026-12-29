@@ -159,6 +159,7 @@ object Depo {
     /** Kaynak, sayfası olmayan oyuncuda 404 ya da 500 verir; bu durumda null. */
     suspend fun oyuncu(slug: String): OyuncuBilgi? = io { if (slug.startsWith("tff:")) Tff.oyuncu(slug.removePrefix("tff:")) else try { Coz.oyuncu(al("/oyuncu/$slug", 3 * 60 * DK, true)) } catch (e: IllegalStateException) { if (e.message in setOf("HTTP 404", "HTTP 500")) null else throw e } }
     fun varlik(ad: String) = uyg.assets.open(ad)
+    fun varlikListesi(ad: String): List<String> = uyg.assets.list(ad).orEmpty().toList()
     fun logoListesi(): List<String> = uyg.assets.list("logo").orEmpty().toList()
     // Arama ve transfer listesi: günde en çok bir kez yenisine bakılır
     fun uzakMetin(u: String) = cek(u)
@@ -169,7 +170,7 @@ object Depo {
 }
 
 /** Ligler sekmesindeki ligler, önem sırasıyla. Günün maçlarında da bu sıra kullanılır. */
-val LIGLER = listOf(
+val LIGLER = (listOf(
     l(18, "Trendyol Süper Lig", "super-lig", "O18.png", "Türkiye"), l(19, "Ziraat Türkiye Kupası", "ziraat-turkiye-kupasi", "71.png", "Türkiye"), l(130, "Trendyol 1. Lig", "tff-1-lig", "O130.jpg", "Türkiye"),
     l(39, "UEFA Şampiyonlar Ligi", "sampiyonlar-ligi", "3.png", "Avrupa"), l(46, "UEFA Avrupa Ligi", "uefa-avrupa-ligi", "351.png", "Avrupa"), l(410, "UEFA Konferans Ligi", "uefa-konferans-ligi", "8018.png", "Avrupa"),
     l(17, "Premier League", "ingiltere-premier-ligi", "2.png", "İngiltere"), l(60, "LaLiga", "ispanya-la-liga", "O60.png", "İspanya"), l(20, "Serie A", "italya-serie-a-ligi", "6.png", "İtalya"),
@@ -177,7 +178,8 @@ val LIGLER = listOf(
     l(1, "Eredivisie", "hollanda-eredivisie-ligi", "O1.png", "Hollanda"), l(31, "Championship", "ingiltere-sampiyonluk-ligi", "9.png", "İngiltere"), l(10, "2. Bundesliga", "almanya-bundesliga-2-ligi", "14.png", "Almanya"),
     l(8, "LaLiga 2", "ispanya-2-ligi", "84.png", "İspanya"), l(40, "Serie B", "italya-serie-b-ligi", "12.png", "İtalya"), l(12, "Ligue 2", "fransa-ligue-2", "O12.png", "Fransa"),
 Lig(15, "Belçika 1. Ligi", "belcika-1-ligi", "", "Belçika"),
+    Lig(398, "UEFA Avrupa Şampiyonası", "avrupa-sampiyonasi", "", "Milli takımlar"), Lig(241, "Avrupa Şampiyonası Elemeleri", "avrupa-sampiyonasi-elemeleri", "", "Milli takımlar"), Lig(71, "Dünya Kupası Avrupa Elemeleri", "2022-dunya-kupasi-elemeleri", "", "Milli takımlar"),
     Lig(4, "UEFA Uluslar Ligi", "uefa-uluslar-ligi", "", "Milli takımlar"), Lig(418, "2026 Dünya Kupası", "2026-dunya-kupasi", "https://media02.tr.beinsports.com/img/org/1/O418.png", "Milli takımlar"),
-) + Hesap.LIGLER
+) + Hesap.LIGLER).map { it.copy(ad = LIG_AD[it.id] ?: it.ad, logo = Logolar.lig(it.id) ?: it.logo) }
 private fun l(id: Int, ad: String, slug: String, logo: String, ulke: String) = Lig(id, ad, slug, "https://media02.tr.beinsports.com/img/org/1/$logo", ulke)
 val LIG_SIRA = LIGLER.withIndex().associate { it.value.id to it.index }

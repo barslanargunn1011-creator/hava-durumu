@@ -7,7 +7,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** 2. Lig, 3. Lig ve Profesyonelliğe Geçiş Ligi (eski BAL): federasyonun tff.org sayfalarından. Bu liglerin tablosu gruplara ayrılır. */
-data class TffLig(val sayfa: Int, val ad: String) { val lig get() = Lig(-sayfa, ad, "", "", "Türkiye") }
+data class TffLig(val sayfa: Int, val ad: String) { val logo: String get() = Logolar.lig(sayfa).orEmpty(); val lig: Lig get() = Lig(-sayfa, ad, "", logo, "Türkiye") }
 val TFF_LIGLER = listOf(TffLig(976, "Nesine 2. Lig"), TffLig(971, "Nesine 3. Lig"), TffLig(1596, "Profesyonelliğe Geçiş Ligi"))
 data class TffSayfa(val gruplar: List<Pair<Int, String>>, val grup: Int, val haftalar: Int, val hafta: Int, val maclar: List<Mac>, val puan: List<Sira>, val cezalar: List<Pair<String, String>>, val goller: Krallik)
 

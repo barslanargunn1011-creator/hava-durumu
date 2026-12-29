@@ -54,13 +54,13 @@ fun LiglerEkrani() { val r = R_
             Yazi(ad, Modifier.padding(start = 6.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
             Column(Modifier.padding(bottom = 16.dp).kart(r).padding(vertical = 4.dp)) { l.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
                 Row(Modifier.fillMaxWidth().clickable { Yol.lig(x) }.padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (x.logo.isNotEmpty()) LigLogo(x.logo, 34.dp) else Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 18.dp) }
+                    if (x.logo.isNotEmpty()) LigLogo(x.logo, 42.dp) else Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 20.dp) }
                     Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Yazi(x.ad, kalin = FontWeight.SemiBold); if (!x.basket) Yazi(x.ulke, renk = r.soluk, boy = 12.sp) }
                     val f = x.id in Depo.ligler; Box(Modifier.size(44.dp).clip(CircleShape).clickable { Depo.ligDegis(x.id) }, contentAlignment = Alignment.Center) { Ikon(if (f) Ik.YILDIZ_DOLU else Ik.YILDIZ, if (f) r.vurgu else r.soluk, 20.dp) }
                 } } }
             if (ad.startsWith("Türkiye")) { Yazi("Türkiye'nin alt ligleri", Modifier.padding(start = 6.dp, bottom = 8.dp), r.soluk, 13.sp, FontWeight.SemiBold)
                 Column(Modifier.padding(bottom = 16.dp).kart(r).padding(vertical = 4.dp)) { TFF_LIGLER.forEachIndexed { i, x -> if (i > 0) Box(Modifier.padding(horizontal = 14.dp)) { Cizgi() }
-                    Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.TffS(x)) }.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 18.dp) }; Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Yazi(x.ad, kalin = FontWeight.SemiBold); Yazi(if (x.sayfa == 1596) "Eski BAL" else "Türkiye", renk = r.soluk, boy = 12.sp) }; Ikon(Ik.ILERI, r.soluk, 16.dp) } } } }
+                    Row(Modifier.fillMaxWidth().clickable { Yol.git(Sayfa.TffS(x)) }.padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) { if (x.logo.isNotEmpty()) LigLogo(x.logo, 42.dp) else Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(r.kart2), contentAlignment = Alignment.Center) { Ikon(Ik.LIG, r.soluk, 20.dp) }; Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Yazi(x.ad, kalin = FontWeight.SemiBold); Yazi(if (x.sayfa == 1596) "Eski BAL" else "Türkiye", renk = r.soluk, boy = 12.sp) }; Ikon(Ik.ILERI, r.soluk, 16.dp) } } } }
         } }
     }
 }
@@ -70,7 +70,7 @@ fun LiglerEkrani() { val r = R_
 fun TffEkrani(s: Sayfa.TffS, geri: () -> Unit) { val r = R_; var grup by rememberSaveable { mutableIntStateOf(s.grup) }; var hafta by rememberSaveable { mutableIntStateOf(0) }; var sekme by rememberSaveable { mutableIntStateOf(0) }; val simdi = simdiki()
     var son by remember { mutableStateOf<TffSayfa?>(null) }; val y = yukle(grup, if (sekme != 1) 0 else hafta) { Depo.io { Tff.sayfa(s.l, grup, if (sekme != 1) 0 else hafta, 60_000) }.also { son = it } }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        UstCubuk(s.l.ad, geri, { SeritLogo("") })
+        UstCubuk(s.l.ad, geri, { SeritLogo(s.l.logo) })
         son?.let { p -> if (p.gruplar.size > 1) LazyRow(Modifier.padding(vertical = 6.dp), rememberLazyListState((p.gruplar.indexOfFirst { it.first == p.grup } - 1).coerceAtLeast(0)), horizontalArrangement = Arrangement.spacedBy(7.dp)) { items(p.gruplar, key = { it.first }) { (i, ad) -> Cip(ad, i == (if (grup > 0) grup else p.grup)) { grup = i; hafta = 0 } } } }
         Sekmeler(listOf("Puan", "Fikstür", "Goller", "İstatistik"), sekme, Modifier.padding(vertical = 6.dp)) { sekme = it }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 6.dp, bottom = 40.dp)) { item {

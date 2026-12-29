@@ -67,7 +67,7 @@ object Coz {
     fun takimAd(s: String) = s.replace(Regex("^(Corendon|Tümosan|Arca|Eminevim|Fibabanka|Hesap\\.com) "), "").replace("Amed Sportif Faaliyetler", "Amedspor").replace(Regex("\\s+"), " ").trim()
 
     fun takim(j: JSONObject) = Takim(j.n("id"), takimAd(j.y("name")), j.y("abbreviation"), Logolar.sec(j.n("id"), j.y("logo")), j.y("rewriteId"))
-    fun lig(j: JSONObject) = Lig(j.n("id"), j.y("name"), Hesap.adres(j.n("id")) ?: j.y("rewriteId"), Hesap.logo(j.n("id")) ?: j.y("logo"), j.o("country").y("name"), j.n("sportId") == 23)
+    fun lig(j: JSONObject) = Lig(j.n("id"), LIG_AD[Hesap.asil(j.n("id"))] ?: j.y("name"), Hesap.adres(j.n("id")) ?: j.y("rewriteId"), Logolar.lig(Hesap.asil(j.n("id"))) ?: Hesap.logo(j.n("id")) ?: j.y("logo"), j.o("country").y("name"), j.n("sportId") == 23)
     fun mac(j: JSONObject, lig: Lig? = null): Mac {
         val s = j.o("score")
         return Mac(

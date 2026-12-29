@@ -34,6 +34,11 @@ object BeyazSil : Transformation {
 
 /** Kaynakta logosu olmayan takımların kendi sitesinden alınan logosu (assets/logo/<takım numarası>.png). */
 object Logolar { private val var_ by lazy { runCatching { Depo.logoListesi().mapNotNull { it.substringBefore('.').toIntOrNull() }.toSet() }.getOrDefault(emptySet()) }
+    private val lig_ by lazy { runCatching { Depo.varlikListesi("ligl").map { it.substringBefore('.') }.toSet() }.getOrDefault(emptySet()) }
+    const val LIG = "file:///android_asset/ligl/"
+    /** Ligin güncel logosu (assets/ligl/<lig>.png); koyu temada varsa <lig>k.png kullanılır. */
+    fun lig(id: Int): String? = "${kotlin.math.abs(id)}".let { if (it in lig_) "$LIG$it.png" else null }
+    fun ligKoyu(url: String, koyu: Boolean): String = if (koyu && url.startsWith(LIG)) url.removePrefix(LIG).removeSuffix(".png").let { if (it + "k" in lig_) "$LIG${it}k.png" else url } else url
     fun sec(id: Int, url: String) = if (id in var_) "file:///android_asset/logo/$id.png" else url }
 
 /** Kulüp fotoğrafları kimi yerde boydan, kimi yerde üstü boş gelir. Zemini saydam olanlarda kişinin başı bulunup kare olarak kırpılır; ötekilere dokunulmaz. */
@@ -70,3 +75,6 @@ class KoyudaAc(private val lig: Boolean) : Transformation {
         t.drawBitmap(b, 0f, 0f, android.graphics.Paint(3)); return s
     }
 }
+
+/** Liglerin bu sezonki resmî adları, isim sponsorlarıyla (2026-27). */
+val LIG_AD = mapOf(18 to "Trendyol Süper Lig", 130 to "Trendyol 1. Lig", 976 to "Nesine 2. Lig", 971 to "Nesine 3. Lig", 19 to "Ziraat Türkiye Kupası", 39 to "UEFA Şampiyonlar Ligi", 46 to "UEFA Avrupa Ligi", 410 to "UEFA Konferans Ligi", 4 to "UEFA Uluslar Ligi", 418 to "2026 Dünya Kupası", 17 to "Premier League", 60 to "LaLiga EA Sports", 20 to "Serie A Enilive", 11 to "Bundesliga", 88 to "Ligue 1 McDonald's", 56 to "Liga Portugal Betclic", 1 to "VriendenLoterij Eredivisie", 31 to "Sky Bet Championship", 10 to "2. Bundesliga", 8 to "LaLiga Hypermotion", 40 to "Serie BKT", 12 to "Ligue 2 BKT", 15 to "Jupiler Pro League", 24 to "Sky Bet League One", 101 to "Sky Bet League Two", 103 to "Liga Portugal Meu Super", 79 to "William Hill Premiership", 65 to "Stoiximan Super League", 85 to "Admiral Bundesliga", 100 to "Brack Super League", 95 to "Ukrayna Premier Ligi", 54 to "Romanya Superliga", 96 to "SuperSport HNL", 84 to "Allsvenskan", 87 to "Eliteserien", 83 to "SSE Airtricity Premier Division", 14 to "MLS", 9 to "Liga MX", 408 to "Torneo Mercado Libre", 89 to "Uruguay Copa Coca-Cola", 91 to "Liga de Primera Mercado Libre", 92 to "Meiji Yasuda J1 League", 74 to "Çin Süper Ligi", 7 to "Rusya Premier Ligi", 16 to "Brasileirão")
