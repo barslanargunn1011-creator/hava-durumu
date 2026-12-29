@@ -6,7 +6,9 @@ UA={"User-Agent":"BurakMaclar/1.0 (kisisel Android uygulamasi)"}; S="https://bei
 # Yarı sezonu ayrı numarayla gelen ligler tek sayfada toplanır; en son başlayan yarı gösterilir
 ES={115:9,52:408,77:89}
 # id: sezonun başladığı ay
-LIG={8:7,40:7,79:7,24:7,101:7,65:7,85:7,100:7,95:7,54:7,96:7,103:7,55:9,84:1,87:1,83:1,14:1,91:1,74:1,92:7,9:0,408:0,89:0}
+LIG={8:7,40:7,79:7,24:7,101:7,65:7,85:7,100:7,95:7,54:7,96:7,103:7,55:9,84:1,87:1,83:1,14:1,91:1,74:1,92:7,9:0,408:0,89:0,
+     # Ülke ve kıta kupaları ile tablosu hesaplanan üç alt lig
+     34:7,23:7,62:7,93:7,6:7,53:7,63:7,57:7,72:7,3:1,117:0,102:7,82:1,76:1}
 def gun(d):
     for n in range(3):
         time.sleep(.3)
@@ -20,7 +22,8 @@ if os.path.exists(yol):
         p=r.rstrip("\n").split("\t")
         if p[0]=="T": T[p[1]]=p
         elif p[0]=="M": M[p[2]]=p
-ilk=not M; aralik=range(-370 if ilk else -5,15); hata=0
+# Listeye yeni lig eklenince arşiv bir kez baştan taranır
+im=V+"/ligler.txt"; eski=set(open(im).read().split()) if os.path.exists(im) else set(); ilk=not M or bool({str(x) for x in LIG}-eski); aralik=range(-370 if ilk else -5,15); hata=0
 with ThreadPoolExecutor(3) as p:
     for j in p.map(gun,[bug+D.timedelta(days=n) for n in aralik]):
         g=(j.get("Data") or {}).get("scores") if j else None
@@ -52,4 +55,5 @@ with open(yol,"w") as f:
     kul={t for p in M.values() for t in p[5:7]}
     for k in sorted(kul,key=int): f.write("\t".join(T[k])+"\n")
     for k in sorted(M,key=int): f.write("\t".join(M[k])+"\n")
+open(im,"w").write(" ".join(map(str,LIG)))
 print("arsiv",len(M),"hata",hata)
