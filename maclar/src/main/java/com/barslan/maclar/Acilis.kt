@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 /** Açılış: "2 1" kartları yerine oturur, adı ve slogan belirir, sonra ana ekrana geçilir. */
-const val SLOGAN = "Skorlar senden önce, tablolar senin elinde."
+const val SLOGAN = "Her Maç, Her Lig, Tek Tabelada."
 
 @Composable
 fun AcilisEkrani(bitti: () -> Unit) {
