@@ -1,0 +1,263 @@
+349	14	LA Galaxy	https://www.lagalaxy.com	TAMAM 468 https://images.mlssoccer.com/image/upload/v1796146237/assets/lag/27_LA_Crest_RGB_llzrxh.svg
+353	14	Chicago Fire FC	https://www.chicagofirefc.com/	TAMAM 480 https://images.mlssoccer.com/image/upload/v1633105013/assets/chi/logos/CHI_Logo_480x480-2021.png
+1599	14	D.C. United	https://www.dcunited.com/	TAMAM 480 https://images.mlssoccer.com/image/upload/v1614970749/assets/logos/1326-dc-united-logo_pwc97q.png
+1859	14	FC Cincinnati	https://www.fccincinnati.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/CIN.png
+1892	14	Columbus Crew	https://www.columbuscrew.com/	TAMAM 480 https://images.mlssoccer.com/image/upload/v1623700105/assets/clb/logos/Crew_Crest_White_etrj73.png
+1893	14	Colorado Rapids	https://www.coloradorapids.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/v1595583232/assets/logos/COL.svg
+2038	14	New York Red Bulls	https://www.newyorkredbulls.com/	TAMAM 180 https://images.mlssoccer.com/image/upload/assets/rbny/logos/apple-touch-icon.png
+2045	14	New York City FC	https://www.nycfc.com/	TAMAM 180 https://images.mlssoccer.com/image/upload/v1763142086/assets/nyc/logos/apple-touch-icon-v2_pyacrh.png
+2093	14	Vancouver Whitecaps FC	https://www.whitecapsfc.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/VAN.svg
+2098	14	Houston Dynamo FC	https://www.houstondynamo.com	TAMAM 800 https://images.mlssoccer.com/image/upload/v1610562955/assets/logos/HOU.svg
+2100	14	Portland Timbers	https://www.timbers.com	TAMAM 180 https://images.mlssoccer.com/image/upload/v1666961611/assets/por/logos/apple-touch-icon.png
+2101	14	Real Salt Lake	https://www.rsl.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/RSL.svg
+12626	14	San Diego	https://sandiegofc.com	TAMAM 480 https://images.mlssoccer.com/image/upload/v1702414915/assets/SDFC/SanDiego-logo-480x480_rs6qt0.png
+1118	83	Bohemians	https://bohemianfc.com/	site: <urlopen error [SSL: CERTIFICATE_VERIFY_
+1127	83	Waterford	https://www.waterfordfc.ie/	TAMAM 180 https://i0.wp.com/waterfordfc.ie/wp-content/uploads/2025/09/cropped-cropped-Waterford-Football-Club-crest-four-colour.png?fit=180%2C180&#038;ssl=1
+1128	83	Derry City	https://www.derrycityfc.net/	simge kucuk ya da yok
+1130	83	Sligo Rovers	https://www.sligorovers.com/	WIKI Sligo Rovers3 (logo).jpg
+11206	83	Shelbourne	https://shelbournefc.ie/	simge kucuk ya da yok
+11589	83	Drogheda United	https://droghedaunited.ie/	TAMAM 256 https://droghedaunited.ie/favicon.ico
+12446	83	Galway United	https://galwayunitedfc.ie/	TAMAM 256 https://cdn.prod.website-files.com/690c9a23e1592f79613da68f/69739bf80f4ac95e7fb54a86_galway-web.png
+1670	91	Deportes Concepción	https://deportesconcepcionsadp.cl	site: HTTP Error 522: <none>
+1879	91	Ñublense	http://www.cdnublense.cl/	WIKI Ñublense.png
+2006	91	Universidad de Chile	https://www.udechile.cl/	TAMAM 800 https://www.udechile.cl/images/logo_mobile.svg
+2007	91	O'Higgins	https://www.ohigginsfc.cl/	simge kucuk ya da yok
+2009	91	Unión La Calera		WIKI Unión La Calera.png
+2011	91	Huachipato	http://www.huachipatofc.cl/	WIKI LogoHFC.png
+2012	91	Audax Italiano	https://www.audaxitaliano.cl/	TAMAM 192 https://audaxitaliano.cl/images/favicon-192x192.png
+2013	91	Universidad de Concepción	https://www.cdudec.cl	simge kucuk ya da yok
+2014	91	Colo-Colo	http://www.colocolo.cl	simge kucuk ya da yok
+2015	91	Coquimbo Unido	http://www.coquimbounido.cl/	site: <urlopen error timed out>
+2020	91	Universidad Católica		site yok
+2107	91	Palestino	http://www.palestino.cl	TAMAM 180 https://palestino.cl/wp-content/uploads/2023/09/cropped-NUEVO-TINO-1-180x180.webp
+2376	91	Cobresal	http://www.cdcobresal.cl/	TAMAM 180 https://cdcobresal.cl/wp-content/uploads/2026/08/cropped-Insignia-1-180x180.png
+2377	91	Everton de Viña del Mar	http://www.everton.cl	WIKI Everton De Viña Del Mar.png
+11248	91	La Serena		site yok
+12633	91	Deportes Limache	https://www.deporteslimache.cl/	simge kucuk ya da yok
+560	54	Botoșani		site yok
+564	54	FCSB	https://www.fcsb.ro/	simge kucuk ya da yok
+570	54	Sepsi	https://sepsiosk.ro/	simge kucuk ya da yok
+574	54	Voluntari		site yok
+1960	54	Corvinul Hunedoara	https://fccorvinul1921.ro/	simge kucuk ya da yok
+2028	54	Oţelul Galați	https://ascotelul.ro/	simge kucuk ya da yok
+11197	54	Rapid Bucureşti	https://www.fcrapid.ro/	TAMAM 300 https://www.fcrapid.ro/wp-content/uploads/2021/09/logo-rapid-bucuresti-favicon_2025-300x300.png
+11435	54	Argeș	https://argesfc.ro/	TAMAM 180 https://argesfc.ro/wp-content/uploads/2021/11/cropped-Sigla512-180x180.png
+11436	54	UTA Arad	https://www.uta-arad.ro/	WIKI UTA Arad logo.svg
+11700	54	Farul Constanţa	https://www.farulconstanta.com/	simge kucuk ya da yok
+11715	54	Csikszereda	http://fkcsikszereda.ro/	TAMAM 180 http://fkcsikszereda.ro/assets/images/apple-touch-icon.png
+11981	54	Universitatea Cluj	https://www.fcucluj.ro/	WIKI Logo Universitatea Cluj.svg
+11982	54	Petrolul 52		site yok
+701	101	Swindon Town		site yok
+715	101	Colchester United		site yok
+719	101	Crawley Town		site yok
+733	101	Grimsby Town		site yok
+755	101	Northampton Town		site yok
+801	101	Crewe Alexandra		site yok
+805	101	Exeter City		site yok
+819	101	Bristol Rovers		site yok
+826	101	Accrington Stanley		site yok
+845	101	Port Vale		site yok
+1581	101	Salford City		site yok
+1583	101	York City		site yok
+1662	101	Oldham Athletic		site yok
+1673	101	Cheltenham Town		site yok
+1680	101	Chesterfield		site yok
+1686	101	Barnet		site yok
+1687	101	Gillingham		site yok
+1762	101	Walsall		site yok
+1764	101	Rochdale		site yok
+1804	101	Tranmere Rovers		site yok
+2047	101	Newport County		site yok
+1053	79	Dundee		site yok
+1464	79	Falkirk		site yok
+1114	84	Örgryte		site yok
+1115	84	Halmstad	https://www.hbk.se/	simge kucuk ya da yok
+1136	84	Häcken	https://bkhacken.se/	TAMAM 152 https://bkhacken.se/images/apple-touch-icon.png
+1137	84	Kalmar	https://kalmarff.se/	TAMAM 180 https://kalmarff.se/favicon/apple-touch-icon.png
+1139	84	Hammarby	https://www.hammarbyfotboll.se/	TAMAM 192 https://www.hammarbyfotboll.se/icons/icon-192x192.png?v=220179d83663063836fde2b974c578d3
+1140	84	Sirius		site yok
+1143	84	IFK Göteborg	https://ifkgoteborg.se/	TAMAM 180 https://ifkgoteborg.se/wp-content/uploads/2020/01/cropped-IFK-favicon-180x180.png
+1157	84	Brommapojkarna	http://ifbp.se/	TAMAM 180 https://bpfotboll.se/wp-content/uploads/2016/12/cropped-cropped-cropped-cropped-bplogo-kopia-3-180x180.png
+1874	84	Västerås	https://www.vskfotboll.nu/	TAMAM 180 https://www.vskfotboll.nu/wp-content/uploads/2026/02/cropped-vsk-logga-180x180.png
+2044	84	AIK	https://www.aikfotboll.se/	simge kucuk ya da yok
+1302	95	Chornomorets	https://chornomorets.football	simge kucuk ya da yok
+2509	95	Kolos Kovalivka	https://koloskovalivka.com/	WIKI FCKolos2018.svg
+11685	95	Kharkiv		site yok
+11686	95	Veres Rivne	https://nkveres.com/	robots izin vermiyor
+12029	95	Kryvbas KR	https://fckryvbas.com/	TAMAM 96 https://fckryvbas.com/favicon.ico
+12212	95	LNZ Cherkasy	http://fc-lnz.com/	site: <urlopen error [Errno 101] Network is un
+12213	95	Polissya Zhitomir		site yok
+12214	95	Obolon' Kyiv		site yok
+12533	95	Livyi Bereh		site yok
+12673	95	Epitsentr	https://fcepicentr.com.ua	TAMAM 180 https://fcepicentr.com.ua/wp-content/uploads/2025/07/cropped-shapka-oficijnyj-sajt-fk-2-180x180.png
+12674	95	Kudrivka	https://kudrivka.com.ua	site: <urlopen error [Errno -5] No address ass
+12979	95	Bukovyna	https://bukfc.com/ua/	WIKI FC Bukovyna.png
+964	74	Shanghai Shenhua	http://www.shenhuafc.com.cn/	robots izin vermiyor
+975	74	Henan		site yok
+981	74	Tianjin Jinmen Tiger	http://sports.enorth.com.cn/teda/index1.htm	site: [Errno 104] Connection reset by peer
+2179	74	Shanghai Port	https://www.fcshanghaiport.com/	simge kucuk ya da yok
+2385	74	Shandong Taishan	http://www.lnts.com.cn/index.php	site: HTTP Error 404: Not Found
+11217	74	Zhejiang	https://www.zhejiangfc1998.com/	simge kucuk ya da yok
+11251	74	Qingdao Hainiu	http://www.huanghaihnfc.com/	TAMAM 180 http://www.huanghaihnfc.com/favicon/apple-touch-icon.png
+11882	74	Chengdu Rongcheng		site yok
+11943	74	Wuhan Three Towns		site yok
+12465	74	Qingdao West Coast		site yok
+12466	74	Shenzhen Peng City		site yok
+12634	74	Yunnan Yukun		site yok
+12635	74	Dalian Yingbo	http://www.yingbofc.com/	simge kucuk ya da yok
+12853	74	Liaoning Tieren	https://www.lnsycsfc.com/	site: HTTP Error 403: Forbidden
+12854	74	Chongqing Tonglianglong		site yok
+1317	96	Lokomotiva Zagreb	https://nklokomotiva.hr/	simge kucuk ya da yok
+1321	96	Rudeš		site yok
+1323	96	HNK Gorica	https://www.hnk-gorica.hr/	TAMAM 300 https://hnk-gorica.hr/wp-content/uploads/2025/10/hnk-gorica-favicon-300x300.png
+1326	96	Slaven Koprivnica		site yok
+1327	96	Osijek	https://nk-osijek.hr/	simge kucuk ya da yok
+2220	96	Istra 1961	https://nkistra.com/	WIKI NKIstra1961 logo.svg
+2408	96	Varaždin	https://nk-varteks.com/	simge kucuk ya da yok
+143	8	Córdoba		site yok
+148	8	Castellón		site yok
+175	8	Ceuta		site yok
+11025	8	Sabadell	https://www.cesabadellfc.com/	WIKI CE Sabadell FC 1903.png
+11078	8	FC Andorra		site yok
+11520	8	Burgos		site yok
+11842	8	Eldense		site yok
+12980	8	Celta de Vigo B	http://www.rccelta.es/index.php/es/	TAMAM 180 https://rccelta.es/app/themes/rccelta/dist/images/favicon/apple-touch-icon.png
+942	92	Kashiwa Reysol	https://www.reysol.co.jp/	simge kucuk ya da yok
+945	92	Kawasaki Frontale	http://www.frontale.co.jp	simge kucuk ya da yok
+959	92	Cerezo Osaka	https://www.cerezo.jp/	TAMAM 256 https://www.cerezo.jp/common/apple-touch-icon.png
+1233	92	Tokyo	https://www.fctokyo.co.jp/	TAMAM 512 https://www.fctokyo.co.jp/assets/apple-touch-icon.png?x64424
+1235	92	Gamba Osaka	http://www.gamba-osaka.net	TAMAM 196 http://www.gamba-osaka.net/c/common/images/apple-touch-icon-precomposed.png?080715
+1236	92	Nagoya Grampus	https://nagoya-grampus.jp/	TAMAM 180 https://nagoya-grampus.jp/apple-touch-icon-180x180.png
+1241	92	Yokohama F. Marinos	https://www.f-marinos.com/	TAMAM 180 https://www.f-marinos.com/apple-touch-icon.png
+2092	92	V-Varen Nagasaki	https://www.v-varen.com/	simge kucuk ya da yok
+2378	92	Kashima Antlers	http://www.so-net.ne.jp/antlers/	TAMAM 180 http://www.antlers.co.jp/cdn/shop/files/AntlersLogo_full_cd76f8f2-bc7e-49d4-b0ec-16b0c2e04451.png?v=1769658795&width=180
+2379	92	Sanfrecce Hiroshima	http://www.sanfrecce.co.jp/	TAMAM 180 http://www.sanfrecce.co.jp/apple-touch-icon.png
+2755	92	Vissel Kobe	https://www.vissel-kobe.co.jp/	TAMAM 180 https://www.vissel-kobe.co.jp/apple-touch-icon.png
+11883	92	Kyoto Sanga	http://www.sanga-fc.jp/	simge kucuk ya da yok
+12456	92	Machida Zelvia	https://www.zelvia.co.jp/	TAMAM 180 https://www.zelvia.co.jp/wp-content/themes/zelvia/apple-touch-icon.png
+12623	92	Fagiano Okayama	https://www.fagiano-okayama.com/	TAMAM 180 https://www.fagiano-okayama.com/_assets/favicons/apple-touch-icon-180x180.png
+12850	92	JEF United	https://jefunited.co.jp/	TAMAM 180 https://jefunited.co.jp/asset/images/common/apple-touch-icon.png
+12851	92	Mito HollyHock	https://www.mito-hollyhock.net/	TAMAM 96 https://www.mito-hollyhock.net/favicon.png
+943	89	Montevideo Wanderers	https://www.mwfc.com.uy/	TAMAM 57 https://www.mwfc.com.uy/favicon-57.png
+1016	89	Boston River	https://bostonriveroficial.uy/	WIKI Escudo Boston River.png
+1018	89	Cerro	https://cacerro.com/	WIKI CACerro logo.png
+1019	89	Liverpool (Montevideo)		site yok
+1021	89	Progreso		site yok
+1022	89	Danubio	http://www.danubio.org.uy/	WIKI Danubio Futbol Club.png
+1023	89	Racing (Montevideo)		site yok
+1755	89	Central Español	https://central.com.uy/	TAMAM 180 https://i0.wp.com/central.com.uy/wp-content/uploads/2023/10/cropped-favicon.png?fit=180%2C180&#038;ssl=1
+1853	89	Cerro Largo	https://cerrolargofc.com/	simge kucuk ya da yok
+2108	89	Defensor Sporting	http://www.defensorsporting.com.uy/	simge kucuk ya da yok
+2133	89	Juventud de Las Piedras	https://juventud.uy/	site: <urlopen error [Errno 101] Network is un
+2134	89	Peñarol	https://www.peñarol.org/	WIKI Escudo del Club Atlético Peñarol.svg
+11272	89	Deportivo Maldonado	https://deportivomaldonadosad.com/	site: <urlopen error timed out>
+1427	100	St. Gallen	http://www.fcsg.ch	TAMAM 180 http://www.fcsg.ch/cdn/shop/files/s1223_200x200_051bc475-ccfa-4519-a69b-eb7e456c27df.png?crop=center&height=180&v=1715836452&width=180
+1429	100	Luzern		site yok
+1969	100	Servette	https://www.servettefc.ch/	TAMAM 180 https://servettefc.ch/wp-content/themes/nq-servettefc/assets/img/favicon/apple-touch-icon.png
+2715	100	Sion		site yok
+548	85	Hartberg	http://www.tsv-hartberg-fussball.at/	simge kucuk ya da yok
+579	85	Grazer AK	http://www.grazerak.at/	simge kucuk ya da yok
+584	85	Ried		site yok
+590	85	WSG Tirol	https://www.wsg-fussball.at/	TAMAM 152 https://www.wsg-fussball.at/wGlobal/wGlobal/layout/images/apple-touch-icon.png
+594	85	SC Austria Lustenau	https://www.austria-lustenau.at/	TAMAM 180 https://www.austria-lustenau.at/apple-touch-icon.png
+602	85	Wolfsberger AC	https://www.rzpelletswac.at/	TAMAM 180 https://rzpelletswac.at/wp-content/uploads/2022/02/cropped-wac-logo-favicon-180x180.png
+616	85	SCR Altach	https://www.scra.at/	TAMAM 180 https://www.scra.at/assets/frontend/static/img/favicons/apple-touch-icon.png
+1188	87	Kristiansund	https://www.kristiansundbk.no/	TAMAM 180 https://www.kristiansundbk.no/_/asset/no.seeds.app.football/img/logo/kri/apple-icon-180x180.png
+1190	87	Vålerenga	http://www.vif-fotball.no/	TAMAM 180 http://www.vif-fotball.no/_/asset/no.seeds.app.football/img/logo/vif/apple-icon-180x180.png
+11204	87	Aalesunds	https://www.aafk.no/	TAMAM 180 https://www.aafk.no/_/asset/no.seeds.app.football/img/logo/aal/apple-icon-180x180.png
+11372	87	Fredrikstad	https://www.fredrikstadfk.no/	TAMAM 180 https://www.fredrikstadfk.no/_/asset/no.seeds.app.football/img/logo/ffk/apple-icon-180x180.png
+11916	87	HamKam	https://www.hamkam.no/	TAMAM 180 https://www.hamkam.no/_/asset/no.seeds.app.football/img/logo/ham/apple-icon-180x180.png
+12453	87	KFUM Oslo	https://kaaffa.no/	TAMAM 180 https://kaaffa.no/_/asset/no.seeds.app.football/img/logo/kfu/apple-icon-180x180.png
+1349	55	Macarthur	https://macarthurfc.com.au/	TAMAM 180 https://macarthurfc.com.au/wp-content/uploads/sites/13/2022/04/cropped-Macarthur_FC_logo-2.png?w=180
+2232	55	Wellington Phoenix		site yok
+2349	55	Sydney FC	https://sydneyfc.com/	TAMAM 180 https://sydneyfc.com/wp-content/uploads/sites/2/2022/03/cropped-SydneyFC.png?w=180
+12541	55	Auckland		site yok
+226	9	León		site yok
+230	9	Santos Laguna	https://www.clubsantos.mx/	WIKI SantosLagunaLogo2008.png
+232	9	Toluca	https://www.tolucafc.com/	WIKI Club Toluca Logo.svg
+234	9	Tigres	https://www.tigres.com.mx/	TAMAM 180 https://cdn.tigresfans.com/wp-content/uploads/2025/08/18164131/cropped-TGS-favicon-180x180.png
+235	9	Querétaro	https://clubqueretaro.com/	WIKI Gallosblancos.jpg
+236	9	Club Tijuana	https://xolos.com.mx/	TAMAM 400 https://xolos.com.mx/circle-logo.png
+239	9	Puebla	http://www.clubpuebla.com/	TAMAM 180 http://www.clubpuebla.com/apple-icon.png?apple-icon.0edr9krarkc66.png
+240	9	Necaxa	https://www.necaxafutbol.com/	WIKI Club Necaxa Logo.svg
+243	9	Atlas	https://www.atlasfc.com.mx/	TAMAM 256 https://cdn.prod.website-files.com/69fcf3ea92d2cdb9abbec2bb/69fcf3ea92d2cdb9abbec44c_webclip.png
+667	9	Guadalajara		site yok
+1737	9	Monterrey		site yok
+1739	9	Club América	https://www.clubamerica.com.mx/	simge kucuk ya da yok
+1740	9	Cruz Azul	https://cfcruzazul.com/	WIKI Club de Fútbol Cruz Azul logo.svg
+2110	9	Pachuca	https://tuzos.com.mx/	site: HTTP Error 403: Forbidden
+2380	9	Atlético San Luis	https://atleticodesanluis.mx/	simge kucuk ya da yok
+2522	9	Juárez		site yok
+117	408	Independiente	https://clubaindependiente.com.ar/	TAMAM 180 https://clubaindependiente.com.ar/cdn/iconos/apple-touch-icon.png
+506	408	Argentinos Juniors	https://argentinosjuniors.com.ar/	TAMAM 300 https://argentinosjuniors.com.ar/wp-content/uploads/2020/06/favicon-300x300.png
+507	408	Racing Club	https://www.racingclub.com.ar/	TAMAM 150 https://www.racingclub.com.ar/img/icon.png?v=2.2.496
+508	408	Atlético Tucumán	https://www.clubatleticotucuman.com.ar	WIKI Logo del Club Atlético Tucumán - 2017.svg
+509	408	Unión Santa Fe	https://www.clubaunion.com.ar/	WIKI Escudo club Atlético Unión de santa fe.svg
+510	408	Aldosivi	https://www.aldosivi.com	simge kucuk ya da yok
+513	408	Defensa y Justicia	https://defensayjusticia.org.ar/	WIKI Escudo del Club Social y Deportivo Defensa y Justicia.svg
+514	408	Banfield	https://clubabanfield.org/	WIKI CA Banfield (2014).svg
+515	408	Gimnasia La Plata	https://www.gimnasia.org.ar/	WIKI Gimnasia y Esgrima La Plata logo.png
+518	408	Tigre	https://catigre.com.ar/	WIKI Escudo del Club Atlético Tigre.svg
+524	408	Belgrano	https://belgranoathletic.club/	WIKI Belgrano ac logo.svg
+525	408	Newell's Old Boys	https://www.newellsoldboys.com.ar/	TAMAM 512 https://www.newellsoldboys.com.ar/apple-icon.png?apple-icon.01g4apu5uowpw.png
+526	408	Estudiantes de La Plata	https://estudiantesdelaplata.com	TAMAM 180 https://estudiantesdelaplata.com/wp-content/uploads/2026/08/cropped-leon_rojo-1-1-180x180.png
+529	408	Lanús	https://clublanus.com/	TAMAM 512 https://clublanus.com/wp-content/uploads/2022/07/Escudo-Lanus_fav.svg
+1710	408	Sarmiento	https://clubatleticosarmiento.com/	WIKI Escudo del Club Atlético Sarmiento de Junín.svg
+1753	408	River Plate	https://www.cariverplate.com.ar/	WIKI Club Atlético River Plate logo.svg
+1806	408	Huracán	https://cahuracan.com/	WIKI Emblema oficial del Club Atlético Huracán.svg
+1814	408	Rosario Central	https://rosariocentral.com/	TAMAM 180 https://rosariocentral.com/wp-content/uploads/2021/03/cropped-ESCUDO_2025_8ESTRELLAS_GRANDE-180x180.png
+1827	408	San Lorenzo	https://sanlorenzo.com.ar/	TAMAM 180 https://sanlorenzo.com.ar/img/iconos/apple-touch-icon.png
+1834	408	Boca Juniors	https://www.bocajuniors.com.ar/	WIKI Boca Juniors logo18.svg
+2738	408	Central Córdoba (Santiago del Estero)		site yok
+11915	408	Barracas Central	https://www.barracascentral.com/	TAMAM 67 https://www.barracascentral.com/wp-content/uploads/2025/07/escudobarracas-2-1.svg
+12097	408	Instituto	https://www.institutoacc.com.ar/	WIKI Escudo Instituto ACC optimizado 165.svg
+12432	408	Independiente Rivadavia	https://independienterivadavia.com.ar/	TAMAM 1920 https://framerusercontent.com/images/h7p3Q8H9C0FF9kDdnByIsT216sM.png
+12460	408	Deportivo Riestra	https://deportivoriestra.com.ar/	TAMAM 120 https://deportivoriestra.com.ar/marca/escudo-120.png
+12835	408	Gimnasia Mendoza		site yok
+12836	408	Estudiantes Río Cuarto	https://aaestudiantes.com	TAMAM 1073 https://aaestudiantes.com/wp-content/uploads/2023/01/aae.png
+613	103	Chaves	http://www.gdchaves.pt/	simge kucuk ya da yok
+615	103	Tondela		site yok
+629	103	Portimonense	https://www.portimonense.pt/	simge kucuk ya da yok
+638	103	Leixões	http://www.leixoessc.pt/	site: <urlopen error timed out>
+1570	103	Benfica II		site yok
+1571	103	Porto II		site yok
+5958	103	Farense	https://scfarense.pt/	TAMAM 180 https://www.scfarense.pt/images/favicon/apple-touch-icon.png
+11092	103	União de Leiria	https://www.uniaodeleiria.pt/	simge kucuk ya da yok
+11455	103	Vizela		site yok
+12208	103	AVS		site yok
+12518	103	Felgueiras 1932		site yok
+12681	103	Lusitânia Lourosa	http://www.lusitaniafclourosa.com/	TAMAM 180 https://kemenagabdya.com/wp-content/uploads/2023/09/cropped-150px-Lambang_Kabupaten_Aceh_Selatan-removebg-preview-180x180.png
+12682	103	Sporting CP II		site yok
+12981	103	Amarante	https://amarantefc.pt/	simge kucuk ya da yok
+833	65	Asteras Tripolis	https://asterastripolis.gr	simge kucuk ya da yok
+834	65	Panaitolikos	https://www.panetolikos.gr/	site: HTTP Error 403: Forbidden
+837	65	Levadiakos	https://www.levadiakosfc.gr/	WIKI APO Levadiakos (logo).svg
+2709	65	Volos NFC	https://www.volosfc.com	simge kucuk ya da yok
+12228	65	Kifisia		site yok
+12994	65	Iraklis 1908		site yok
+12995	65	Kalamata	https://www.fckalamata.gr	site: <urlopen error timed out>
+705	24	Stevenage		site yok
+712	24	AFC Wimbledon		site yok
+734	24	Notts County		site yok
+738	24	Mansfield Town		site yok
+758	24	Wycombe Wanderers		site yok
+792	24	Cambridge United		site yok
+844	24	Plymouth Argyle		site yok
+1103	24	Leyton Orient		site yok
+1117	24	Bromley		site yok
+1586	24	Stockport County		site yok
+1676	24	Doncaster Rovers		site yok
+1679	24	Bradford City		site yok
+855	40	Ascoli	https://www.ascolicalcio1898.it/	simge kucuk ya da yok
+862	40	Padova	https://www.padovacalcio.it/	simge kucuk ya da yok
+1320	40	Avellino	https://www.usavellino1912.com/	TAMAM 180 https://www.usavellino1912.com/wp-content/uploads/2020/08/cropped-logous-180x180.png
+1595	40	Modena	http://www.modenacalcio.com/	TAMAM 180 https://modenacalcio.com/wp-content/themes/mfc-22/assets/images/icons/apple-touch-icon.png
+2436	40	Virtus Entella	https://www.entella.it/	site: HTTP Error 403: Forbidden
+2437	40	Vicenza	http://www.lrvicenza.net	TAMAM 180 https://www.lrvicenza.net/wp-content/uploads/2022/06/cropped-favicon_lr-vicenza-180x180.png
+2439	40	Pisa	https://pisasportingclub.com	WIKI Logo Pisa Sporting Club.svg
+2444	40	Juve Stabia	https://www.ssjuvestabia.it/	site: <urlopen error timed out>
+2446	40	Mantova	https://www.mantova1911.club/	TAMAM 256 https://cdn.prod.website-files.com/686e65463a83e30494ebfeda/68b54a99a40a27844aa815ef_256X256.png
+2452	40	Arezzo	http://www.ssarezzo.it/	simge kucuk ya da yok
+12008	40	Südtirol	http://www.fc-suedtirol.com	site: <urlopen error [SSL: DH_KEY_TOO_SMALL] d
+12215	40	Catanzaro	https://www.uscatanzaro1929.com/	TAMAM 180 https://www.uscatanzaro1929.com/wp-content/uploads/2024/09/cropped-favicon-180x180.png
+12520	40	Carrarese	http://www.carraresecalcio1908.it/	simge kucuk ya da yok
