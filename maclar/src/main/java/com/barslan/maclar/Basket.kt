@@ -10,11 +10,11 @@ import java.util.TimeZone
 
 /** Basketbol: her ligin verisi kendi sitesinden; NBA nba.com, EuroLeague ve EuroCup euroleague.net, FIBA Şampiyonlar Ligi championsleague.basketball, Süper Lig beinsports.com.tr ve tbf.org.tr. */
 enum class BLig(val ad: String, val logo: String) {
-    BSL("Basketbol Süper Ligi", "https://media02.tr.beinsports.com/img/org/23/O393.png"),
-    EL("EuroLeague", "https://media02.tr.beinsports.com/img/org/23/O394.png"),
-    EC("EuroCup", ""),
-    BCL("FIBA Şampiyonlar Ligi", "https://media01.tr.beinsports.com/img/org/23/132.png"),
-    NBA("NBA", "https://media01.tr.beinsports.com/img/org/23/9.png"),
+    BSL("Türkiye Sigorta Basketbol Süper Ligi", "file:///android_asset/ligl/bBSL.png"),
+    EL("EuroLeague", "file:///android_asset/ligl/bEL.png"),
+    EC("EuroCup", "file:///android_asset/ligl/bEC.png"),
+    BCL("FIBA Şampiyonlar Ligi", "file:///android_asset/ligl/bBCL.png"),
+    NBA("NBA", "file:///android_asset/ligl/bNBA.png"),
 }
 data class BTakim(val lig: BLig, val kod: String, val ad: String, val kisa: String, val logo: String) { val t get() = Takim(0, ad, kisa, logo, "") }
 data class BMac(

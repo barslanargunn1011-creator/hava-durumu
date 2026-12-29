@@ -49,6 +49,10 @@ sealed interface Sayfa {
     data object AraS : Sayfa
     data object TransferS : Sayfa
     data class HaberS(val h: Haber) : Sayfa
+    data object TarihS : Sayfa
+    data object AnmaS : Sayfa
+    data class KupaS(val yil: Int) : Sayfa
+    data class KisiS(val q: String, val anma: Boolean) : Sayfa
     data class TffS(val l: TffLig, val grup: Int = 0) : Sayfa
     data class TffTakimS(val t: Takim) : Sayfa
     data class BMacS(val m: BMac) : Sayfa
@@ -104,10 +108,11 @@ fun Kok() {
     if (ust != null) tut.SaveableStateProvider("s${Yol.yigin.lastIndex}") {
         key(ust) {
             // Şerit her sayfada üstte sabit; içerik altında kayar
-            Column(Modifier.fillMaxSize().statusBarsPadding()) { if (ust != Sayfa.AraS) TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true, sag = null)); Box(Modifier.weight(1f)) {
+            val siyah = ust == Sayfa.AnmaS || (ust as? Sayfa.KisiS)?.anma == true
+            Column(Modifier.fillMaxSize().background(if (siyah) Color.Black else Color.Transparent).statusBarsPadding()) { if (ust != Sayfa.AraS && !siyah) TabelaSeridi(Baslik.su ?: SayfaBasligi("Tabela", geri, true, sag = null)); Box(Modifier.weight(1f)) {
                 when (ust) {
                     is Sayfa.MacS -> MacEkrani(ust, geri); is Sayfa.LigS -> LigEkrani(ust, geri); is Sayfa.TakimS -> TakimEkrani(ust.takim, geri)
-                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); is Sayfa.HaberS -> HaberEkrani(ust.h, geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
+                    is Sayfa.OyuncuS -> OyuncuEkrani(ust, geri); Sayfa.TakimSec -> TakimSecEkrani(geri); Sayfa.AraS -> AraEkrani(geri); Sayfa.TransferS -> TransferEkrani(geri); Sayfa.TarihS -> TarihEkrani(geri); Sayfa.AnmaS -> AnmaEkrani(geri); is Sayfa.KupaS -> KupaEkrani(ust.yil, geri); is Sayfa.KisiS -> KisiEkrani(ust.q, ust.anma, geri); is Sayfa.HaberS -> HaberEkrani(ust.h, geri); is Sayfa.TffS -> TffEkrani(ust, geri); is Sayfa.TffTakimS -> TffTakimEkrani(ust.t, geri)
                     is Sayfa.BMacS -> BMacEkrani(ust.m, geri); is Sayfa.BLigS -> BLigEkrani(ust.l, geri); is Sayfa.VLigS -> VLigEkrani(ust.l, geri); is Sayfa.BTakimS -> BTakimEkrani(ust.t, geri)
                 }
             } }
@@ -156,7 +161,7 @@ private fun AyarlarEkrani() {
             }
         }
         Yazi("Yalnızca beIN'de istatistiği olmayan bir maçın İstatistik sekmesini açınca kullanılır; maç başına en fazla 2 kredi gider. Anahtar telefonunda durur, yalnızca live-football-api.com'a gönderilir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 5)
-        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Oyuncu bilgileri: Wikidata, tff.org ve Transfermarkt'tan derlenen açık veri (Haziran 2026). Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 8)
+        Yazi("Futbol verileri beinsports.com.tr ve tff.org'dan; basketbol nba.com, euroleague.net, championsleague.basketball, tbf.org.tr ve beinsports.com.tr'den gelir. Oyuncu bilgileri: Wikidata, tff.org ve Transfermarkt'tan derlenen açık veri (Haziran 2026). Dünya Kupası tarihi: The Fjelstul World Cup Database, © Joshua C. Fjelstul, CC BY-SA 4.0 (Türkçeleştirildi) ve martj42/international_results. Skorlar yaklaşık yarım dakikada bir yenilenir.", Modifier.padding(6.dp, 8.dp), r.soluk, 13.sp, satir = 12)
         Spacer(Modifier.height(130.dp))
     }
 }

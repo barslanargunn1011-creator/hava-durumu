@@ -233,4 +233,4 @@ fun <T> Goster(y: Pair<Yuk<T>, () -> Unit>, icerik: @Composable (T) -> Unit) = w
 
 /** Şeritteki lig logosu; logosu olmayan ligde kupa. */
 @Composable
-fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else Resim(url, if (url.startsWith(Logolar.LIG)) 62.dp else 52.dp, hale = true)
+fun SeritLogo(url: String) = if (url.isEmpty()) SeritSimge(Ik.KUPA) else Resim(url, if (url.startsWith(Logolar.LIG)) 56.dp else 52.dp, hale = true)
