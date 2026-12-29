@@ -66,8 +66,8 @@ object Yol {
     var sekme by mutableIntStateOf(0); val yigin = mutableStateListOf<Sayfa>()
     fun git(s: Sayfa) { if (yigin.lastOrNull() != s) yigin.add(s) }
     fun geri() { if (yigin.isNotEmpty()) yigin.removeAt(yigin.lastIndex) }
-    fun mac(m: Mac) { if (m.lig?.basket != true) git(Sayfa.MacS(m.id, m.ev.id, m.dep.id, m)) }
-    fun takim(t0: Takim) { val t = if (t0.slug.isEmpty() && t0.id > 0) t0.copy(slug = "ek:${t0.id}") else t0; if (t.slug.isNotEmpty()) git(if (t.id < 0) Sayfa.TffTakimS(t) else Sayfa.TakimS(t)) }
+    fun mac(m: Mac) { if (m.lig?.basket != true && m.id > 0) git(Sayfa.MacS(m.id, m.ev.id, m.dep.id, m)) }
+    fun takim(t0: Takim) { if (t0.id > Hesap.TAKIMSIZ) return; val t = if (t0.slug.isEmpty() && t0.id > 0) t0.copy(slug = "ek:${t0.id}") else t0; if (t.slug.isNotEmpty()) git(if (t.id < 0) Sayfa.TffTakimS(t) else Sayfa.TakimS(t)) }
     fun oyuncu(k: Kisi) { if (k.slug.isNotEmpty()) git(Sayfa.OyuncuS(k.slug, k.ad)) }
     fun lig(l: Lig, sekme: Int = 0) { if (l.slug.startsWith("tff:")) { val p = l.slug.split(":"); TFF_LIGLER.firstOrNull { it.sayfa == p[1].toInt() }?.let { git(Sayfa.TffS(it, p[2].toInt())) } } else if (l.slug.isNotEmpty()) git(Sayfa.LigS(l, sekme)) }
 }

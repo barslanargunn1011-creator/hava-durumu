@@ -18,6 +18,8 @@ jobs:
         with: { ref: tabela-veri, path: veri }
       - run: python3 -u .github/puan.py
         env: { VERI: veri }
+      - run: python3 -u .github/viki.py
+        env: { VERI: veri }
       - run: |
           cd veri; git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Puan $(date +%F)" || exit 0

@@ -214,7 +214,7 @@ private fun GunSeridi(bugun: Long) {
 fun MacSatiri(m: Mac, simdi: Long, lig: Boolean = false, tarih: Boolean = false) {
     val r = R_; val gol = (Gun.gol[m.id] ?: 0) > simdi - 45_000
     Cizgi()
-    Row(Modifier.fillMaxWidth().background(if (gol) r.vurgu.copy(alpha = .13f) else Color.Transparent).clickable { Yol.mac(m) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(if (gol) r.vurgu.copy(alpha = .13f) else Color.Transparent).clickable(m.id > 0) { Yol.mac(m) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(if (tarih) 62.dp else 48.dp)) {
             if (tarih) Yazi(gunYazi(m.ts, simdi).substringBeforeLast(" ".takeIf { gunYazi(m.ts, simdi).count { it == ' ' } > 1 } ?: "¤"), renk = r.soluk, boy = 12.sp)
             if (m.canli) Row(verticalAlignment = Alignment.CenterVertically) { Yazi(if (gol) "GOL" else durumYazi(m, simdi), renk = r.vurgu, boy = 13.sp, kalin = FontWeight.Bold); Spacer(Modifier.width(4.dp)); Nokta(r.vurgu, 5.dp) }
@@ -228,6 +228,7 @@ fun MacSatiri(m: Mac, simdi: Long, lig: Boolean = false, tarih: Boolean = false)
                 Yazi(t.ad, Modifier.weight(1f), if (m.bitti && !yendi && sk != dig) r.soluk else r.yazi, 15.sp, if (yendi) FontWeight.SemiBold else FontWeight.Normal)
                 if (m.skorlu) Yazi("$sk", Modifier.padding(start = 8.dp), if (m.canli) r.vurgu else if (m.bitti && !yendi && sk != dig) r.soluk else r.yazi, 17.sp, FontWeight.ExtraBold)
             }
+            if (m.not.isNotEmpty()) Yazi(m.not, Modifier.padding(top = 1.dp), r.soluk, 11.5.sp)
         }
     }
 }

@@ -15,7 +15,7 @@ data class Takim(val id: Int, val ad: String, val kisa: String, val logo: String
 data class Lig(val id: Int, val ad: String, val slug: String, val logo: String, val ulke: String, val basket: Boolean = false)
 data class Mac(
     val id: Int, val ev: Takim, val dep: Takim, val durum: String, val ts: Long, val skorEv: Int?, val skorDep: Int?,
-    val iyEv: Int?, val iyDep: Int?, val lig: Lig?, val hafta: Int, val ilkBas: Long, val ikinciBas: Long, val detay: Boolean, val dakika: Int = 0,
+    val iyEv: Int?, val iyDep: Int?, val lig: Lig?, val hafta: Int, val ilkBas: Long, val ikinciBas: Long, val detay: Boolean, val dakika: Int = 0, val not: String = "",
 ) {
     val canli get() = durum == "firstHalf" || durum == "halfTime" || durum == "secondHalf" || durum == "extraTime" || durum == "live"
     val bitti get() = durum == "matchEnded" || durum == "decided"
