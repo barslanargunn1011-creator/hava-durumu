@@ -7,7 +7,7 @@ object Hesap {
     const val ON = "hesap:"
     private const val UZAK = "https://raw.githubusercontent.com/barslanargunn1011-creator/hava-durumu/tabela-veri/lig/"
     const val BAYRAK = "bayrak:"
-    private val KOD = mapOf("Fransa" to "FR", "İtalya" to "IT", "İngiltere" to "gbeng", "İskoçya" to "gbsct", "Portekiz" to "PT", "Yunanistan" to "GR", "Avusturya" to "AT", "İsviçre" to "CH", "Ukrayna" to "UA", "Romanya" to "RO", "Hırvatistan" to "HR", "İsveç" to "SE", "Norveç" to "NO",
+    private val KOD = mapOf("Suudi Arabistan" to "SA", "Katar" to "QA", "Birleşik Arap Emirlikleri" to "AE", "Mısır" to "EG", "Fas" to "MA", "Tunus" to "TN", "Cezayir" to "DZ", "Fransa" to "FR", "İtalya" to "IT", "İngiltere" to "gbeng", "İskoçya" to "gbsct", "Portekiz" to "PT", "Yunanistan" to "GR", "Avusturya" to "AT", "İsviçre" to "CH", "Ukrayna" to "UA", "Romanya" to "RO", "Hırvatistan" to "HR", "İsveç" to "SE", "Norveç" to "NO",
         "İrlanda" to "IE", "ABD" to "US", "Meksika" to "MX", "Arjantin" to "AR", "Uruguay" to "UY", "Şili" to "CL", "Japonya" to "JP", "Çin" to "CN", "Avustralya" to "AU", "Danimarka" to "DK", "Almanya" to "DE", "İspanya" to "ES", "Brezilya" to "BR")
     /** Yarı sezonu ayrı numarayla gelenler. */
     private val ES = mapOf(115 to 9, 52 to 408, 77 to 89)
@@ -20,10 +20,14 @@ object Hesap {
         l(84, "İsveç Allsvenskan", "İsveç"), l(87, "Norveç Eliteserien", "Norveç"), l(83, "İrlanda Premier Ligi", "İrlanda"),
         l(14, "MLS", "ABD"), l(9, "Liga MX", "Meksika"), l(408, "Arjantin Ligi", "Arjantin"), l(89, "Uruguay Ligi", "Uruguay"), l(91, "Şili Ligi", "Şili"), l(92, "J1 League", "Japonya"), l(74, "Çin Süper Ligi", "Çin"), l(55, "A-League", "Avustralya"),
         l(102, "İskoçya Championship", "İskoçya"), l(82, "Superettan", "İsveç"), l(76, "Brezilya Série B", "Brezilya"),
-        l(34, "FA Cup", "İngiltere"), l(23, "Carabao Cup", "İngiltere"), l(62, "EFL Trophy", "İngiltere"), l(93, "DFB-Pokal", "Almanya"), l(6, "Kral Kupası", "İspanya"), l(VIKI, "İtalya Kupası", "İtalya"), l(9002, "Fransa Kupası", "Fransa"), l(57, "Portekiz Lig Kupası", "Portekiz"), l(53, "Avusturya Kupası", "Avusturya"), l(63, "Danimarka Kupası", "Danimarka"),
+        l(9011, "Suudi Arabistan Ligi", "Suudi Arabistan"), l(9012, "Katar Ligi", "Katar"), l(9013, "BAE Ligi", "Birleşik Arap Emirlikleri"), l(9014, "Mısır Ligi", "Mısır"), l(9015, "Fas Ligi", "Fas"), l(9016, "Tunus Ligi", "Tunus"), l(61, "Cezayir Ligi", "Cezayir"),
+        l(34, "FA Cup", "İngiltere"), l(23, "Carabao Cup", "İngiltere"), l(62, "EFL Trophy", "İngiltere"), l(93, "DFB-Pokal", "Almanya"), l(6, "Kral Kupası", "İspanya"), l(VIKI, "İtalya Kupası", "İtalya"), l(411, "Fransa Kupası", "Fransa"), l(57, "Portekiz Lig Kupası", "Portekiz"), l(53, "Avusturya Kupası", "Avusturya"), l(63, "Danimarka Kupası", "Danimarka"),
         l(3, "Copa Libertadores", "Güney Amerika"), l(72, "AFC Şampiyonlar Ligi Elite", "Asya"), l(117, "Afrika Uluslar Kupası", "Afrika"))
     /** Puan tablosu olmayan kupalar: yalnız maçları gösterilir. */
-    val KUPA = setOf(34, 23, 62, 93, 6, VIKI, 9002, 57, 53, 63, 3, 72, 117)
+    val KUPA = setOf(34, 23, 62, 93, 6, VIKI, 411, 57, 53, 63, 3, 72, 117)
+    /** Vikipedi'den gelen Arap ligleri: resmî sıralama, tarihsiz sonuçlar ve gol krallığı. */
+    val ARAP = 9011..9016
+    val ARAP_ULKE = setOf("Suudi Arabistan", "Katar", "Birleşik Arap Emirlikleri", "Mısır", "Fas", "Tunus", "Cezayir")
     val DUNYA = setOf("Brezilya", "ABD", "Meksika", "Arjantin", "Uruguay", "Şili", "Japonya", "Çin", "Avustralya")
     /** Kaynaktaki lig logoları eksik ya da yanlış olduğu için ülke bayrağı durur. */
     private fun l(id: Int, ad: String, ulke: String) = Lig(id, ad, "$ON$id", BAYRAK + (KOD[ulke]?.let { k -> if (k.length == 2) k.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("") else "\uD83C\uDFF4" + k.map { String(Character.toChars(0xE0000 + it.code)) }.joinToString("") + String(Character.toChars(0xE007F)) } ?: ""), ulke)
@@ -69,7 +73,22 @@ object Hesap {
         return l.filter { it.bitti && it.skorlu }.filter { m -> val a = (n[m.ev.id] ?: 0) + 1; val b = (n[m.dep.id] ?: 0) + 1; n[m.ev.id] = a; n[m.dep.id] = b; a <= s && b <= s } }
 
     private val haftalar = java.util.concurrent.ConcurrentHashMap<Int, List<List<Mac>>>()
-    fun lig(slug: String): LigBilgi { val id = slug.removePrefix(ON).toInt(); val d = oku(id); val m = if (id in KUPA) emptyList() else lige(id, d.maclar)
+    class Arap(val bilgi: LigBilgi, val sonuc: List<Mac>, val gol: List<Krallik>, val gun: String)
+    fun arap(id: Int): Arap {
+        val t = LinkedHashMap<Int, Takim>(); val s = ArrayList<Sira>(); val m = ArrayList<Mac>(); val k = ArrayList<KralSatir>(); var ad = ""; var gun = ""
+        for (x in Depo.hesapDosya("$UZAK$id.tsv").lineSequence()) { val p = x.split('\t')
+            when (p[0]) {
+                "L" -> { ad = p[2]; gun = p.getOrElse(4) { "" } }
+                "T" -> t[p[1].toInt()] = Takim(p[1].toInt(), Coz.takimAd(p[2]), p[3], Logolar.sec(p[1].toInt(), p[4]), p[5])
+                "S" -> { val a = t[p[1].toInt()] ?: continue; val (g, b, l, at, ye) = p.subList(2, 7).map { it.toInt() }
+                    s += Sira(a, s.size + 1, 0, g + b + l, g, b, l, at, ye, at - ye, g * 3 + b + p[7].toInt(), emptyList(), p[8], p[9]) }
+                "R" -> { val e = t[p[1].toInt()] ?: continue; val d = t[p[2].toInt()] ?: continue; m += Mac(0, e, d, "matchEnded", 0L, p[3].toInt(), p[4].toInt(), null, null, null, 0, 0, 0, false, 0) }
+                "K" -> k += KralSatir(p[1], p[4], t[p[2].toInt()]?.logo.orEmpty(), "", t[p[2].toInt()]?.ad ?: p[3])
+            } }
+        fun temiz(l: List<Sira>) = l.map { it.copy(form = emptyList()) }
+        return Arap(LigBilgi(id, 0, ad, s, temiz(tablo(m, 1)), temiz(tablo(m, 2)), emptyList(), s.map { it.takim }.sortedBy { it.ad }), m, if (k.isEmpty()) emptyList() else listOf(Krallik("Gol Krallığı", "gol", k)), gun)
+    }
+    fun lig(slug: String): LigBilgi { val id = slug.removePrefix(ON).toInt(); if (id in ARAP) return arap(id).bilgi; val d = oku(id); val m = if (id in KUPA) emptyList() else lige(id, d.maclar)
         // Kaynak hafta numarası vermiyor; maçlar takvim haftasına göre bölünür (salı-pazartesi)
         val g = d.maclar.groupBy { x -> val c = Calendar.getInstance().apply { timeInMillis = gunBasi(x.ts) }; gunEkle(c.timeInMillis, -((c.get(Calendar.DAY_OF_WEEK) + 4) % 7)) }.toSortedMap()
         haftalar[id] = g.values.toList(); val simdi = System.currentTimeMillis(); val n = g.values.indexOfFirst { x -> x.any { !it.bitti && it.ts > simdi - 4 * 3_600_000L } }.let { if (it < 0) g.size - 1 else it }
