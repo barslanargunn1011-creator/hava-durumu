@@ -84,7 +84,7 @@ private fun Afis(m: Mac, d: Detay?, simdi: Long) {
         if (m.hafta > 0) Yazi("${m.hafta}. hafta", Modifier.padding(bottom = 10.dp), soluk, 13.sp)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             @Composable fun RowScope.takim(t: Takim) = Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable { Yol.takim(t) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(76.dp).clip(CircleShape).background(Color(0xFFF1F4F7)), contentAlignment = Alignment.Center) { Resim(t.logo, 50.dp, yedek = t.kisa.uppercase(TR)) }
+                Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) { Resim(t.logo, 66.dp, yedek = t.kisa.uppercase(TR), hale = true, koyuZemin = true) }
                 Yazi(t.ad, Modifier.padding(top = 8.dp), ak, 15.sp, FontWeight.Bold, TextAlign.Center, 2)
             }
             takim(m.ev)
