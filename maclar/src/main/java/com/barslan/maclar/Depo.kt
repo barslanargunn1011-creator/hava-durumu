@@ -125,7 +125,13 @@ object Depo {
     private const val DK = 60_000L
 
     suspend fun gun(t: Long, omur: Long): List<LigMac> = io {
-        Coz.gun(al("/api/livescore?d=${bic(t, "yyyy-MM-dd")}&s=0", omur)) }
+        Coz.gun(al("/api/livescore?d=${bic(t, "yyyy-MM-dd")}&s=0", omur)) + arapGun(t) }
+    /** Arap liglerinin günün maçları; toplayıcı (tabela-canli dalı) güncel tutar. Ağ yoksa boş. */
+    private fun arapGun(t: Long): List<LigMac> = runCatching {
+        metin("https://raw.githubusercontent.com/barslanargunn1011-creator/hava-durumu/tabela-canli/gun.tsv", 10 * DK) { if (!it.startsWith("G\t")) error("Eksik liste"); it }
+            .lineSequence().mapNotNull { Hesap.arapMac(it) }.filter { it.ts >= t && it.ts < gunEkle(t, 1) }.toList()
+            .groupBy { it.lig!!.id }.map { (_, m) -> LigMac(m[0].lig!!, m.sortedBy { it.ts }) }
+    }.getOrDefault(emptyList())
     /** Favori alt lig takımlarının o günkü maçları; federasyon sitesi yavaş olduğu için günün listesinden ayrı gelir. */
     suspend fun altGun(t: Long, yakin: Boolean): List<LigMac> = io {
         favoriler.filter { it.id < 0 }.flatMap { f -> runCatching { if (yakin) Tff.yakinMaclar(f.id, f.slug, 2 * DK) else Tff.takimMaclari(f.id, f.slug, 2 * DK) }.getOrDefault(emptyList()) }.filter { it.ts in t until gunEkle(t, 1) }.distinctBy { it.id }.groupBy { it.lig!! }.map { LigMac(it.key, it.value) } }

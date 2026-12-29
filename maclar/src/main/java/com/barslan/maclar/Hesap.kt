@@ -73,6 +73,14 @@ object Hesap {
         return l.filter { it.bitti && it.skorlu }.filter { m -> val a = (n[m.ev.id] ?: 0) + 1; val b = (n[m.dep.id] ?: 0) + 1; n[m.ev.id] = a; n[m.dep.id] = b; a <= s && b <= s } }
 
     private val haftalar = java.util.concurrent.ConcurrentHashMap<Int, List<List<Mac>>>()
+    /** tabela-canli/gun.tsv satırı: M lig id tarih durum evId evAd evKisa evLogo evSlug depId depAd depKisa depLogo depSlug skorEv skorDep not */
+    fun arapMac(x: String): Mac? {
+        val p = x.split("\t"); if (p.size < 17 || p[0] != "M") return null
+        val lig = LIGLER.firstOrNull { it.id == p[1].toIntOrNull() } ?: return null
+        fun takim(n: Int) = Takim(p[n].toInt(), Coz.takimAd(p[n + 1]), p[n + 2], Logolar.sec(p[n].toInt(), ""), p[n + 4])
+        return Mac(p[2].toInt(), takim(5), takim(10), p[4], zaman(p[3]), p[15].toIntOrNull(), p[16].toIntOrNull(), null, null,
+            lig.copy(ad = LIG_AD[lig.id] ?: lig.ad), 0, 0, 0, false, 0, p.getOrElse(17) { "" })
+    }
     class Arap(val bilgi: LigBilgi, val sonuc: List<Mac>, val gol: List<Krallik>, val gun: String)
     fun arap(id: Int): Arap {
         val t = LinkedHashMap<Int, Takim>(); val s = ArrayList<Sira>(); val m = ArrayList<Mac>(); val k = ArrayList<KralSatir>(); var ad = ""; var gun = ""
