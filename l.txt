@@ -1,0 +1,304 @@
+335	14	Toronto FC	Q327238	https://www.torontofc.ca/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/TOR.svg
+339	14	Orlando City SC	Q15214308	https://www.orlandocitysc.com	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/ORL.svg
+343	14	San Jose Earthquakes	Q575370	https://www.sjearthquakes.com	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/SJ.svg
+344	14	Minnesota United FC	Q19828435	https://www.mnufc.com	TAMAM 150 https://images.mlssoccer.com/image/upload/v1678297597/assets/min/logos/mnufc_webclip_primary_rfzr4c.png
+348	14	CF Montréal	Q167615	https://www.cfmontreal.com/	TAMAM 150 https://images.mlssoccer.com/image/upload/v1668612190/assets/mtl/logos/Montreal-Primary-apple-touch-icon-150x150.png
+349	14	LA Galaxy			site adresi yok
+353	14	Chicago Fire FC			site adresi yok
+1599	14	D.C. United			site adresi yok
+1601	14	Philadelphia Union	Q689874	https://www.philadelphiaunion.com/	TAMAM 180 https://images.mlssoccer.com/image/upload/assets/phi/logos/apple-touch-icon.png
+1602	14	Los Angeles Football Club	Q18380286	https://www.lafc.com/	TAMAM 516 https://images.mlssoccer.com/image/upload/assets/lafc/favicon/lafc_favicon_wtdqjn.png
+1609	14	Seattle Sounders FC	Q632511	https://www.soundersfc.com	TAMAM 480 https://images.mlssoccer.com/image/upload/v1702075963/assets/sea/brand/SFC_PRI_FC_PMS_wppmax
+1654	14	Sporting Kansas City	Q329812	https://www.sportingkc.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/SKC.svg
+1660	14	Atlanta United	Q16836317	https://www.atlutd.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/ATL.svg
+1859	14	FC Cincinnati			site adresi yok
+1892	14	Columbus Crew			site adresi yok
+1893	14	Colorado Rapids			site adresi yok
+2038	14	New York Red Bulls			site adresi yok
+2045	14	New York City FC			site adresi yok
+2093	14	Vancouver Whitecaps FC			site adresi yok
+2098	14	Houston Dynamo FC			site adresi yok
+2100	14	Portland Timbers			site adresi yok
+2101	14	Real Salt Lake			site adresi yok
+11145	14	Nashville SC	Q47518754	https://www.nashvillesc.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/NSH.svg
+11146	14	Inter Miami CF	Q16844931	https://www.intermiamicf.com/	TAMAM 180 https://images.mlssoccer.com/image/upload/assets/mia/logos/apple-touch-icon.png
+11639	14	Austin FC	Q60643348	https://www.austinfc.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/ATX.svg
+11851	14	Charlotte FC	Q78944434	https://www.charlottefootballclub.com/	TAMAM 800 https://images.mlssoccer.com/image/upload/assets/logos/CLT.svg
+12122	14	St. Louis City SC	Q66642491	https://www.stlcitysc.com/	TAMAM 500 https://images.mlssoccer.com/image/upload/v1783353165/assets/stl/Crests/Crest_1x1_1_ugbaey.png
+12626	14	San Diego			site adresi yok
+1118	83	Bohemians			site adresi yok
+1127	83	Waterford			site adresi yok
+1128	83	Derry City			site adresi yok
+1130	83	Sligo Rovers			site adresi yok
+11206	83	Shelbourne			site adresi yok
+11589	83	Drogheda United			site adresi yok
+12446	83	Galway United			site adresi yok
+1670	91	Deportes Concepción			site adresi yok
+1879	91	Ñublense	Q2317539	http://www.cdnublense.cl/	site: <urlopen error timed out>
+2006	91	Universidad de Chile			site adresi yok
+2007	91	O'Higgins	Q719722	https://www.ohigginsfc.cl/	simge kucuk ya da yok
+2009	91	Unión La Calera	Q719383		site adresi yok
+2011	91	Huachipato	Q1023191	http://www.huachipatofc.cl/	site: <urlopen error [Errno -3] Temporary fail
+2012	91	Audax Italiano			site adresi yok
+2013	91	Universidad de Concepción			site adresi yok
+2014	91	Colo-Colo			site adresi yok
+2015	91	Coquimbo Unido			site adresi yok
+2020	91	Universidad Católica			site adresi yok
+2107	91	Palestino			site adresi yok
+2376	91	Cobresal			site adresi yok
+2377	91	Everton de Viña del Mar			site adresi yok
+11248	91	La Serena			site adresi yok
+12633	91	Deportes Limache	Q105144613	https://www.deporteslimache.cl/	simge kucuk ya da yok
+560	54	Botoșani			site adresi yok
+564	54	FCSB	Q179658	https://www.fcsb.ro/	simge kucuk ya da yok
+570	54	Sepsi	Q20429561	https://sepsiosk.ro/	simge kucuk ya da yok
+574	54	Voluntari			site adresi yok
+1960	54	Corvinul Hunedoara			site adresi yok
+2028	54	Oţelul Galați			site adresi yok
+11197	54	Rapid Bucureşti			site adresi yok
+11435	54	Argeș			site adresi yok
+11436	54	UTA Arad			site adresi yok
+11700	54	Farul Constanţa			site adresi yok
+11715	54	Csikszereda			site adresi yok
+11981	54	Universitatea Cluj			site adresi yok
+11982	54	Petrolul 52			site adresi yok
+701	101	Swindon Town			site adresi yok
+715	101	Colchester United			site adresi yok
+719	101	Crawley Town			site adresi yok
+733	101	Grimsby Town			site adresi yok
+755	101	Northampton Town			site adresi yok
+801	101	Crewe Alexandra			site adresi yok
+805	101	Exeter City			site adresi yok
+819	101	Bristol Rovers			site adresi yok
+826	101	Accrington Stanley			site adresi yok
+845	101	Port Vale			site adresi yok
+1581	101	Salford City			site adresi yok
+1583	101	York City			site adresi yok
+1662	101	Oldham Athletic			site adresi yok
+1673	101	Cheltenham Town			site adresi yok
+1680	101	Chesterfield			site adresi yok
+1686	101	Barnet			site adresi yok
+1687	101	Gillingham			site adresi yok
+1762	101	Walsall			site adresi yok
+1764	101	Rochdale			site adresi yok
+1804	101	Tranmere Rovers			site adresi yok
+2047	101	Newport County			site adresi yok
+1053	79	Dundee			site adresi yok
+1464	79	Falkirk			site adresi yok
+1097	84	GAIS	Q391789	http://gais.se	TAMAM 256 https://cdn.prod.website-files.com/63c6661e9edc140cc71283dd/63c6661e9edc1405d112847d_Group%2098.png
+1105	84	Degerfors	Q1140767	http://www.degerforsif.se	TAMAM 180 https://i0.wp.com/degerforsif.se/wp-content/uploads/2023/02/cropped-DegerforsIF_logo_guld_512px.png?fit=180%2C180&#038;quality=80&#038;ssl=1
+1114	84	Örgryte	Q11903335		site adresi yok
+1115	84	Halmstad			site adresi yok
+1136	84	Häcken			site adresi yok
+1137	84	Kalmar			site adresi yok
+1139	84	Hammarby			site adresi yok
+1140	84	Sirius			site adresi yok
+1143	84	IFK Göteborg			site adresi yok
+1157	84	Brommapojkarna			site adresi yok
+1874	84	Västerås			site adresi yok
+2044	84	AIK			site adresi yok
+1292	95	Karpaty Lviv	Q223360	http://fckarpaty.com.ua/	TAMAM 180 http://fckarpaty.com.ua/wp-content/uploads/fbrfg/apple-touch-icon.png
+1302	95	Chornomorets	Q44296	https://chornomorets.football	simge kucuk ya da yok
+2509	95	Kolos Kovalivka	Q20077871	https://koloskovalivka.com/	simge kucuk ya da yok
+11685	95	Kharkiv			site adresi yok
+11686	95	Veres Rivne			site adresi yok
+12029	95	Kryvbas KR			site adresi yok
+12212	95	LNZ Cherkasy			site adresi yok
+12213	95	Polissya Zhitomir			site adresi yok
+12214	95	Obolon' Kyiv			site adresi yok
+12533	95	Livyi Bereh			site adresi yok
+12673	95	Epitsentr			site adresi yok
+12674	95	Kudrivka			site adresi yok
+12979	95	Bukovyna			site adresi yok
+964	74	Shanghai Shenhua	Q725367	http://www.shenhuafc.com.cn/	robots izin vermiyor
+975	74	Henan			site adresi yok
+981	74	Tianjin Jinmen Tiger	Q537552	http://sports.enorth.com.cn/teda/index1.htm	site: [Errno 104] Connection reset by peer
+1749	74	Beijing Guoan	Q814738	http://www.fcguoan.com/	TAMAM 2283 http://www.fcguoan.com/public/img/favicon.ico
+2179	74	Shanghai Port			site adresi yok
+2385	74	Shandong Taishan			site adresi yok
+11217	74	Zhejiang			site adresi yok
+11251	74	Qingdao Hainiu			site adresi yok
+11882	74	Chengdu Rongcheng			site adresi yok
+11943	74	Wuhan Three Towns			site adresi yok
+12465	74	Qingdao West Coast			site adresi yok
+12466	74	Shenzhen Peng City			site adresi yok
+12634	74	Yunnan Yukun			site adresi yok
+12635	74	Dalian Yingbo	Q118904181	http://www.yingbofc.com/	simge kucuk ya da yok
+12853	74	Liaoning Tieren	Q22662512	https://www.lnsycsfc.com/	site: HTTP Error 403: Forbidden
+12854	74	Chongqing Tonglianglong	Q123253436		site adresi yok
+1317	96	Lokomotiva Zagreb	Q65134006		site adresi yok
+1321	96	Rudeš			site adresi yok
+1323	96	HNK Gorica			site adresi yok
+1326	96	Slaven Koprivnica			site adresi yok
+1327	96	Osijek			site adresi yok
+2220	96	Istra 1961			site adresi yok
+2408	96	Varaždin			site adresi yok
+143	8	Córdoba			site adresi yok
+148	8	Castellón			site adresi yok
+175	8	Ceuta			site adresi yok
+11025	8	Sabadell	Q12260	https://www.cesabadellfc.com/	site: <urlopen error timed out>
+11078	8	FC Andorra			site adresi yok
+11520	8	Burgos			site adresi yok
+11694	8	Real Sociedad B	Q1067750	https://www.realsociedad.eus/es/equipo/sanse	TAMAM 180 https://www.realsociedad.eus/apple-touch-icon.png
+11842	8	Eldense			site adresi yok
+12980	8	Celta de Vigo B			site adresi yok
+942	92	Kashiwa Reysol			site adresi yok
+945	92	Kawasaki Frontale			site adresi yok
+959	92	Cerezo Osaka			site adresi yok
+1233	92	Tokyo			site adresi yok
+1235	92	Gamba Osaka			site adresi yok
+1236	92	Nagoya Grampus			site adresi yok
+1241	92	Yokohama F. Marinos			site adresi yok
+1243	92	Shimizu S-Pulse	Q823384	https://www.s-pulse.co.jp/	TAMAM 1024 https://www.s-pulse.co.jp/assets/img/common/ios_icon.png
+1736	92	Tokyo Verdy	Q620499	https://www.verdy.co.jp/	TAMAM 152 https://verdy.s3-ap-northeast-1.amazonaws.com/assets/apple-touch-icon-152x152_2.png?v=1
+2092	92	V-Varen Nagasaki	Q3029309	https://www.v-varen.com/	simge kucuk ya da yok
+2177	92	Urawa Reds	Q218883	https://www.urawa-reds.co.jp/	TAMAM 120 https://www.urawa-reds.co.jp/apple-touch-icon.png
+2200	92	Avispa Fukuoka	Q791164	http://www.avispa.co.jp/	TAMAM 180 https://www.avispa.co.jp/wp-content/uploads/2026/06/cropped-favicon-1-180x180.webp
+2378	92	Kashima Antlers			site adresi yok
+2379	92	Sanfrecce Hiroshima			site adresi yok
+2755	92	Vissel Kobe			site adresi yok
+11883	92	Kyoto Sanga			site adresi yok
+12456	92	Machida Zelvia			site adresi yok
+12623	92	Fagiano Okayama			site adresi yok
+12850	92	JEF United			site adresi yok
+12851	92	Mito HollyHock			site adresi yok
+943	89	Montevideo Wanderers			site adresi yok
+957	89	Nacional	Q499616	https://nacional.uy/	TAMAM 180 https://nacional.uy/themes/custom/tcnf/images/favicon/apple-touch-icon.png
+1016	89	Boston River	Q1022910	https://bostonriveroficial.uy/	simge kucuk ya da yok
+1017	89	Montevideo City Torque	Q48646	https://montevideocitytorque.com/	TAMAM 300 https://montevideocitytorque.com/wp-content/uploads/2020/01/cropped-escudo-1-300x300.png
+1018	89	Cerro	Q719344	https://cacerro.com/	site: Remote end closed connection without res
+1019	89	Liverpool (Montevideo)			site adresi yok
+1021	89	Progreso			site adresi yok
+1022	89	Danubio			site adresi yok
+1023	89	Racing (Montevideo)			site adresi yok
+1755	89	Central Español			site adresi yok
+1853	89	Cerro Largo			site adresi yok
+2108	89	Defensor Sporting			site adresi yok
+2133	89	Juventud de Las Piedras			site adresi yok
+2134	89	Peñarol			site adresi yok
+11272	89	Deportivo Maldonado			site adresi yok
+11921	89	Albion FC	Q568435	https://albion.uy	TAMAM 180 https://albion.uy/apple-icon.png?apple-icon.09npj1n3x40xw.png
+1307	100	Lausanne-Sport	Q309456	https://www.lausanne-sport.ch/	TAMAM 180 https://www.lausanne-sport.ch/cdn/shop/t/2/assets/ls-apple-touch-icon.png?v=95360675191432062391791802053
+1427	100	St. Gallen			site adresi yok
+1429	100	Luzern			site adresi yok
+1969	100	Servette			site adresi yok
+2715	100	Sion			site adresi yok
+548	85	Hartberg			site adresi yok
+579	85	Grazer AK			site adresi yok
+584	85	Ried			site adresi yok
+590	85	WSG Tirol			site adresi yok
+594	85	SC Austria Lustenau			site adresi yok
+602	85	Wolfsberger AC			site adresi yok
+616	85	SCR Altach			site adresi yok
+485	87	Sarpsborg 08	Q1151909	http://www.sarpsborg08.no/	TAMAM 180 http://www.sarpsborg08.no/_/asset/no.seeds.app.football/img/logo/s08/apple-icon-180x180.png
+1174	87	Start	Q737947	https://www.ikstart.no/	TAMAM 180 https://www.ikstart.no/_/asset/no.seeds.app.football/img/logo/sta/apple-icon-180x180.png
+1175	87	Tromsø	Q212490	http://www.til.no/	TAMAM 180 http://www.til.no/_/asset/no.seeds.app.football/img/logo/til/apple-icon-180x180.png
+1180	87	Sandefjord	Q3452730	https://stif.no/	TAMAM 180 https://stif.no/wp-content/uploads/sites/19/2023/12/cropped-Logo-instagram-180x180.webp
+1188	87	Kristiansund			site adresi yok
+1190	87	Vålerenga			site adresi yok
+11204	87	Aalesunds			site adresi yok
+11372	87	Fredrikstad			site adresi yok
+11916	87	HamKam			site adresi yok
+12453	87	KFUM Oslo			site adresi yok
+1349	55	Macarthur			site adresi yok
+2232	55	Wellington Phoenix			site adresi yok
+2349	55	Sydney FC			site adresi yok
+12541	55	Auckland			site adresi yok
+226	9	León			site adresi yok
+230	9	Santos Laguna	Q745246	https://www.clubsantos.mx/	simge kucuk ya da yok
+232	9	Toluca			site adresi yok
+234	9	Tigres			site adresi yok
+235	9	Querétaro			site adresi yok
+236	9	Club Tijuana			site adresi yok
+239	9	Puebla			site adresi yok
+240	9	Necaxa			site adresi yok
+243	9	Atlas			site adresi yok
+667	9	Guadalajara			site adresi yok
+1737	9	Monterrey			site adresi yok
+1738	9	Pumas UNAM	Q1143000	https://pumas.mx/	TAMAM 180 https://pumas.mx/apple-touch-icon.png
+1739	9	Club América	Q459090	https://www.clubamerica.com.mx/	simge kucuk ya da yok
+1740	9	Cruz Azul	Q30115950	https://cfcruzazul.com/plantel/primer-equipo-femenil/	site: HTTP Error 403: Forbidden
+1925	9	Atlante	Q849949	https://www.atlantefutbol.com/	TAMAM 250 https://www.atlantefutbol.com/atlantefclogo.png
+2110	9	Pachuca			site adresi yok
+2380	9	Atlético San Luis			site adresi yok
+2522	9	Juárez			site adresi yok
+117	408	Independiente			site adresi yok
+506	408	Argentinos Juniors			site adresi yok
+507	408	Racing Club			site adresi yok
+508	408	Atlético Tucumán			site adresi yok
+509	408	Unión Santa Fe			site adresi yok
+510	408	Aldosivi			site adresi yok
+513	408	Defensa y Justicia			site adresi yok
+514	408	Banfield	Q692646	https://clubabanfield.org/	site: <urlopen error [Errno 101] Network is un
+515	408	Gimnasia La Plata	Q18640	https://www.gimnasia.org.ar/	simge kucuk ya da yok
+516	408	Vélez Sarsfield	Q215163	https://velez.com.ar/	TAMAM 180 https://velez.com.ar/cdn/iconos/apple-touch-icon-v2021.png
+518	408	Tigre			site adresi yok
+524	408	Belgrano			site adresi yok
+525	408	Newell's Old Boys			site adresi yok
+526	408	Estudiantes de La Plata			site adresi yok
+529	408	Lanús			site adresi yok
+1710	408	Sarmiento			site adresi yok
+1753	408	River Plate			site adresi yok
+1806	408	Huracán			site adresi yok
+1814	408	Rosario Central			site adresi yok
+1827	408	San Lorenzo			site adresi yok
+1834	408	Boca Juniors			site adresi yok
+2111	408	Talleres de Córdoba	Q1022939	https://www.clubtalleres.com.ar/	TAMAM 180 https://www.clubtalleres.com.ar/wp-content/uploads/2025/03/cropped-favicon-2-estrellas-180x180.png
+2738	408	Central Córdoba (Santiago del Estero)			site adresi yok
+11591	408	Platense	Q151907	https://cap.org.ar/	TAMAM 180 https://cap.org.ar/wp-content/uploads/2026/05/cropped-escudo-180x180.png
+11915	408	Barracas Central			site adresi yok
+12097	408	Instituto			site adresi yok
+12432	408	Independiente Rivadavia			site adresi yok
+12460	408	Deportivo Riestra			site adresi yok
+12835	408	Gimnasia Mendoza			site adresi yok
+12836	408	Estudiantes Río Cuarto			site adresi yok
+613	103	Chaves			site adresi yok
+615	103	Tondela			site adresi yok
+629	103	Portimonense			site adresi yok
+633	103	Feirense	Q671042	http://www.cdfeirense.pt/	TAMAM 180 https://cdfeirense.pt/wp-content/uploads/2024/03/cropped-favicon-180x180.png
+634	103	Penafiel	Q1387471	http://www.fcpenafiel.pt/	TAMAM 180 http://www.fcpenafiel.pt/apple-touch-icon.png
+637	103	Académica	Q243235	http://www.academica-oaf.pt/	TAMAM 101 https://www.academica-oaf.pt/wp-content/uploads/2021/12/academica.png
+638	103	Leixões	Q623730	http://www.leixoessc.pt/	site: <urlopen error timed out>
+1570	103	Benfica II			site adresi yok
+1571	103	Porto II			site adresi yok
+5958	103	Farense			site adresi yok
+11092	103	União de Leiria			site adresi yok
+11455	103	Vizela			site adresi yok
+12208	103	AVS			site adresi yok
+12518	103	Felgueiras 1932			site adresi yok
+12681	103	Lusitânia Lourosa			site adresi yok
+12682	103	Sporting CP II			site adresi yok
+12981	103	Amarante	Q2841205	https://amarantefc.pt/	simge kucuk ya da yok
+833	65	Asteras Tripolis	Q757320	https://asterastripolis.gr	simge kucuk ya da yok
+834	65	Panaitolikos	Q1460053	https://www.panetolikos.gr/	site: HTTP Error 403: Forbidden
+835	65	Atromitos Athens	Q757754	https://www.atromitosfc.gr	TAMAM 180 https://www.atromitosfc.gr/wp-content/themes/whsk_atromitosfc/common/imgs/icons/apple-icon-180x180.png
+837	65	Levadiakos	Q824450	https://www.levadiakosfc.gr/	simge kucuk ya da yok
+2709	65	Volos NFC			site adresi yok
+12228	65	Kifisia			site adresi yok
+12994	65	Iraklis 1908			site adresi yok
+12995	65	Kalamata			site adresi yok
+705	24	Stevenage			site adresi yok
+712	24	AFC Wimbledon			site adresi yok
+734	24	Notts County			site adresi yok
+738	24	Mansfield Town			site adresi yok
+758	24	Wycombe Wanderers			site adresi yok
+792	24	Cambridge United			site adresi yok
+844	24	Plymouth Argyle			site adresi yok
+1103	24	Leyton Orient			site adresi yok
+1117	24	Bromley			site adresi yok
+1586	24	Stockport County			site adresi yok
+1676	24	Doncaster Rovers			site adresi yok
+1679	24	Bradford City			site adresi yok
+855	40	Ascoli			site adresi yok
+862	40	Padova			site adresi yok
+1320	40	Avellino			site adresi yok
+1595	40	Modena			site adresi yok
+2436	40	Virtus Entella	Q2276413	https://www.entella.it/	site: HTTP Error 403: Forbidden
+2437	40	Vicenza	Q8643	http://www.vicenzacalcio.com/	site: HTTP Error 503: Service Temporarily Unav
+2439	40	Pisa			site adresi yok
+2444	40	Juve Stabia			site adresi yok
+2446	40	Mantova			site adresi yok
+2452	40	Arezzo			site adresi yok
+12008	40	Südtirol			site adresi yok
+12215	40	Catanzaro			site adresi yok
+12520	40	Carrarese			site adresi yok
