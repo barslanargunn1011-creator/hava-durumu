@@ -1,0 +1,35 @@
+name: Anahtar tasima
+# Tek seferlik: imza anahtarini onbellekten uygulamalar deposunun gizli degerlerine tasir. Hicbir deger yazdirilmaz.
+on:
+  push:
+    branches: [anahtar-tasima]
+permissions:
+  contents: read
+jobs:
+  onbellek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: signing
+          key: debug-keystore-v1
+          fail-on-cache-miss: true
+      - name: Parmak izi
+        run: |
+          P=$(keytool -exportcert -keystore signing/debug.keystore -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          [ "$P" = "ca261a5226933277544dff0c1d719ef08c7f15db8be909bb5b64da07720da835" ]
+      - name: Token var mi
+        run: test -n "$GH_TOKEN"
+        env:
+          GH_TOKEN: ${{ secrets.YAYIN_TOKEN }}
+      - name: Anahtari tasi
+        run: base64 -w0 signing/debug.keystore | gh secret set IMZA_ANAHTARI --repo barslanargunn1011-creator/uygulamalar
+        env:
+          GH_TOKEN: ${{ secrets.YAYIN_TOKEN }}
+      - name: TMDB tasi
+        if: env.TMDB != ''
+        run: printf '%s' "$TMDB" | gh secret set TMDB_TOKEN --repo barslanargunn1011-creator/uygulamalar
+        env:
+          GH_TOKEN: ${{ secrets.YAYIN_TOKEN }}
+    env:
+      TMDB: ${{ secrets.TMDB_TOKEN }}
